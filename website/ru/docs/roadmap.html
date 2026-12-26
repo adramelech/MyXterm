@@ -6,7 +6,7 @@
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
   <title>Дорожная карта | Документация MyXterm</title>
-  <meta data-i18n="fact" name="description" content="Этапы MyXterm и объём версии v1.0. Ни одна версия ещё не выпущена; сроки не обещаются.">
+  <meta data-i18n="fact" name="description" content="Как работа над MyXterm разделена на этапы и уровни, от терминала до корпоративных функций. Сроки не обещаются.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -33,15 +33,15 @@
   <meta property="og:locale" content="ru_RU">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="Дорожная карта | Документация MyXterm">
-  <meta property="og:description" content="Этапы MyXterm и объём версии v1.0. Ни одна версия ещё не выпущена; сроки не обещаются.">
+  <meta property="og:description" content="Как работа над MyXterm разделена на этапы и уровни, от терминала до корпоративных функций. Сроки не обещаются.">
   <meta property="og:url" content="https://myxterm.org/ru/docs/roadmap">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm на Mac: SSH-сессия, разделённая на две панели, рядом с панелью Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сессий, SSH-терминал и панель Files (SFTP) в одном окне.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Дорожная карта | Документация MyXterm">
-  <meta name="twitter:description" content="Этапы MyXterm и объём версии v1.0. Ни одна версия ещё не выпущена; сроки не обещаются.">
+  <meta name="twitter:description" content="Как работа над MyXterm разделена на этапы и уровни, от терминала до корпоративных функций. Сроки не обещаются.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
@@ -55,6 +55,7 @@
       <a class="wordmark" href="/ru/">MyXterm</a>
       <nav class="site-nav" aria-label="Основное меню">
         <ul>
+          <li><a href="/ru/features">Функции</a></li>
           <li><a href="/ru/docs/" aria-current="true">Документация</a></li>
           <li><a href="/ru/articles/">Статьи</a></li>
           <li><a href="/ru/alternatives">Сравнение</a></li>
@@ -67,22 +68,23 @@
       <button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Язык: Русский RU"><span class="lang-name" lang="ru">Русский</span><span class="lang-code" aria-hidden="true">RU</span></summary><nav aria-label="Язык"><a class="lang-link" href="/docs/roadmap" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/roadmap" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/roadmap" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/roadmap" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/roadmap" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/roadmap" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/roadmap" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/uk/docs/roadmap" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/docs/roadmap" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/ru/download">Скачать</a>
-      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основное меню (мобильное)"><a href="/ru/docs/">Документация</a><a href="/ru/articles/">Статьи</a><a href="/ru/alternatives">Сравнение</a><a href="/ru/faq">Вопросы</a><a href="/ru/roadmap">Дорожная карта</a><a href="/ru/news">Новости</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основное меню (мобильное)"><a href="/ru/features">Функции</a><a href="/ru/docs/">Документация</a><a href="/ru/articles/">Статьи</a><a href="/ru/alternatives">Сравнение</a><a href="/ru/faq">Вопросы</a><a href="/ru/roadmap">Дорожная карта</a><a href="/ru/news">Новости</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Выпуск MyXterm 1.0.0 запланирован на 27 декабря 2026 года. Эти страницы уже описывают его. До этого можно скачать 0.1.5: в ней есть ещё не всё, о чём здесь написано.</p><!-- coming:end -->
       <p class="i18n-note" role="note">Трекер задач на GitHub — на английском. Задачи мы читаем на английском; можно писать и по-русски.</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/ru/docs/">Документация</a> / Дорожная карта</p>
-      <details class="docs-mobile"><summary>Меню документации</summary>      <nav class="docs-nav" aria-label="Страницы документации (мобильное меню)"><ul><li><a href="/ru/docs/">Обзор</a></li><li><a href="/ru/docs/getting-started">Начало работы</a></li><li><a href="/ru/docs/guides/">Руководства</a></li><li><a href="/ru/docs/features">Функции и статус</a></li><li><a href="/ru/docs/roadmap" aria-current="page">Дорожная карта</a></li><li><a href="/ru/docs/security">Модель безопасности</a></li><li><a href="/ru/docs/contributing">Участие в проекте</a></li><li><a href="/ru/docs/changelog">Примечания к релизам</a></li></ul></nav></details>
+      <details class="docs-mobile"><summary>Меню документации</summary>      <nav class="docs-nav" aria-label="Страницы документации (мобильное меню)"><ul><li><a href="/ru/docs/">Обзор</a></li><li><a href="/ru/docs/getting-started">Начало работы</a></li><li><a href="/ru/docs/guides/">Руководства</a></li><li><a href="/ru/docs/features">Состояние функций по ID</a></li><li><a href="/ru/docs/roadmap" aria-current="page">Дорожная карта</a></li><li><a href="/ru/docs/security">Модель безопасности</a></li><li><a href="/ru/docs/contributing">Участие в проекте</a></li><li><a href="/ru/docs/changelog">Примечания к релизам</a></li></ul></nav></details>
       <div data-i18n="fact" class="docs-layout">
-      <nav class="docs-nav" aria-label="Страницы документации"><ul><li><a href="/ru/docs/">Обзор</a></li><li><a href="/ru/docs/getting-started">Начало работы</a></li><li><a href="/ru/docs/guides/">Руководства</a></li><li><a href="/ru/docs/features">Функции и статус</a></li><li><a href="/ru/docs/roadmap" aria-current="page">Дорожная карта</a></li><li><a href="/ru/docs/security">Модель безопасности</a></li><li><a href="/ru/docs/contributing">Участие в проекте</a></li><li><a href="/ru/docs/changelog">Примечания к релизам</a></li></ul></nav>
+      <nav class="docs-nav" aria-label="Страницы документации"><ul><li><a href="/ru/docs/">Обзор</a></li><li><a href="/ru/docs/getting-started">Начало работы</a></li><li><a href="/ru/docs/guides/">Руководства</a></li><li><a href="/ru/docs/features">Состояние функций по ID</a></li><li><a href="/ru/docs/roadmap" aria-current="page">Дорожная карта</a></li><li><a href="/ru/docs/security">Модель безопасности</a></li><li><a href="/ru/docs/contributing">Участие в проекте</a></li><li><a href="/ru/docs/changelog">Примечания к релизам</a></li></ul></nav>
       <article class="doc">
-<nav class="on-this-page" aria-label="На этой странице"><strong>На этой странице</strong><ul><li><a href="#milestones">Этапы</a></li><li><a href="#v1">v1.0 (P0) одной строкой</a></li></ul></nav>
+<nav class="on-this-page" aria-label="На этой странице"><strong>На этой странице</strong><ul><li><a href="#milestones">Этапы</a></li><li><a href="#v1">Первый уровень одной строкой</a></li></ul></nav>
       <h1>Дорожная карта</h1>
       
-      <p data-i18n="fact" class="doc-meta">Источник: <a href="https://github.com/adramelech/MyXterm/blob/main/ROADMAP.md">ROADMAP.md</a>, построено на коммите <code>6fb53aa</code>.</p>
-      <p data-i18n="fact">Уровни приоритета взяты из <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">UI_SPEC</a>, §&nbsp;8. <strong>Пока ничего не выпущено; сроки не обещаются. Все уровни бесплатны.</strong></p>
+      <p data-i18n="fact" class="doc-meta">Источник: <a href="https://github.com/adramelech/MyXterm/blob/main/ROADMAP.md">ROADMAP.md</a>. Что принёс каждый релиз и что будет после 1.0, есть в <a href="/ru/roadmap">дорожной карте</a>.</p>
+      <p data-i18n="fact">Уровни взяты из <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">UI_SPEC</a> §8. Уровни задают порядок работ: сначала P0, затем P1 и P2. Это не состав релиза: в 1.0.0 есть функции всех трёх уровней, а часть P0 всё ещё не закрыта. Сроки не обещаются. <strong>Все уровни бесплатны.</strong></p>
 
       <h2 id="milestones">Этапы</h2>
       <div data-i18n="fact" class="table-wrap" role="region" aria-label="Этапы" tabindex="0">
@@ -98,7 +100,7 @@
             <tr><td>M06 SSH</td><td>конечный автомат транспорта, аутентификация, ключи хостов, хранилище секретов, jump-хосты, переподключение · переключение на резервный jump-хост (P2)</td><td>P0 (резервный jump-хост P2)</td></tr>
             <tr><td>M07 Сессии</td><td>хранилище на 10&nbsp;000 сессий, связанные папки в TOML, импорт (основной сценарий&nbsp;— MobaXterm), рабочие пространства · шаблоны и массовое добавление, пользовательские поля, подключение с параметрами, недавно удалённые, внешние инструменты (P1) · импорт из RDCMan/iTerm2/.rdp (P2)</td><td>P0 (дополнения P1/P2)</td></tr>
             <tr><td>M08 Файлы</td><td>SFTP-движок, движок передачи, панель Files, безопасное сохранение из внешнего редактора</td><td>P0 (встроенный редактор P1)</td></tr>
-            <tr><td>M09 Туннели и serial</td><td>менеджер туннелей, serial-консоль → <strong>кандидат в релиз v1.0</strong></td><td>P0 (сниппеты, Run-on-N, рассылка ввода, скрипты входа P1)</td></tr>
+            <tr><td>M09 Туннели и serial</td><td>менеджер туннелей, serial-консоль</td><td>P0 (сниппеты, Run-on-N, рассылка ввода, скрипты входа P1)</td></tr>
             <tr><td>M10 Протоколы</td><td>Telnet, mosh (P1) · RDP/VNC, X11, FTP/FTPS/S3 (P2)</td><td>P1/P2</td></tr>
             <tr><td>M11 Инструменты и эксплуатация</td><td>сетевые инструменты, просмотр логов, единый поиск, профили оборудования (P1) · мониторинг, серверы, рабочее пространство для инцидентов, обзор служб mDNS (P2)</td><td>P1/P2</td></tr>
             <tr><td>M12 Корпоративные функции</td><td>файл политик, CLI для автоматизации, плагины</td><td>P1/P2</td></tr>
@@ -108,9 +110,9 @@
         </table>
       </div>
 
-      <h2 id="v1">v1.0 (P0) одной строкой</h2>
+      <h2 id="v1">Первый уровень (P0) одной строкой</h2>
       <p data-i18n="fact">Быстрый терминал на GPU · локальные оболочки · SSH с jump-хостами, агентом и MFA · защита от ошибки хоста · SFTP с проверяемыми передачами · туннели · serial · 10&nbsp;000 сессий и импорт из MobaXterm/PuTTY/OpenSSH · рабочие пространства · журналирование · подсветка · палитра команд · подписанная проверка обновлений · macOS, Windows, Linux.</p>
-      <p data-i18n="fact">Где находится каждый пункт: <a href="/ru/docs/features">функции и статус</a>. Что появилось недавно: <a href="/ru/news">журнал разработки</a>.</p>
+      <p data-i18n="fact">Состояние каждого пункта указано на странице <a href="/ru/docs/features">Состояние функций по ID</a>. Что принёс каждый релиз, есть в <a href="/ru/docs/changelog">примечаниях к релизам</a>.</p>
       </article>
       </div>
 
@@ -124,12 +126,13 @@
           <h2 class="footer-h">Сайт</h2>
           <ul>
             <li><a href="/ru/download">Скачать</a></li>
+            <li><a href="/ru/features">Функции</a></li>
             <li><a href="/ru/docs/">Документация</a></li>
             <li><a href="/ru/alternatives">Сравнение</a></li>
             <li><a href="/ru/free">Бесплатно навсегда</a></li>
             <li><a href="/ru/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/ru/articles/mobaxterm-for-mac">Аналог MobaXterm для Mac: сравнение вариантов</a></li>
             <li><a href="/ru/docs/guides/">Руководства</a></li>
-            <li><a href="/ru/termius-securecrt-alternative">Аналог Termius и SecureCRT</a></li>
             <li><a href="/ru/faq">Вопросы</a></li>
             <li><a href="/ru/news">Новости</a></li>
             <li><a href="/ru/docs/changelog">Примечания к релизам</a></li>
@@ -160,7 +163,7 @@
       <p>© 2026 Pavel Stegnii и участники проекта MyXterm · Лицензия <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Разработчик Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-11-28">28.11.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>通过 SSH 监控 Linux 服务器，无需 agent | MyXterm</title>
+  <meta name="description" content="通过 SSH 用 top、free、df、ss 和 /proc 查看 Linux 服务器的 CPU、内存、磁盘和网络，并实时观察，无需安装任何东西。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/articles/monitor-linux-server-over-ssh">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/monitor-linux-server-over-ssh">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="通过 SSH 监控 Linux 服务器，无需 agent | MyXterm">
+  <meta property="og:description" content="通过 SSH 用 top、free、df、ss 和 /proc 查看 Linux 服务器的 CPU、内存、磁盘和网络，并实时观察，无需安装任何东西。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/articles/monitor-linux-server-over-ssh">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="通过 SSH 监控 Linux 服务器，无需 agent | MyXterm">
+  <meta name="twitter:description" content="通过 SSH 用 top、free、df、ss 和 /proc 查看 Linux 服务器的 CPU、内存、磁盘和网络，并实时观察，无需安装任何东西。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "通过 SSH 监控服务器", "item": "https://myxterm.org/zh-cn/articles/monitor-linux-server-over-ssh"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "无需安装 agent，通过 SSH 监控 Linux 服务器", "description": "通过 SSH 用 top、free、df、ss 和 /proc 查看 Linux 服务器的 CPU、内存、磁盘和网络，并实时观察，无需安装任何东西。", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/monitor-linux-server-over-ssh", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "如何查看远程 Linux 服务器的 CPU 使用率？", "acceptedAnswer": {"@type": "Answer", "text": "运行 ssh user@host 'top -b -n 1 | head -n 15' 并读取 CPU 行，或打开会话启动 top。id 值是空闲时间，100 减去 id 就是使用中的比例。"}}, {"@type": "Question", "name": "应该看 free 还是 available 内存？", "acceptedAnswer": {"@type": "Answer", "text": "看 available。free 内存不包括文件缓存，程序需要时 Linux 会把缓存还回来。如果 available 长时间接近零且交换空间使用增长，就是内存不足。"}}, {"@type": "Question", "name": "通过 SSH 监控服务器需要 root 吗？", "acceptedAnswer": {"@type": "Answer", "text": "CPU、内存、磁盘和网络计数器不需要：任何账户都能读取。要查看其他用户的哪个程序占用了端口或打开了文件，才需要 root。"}}, {"@type": "Question", "name": "MyXterm 监控服务器时会在上面安装什么吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。它只在数值显示在屏幕上时，通过你已有的 SSH 连接运行一条只读的 Shell 命令，并且可以为每个会话关闭。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/monitor-linux-server-over-ssh" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/monitor-linux-server-over-ssh" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/monitor-linux-server-over-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/monitor-linux-server-over-ssh" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/monitor-linux-server-over-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/monitor-linux-server-over-ssh" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/monitor-linux-server-over-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/monitor-linux-server-over-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/monitor-linux-server-over-ssh" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 通过 SSH 监控服务器</p>
+      <article class="doc guide">
+      <h1>无需安装 agent，通过 SSH 监控 Linux 服务器</h1>
+      <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-26">2026-12-26</time> · <a href="/zh-cn/articles/">全部文章</a></p>
+      <div class="tldr">
+        <p><strong>简短回答。</strong>快速查看一下不需要 agent：大多数 Linux 服务器都有 <code>top</code>、<code>free</code>、<code>df</code> 和 <code>ss</code>，它们读取的都是 <code>/proc</code>，你也可以直接读。通过 <code>ssh</code> 运行它们得到一次结果，或让 SSH 客户端实时显示数值。要历史记录和告警，仍需要监控系统。</p>
+      </div>
+
+      <p>服务器很慢，而你手上有它的 Shell。本页列出回答首要问题的命令、它们数字的含义，以及一条在自己终端里运行的单行检查。接着展示 MyXterm 如何在会话旁绘出同样的数据，以及什么时候 agent 是更好的选择。</p>
+
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#commands">哪个命令回答什么问题</a></li><li><a href="#oneline">从你的电脑做一次检查</a></li><li><a href="#proc">从 /proc 计算 CPU 使用率</a></li><li><a href="#repeat">反复查询</a></li><li><a href="#myxterm">MyXterm 中的实时数据</a></li><li><a href="#more">需要更多时</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+
+      <h2 id="commands">哪个命令回答哪个问题</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">问题</th><th scope="col">命令</th><th scope="col">看什么</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">CPU 忙不忙？</th><td data-label="命令"><code>top</code>，然后按 <kbd>P</kbd></td><td data-label="看什么">CPU 行中的 <code>id</code> 值：接近 0 表示繁忙。<code>wa</code> 是等待磁盘，<code>st</code> 是被其他虚拟机占用的时间</td></tr>
+            <tr><th scope="row">是否过载？</th><td data-label="命令"><code>uptime</code> 和 <code>nproc</code></td><td data-label="看什么">负载长时间明显高于 CPU 数量</td></tr>
+            <tr><th scope="row">内存是否不足？</th><td data-label="命令"><code>free -h</code></td><td data-label="看什么">看 <code>available</code>，而不是 <code>free</code> <a class="src" href="#s-free">[1]</a></td></tr>
+            <tr><th scope="row">哪个程序在占用？</th><td data-label="命令"><code>top</code>，然后按 <kbd>M</kbd></td><td data-label="看什么"><code>RES</code> 列</td></tr>
+            <tr><th scope="row">磁盘满了吗？</th><td data-label="命令"><code>df -h</code> 和 <code>df -i</code></td><td data-label="看什么"><code>Use%</code>，以及表示文件数量的 <code>IUse%</code> <a class="src" href="#s-df">[2]</a></td></tr>
+            <tr><th scope="row">哪些端口在监听？</th><td data-label="命令"><code>ss -tulpn</code></td><td data-label="看什么">端口和程序；查看其他用户的程序需要 root <a class="src" href="#s-ss">[3]</a></td></tr>
+            <tr><th scope="row">有多少连接？</th><td data-label="命令"><code>ss -s</code></td><td data-label="看什么">按状态汇总</td></tr>
+            <tr><th scope="row">流量有多大？</th><td data-label="命令">执行两次 <code>cat /proc/net/dev</code></td><td data-label="看什么">两次读数之差 <a class="src" href="#s-net">[4]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Linux 把空闲内存用作文件缓存，所以健康的服务器上 <code>free</code> 很小。<code>available</code> 列估计程序在不使用交换空间的情况下还能拿到多少内存 <a class="src" href="#s-free">[1]</a>。平均负载不仅计入想要 CPU 的任务，还计入等待磁盘的任务 <a class="src" href="#s-load">[5]</a>，所以负载高而 CPU 空闲，问题多半在存储。</p>
+
+      <h2 id="oneline">从你自己的电脑做一次检查</h2>
+      <p>你可以把这些命令放在 <code>ssh</code> 后面，在本地终端得到结果：</p>
+      <pre data-i18n="skip"><code>ssh admin@web01.example.com 'uptime; free -m; df -h -x tmpfs -x devtmpfs; ss -s'</code></pre>
+      <p><code>top</code> 通常绘制整屏画面。批处理模式下它输出纯文本 <a class="src" href="#s-top">[6]</a>，适合日志或脚本：</p>
+      <pre data-i18n="skip"><code>ssh admin@web01.example.com 'top -b -n 1 | head -n 15'</code></pre>
+      <p>要看实时画面，用 <code>-t</code> 请求一个终端：<code>ssh -t admin@web01.example.com top</code>。</p>
+
+      <h2 id="proc">在任何 Linux 上从 /proc 计算 CPU 使用率</h2>
+      <p>小型系统和容器可能没有这些工具。内核自身的计数器总是存在的。<code>/proc/stat</code> 的第一行累加了启动以来所有 CPU 处于各状态的时间 <a class="src" href="#s-stat">[7]</a>，因此 CPU 使用率就是两次读数之差：</p>
+      <pre data-i18n="skip"><code>(head -n 1 /proc/stat; sleep 1; head -n 1 /proc/stat) | awk '
+  { for (i = 2; i &lt;= 9; i++) all[NR] += $i; idle[NR] = $5 + $6 }
+  END { printf "CPU %.0f %%\n", 100 * (1 - (idle[2] - idle[1]) / (all[2] - all[1])) }'</code></pre>
+      <p><code>/proc/meminfo</code> 提供内存的 <code>MemAvailable</code>，<code>/proc/loadavg</code> 提供三个负载数值。读取它们不需要 root。</p>
+
+      <h2 id="repeat">反复查询而不必每次重新登录</h2>
+      <p>每隔几秒新建一个 SSH 连接的循环，会塞满服务器的登录日志，消耗的 CPU 比检查本身还多。让 OpenSSH 复用同一个连接 <a class="src" href="#s-sshcfg">[8]</a>：</p>
+      <pre data-i18n="skip"><code>Host web01
+    HostName web01.example.com
+    User admin
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%C
+    ControlPersist 10m</code></pre>
+      <p>第一次 <code>ssh web01</code> 完成登录；之后十分钟内的连接都走同一个连接。在服务器上，<code>watch -n 2 'free -m; df -h /'</code> 会替你重复执行。</p>
+
+      <h2 id="myxterm">MyXterm 中终端旁的实时数据</h2>
+      <p data-i18n="fact">MyXterm 是适用于 macOS、Windows 和 Linux 的免费开源（Apache-2.0）SSH 客户端和连接管理器。下面的一切都包含在 1.0.0 版中。</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-monitor-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-monitor-dark.webp"><img src="/assets/shots1120/v1-monitor-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 会话树下方的“监视器”面板：最前面标签页中 Linux 主机的 CPU、负载、内存、交换空间、网络、运行时间和磁盘。"></picture></a><figcaption>“监视器”面板显示最前面标签页的主机。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <ul data-i18n="fact">
+      <li><strong>面板。</strong>“视图 › 命令、监视器、命令片段”，然后选“监视器”：CPU、负载、内存、交换空间、网络、运行时间、磁盘，展开列表后还有最忙的进程。</li>
+      <li><strong>无需 agent，无需重新登录。</strong>登录后，一条只读的 Shell 命令通过该标签页自己的 SSH 连接运行，每两秒返回一次结果。主机上不安装任何东西 <a class="src" href="#s-mx">[10]</a>。</li>
+      <li><strong>在状态栏中一直显示。</strong>最前面标签页主机的 CPU、内存、最满的磁盘和网络流量，面板关闭时也显示。点击某个数值即可打开面板。切换标签页后，在该主机返回结果之前显示横线，绝不显示另一台主机的数值。</li>
+      <li><strong>默认保持安静。</strong>后台标签页或最小化窗口不发出任何查询。<q>停止</q>或会话中的开关会关闭该主机的监控，另有一个设置可为所有 PROD 主机关闭监控。</li>
+      </ul>
+      <p data-i18n="fact"><strong>限制。</strong>主机必须是运行 OpenSSH 或 Dropbear 的 Linux，会话必须使用 MyXterm 自己的 SSH 引擎，而不是系统的 <code>ssh</code>。在容器标签页中只有面板显示数值，且是主机的数值。该命令在 Rocky Linux、Debian 和 Alpine 上运行过；面板和状态栏数值在 Windows 11 上配合 Linux 主机试过。</p>
+
+      <h2 id="more">什么时候实时视图不够用</h2>
+      <p>实时视图只显示当下。它无法告诉你昨晚发生了什么，也不会叫醒任何人。为此，应使用能记录历史的系统：Prometheus 配 Node Exporter <a class="src" href="#s-node">[9]</a>、Zabbix、Netdata 或服务商自己的监控。上面的 SSH 命令则用于告警触发后、你想弄清原因的那一刻。</p>
+      <p>要在许多主机上执行同样的检查，见<a href="/zh-cn/articles/run-command-on-multiple-servers">在多台服务器上运行一条命令</a>；管理大量已保存主机，见<a href="/zh-cn/docs/guides/manage-many-ssh-sessions">管理大量 SSH 会话</a>。如果主机在堡垒机后面，先看<a href="/zh-cn/articles/ssh-jump-host-proxyjump">跳板机</a>。</p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">功能与状态</a></p>
+
+      <h2 id="faq">常见问题</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-1">
+        <h3 id="faq-mlso-1">如何查看远程 Linux 服务器的 CPU 使用率？</h3>
+        <p>运行 ssh user@host 'top -b -n 1 | head -n 15' 并读取 CPU 行，或打开会话启动 top。id 值是空闲时间，100 减去 id 就是使用中的比例。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-2">
+        <h3 id="faq-mlso-2">应该看 free 还是 available 内存？</h3>
+        <p>看 available。free 内存不包括文件缓存，程序需要时 Linux 会把缓存还回来。如果 available 长时间接近零且交换空间使用增长，就是内存不足。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-3">
+        <h3 id="faq-mlso-3">通过 SSH 监控服务器需要 root 吗？</h3>
+        <p>CPU、内存、磁盘和网络计数器不需要：任何账户都能读取。要查看其他用户的哪个程序占用了端口或打开了文件，才需要 root。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-4">
+        <h3 id="faq-mlso-4">MyXterm 监控服务器时会在上面安装什么吗？</h3>
+        <p>不会。它只在数值显示在屏幕上时，通过你已有的 SSH 连接运行一条只读的 Shell 命令，并且可以为每个会话关闭。</p>
+      </section>
+
+      <h2 id="sources">来源</h2>
+      <p data-i18n="fact" class="small muted">全部读取于2026年12月26日。示例中的主机和地址是文档专用地址和 <code>example.com</code>。MyXterm 的事实取自其 1.0.0 版的变更日志、用户指南和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-free"><code>free</code> 手册页：<a href="https://man7.org/linux/man-pages/man1/free.1.html">man7.org/linux/man-pages/man1/free.1.html</a></li>
+        <li id="s-df"><code>df</code> 手册页：<a href="https://man7.org/linux/man-pages/man1/df.1.html">man7.org/linux/man-pages/man1/df.1.html</a></li>
+        <li id="s-ss"><code>ss</code> 手册页：<a href="https://man7.org/linux/man-pages/man8/ss.8.html">man7.org/linux/man-pages/man8/ss.8.html</a></li>
+        <li id="s-net"><code>/proc/net/dev</code>：<a href="https://man7.org/linux/man-pages/man5/proc_pid_net.5.html">man7.org/linux/man-pages/man5/proc_pid_net.5.html</a></li>
+        <li id="s-load"><code>/proc/loadavg</code>：<a href="https://man7.org/linux/man-pages/man5/proc_loadavg.5.html">man7.org/linux/man-pages/man5/proc_loadavg.5.html</a></li>
+        <li id="s-top"><code>top</code> 手册页：<a href="https://man7.org/linux/man-pages/man1/top.1.html">man7.org/linux/man-pages/man1/top.1.html</a></li>
+        <li id="s-stat"><code>/proc/stat</code>：<a href="https://man7.org/linux/man-pages/man5/proc_stat.5.html">man7.org/linux/man-pages/man5/proc_stat.5.html</a></li>
+        <li id="s-sshcfg">OpenSSH，<code>ssh_config</code> 手册页（<code>ControlMaster</code>、<code>ControlPersist</code>）：<a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-node">Prometheus，用 Node Exporter 监控 Linux 主机指标：<a href="https://prometheus.io/docs/guides/node-exporter/">prometheus.io/docs/guides/node-exporter</a></li>
+        <li id="s-mx">MyXterm 用户指南，主机监控：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/HOST_MONITOR.md">docs/user/HOST_MONITOR.md</a></li>
+      </ol>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/articles/">文章</a></li>
+            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/articles/monitor-linux-server-over-ssh" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/monitor-linux-server-over-ssh" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/monitor-linux-server-over-ssh" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/monitor-linux-server-over-ssh" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/monitor-linux-server-over-ssh" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/monitor-linux-server-over-ssh" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/monitor-linux-server-over-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/monitor-linux-server-over-ssh" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/monitor-linux-server-over-ssh" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/monitor-linux-server-over-ssh" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
+    </div>
+  </footer>
+</body>
+</html>

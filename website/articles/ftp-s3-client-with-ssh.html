@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>FTP, FTPS and S3 client beside your SSH tabs | MyXterm</title>
+  <meta name="description" content="Which protocol to use for file copies, how to test FTPS and S3 from the command line, and how to open FTP and S3 storage in a tab beside SSH.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/articles/ftp-s3-client-with-ssh">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ftp-s3-client-with-ssh">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:title" content="FTP, FTPS and S3 client beside your SSH tabs | MyXterm">
+  <meta property="og:description" content="Which protocol to use for file copies, how to test FTPS and S3 from the command line, and how to open FTP and S3 storage in a tab beside SSH.">
+  <meta property="og:url" content="https://myxterm.org/articles/ftp-s3-client-with-ssh">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FTP, FTPS and S3 client beside your SSH tabs | MyXterm">
+  <meta name="twitter:description" content="Which protocol to use for file copies, how to test FTPS and S3 from the command line, and how to open FTP and S3 storage in a tab beside SSH.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm articles" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "FTP and S3 beside SSH", "item": "https://myxterm.org/articles/ftp-s3-client-with-ssh"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "FTP, FTPS and S3 storage in the same window as your SSH sessions", "description": "Which protocol to use for file copies, how to test FTPS and S3 from the command line, and how to open FTP and S3 storage in a tab beside SSH.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/ftp-s3-client-with-ssh", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is SFTP the same as FTPS?", "acceptedAnswer": {"@type": "Answer", "text": "No. SFTP is a file protocol inside SSH, on port 22 with your SSH account. FTPS is the old FTP with TLS around it, on port 21 with a certificate. A client for one doesn't speak the other unless it was built for both."}}, {"@type": "Question", "name": "Can I browse an S3 bucket like a folder?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, with a client that shows the shared start of object names as folders. Renaming such a folder means copying every object in it, which is why MyXterm renames files but not folders."}}, {"@type": "Question", "name": "Does MyXterm work with Amazon S3?", "acceptedAnswer": {"@type": "Answer", "text": "There is a choice for it, but it is not verified. It was tested with four S3-compatible servers. For Amazon S3 use the AWS command line, Cyberduck or rclone until that has changed."}}, {"@type": "Question", "name": "Should I still run an FTP server?", "acceptedAnswer": {"@type": "Answer", "text": "Only if a device or partner can't do anything else, and then with FTPS or on a separate network. For people with an account on the server, SFTP needs no extra service and no extra ports."}}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/">MyXterm</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/alternatives">Compare</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/roadmap">Roadmap</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/ar/articles/ftp-s3-client-with-ssh" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ftp-s3-client-with-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ftp-s3-client-with-ssh" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ftp-s3-client-with-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ftp-s3-client-with-ssh" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/ftp-s3-client-with-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ftp-s3-client-with-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ftp-s3-client-with-ssh" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/ftp-s3-client-with-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/download">Download</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.</p><!-- coming:end -->
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / FTP and S3 beside SSH</p>
+      <article class="doc guide">
+      <h1>FTP, FTPS and S3 storage in the same window as your SSH sessions</h1>
+      <p class="guide-meta">By Pavel Stegnii · Published <time datetime="2026-12-26">2026-12-26</time> · <a href="/articles/">All articles</a></p>
+      <div class="tldr">
+        <p><strong>Short answer.</strong> If the server has SSH, copy files with SFTP and leave FTP alone. For hosts that offer only FTP, insist on FTPS, and for buckets use an S3 client. MyXterm 1.0.0 opens all of them in tabs of one window: SFTP beside the terminal, FTP, FTPS and S3 in a two-panel view. If you need S3 every day, a dedicated client can do more.</p>
+      </div>
+
+      <p>Most file work on servers goes over SSH. The rest is a web host that only has FTP, a switch that wants its firmware from an FTP server, or a backup that lands in a bucket. This page says which protocol to pick, how to test it, and which client fits.</p>
+
+      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#which">Which protocol</a></li><li><a href="#test">Test from the shell</a></li><li><a href="#broken">When an upload breaks</a></li><li><a href="#myxterm">FTP and S3 in MyXterm</a></li><li><a href="#other">Better choices for S3 or FTP</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="which">SFTP, FTPS, FTP or S3: which one to use</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Protocol</th><th scope="col">Encrypted</th><th scope="col">Usual port</th><th scope="col">What to know</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SFTP</th><td data-label="Encrypted">Yes, it is part of SSH</td><td data-label="Usual port">22</td><td data-label="What to know">Same account, key and host key as your terminal</td></tr>
+            <tr><th scope="row">FTPS, explicit</th><td data-label="Encrypted">Yes, after <code>AUTH TLS</code> <a class="src" href="#s-ftps">[1]</a></td><td data-label="Usual port">21, plus a port per transfer</td><td data-label="What to know">Needs a certificate; firewalls must allow the passive ports</td></tr>
+            <tr><th scope="row">FTP</th><td data-label="Encrypted">No, the password goes in clear text <a class="src" href="#s-ftpsec">[2]</a></td><td data-label="Usual port">21, plus a port per transfer</td><td data-label="What to know">Only on a network you control</td></tr>
+            <tr><th scope="row">S3</th><td data-label="Encrypted">Yes, with HTTPS</td><td data-label="Usual port">443</td><td data-label="What to know">Objects in buckets; folders are only a shared start of the name <a class="src" href="#s-folders">[3]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>SFTP and FTPS sound alike and have nothing in common. If a provider gives you <q>secure FTP</q>, ask which of the two it is, or try port 22 first.</p>
+
+      <h2 id="test">Test an FTPS or S3 server from the shell</h2>
+      <p>Before you blame a client, look at what the server offers. For FTPS:</p>
+      <pre data-i18n="skip"><code># does it offer TLS, and with which certificate?
+openssl s_client -connect ftp.example.com:21 -starttls ftp
+
+# list the start folder; stop if there is no TLS
+curl --ssl-reqd --user deploy ftp://ftp.example.com/</code></pre>
+      <p>Use <code>--ssl-reqd</code>, not <code>--ssl</code>: the second goes on without encryption when the server has no TLS <a class="src" href="#s-curl">[4]</a>. If the listing hangs after the sign-in, the passive ports are blocked by a firewall.</p>
+      <p>For S3 storage of your own, the AWS command line works with any compatible server when you name its address <a class="src" href="#s-awscli">[5]</a>:</p>
+      <pre data-i18n="skip"><code>aws configure --profile nas          # access key, secret key, region
+aws s3 ls --profile nas --endpoint-url https://nas.example.com:9000
+aws s3 cp backup.tar.zst s3://backup/ --profile nas --endpoint-url https://nas.example.com:9000</code></pre>
+      <p>To copy between a server and a bucket, run the command on the server in an SSH tab. The data then doesn't travel through your computer. <code>rclone</code> does the same job for S3, FTP and SFTP with one syntax <a class="src" href="#s-rclone">[6]</a>.</p>
+
+      <h2 id="broken">What is left when an upload breaks</h2>
+      <ul>
+      <li><strong>FTP and SFTP:</strong> a program that writes directly to the final name leaves half a file there, and the web server may already deliver it. Upload to a temporary name and rename it when it is complete.</li>
+      <li><strong>S3:</strong> an object appears only when the upload is complete. The parts of a broken multipart upload stay in the bucket, though, and Amazon bills them <a class="src" href="#s-s3multi">[7]</a>. A lifecycle rule that deletes incomplete uploads after some days takes care of that <a class="src" href="#s-s3life">[8]</a>.</li>
+      </ul>
+      <pre data-i18n="skip"><code># parts that nobody finished
+aws s3api list-multipart-uploads --bucket backup --profile nas --endpoint-url https://nas.example.com:9000</code></pre>
+
+      <h2 id="myxterm">FTP, FTPS and S3 in MyXterm</h2>
+      <p data-i18n="fact">MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Windows and Linux. Everything below is in version 1.0.0.</p>
+      <p data-i18n="fact">New session › <strong>FTP</strong> or <strong>S3</strong> opens a tab with your computer on the left and the server or the buckets on the right. The session sits in the same tree as your SSH hosts, with the same PROD, STG and LAB labels.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-ftp-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-ftp-dark.webp"><img src="/assets/shots1120/v1-ftp-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="An FTPS server in a MyXterm tab: the files of this computer on the left, the server on the right."></picture></a><figcaption>An FTPS server in a tab; an S3 bucket opens in the same two panels. Demo data. <span class="view-hint">View full window</span></figcaption></figure>
+      <ul data-i18n="fact">
+      <li><strong>FTPS is the default,</strong> and MyXterm never goes on without encryption by itself. Plain FTP is a choice you make for the session, and it asks before the first connection <a class="src" href="#s-mxftp">[9]</a>.</li>
+      <li><strong>Certificates your computer doesn't trust</strong> are shown with their SHA-256 before any password or key is used. If the server later shows another one, MyXterm stops.</li>
+      <li><strong>FTP uploads</strong> go to a temporary name and are renamed at the end. Most FTP servers offer no checksum, so often only the size is compared; the transfer list says what was checked.</li>
+      <li><strong>S3 secret keys</strong> sign the requests and are never sent. <strong>Remember</strong> puts passwords and keys into your system's keychain.</li>
+      <li><strong>S3 storage:</strong> browse, upload, download, rename files and delete. Copying a folder goes through your computer <a class="src" href="#s-mxs3">[10]</a>.</li>
+      </ul>
+      <h3 id="tested">What was tested, and what is missing</h3>
+      <ul data-i18n="fact">
+      <li><strong>S3</strong> was tested against RustFS, SeaweedFS, Garage and Versity S3 Gateway. Amazon S3 itself, MinIO, Ceph, Wasabi, R2 and B2 are not verified. Try it on a bucket you can afford to lose.</li>
+      <li><strong>FTP</strong> was tested against vsftpd and ProFTPD. IIS, FileZilla Server and network equipment are not verified.</li>
+      <li><strong>By hand,</strong> nobody has worked through the windows for writing files yet; those tests were run by programs.</li>
+      <li><strong>Not there:</strong> implicit FTPS (port 990), active mode, resuming a transfer, several parts of one S3 file at once, AWS profiles and SSO, permissions, versions and tags.</li>
+      </ul>
+
+      <h2 id="other">When another client is the better choice</h2>
+      <ul>
+      <li><strong>Cyberduck</strong> (macOS and Windows, open source) covers FTP, SFTP, WebDAV, Amazon S3, Azure, Backblaze B2 and several cloud drives <a class="src" href="#s-cyberduck">[11]</a>.</li>
+      <li><strong>WinSCP</strong> (Windows, open source) covers SFTP, SCP, FTP, WebDAV and S3, and it can be scripted <a class="src" href="#s-winscp">[12]</a>.</li>
+      <li><strong>rclone</strong> (command line, all three systems) is the tool for syncs that run every night.</li>
+      </ul>
+      <p>MyXterm makes sense when SSH is most of your day and FTP or a bucket is the exception, and you want one session tree and one place for passwords.</p>
+      <p>Related: <a href="/articles/sftp-side-panel-ssh-terminal">the SFTP side panel, resuming and many small files</a>, <a href="/articles/free-ssh-client-windows">SSH clients for Windows with SFTP</a> and <a href="/docs/">the MyXterm documentation</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/download">Download MyXterm</a> <a class="btn" href="/docs/features">Features and status</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fscw-1">
+        <h3 id="faq-fscw-1">Is SFTP the same as FTPS?</h3>
+        <p>No. SFTP is a file protocol inside SSH, on port 22 with your SSH account. FTPS is the old FTP with TLS around it, on port 21 with a certificate. A client for one doesn't speak the other unless it was built for both.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fscw-2">
+        <h3 id="faq-fscw-2">Can I browse an S3 bucket like a folder?</h3>
+        <p>Yes, with a client that shows the shared start of object names as folders. Renaming such a folder means copying every object in it, which is why MyXterm renames files but not folders.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fscw-3">
+        <h3 id="faq-fscw-3">Does MyXterm work with Amazon S3?</h3>
+        <p>There is a choice for it, but it is not verified. It was tested with four S3-compatible servers. For Amazon S3 use the AWS command line, Cyberduck or rclone until that has changed.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fscw-4">
+        <h3 id="faq-fscw-4">Should I still run an FTP server?</h3>
+        <p>Only if a device or partner can't do anything else, and then with FTPS or on a separate network. For people with an account on the server, SFTP needs no extra service and no extra ports.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">All read on 26 December 2026. Hosts and addresses in the examples are documentation addresses and <code>example.com</code>. MyXterm facts are from its changelog, user guide and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> for version 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ftps">RFC 4217, Securing FTP with TLS: <a href="https://www.rfc-editor.org/rfc/rfc4217">rfc-editor.org/rfc/rfc4217</a></li>
+        <li id="s-ftpsec">RFC 2577, FTP Security Considerations: <a href="https://www.rfc-editor.org/rfc/rfc2577">rfc-editor.org/rfc/rfc2577</a></li>
+        <li id="s-folders">Amazon S3 user guide, folders: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-folders.html">docs.aws.amazon.com, using-folders</a></li>
+        <li id="s-curl">curl manual page (<code>--ssl</code>, <code>--ssl-reqd</code>): <a href="https://curl.se/docs/manpage.html">curl.se/docs/manpage.html</a></li>
+        <li id="s-awscli">AWS CLI user guide, endpoints: <a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-endpoints.html">docs.aws.amazon.com, cli-configure-endpoints</a></li>
+        <li id="s-rclone">rclone home page: <a href="https://rclone.org/">rclone.org</a></li>
+        <li id="s-s3multi">Amazon S3 user guide, multipart upload: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html">docs.aws.amazon.com, mpuoverview</a></li>
+        <li id="s-s3life">Amazon S3 user guide, deleting incomplete multipart uploads: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html">docs.aws.amazon.com, mpu-abort-incomplete-mpu-lifecycle-config</a></li>
+        <li id="s-mxftp">MyXterm user guide, FTP and FTPS: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/FTP.md">docs/user/FTP.md</a></li>
+        <li id="s-mxs3">MyXterm user guide, S3 storage: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/S3.md">docs/user/S3.md</a></li>
+        <li id="s-cyberduck">Cyberduck home page: <a href="https://cyberduck.io/">cyberduck.io</a></li>
+        <li id="s-winscp">WinSCP introduction: <a href="https://winscp.net/eng/docs/introduction">winscp.net/eng/docs/introduction</a></li>
+      </ol>
+      <p class="updated">Last updated <time datetime="2026-12-26">2026-12-26</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Free and open source forever. No accounts. No telemetry.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/download">Download</a></li>
+            <li><a href="/docs/">Docs</a></li>
+            <li><a href="/alternatives">Compare</a></li>
+            <li><a href="/free">Free forever</a></li>
+            <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/articles/">Articles</a></li>
+            <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
+            <li><a href="/roadmap">Roadmap</a></li>
+            <li><a href="/docs/security">Security</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repository</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Security policy</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Language">
+          <h2 class="footer-h">Language</h2>
+          <ul><li><a href="/articles/ftp-s3-client-with-ssh" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/ar/articles/ftp-s3-client-with-ssh" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/ftp-s3-client-with-ssh" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ftp-s3-client-with-ssh" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ftp-s3-client-with-ssh" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ftp-s3-client-with-ssh" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/ftp-s3-client-with-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ftp-s3-client-with-ssh" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/ftp-s3-client-with-ssh" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/ftp-s3-client-with-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden and KeePassXC are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
+      <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-26">2026-12-26</time></p>
+    </div>
+  </footer>
+</body>
+</html>

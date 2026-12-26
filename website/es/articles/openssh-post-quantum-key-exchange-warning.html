@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm en un Mac: una sesión SSH dividida en dos paneles junto al panel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm en un Mac: el árbol de sesiones, un terminal SSH y el panel Files (SFTP) en una sola ventana.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Aviso SSH «not using a post-quantum key exchange» | MyXterm">
   <meta name="twitter:description" content="Qué significa el aviso de OpenSSH «not using a post-quantum key exchange algorithm», la solución en el servidor y cómo silenciarlo para un solo host.">
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Artículos", "item": "https://myxterm.org/es/articles/"}, {"@type": "ListItem", "position": 3, "name": "Aviso de intercambio de claves poscuántico", "item": "https://myxterm.org/es/articles/openssh-post-quantum-key-exchange-warning"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "«** WARNING: connection is not using a post-quantum key exchange algorithm»: qué significa y qué hacer", "description": "Qué significa el aviso de OpenSSH «not using a post-quantum key exchange algorithm», la solución en el servidor y cómo silenciarlo para un solo host.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/openssh-post-quantum-key-exchange-warning", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "«** WARNING: connection is not using a post-quantum key exchange algorithm»: qué significa y qué hacer", "description": "Qué significa el aviso de OpenSSH «not using a post-quantum key exchange algorithm», la solución en el servidor y cómo silenciarlo para un solo host.", "datePublished": "2026-12-04", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/openssh-post-quantum-key-exchange-warning", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Es insegura mi conexión SSH si veo el aviso poscuántico?", "acceptedAnswer": {"@type": "Answer", "text": "No frente a los atacantes de hoy. La sesión está cifrada con un intercambio de claves clásico que los equipos actuales no pueden romper. El aviso trata de alguien que grabe el tráfico ahora y lo descifre más adelante con una máquina cuántica, así que importa sobre todo para datos que deben seguir siendo secretos durante muchos años."}}, {"@type": "Question", "name": "¿Cómo desactivo el aviso poscuántico para un solo host?", "acceptedAnswer": {"@type": "Answer", "text": "En ~/.ssh/config, añadir WarnWeakCrypto no-pq-kex dentro de un bloque Host o Match host para ese servidor, o pasar -o WarnWeakCrypto=no-pq-kex en la línea de comandos. Actualizar el servidor a OpenSSH 9.0 o posterior elimina la causa en lugar del mensaje."}}, {"@type": "Question", "name": "¿Por qué no veo el aviso en macOS?", "acceptedAnswer": {"@type": "Answer", "text": "macOS define KexAlgorithms en /etc/ssh/crypto.conf para dar preferencia a ecdh-sha2-nistp256, y OpenSSH solo avisa cuando KexAlgorithms no se ha definido en la configuración. En macOS 26.6, el ssh de serie negoció ese método clásico sin ningún aviso, incluso con un servidor que admite mlkem768x25519-sha256."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/es/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/es/features">Funciones</a></li>
           <li><a href="/es/docs/">Documentación</a></li>
           <li><a href="/es/articles/" aria-current="true">Artículos</a></li>
           <li><a href="/es/alternatives">Comparativa</a></li>
@@ -70,11 +71,12 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/openssh-post-quantum-key-exchange-warning" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/openssh-post-quantum-key-exchange-warning" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/openssh-post-quantum-key-exchange-warning" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/articles/openssh-post-quantum-key-exchange-warning" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/openssh-post-quantum-key-exchange-warning" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/openssh-post-quantum-key-exchange-warning" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/openssh-post-quantum-key-exchange-warning" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/openssh-post-quantum-key-exchange-warning" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/openssh-post-quantum-key-exchange-warning" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/es/download">Descargar</a>
-      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/features">Funciones</a><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 está previsto para el 27 de diciembre de 2026. Estas páginas ya lo describen. Hasta entonces se puede descargar 0.1.5, que no tiene todo lo que se muestra aquí.</p><!-- coming:end -->
       <p class="i18n-note" role="note">El gestor de incidencias (issues) de GitHub está en inglés. Las incidencias se leen en inglés (también se aceptan en ruso).</p>
       <p class="breadcrumbs"><a href="/es/">Inicio</a> / <a href="/es/articles/">Artículos</a> / Aviso de intercambio de claves poscuántico</p>
       <article class="doc guide">
@@ -134,10 +136,10 @@
       <h2 id="myxterm">Qué ofrece MyXterm</h2>
       <p data-i18n="fact">MyXterm es el cliente SSH gratuito y de código abierto que desarrollamos; su última versión estable es la <data class="rel" value="v0.1.5">v0.1.5</data>. Tiene dos motores SSH, y aquí se comportan de forma distinta.</p>
       <ul data-i18n="fact">
-        <li><strong>El motor integrado</strong> (el predeterminado en Windows) ofrece primero <code>mlkem768x25519-sha256</code>, después <code>curve25519-sha256</code>, las curvas ECDH de NIST y los grupos Diffie-Hellman con SHA-2; una prueba unitaria fija ese orden <a class="src" href="#s-client">[6]</a>. Negoció el híbrido con github.com y gitlab.com en nuestra prueba de interoperabilidad del 28 de noviembre de 2026 <a class="src" href="#s-interop">[7]</a>. No ofrece <code>sntrup761x25519-sha512</code>. No muestra ningún aviso propio cuando un servidor solo admite intercambio de claves clásico, y la aplicación todavía no muestra el algoritmo negociado; un panel de diagnóstico de la conexión está <span class="st st-planned">previsto</span> <span class="id">SSH-002</span>.</li>
+        <li><strong>El motor integrado</strong> (el predeterminado en Windows) ofrece primero <code>mlkem768x25519-sha256</code>, después <code>curve25519-sha256</code>, las curvas ECDH de NIST y los grupos Diffie-Hellman con SHA-2; una prueba unitaria fija ese orden <a class="src" href="#s-client">[6]</a>. Negoció el híbrido con github.com y gitlab.com en nuestra prueba de interoperabilidad del 28 de noviembre de 2026 <a class="src" href="#s-interop">[7]</a>. No ofrece <code>sntrup761x25519-sha512</code>. No muestra ningún aviso propio cuando un servidor solo admite intercambio de claves clásico, y la aplicación no muestra el algoritmo negociado. Desde la versión 1.0.0, cuando el servidor y MyXterm no tienen ningún algoritmo en común, la pestaña indica lo que ofreció cada lado.</li>
         <li><strong>El OpenSSH del sistema</strong> (el predeterminado en macOS y Linux) es el propio <code>ssh</code> del sistema en una pestaña. Se ven exactamente los mismos avisos que mostraría un terminal, las líneas <code>WarnWeakCrypto</code> se aplican y, en un Mac, también se aplica el orden de Apple descrito arriba. MyXterm no lo sobrescribe <a class="src" href="#s-features">[8]</a>.</li>
       </ul>
-      <p data-i18n="fact">Un ajuste para ordenar los algoritmos por sesión todavía no está construido <span class="st st-partial">parcial</span> <span class="id">SSH-106</span>.</p>
+      <p data-i18n="fact">Un ajuste para ordenar los algoritmos por sesión todavía no está construido.</p>
 
       <h2 id="faq">Preguntas frecuentes</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-pq-1">
@@ -165,7 +167,7 @@
         <li id="s-interop">Prueba pública de interoperabilidad de MyXterm, 28 de noviembre de 2026: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/PUBLIC_INTEROP_2026-11-28.md">docs/testing/PUBLIC_INTEROP_2026-11-28.md</a></li>
         <li id="s-features">Lista de funciones de MyXterm, SSH-106 y SSH-002: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
       </ol>
-      <p class="updated">Última actualización: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
       </article>
     </div>
   </main>
@@ -177,13 +179,14 @@
           <h2 class="footer-h">Sitio</h2>
           <ul>
             <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/features">Funciones</a></li>
             <li><a href="/es/docs/">Documentación</a></li>
             <li><a href="/es/alternatives">Comparativa</a></li>
             <li><a href="/es/free">Gratuito para siempre</a></li>
             <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/articles/mobaxterm-for-mac">Alternativas a MobaXterm para Mac comparadas</a></li>
             <li><a href="/es/docs/guides/">Guías</a></li>
             <li><a href="/es/articles/">Artículos</a></li>
-            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
             <li><a href="/es/faq">Preguntas frecuentes</a></li>
             <li><a href="/es/news">Noticias</a></li>
             <li><a href="/es/roadmap">Hoja de ruta</a></li>
@@ -214,7 +217,7 @@
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>OpenSSH es un proyecto de la OpenBSD Foundation. GitHub y GitLab son marcas comerciales de sus propietarios. Se mencionan solo para describir la compatibilidad.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

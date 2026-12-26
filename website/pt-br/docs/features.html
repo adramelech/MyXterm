@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>Recursos do cliente SSH e status | Documentação do MyXterm</title>
+  <title>Status dos recursos por ID | Documentação do MyXterm</title>
   <meta data-i18n="fact" name="description" content="O que já funciona no MyXterm, com totais por status e a lista de recursos acompanhados no features.toml.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
@@ -32,20 +32,20 @@
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="Recursos do cliente SSH e status | Documentação do MyXterm">
+  <meta property="og:title" content="Status dos recursos por ID | Documentação do MyXterm">
   <meta property="og:description" content="O que já funciona no MyXterm, com totais por status e a lista de recursos acompanhados no features.toml.">
   <meta property="og:url" content="https://myxterm.org/pt-br/docs/features">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm no Mac: uma sessão SSH dividida em dois painéis ao lado do painel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm no Mac: a árvore de sessões, um terminal SSH e o painel Files (SFTP) em uma só janela.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Recursos do cliente SSH e status | Documentação do MyXterm">
+  <meta name="twitter:title" content="Status dos recursos por ID | Documentação do MyXterm">
   <meta name="twitter:description" content="O que já funciona no MyXterm, com totais por status e a lista de recursos acompanhados no features.toml.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Documentação", "item": "https://myxterm.org/pt-br/docs/"}, {"@type": "ListItem", "position": 2, "name": "Recursos e status", "item": "https://myxterm.org/pt-br/docs/features"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Documentação", "item": "https://myxterm.org/pt-br/docs/"}, {"@type": "ListItem", "position": 2, "name": "Status dos recursos por ID", "item": "https://myxterm.org/pt-br/docs/features"}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "O Google Analytics está ativado neste navegador.", "analytics_off": "Você desativou: o Google Analytics está desligado neste navegador.", "analytics_gpc": "O seu navegador envia o Global Privacy Control, então o Google Analytics está desligado.", "analytics_opt_out": "Desativar a análise", "analytics_opt_in": "Reativar a análise"}</script>
 </head>
 <body>
@@ -55,6 +55,7 @@
       <a class="wordmark" href="/pt-br/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/pt-br/features">Recursos</a></li>
           <li><a href="/pt-br/docs/" aria-current="true">Documentação</a></li>
           <li><a href="/pt-br/articles/">Artigos</a></li>
           <li><a href="/pt-br/alternatives">Comparação</a></li>
@@ -67,23 +68,24 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Português (Brasil) PT-BR"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-code" aria-hidden="true">PT-BR</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/docs/features" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/features" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/features" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/features" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/features" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/features" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ru/docs/features" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/features" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/docs/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/pt-br/download">Baixar</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/features">Recursos</a><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">O MyXterm 1.0.0 está previsto para 27 de dezembro de 2026. Estas páginas já o descrevem. Até lá, você pode baixar a 0.1.5, que ainda não tem tudo o que aparece aqui.</p><!-- coming:end -->
       <p class="i18n-note" role="note">O rastreador de issues no GitHub está em inglês. As issues são lidas em inglês (em russo também são aceitas).</p>
-      <p data-i18n="fact" class="breadcrumbs"><a href="/pt-br/docs/">Documentação</a> / Recursos e status</p>
-      <details class="docs-mobile"><summary>Menu da documentação</summary>      <nav class="docs-nav" aria-label="Páginas da documentação (celular)"><ul><li><a href="/pt-br/docs/">Visão geral</a></li><li><a href="/pt-br/docs/getting-started">Primeiros passos</a></li><li><a href="/pt-br/docs/guides/">Guias</a></li><li><a href="/pt-br/docs/features" aria-current="page">Recursos e status</a></li><li><a href="/pt-br/docs/roadmap">Roadmap</a></li><li><a href="/pt-br/docs/security">Modelo de segurança</a></li><li><a href="/pt-br/docs/contributing">Como contribuir</a></li><li><a href="/pt-br/docs/changelog">Notas de versão</a></li></ul></nav></details>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/pt-br/docs/">Documentação</a> / Status dos recursos por ID</p>
+      <details class="docs-mobile"><summary>Menu da documentação</summary>      <nav class="docs-nav" aria-label="Páginas da documentação (celular)"><ul><li><a href="/pt-br/docs/">Visão geral</a></li><li><a href="/pt-br/docs/getting-started">Primeiros passos</a></li><li><a href="/pt-br/docs/guides/">Guias</a></li><li><a href="/pt-br/docs/features" aria-current="page">Status dos recursos por ID</a></li><li><a href="/pt-br/docs/roadmap">Roadmap</a></li><li><a href="/pt-br/docs/security">Modelo de segurança</a></li><li><a href="/pt-br/docs/contributing">Como contribuir</a></li><li><a href="/pt-br/docs/changelog">Notas de versão</a></li></ul></nav></details>
       <div data-i18n="fact" class="docs-layout">
-      <nav class="docs-nav" aria-label="Páginas da documentação"><ul><li><a href="/pt-br/docs/">Visão geral</a></li><li><a href="/pt-br/docs/getting-started">Primeiros passos</a></li><li><a href="/pt-br/docs/guides/">Guias</a></li><li><a href="/pt-br/docs/features" aria-current="page">Recursos e status</a></li><li><a href="/pt-br/docs/roadmap">Roadmap</a></li><li><a href="/pt-br/docs/security">Modelo de segurança</a></li><li><a href="/pt-br/docs/contributing">Como contribuir</a></li><li><a href="/pt-br/docs/changelog">Notas de versão</a></li></ul></nav>
+      <nav class="docs-nav" aria-label="Páginas da documentação"><ul><li><a href="/pt-br/docs/">Visão geral</a></li><li><a href="/pt-br/docs/getting-started">Primeiros passos</a></li><li><a href="/pt-br/docs/guides/">Guias</a></li><li><a href="/pt-br/docs/features" aria-current="page">Status dos recursos por ID</a></li><li><a href="/pt-br/docs/roadmap">Roadmap</a></li><li><a href="/pt-br/docs/security">Modelo de segurança</a></li><li><a href="/pt-br/docs/contributing">Como contribuir</a></li><li><a href="/pt-br/docs/changelog">Notas de versão</a></li></ul></nav>
       <article>
 <nav class="on-this-page" aria-label="Nesta página"><strong>Nesta página</strong><ul><li><a href="#numbers">Números</a></li><li><a href="#today">O que já funciona</a></li><li><a href="#all">Todos os recursos acompanhados</a></li></ul></nav>
-      <h1>Recursos e status</h1>
+      <h1>Status dos recursos por ID</h1>
       
-      <p data-i18n="fact" class="doc-meta">Fontes: <a href="https://github.com/adramelech/MyXterm/blob/main/README.md">README.md</a> (o que já funciona), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (números gerados) e <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (cada recurso, com critérios de aceitação), gerado no commit <code>d3c5c87</code>. O repositório está sempre mais atualizado que esta página.</p>
+      <p data-i18n="fact" class="doc-meta">Fontes: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (números gerados) e <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (cada recurso, com critérios de aceitação), gerado no commit <code class="features-commit">a98e805b</code>. O repositório pode estar mais atualizado que esta página.</p>
 
-      <p data-i18n="fact" class="lede">O MyXterm acompanha cada recurso com critérios de aceitação. Os números são contados a partir de <code>features.toml</code> a cada build do site; as tabelas de recursos mais abaixo são um retrato do commit indicado acima.</p>
+      <p data-i18n="fact" class="lede">O MyXterm acompanha cada recurso com critérios de aceitação, e esta página mostra o estado de cada um por ID. Para um passeio em linguagem simples, leia <a href="/pt-br/features">o que o MyXterm faz</a>. Os números são contados a partir de <code>features.toml</code> a cada build do site; as tabelas de recursos mais abaixo são um retrato do commit indicado acima.</p>
 
       <h2 id="numbers">Números</h2>
       <p data-i18n="fact">Contados a partir de <code>features.toml</code> a cada build do site. <q>Parcial</q> quer dizer que funciona, mas ainda não cumpre tudo o que a especificação prevê; <q>verificado</q> quer dizer implementado, com os testes passando em todas as plataformas a que se aplica.</p>
@@ -91,78 +93,83 @@
         <table>
           <thead><tr><th scope="col">Nível</th><th scope="col" class="num">Total</th><th scope="col" class="num">Planejados</th><th scope="col" class="num">Em andamento</th><th scope="col" class="num">Parciais</th><th scope="col" class="num">Implementados</th><th scope="col" class="num">Verificados</th></tr></thead>
           <tbody>
-            <tr><th scope="row">P0 (v1.0)</th><td class="num"><data class="fcount" value="P0">98</data></td><td class="num"><data class="fcount" value="P0:planned">27</data></td><td class="num"><data class="fcount" value="P0:in_progress">1</data></td><td class="num"><data class="fcount" value="P0:partial">69</data></td><td class="num"><data class="fcount" value="P0:implemented">1</data></td><td class="num"><data class="fcount" value="P0:verified">0</data></td></tr>
-            <tr><th scope="row">P1</th><td class="num"><data class="fcount" value="P1">97</data></td><td class="num"><data class="fcount" value="P1:planned">60</data></td><td class="num"><data class="fcount" value="P1:in_progress">1</data></td><td class="num"><data class="fcount" value="P1:partial">21</data></td><td class="num"><data class="fcount" value="P1:implemented">15</data></td><td class="num"><data class="fcount" value="P1:verified">0</data></td></tr>
-            <tr><th scope="row">P2</th><td class="num"><data class="fcount" value="P2">62</data></td><td class="num"><data class="fcount" value="P2:planned">51</data></td><td class="num"><data class="fcount" value="P2:in_progress">2</data></td><td class="num"><data class="fcount" value="P2:partial">5</data></td><td class="num"><data class="fcount" value="P2:implemented">4</data></td><td class="num"><data class="fcount" value="P2:verified">0</data></td></tr>
-            <tr><th scope="row">Todos</th><td class="num"><data class="fcount" value="total">257</data></td><td class="num"><data class="fcount" value="planned">138</data></td><td class="num"><data class="fcount" value="in_progress">4</data></td><td class="num"><data class="fcount" value="partial">95</data></td><td class="num"><data class="fcount" value="implemented">20</data></td><td class="num"><data class="fcount" value="verified">0</data></td></tr>
+            <tr><th scope="row">P0</th><td class="num"><data class="fcount" value="P0">98</data></td><td class="num"><data class="fcount" value="P0:planned">14</data></td><td class="num"><data class="fcount" value="P0:in_progress">3</data></td><td class="num"><data class="fcount" value="P0:partial">76</data></td><td class="num"><data class="fcount" value="P0:implemented">5</data></td><td class="num"><data class="fcount" value="P0:verified">0</data></td></tr>
+            <tr><th scope="row">P1</th><td class="num"><data class="fcount" value="P1">107</data></td><td class="num"><data class="fcount" value="P1:planned">32</data></td><td class="num"><data class="fcount" value="P1:in_progress">4</data></td><td class="num"><data class="fcount" value="P1:partial">44</data></td><td class="num"><data class="fcount" value="P1:implemented">27</data></td><td class="num"><data class="fcount" value="P1:verified">0</data></td></tr>
+            <tr><th scope="row">P2</th><td class="num"><data class="fcount" value="P2">65</data></td><td class="num"><data class="fcount" value="P2:planned">40</data></td><td class="num"><data class="fcount" value="P2:in_progress">3</data></td><td class="num"><data class="fcount" value="P2:partial">14</data></td><td class="num"><data class="fcount" value="P2:implemented">8</data></td><td class="num"><data class="fcount" value="P2:verified">0</data></td></tr>
+            <tr><th scope="row">Todos</th><td class="num"><data class="fcount" value="total">270</data></td><td class="num"><data class="fcount" value="planned">86</data></td><td class="num"><data class="fcount" value="in_progress">10</data></td><td class="num"><data class="fcount" value="partial">134</data></td><td class="num"><data class="fcount" value="implemented">40</data></td><td class="num"><data class="fcount" value="verified">0</data></td></tr>
           </tbody>
         </table>
       </div>
       <p data-i18n="fact" class="small muted">Os requisitos de regressão e os defeitos (<code>bugs.toml</code>) são contados em <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>.</p>
 
       <h2 id="today">O que já funciona</h2>
-      <p data-i18n="fact">Tudo isso está no release atual para macOS, Windows e Linux. O que vale para um só sistema diz isso.</p>
+      <p data-i18n="fact">Em resumo; <a href="/pt-br/features">o passeio</a> mostra onde encontrar cada função. Tudo aqui está na versão atual para macOS, Windows e Linux, a menos que cite um só sistema. <q>Partial</q> significa que funciona e que algo do seu plano escrito ainda está por vir.</p>
       <div data-i18n="fact" class="grid">
-        <div class="card"><h3>Terminal</h3><ul>
-          <li>Terminal renderizado na GPU, shells locais (zsh, bash, fish, PowerShell, detecção do WSL), abas e painéis divididos.</li>
-          <li>Um menu de aba (renomear, duplicar, desconectar mantendo a aba, fechar as outras abas, copiar o comando SSH); as abas se reordenam arrastando ou pelo teclado.</li>
-          <li>Busca no histórico de rolagem, uma proteção de colagem (pergunta antes de colar várias linhas; em PROD, antes de qualquer colagem com quebra de linha), acompanhamento do diretório de trabalho, zoom de fonte por painel.</li>
-          <li>Copiar e colar com <kbd>Ctrl+Shift+C</kbd> / <kbd>Ctrl+Shift+V</kbd> (⌘C / ⌘V no Mac); opcionalmente, copiar ao selecionar, colar com um botão do mouse e, no Windows e no Linux, copiar uma seleção com <kbd>Ctrl+C</kbd> e colar com <kbd>Ctrl+V</kbd>. Nenhuma dessas opções vale nas sessões PROD (<a href="/pt-br/docs/getting-started#copy-paste">como funciona</a>).</li>
-          <li>Os links que os programas imprimem (OSC 8) mostram o endereço real antes de qualquer coisa abrir; as marcas de comandos (OSC 133) saltam entre prompts e copiam a saída do último comando.</li>
-          <li>Programas em um servidor podem copiar para sua área de transferência (OSC 52) somente logo depois de você digitar naquele painel; ⌘-clique ou Ctrl-clique abre endereços web.</li>
-          <li>Log de sessão com configurações por sessão (pasta, modelo de nome de arquivo, acréscimo ou arquivo novo, carimbos de data e hora) e salvar a saída em um arquivo de texto ou HTML.</li>
-          <li>Destaque da saída: erros, avisos, mudanças de estado e endereços.</li>
-          <li>O mouse em programas que o pedem, como Midnight Commander, htop, vim e tmux; segure Shift para selecionar texto ou rolar para trás como de costume.</li>
-          <li>A janela reabre com o último tamanho, posição e tela, maximizada ou em tela cheia se estava.</li>
+        <div class="card"><h3><a href="/pt-br/features#terminal">Terminal</a></h3><ul>
+          <li>Shells locais, abas, painéis divididos e abas em janelas próprias.</li>
+          <li>Busca na saída, destaque com suas próprias palavras, modo de cópia, horário das linhas e linhas longas sem quebra.</li>
+          <li>Verificação da colagem, histórico de colagem, histórico de comandos e sugestões de comandos (desativadas por padrão).</li>
+          <li>Alertas de abas em segundo plano, uma configuração de campainha, somente observação, logs de sessão e saída salva.</li>
+          <li>Links que os programas imprimem (OSC 8) mostram o endereço real antes de qualquer coisa abrir; um servidor pode copiar para sua área de transferência (OSC 52) somente logo depois de você digitar naquele painel.</li>
         </ul></div>
-        <div class="card"><h3>SSH</h3><ul>
-          <li>OpenSSH do sistema ou o motor integrado (russh) com login dentro do painel: senha, keyboard-interactive/MFA, chaves, agente.</li>
-          <li>Cartão da chave de host com impressão digital; uma chave alterada bloqueia a conexão.</li>
-          <li>Cadeias de ProxyJump; importação do <code>~/.ssh/config</code> que resolve cada host como o <code>ssh</code> faz, <code>ProxyCommand</code> incluído, e deixa de fora um host cuja rota não tem certeza.</li>
-          <li>Proxies SOCKS5, HTTP CONNECT e de comando antes do primeiro salto; um proxy que falha nunca recorre a uma conexão direta.</li>
-          <li>Encaminhamento X11 nos dois motores SSH, não confiável por padrão; o MyXterm encontra o servidor X local (XQuartz, Xorg ou XWayland, WSLg, VcXsrv).</li>
-          <li>Uma aba de chaves SSH: suas chaves com impressões digitais, geração de chaves Ed25519, ECDSA e RSA, as chaves do agente, um gerenciador de hosts conhecidos e a instalação de uma chave pública em um host (como o <code>ssh-copy-id</code>).</li>
-          <li>Lembrar esta senha: guardada no chaveiro do sistema só depois que o servidor a aceitou, com o motor integrado e, no macOS e no Linux, com o ssh do sistema.</li>
-          <li>Barra de reconexão: no mesmo painel, com o histórico de rolagem preservado e honesta sobre o processo perdido.</li>
+        <div class="card"><h3><a href="/pt-br/features#ssh">SSH</a></h3><ul>
+          <li>O OpenSSH do sistema ou o motor integrado, com autenticação dentro do painel.</li>
+          <li>Senhas, keyboard-interactive, códigos de uso único, chaves (OpenSSH, PEM, PuTTY), certificados e agentes.</li>
+          <li>Jump hosts, SOCKS5, HTTP CONNECT e comandos de proxy. Um proxy que falha nunca recorre a uma conexão direta.</li>
+          <li>Redirecionamento X11 e um servidor X experimental no Windows (desativado por padrão, ausente na versão da Store).</li>
+          <li>Detalhes da conexão com a etapa que falhou, reconexão no mesmo painel, algoritmos legados por sessão.</li>
         </ul></div>
-        <div class="card"><h3>Arquivos (SFTP)</h3><ul>
-          <li>O painel Files abre sozinho em abas SSH, vinculado à conexão da própria aba, nunca deduzido do texto do prompt.</li>
-          <li>Seguir a pasta do terminal: a partir do OSC 7 ou, em servidores Linux, perguntando ao servidor em um canal próprio, sem digitar no terminal.</li>
-          <li>Um Commander de dois painéis (local e remoto, no estilo Total Commander).</li>
-          <li>Transferências verificadas: arquivo temporário mais renomeação atômica, verificação SHA-256, sucesso só depois da verificação. Cartões de conflito com «aplicar a todos». Os uploads mantêm mais dados em trânsito com servidores distantes, e links lentos não falham mais por tempo esgotado (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/SFTP_SCALE_2026-11-30.md">resultados lado a lado com o OpenSSH</a>).</li>
-          <li>Modo SCP para dispositivos sem SFTP: um arquivo por vez, por caminho digitado, sem navegação de pastas.</li>
-          <li>ZMODEM no terminal: <code>sz</code> e <code>rz</code> em abas SSH, Telnet e seriais, sem precisar de SFTP (XMODEM e YMODEM ainda não).</li>
+        <div class="card"><h3><a href="/pt-br/features#files">Arquivos</a></h3><ul>
+          <li>Painel Files na própria conexão da aba e o Commander de dois painéis.</li>
+          <li>Transferências por um arquivo temporário com verificação SHA-256 (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/SFTP_SCALE_2026-11-30.md">medidas ao lado do OpenSSH</a>); pausar, retomar e tentar de novo.</li>
+          <li>Pré-visualização, edição no seu próprio editor, comparação de duas pastas, arquivos como root.</li>
+          <li>FTP e FTPS, armazenamento S3 (o Amazon S3 em si não verificado), SCP para equipamentos sem SFTP, ZMODEM.</li>
         </ul></div>
-        <div class="card"><h3>Sessões</h3><ul>
-          <li>Um armazenamento de sessões projetado para mais de 10.000 hosts: pastas, ambientes (PROD / STG / LAB / personalizado), favoritos, recentes (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">índice da barra lateral medido com 10.000 sessões</a>; o quadro dentro do aplicativo ainda não foi medido).</li>
-          <li>Visualização em grade e em lista. Conexão rápida e colar-para-conectar.</li>
-          <li>Importação do MobaXterm (sessões SSH, RDP e VNC), PuTTY, SecureCRT e da configuração do OpenSSH (Royal TS planejado).</li>
+        <div class="card"><h3><a href="/pt-br/features#desktop">Áreas de trabalho remotas</a></h3><ul>
+          <li>RDP em uma aba, com área de transferência, som e pastas compartilhadas (os dois últimos desativados por padrão).</li>
+          <li>VNC em uma aba, por enquanto sem área de transferência nem transferência de arquivos.</li>
+          <li>Os programas do próprio sistema como opção. Eles nunca recebem uma senha na linha de comando.</li>
+          <li>A página web de um equipamento em uma aba, somente no macOS.</li>
         </ul></div>
-        <div class="card"><h3>Credenciais</h3><ul>
-          <li>Credenciais nomeadas no chaveiro do sistema; uma alteração atualiza todas as sessões que a usam.</li>
-          <li>Provedores externos opcionais: CLIs do 1Password, Bitwarden e KeePassXC.</li>
+        <div class="card"><h3><a href="/pt-br/features#sessions">Sessões</a></h3><ul>
+          <li>Pastas, ícones, ambientes, buscas salvas e workspaces, projetados para mais de 10.000 sessões (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">índice medido com 10.000</a>).</li>
+          <li>Importação do MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, KiTTY, SuperPuTTY, RDCMan, arquivos <code>.rdp</code>, tabelas CSV e <code>~/.ssh/config</code>.</li>
+          <li>Consoles seriais, Telnet (marcado como não criptografado) e mosh.</li>
         </ul></div>
-        <div class="card"><h3>Mais protocolos e ferramentas</h3><ul>
-          <li>Túneis SSH (local / remoto / SOCKS) com detecção de conflitos. Os listeners usam loopback por padrão.</li>
-          <li>Consoles seriais, Telnet (marcado como não criptografado), mosh.</li>
-          <li>As sessões RDP abrem por padrão em uma aba integrada do MyXterm, e o app RDP do sistema continua como opção; o VNC abre no cliente do sistema. Um cliente do sistema nunca recebe uma senha na linha de comando. Endereços <code>rdp://</code> e <code>vnc://</code> funcionam na caixa Connect.</li>
-          <li>Run command on hosts: um comando em vários hosts SSH, com prévia, um host canário primeiro, PROD por último com uma marcação para cada um, e um registro de auditoria.</li>
-          <li>Caixa de ferramentas de rede: ping, traceroute, consulta DNS, verificação de porta TCP, Wake-on-LAN.</li>
-          <li>FTP/FTPS: o núcleo do protocolo e o motor de transferência já existem (só TLS explícito, sem downgrade, protegido contra injeção); a integração com o aplicativo é o próximo passo.</li>
+        <div class="card"><h3><a href="/pt-br/features#watch">Servidores e redes</a></h3><ul>
+          <li>Monitor de hosts para hosts Linux, contêineres (docker, podman) e sessões tmux.</li>
+          <li>Túneis, redirecionamentos por sessão, ping, traceroute, DNS, verificação de portas, Wake-on-LAN e as portas em uso neste computador.</li>
+          <li>Executar comando em hosts, multi-input e snippets.</li>
         </ul></div>
-        <div class="card"><h3>Aplicativo</h3><ul>
-          <li>Temas escuro, claro e de alto contraste.</li>
-          <li>Uma barra de comandos que pode ser fixada ou ocultada, menus gerados a partir de uma única tabela de comandos e uma paleta de comandos.</li>
-          <li>Configurações com busca, notificações rápidas (toasts), JetBrains Mono incluída.</li>
-          <li>Uma verificação de atualizações que vem ativada por padrão e pode ser desativada; builds de prévia nunca são oferecidos como atualizações.</li>
-          <li>Modo portátil para o <code>.zip</code> do Windows e o <code>.tar.gz</code> do Linux: dados numa pasta ao lado do programa (verificado na CI).</li>
+        <div class="card"><h3><a href="/pt-br/features#safety">Segurança</a></h3><ul>
+          <li>Uma faixa de identidade em cada painel remoto; PROD por extenso.</li>
+          <li>Uma chave de host alterada bloqueia a conexão.</li>
+          <li>Senhas salvas somente no chaveiro do sistema.</li>
+          <li>Modo offline e uma página que lista todos os arquivos que o MyXterm mantém.</li>
+        </ul></div>
+        <div class="card"><h3><a href="/pt-br/features#look">Aparência, backups e agentes</a></h3><ul>
+          <li>Temas, imagens de fundo, seus próprios atalhos, oito idiomas de interface, tamanho de 100 a 200 %.</li>
+          <li>Backups neste computador; sincronização por uma pasta sua (desativada por padrão).</li>
+          <li>Agentes de IA via MCP: uma prévia no macOS e no Linux, desativada por padrão, nunca em hosts PROD.</li>
+          <li>Modo portátil para o <code>.zip</code> do Windows e o <code>.tar.gz</code> do Linux.</li>
         </ul></div>
       </div>
 
       <h2 id="all">Todos os recursos acompanhados</h2>
-      <p data-i18n="fact">Cada linha do <code>features.toml</code>, agrupada por área. O nível P0 é o escopo da v1.0; P1 e P2 vêm depois (<a href="/pt-br/docs/roadmap">roadmap</a>). Os critérios de aceitação e as notas de cada ID estão no arquivo de origem.</p>
+      <p data-i18n="fact">Cada linha de <code>features.toml</code>, agrupada por área. Os níveis são a ordem de trabalho, não o conteúdo de uma versão: a 1.0.0 tem recursos dos três, e alguns de P0 ainda estão abertos (<a href="/pt-br/docs/roadmap">marcos</a>). Os critérios de aceitação e as notas de cada ID estão no arquivo-fonte.</p>
 <p class="small muted">Abra uma área para ver os recursos dela.</p>
-<details class="area" id="area-app"><summary><h3>app <span class="muted small">(22: 1 implementado, 1 em andamento, 7 parciais, 13 planejados)</span></h3></summary>
+<!-- features:tables:begin -->
+<details class="area" id="area-ai"><summary><h3>ai <span class="muted small">(1: 1 planejado)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos na área ai" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td class="id">AI-001</td><td>Assistente de IA local opcional (desativado por padrão, sem nenhum elemento na interface quando desativado)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-app"><summary><h3>app <span class="muted small">(31: 7 implementados, 1 em andamento, 16 parciais, 7 planejados)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área app" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
@@ -172,23 +179,32 @@
 <tr><td class="id">APP-003</td><td>Densidades Compacta/Confortável/Espaçosa e níveis de interface Full/Compact/Focus</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">APP-004</td><td>Caixa de comandos (paleta + «Ir para» unificados, Cmd+K / Ctrl+Shift+K)</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">APP-005</td><td>Barra de status, central de notificações, toasts que não bloqueiam</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">APP-006</td><td>Tela de primeira execução (sem conta) com aviso sobre a verificação de atualizações e ofertas de importação</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">APP-006</td><td>Tela de primeira execução (sem conta) com consentimento para atualizações e ofertas de importação</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">APP-007</td><td>Configurações com busca por sinônimos, redefinição, indicadores de reinício/reconexão e estado de bloqueio por política</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">APP-008</td><td>Tela Sobre (aba de ferramenta, crédito do desenvolvedor, visualizador de licenças, copiar informações da versão)</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">APP-009</td><td>Modelo de teclado: o terminal fica com as teclas Ctrl, camada Leader, predefinições, remapeamento, exportação de perfil</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">APP-011</td><td>Modo offline / isolado (zero chamadas de rede) e página "Where is my data?"</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">APP-009</td><td>Modelo de teclado: o terminal fica com as teclas Ctrl, camada Leader, predefinições, remapeamento, exportação de perfil</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">APP-011</td><td>Modo offline / isolado (zero chamadas de rede) e página "Where is my data?"</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">APP-102</td><td>Instaladores e pacotes nativos assinados por sistema (MSI/MSIX, DMG/pkg, deb/rpm/AppImage/Flatpak) com permissões restritas na pasta de instalação</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">APP-104</td><td>Backups automáticos e versionados da configuração e do armazenamento de sessões (últimos N snapshots, gravações verificadas) com restauração em um clique</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">APP-104</td><td>Backups automáticos e versionados da configuração e do armazenamento de sessões (últimos N snapshots, gravações verificadas) com restauração em um clique</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">APP-105</td><td>Instância única por padrão (uma segunda execução abre uma aba na instância em execução), com várias instâncias opcionais</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">APP-010</td><td>Predefinições de workspace: Focus, Workstation, Operations, File Management, Investigation</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">APP-101</td><td>Modo portátil: rodar a partir de uma pasta/pendrive sem instalação nem direitos de administrador; configuração e dados ao lado do binário</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
 <tr><td class="id">APP-103</td><td>Local de perfil/dados configurável (flag de CLI, variável de ambiente, pasta portátil), incluindo configuração compartilhada somente leitura</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">APP-106</td><td>Log de depuração do aplicativo opcional, com ocultação de dados, rotação e desligamento por política</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">APP-108</td><td>Ajuda e visualizador de documentação integrados e offline (sem rede)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">APP-109</td><td>Integração com o gerenciador de arquivos do sistema: 'Open MyXterm here' e 'Edit/Compare with MyXterm' (Explorer, Finder Services, Nautilus/Dolphin)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">APP-108</td><td>Ajuda e visualizador de documentação integrados e offline (sem rede)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">APP-109</td><td>Integração com o gerenciador de arquivos do sistema: 'Open MyXterm here' e 'Edit/Compare with MyXterm' (Explorer, Finder Services, Nautilus/Dolphin)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">APP-112</td><td>Pacote macOS para Macs Intel (x86_64), separado do pacote para Apple silicon, assinado, notarizado e atualizado por arquitetura</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">APP-113</td><td>Escolher o que o botão + abre; menu + com sessões recentes</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">APP-114</td><td>Configuração de largura das abas (Compact / Normal / Wide); ponto de PROD em abas compactas</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">APP-116</td><td>Configuração de tamanho da interface, 100-200 % para a janela inteira, independente da escala do sistema</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">APP-120</td><td>Janela em tela cheia e um atalho para o Commander</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">APP-121</td><td>Menu do clique direito em campos de texto: Cut, Copy, Paste, Select all</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">APP-122</td><td>Mover um painel dividido para uma aba própria e juntar uma aba à divisão de outra aba</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
 <tr><td class="id">APP-107</td><td>Presença na bandeja do sistema / barra de menus e atalho global para mostrar/ocultar; iniciar oculto</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">APP-110</td><td>Bloqueio do aplicativo: bloquear a janela após inatividade ou sob demanda, desbloquear com a autenticação do sistema; as sessões continuam rodando, o conteúdo fica oculto</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">APP-111</td><td>Localização da interface: textos externalizados, inglês por padrão, traduções da comunidade, datas/números conforme a localidade, interface segura para RTL</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">APP-111</td><td>Localização da interface: textos externalizados, inglês por padrão, traduções da comunidade, datas/números conforme a localidade, interface segura para RTL</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">APP-124</td><td>Histórico de comandos próprio por aba local (bash; zsh e tcsh com linhas no arquivo de inicialização)</td><td>P2</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">APP-123</td><td>Imagem de fundo atrás dos terminais (preencher, ajustar ou lado a lado; três intensidades)</td><td>P2</td><td><span class="st st-implemented">implementado</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -203,7 +219,7 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-automation"><summary><h3>automation <span class="muted small">(8: 2 parciais, 6 planejados)</span></h3></summary>
+<details class="area" id="area-automation"><summary><h3>automation <span class="muted small">(11: 3 implementados, 6 parciais, 2 planejados)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área automation" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
@@ -211,11 +227,35 @@
 <tr><td class="id">AUTO-002</td><td>Executar em N hosts (prévia, canário, resultados por host com diff)</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">AUTO-003</td><td>Entrada transmitida ao vivo com salvaguardas (chega depois do AUTO-002)</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">AUTO-108</td><td>Participação no broadcast: alternância incluir/excluir por painel, broadcast entre abas ou para um conjunto escolhido de sessões, exceção "colar só no painel em foco"</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">AUTO-001</td><td>Snippets e macros (variáveis, detecção de prompt, sem gravar credenciais)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">AUTO-101</td><td>Gatilhos de saída: regex sobre a saída → destacar / notificar / marcar; 'send text' opcional, nunca em PROD, nunca credenciais</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">AUTO-102</td><td>Caixa de composição: ferramenta aberta explicitamente para redigir entradas de várias linhas, enviadas pela proteção de colagem ou por Run-on-N; nunca no caminho das teclas</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">AUTO-107</td><td>Scripts de login: etapas «esperar o prompt → enviar» por sessão (telnet, serial, SSH), com referências ao cofre para segredos e uma lista de etapas visível</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">AUTO-001</td><td>Snippets e macros (variáveis, detecção de prompt, sem gravar credenciais)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">AUTO-110</td><td>Participação no multi-input por painel: os receptores só mudam por uma ação (#342 item 3, parte A1)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">AUTO-111</td><td>Controle de multi-input na faixa de identidade de cada painel, plaquetas traduzidas, texto da faixa, linhas na paleta (#342 item 3, parte A2)</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">AUTO-112</td><td>Abrir várias sessões em uma aba dividida, opcionalmente com a entrada compartilhada Ready (#342 item 3, parte B)</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">AUTO-101</td><td>Gatilhos de saída: regex sobre a saída → destacar / notificar / marcar; 'send text' opcional, nunca em PROD, nunca credenciais</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">AUTO-102</td><td>Caixa de composição: ferramenta aberta explicitamente para redigir entradas de várias linhas, enviadas pela proteção de colagem ou por Run-on-N; nunca no caminho das teclas</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">AUTO-107</td><td>Scripts de login: etapas «esperar o prompt → enviar» por sessão (telnet, serial, SSH), com referências ao cofre para segredos e uma lista de etapas visível</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">AUTO-106</td><td>Runbooks: notas em Markdown por sessão/pasta com blocos de snippets executáveis (enviados pela proteção de colagem ou por Run-on-N, nunca executados sozinhos)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-containers"><summary><h3>containers <span class="muted small">(2: 1 em andamento, 1 planejado)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos na área containers" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td class="id">CONT-001</td><td>Docker e Kubernetes: inventário, logs e redirecionamento de portas (o exec é PROTO-104)</td><td>P2</td><td><span class="st st-in_progress">em andamento</span></td></tr>
+<tr><td class="id">VIRT-001</td><td>Consoles e inventário de hipervisores: Proxmox, Hyper-V, VMware</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-databases"><summary><h3>databases <span class="muted small">(1: 1 planejado)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos na área databases" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td class="id">DB-001</td><td>Cliente de banco de dados (PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, ClickHouse, MongoDB) por túneis SSH</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -233,24 +273,38 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-enterprise"><summary><h3>enterprise <span class="muted small">(8: 8 planejados)</span></h3></summary>
+<details class="area" id="area-enterprise"><summary><h3>enterprise <span class="muted small">(10: 1 parcial, 9 planejados)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área enterprise" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
 <tbody>
-<tr><td class="id">API-101</td><td>Inicializador por CLI: abrir sessão/URI/workspace, nova aba na instância em execução, executar snippet, sair ao terminar</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">API-102</td><td>Gerar comando de CLI / script a partir de uma sessão ou transferência, com a impressão digital da chave de host fixada e sem segredos embutidos</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">POL-001</td><td>Arquivo de política (trava padrões de segurança, desativa recursos)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">API-101</td><td>Inicializador por CLI: abrir sessão/URI/workspace, nova aba na instância em execução, executar snippet, sair ao terminar</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">API-102</td><td>Gerar comando de CLI / script a partir de uma sessão ou transferência, com a impressão digital da chave de host fixada e sem segredos embutidos</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">API-001</td><td>CLI / IPC de automação local (por usuário, sem listener de rede)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">PLUG-001</td><td>Sistema de plugins (baseado em capacidades, isolado)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">ENT-001</td><td>Configuração gerenciada nativa do sistema (MDM, GPO, /etc)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">ENT-101</td><td>Marca da organização em implantações gerenciadas: banner de boas-vindas e logotipo via política (sem recompilar, sem edição paga)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">ENT-102</td><td>Kit de implantação: gerar um instalador/pacote portátil pré-configurado (MSI, pkg, deb/rpm) com política, sessões vinculadas e extensões a partir de um perfil salvo</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">PLUG-001</td><td>Sistema de plugins (baseado em capacidades, isolado)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">ENT-103</td><td>Login único (SAML/OIDC) para recursos de equipe, com o provedor de identidade da própria organização</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">ENT-104</td><td>Gravação de sessões de acesso privilegiado e exportação de auditoria para equipes (baseada em REC-001 e no log de auditoria local)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-files"><summary><h3>files <span class="muted small">(15: 8 parciais, 7 planejados)</span></h3></summary>
+<details class="area" id="area-extensibility"><summary><h3>extensibility <span class="muted small">(3: 1 em andamento, 2 planejados)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos na área extensibility" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td class="id">HTTP-001</td><td>Cliente REST / HTTP com requisições salvas, por túneis e jump hosts</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">MCP-001</td><td>Servidor MCP para que ferramentas de IA locais operem o MyXterm (opcional, desativado por padrão, somente loopback, permissões por capacidade)</td><td>P2</td><td><span class="st st-in_progress">em andamento</span></td></tr>
+<tr><td class="id">IDE-001</td><td>Integração com editores: plugins para IDEs comuns abrirem sessões e arquivos do MyXterm</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-files"><summary><h3>files <span class="muted small">(20: 2 em andamento, 15 parciais, 3 planejados)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área files" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
@@ -259,17 +313,22 @@
 <tr><td class="id">SFTP-002</td><td>SCP como alternativa para dispositivos sem SFTP</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SFTP-003</td><td>Painel Files vinculado à identidade da conexão; modos de seguir o terminal; aviso de salto aninhado</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SFTP-004</td><td>Operações de arquivo: trilha de navegação, caminho editável, favoritos/recentes, chmod/chown, renomear no lugar, pré-visualizações</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">SFTP-006</td><td>Abrir em editor externo com salvamento seguro (detecção de mudança remota, folha de conflito)</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">XFER-001</td><td>Fila de transferências: concorrência, prioridade, pausar/retomar, nova tentativa, limite de banda, histórico</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SFTP-006</td><td>Abrir em editor externo com salvamento seguro (detecção de mudança remota, folha de conflito)</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">SFTP-106</td><td>Files dock: várias entradas de uma vez (seleção múltipla no estilo do Explorer; baixar, excluir e copiar caminho na seleção)</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">SFTP-107</td><td>Files dock: baixar pastas recursivamente e "Download to…" para qualquer pasta (memorizada por aba)</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">XFER-001</td><td>Fila de transferências: concorrência, prioridade, pausar/retomar, nova tentativa, limite de banda, histórico</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">XFER-002</td><td>Integridade da transferência: temporário + renomeação atômica, verificação SHA-256, sucesso só depois da verificação</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">XFER-102</td><td>Política de conflito na transferência: perguntar / sobrescrever / pular / renomear / só se mais novo, aplicar a todos, com prévia do que será substituído</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SFTP-005</td><td>Modo de dois painéis local⇄remoto</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">SFTP-101</td><td>Navegação privilegiada: subsistema SFTP elevado com sudo (sudo -n sftp-server) com um indicador 'elevated' bem visível</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SFTP-102</td><td>Histórico local de versões de arquivos editados remotamente (últimos N salvamentos, restaurar, diff; criptografado em repouso)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SFTP-103</td><td>Comparação e sincronização de pastas com prévia de simulação (uma/duas vias, exclusões opcionais, PROD confirma host+caminho)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SFTP-108</td><td>Files dock: arrastar arquivos e pastas para o Finder / Explorer / área de trabalho para baixá-los</td><td>P1</td><td><span class="st st-in_progress">em andamento</span></td></tr>
 <tr><td class="id">XFER-101</td><td>Transferências in-band ZMODEM/XMODEM/YMODEM (rz/sz) em terminais SSH, telnet e serial</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">SFTP-104</td><td>Montar SFTP remoto como unidade local (requer macFUSE/WinFsp: instalação no sistema sujeita ao proprietário)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">XFER-105</td><td>Colar ou soltar uma imagem ou arquivos em um terminal: enviar e inserir o caminho</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">XFER-106</td><td>Pastas com muitos arquivos pequenos em um único fluxo (tar por um canal de comando), arquivo por arquivo como alternativa</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">SFTP-101</td><td>Navegação privilegiada: subsistema SFTP elevado com sudo (sudo -n sftp-server) com um indicador 'elevated' bem visível</td><td>P1</td><td><span class="st st-in_progress">em andamento</span></td></tr>
+<tr><td class="id">SFTP-102</td><td>Histórico local de versões de arquivos editados remotamente (últimos N salvamentos, restaurar, diff; criptografado em repouso)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SFTP-103</td><td>Comparação e sincronização de pastas com prévia de simulação (uma/duas vias, exclusões opcionais, PROD confirma host+caminho)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">XFER-103</td><td>Modo de transferência ASCII/texto com conversão de fim de linha (FTP TYPE A; opcional para SFTP)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SFTP-104</td><td>Montar SFTP remoto como unidade local (requer macFUSE/WinFsp: instalação no sistema sujeita ao proprietário)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -284,37 +343,50 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-monitoring"><summary><h3>monitoring <span class="muted small">(1: 1 planejado)</span></h3></summary>
-<div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área monitoring" tabindex="0">
+<details class="area" id="area-mobile"><summary><h3>mobile <span class="muted small">(1: 1 planejado)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos na área mobile" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
 <tbody>
-<tr><td class="id">MON-001</td><td>Monitoramento remoto (canal separado, descoberta de capacidades)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">MOB-001</td><td>Apps móveis (iOS, Android): sessões, terminal e arquivos</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-protocols"><summary><h3>protocols <span class="muted small">(16: 4 parciais, 12 planejados)</span></h3></summary>
+<details class="area" id="area-monitoring"><summary><h3>monitoring <span class="muted small">(1: 1 parcial)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área monitoring" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td class="id">MON-001</td><td>Monitoramento remoto (canal separado, descoberta de capacidades)</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-protocols"><summary><h3>protocols <span class="muted small">(19: 1 implementado, 2 em andamento, 7 parciais, 9 planejados)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área protocols" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
 <tbody>
 <tr><td class="id">PROTO-001</td><td>Sessões Telnet</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">PROTO-002</td><td>Mosh por meio do mosh-client externo</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">PROTO-003</td><td>Sessões RDP embutidas</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">PROTO-104</td><td>Sessões exec em contêineres e Kubernetes (docker/podman exec, kubectl exec; a cadeia de saltos mostra host › contêiner/namespace)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">PROTO-003</td><td>Sessões RDP embutidas</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">PROTO-104</td><td>Sessões exec em contêineres e Kubernetes (docker/podman exec, kubectl exec; a cadeia de saltos mostra host › contêiner/namespace)</td><td>P1</td><td><span class="st st-in_progress">em andamento</span></td></tr>
 <tr><td class="id">PROTO-105</td><td>Exibição do RDP: resolução dinâmica ao redimensionar, escala de DPI, "usar todos os monitores" / monitores selecionados, tela cheia por monitor</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">PROTO-106</td><td>RD Gateway (MS-TSGU) e RDP por jump SSH na aba</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">PROTO-004</td><td>Sessões VNC embutidas</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">PROTO-004</td><td>Sessões VNC embutidas</td><td>P2</td><td><span class="st st-in_progress">em andamento</span></td></tr>
 <tr><td class="id">PROTO-005</td><td>Detecção e status do servidor X11 (XQuartz, WSLg, VcXsrv, nativo)</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">PROTO-006</td><td>FTP/FTPS como back-end do Files</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">PROTO-007</td><td>S3 / armazenamento compatível com S3 como back-end do Files</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">PROTO-008</td><td>Sessões de navegador (só se a ADR aprovar a fronteira de segurança)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">PROTO-006</td><td>Sessões FTP/FTPS e back-end do Files</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">PROTO-007</td><td>S3 / armazenamento compatível com S3 como back-end do Files</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">PROTO-008</td><td>Sessões Web: páginas web de equipamentos salvas e abertas em uma aba do MyXterm (motor web do sistema, macOS primeiro)</td><td>P2</td><td><span class="st st-implemented">implementado</span></td></tr>
 <tr><td class="id">PROTO-101</td><td>Sessões rlogin/rsh (legado em texto claro; desativadas até serem ativadas; aviso em PROD; bloqueáveis por política)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">PROTO-102</td><td>Inicializador XDMCP usando o servidor X do sistema (Xephyr/XQuartz/VcXsrv -query/-broadcast), sem servidor X embutido</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">PROTO-103</td><td>Autenticação de conta web Azure Virtual Desktop / Entra ID para RDP</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">PROTO-107</td><td>Redirecionamento de dispositivos no RDP: pastas de unidades, reprodução/captura de áudio, arquivos na área de transferência (USB mais tarde, se houver)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">PROTO-107</td><td>Redirecionamento de dispositivos no RDP: pastas de unidades, reprodução/captura de áudio, arquivos na área de transferência (USB mais tarde, se houver)</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">PROTO-108</td><td>Sessões SPICE e X2Go por clientes externos (argumentos estruturados)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">PROTO-109</td><td>Sessões Apple Remote Desktop (ARD) / Compartilhamento de Tela em uma aba</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">PROTO-110</td><td>WebDAV como back-end do Files</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">PROTO-111</td><td>Sessões remotas WinRM / PowerShell</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -330,15 +402,16 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-safety"><summary><h3>safety <span class="muted small">(4: 1 parcial, 3 planejados)</span></h3></summary>
+<details class="area" id="area-safety"><summary><h3>safety <span class="muted small">(5: 1 implementado, 2 parciais, 2 planejados)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área safety" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
 <tbody>
 <tr><td class="id">SAFE-001</td><td>Política de segurança em produção (tags, faixas, comportamentos padrão) com a própria suíte de testes</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SAFE-002</td><td>Bloqueio de entrada / modo de observação</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SAFE-002</td><td>Bloqueio de entrada / modo de observação</td><td>P0</td><td><span class="st st-implemented">implementado</span></td></tr>
 <tr><td class="id">SAFE-101</td><td>Análise de risco da colagem: homóglifos, espaços de largura zero/não separáveis, curl|sh, gravações em perfis de shell, extração em /; prévia editável</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SAFE-102</td><td>Log de auditoria local das ações do aplicativo (conexão, decisões sobre chave de host, transferências, política, bloqueio de entrada): somente acréscimo, encadeado por hash, sem conteúdo do terminal</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SAFE-130</td><td>Classe ADMIN para shells locais elevados no Windows (colagem rigorosa, fora do multi-input)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -353,14 +426,16 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-serial"><summary><h3>serial <span class="muted small">(3: 1 parcial, 2 planejados)</span></h3></summary>
+<details class="area" id="area-serial"><summary><h3>serial <span class="muted small">(5: 4 parciais, 1 planejado)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área serial" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
 <tbody>
 <tr><td class="id">SER-001</td><td>Console serial: descoberta, hot-plug, parâmetros da linha, BREAK, predefinições por fabricante</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SER-101</td><td>Serial por named pipe / socket Unix / pty (consoles de VM: Hyper-V, VMware, QEMU, COM virtual)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SER-102</td><td>Modo de linha serial e linhas de modem: edição de linha local com histórico, taxas de baud personalizadas (não padrão), alternância manual de RTS/DTR e indicadores CTS/DSR/DCD ao vivo</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SER-102</td><td>Modo de linha serial e linhas de modem: edição de linha local com histórico, taxas de baud personalizadas (não padrão), alternância manual de RTS/DTR e indicadores CTS/DSR/DCD ao vivo</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">SER-103</td><td>Serial: uma aba desconectada libera a porta imediatamente</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">SER-104</td><td>Controle das linhas seriais na abertura: DTR/RTS por sessão (ativos por padrão) e handshake RTS/CTS real no Windows</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -376,7 +451,7 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-sessions"><summary><h3>sessions <span class="muted small">(29: 8 parciais, 21 planejados)</span></h3></summary>
+<details class="area" id="area-sessions"><summary><h3>sessions <span class="muted small">(38: 8 implementados, 22 parciais, 8 planejados)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área sessions" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
@@ -387,54 +462,64 @@
 <tr><td class="id">SESS-004</td><td>Conexão rápida, manipulador de URI ssh://, colar-para-conectar com cartão interpretado</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SESS-005</td><td>Importar sessões do MobaXterm (fluxo principal na primeira execução)</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SESS-006</td><td>Importar sessões do PuTTY</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">SESS-007</td><td>Importar CSV/JSON e backup/restauração nativos</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SESS-102</td><td>Abrir todas as sessões de uma pasta/tag/seleção de uma vez (confirmação acima de N, conexão escalonada)</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SESS-007</td><td>Importar CSV/JSON e backup/restauração nativos</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">SESS-102</td><td>Abrir todas as sessões de uma pasta/tag/seleção de uma vez (confirmação acima de N, conexão escalonada)</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SESS-104</td><td>A árvore de sessões mostra o estado aberto/conectado; um clique vai para a(s) aba(s) existente(s) em vez de abrir uma duplicata</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">SESS-106</td><td>Duplicar aba (reaproveitando o transporte autenticado quando permitido) e clonar uma sessão salva</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SESS-106</td><td>Duplicar aba (reaproveitando o transporte autenticado quando permitido) e clonar uma sessão salva</td><td>P0</td><td><span class="st st-implemented">implementado</span></td></tr>
 <tr><td class="id">SESS-111</td><td>Abrir sessões RDP/VNC importadas no cliente do sistema (mstsc, Windows App, cliente de desktop) com argumentos estruturados, sem senha na linha de comando</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SESS-008</td><td>Importar exportações do SecureCRT e do Royal TS</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SESS-101</td><td>Tipo de sessão de comando/script local (programa + argumentos + diretório + ambiente em uma aba; abrir arquivo/pasta local com um programa escolhido)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SESS-103</td><td>Iniciar sessões a partir de pontos de entrada do sistema: atalho na área de trabalho / arquivo .desktop / lista de atalhos do Dock e da barra de tarefas, e arquivos de sessão portáteis</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SESS-107</td><td>Importar do mRemoteNG, SuperPuTTY, PuTTY Connection Manager, Devolutions RDM e Exceed (.xs), mantendo a estrutura de pastas</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SESS-103</td><td>Iniciar sessões a partir de pontos de entrada do sistema: atalho na área de trabalho / arquivo .desktop / lista de atalhos do Dock e da barra de tarefas, e arquivos de sessão portáteis</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">SESS-107</td><td>Importar do mRemoteNG, SuperPuTTY, PuTTY Connection Manager, Devolutions RDM e Exceed (.xs), mantendo a estrutura de pastas</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SESS-108</td><td>Fontes de sessões vinculadas por HTTPS/SFTP (somente leitura por padrão, fixadas/assinadas, em cache para uso offline, atualização automática com selo de alteração)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">SESS-109</td><td>Variáveis de campo de sessão (${local_user}, ${session}, ${host}, env) em nomes de usuário, comandos, caminhos de log e pastas iniciais</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SESS-112</td><td>Saúde da conexão na árvore de sessões: última conexão, último resultado (ok / falha de autenticação / bloqueio por chave de host / inacessível), verificação de alcance sob demanda</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SESS-113</td><td>Buscas salvas / pastas inteligentes (tag, ambiente, tipo, texto, saúde) na barra lateral e na caixa de comandos</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SESS-115</td><td>Ferramentas externas: executar um programa local definido pelo usuário para a sessão selecionada com as variáveis ${host}/${port}/${user}/${session} (argv estruturado, sem variáveis secretas)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SESS-112</td><td>Saúde da conexão na árvore de sessões: última conexão, último resultado (ok / falha de autenticação / bloqueio por chave de host / inacessível), verificação de alcance sob demanda</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">SESS-113</td><td>Buscas salvas / pastas inteligentes (tag, ambiente, tipo, texto, saúde) na barra lateral e na caixa de comandos</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">SESS-115</td><td>Ferramentas externas: executar um programa local definido pelo usuário para a sessão selecionada com as variáveis ${host}/${port}/${user}/${session} (argv estruturado, sem variáveis secretas)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SESS-116</td><td>Campos personalizados por sessão/pasta (site, etiqueta de patrimônio, fabricante, rack…): pares chave/valor tipados, herdados das pastas, pesquisáveis, utilizáveis como variáveis ${field}</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SESS-117</td><td>Modelos de sessão: predefinições nomeadas de protocolo + configurações com ${tokens}; sessão nova ou avulsa a partir de um modelo; inclusão em massa a partir de uma lista de hosts colada ou de uma faixa de IPs</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SESS-117</td><td>Modelos de sessão: predefinições nomeadas de protocolo + configurações com ${tokens}; sessão nova ou avulsa a partir de um modelo; inclusão em massa a partir de uma lista de hosts colada ou de uma faixa de IPs</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SESS-118</td><td>Conectar com opções: substituição pontual de usuário, credencial, jump host ou ambiente para uma única conexão sem editar a sessão salva</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SESS-119</td><td>Excluídos recentemente: sessões, pastas, modelos e túneis excluídos ficam em uma lixeira local limitada (N dias / N itens) com restauração em um clique</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SESS-105</td><td>Ícones por sessão e por pasta (conjunto integrado + importação de PNG/SVG personalizados), exportados com as sessões</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SESS-119</td><td>Excluídos recentemente: sessões, pastas, modelos e túneis excluídos ficam em uma lixeira local limitada (N dias / N itens) com restauração em um clique</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">APP-115</td><td>Shells locais salvos listados em Local na barra lateral</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">SESS-130</td><td>Configuração para ocultar o grupo ~/.ssh/config na árvore Sessions</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">SESS-131</td><td>Perguntar quem faz login: o nome de usuário é pedido antes de um host digitado ou uma sessão salva escolhida conectar</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">SESS-132</td><td>Abrir uma sessão ou um workspace salvo pela linha de comando; workspaces e quantidade de hosts recentes na página Hosts</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">SESS-133</td><td>Importar sessões do Xshell (arquivos .xsh e a pasta Sessions)</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">SESS-134</td><td>Importar sessões do WindTerm (user.sessions)</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">SESS-135</td><td>Importar do mRemoteNG, Remmina, Tabby, electerm, arquivos .rdp, KiTTY, SuperPuTTY</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">SESS-105</td><td>Ícones por sessão e por pasta (conjunto integrado + importação de PNG/SVG personalizados), exportados com as sessões</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SESS-110</td><td>Pastas de inventário dinâmico: pasta somente leitura gerada sob demanda a partir de um comando ou arquivo (CMDB/NetBox/Ansible), com validação de esquema</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">SESS-114</td><td>Tarefas locais antes/depois da conexão por sessão/pasta (ex.: subir/derrubar VPN) com argumentos estruturados e uma etapa visível na linha do tempo de diagnóstico</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SESS-120</td><td>Importar RDCMan (.rdg), perfis do iTerm2 e arquivos .rdp / .vnc / .vncloc como sessões, mantendo os grupos</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SESS-121</td><td>Importar perfis do Windows Terminal (settings.json) e sessões do Xshell (.xsh)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SESS-120</td><td>Importar RDCMan (.rdg), perfis do iTerm2 e arquivos .rdp / .vnc / .vncloc como sessões, mantendo os grupos</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">SESS-121</td><td>Importar perfis do Windows Terminal (settings.json) e sessões do Xshell (.xsh)</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">SESS-122</td><td>Ordem manual das sessões salvas dentro de uma pasta: arrastar para cima ou para baixo de outra sessão, Alt+Up/Down, mantida entre reinícios</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">SESS-123</td><td>Ícones de sessões e pastas: símbolos de equipamentos integrados para sessões, símbolos de locais para pastas, com o protocolo sempre visível</td><td>P2</td><td><span class="st st-implemented">implementado</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-sftp"><summary><h3>sftp <span class="muted small">(1: 1 parcial)</span></h3></summary>
+<details class="area" id="area-sftp"><summary><h3>sftp <span class="muted small">(2: 1 implementado, 1 parcial)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área sftp" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
 <tbody>
+<tr><td class="id">SFTP-109</td><td>Settings: Download folder e Ask where to save each download</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
 <tr><td class="id">SFTP-105</td><td>Abrir terminal aqui: a partir de uma pasta do Files, abrir um novo painel no host vinculado nesse diretório (ou dar cd no painel vinculado pela proteção de colagem)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-ssh"><summary><h3>ssh <span class="muted small">(30: 17 parciais, 13 planejados)</span></h3></summary>
+<details class="area" id="area-ssh"><summary><h3>ssh <span class="muted small">(30: 1 implementado, 2 em andamento, 19 parciais, 8 planejados)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área ssh" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
 <tbody>
 <tr><td class="id">SSH-001</td><td>Máquina de estados do transporte com cancelamento, timeouts, keepalive, IPv4/IPv6</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">SSH-002</td><td>Linha do tempo de diagnóstico da conexão (DNS→TCP→KEX→chave de host→autenticação→PTY→shell→SFTP)</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SSH-002</td><td>Linha do tempo de diagnóstico da conexão (DNS→TCP→KEX→chave de host→autenticação→PTY→shell→SFTP)</td><td>P0</td><td><span class="st st-in_progress">em andamento</span></td></tr>
 <tr><td class="id">SSH-003</td><td>Autenticação por senha, keyboard-interactive, MFA/OTP</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SSH-004</td><td>Autenticação por chave pública: chaves OpenSSH/PEM/PuTTY, chaves criptografadas</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SSH-005</td><td>Suporte a agente SSH (ssh-agent, Pageant, pipe do Windows, 1Password/Secretive)</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">SSH-006</td><td>Certificados SSH e @cert-authority</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SSH-006</td><td>Certificados SSH e @cert-authority</td><td>P0</td><td><span class="st st-implemented">implementado</span></td></tr>
 <tr><td class="id">SSH-007</td><td>Chaves de hardware FIDO/sk com o estado "touch your key"</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">SSH-008</td><td>Armazenamento de chaves de host (compatível com known_hosts), cartão no primeiro uso, bloqueio quando a chave muda</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SSH-009</td><td>Jump hosts (cadeias ProxyJump)</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
@@ -443,7 +528,7 @@
 <tr><td class="id">SSH-012</td><td>Reconexão com backoff, tratamento de suspensão/retomada e de mudança de rede, experiência honesta</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SSH-013</td><td>Broker de autenticação: um pedido por credencial por conexão, transporte compartilhado</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SSH-014</td><td>Interface de gerenciamento de chaves, agente e known_hosts</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">SSH-015</td><td>Ativação por host de algoritmos legados (nunca silenciosa)</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SSH-015</td><td>Ativação por host de algoritmos legados (nunca silenciosa)</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SSH-017</td><td>Encaminhamento do agente com aviso por host</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SSH-101</td><td>Comando remoto de inicialização por sessão / modo exec com a opção 'keep session open after command' e expansão segura de variáveis</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SSH-106</td><td>Ordem de preferência de algoritmos por sessão (KEX, chave de host, cifra, MAC), incluindo híbridos pós-quânticos (mlkem768x25519-sha256, sntrup761x25519) e 'don't advertise known host-key algs'</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
@@ -451,10 +536,10 @@
 <tr><td class="id">SSH-016</td><td>Transporte alternativo via processo do OpenSSH (GSSAPI, métodos que a biblioteca embutida não tem)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">SSH-018</td><td>Encaminhamento X11 (confiável/não confiável, Xauthority)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SSH-102</td><td>Compressão SSH configurável por sessão (zlib@openssh.com)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">SSH-103</td><td>Encaminhamento de localidade e ambiente (SendEnv LANG/LC_*, variáveis de ambiente personalizadas) por sessão</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SSH-103</td><td>Encaminhamento de localidade e ambiente (SendEnv LANG/LC_*, variáveis de ambiente personalizadas) por sessão</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">SSH-104</td><td>Agente de chaves integrado: carrega chaves selecionadas na inicialização, confirmação a cada uso, tempo de vida, encaminhável; convive com os agentes do sistema</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">SSH-105</td><td>Autenticação SSH por smart card / PIV / PKCS#11 e pelo repositório de certificados do sistema (CAPI/CNG, CryptoTokenKit do macOS) com gerenciador de tokens (listar certificados, copiar a chave pública OpenSSH)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">SSH-108</td><td>Reanexar automaticamente, se ativado, a uma sessão remota nomeada do tmux/screen ao reconectar (nunca automático para PROD)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">SSH-108</td><td>Listar, abrir e iniciar as sessões tmux de um host; a aba reabre a mesma após uma reconexão (nunca automaticamente em PROD)</td><td>P1</td><td><span class="st st-in_progress">em andamento</span></td></tr>
 <tr><td class="id">SSH-109</td><td>Rotação de chaves de host (hostkeys-00@openssh.com): aceita chaves anunciadas pelo servidor apenas por uma sessão já verificada</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">SSH-110</td><td>Autenticação Kerberos/GSSAPI pela biblioteca SSH embutida</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">SSH-111</td><td>Geração de chaves (Ed25519/ECDSA/RSA, passphrase no chaveiro, exportação OpenSSH + PPK) e instalação da chave pública em um host (equivalente ao ssh-copy-id, somente acréscimo, impressão digital exibida)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
@@ -463,13 +548,33 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-terminal"><summary><h3>terminal <span class="muted small">(43: 16 parciais, 27 planejados)</span></h3></summary>
+<details class="area" id="area-sync"><summary><h3>sync <span class="muted small">(1: 1 parcial)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos na área sync" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td class="id">SYNC-001</td><td>Sincronização opcional, criptografada de ponta a ponta, de sessões e configurações em um armazenamento à escolha do usuário (nunca uma conta nossa)</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-teams"><summary><h3>teams <span class="muted small">(1: 1 planejado)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos na área teams" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td class="id">TEAM-001</td><td>Compartilhamento de conexões em equipe: pastas de sessões compartilhadas sem compartilhar segredos</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-terminal"><summary><h3>terminal <span class="muted small">(55: 16 implementados, 1 em andamento, 26 parciais, 12 planejados)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área terminal" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
 <tbody>
 <tr><td class="id">TERM-001</td><td>Shells locais via PTY/ConPTY (bash, zsh, fish, sh, PowerShell, cmd, WSL), sem processos órfãos</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">TERM-002</td><td>Renderizador na GPU com rastreamento de áreas alteradas, ritmo de quadros, alternativa por renderização em software</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">TERM-002</td><td>Renderizador na GPU com rastreamento de áreas alteradas, ritmo de quadros, alternativa por renderização em software</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">TERM-003</td><td>Abas: grupos, fixar, cores, selos, visão Open (inventário vertical), mover entre janelas</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">TERM-004</td><td>Painéis divididos aninhados com navegação e redimensionamento pelo teclado</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">TERM-005</td><td>Histórico de rolagem limitado: anel quente + camada fria comprimida, despejo opcional criptografado em disco</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
@@ -489,40 +594,52 @@
 <tr><td class="id">TERM-019</td><td>Fontes: monoespaçada incluída, cadeia de fallback, larguras Unicode/emoji, desenho de caixas procedural, ligaduras opcionais</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">TERM-102</td><td>Base de emulação compatível com xterm: truecolor/256 cores, modos de relatório do mouse, alternância de tela alternativa, eventos de foco, estilos de cursor, suíte de conformidade (vttest/esctest)</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">TERM-103</td><td>Zoom de fonte por painel (Ctrl/Cmd +/-/0, Ctrl+roda), dica ao vivo de colunas×linhas ao redimensionar, geometria fixa de linhas×colunas opcional</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">TERM-104</td><td>Ritmo de colagem para dispositivos lentos: atraso por linha / por bloco e modo «esperar o eco»</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">TERM-105</td><td>Proteções ao fechar: confirmar o fechamento de uma aba/janela com processo em execução ou sessão remota ativa; flag 'prevent close' por sessão</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">TERM-107</td><td>Detecção automática de URLs, caminhos de arquivo e IPs na saída de texto; Ctrl/Cmd+clique abre com confirmação do esquema</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">TERM-109</td><td>Tratamento do sino: visual/sonoro/selo/notificação por sessão, com limite de frequência, nunca rouba o foco</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">TERM-104</td><td>Ritmo de colagem para dispositivos lentos: atraso por linha / por bloco e modo «esperar o eco»</td><td>P0</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">TERM-105</td><td>Proteções ao fechar: confirmar o fechamento de uma aba/janela com processo em execução ou sessão remota ativa; flag 'prevent close' por sessão</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">TERM-107</td><td>Detecção automática de URLs, caminhos de arquivo e IPs na saída de texto; Ctrl/Cmd+clique abre com confirmação do esquema</td><td>P0</td><td><span class="st st-in_progress">em andamento</span></td></tr>
+<tr><td class="id">TERM-109</td><td>Tratamento do sino: visual/sonoro/selo/notificação por sessão, com limite de frequência, nunca rouba o foco</td><td>P0</td><td><span class="st st-implemented">implementado</span></td></tr>
 <tr><td class="id">TERM-111</td><td>Perfis de shell local detectados automaticamente (distribuições WSL, Git-Bash, MSYS2, Cygwin, PowerShell 7/5, cmd, zsh/fish/nushell) com seletor de shell padrão</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
-<tr><td class="id">TERM-114</td><td>Saída sincronizada (modo DEC 2026) com timeout de segurança, eventos de foco, bracketed paste moderno</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">TERM-117</td><td>Modo de cópia pelo teclado (seleção no estilo vi) e dicas na tela para escolher IPs, URLs, hashes, caminhos (acessado via Leader)</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">TERM-114</td><td>Saída sincronizada (modo DEC 2026) com timeout de segurança, eventos de foco, bracketed paste moderno</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">TERM-117</td><td>Modo de cópia pelo teclado (seleção no estilo vi) e dicas na tela para escolher IPs, URLs, hashes, caminhos (acessado via Leader)</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">TERM-120</td><td>Visualização em mosaico: mostrar N abas/sessões em grade automática dentro de uma aba (predefinições de 2 e 4 painéis, até 16), ponto de entrada para a transmissão</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">HL-001</td><td>Editor gráfico de regras de destaque por palavras-chave</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">TERM-101</td><td>Terminal suspenso no estilo Quake com atalho global (janela flutuante opcional)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">TERM-106</td><td>Salvar/exportar o histórico de rolagem ou a seleção em arquivo (texto, ANSI, HTML) e imprimir</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">TERM-126</td><td>Settings &gt; Terminal: família e tamanho da fonte, esquema de cores; tipo de terminal por sessão</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">HL-001</td><td>Editor gráfico de regras de destaque por palavras-chave</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">TERM-101</td><td>Terminal suspenso no estilo Quake com atalho global (janela flutuante opcional)</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">TERM-106</td><td>Salvar/exportar o histórico de rolagem ou a seleção em arquivo (texto, ANSI, HTML) e imprimir</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
 <tr><td class="id">TERM-108</td><td>Substituições ao vivo por painel (fonte, conjunto de caracteres, cores, destaque, somente leitura) pelo menu de contexto do painel, sem reconectar</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">TERM-110</td><td>Política de título da aba: nome da sessão vs. título OSC remoto, travar o título, limitar a frequência de atualização do título</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">TERM-110</td><td>Política de título da aba: nome da sessão vs. título OSC remoto, travar o título, limitar a frequência de atualização do título</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
 <tr><td class="id">TERM-113</td><td>Integração com o control mode do tmux: janelas/painéis do tmux como abas e divisões nativas, com identidade por painel</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">TERM-115</td><td>Protocolo de teclado do kitty (aprimoramento progressivo); os atalhos do aplicativo continuam seguindo o modelo de teclado</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">TERM-121</td><td>Digitar a área de transferência como pressionamentos de tecla no RDP/VNC/terminal (com ritmo controlado, prévia e verificação do conjunto de caracteres)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">TERM-121</td><td>Digitar a área de transferência como pressionamentos de tecla no RDP/VNC/terminal (com ritmo controlado, prévia e verificação do conjunto de caracteres)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">TERM-124</td><td>Copiar ao selecionar e colar com um botão do mouse (estilo PuTTY), ambos opcionais</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">TERM-127</td><td>Ctrl+C copia a seleção e Ctrl+V cola (estilo Windows Terminal), ambos opcionais, nunca em PROD</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">TERM-125</td><td>Painel de histórico de comandos: comandos digitados em uma aba, com filtro e duplo clique para colar (estilo WindTerm)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">TERM-140</td><td>Marca de saída nova em abas em segundo plano</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">TERM-142</td><td>Editar uma colagem de várias linhas no cartão de colagem antes de enviar (estilo SecureCRT)</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">TERM-145</td><td>Avisar quando um comando longo termina ou um programa está esperando (marca na aba, notificação do sistema)</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">TERM-147</td><td>Sugestões de comandos durante a digitação, a partir do histórico de comandos do próprio host e dos snippets</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">TERM-146</td><td>Linhas longas sem quebra em um painel, com rolagem lateral</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">TERM-141</td><td>Ponteiro de texto (I-beam) sobre o texto do terminal e um menu de clique direito nos painéis de terminal</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
 <tr><td class="id">REC-001</td><td>Gravação e reprodução de sessões</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">TERM-112</td><td>Inicializador de shell local elevado (UAC do Windows 'Run as administrator'; ciente do sudo no macOS/Linux) com um estado próprio na faixa de identidade</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">TERM-112</td><td>Inicializador de shell local elevado (UAC do Windows 'Run as administrator'; ciente do sudo no macOS/Linux) com um estado próprio na faixa de identidade</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">TERM-116</td><td>Imagens inline (sixel / gráficos do kitty) com limite de bytes; desligadas para PROD por padrão</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">TERM-118</td><td>Histórico de colagens (limitado, em memória, sem as entradas que a proteção de colagem marcou como secretas, apagado ao bloquear/sair)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">TERM-118</td><td>Histórico de colagens (limitado, em memória, sem as entradas que a proteção de colagem marcou como secretas, apagado ao bloquear/sair)</td><td>P2</td><td><span class="st st-implemented">implementado</span></td></tr>
 <tr><td class="id">TERM-122</td><td>Restauração opcional do histórico de rolagem após reiniciar o app (criptografado em repouso, por sessão, nunca padrão para PROD)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">TERM-123</td><td>Coluna opcional de carimbos de data e hora (hora de recebimento por linha, local/UTC, precisão de ms) na visão do terminal, copiada junto com a seleção sob demanda</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">TERM-123</td><td>Coluna opcional de carimbos de data e hora (hora de recebimento por linha, local/UTC, precisão de ms) na visão do terminal, copiada junto com a seleção sob demanda</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">TERM-128</td><td>Tom de fundo do terminal pela etiqueta de ambiente (Off / Production only / All), None por sessão</td><td>P2</td><td><span class="st st-implemented">implementado</span></td></tr>
+<tr><td class="id">TERM-143</td><td>Pasta de fontes: arquivos de fonte carregados na inicialização sem instalação (portátil)</td><td>P2</td><td><span class="st st-implemented">implementado</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-toolbox"><summary><h3>toolbox <span class="muted small">(6: 1 parcial, 5 planejados)</span></h3></summary>
+<details class="area" id="area-toolbox"><summary><h3>toolbox <span class="muted small">(6: 2 parciais, 4 planejados)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área toolbox" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
 <tbody>
 <tr><td class="id">TOOL-001</td><td>Caixa de ferramentas de rede (ping, traceroute/MTR, DNS, inspeção TLS, teste de porta, calculadora de sub-redes, WoL…)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">TOOL-002</td><td>Visualizador de logs grandes (mmap, índice em segundo plano, 10 GB)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">TOOL-103</td><td>Visão de portas locais em escuta e conexões com o processo dono (ajuda em conflitos de túnel)</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">TOOL-103</td><td>Visão de portas locais em escuta e conexões com o processo dono (ajuda em conflitos de túnel)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">TOOL-101</td><td>Descoberta de hosts na LAN e varredura de portas TCP (com limite de taxa, consulta do fabricante pelo MAC, desativável por política)</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">TOOL-102</td><td>Inicializador de captura de pacotes (tcpdump/dumpcap/pktmon) para pcapng, local e remota via SSH</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
 <tr><td class="id">TOOL-104</td><td>Navegador mDNS/DNS-SD: descoberta sob demanda de serviços SSH, SFTP, VNC/Compartilhamento de Tela e RDP no link local, adicionando os hosts encontrados como sessões</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
@@ -530,14 +647,26 @@
 </table>
 </div>
 </details>
-<details class="area" id="area-tunnels"><summary><h3>tunnels <span class="muted small">(3: 1 parcial, 2 planejados)</span></h3></summary>
+<details class="area" id="area-transfers"><summary><h3>transfers <span class="muted small">(1: 1 planejado)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos na área transfers" tabindex="0">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td class="id">XFER-104</td><td>Transferência direta entre dois equipamentos com MyXterm instalado, criptografada de ponta a ponta, sem relay operado por nós</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-tunnels"><summary><h3>tunnels <span class="muted small">(5: 1 implementado, 3 parciais, 1 planejado)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área tunnels" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
 <tbody>
 <tr><td class="id">TUN-001</td><td>Gerenciador de túneis: local/remoto/dinâmico, grupos, início automático, loopback por padrão, detecção de conflitos</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">TUN-002</td><td>Visão da topologia de túneis</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">TUN-101</td><td>Transporte via jump host para sessões não SSH (telnet, RDP, VNC, TCP bruto/serial sobre TCP) por encaminhamentos efêmeros em loopback</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">TUN-101</td><td>Transporte via jump host para sessões não SSH (telnet, RDP, VNC, TCP bruto/serial sobre TCP) por encaminhamentos efêmeros em loopback</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">TUN-003</td><td>Redirecionamentos de porta por sessão (-L, -R, -D) pela própria conexão da sessão</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">TUN-004</td><td>Túneis independentes fazem login com senha, keyboard-interactive e MFA (motor integrado)</td><td>P1</td><td><span class="st st-implemented">implementado</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -547,13 +676,13 @@
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
 <tbody>
-<tr><td class="id">UPD-001</td><td>Verificador de atualizações: ativado por padrão, metadados assinados (duas chaves), espelhos, sem rastreamento</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">UPD-001</td><td>Verificador de atualizações: consentimento, metadados assinados (duas chaves), espelhos, sem rastreamento</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">UPD-002</td><td>Instalador de atualizações: troca ao sair, snapshot + reversão automática, reversão em até 14 dias</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-vault"><summary><h3>vault <span class="muted small">(6: 4 parciais, 2 planejados)</span></h3></summary>
+<details class="area" id="area-vault"><summary><h3>vault <span class="muted small">(7: 1 implementado, 5 parciais, 1 planejado)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área vault" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
@@ -563,21 +692,23 @@
 <tr><td class="id">VAULT-102</td><td>Provedores externos de segredos resolvidos no momento da conexão (CLIs do 1Password, Bitwarden, KeePassXC; argumentos estruturados), nunca guardados em cache no disco</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">VAULT-002</td><td>Arquivo de cofre criptografado opcional como alternativa ao chaveiro do sistema (nunca texto puro, nunca um fallback automático)</td><td>P1</td><td><span class="st st-partial">parcial</span></td></tr>
 <tr><td class="id">VAULT-003</td><td>Bloqueio do cofre, bloqueio por inatividade, desbloqueio biométrico opcional</td><td>P1</td><td><span class="st st-planned">planejado</span></td></tr>
-<tr><td class="id">VAULT-103</td><td>Importação opcional das senhas salvas do MobaXterm com a senha mestra do usuário, direto para o chaveiro do sistema</td><td>P2</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">OTP-001</td><td>Códigos de uso único (TOTP) guardados no chaveiro do sistema e preenchidos no cartão de login ao toque de um botão</td><td>P2</td><td><span class="st st-partial">parcial</span></td></tr>
+<tr><td class="id">VAULT-103</td><td>Importação opcional das senhas salvas do MobaXterm com a senha mestra do usuário, direto para o chaveiro do sistema</td><td>P2</td><td><span class="st st-implemented">implementado</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<details class="area" id="area-workspaces"><summary><h3>workspaces <span class="muted small">(1: 1 planejado)</span></h3></summary>
+<details class="area" id="area-workspaces"><summary><h3>workspaces <span class="muted small">(1: 1 parcial)</span></h3></summary>
 <div data-i18n="fact" class="table-wrap" role="region" aria-label="Recursos da área workspaces" tabindex="0">
 <table>
 <thead><tr><th scope="col">ID</th><th scope="col">Recurso</th><th scope="col">Nível</th><th scope="col">Status</th></tr></thead>
 <tbody>
-<tr><td class="id">WS-001</td><td>Workspaces: salvar/restaurar layouts com abas frias, alternar, modelos</td><td>P0</td><td><span class="st st-planned">planejado</span></td></tr>
+<tr><td class="id">WS-001</td><td>Workspaces: salvar/restaurar layouts com abas frias, alternar, modelos</td><td>P0</td><td><span class="st st-partial">parcial</span></td></tr>
 </tbody>
 </table>
 </div>
 </details>
+<!-- features:tables:end -->
       </article>
       </div>
 
@@ -591,12 +722,13 @@
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/pt-br/download">Download</a></li>
+            <li><a href="/pt-br/features">Recursos</a></li>
             <li><a href="/pt-br/docs/">Documentação</a></li>
             <li><a href="/pt-br/alternatives">Comparação</a></li>
             <li><a href="/pt-br/free">Grátis para sempre</a></li>
             <li><a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a></li>
+            <li><a href="/pt-br/articles/mobaxterm-for-mac">MobaXterm para Mac: alternativas comparadas</a></li>
             <li><a href="/pt-br/docs/guides/">Guias</a></li>
-            <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
             <li><a href="/pt-br/faq">Perguntas</a></li>
             <li><a href="/pt-br/news">Novidades</a></li>
             <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
@@ -627,7 +759,7 @@
       <p>© 2026 Pavel Stegnii e colaboradores do MyXterm · Licenciado sob <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desenvolvido por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
       <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
-      <p class="updated footer-updated" data-content="bfb5ec525f09">Última atualização: <time datetime="2026-12-20">20/12/2026</time></p>
+      <p class="updated footer-updated" data-content="64c0d67f15db">Última atualização: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm en un Mac: una sesión SSH dividida en dos paneles junto al panel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm en un Mac: el árbol de sesiones, un terminal SSH y el panel Files (SFTP) en una sola ventana.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Servidor de producción equivocado: cómo evitarlo | MyXterm">
   <meta name="twitter:description" content="¿Comando en el servidor equivocado? Prompts, marcas PROD, control al pegar y sin entrada múltiple en PROD lo evitan; así ayuda MyXterm.">
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/es/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/es/features">Funciones</a></li>
           <li><a href="/es/docs/">Documentación</a></li>
           <li><a href="/es/articles/" aria-current="true">Artículos</a></li>
           <li><a href="/es/alternatives">Comparativa</a></li>
@@ -69,11 +70,12 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/wrong-production-server-ssh" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/wrong-production-server-ssh" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/wrong-production-server-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/articles/wrong-production-server-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/wrong-production-server-ssh" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/wrong-production-server-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/wrong-production-server-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/wrong-production-server-ssh" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/wrong-production-server-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/es/download">Descargar</a>
-      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/features">Funciones</a><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 está previsto para el 27 de diciembre de 2026. Estas páginas ya lo describen. Hasta entonces se puede descargar 0.1.5, que no tiene todo lo que se muestra aquí.</p><!-- coming:end -->
       <p class="i18n-note" role="note">El gestor de incidencias (issues) de GitHub está en inglés. Las incidencias se leen en inglés (también se aceptan en ruso).</p>
       <p class="breadcrumbs"><a href="/es/">Inicio</a> / <a href="/es/articles/">Artículos</a> / Servidor de producción equivocado</p>
       <article class="doc guide">
@@ -116,14 +118,14 @@
 
       <h2 id="myxterm">Qué hace MyXterm</h2>
       <p data-i18n="fact">MyXterm es un gestor de conexiones y terminal gratuito y de código abierto (Apache-2.0) para macOS, Linux y Windows. <strong><data class="rel" value="v0.1.5">v0.1.5</data> es la versión estable actual. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código.</strong></p>
-      <p data-i18n="fact">La seguridad en producción atraviesa toda la interfaz. Es una regla que cada función debe cumplir y sigue marcada como <span class="st st-partial">parcial</span> <span class="id">TERM-017</span> <a class="src" href="#s-mx">[2]</a>:</p>
+      <p data-i18n="fact">La seguridad en producción atraviesa toda la interfaz. Es una regla que cada función debe cumplir <a class="src" href="#s-mx">[2]</a>:</p>
       <ul data-i18n="fact">
         <li><strong>Una franja de identidad en cada panel.</strong> No se puede ocultar. Empieza con una placa rellena que dice PROD, STG, LAB o tu propia etiqueta, seguida del host y de los saltos. En una pestaña dividida cada panel tiene su franja y la pestaña muestra el entorno más grave de sus paneles.</li>
         <li><strong>Etiquetas propias.</strong> Puedes definir etiquetas con color, y una etiqueta marcada como de tipo producción recibe todas las salvaguardas de producción.</li>
         <li><strong>Seleccionar no es conectar.</strong> En la página Hosts un solo clic solo selecciona una tarjeta. Al seleccionar un host de producción, la barra de estado muestra <q>Connect to PROD</q> con palabras, y la paleta de comandos nunca preselecciona un host de producción.</li>
         <li><strong>Confirmaciones que Intro no puede pasar.</strong> En producción, cerrar una pestaña con sesión activa, sobrescribir o borrar archivos en el panel Files y confiar en una clave de host nueva no tienen botón predeterminado con Intro. Pulsas el botón a propósito, y la mayoría pide una segunda pulsación.</li>
         <li><strong>Reconectar exige dos pulsaciones.</strong> Un panel de producción caído no se reconecta con un Intro reflejo.</li>
-        <li><strong>La protección al pegar.</strong> Pegar texto con salto de línea en un panel de producción pregunta antes. <span class="st st-partial">parcial</span> <span class="id">TERM-009</span>.</li>
+        <li><strong>La protección al pegar.</strong> Pegar texto con salto de línea en un panel de producción pregunta antes.</li>
         <li><strong>La entrada múltiple omite producción.</strong> Al escribir en todos los paneles de una pestaña se dejan fuera los paneles PROD hasta que los incluyes con un segundo clic deliberado.</li>
         <li><strong>Se muestran los cambios en una sesión de producción.</strong> Cambiar adónde se conecta, activar el reenvío del agente o bajar su entorno muestra el cambio exacto y exige guardar por segunda vez.</li>
       </ul>
@@ -135,10 +137,10 @@
         <li><strong>No probado a mano en todas partes.</strong> Las salvaguardas están cubiertas por pruebas automáticas, pero no todas se han comprobado a mano en cada sistema operativo. Pruébalas en tu sistema antes de fiarte de ellas.</li>
         <li><strong>Una etiqueta vale lo que la cuides.</strong> MyXterm solo marca una sesión como producción si la has etiquetado. Un host de producción sin etiquetar se ve como cualquier otro.</li>
       </ul>
-      <p class="actions"><a class="btn btn-primary" href="/es/download">Descargar MyXterm</a> <a class="btn" href="/es/docs/features">Funciones y estado</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/es/download">Descargar MyXterm</a> <a class="btn" href="/es/docs/features">Estado de las funciones por ID</a></p>
 
       <h2 id="sources">Fuentes</h2>
-      <p data-i18n="fact" class="small muted">Leído el 14 de diciembre de 2026. Los estados de MyXterm proceden de <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> del mismo día; <q>parcial</q> significa que funciona en la aplicación pero aún no cumple todos sus criterios de aceptación.</p>
+      <p data-i18n="fact" class="small muted">Consultado el 14 de diciembre de 2026.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-xterm">XTerm Control Sequences, modo bracketed paste: <a href="https://invisible-island.net/xterm/ctlseqs/ctlseqs.html">invisible-island.net/xterm/ctlseqs</a></li>
         <li id="s-mx">MyXterm: TERM-009, TERM-017 y SAFE-001 en <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>, y <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">UI_SPEC.md</a></li>
@@ -155,13 +157,14 @@
           <h2 class="footer-h">Sitio</h2>
           <ul>
             <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/features">Funciones</a></li>
             <li><a href="/es/docs/">Documentación</a></li>
             <li><a href="/es/alternatives">Comparativa</a></li>
             <li><a href="/es/free">Gratuito para siempre</a></li>
             <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/articles/mobaxterm-for-mac">Alternativas a MobaXterm para Mac comparadas</a></li>
             <li><a href="/es/docs/guides/">Guías</a></li>
             <li><a href="/es/articles/">Artículos</a></li>
-            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
             <li><a href="/es/faq">Preguntas frecuentes</a></li>
             <li><a href="/es/news">Noticias</a></li>
             <li><a href="/es/docs/changelog">Notas de la versión</a></li>

@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm auf dem Mac: eine SSH-Session in zwei Bereichen neben dem Files-Panel (SFTP).">
+  <meta property="og:image:alt" content="MyXterm auf dem Mac: der Session-Baum, ein SSH-Terminal und das Files-Panel (SFTP) in einem Fenster.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MobaXterm-Alternative für Windows: Worauf achten? | MyXterm">
   <meta name="twitter:description" content="Weg von MobaXterm? Was eine MobaXterm-Alternative für Windows braucht: Tabs, SFTP, RDP, seriell, X11, portabler Build, Session-Import und wo MyXterm steht.">
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Start", "item": "https://myxterm.org/de/"}, {"@type": "ListItem", "position": 2, "name": "Artikel", "item": "https://myxterm.org/de/articles/"}, {"@type": "ListItem", "position": 3, "name": "MobaXterm-Alternative für Windows", "item": "https://myxterm.org/de/articles/mobaxterm-alternative-windows"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MobaXterm-Alternative für Windows: Was Sie vor dem Wechsel prüfen sollten", "description": "Weg von MobaXterm? Was eine MobaXterm-Alternative für Windows braucht: Tabs, SFTP, RDP, seriell, X11, portabler Build, Session-Import und wo MyXterm steht.", "datePublished": "2026-12-14", "dateModified": "2026-12-22", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/de/"}, "mainEntityOfPage": "https://myxterm.org/de/articles/mobaxterm-alternative-windows", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MobaXterm-Alternative für Windows: Was Sie vor dem Wechsel prüfen sollten", "description": "Weg von MobaXterm? Was eine MobaXterm-Alternative für Windows braucht: Tabs, SFTP, RDP, seriell, X11, portabler Build, Session-Import und wo MyXterm steht.", "datePublished": "2026-12-14", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/de/"}, "mainEntityOfPage": "https://myxterm.org/de/articles/mobaxterm-alternative-windows", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics ist in diesem Browser eingeschaltet.", "analytics_off": "Sie haben widersprochen: Google Analytics ist in diesem Browser ausgeschaltet.", "analytics_gpc": "Ihr Browser sendet Global Privacy Control, daher ist Google Analytics ausgeschaltet.", "analytics_opt_out": "Analytics deaktivieren", "analytics_opt_in": "Analytics wieder einschalten"}</script>
 </head>
 <body>
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/de/">MyXterm</a>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <ul>
+          <li><a href="/de/features">Funktionen</a></li>
           <li><a href="/de/docs/">Doku</a></li>
           <li><a href="/de/articles/" aria-current="true">Artikel</a></li>
           <li><a href="/de/alternatives">Vergleich</a></li>
@@ -69,11 +70,12 @@
       <button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Sprache: Deutsch DE"><span class="lang-name" lang="de">Deutsch</span><span class="lang-code" aria-hidden="true">DE</span></summary><nav aria-label="Sprache"><a class="lang-link" href="/articles/mobaxterm-alternative-windows" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/mobaxterm-alternative-windows" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/es/articles/mobaxterm-alternative-windows" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/mobaxterm-alternative-windows" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/mobaxterm-alternative-windows" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/mobaxterm-alternative-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/mobaxterm-alternative-windows" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/mobaxterm-alternative-windows" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/mobaxterm-alternative-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/de/download">Download</a>
-      <details class="mobile-menu"><summary>Menü</summary><nav aria-label="Mobile Hauptnavigation"><a href="/de/docs/">Doku</a><a href="/de/articles/">Artikel</a><a href="/de/alternatives">Vergleich</a><a href="/de/faq">FAQ</a><a href="/de/roadmap">Roadmap</a><a href="/de/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menü</summary><nav aria-label="Mobile Hauptnavigation"><a href="/de/features">Funktionen</a><a href="/de/docs/">Doku</a><a href="/de/articles/">Artikel</a><a href="/de/alternatives">Vergleich</a><a href="/de/faq">FAQ</a><a href="/de/roadmap">Roadmap</a><a href="/de/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 ist für den 27. Dezember 2026 geplant. Diese Seiten beschreiben es bereits. Bis dahin gibt es 0.1.5 zum Herunterladen; darin fehlt noch einiges von dem, was hier steht.</p><!-- coming:end -->
       <p class="i18n-note" role="note">Der Issue-Tracker auf GitHub ist auf Englisch. Issues lesen wir auf Englisch (auf Russisch geht es auch).</p>
       <p class="breadcrumbs"><a href="/de/">Start</a> / <a href="/de/articles/">Artikel</a> / MobaXterm-Alternative für Windows</p>
       <article class="doc guide">
@@ -127,33 +129,34 @@
         <li><strong>Tabby.</strong> MIT-Lizenz auf GitHub <a class="src" href="#s-gh">[6]</a>, mit Tabs, geteilten Bereichen und einem SFTP-Panel in SSH-Tabs.</li>
         <li><strong>WindTerm.</strong> Kostenlos für die kommerzielle Nutzung, teilweise Open Source <a class="src" href="#s-windterm">[7]</a>; SSH, Telnet, seriell und SFTP.</li>
         <li><strong>mRemoteNG.</strong> GPL-2.0, nur Windows <a class="src" href="#s-gh">[6]</a>; stark bei RDP und VNC neben SSH, keine seriellen Verbindungen. Siehe den <a href="/de/mremoteng-alternative">Vergleich mit mRemoteNG</a>.</li>
-        <li><strong>MobaXterm Home selbst</strong>, wenn 12 Sessions genügen und Sie es selbst installieren. Es ist hier das einzige Tool mit eingebautem X-Server.</li>
+        <li><strong>MobaXterm Home selbst,</strong> wenn 12 Sessions genügen und Sie es selbst installieren. Sein eingebauter X-Server ist der ausgereifte.</li>
       </ul>
 
       <h2 id="myxterm">MyXterm unter Windows heute</h2>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> ist das aktuelle stabile Release. macOS-Builds sind signiert und notarisiert; Windows- und Linux-Builds sind noch nicht codesigniert.</strong></span> <span>Versionen bis 0.1.0 von Hand unter Windows 11 und Windows Server 2022 getestet</span></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> ist das aktuelle stabile Release. macOS-Builds sind signiert und notarisiert; Windows- und Linux-Builds sind noch nicht codesigniert.</strong></span> <span>Releases werden unter macOS (Apple Silicon), Windows 11 und Ubuntu Linux getestet</span></p>
       <p data-i18n="fact">MyXterm ist ein kostenloser Open-Source-SSH-Client (Apache-2.0) und Verbindungsmanager. Es gibt eine Edition, ohne Session-Limit, ohne Lizenzschlüssel und ohne Konto, und ein Unternehmen darf es für jeden Ingenieur installieren. Unter Windows 10 und 11 (x64) bietet es Ihnen:</p>
       <ul data-i18n="fact">
-        <li><strong>Tabs, geteilte Bereiche und einen Session-Baum</strong> mit Ordnern und den Markierungen PROD, STG und LAB <span class="st st-partial">teilweise</span> <span class="id">TERM-003</span> <span class="id">TERM-004</span> <span class="id">SESS-002</span>.</li>
-        <li><strong>Ein Files-Panel auf der eigenen Verbindung des SSH-Tabs</strong> und einen Commander mit zwei Bereichen <span class="st st-partial">teilweise</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span>.</li>
-        <li><strong>Lokale Tabs</strong> mit PowerShell, cmd, Git Bash oder einer beliebigen WSL-Distribution <span class="st st-partial">teilweise</span> <span class="id">TERM-001</span>.</li>
-        <li><strong>RDP in einem MyXterm-Tab</strong>, noch experimentell <span class="st st-partial">teilweise</span> <span class="id">PROTO-003</span>, und seit 0.1.3 VNC in einem Tab <span class="st st-in_progress">in Arbeit</span> <span class="id">PROTO-004</span>.</li>
-        <li><strong>Serielle Konsolen an COM-Ports</strong> mit BREAK und Hersteller-Presets, dazu Telnet <span class="st st-partial">teilweise</span> <span class="id">SER-001</span> <span class="id">PROTO-001</span>.</li>
-        <li><strong>X11-Forwarding</strong> an einen X-Server, den Sie installieren, etwa VcXsrv <span class="st st-partial">teilweise</span> <span class="id">SSH-018</span>.</li>
-        <li><strong>Import aus MobaXterm</strong>: SSH-, RDP- und VNC-Sessions samt Ordnern, aus einem <code>.mxtsessions</code>-Export oder aus <code>MobaXterm.ini</code> <span class="st st-partial">teilweise</span> <span class="id">SESS-005</span>.</li>
-        <li><strong>Passwörter nur in der Windows-Anmeldeinformationsverwaltung</strong> <span class="st st-partial">teilweise</span> <span class="id">VAULT-001</span>.</li>
+        <li><strong>Tabs, geteilte Bereiche und ein Session-Baum</strong> mit Ordnern und den Markierungen PROD, STG und LAB.</li>
+        <li><strong>Ein Files-Panel auf der eigenen Verbindung des SSH-Tabs</strong> und ein Commander mit zwei Bereichen, der auch FTP-, FTPS- und S3-Speicher öffnet.</li>
+        <li><strong>Lokale Tabs</strong> mit PowerShell, cmd, Git Bash oder einer beliebigen WSL-Distribution.</li>
+        <li><strong>RDP- und VNC-Desktops in einem Tab.</strong> RDP hat Audio und freigegebene Ordner, beide aus, bis Sie sie einschalten.</li>
+        <li><strong>Serielle Konsolen an COM-Ports</strong> mit BREAK und Herstellervorlagen, dazu Telnet.</li>
+        <li><strong>X11-Weiterleitung</strong> an einen X-Server, den Sie installieren, etwa VcXsrv, oder an den eigenen experimentellen von MyXterm (siehe die Grenzen unten).</li>
+        <li><strong>Import aus MobaXterm:</strong> SSH-, Telnet-, RDP-, VNC- und serielle Sessions samt Ordnern, aus einem <code>.mxtsessions</code>-Export oder aus <code>MobaXterm.ini</code>. Gespeicherte SSH-Passwörter kommen mit, wenn Sie das Master-Passwort von MobaXterm eingeben.</li>
+        <li><strong>Passwörter nur in der Windows-Anmeldeinformationsverwaltung,</strong> nie in einer Datei.</li>
+        <li><strong>Ein Monitor-Panel</strong> mit CPU, Arbeitsspeicher, Festplatten und Netz eines Linux-Hosts und eine Liste gespeicherter Befehle (Snippets).</li>
       </ul>
       <p data-i18n="fact">Installieren Sie es als portable <code>.zip</code> (ohne Administratorrechte; Sessions und Einstellungen liegen in einem Ordner neben dem Programm), als <code>.msi</code> für alle Benutzer, mit Scoop oder Chocolatey (<code>choco install myxterm</code>) oder aus dem <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>; ein <code>winget</code>-Paket ist geplant, sobald die Builds signiert sind. Weil die Windows-Dateien noch nicht codesigniert sind, warnt SmartScreen vor dem ersten Start. Die Details stehen in <a href="/de/articles/myxterm-on-windows">MyXterm unter Windows</a>.</p>
 
       <h2 id="limits">Was MyXterm nicht kann</h2>
       <p>Wenn etwas davon zu Ihrem Alltag gehört, behalten Sie MobaXterm dafür oder wählen Sie ein anderes Tool aus der Liste oben.</p>
       <ul data-i18n="fact">
-        <li><strong>Kein eingebauter X-Server.</strong> MyXterm leitet X11 an einen X-Server weiter, den Sie selbst installieren.</li>
-        <li><strong>Keine Makros oder Skripte</strong> <span class="st st-planned">geplant</span> <span class="id">AUTO-001</span>, keine Plugins <span class="st st-planned">geplant</span> <span class="id">PLUG-001</span> und weder TFTP noch andere Netzwerk-Daemons <span class="st st-planned">geplant</span> <span class="id">SRV-001</span>.</li>
-        <li><strong>RDP hat Lücken.</strong> Kein Remote Desktop Gateway <span class="st st-planned">geplant</span> <span class="id">PROTO-106</span>, nur ein Monitor <span class="st st-planned">geplant</span> <span class="id">PROTO-105</span> und keine Laufwerks- oder Audioumleitung <span class="st st-planned">geplant</span> <span class="id">PROTO-107</span>.</li>
-        <li><strong>Der Import lässt einiges zurück.</strong> Gespeicherte Passwörter werden nie gelesen. Telnet-, serielle und andere Session-Typen werden übersprungen und gezählt; diese legen Sie von Hand neu an.</li>
-        <li><strong>Nicht überall von Hand getestet.</strong> Seriell wurde unter Windows noch nicht mit einem echten Adapter ausprobiert, VNC im Tab nur unter macOS, und für Windows gibt es keinen ARM64-Build.</li>
-        <li><strong>Ein junges Projekt.</strong> MobaXterm hat viele Jahre an Releases hinter sich; MyXterm hat sein erstes stabiles Release im Dezember 2026 veröffentlicht.</li>
+        <li><strong>Der X-Server ist experimentell.</strong> Er ist standardmäßig ausgeschaltet, fehlt in der Microsoft-Store-Version und hat weder OpenGL noch Zwischenablage. Er wurde unter Windows 11 und Windows 10 mit kleinen Programmen ausprobiert. Ein Programm auf dem Server kann darüber Ihren Bildschirm sehen. Details stehen im Artikel <a href="/de/articles/x-server-windows-x11-forwarding">X-Server für Windows im Vergleich</a>.</li>
+        <li><strong>Keine aufgezeichneten Makros und kein Scripting,</strong> keine Plugins und weder TFTP noch andere Netzwerk-Daemons.</li>
+        <li><strong>RDP hat Lücken.</strong> Kein Remote Desktop Gateway und nur ein Monitor.</li>
+        <li><strong>Der Import lässt einiges zurück.</strong> Gespeicherte Passwörter für RDP, VNC und FTP, Sessions über ein Gateway und Typen wie SFTP, FTP und Mosh. Die Zusammenfassung zählt sie.</li>
+        <li><strong>Nicht getestet:</strong> seriell mit einem echten Adapter. Für Windows gibt es keinen ARM64-Build.</li>
+        <li><strong>Eine kürzere Geschichte.</strong> MobaXterm hat viele Jahre an Releases hinter sich; die stabilen Releases von MyXterm begannen im Dezember 2026.</li>
       </ul>
 
       <h2 id="switch">So wechseln Sie, ohne Ihre Sessions zu verlieren</h2>
@@ -162,7 +165,7 @@
         <li>Laden Sie die portable <code>.zip</code> von der <a href="/de/download-windows">Download-Seite für Windows</a> herunter, prüfen Sie ihre SHA-256-Prüfsumme und entpacken Sie sie in einen Ordner, der Ihnen gehört.</li>
         <li>Klicken Sie in MyXterm auf der Seite Hosts auf Import und wählen Sie MobaXterm. Lesen Sie die Zusammenfassung: Sie zeigt, was gespeichert wird, was übersprungen wird und warum. Gespeichert wird erst, wenn Sie Import drücken.</li>
         <li>Verbinden Sie sich mit einem importierten Host und vergleichen Sie seinen Host-Key-Fingerprint, bevor Sie ihm vertrauen: Dieser PC hat ihn in MyXterm noch nie gesehen.</li>
-        <li>Legen Sie die Telnet- und seriellen Sessions, die Sie noch brauchen, neu an, und installieren Sie einen X-Server, wenn Sie grafische Programme nutzen.</li>
+        <li>Legen Sie die übersprungenen Sessions von Hand neu an, und installieren Sie einen X-Server, wenn Sie grafische Programme nutzen.</li>
         <li>Lassen Sie MobaXterm noch ein, zwei Wochen installiert. Entfernen Sie es, sobald Sie es nicht mehr öffnen.</li>
       </ol>
       <p>Die vollständige Anleitung, mit dem, was der Importer für jede Session liest, finden Sie unter <a href="/de/articles/move-mobaxterm-sessions-to-mac-linux">MobaXterm-Sessions exportieren</a>. Den Vergleich Funktion für Funktion gibt es auf der Seite <a href="/de/mobaxterm-alternative">MobaXterm-Alternative</a>.</p>
@@ -170,17 +173,17 @@
 
       <h2 id="faq">FAQ</h2>
       <h3>Gibt es eine Open-Source-Alternative zu MobaXterm für Windows?</h3>
-      <p>Ja. PuTTY, Tabby, mRemoteNG und MyXterm sind Open Source, WindTerm ist es teilweise. Keines davon bringt einen X-Server mit, wie MobaXterm es tut.</p>
+      <p>Ja. PuTTY, Tabby, mRemoteNG und MyXterm sind Open Source, WindTerm ist es teilweise. MyXterm hat einen eigenen X-Server, der aber experimentell und standardmäßig ausgeschaltet ist.</p>
       <h3>Welche MobaXterm-Alternative hat einen X-Server?</h3>
-      <p>Keine der oben genannten. Installieren Sie einen X-Server wie VcXsrv oder nutzen Sie WSLg in WSL, und lassen Sie Ihren SSH-Client X11 dorthin weiterleiten.</p>
+      <p>MyXterm hat einen experimentellen, standardmäßig ausgeschaltet. Für die tägliche Arbeit installieren Sie einen X-Server wie VcXsrv oder nutzen Sie WSLg für Programme in WSL, und lassen Sie Ihren SSH-Client X11 dorthin weiterleiten.</p>
       <h3>Kann ich MyXterm unter Windows ohne Administratorrechte nutzen?</h3>
       <p>Ja, mit der portablen <code>.zip</code> oder mit Scoop. Nur die <code>.msi</code> braucht einen Administrator, weil sie für alle Benutzer installiert.</p>
       <h3>Importiert MyXterm Passwörter aus MobaXterm?</h3>
-      <p>Nein. Es liest oder entschlüsselt sie nie. Sie geben jedes Passwort einmal in MyXterm ein, und ein gemerktes landet in der Windows-Anmeldeinformationsverwaltung.</p>
+      <p>Ja, wenn MobaXterm ein Master-Passwort hat und Sie es eingeben. Es kopiert die Passwörter für SSH-Anmeldungen in die Windows-Anmeldeinformationsverwaltung. Passwörter für RDP, VNC und FTP bleiben zurück.</p>
       <p>Fehlt etwas, das Sie bei MobaXterm hält? Sagen Sie es uns in <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> oder <a href="https://github.com/adramelech/MyXterm/issues">eröffnen Sie ein Issue</a>.</p>
 
       <h2 id="sources">Quellen</h2>
-      <p data-i18n="fact" class="small muted">Gelesen am 14. Dezember 2026. Hersteller ändern ihre Seiten, Preise und Lizenzen; prüfen Sie die Quelle, bevor Sie sich entscheiden. Die MyXterm-Status stammen vom selben Tag aus <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>; <q>teilweise</q> bedeutet: funktioniert in der App, erfüllt aber noch nicht alle Abnahmekriterien.</p>
+      <p data-i18n="fact" class="small muted">Herstellerseiten gelesen am 14. Dezember 2026. Hersteller ändern ihre Seiten, Preise und Lizenzen; prüfen Sie die Quelle, bevor Sie sich entscheiden. Was MyXterm kann, entspricht dem Stand von Version 1.0.0.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-moba-dl">MobaXterm-Editionen, Limits und Preise: <a href="https://mobaxterm.mobatek.net/download.html">mobaxterm.mobatek.net/download.html</a></li>
         <li id="s-moba-lic">Lizenz der MobaXterm Home Edition, Abschnitt 5.1: <a href="https://mobaxterm.mobatek.net/license.html">mobaxterm.mobatek.net/license.html</a></li>
@@ -190,7 +193,7 @@
         <li id="s-gh">Lizenzen, wie GitHub sie anzeigt: <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a>, <a href="https://github.com/mRemoteNG/mRemoteNG">github.com/mRemoteNG/mRemoteNG</a>; die README von mRemoteNG für die unterstützten Systeme</li>
         <li id="s-windterm">README von WindTerm: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
       </ol>
-      <p class="updated">Zuletzt aktualisiert: <time datetime="2026-12-14">14.12.2026</time></p>
+      <p class="updated">Zuletzt aktualisiert: <time datetime="2026-12-26">26.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -202,13 +205,14 @@
           <h2 class="footer-h">Website</h2>
           <ul>
             <li><a href="/de/download">Download</a></li>
+            <li><a href="/de/features">Funktionen</a></li>
             <li><a href="/de/docs/">Doku</a></li>
             <li><a href="/de/alternatives">Vergleich</a></li>
             <li><a href="/de/free">Für immer kostenlos</a></li>
             <li><a href="/de/mobaxterm-alternative">MobaXterm-Alternative</a></li>
+            <li><a href="/de/articles/mobaxterm-for-mac">MobaXterm für Mac: Alternativen im Vergleich</a></li>
             <li><a href="/de/docs/guides/">Ratgeber</a></li>
             <li><a href="/de/articles/">Artikel</a></li>
-            <li><a href="/de/termius-securecrt-alternative">Alternative zu Termius, SecureCRT</a></li>
             <li><a href="/de/faq">FAQ</a></li>
             <li><a href="/de/news">News</a></li>
             <li><a href="/de/docs/changelog">Release Notes</a></li>
@@ -240,7 +244,7 @@
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden und KeePassXC sind Marken ihrer Inhaber; MyXterm steht mit keinem von ihnen in Verbindung und wird von keinem unterstützt oder gesponsert. Sie werden nur genannt, um Kompatibilität und Unterschiede zu beschreiben.</p>
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-22">22.12.2026</time></p>
+      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

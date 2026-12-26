@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm على جهاز Mac: جلسة SSH مقسّمة إلى جزأين بجانب لوحة Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="سعر SecureCRT وترخيصه: كم يكلّف وما الخيارات المجانية">
   <meta name="twitter:description" content="يكلّف SecureCRT مبلغ 119$ للترخيص الواحد مع سنة من التحديثات، بعد تجربة مجانية لمدة 30 يومًا. أما MyXterm فعميل SSH وتسلسلي وTelnet مجاني ومفتوح المصدر.">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "مجاني دائمًا", "item": "https://myxterm.org/ar/free"}, {"@type": "ListItem", "position": 3, "name": "سعر SecureCRT", "item": "https://myxterm.org/ar/securecrt-license-key"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "كم يكلّف SecureCRT؟", "acceptedAnswer": {"@type": "Answer", "text": "تدرج VanDyke سعر SecureCRT بمبلغ 119$ للترخيص مع سنة من الدعم والتحديثات، وSecureCRT مع SecureFX بمبلغ 129$، بحسب ما فُحص في 6 ديسمبر 2026. وتقلّ كلفة الترخيص الواحد عند الكميات الأكبر، والتقييم لمدة 30 يومًا مجاني."}}, {"@type": "Question", "name": "هل يستطيع MyXterm استيراد جلسات SecureCRT؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم. يقرأ تصديرًا بصيغة XML أو مجلد Config الخاص بـ SecureCRT ويستورد جلسات SSH2 مع مجلداتها والمضيف والمنفذ والمستخدم. أما أنواع الجلسات الأخرى فتُتخطى وتُحصى، ولا تُقرأ كلمات المرور المحفوظة أبدًا."}}, {"@type": "Question", "name": "هل يدعم MyXterm السكربتات مثل SecureCRT؟", "acceptedAnswer": {"@type": "Answer", "text": "ليس بعد. المقاطع النصية (snippets) ووحدات الماكرو ونصوص تسجيل الدخول مخطط لها. يوفّر MyXterm اليوم الكتابة في كل أجزاء علامة التبويب مع استبعاد أجزاء الإنتاج ما لم تؤكّد، وتشغيل أمر واحد على عدة مضيفات مع معاينة ومضيف تجريبي (canary) أولًا."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "كم يكلّف SecureCRT؟", "acceptedAnswer": {"@type": "Answer", "text": "تدرج VanDyke سعر SecureCRT بمبلغ 119$ للترخيص مع سنة من الدعم والتحديثات، وSecureCRT مع SecureFX بمبلغ 129$، بحسب ما فُحص في 6 ديسمبر 2026. وتقلّ كلفة الترخيص الواحد عند الكميات الأكبر، والتقييم لمدة 30 يومًا مجاني."}}, {"@type": "Question", "name": "هل يستطيع MyXterm استيراد جلسات SecureCRT؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم. يقرأ تصدير XML أو مجلد Config الخاص بـ SecureCRT ويستورد جلسات SSH2 وTelnet مع مجلداتها والمضيف والمنفذ والمستخدم. وتُتخطى أنواع الجلسات الأخرى ويُحصى عددها، ولا تُقرأ كلمات المرور المحفوظة أبدًا."}}, {"@type": "Question", "name": "هل يدعم MyXterm السكربتات مثل SecureCRT؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. في MyXterm مقتطفات بحقول، وأمر بدء لكل جلسة، والتحول إلى root بعد تسجيل الدخول. ويمكنه الكتابة في كل أجزاء علامة التبويب، وتشغيل أمر واحد على مضيفات كثيرة مع معاينة ومضيف واحد أولًا."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="الرئيسية">
         <ul>
+          <li><a href="/ar/features">الميزات</a></li>
           <li><a href="/ar/docs/">الوثائق</a></li>
           <li><a href="/ar/articles/">المقالات</a></li>
           <li><a href="/ar/alternatives">مقارنة</a></li>
@@ -68,16 +69,17 @@
       <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/securecrt-license-key" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/securecrt-license-key" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/securecrt-license-key" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/securecrt-license-key" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/securecrt-license-key" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/securecrt-license-key" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/securecrt-license-key" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/securecrt-license-key" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/securecrt-license-key" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/ar/download">تنزيل</a>
-      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/features">الميزات</a><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">من المقرر إصدار MyXterm 1.0.0 في 27 ديسمبر 2026. هذه الصفحات تصفه بالفعل. حتى ذلك الحين يمكنك تنزيل 0.1.5، وهو لا يحتوي بعد على كل ما يظهر هنا.</p><!-- coming:end -->
       <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/ar/">الرئيسية</a> / <a href="/ar/free">مجاني دائمًا</a> / سعر <bdi dir="ltr">SecureCRT</bdi></p>
       <h1>سعر <bdi dir="ltr">SecureCRT</bdi> وترخيصه: كم يكلّف وما هو المجاني</h1>
 
-      <p data-i18n="fact" class="lede">يكلّف ترخيص <bdi dir="ltr">SecureCRT</bdi> مبلغ 119$، أو 129$ مع <bdi dir="ltr">SecureFX</bdi>، ويشمل سنة من الدعم والتحديثات؛ والطريقة المجانية الوحيدة لتشغيله هي فترة التقييم لمدة 30 يومًا لدى <bdi dir="ltr">VanDyke</bdi>، بحسب صفحات <bdi dir="ltr">VanDyke</bdi> بتاريخ 6 ديسمبر 2026 <a class="src" href="#s-crt-pricing">[2]</a>. ويشرح مقالنا <a href="/ar/articles/securecrt-free-license">ترخيص <bdi dir="ltr">SecureCRT</bdi> المجاني</a> الفترة التجريبية بالتفصيل. و<bdi dir="ltr">MyXterm</bdi> عميل <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">Telnet</bdi> ومنفذ تسلسلي مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi> لأنظمة <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi>، ويستورد جلسات <bdi dir="ltr">SecureCRT</bdi> من نوع <bdi dir="ltr">SSH2</bdi>.</p>
+      <p data-i18n="fact" class="lede">يكلّف ترخيص <bdi dir="ltr">SecureCRT</bdi> مبلغ 119$، أو 129$ مع <bdi dir="ltr">SecureFX</bdi>، ويشمل سنة من الدعم والتحديثات؛ والطريقة المجانية الوحيدة لتشغيله هي فترة التقييم لمدة 30 يومًا لدى <bdi dir="ltr">VanDyke</bdi>، بحسب صفحات <bdi dir="ltr">VanDyke</bdi> في 6 ديسمبر 2026 <a class="src" href="#s-crt-pricing">[2]</a>. ويشرح مقالنا <a href="/ar/articles/securecrt-free-license">ترخيص <bdi dir="ltr">SecureCRT</bdi> المجاني</a> الفترة التجريبية بالتفصيل. و<bdi dir="ltr">MyXterm</bdi> عميل <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">Telnet</bdi> وتسلسلي مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi> لأنظمة <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi>، ويستورد جلسات <bdi dir="ltr">SecureCRT</bdi>.</p>
 
       <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#price">السعر</a></li><li><a href="#no-key">بديل مجاني</a></li><li><a href="#covers">ما يغطيه <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#stay">متى تبقى</a></li><li><a href="#move">نقل جلساتك</a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
 
@@ -103,38 +105,38 @@
         <table class="stack">
           <thead><tr><th scope="col">المجال</th><th scope="col"><bdi dir="ltr">SecureCRT</bdi> (بحسب <bdi dir="ltr">VanDyke</bdi>)</th><th scope="col"><bdi dir="ltr">MyXterm</bdi> اليوم</th></tr></thead>
           <tbody>
-            <tr><th scope="row">المنصات</th><td data-label="SecureCRT (بحسب VanDyke)"><bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm اليوم"><bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">APP-001</bdi></span></td></tr>
-            <tr><th scope="row">جلسات الطرفية</th><td data-label="SecureCRT (بحسب VanDyke)"><bdi dir="ltr">SSH2</bdi> و<bdi dir="ltr">SSH1</bdi> و<bdi dir="ltr">Telnet</bdi> و<bdi dir="ltr">Telnet/TLS</bdi> والمنفذ التسلسلي؛ و<bdi dir="ltr">RDP</bdi> على <bdi dir="ltr">Windows</bdi> فقط <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm اليوم"><bdi dir="ltr">SSH</bdi> (بمحرك مدمج أو عبر <bdi dir="ltr">OpenSSH</bdi> الموجود في النظام)، و<bdi dir="ltr">Telnet</bdi>، والمنفذ التسلسلي مع <bdi dir="ltr">BREAK</bdi> وإعدادات مسبقة للشركات المصنّعة، و<bdi dir="ltr">mosh</bdi>؛ وعلامات تبويب وأجزاء مقسّمة <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SSH-013</bdi></span> <span class="id"><bdi dir="ltr">PROTO-001</bdi></span> <span class="id"><bdi dir="ltr">SER-001</bdi></span> <span class="id"><bdi dir="ltr">PROTO-002</bdi></span> <span class="id"><bdi dir="ltr">TERM-004</bdi></span></td></tr>
-            <tr><th scope="row">نقل الملفات</th><td data-label="SecureCRT (بحسب VanDyke)"><bdi dir="ltr">SecureFX</bdi>، يُباع ضمن حزمة <a class="src" href="#s-crt-pricing">[2]</a></td><td data-label="MyXterm اليوم">لوحة <bdi dir="ltr">Files</bdi> على اتصال علامة تبويب <bdi dir="ltr">SSH</bdi> نفسه، و<bdi dir="ltr">Commander</bdi> ثنائي اللوحات <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SFTP-003</bdi></span> <span class="id"><bdi dir="ltr">SFTP-005</bdi></span></td></tr>
-            <tr><th scope="row">السكربتات</th><td data-label="SecureCRT (بحسب VanDyke)"><bdi dir="ltr">Python</bdi> و<bdi dir="ltr">VBScript</bdi> و<bdi dir="ltr">JScript</bdi> و<bdi dir="ltr">PerlScript</bdi> <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm اليوم">لا برمجة نصية ولا وحدات ماكرو بعد <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">AUTO-001</bdi></span>؛ و<bdi dir="ltr">Run on N hosts</bdi> مع معاينة ومضيف تجريبي <bdi dir="ltr">(canary)</bdi> <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">AUTO-002</bdi></span></td></tr>
-            <tr><th scope="row">الأوامر المتكررة</th><td data-label="SecureCRT (بحسب VanDyke)">شريط الأزرار و<bdi dir="ltr">Command Manager</bdi> <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm اليوم">الكتابة في كل أجزاء علامة التبويب، مع استبعاد أجزاء الإنتاج ما لم تؤكّد <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">AUTO-003</bdi></span></td></tr>
-            <tr><th scope="row">مساحات العمل</th><td data-label="SecureCRT (بحسب VanDyke)">علامات التبويب ومجموعاتها واللقطات (مساحات العمل المحفوظة) <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm اليوم">علامات تبويب وأجزاء مقسّمة ومساحات عمل مسمّاة <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">TERM-003</bdi></span> <span class="id"><bdi dir="ltr">TERM-004</bdi></span> <span class="id"><bdi dir="ltr">WS-001</bdi></span></td></tr>
-            <tr><th scope="row">التمييز بالألوان</th><td data-label="SecureCRT (بحسب VanDyke)">تمييز الكلمات المفتاحية بالتعابير النمطية <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm اليوم">مجموعات قواعد مدمجة لأجهزة الشبكة وسجل نظام <bdi dir="ltr">Linux (syslog)</bdi> <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">TERM-015</bdi></span></td></tr>
-            <tr><th scope="row">سطح المكتب البعيد</th><td data-label="SecureCRT (بحسب VanDyke)"><bdi dir="ltr">RDP</bdi> على <bdi dir="ltr">Windows</bdi> فقط <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm اليوم"><bdi dir="ltr">RDP</bdi> في علامة تبويب مدمجة <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">PROTO-003</bdi></span>؛ و<bdi dir="ltr">VNC</bdi> في علامة تبويب مدمجة منذ 0.1.3 <span class="st st-in_progress">قيد التنفيذ</span> <span class="id"><bdi dir="ltr">PROTO-004</bdi></span>؛ وعملاء النظام كخيار <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SESS-111</bdi></span></td></tr>
+            <tr><th scope="row">المنصات</th><td data-label="SecureCRT (بحسب VanDyke)"><bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm اليوم"><bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi></td></tr>
+            <tr><th scope="row">جلسات الطرفية</th><td data-label="SecureCRT (بحسب VanDyke)"><bdi dir="ltr">SSH2</bdi> و<bdi dir="ltr">SSH1</bdi> و<bdi dir="ltr">Telnet</bdi> و<bdi dir="ltr">Telnet/TLS</bdi> والمنفذ التسلسلي؛ و<bdi dir="ltr">RDP</bdi> على <bdi dir="ltr">Windows</bdi> فقط <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm اليوم"><bdi dir="ltr">SSH</bdi> (بمحرك مدمج أو عبر <bdi dir="ltr">OpenSSH</bdi> الخاص بالنظام)، و<bdi dir="ltr">Telnet</bdi>، والتسلسلي مع <bdi dir="ltr">BREAK</bdi> وإعدادات مسبقة للشركات المصنّعة، و<bdi dir="ltr">mosh</bdi>؛ وعلامات تبويب وأجزاء مقسّمة وعلامات تبويب في نوافذ خاصة بها</td></tr>
+            <tr><th scope="row">نقل الملفات</th><td data-label="SecureCRT (بحسب VanDyke)"><bdi dir="ltr">SecureFX</bdi>، يُباع ضمن حزمة <a class="src" href="#s-crt-pricing">[2]</a></td><td data-label="MyXterm اليوم">لوحة <bdi dir="ltr">SFTP</bdi> على اتصال علامة تبويب <bdi dir="ltr">SSH</bdi> نفسه و<bdi dir="ltr">Commander</bdi> بلوحتين، مع إيقاف مؤقت واستئناف ومعاينة؛ و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">FTPS</bdi> و<bdi dir="ltr">S3</bdi></td></tr>
+            <tr><th scope="row">السكربتات</th><td data-label="SecureCRT (بحسب VanDyke)"><bdi dir="ltr">Python</bdi> و<bdi dir="ltr">VBScript</bdi> و<bdi dir="ltr">JScript</bdi> و<bdi dir="ltr">PerlScript</bdi> <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm اليوم">لا برمجة نصية ولا وحدات ماكرو مسجَّلة. مقتطفات بحقول، وأمر بدء لكل جلسة، وأمر واحد على مضيفات كثيرة مع معاينة ومضيف واحد أولًا</td></tr>
+            <tr><th scope="row">الأوامر المتكررة</th><td data-label="SecureCRT (بحسب VanDyke)">شريط الأزرار و<bdi dir="ltr">Command Manager</bdi> <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm اليوم">الكتابة في كل أجزاء علامة التبويب، مع استبعاد أجزاء <bdi dir="ltr">PROD</bdi> حتى تضمّها؛ ومربع يرسل عدة أسطر إليها جميعًا</td></tr>
+            <tr><th scope="row">مساحات العمل</th><td data-label="SecureCRT (بحسب VanDyke)">علامات التبويب ومجموعاتها واللقطات (مساحات العمل المحفوظة) <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm اليوم">علامات تبويب وأجزاء مقسّمة ومساحات عمل مسمّاة</td></tr>
+            <tr><th scope="row">التمييز بالألوان</th><td data-label="SecureCRT (بحسب VanDyke)">تمييز الكلمات المفتاحية بالتعابير النمطية <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm اليوم">مجموعات مدمجة لأجهزة الشبكة وسجلات <bdi dir="ltr">Linux</bdi>، وكلماتك وأنماطك الخاصة</td></tr>
+            <tr><th scope="row">سطح المكتب البعيد</th><td data-label="SecureCRT (بحسب VanDyke)"><bdi dir="ltr">RDP</bdi> على <bdi dir="ltr">Windows</bdi> فقط <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm اليوم"><bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> في علامة تبويب، أو في برنامج نظامك. يدعم <bdi dir="ltr">RDP</bdi> الحافظة، والصوت والمجلدات المشتركة عند تشغيلها؛ أما <bdi dir="ltr">VNC</bdi> فلا حافظة فيه ولا نقل ملفات بعد</td></tr>
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact" class="small muted">عمود <bdi dir="ltr">MyXterm</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a>، 16 ديسمبر 2026: <q>جزئي</q> يعمل لكنه غير مكتمل، و<q>مخطط</q> غير مبني.</p>
+      <p data-i18n="fact" class="small muted">عمود <bdi dir="ltr">MyXterm</bdi>: الإصدار 1.0.0، 27 ديسمبر 2026. تبيّن <a href="/ar/docs/features">حالة الميزات حسب المعرّف</a> مدى اكتمال كل وظيفة.</p>
 
       <h2 id="stay">متى يكون <bdi dir="ltr">SecureCRT</bdi> الخيار الأنسب؟</h2>
       <ul data-i18n="fact">
-        <li><strong>يعتمد عملك على السكربتات.</strong> إذا كنت تدير الأجهزة بسكربتات <bdi dir="ltr">Python</bdi> أو <bdi dir="ltr">VBScript</bdi> في <bdi dir="ltr">SecureCRT</bdi>، فلا يستطيع <bdi dir="ltr">MyXterm</bdi> تشغيلها؛ الأتمتة هناك مخطط لها ولم تُبنَ بعد.</li>
-        <li><strong>تعتمد على أشرطة الأزرار أو <bdi dir="ltr">Command Manager</bdi> أو اللقطات <bdi dir="ltr">(snapshots)</bdi>.</strong> لا يوجد في <bdi dir="ltr">MyXterm</bdi> ما يعادلها حتى الآن.</li>
-        <li><strong>تحتاج إلى دعم من الشركة المصنّعة وإصدار ناضج.</strong> يشمل ترخيص <bdi dir="ltr">SecureCRT</bdi> سنة من الدعم والتحديثات <a class="src" href="#s-crt-pricing">[2]</a>. أما <bdi dir="ltr">MyXterm</bdi> فمشروع مفتوح المصدر لم تبدأ إصداراته المستقرة إلا في ديسمبر 2026، ويعتمد على <bdi dir="ltr">Issues</bdi> في <bdi dir="ltr">GitHub</bdi> بدل عقد دعم.</li>
+        <li><strong>عملك يقوم على السكربتات.</strong> إن كنت تدير الأجهزة بـ <bdi dir="ltr">Python</bdi> أو <bdi dir="ltr">VBScript</bdi> في <bdi dir="ltr">SecureCRT</bdi>، فلا يستطيع <bdi dir="ltr">MyXterm</bdi> تشغيلها.</li>
+        <li><strong>تعتمد على أشرطة الأزرار أو اللقطات <bdi dir="ltr">(snapshots)</bdi>.</strong> في <bdi dir="ltr">MyXterm</bdi> لوحة مقتطفات، ولا شيء يشبه شريط الأزرار.</li>
+        <li><strong>تحتاج إلى دعم من الشركة المصنّعة.</strong> يشمل ترخيص <bdi dir="ltr">SecureCRT</bdi> سنة من الدعم والتحديثات <a class="src" href="#s-crt-pricing">[2]</a>. لدى <bdi dir="ltr">MyXterm</bdi> صفحة <bdi dir="ltr">Issues</bdi> على <bdi dir="ltr">GitHub</bdi>، لا عقد دعم.</li>
         <li><strong>تحتاج إلى <bdi dir="ltr">Telnet/TLS</bdi> أو <bdi dir="ltr">SSH-1</bdi> للأجهزة القديمة.</strong> لا يوفّر <bdi dir="ltr">MyXterm</bdi> أيًّا منهما.</li>
       </ul>
 
       <h2 id="move">كيف أنقل جلسات <bdi dir="ltr">SecureCRT</bdi> إلى <bdi dir="ltr">MyXterm</bdi>؟</h2>
       <ol data-i18n="fact">
         <li>استخدم تصديرًا بصيغة <bdi dir="ltr">XML</bdi> لإعدادات <bdi dir="ltr">SecureCRT</bdi>، أو مجلد <code>Config</code> نفسه (يقرأ المستورد الملفات <code>Config/Sessions/&hellip;/*.ini</code>).</li>
-        <li>في <bdi dir="ltr">MyXterm</bdi>، شغّل <q><bdi dir="ltr">Import from SecureCRT</bdi>…</q> (من لوحة الأوامر، أو <bdi dir="ltr">Import</bdi> في صفحة <bdi dir="ltr">Hosts</bdi>) <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SESS-008</bdi></span>.</li>
-        <li>تُستورد جلسات <bdi dir="ltr">SSH2</bdi> مع مجلداتها والمضيف والمنفذ والمستخدم. أما <bdi dir="ltr">Telnet</bdi> والتسلسلي و<bdi dir="ltr">RLogin</bdi> وأنواع الجلسات الأخرى فتُتخطى وتُحصى؛ وتُتخطى جلسات <bdi dir="ltr">SSH-1</bdi> مع ذكر السبب.</li>
+        <li>في <bdi dir="ltr">MyXterm</bdi>، شغّل <q><bdi dir="ltr">Import from SecureCRT</bdi>…</q> (من لوحة الأوامر، أو <bdi dir="ltr">Import</bdi> في صفحة <bdi dir="ltr">Hosts</bdi>).</li>
+        <li>تنتقل جلسات <bdi dir="ltr">SSH2</bdi> و<bdi dir="ltr">Telnet</bdi> مع مجلداتها والمضيف والمنفذ والمستخدم. أما التسلسلي و<bdi dir="ltr">RLogin</bdi> والأنواع الأخرى فتُتخطى ويُحصى عددها؛ وتُتخطى جلسات <bdi dir="ltr">SSH-1</bdi> مع ذكر السبب.</li>
         <li>تُحصى كلمات المرور المحفوظة ولا تُفكّ أبدًا: يخبرك الملخص بعدد ما عليك إدخاله من جديد، وتُحفظ في سلسلة مفاتيح نظام التشغيل. أما إعدادات جدار الحماية (القفز) ومسارات المفاتيح فتُعرض عليك لتراجعها ولا تُطبَّق بصمت.</li>
       </ol>
       <p data-i18n="fact" class="small muted">جرى اختبار مستورد <bdi dir="ltr">SecureCRT</bdi> على بيانات اختبار وحدات، ولم يُختبر بعد على تصدير حقيقي كبير. يُرجى <a href="https://github.com/adramelech/MyXterm/issues">الإبلاغ</a> عن أي شيء لا يُستورد، من دون أسماء المضيفات.</p>
 
       <h2 id="download">تنزيل <bdi dir="ltr">MyXterm</bdi></h2>
-      <p data-i18n="fact">يعمل <data class="rel" value="v0.1.5">v0.1.5</data> على <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi>؛ وما لا يستطيع فعله بعد مذكور في <a href="/ar/docs/changelog#v0.1.0-limitations">ملاحظات الإصدار</a>.</p>
+      <p data-i18n="fact">يعمل <data class="rel" value="v0.1.5">v0.1.5</data> على <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi>؛ وما لا يستطيع فعله بعد مذكور في <a href="/ar/docs/changelog#v1.0.0-limitations">ملاحظات الإصدار</a>.</p>
       <p class="actions"><a class="btn btn-primary" href="/ar/download">نزّل <bdi dir="ltr">MyXterm</bdi> مجانًا</a></p>
 
       <h2 id="faq">الأسئلة الشائعة</h2>
@@ -144,11 +146,11 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crtkey-3">
         <h3 id="faq-crtkey-3">هل يستطيع <bdi dir="ltr">MyXterm</bdi> استيراد جلسات <bdi dir="ltr">SecureCRT</bdi>؟</h3>
-        <p>نعم. يقرأ تصديرًا بصيغة <bdi dir="ltr">XML</bdi> أو مجلد <bdi dir="ltr">Config</bdi> الخاص بـ <bdi dir="ltr">SecureCRT</bdi> ويستورد جلسات <bdi dir="ltr">SSH2</bdi> مع مجلداتها والمضيف والمنفذ والمستخدم. أما أنواع الجلسات الأخرى فتُتخطى وتُحصى، ولا تُقرأ كلمات المرور المحفوظة أبدًا.</p>
+        <p>نعم. يقرأ تصدير <bdi dir="ltr">XML</bdi> أو مجلد <bdi dir="ltr">Config</bdi> الخاص بـ <bdi dir="ltr">SecureCRT</bdi> ويستورد جلسات <bdi dir="ltr">SSH2</bdi> و<bdi dir="ltr">Telnet</bdi> مع مجلداتها والمضيف والمنفذ والمستخدم. وتُتخطى أنواع الجلسات الأخرى ويُحصى عددها، ولا تُقرأ كلمات المرور المحفوظة أبدًا.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crtkey-4">
         <h3 id="faq-crtkey-4">هل يدعم <bdi dir="ltr">MyXterm</bdi> السكربتات مثل <bdi dir="ltr">SecureCRT</bdi>؟</h3>
-        <p>ليس بعد. المقاطع النصية <bdi dir="ltr">(snippets)</bdi> ووحدات الماكرو ونصوص تسجيل الدخول مخطط لها. يوفّر <bdi dir="ltr">MyXterm</bdi> اليوم الكتابة في كل أجزاء علامة التبويب مع استبعاد أجزاء الإنتاج ما لم تؤكّد، وتشغيل أمر واحد على عدة مضيفات مع معاينة ومضيف تجريبي <bdi dir="ltr">(canary)</bdi> أولًا.</p>
+        <p>لا. في <bdi dir="ltr">MyXterm</bdi> مقتطفات بحقول، وأمر بدء لكل جلسة، والتحول إلى <bdi dir="ltr">root</bdi> بعد تسجيل الدخول. ويمكنه الكتابة في كل أجزاء علامة التبويب، وتشغيل أمر واحد على مضيفات كثيرة مع معاينة ومضيف واحد أولًا.</p>
       </section>
 
       <h2 id="sources">المصادر</h2>
@@ -162,7 +164,7 @@
         <li><a href="/ar/securecrt-alternative">بديل لـ <bdi dir="ltr">SecureCRT</bdi>: المقارنة الكاملة</a> و<a href="/ar/articles/securecrt-alternatives-network-engineers">بدائل مجانية لـ <bdi dir="ltr">SecureCRT</bdi> لمهندسي الشبكات</a></li>
         <li><a href="/ar/articles/securecrt-free-license">ترخيص <bdi dir="ltr">SecureCRT</bdi> المجاني</a>: النسخة التجريبية لمدة 30 يومًا والخيارات المجانية</li>
       </ul>
-      <p data-i18n="fact" class="updated">آخر تحديث <time datetime="2026-12-16">16/12/2026</time></p>
+      <p data-i18n="fact" class="updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -173,12 +175,13 @@
           <h2 class="footer-h">الموقع</h2>
           <ul>
             <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/features">الميزات</a></li>
             <li><a href="/ar/docs/">الوثائق</a></li>
             <li><a href="/ar/alternatives">مقارنة</a></li>
             <li><a href="/ar/free">مجاني دائمًا</a></li>
             <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> للماك: مقارنة البدائل</a></li>
             <li><a href="/ar/docs/guides/">الأدلة</a></li>
-            <li><a href="/ar/termius-securecrt-alternative">بديل لـ <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
             <li><a href="/ar/news">الأخبار</a></li>
             <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
@@ -210,7 +213,7 @@
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
       <p><bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">SecureFX</bdi> و<bdi dir="ltr">VanDyke</bdi> علامات تجارية لأصحابها؛ و<bdi dir="ltr">MyXterm</bdi> غير تابع لأي منهم ولا مدعوم أو مرعي من أي منهم. تُذكر أسماؤهم فقط لوصف التوافق والاختلافات.</p>
       <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
-      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

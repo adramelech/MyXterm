@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="חלונית SFTP צדדית לצד מסוף ה־SSH | MyXterm">
   <meta name="twitter:description" content="עיון, עריכה והעתקה של קבצים לצד session של SSH בלי התחברות נוספת: איך עובדת חלונית SFTP צדדית, אילו משימות היא מקצרת ומה לבדוק.">
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "חלונית SFTP צדדית", "item": "https://myxterm.org/he/articles/sftp-side-panel-ssh-terminal"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SFTP לצד מסוף ה־SSH: חלונית צד לקבצים, ואיך להשתמש בה בבטחה", "description": "עיון, עריכה והעתקה של קבצים לצד session של SSH בלי התחברות נוספת: איך עובדת חלונית SFTP צדדית, אילו משימות היא מקצרת ומה לבדוק.", "datePublished": "2026-12-21", "dateModified": "2026-12-21", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/sftp-side-panel-ssh-terminal", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SFTP לצד מסוף ה־SSH: חלונית צד לקבצים, ואיך להשתמש בה בבטחה", "description": "עיון, עריכה והעתקה של קבצים לצד session של SSH בלי התחברות נוספת: איך עובדת חלונית SFTP צדדית, אילו משימות היא מקצרת ומה לבדוק.", "datePublished": "2026-12-21", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/sftp-side-panel-ssh-terminal", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
 </head>
 <body>
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="ראשי">
         <ul>
+          <li><a href="/he/features">יכולות</a></li>
           <li><a href="/he/docs/">תיעוד</a></li>
           <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
           <li><a href="/he/alternatives">השוואה</a></li>
@@ -69,11 +70,12 @@
       <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/sftp-side-panel-ssh-terminal" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/sftp-side-panel-ssh-terminal" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/sftp-side-panel-ssh-terminal" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/sftp-side-panel-ssh-terminal" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/sftp-side-panel-ssh-terminal" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/sftp-side-panel-ssh-terminal" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/sftp-side-panel-ssh-terminal" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/sftp-side-panel-ssh-terminal" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/sftp-side-panel-ssh-terminal" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/he/download">הורדה</a>
-      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/features">יכולות</a><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 מתוכננת ל־27 בדצמבר 2026. הדפים כאן כבר מתארים אותה. עד אז אפשר להוריד את 0.1.5, שעדיין אין בה את כל מה שמוצג כאן.</p><!-- coming:end -->
       <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
       <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / חלונית <bdi dir="ltr">SFTP</bdi> צדדית</p>
       <article class="doc guide">
@@ -85,7 +87,7 @@
 
       <p>רוב מנהלי המערכות מעבירים קבצים עם לקוח <bdi dir="ltr">SFTP</bdi> נפרד או עם <code>scp</code> שמקלידים ידנית. שתי הדרכים עובדות, אבל שתיהן דורשות חיבור שני: עוד בקשת סיסמה או <bdi dir="ltr">MFA</bdi>, עוד <bdi dir="ltr">jump host</bdi> להגדיר, ועוד הזדמנות לבחור את השרת הלא נכון מתוך רשימה. חלונית לצד המסוף חוסכת את השלב הזה. המאמר מסביר איך חלונית כזו עובדת, אילו משימות יומיומיות היא מקצרת, ומה לבדוק לפני שסומכים עליה בשרתי <bdi dir="ltr">production</bdi>.</p>
 
-      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#why">למה חלונית לצד המסוף</a></li><li><a href="#binding">הכלל: החלונית נשארת על ה־<bdi dir="ltr">host</bdi> שלה</a></li><li><a href="#workflows">תהליכי עבודה יומיומיים</a></li><li><a href="#safe">איך נראית העברה בטוחה</a></li><li><a href="#no-sftp">התקנים בלי <bdi dir="ltr">SFTP</bdi></a></li><li><a href="#myxterm">מה <bdi dir="ltr">MyXterm</bdi> עושה</a></li><li><a href="#limits">מה <bdi dir="ltr">MyXterm</bdi> עדיין לא עושה</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#why">למה חלונית לצד המסוף</a></li><li><a href="#binding">הכלל: החלונית נשארת על ה־<bdi dir="ltr">host</bdi> שלה</a></li><li><a href="#workflows">תהליכי עבודה יומיומיים</a></li><li><a href="#safe">איך נראית העברה בטוחה</a></li><li><a href="#resume">המשך הורדה והרבה קבצים קטנים</a></li><li><a href="#no-sftp">התקנים בלי <bdi dir="ltr">SFTP</bdi></a></li><li><a href="#myxterm">מה <bdi dir="ltr">MyXterm</bdi> עושה</a></li><li><a href="#limits">מה <bdi dir="ltr">MyXterm</bdi> עדיין לא עושה</a></li></ul></nav>
 
       <h2 id="why">למה חלונית לצד המסוף</h2>
       <p><bdi dir="ltr">SFTP</bdi> אינו פרוטוקול נפרד עם פורט משלו. זו תת־מערכת <bdi dir="ltr">(subsystem)</bdi> שרצה בתוך חיבור <bdi dir="ltr">SSH</bdi> <a class="src" href="#s-sftp">[1]</a>. לקוח שכבר פתח חיבור <bdi dir="ltr">SSH</bdi> יכול לפתוח עליו ערוץ נוסף ולדבר בו <bdi dir="ltr">SFTP</bdi>. יש לכך השלכות מעשיות:</p>
@@ -121,39 +123,63 @@
         <li><strong>אישורים שמציינים את ה־<bdi dir="ltr">host</bdi>.</strong> בקשת אישור למחיקה או לדריסה צריכה להציג את ה־<bdi dir="ltr">host</bdi>, את הנתיב המלא ואת מספר הפריטים המושפעים, ולא רק <q>האם אתם בטוחים?</q></li>
       </ul>
 
+      <h2 id="resume">המשך של הורדה שנקטעה, והעתקה של הרבה קבצים קטנים</h2>
+      <p>הורדה גדולה שנקטעת ב־90% לא חייבת להתחיל מחדש. בשורת הפקודה יש לכם שלוש אפשרויות:</p>
+      <pre data-i18n="skip"><code>sftp admin@backup.example.com
+sftp&gt; reget /srv/images/disk.img
+
+rsync --partial --progress admin@backup.example.com:/srv/images/disk.img .
+
+lftp -e 'get -c /srv/images/disk.img; quit' sftp://admin@backup.example.com</code></pre>
+      <p data-i18n="fact"><code>reget</code> ממשיך מסוף הקובץ החלקי ולא בודק מה כבר יש בו. דף המדריך מזהיר שאם שני החלקים שונים, התוצאה כנראה תהיה פגומה <a class="src" href="#s-sftp-man">[3]</a>. <code>rsync --partial</code> שומר את הקובץ החלקי, משווה אותו לקובץ שבשרת ושולח רק את מה ששונה <a class="src" href="#s-rsync">[4]</a>, לכן הריצו שוב את אותה פקודה; צריך <bdi dir="ltr">rsync</bdi> בשני הצדדים. <code>lftp</code> ממשיך באותה דרך עם <code>get -c</code> <a class="src" href="#s-lftp">[5]</a>. אחרי <code>reget</code> או <code>lftp</code>, השוו בעצמכם <code>sha256sum</code> משני הצדדים.</p>
+      <p data-i18n="fact">אלפי קבצים קטנים איטיים מסיבה אחרת: <bdi dir="ltr">SFTP</bdi> שואל את השרת כמה שאלות על כל קובץ. זרם אחד נמנע מזה:</p>
+      <pre data-i18n="skip"><code>ssh admin@web01.example.com 'tar cf - -C /srv/www site' | tar xf -</code></pre>
+      <p data-i18n="fact"><strong>ב־<bdi dir="ltr">MyXterm</bdi>,</strong> הורדה ב־<bdi dir="ltr">SFTP</bdi> שאיבדה את החיבור שומרת את מה שכבר ירד, החל מ־<bdi dir="ltr">1 MB</bdi>, עד שסוגרים את הלשונית. <strong><bdi dir="ltr">Retry</bdi></strong> ממשיך משם, והקובץ נשמר רק כשה־<bdi dir="ltr">SHA-256</bdi> שלו זהה לזה שבשרת. אם השרת לא יכול לחשב אחד, ההורדה מתחילה מחדש. העלאות וקבצים בתוך תיקייה תמיד מתחילים מההתחלה. אפשר להשהות העתקות ולהמשיך אותן. תיקיות עם הרבה קבצים קטנים עוברות מעצמן כזרם <code>tar</code> אחד: בבדיקה שלנו 1,000 קבצים של <bdi dir="ltr">1 KB</bdi> ארכו פחות משנייה במקום כ־25 כשה־<bdi dir="ltr">checksum</bdi> פעיל <a class="src" href="#s-mx-log">[6]</a>. אם השרתים שלכם חייבים לתעד כל קובץ, כבו את זה ב־<bdi dir="ltr">Settings</bdi> › <bdi dir="ltr">Files</bdi>.</p>
+
+      <figure data-i18n="fact" class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-transfers-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-transfers-dark.webp"><img src="/assets/shots1120/v1-transfers-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="רשימת ההעברות ב־MyXterm עם הורדה מושהית, העלאה שרצה וקובץ שהושלם."></picture></a><figcaption>רשימת ההעברות. נתוני הדגמה. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
       <h2 id="no-sftp">התקנים בלי <bdi dir="ltr">SFTP</bdi></h2>
       <p>סוויצ'ים, ראוטרים ו־<bdi dir="ltr">appliances</bdi> רבים מסרבים לתת־המערכת <bdi dir="ltr">SFTP</bdi>, אבל עדיין מקבלים <bdi dir="ltr">SCP</bdi> עבור קובץ בודד, וכך מעתיקים לרוב קושחה וקובצי תצורה. לקוח שעובר ל־<bdi dir="ltr">SCP</bdi> כגיבוי מאפשר להעביר את הקובץ הזה בלי עיון בתיקיות, ובלי לאבד את המסוף כש־<bdi dir="ltr">SFTP</bdi> נדחה.</p>
 
       <h2 id="myxterm">מה <bdi dir="ltr">MyXterm</bdi> עושה</h2>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> היא מנהל חיבורים ומסוף חינמי בקוד פתוח <bdi dir="ltr">(Apache-2.0)</bdi> ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Linux</bdi> ול־<bdi dir="ltr">Windows</bdi>. <strong><data class="rel" value="v0.1.5">v0.1.5</data> היא הגרסה היציבה הנוכחית. גרסאות <bdi dir="ltr">macOS</bdi> חתומות ומאושרות ב־<bdi dir="ltr">Apple</bdi>; גרסאות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> עדיין לא חתומות דיגיטלית.</strong></p>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-files.png"><img src="/assets/remote/ssh-files.png" width="1234" height="651" loading="lazy" decoding="async" alt="session של SSH מפוצל לשתי חלוניות, עם חלונית Files פתוחה על /etc בשרת."></a><figcaption><bdi dir="ltr">SSH</bdi> בשתי חלוניות לצד חלונית <bdi dir="ltr">Files</bdi>, על שרת מעבדה. <span class="view-hint">הצגה בחלון מלא</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm: עץ ה־sessions בצד שמאל, מסוף SSH באמצע וחלונית Files (SFTP) בצד ימין."></picture></a><figcaption><bdi dir="ltr">session</bdi> של <bdi dir="ltr">SSH</bdi> לצד חלונית <bdi dir="ltr">Files</bdi>. נתוני הדגמה. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
       <ul data-i18n="fact">
-        <li><strong>חלונית <bdi dir="ltr">Files</bdi> על החיבור של הלשונית עצמה.</strong> אין התחברות שנייה; הכותרת מציינת לאיזה <bdi dir="ltr">host</bdi> ולאיזה משתמש היא מקושרת. <q><bdi dir="ltr">Follow terminal folder</bdi></q> כבוי כברירת מחדל ומשתמש ב־<bdi dir="ltr">OSC 7</bdi> רק כשה־<bdi dir="ltr">host</bdi> תואם <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SFTP-003</bdi></span>.</li>
-        <li><strong>הורדות בדרך שלכם.</strong> בוחרים כמה פריטים, מורידים תיקיות שלמות, בוחרים ב־<q><bdi dir="ltr">Download to</bdi>…</q> כל תיקייה עבור הלשונית, או מגדירים תיקיית הורדות (או שאלה בכל פעם) בהגדרות <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SFTP-107</bdi></span>, <span class="st st-implemented">מיושם</span> <span class="id"><bdi dir="ltr">SFTP-109</bdi></span>.</li>
-        <li><strong>עריכה בעורך שלכם.</strong> <bdi dir="ltr">F4</bdi> מעתיק קובץ של עד <bdi dir="ltr">8 MiB</bdi> לתיקייה פרטית ופותח אותו בעורך שבחרתם בהגדרות. כששומרים, מופיע כרטיס עם <bdi dir="ltr">Upload</bdi> ואזהרה אם הקובץ השתנה בשרת <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SFTP-006</bdi></span>.</li>
-        <li><strong>העתקות מאומתות.</strong> כל העברה כותבת קובץ זמני, בודקת <bdi dir="ltr">SHA-256</bdi> ורק אז מחליפה את קובץ היעד. כששם קיים כבר, <bdi dir="ltr">MyXterm</bdi> שואל קודם: לדרוס, לדלג, לשנות שם או רק אם חדש יותר <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">XFER-002</bdi></span> <span class="id"><bdi dir="ltr">XFER-102</bdi></span>.</li>
+        <li><strong>חלונית <bdi dir="ltr">Files</bdi> על החיבור של הלשונית עצמה.</strong> אין התחברות שנייה; הכותרת מציינת לאיזה <bdi dir="ltr">host</bdi> ולאיזו התחברות היא קשורה. <q><bdi dir="ltr">Follow terminal folder</bdi></q> כבוי כברירת מחדל ומשתמש ב־<bdi dir="ltr">OSC 7</bdi> רק כשה־<bdi dir="ltr">host</bdi> תואם.</li>
+        <li><strong>הורדות בדרך שלכם.</strong> בוחרים כמה פריטים, מורידים תיקיות שלמות, בוחרים ב־<q><bdi dir="ltr">Download to</bdi>…</q> כל תיקייה עבור הלשונית, או מגדירים תיקיית הורדות (או שאלה בכל פעם) ב־<bdi dir="ltr">Settings</bdi>.</li>
+        <li><strong>עריכה בעורך שלכם.</strong> <bdi dir="ltr">F4</bdi> מעתיק קובץ של עד <bdi dir="ltr">8 MiB</bdi> לתיקייה פרטית ופותח אותו בעורך שבחרתם ב־<bdi dir="ltr">Settings</bdi>. כששומרים, מופיע כרטיס עם <bdi dir="ltr">Upload</bdi> ואזהרה אם הקובץ השתנה בשרת.</li>
+        <li><strong>תצוגה מקדימה.</strong> <bdi dir="ltr">F3</bdi> מציג קובץ טקסט, <bdi dir="ltr">JSON</bdi>, <bdi dir="ltr">CSV</bdi> או תמונה מהשרת בלשונית, לקריאה בלבד, ולא שומר כלום במחשב שלכם.</li>
+        <li><strong>קבצים כ־<bdi dir="ltr">root</bdi>.</strong> לחצן המנעול פותח ושומר קבצים בודדים שהחשבון שלכם לא יכול לשנות, כמו אלה שב־<code>/etc</code>. <bdi dir="ltr">sudo</bdi> שואל את הסיסמה שלו במסוף; החלונית נצבעת באדום, וזה מסתיים אחרי 10 דקות בלי שימוש.</li>
+        <li><strong>העתקות מאומתות.</strong> כל העברה כותבת קובץ זמני, בודקת <bdi dir="ltr">SHA-256</bdi> ורק אז מחליפה את קובץ היעד. כששם כבר קיים, קודם שואלים: לדרוס, לדלג, לשנות שם או רק אם חדש יותר.</li>
         <li><strong>הגנת <bdi dir="ltr">production</bdi>.</strong> מחיקה, <bdi dir="ltr">chmod</bdi> ודריסה מציינות את ה־<bdi dir="ltr">host</bdi> ואת הנתיב המלא; ב־<bdi dir="ltr">hosts</bdi> שמסומנים <bdi dir="ltr">PROD</bdi>, <bdi dir="ltr">Enter</bdi> אינו ברירת המחדל וצריך ללחוץ פעם שנייה.</li>
-        <li><strong><bdi dir="ltr">Commander</bdi> ו־<bdi dir="ltr">Open a terminal here</bdi>.</strong> תצוגה של שתי חלוניות, המחשב הזה והשרת, דרך אותו חיבור, וחלונית חדשה שמתחילה בתיקייה שמוצגת כרגע <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SFTP-005</bdi></span> <span class="id"><bdi dir="ltr">SFTP-105</bdi></span>.</li>
-        <li><strong><bdi dir="ltr">SCP</bdi> כש־<bdi dir="ltr">SFTP</bdi> נדחה.</strong> קבצים בודדים עוברים ב־<bdi dir="ltr">SCP</bdi>, והמסוף ממשיך לעבוד <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SFTP-002</bdi></span>.</li>
+        <li><strong><bdi dir="ltr">Commander</bdi> ו־<bdi dir="ltr">Open a terminal here</bdi>.</strong> תצוגה של שתי חלוניות, המחשב הזה והשרת, על אותו חיבור, וחלונית חדשה שמתחילה בתיקייה שאתם רואים. <bdi dir="ltr">Shift+F2</bdi> מסמן את מה שחסר בצד אחד או ישן יותר שם; תת־תיקיות לא מושוות.</li>
+        <li><strong><bdi dir="ltr">FTP</bdi> ו־<bdi dir="ltr">S3</bdi>.</strong> שרתים בלי <bdi dir="ltr">SSH</bdi> ו־<bdi dir="ltr">buckets</bdi> נפתחים ב<a href="/he/articles/ftp-s3-client-with-ssh">לשוניות משלהם</a>, לא בחלונית הזו.</li>
+        <li><strong><bdi dir="ltr">SCP</bdi> כש־<bdi dir="ltr">SFTP</bdi> נדחה.</strong> קבצים בודדים עוברים ב־<bdi dir="ltr">SCP</bdi>, והמסוף ממשיך לעבוד.</li>
       </ul>
       <p>מה שנוסף בכל גרסה מופיע ב<a href="/he/docs/changelog">הערות הגרסה</a>. לתיקיות של מאות <bdi dir="ltr">hosts</bdi>, ראו <a href="/he/docs/guides/manage-many-ssh-sessions">ניהול <bdi dir="ltr">sessions</bdi> רבים של <bdi dir="ltr">SSH</bdi></a>; למי שעובר מ־<bdi dir="ltr">MobaXterm</bdi>, ראו את הדף <a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a>.</p>
 
+      <figure data-i18n="fact" class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-preview-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-preview-dark.webp"><img src="/assets/shots1120/v1-preview-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="קובץ JSON מהשרת בלשונית תצוגה מקדימה, עם מספרי שורות וצבעים."></picture></a><figcaption><bdi dir="ltr">F3</bdi> מציג קובץ מהשרת בלי לשמור אותו. נתוני הדגמה. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
       <h2 id="limits">מה <bdi dir="ltr">MyXterm</bdi> עדיין לא עושה</h2>
       <ul data-i18n="fact">
-        <li><strong>אין חלון של תור העברות.</strong> השהיה, המשך, עדיפויות והגבלת רוחב פס מתוכננים <span class="id"><bdi dir="ltr">XFER-001</bdi></span>.</li>
-        <li><strong>אין עיון עם <bdi dir="ltr">sudo</bdi> ואין סנכרון תיקיות.</strong> שניהם מתוכננים <span class="id"><bdi dir="ltr">SFTP-101</bdi></span> <span class="id"><bdi dir="ltr">SFTP-103</bdi></span>.</li>
-        <li><strong>גרירת קבצים החוצה.</strong> ב־<bdi dir="ltr">macOS</bdi>, קבצים שנגררים מהחלונית ל־<bdi dir="ltr">Finder</bdi> יורדים לשם. ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi>, שחרור מחוץ לחלון מציע במקום זאת <q><bdi dir="ltr">Download to</bdi>…</q> <span class="st st-in_progress">בתהליך</span> <span class="id"><bdi dir="ltr">SFTP-108</bdi></span>.</li>
-        <li><strong>לא נבדק ידנית בכל מקום.</strong> לרוב היכולות האלה יש רק בדיקות אוטומטיות; גרירת קבצים החוצה לא נבדקה ידנית באף מערכת. נסו אותה על <bdi dir="ltr">host</bdi> לבדיקות לפני שאתם סומכים עליה.</li>
+        <li><strong>אין עדיפויות, אין הגבלת רוחב פס</strong> ואין היסטוריית העברות אחרי הפעלה מחדש.</li>
+        <li><strong>קבצים כ־<bdi dir="ltr">root</bdi> נועדו לעריכה.</strong> אי אפשר למחוק, לשנות שם או להעלות. סנכרון תיקיות לא קיים.</li>
+        <li><strong>גרירת קבצים החוצה.</strong> ב־<bdi dir="ltr">macOS</bdi>, קבצים שנגררים מהחלונית ל־<bdi dir="ltr">Finder</bdi> יורדים לשם. ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi>, שחרור מחוץ לחלון מציע במקום זאת <q><bdi dir="ltr">Download to</bdi>…</q>.</li>
+        <li><strong>נוסה בעיקר ב־<bdi dir="ltr">Windows 11</bdi>.</strong> העלאות, הורדות, השהיה והמשך, התצוגה המקדימה וקבצים כ־<bdi dir="ltr">root</bdi> נוסו שם מול שרתי <bdi dir="ltr">Linux</bdi>. גרירת קבצים החוצה לא נוסתה באף מערכת.</li>
       </ul>
-      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/docs/features">יכולות וסטטוס</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/docs/features">מצב היכולות לפי מזהה</a></p>
 
       <h2 id="sources">מקורות</h2>
-      <p data-i18n="fact" class="small muted">נקרא ב־21 בדצמבר 2026. הסטטוסים של <bdi dir="ltr">MyXterm</bdi> לקוחים מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> באותו יום; <q>חלקי</q> פירושו שהיכולת עובדת באפליקציה אבל עדיין אינה עומדת בכל קריטריוני הקבלה שלה.</p>
+      <p data-i18n="fact" class="small muted">נקרא ב־21 בדצמבר 2026, ודפי המדריך של <bdi dir="ltr">sftp</bdi>, <bdi dir="ltr">rsync</bdi> ו־<bdi dir="ltr">lftp</bdi> ב־26 בדצמבר. מה ש־<bdi dir="ltr">MyXterm</bdi> עושה נכון לגרסה 1.0.0.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-sftp">המדריך של <bdi dir="ltr">OpenBSD</bdi>, <bdi dir="ltr">sftp</bdi>(1): <a href="https://man.openbsd.org/sftp.1"><bdi dir="ltr">man.openbsd.org/sftp.1</bdi></a></li>
         <li id="s-mx"><bdi dir="ltr">MyXterm: SFTP-002</bdi> עד <bdi dir="ltr">SFTP-108</bdi>, <bdi dir="ltr">XFER-001</bdi>, <bdi dir="ltr">XFER-002</bdi> ו־<bdi dir="ltr">XFER-102</bdi> ב־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a>; <bdi dir="ltr">pull requests</bdi> <a href="https://github.com/adramelech/MyXterm/pull/318">#318</a>, <a href="https://github.com/adramelech/MyXterm/pull/400">#400</a> ו־<a href="https://github.com/adramelech/MyXterm/pull/420">#420</a></li>
+        <li id="s-sftp-man"><bdi dir="ltr">OpenSSH</bdi>, דף המדריך של <code>sftp</code> (<code>reget</code>, <code>-a</code>): <a href="https://man.openbsd.org/sftp"><bdi dir="ltr">man.openbsd.org/sftp</bdi></a></li>
+        <li id="s-rsync">דף המדריך של <bdi dir="ltr">rsync</bdi> (<code>--partial</code>): <a href="https://download.samba.org/pub/rsync/rsync.1"><bdi dir="ltr">download.samba.org/pub/rsync/rsync.1</bdi></a></li>
+        <li id="s-lftp">דף המדריך של <bdi dir="ltr">lftp</bdi> (<code>get -c</code>): <a href="https://lftp.yar.ru/lftp-man.html"><bdi dir="ltr">lftp.yar.ru/lftp-man.html</bdi></a></li>
+        <li id="s-mx-log">ה־<bdi dir="ltr">changelog</bdi> של <bdi dir="ltr">MyXterm</bdi>, גרסה 1.0.0: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md"><bdi dir="ltr">CHANGELOG.md</bdi></a></li>
       </ol>
-      <p class="updated">עודכן לאחרונה <time datetime="2026-12-21">21.12.2026</time></p>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-26">26.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -165,13 +191,14 @@
           <h2 class="footer-h">האתר</h2>
           <ul>
             <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/features">יכולות</a></li>
             <li><a href="/he/docs/">תיעוד</a></li>
             <li><a href="/he/alternatives">השוואה</a></li>
             <li><a href="/he/free">חינמי לתמיד</a></li>
             <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> למק: השוואת חלופות</a></li>
             <li><a href="/he/docs/guides/">מדריכים</a></li>
             <li><a href="/he/articles/">מאמרים</a></li>
-            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/he/faq">שאלות נפוצות</a></li>
             <li><a href="/he/news">חדשות</a></li>
             <li><a href="/he/docs/changelog">הערות גרסה</a></li>
@@ -203,7 +230,7 @@
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
       <p><bdi dir="ltr">Rust</bdi> ו־<bdi dir="ltr">Cargo</bdi> הם סימנים מסחריים של <bdi dir="ltr">Rust Foundation. Docker</bdi> הוא סימן מסחרי של <bdi dir="ltr">Docker</bdi>, <bdi dir="ltr">Inc</bdi>.</p>
       <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
-      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-21">21.12.2026</time></p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

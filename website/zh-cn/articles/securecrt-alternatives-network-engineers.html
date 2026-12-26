@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="面向网络工程师的免费 SecureCRT 替代品 | MyXterm">
   <meta name="twitter:description" content="适用于串口控制台、Telnet、日志和多设备命令的免费 SecureCRT 替代品：PuTTY、Tabby、WindTerm、MobaXterm Home 和 MyXterm。">
@@ -47,8 +47,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "免费的 SecureCRT 替代品", "item": "https://myxterm.org/zh-cn/articles/securecrt-alternatives-network-engineers"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "面向网络工程师的免费 SecureCRT 替代品", "description": "适用于串口控制台、Telnet、日志和多设备命令的免费 SecureCRT 替代品：PuTTY、Tabby、WindTerm、MobaXterm Home 和 MyXterm。", "datePublished": "2026-12-04", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/securecrt-alternatives-network-engineers", "image": "https://myxterm.org/assets/og-card.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "有免费的 SecureCRT 替代品吗？", "acceptedAnswer": {"@type": "Answer", "text": "有，适用于交互式工作。PuTTY、Tabby、WindTerm 和 electerm 都免费，支持 SSH、Telnet 和串口；MobaXterm 为 Windows 提供免费的 Home 版，限 12 个会话。MyXterm 免费开源，支持串口、Telnet 和生产环境安全保护，但它是一个年轻的项目。它们都比不上 SecureCRT 的 Python 脚本。"}}, {"@type": "Question", "name": "SecureCRT 要多少钱？", "acceptedAnswer": {"@type": "Answer", "text": "VanDyke 标价一份 SecureCRT 许可证 $119，SecureCRT 加 SecureFX 为 $129，购买两份及以上时单价更低。许可证永不过期，并包含一年的更新和支持，之后是否续费可自行选择。没有订阅，并提供 30 天免费评估。"}}, {"@type": "Question", "name": "哪款免费终端可以向多台交换机发送同一条命令？", "acceptedAnswer": {"@type": "Answer", "text": "WindTerm 有 Sync Input，MobaXterm 有 multi-execution，Tabby 可以借助社区插件做到；它们都是向已经打开的会话广播。MyXterm 还有“在主机上运行命令”，它先在一台金丝雀设备上运行，并按设备对结果分组。"}}, {"@type": "Question", "name": "MyXterm 能导入我的 SecureCRT 会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。它能从 XML 导出文件或 SecureCRT 的 Config 文件夹导入 SSH2 会话，连同文件夹、主机、端口和用户。Telnet、串口和其他类型的会话会被跳过并计数，已保存的密码从不读取。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "面向网络工程师的免费 SecureCRT 替代品", "description": "适用于串口控制台、Telnet、日志和多设备命令的免费 SecureCRT 替代品：PuTTY、Tabby、WindTerm、MobaXterm Home 和 MyXterm。", "datePublished": "2026-12-04", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/securecrt-alternatives-network-engineers", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "有免费的 SecureCRT 替代品吗？", "acceptedAnswer": {"@type": "Answer", "text": "有，适用于交互式工作。PuTTY、Tabby、WindTerm 和 electerm 都免费，支持 SSH、Telnet 和串口；MobaXterm 为 Windows 提供免费的 Home 版，限 12 个会话。MyXterm 免费开源，支持串口、Telnet 和生产环境安全保护。它们都比不上 SecureCRT 的 Python 脚本。"}}, {"@type": "Question", "name": "SecureCRT 要多少钱？", "acceptedAnswer": {"@type": "Answer", "text": "VanDyke 标价一份 SecureCRT 许可证 $119，SecureCRT 加 SecureFX 为 $129，购买两份及以上时单价更低。许可证永不过期，并包含一年的更新和支持，之后是否续费可自行选择。没有订阅，并提供 30 天免费评估。"}}, {"@type": "Question", "name": "哪款免费终端可以向多台交换机发送同一条命令？", "acceptedAnswer": {"@type": "Answer", "text": "WindTerm 有 Sync Input，MobaXterm 有 multi-execution，Tabby 可以借助社区插件做到；它们都是向已经打开的会话广播。MyXterm 还有“在主机上运行命令”，它先在一台金丝雀设备上运行，并按设备对结果分组。"}}, {"@type": "Question", "name": "MyXterm 能导入我的 SecureCRT 会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。它能从 XML 导出文件或 SecureCRT 的 Config 文件夹导入 SSH2 会话，连同文件夹、主机、端口和用户。Telnet、串口和其他类型的会话会被跳过并计数，已保存的密码从不读取。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -70,11 +71,12 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/securecrt-alternatives-network-engineers" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/securecrt-alternatives-network-engineers" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/securecrt-alternatives-network-engineers" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/securecrt-alternatives-network-engineers" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/securecrt-alternatives-network-engineers" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/securecrt-alternatives-network-engineers" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/securecrt-alternatives-network-engineers" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/securecrt-alternatives-network-engineers" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/securecrt-alternatives-network-engineers" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 免费的 SecureCRT 替代品</p>
       <article class="doc guide">
@@ -116,7 +118,7 @@
             <tr><th scope="row"><a href="/zh-cn/windterm-alternative">WindTerm</a></th><td data-label="许可证">免费，商业用途也可使用；源代码部分开放 <a class="src" href="#s-windterm">[6]</a></td><td data-label="运行平台">Windows、macOS、Linux <a class="src" href="#s-windterm">[6]</a></td><td data-label="串口和 Telnet">两者都支持 <a class="src" href="#s-windterm">[6]</a></td><td data-label="向多个会话发送命令">Sync Input <a class="src" href="#s-windterm">[6]</a></td><td data-label="会话日志">手动和自动 <a class="src" href="#s-windterm">[6]</a></td></tr>
             <tr><th scope="row"><a href="/zh-cn/mobaxterm-alternative">MobaXterm</a> Home</th><td data-label="许可证">免费版最多 12 个会话；Professional 版每位用户 $69 / 49€ <a class="src" href="#s-moba-dl">[7]</a></td><td data-label="运行平台">Windows <a class="src" href="#s-moba">[8]</a></td><td data-label="串口和 Telnet">两者都支持 <a class="src" href="#s-moba">[8]</a></td><td data-label="向多个会话发送命令">Multi-execution <a class="src" href="#s-moba">[8]</a></td><td data-label="会话日志">未提及</td></tr>
             <tr><th scope="row"><a href="/zh-cn/electerm-alternative">electerm</a></th><td data-label="许可证">免费，MIT <a class="src" href="#s-electerm">[9]</a></td><td data-label="运行平台">Windows、macOS、Linux 和移动端 <a class="src" href="#s-electerm">[9]</a></td><td data-label="串口和 Telnet">两者都支持 <a class="src" href="#s-electerm">[9]</a></td><td data-label="向多个会话发送命令">未提及</td><td data-label="会话日志">未提及</td></tr>
-            <tr><th scope="row">MyXterm (<data class="rel" value="v0.1.5">v0.1.5</data>)</th><td data-label="许可证">免费，Apache-2.0，只有一个版本</td><td data-label="运行平台">macOS、Windows、Linux</td><td data-label="串口和 Telnet">两者都有 <span class="st st-partial">部分完成</span> <span class="id">SER-001</span> <span class="id">PROTO-001</span></td><td data-label="向多个会话发送命令">先在金丝雀主机上运行的“在 N 台主机上运行” <span class="st st-partial">部分完成</span> <span class="id">AUTO-002</span>；向标签页的所有窗格输入 <span class="st st-partial">部分完成</span> <span class="id">AUTO-003</span></td><td data-label="会话日志">模板、时间戳、轮转，失败时明确报错 <span class="st st-partial">部分完成</span> <span class="id">TERM-014</span></td></tr>
+            <tr><th scope="row">MyXterm (<data class="rel" value="v0.1.5">v0.1.5</data>)</th><td data-label="许可证">免费，Apache-2.0，只有一个版本</td><td data-label="运行平台">macOS、Windows、Linux</td><td data-label="串口和 Telnet">两者都支持</td><td data-label="向多个会话发送命令">先在金丝雀主机上运行的“在 N 台主机上运行”；向标签页的所有窗格输入</td><td data-label="会话日志">模板、时间戳、轮转，失败时明确报错</td></tr>
           </tbody>
         </table>
       </div>
@@ -125,24 +127,24 @@
       <h2 id="myxterm">用于网络工作的 MyXterm</h2>
       <p data-i18n="fact">MyXterm 是一款免费开源（Apache-2.0）的终端和连接管理器，支持 macOS、Windows 和 Linux，没有不同版本之分，也没有许可证密钥。对网络工程师来说，目前已有的功能包括：</p>
       <ul data-i18n="fact">
-        <li><strong>串口控制台</strong>，支持线路参数设置、BREAK，以及 Cisco、Juniper、Arista 和 FortiGate 的预设 <span class="st st-partial">部分完成</span> <span class="id">SER-001</span>。已在虚拟端口对上测试，尚未在真实的 USB 适配器上测试。</li>
-        <li><strong>Telnet</strong> 在标签页中使用，并带有<q>TELNET · 未加密</q>标识栏 <span class="st st-partial">部分完成</span> <span class="id">PROTO-001</span>。</li>
-        <li><strong>大量会话：</strong>带文件夹以及 PROD、STG、LAB 标签的会话树，为 10,000 个以上的会话而设计 <span class="st st-partial">部分完成</span> <span class="id">SESS-001</span> <span class="id">SESS-002</span>；一次打开整个文件夹，超过 10 个标签页时会先询问，生产主机只打开而不连接 <span class="st st-partial">部分完成</span> <span class="id">SESS-102</span>；连同文件夹一起导入 SecureCRT 的 SSH2 会话 <span class="st st-partial">部分完成</span> <span class="id">SESS-008</span>。</li>
-        <li><strong>一条命令，多台设备：</strong>“在主机上运行命令”会先显示预览，从一台金丝雀主机开始，并按输出相同的结果分组 <span class="st st-partial">部分完成</span> <span class="id">AUTO-002</span>。交互式操作时，输入会发送到标签页的每个窗格，含有 PROD 窗格的标签页需要再次确认 <span class="st st-partial">部分完成</span> <span class="id">AUTO-003</span>。</li>
-        <li><strong>会话日志</strong>支持名称模板、时间戳和轮转；磁盘写满时，日志会明确报错并停止输入，而不是悄悄丢失行 <span class="st st-partial">部分完成</span> <span class="id">TERM-014</span>。关键字高亮内置了一组适用于网络设备的规则 <span class="st st-partial">部分完成</span> <span class="id">TERM-015</span>。</li>
-        <li><strong>文件：</strong>在标签页自己的连接上使用 SFTP，对没有 SFTP 的设备使用 SCP，并支持通过 SSH、Telnet 和串口使用 ZMODEM <span class="st st-partial">部分完成</span> <span class="id">SFTP-003</span> <span class="id">SFTP-002</span> <span class="id">XFER-101</span>。</li>
+        <li><strong>串口控制台，</strong>支持线路参数设置、BREAK，以及 Cisco、Juniper、Arista 和 FortiGate 的预设。已在虚拟端口对上测试，尚未在真实的 USB 适配器上测试。</li>
+        <li><strong>Telnet</strong> 在标签页中使用，并带有<q>TELNET · unencrypted</q>标识栏。</li>
+        <li><strong>大量会话：</strong>带文件夹以及 PROD、STG、LAB 标签的会话树，为 10,000 个以上的会话而设计；一次打开整个文件夹，超过 10 个标签页时会先询问，生产主机只打开而不连接；连同文件夹一起导入 SecureCRT 的 SSH2 会话。</li>
+        <li><strong>一条命令，多台设备：</strong>“在多台主机上运行命令”会先显示预览，从一台金丝雀主机开始，并按输出相同的结果分组。交互式操作时，输入会发送到标签页的每个窗格，含有 PROD 窗格的标签页需要再次确认。</li>
+        <li><strong>会话日志</strong>支持名称模板、时间戳和轮转；磁盘写满时，日志会明确报错并停止输入，而不是悄悄丢失行。关键字高亮内置了一组适用于网络设备的规则。</li>
+        <li><strong>文件：</strong>在标签页自己的连接上使用 SFTP，对没有 SFTP 的设备使用 SCP，并支持通过 SSH、Telnet 和串口使用 ZMODEM。</li>
       </ul>
       <h3 id="prod">生产环境安全</h3>
-      <p data-i18n="fact">这是我们最看重的部分。每个远程窗格都带有一个身份栏，显示主机及其环境，且无法隐藏 <span class="st st-partial">部分完成</span> <span class="id">TERM-017</span>。带换行的粘贴需要确认，在 PROD 主机上这项保护始终开启 <span class="st st-partial">部分完成</span> <span class="id">TERM-009</span>。打开 PROD 主机之前，命令面板会用文字写明<q>连接到 PROD</q>，同步输入会在你确认之前跳过 PROD 窗格。</p>
+      <p data-i18n="fact">这是我们最看重的部分。每个远程窗格都带有一个身份栏，显示主机及其环境，且无法隐藏。带换行的粘贴需要确认，在 PROD 主机上这项保护始终开启。打开 PROD 主机之前，命令面板会用文字写明<q>连接到 PROD</q>，同步输入会在你确认之前跳过 PROD 窗格。</p>
       <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/terminal-highlight-dark.png" aria-label="查看完整窗口：终端日志，链路中断、错误和超时的行已高亮。"><img src="/assets/crops/highlight-detail.png" width="760" height="250" loading="lazy" decoding="async" alt="带高亮行的终端输出：接口状态变为 down 以红色显示，BGP 邻居建立以绿色显示，警告以琥珀色显示，另有 timed out 错误。"></a><figcaption>MyXterm 中的关键字高亮：在滚动的日志里，错误、状态变化和警告一目了然。虚构的演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
       <h2 id="not-yet">MyXterm 目前还做不到什么</h2>
-      <p>如果下面任何一项是你日常工作的一部分，MyXterm 目前还不能替你取代 SecureCRT。</p>
+      <p>如果下面某一项是你日常工作的一部分，这部分请继续用 SecureCRT。</p>
       <ul data-i18n="fact">
-        <li><strong>没有脚本功能。</strong>没有 Python 或其他脚本接口。命令行启动器 <span class="st st-planned">计划中</span> <span class="id">API-101</span>、片段和宏 <span class="st st-planned">计划中</span> <span class="id">AUTO-001</span>，以及等待提示符并发送分页命令的登录脚本 <span class="st st-partial">部分完成</span> <span class="id">AUTO-107</span>，都在路线图上，尚未实现。</li>
-        <li><strong>没有按钮栏，也没有 Command Manager。</strong>“在主机上运行命令”可以处理一次性命令，但目前还没有可点击的已保存命令列表。</li>
-        <li><strong>老旧设备：</strong>不支持 Telnet/TLS，也不支持 SSH-1。可以按会话设置 SSH 算法的顺序 <span class="st st-partial">部分完成</span> <span class="id">SSH-106</span>；按主机选择性启用旧版算法 <span class="st st-partial">部分完成</span> <span class="id">SSH-015</span>。</li>
-        <li><strong>通过跳板机使用 Telnet</strong> <span class="st st-planned">计划中</span> <span class="id">TUN-101</span>，针对慢速控制台的粘贴延迟也是如此 <span class="st st-planned">计划中</span> <span class="id">TERM-104</span>。不支持 XMODEM 和 YMODEM，只支持 ZMODEM。</li>
+        <li><strong>没有脚本功能。</strong>没有 Python 或其他脚本接口，没有宏录制，也没有等待提示符后发送分页命令的登录脚本。从 1.0.0 版起有已保存的命令（片段），以及可打开已保存会话的命令行。</li>
+        <li><strong>没有按钮栏，也没有 Command Manager。</strong>“在多台主机上运行命令”可以处理一次性命令，但已保存的命令在列表中，而不是在按钮上。</li>
+        <li><strong>老旧设备：</strong>不支持 Telnet/TLS 和 SSH-1。可以为某个会话放行 SHA-1 算法和 AES-CBC 加密算法；3DES 和 DSA 不行。</li>
+        <li><strong>经跳板机的 Telnet</strong> 和串口控制台的慢速粘贴随 1.0.0 版提供。跳板机必须接受密钥或 SSH 代理，不能只接受密码，且两者都没有在真实网络设备上试过。没有 XMODEM 和 YMODEM，只有 ZMODEM。</li>
         <li><strong>成熟度：</strong>MyXterm 的最新稳定版为 <data class="rel" value="v0.1.5">v0.1.5</data>。串口和 Telnet 尚未在真实的网络设备上测试过，Windows 和 Linux 版本没有代码签名，也没有厂商支持合同，只有 GitHub 上的 Issue。</li>
       </ul>
       <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/securecrt-alternative">SecureCRT 与 MyXterm 对比</a></p>
@@ -152,7 +154,7 @@
       <h2 id="faq">常见问题</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-ne-1">
         <h3 id="faq-ne-1">有免费的 SecureCRT 替代品吗？</h3>
-        <p>有，适用于交互式工作。PuTTY、Tabby、WindTerm 和 electerm 都免费，支持 SSH、Telnet 和串口；MobaXterm 为 Windows 提供免费的 Home 版，限 12 个会话。MyXterm 免费开源，支持串口、Telnet 和生产环境安全保护，但它是一个年轻的项目。它们都比不上 SecureCRT 的 Python 脚本。</p>
+        <p>有，适用于交互式工作。PuTTY、Tabby、WindTerm 和 electerm 都免费，支持 SSH、Telnet 和串口；MobaXterm 为 Windows 提供免费的 Home 版，限 12 个会话。MyXterm 免费开源，支持串口、Telnet 和生产环境安全保护。它们都比不上 SecureCRT 的 Python 脚本。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-ne-2">
         <h3 id="faq-ne-2">SecureCRT 要多少钱？</h3>
@@ -168,7 +170,7 @@
       </section>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">以上内容均读取于 2026 年 12 月 4 日。厂商会更改页面、价格和许可证；做决定前请核对来源。MyXterm 的状态取自同日的 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>；<q>部分完成</q>表示它已在应用中可用，但尚未满足全部验收标准。</p>
+      <p data-i18n="fact" class="small muted">以上内容均读取于2026年12月4日。厂商会更改页面、价格和许可证；做决定前请核对来源。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-crt-pricing">VanDyke 价格：<a href="https://www.vandyke.com/pricing/">vandyke.com/pricing</a></li>
         <li id="s-crt-features">SecureCRT 功能：<a href="https://www.vandyke.com/products/securecrt/features.html">vandyke.com/products/securecrt/features.html</a></li>
@@ -180,7 +182,7 @@
         <li id="s-moba">MobaXterm 主页和功能页：<a href="https://mobaxterm.mobatek.net/">mobaxterm.mobatek.net</a>、<a href="https://mobaxterm.mobatek.net/features.html">mobaxterm.mobatek.net/features.html</a></li>
         <li id="s-electerm">electerm 代码仓库和 README：<a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
       </ol>
-      <p class="updated">最后更新于 <time datetime="2026-12-06">2026-12-06</time></p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
       </article>
     </div>
   </main>
@@ -192,13 +194,14 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -230,7 +233,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>PuTTY、KiTTY、Termius、SecureCRT、SecureFX、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 均为其各自所有者的商标；MyXterm 与它们均无隶属关系，也未获得它们的认可或赞助。提到它们只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-06">2026-12-06</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

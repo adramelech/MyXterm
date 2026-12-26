@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>适用于 Linux 的 MobaXterm 替代品：MyXterm 指南 | MyXterm</title>
-  <meta name="description" content="MobaXterm 只有 Windows 版。MyXterm 是适用于 Linux 的免费 SSH 客户端，带 SFTP 浏览器：.deb、.rpm、AppImage、Wayland、密钥环、串口和已知限制。">
+  <title>在 Linux 上设置 MyXterm：安装、首个会话、密钥环</title>
+  <meta name="description" content="以 .deb、.rpm、AppImage 或 .tar.gz 在 Linux 上安装 MyXterm：Wayland 和 X11、首个会话、~/.ssh/config、密钥环、串口和已知限制。">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -32,22 +32,22 @@
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="适用于 Linux 的 MobaXterm 替代品：MyXterm 指南 | MyXterm">
-  <meta property="og:description" content="MobaXterm 只有 Windows 版。MyXterm 是适用于 Linux 的免费 SSH 客户端，带 SFTP 浏览器：.deb、.rpm、AppImage、Wayland、密钥环、串口和已知限制。">
+  <meta property="og:title" content="在 Linux 上设置 MyXterm：安装、首个会话、密钥环">
+  <meta property="og:description" content="以 .deb、.rpm、AppImage 或 .tar.gz 在 Linux 上安装 MyXterm：Wayland 和 X11、首个会话、~/.ssh/config、密钥环、串口和已知限制。">
   <meta property="og:url" content="https://myxterm.org/zh-cn/articles/myxterm-on-linux">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="适用于 Linux 的 MobaXterm 替代品：MyXterm 指南 | MyXterm">
-  <meta name="twitter:description" content="MobaXterm 只有 Windows 版。MyXterm 是适用于 Linux 的免费 SSH 客户端，带 SFTP 浏览器：.deb、.rpm、AppImage、Wayland、密钥环、串口和已知限制。">
+  <meta name="twitter:title" content="在 Linux 上设置 MyXterm：安装、首个会话、密钥环">
+  <meta name="twitter:description" content="以 .deb、.rpm、AppImage 或 .tar.gz 在 Linux 上安装 MyXterm：Wayland 和 X11、首个会话、~/.ssh/config、密钥环、串口和已知限制。">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "Linux 上的 MyXterm", "item": "https://myxterm.org/zh-cn/articles/myxterm-on-linux"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Linux 上的 MyXterm：免费的 MobaXterm 替代品，支持 SFTP、密钥环和串口", "description": "MobaXterm 只有 Windows 版。MyXterm 是适用于 Linux 的免费 SSH 客户端，带 SFTP 浏览器：.deb、.rpm、AppImage、Wayland、密钥环、串口和已知限制。", "datePublished": "2026-12-06", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/myxterm-on-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "在 Linux 上设置 MyXterm：安装、第一个会话、密钥环和串口", "description": "以 .deb、.rpm、AppImage 或 .tar.gz 在 Linux 上安装 MyXterm：Wayland 和 X11、首个会话、~/.ssh/config、密钥环、串口和已知限制。", "datePublished": "2026-12-06", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/myxterm-on-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "应该选哪种 Linux 安装包？", "acceptedAnswer": {"@type": "Answer", "text": "Debian、Ubuntu 及其衍生版用 .deb，Fedora、RHEL 和 openSUSE 用 .rpm，其他发行版用 AppImage 或 .tar.gz。全部仅支持 x64。"}}, {"@type": "Question", "name": "MyXterm 能在 Wayland 上运行吗？", "acceptedAnswer": {"@type": "Answer", "text": "能。它可在 Wayland 和 X11 下原生运行。Wayland 的测试不如 X11 充分。"}}, {"@type": "Question", "name": "为什么 MyXterm 打不开我的 USB 串口适配器？", "acceptedAnswer": {"@type": "Answer", "text": "你的用户可能不在 dialout 组中（Arch 上是 uucp）。运行 sudo usermod -aG dialout $USER，然后注销并重新登录。"}}, {"@type": "Question", "name": "MyXterm 在 Linux 上把我的密码存放在哪里？", "acceptedAnswer": {"@type": "Answer", "text": "保存在你桌面环境的 Secret Service 中，例如 GNOME Keyring、KWallet 或 KeePassXC。没有它，MyXterm 就无法保存密码；它绝不会退而使用文件。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -70,18 +71,19 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/myxterm-on-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/myxterm-on-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/myxterm-on-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/myxterm-on-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/myxterm-on-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/myxterm-on-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/myxterm-on-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/myxterm-on-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/myxterm-on-linux" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / Linux 上的 MyXterm</p>
       <article class="doc guide">
-      <h1>Linux 上的 MyXterm：免费的 MobaXterm 替代品，支持 SFTP、密钥环和串口</h1>
+      <h1>在 Linux 上设置 MyXterm：安装、第一个会话、密钥环和串口</h1>
       <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-06">2026-12-06</time> · <a href="/zh-cn/articles/">全部文章</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>简短回答。</strong>MobaXterm 是 Windows 程序。MyXterm 是适用于 Linux 的免费开源 MobaXterm 替代品：一款带标签页和 SFTP 浏览器的 SSH 客户端，适用于使用 Wayland 或 X11、并带有 Vulkan 驱动的 x64 桌面。Debian 和 Ubuntu 上安装 <code>.deb</code>，Fedora、RHEL 和 openSUSE 上安装 <code>.rpm</code>，其他发行版用 AppImage 或便携版 <code>.tar.gz</code>。这些软件包尚未用 GPG 签名，所以请核对 SHA-256。SSH 默认使用系统 OpenSSH 和 <code>~/.ssh/config</code>，密码保存到 Secret Service（GNOME Keyring、KWallet 或 KeePassXC），串口需要 <code>dialout</code> 组。已于2026年12月6日对照 v0.1.0 核对。</p>
+        <p data-i18n="fact"><strong>简短回答。</strong>MyXterm 是适用于 Linux 的免费开源 SSH 客户端，带标签页和 SFTP 浏览器，适用于使用 Wayland 或 X11、并带有 Vulkan 驱动的 x64 桌面。Debian 和 Ubuntu 上安装 <code>.deb</code>，Fedora、RHEL 和 openSUSE 上安装 <code>.rpm</code>，其他发行版用 AppImage 或便携版 <code>.tar.gz</code>。这些软件包尚未用 GPG 签名，所以请核对 SHA-256。SSH 默认使用系统 OpenSSH 和 <code>~/.ssh/config</code>，密码保存到 Secret Service（GNOME Keyring、KWallet 或 KeePassXC），串口需要 <code>dialout</code> 组。已于2026年12月27日按 1.0.0 版更新。</p>
       </div>
 
       <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#requirements">你需要什么</a></li><li><a href="#install">安装方式</a></li><li><a href="#first-run">首次运行</a></li><li><a href="#desktop">Wayland 和 X11</a></li><li><a href="#shells">本地 Shell</a></li><li><a href="#ssh">SSH</a></li><li><a href="#keyring">密码</a></li><li><a href="#serial">串口</a></li><li><a href="#rdp">远程桌面</a></li><li><a href="#keyboard">键盘</a></li><li><a href="#data">数据</a></li><li><a href="#limits">已知限制</a></li><li><a href="#feedback">反馈</a></li><li><a href="#related">相关内容</a></li><li><a href="#faq">常见问题</a></li></ul></nav>
@@ -114,7 +116,7 @@
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hosts-dark.png"><img src="/assets/os/linux-hosts-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="“主机”页面，已保存的会话带有 PROD、STG 和 LAB 标签，深色主题。"></a><figcaption>Linux 上的“主机”页面。演示主机使用文档专用地址。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
       <h2 id="first-run">首次运行与你的旧会话</h2>
-      <p data-i18n="fact">Linux 没有 SmartScreen 或 Gatekeeper 这一步，但软件包目前还没有 GPG 签名，所以安装前请先核对 SHA-256。从应用程序菜单启动 MyXterm，或运行 <code>myxterm</code>；它会打开“主机”页面。<code>MYXTERM_DEMO=1 myxterm</code> 会用虚构的主机启动，这些主机不会被保存。“主机”页面上的<strong>导入</strong>可读取 MobaXterm、PuTTY 和 SecureCRT 的会话，但绝不读取其中的密码。</p>
+      <p data-i18n="fact">Linux 没有 SmartScreen 或 Gatekeeper 这一步，但软件包目前还没有 GPG 签名，所以安装前请先核对 SHA-256。从应用程序菜单启动 MyXterm，或运行 <code>myxterm</code>；它会打开“主机”页面。<code>MYXTERM_DEMO=1 myxterm</code> 会用虚构的主机启动，这些主机不会被保存。“主机”页面上的<strong>导入</strong>可读取 MobaXterm、PuTTY 和 SecureCRT 的会话，从 1.0.0 版起还可读取 Xshell、WindTerm、mRemoteNG、RDCMan、Remmina、Tabby 和 CSV 表格。保存的密码中，只有 MobaXterm 的能在<a href="/zh-cn/articles/move-mobaxterm-sessions-to-mac-linux#passwords">单独的步骤</a>中带过来。</p>
 
       <h2 id="desktop">MyXterm 能在 Wayland 和 X11 下运行吗？</h2>
       <p data-i18n="fact">MyXterm 通过 Vulkan 绘制窗口，可在 Wayland 和 X11 下原生运行。在 Wayland 上它自绘标题栏；在 X11 下由窗口管理器绘制标题栏。应用 ID <code>org.myxterm.MyXterm</code> 既是 Wayland 的 <code>app_id</code>，也是 X11 的 <code>WM_CLASS</code>，可用于窗口规则。Wayland 的测试不如 X11 充分。如果 MyXterm 无法启动，请确认你处在桌面会话中，并确认 <code>vulkaninfo --summary</code> 列出了你的 GPU。</p>
@@ -125,12 +127,8 @@
 
       <h2 id="ssh">使用 OpenSSH 和 ~/.ssh/config 的 SSH，以及 SFTP 浏览器</h2>
       <p data-i18n="fact">在 Linux 上，新的 SSH 会话使用系统的 OpenSSH，因此 <code>~/.ssh/config</code>、你的代理和密钥与在终端中一样可用。<code>~/.ssh/config</code> 中的主机以只读方式列在侧边栏中，命令面板也能找到它们。每个会话可以单独选择内置引擎。两种引擎信任同一个 <code>~/.ssh/known_hosts</code>；<code>.tar.gz</code> 版本使用自己的 <code>data/ssh/known_hosts</code>。</p>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hostkey-dark.png"><img src="/assets/os/linux-hostkey-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="新主机密钥卡片，显示密钥类型、SHA256 指纹，以及“信任并保存”“仅信任一次”和“取消”按钮。"></a><figcaption>首次连接时的主机密钥检查。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
       <p data-i18n="fact">在 SSH 标签页中，“文件”面板通过同一连接用 SFTP 浏览服务器，Commander 则在两个面板中完成本机与服务器之间的复制。标记为 PROD 的会话会显示红色身份栏，并在粘贴含换行的内容之前先询问。</p>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-files-dark.png"><img src="/assets/os/linux-files-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="SSH 终端，旁边是“文件”面板（SFTP）。"></a><figcaption>SSH 会话旁边的“文件”面板。<span class="view-hint">查看完整窗口</span></figcaption></figure>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-commander-dark.png"><img src="/assets/os/linux-commander-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Commander：本机和服务器并排显示，状态行中显示已校验的复制。"></a><figcaption>Commander，复制结果用 SHA-256 校验。<span class="view-hint">查看完整窗口</span></figcaption></figure>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-prod-strip-dark.png"><img src="/assets/os/linux-prod-strip-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="标记为 PROD 的 SSH 会话：身份栏上有红色标牌和红线，标签页和状态栏中显示 PROD。"></a><figcaption>一个标记为 PROD 的会话。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
       <h2 id="keyring">密码保存在哪里？Secret Service</h2>
       <p data-i18n="fact">保存的密码和其他机密通过 D-Bus 存入 Secret Service 的默认集合，标签为 <code>MyXterm credential &lt;id&gt;</code>，属性为 <code>application = org.myxterm.MyXterm</code>。标签中绝不包含主机名或用户名。GNOME Keyring 已在 Ubuntu 26.04 上手动验证过。在没有 Secret Service 的计算机上（例如没有桌面会话的服务器），MyXterm 会提示这一点，并且不会保存机密；它绝不会退而使用文件。</p>
@@ -141,7 +139,7 @@
       <p data-i18n="fact">没有这一步，打开串口会失败，并给出内容相同的权限错误。串口列表在打开时读取，所以请先插好适配器。Cisco、Juniper、Arista 和 FortiGate 控制台的预设会填入这些厂商文档中的线路参数，<kbd>Ctrl+Shift+F9</kbd> 发送 BREAK。串口功能在 Mac 上用虚拟串口对测试过；在 Linux 上还没有手动检查过。</p>
 
       <h2 id="rdp">远程桌面（RDP）、VNC 和 X11 转发</h2>
-      <p data-i18n="fact">RDP 会话默认在 MyXterm 标签页中打开；每个软件包都带有该标签页所需的辅助程序。该标签页仍处于实验阶段（状态为部分完成）。它可用于 xrdp 和 Windows 服务器。GNOME Remote Desktop 是当前 Ubuntu 默认的 RDP 服务器，它会在登录后关闭连接，因为该标签页目前还不支持它所要求的图形管线。如果你在<strong>设置 › 远程桌面</strong>中选择系统应用，会话会在 Remmina 中打开；未安装 Remmina 时则在 FreeRDP 中打开。VNC 会话自 0.1.3 起默认在 MyXterm 标签页中打开，目前只在 macOS 上手动试过；选择系统应用后，它们会在 vncviewer 或 Remmina 中打开。X11 转发在 CI 中用 Xvfb 检查过，尚未在 Xorg 或 XWayland 桌面上检查。</p>
+      <p data-i18n="fact">RDP 会话默认在 MyXterm 标签页中打开；每个软件包都带有该标签页所需的辅助程序。从 1.0.0 版起，会话可以播放远程计算机的声音（需要 ALSA 库 <code>libasound.so.2</code>）并共享你计算机上的文件夹，两者默认关闭，尚未在 Linux 上试过。该标签页可用于 xrdp 和 Windows 服务器。GNOME Remote Desktop 是当前 Ubuntu 默认的 RDP 服务器，它会在登录后关闭连接，因为该标签页目前还不支持它所要求的图形管线。如果你在<strong>设置 › 远程桌面</strong>中选择系统应用，会话会在 Remmina 中打开；未安装 Remmina 时则在 FreeRDP 中打开。VNC 会话默认在 MyXterm 标签页中打开；选择系统应用后，它们会在 vncviewer 或 Remmina 中打开。X11 转发在 CI 中用 Xvfb 检查过，尚未在 Xorg 或 XWayland 桌面上检查。</p>
 
       <h2 id="keyboard">Linux 上的键盘快捷键</h2>
       <p data-i18n="fact">应用快捷键使用 Ctrl+Shift，与 GNOME Terminal 一致：<kbd>Ctrl+Shift+T</kbd> 新建标签页，<kbd>Ctrl+Shift+W</kbd> 关闭标签页，<kbd>Ctrl+Shift+K</kbd> 命令面板，<kbd>Ctrl+Shift+C</kbd> 和 <kbd>Ctrl+Shift+V</kbd> 复制和粘贴，<kbd>Ctrl+Shift+D</kbd> 和 <kbd>Ctrl+Shift+S</kbd> 向右和向下拆分，<kbd>Alt+1</kbd> 到 <kbd>Alt+9</kbd> 切换标签页。没有任何快捷键需要同时按 Alt 和 Shift，因此在用 Alt+Shift 切换键盘布局的环境中也能使用。</p>
@@ -157,7 +155,7 @@
         <li>软件包没有 GPG 签名，目前也没有 apt 或 dnf 仓库；以后可能提供 Flatpak。</li>
         <li>仅支持 x64。C 库比 Ubuntu 24.04 更旧的发行版未经检查。</li>
         <li>Wayland 的测试不如 X11 充分；GNOME 以外的 GPU 驱动和桌面环境没有手动检查过。</li>
-        <li>RDP 标签页目前还无法连接到 GNOME Remote Desktop；X11 转发为部分完成。</li>
+        <li>RDP 标签页目前还无法连接到 GNOME Remote Desktop；X11 转发尚未在 Linux 桌面上手动检查。</li>
         <li>使用 IBus 或 fcitx5 的输入法组合输入未经测试。</li>
         <li>带 Shift 和标点键的快捷键遵循美式键盘布局。</li>
       </ul>
@@ -199,7 +197,7 @@
         <li>每晚的软件包安装测试：<a href="https://github.com/adramelech/MyXterm/blob/main/.github/workflows/package-install.yml">package-install.yml</a></li>
         <li>Linux 实验室测试，2026年11月29日：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LINUX_LAB_2026-11-29.md">docs/testing/LINUX_LAB_2026-11-29.md</a></li>
       </ol>
-      <p class="updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
       </article>
     </div>
   </main>
@@ -211,13 +209,14 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -249,7 +248,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

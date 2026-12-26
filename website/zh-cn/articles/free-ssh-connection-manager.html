@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="免费 SSH 连接管理器：12 款工具对比 | MyXterm">
   <meta name="twitter:description" content="挑选免费 SSH 连接管理器要看什么，以及 12 款工具的客观对比表：价格、平台、是否开源、SFTP、RDP/VNC、同步和账号。">
@@ -47,8 +47,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "免费 SSH 连接管理器", "item": "https://myxterm.org/zh-cn/articles/free-ssh-connection-manager"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "免费 SSH 连接管理器：挑选要点与 12 款工具对比", "description": "挑选免费 SSH 连接管理器要看什么，以及 12 款工具的客观对比表：价格、平台、是否开源、SFTP、RDP/VNC、同步和账号。", "datePublished": "2026-12-02", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/free-ssh-connection-manager", "image": "https://myxterm.org/assets/crops/hosts-detail.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "在 Windows、Mac 或 Linux 上应该用哪款免费 SSH 客户端？", "acceptedAnswer": {"@type": "Answer", "text": "这取决于你除了 SSH 还需要什么。在 Windows 上只连几台主机，PuTTY 就够了。Tabby、WindTerm 和 electerm 免费、成熟，可在 Windows、macOS 和 Linux 上运行。Termius 有不含同步的免费套餐。MyXterm 在这三个平台上都免费开源，但它是个年轻的项目，其 Windows 和 Linux 版本目前还没有代码签名。"}}, {"@type": "Question", "name": "Mac 上有 MobaXterm 的对应工具吗？", "acceptedAnswer": {"@type": "Answer", "text": "MobaXterm 是 Windows 应用；Mobatek 的网站上没有提供 Mac 或 Linux 版本。在 Mac 上，能在一个窗口里同时提供已保存的会话、标签页和 SFTP 的最接近的免费工具有 Tabby、WindTerm、electerm 和 Termius；如果你能接受一个有已知限制的年轻项目，还有 MyXterm。它们都没有像 MobaXterm 那样捆绑 X 服务器。"}}, {"@type": "Question", "name": "PuTTY 有 Mac 版吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有。PuTTY 只发布 Windows 版本和 Unix 源代码，其 FAQ 说核心团队怀疑自己是否会真正做完 Mac 版。在 macOS 上，人们使用系统自带的 ssh 命令；想要已保存的会话和标签页时，则使用连接管理器。"}}, {"@type": "Question", "name": "Termius 免费吗？需要账号吗？", "acceptedAnswer": {"@type": "Answer", "text": "Termius 有包含 SSH 和 SFTP 的免费 Starter 套餐，其网站说明应用可以在没有账号的情况下本地使用。设备间同步属于付费套餐，按年付费时每月起价 $10。"}}, {"@type": "Question", "name": "SSH 客户端和 SSH 连接管理器有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "SSH 客户端只建立一个连接。连接管理器则保存主机列表，以及各主机的用户、密钥、跳板机和文件夹，并在标签页中打开你要的那台。本对比中的大多数工具两者兼具。"}}, {"@type": "Question", "name": "在连接管理器中保存 SSH 密码安全吗？", "acceptedAnswer": {"@type": "Answer", "text": "如果密码存入操作系统钥匙串或加密密码库，会话文件里只保存一个引用，那是合理的。避免使用把密码写进普通设置文件的工具，因为该文件的每一份备份和副本都会带着这些密码。使用带密码短语的密钥并配合代理，则更安全。"}}, {"@type": "Question", "name": "Remote Desktop Manager 免费吗？", "acceptedAnswer": {"@type": "Answer", "text": "Devolutions 提供供个人使用的 Remote Desktop Manager 免费版，以及付费的 Team 版。它首先是一款远程桌面和凭据工具，SSH 只是众多连接类型之一，所以没有放进上面的表格。"}}, {"@type": "Question", "name": "MyXterm 已经可以取代我的 SSH 客户端了吗？", "acceptedAnswer": {"@type": "Answer", "text": "不适合所有人。MyXterm 是个年轻的项目：其 Windows 和 Linux 版本没有代码签名，大多数功能标注为部分完成。在其已知限制之内，日常工作完全可以用。如果你依赖的功能缺失或只完成了一部分，目前请继续使用现有的工具。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "免费 SSH 连接管理器：挑选要点与 12 款工具对比", "description": "挑选免费 SSH 连接管理器要看什么，以及 12 款工具的客观对比表：价格、平台、是否开源、SFTP、RDP/VNC、同步和账号。", "datePublished": "2026-12-02", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/free-ssh-connection-manager", "image": "https://myxterm.org/assets/crops/hosts-detail.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "在 Windows、Mac 或 Linux 上应该用哪款免费 SSH 客户端？", "acceptedAnswer": {"@type": "Answer", "text": "这取决于你除了 SSH 还需要什么。在 Windows 上只连几台主机，PuTTY 就够了。Tabby、WindTerm 和 electerm 免费、成熟，可在 Windows、macOS 和 Linux 上运行。Termius 有不含同步的免费套餐。MyXterm 在这三个平台上都免费开源；其 Windows 和 Linux 版本目前还没有代码签名。"}}, {"@type": "Question", "name": "Mac 上有 MobaXterm 的对应工具吗？", "acceptedAnswer": {"@type": "Answer", "text": "MobaXterm 是 Windows 应用；Mobatek 的网站上没有提供 Mac 或 Linux 版本。在 Mac 上，能在一个窗口里同时提供已保存的会话、标签页和 SFTP 的最接近的免费工具有 MyXterm、Tabby、WindTerm、electerm 和 Termius。它们都没有为 Mac 捆绑 X 服务器。"}}, {"@type": "Question", "name": "PuTTY 有 Mac 版吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有。PuTTY 只发布 Windows 版本和 Unix 源代码，其 FAQ 说核心团队怀疑自己是否会真正做完 Mac 版。在 macOS 上，人们使用系统自带的 ssh 命令；想要已保存的会话和标签页时，则使用连接管理器。"}}, {"@type": "Question", "name": "Termius 免费吗？需要账号吗？", "acceptedAnswer": {"@type": "Answer", "text": "Termius 有包含 SSH 和 SFTP 的免费 Starter 套餐，其网站说明应用可以在没有账号的情况下本地使用。设备间同步属于付费套餐，按年付费时每月起价 $10。"}}, {"@type": "Question", "name": "SSH 客户端和 SSH 连接管理器有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "SSH 客户端只建立一个连接。连接管理器则保存主机列表，以及各主机的用户、密钥、跳板机和文件夹，并在标签页中打开你要的那台。本对比中的大多数工具两者兼具。"}}, {"@type": "Question", "name": "在连接管理器中保存 SSH 密码安全吗？", "acceptedAnswer": {"@type": "Answer", "text": "如果密码存入操作系统钥匙串或加密密码库，会话文件里只保存一个引用，那是合理的。避免使用把密码写进普通设置文件的工具，因为该文件的每一份备份和副本都会带着这些密码。使用带密码短语的密钥并配合代理，则更安全。"}}, {"@type": "Question", "name": "Remote Desktop Manager 免费吗？", "acceptedAnswer": {"@type": "Answer", "text": "Devolutions 提供供个人使用的 Remote Desktop Manager 免费版，以及付费的 Team 版。它首先是一款远程桌面和凭据工具，SSH 只是众多连接类型之一，所以没有放进上面的表格。"}}, {"@type": "Question", "name": "MyXterm 已经可以取代我的 SSH 客户端了吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，适用于已知限制范围内的日常工作。Windows 和 Linux 版本尚未代码签名。如果缺少你依赖的某项功能，目前请继续使用现有工具。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -70,21 +71,22 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/free-ssh-connection-manager" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/free-ssh-connection-manager" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/free-ssh-connection-manager" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/free-ssh-connection-manager" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/free-ssh-connection-manager" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/free-ssh-connection-manager" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/free-ssh-connection-manager" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/free-ssh-connection-manager" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/free-ssh-connection-manager" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 免费 SSH 连接管理器</p>
       <article class="doc guide">
       <h1>免费 SSH 连接管理器：挑选要点与 12 款工具对比</h1>
       <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-02">2026-12-02</time> · <a href="/zh-cn/articles/">全部文章</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>简短回答。</strong>好用的 SSH 连接管理器应当：把成百上千个已保存的会话按文件夹整理，在标签页中打开，把 SFTP 放在终端旁边，把密码存进系统钥匙串而不是文件，并且无需手写配置就能穿过跳板机。下面十二款工具差别最大的地方是价格、账号和平台。MyXterm 是我们做的免费开源工具（Apache-2.0；macOS、Windows、Linux）。它还是个年轻的项目，所以本页也会写出其他工具领先的地方。</p>
+        <p data-i18n="fact"><strong>简短回答。</strong>好用的 SSH 连接管理器应当：把成百上千个已保存的会话按文件夹整理，在标签页中打开，把 SFTP 放在终端旁边，把密码存进系统钥匙串而不是文件，并且无需手写配置就能穿过跳板机。下面十二款工具差别最大的地方是价格、账号和平台。MyXterm 是我们做的免费开源工具（Apache-2.0；macOS、Windows、Linux）。本页也会写出其他工具领先的地方。</p>
       </div>
 
-      <p>MyXterm 是我们开发的，所以我们并不中立。为保持公平，关于其他工具的每一条说法，都在 2026 年 12 月 2 日对照其官网或代码仓库核实过，并附有链接。厂商页面没有说明的地方，表格中写“未提及”，而不是猜测。MyXterm 自身的说法标注了<a href="/zh-cn/docs/features">功能列表</a>中的状态：<q>部分完成</q>表示该功能可以使用，但并未满足其规格中的全部要求。</p>
+      <p>MyXterm 是我们开发的，所以我们并不中立。为保持公平，关于其他工具的每一条说法，都在2026年12月2日对照其官网或代码仓库核实过，并附有链接。厂商页面没有说明的地方，表格中写“未提及”，而不是猜测。MyXterm 有哪些功能见我们的<a href="/zh-cn/docs/features">功能列表</a>。</p>
       <p>为什么说“连接管理器”，而不只是“SSH 客户端”？因为在终端里直接用 <code>ssh</code> 本身就是一个很好的客户端。麻烦从大约五十台主机开始：哪一台是 staging 数据库，用哪个用户，经过哪台堡垒机？记住这些，正是管理器的工作。背景介绍见<a href="/zh-cn/articles/what-is-a-connection-manager">什么是连接管理器？</a></p>
 
       <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#look">挑选要点</a></li><li><a href="#table">对比表</a></li><li><a href="#better">其他工具更好的地方</a></li><li><a href="#pick">该选哪一款</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
@@ -95,27 +97,27 @@
       <h3 id="sessions">1. 已保存的会话、文件夹和搜索</h3>
       <p>先数一数你有多少台主机，再乘以三，因为资产清单只会越来越长。对任何工具都可以问三个问题：会话能否放进嵌套文件夹？文件夹能否为其中所有会话统一设置用户、密钥和跳板机？输入主机名的一部分就能找到主机吗？</p>
       <p data-i18n="fact">还要看有没有硬性上限。MobaXterm 免费的 Home 版最多保存 12 个会话 <a class="src" href="#s-moba-dl">[2]</a>，Royal TSX 免费的 Lite 版最多 10 个连接 <a class="src" href="#s-royal">[6]</a>。PuTTY 把已保存的会话存放在 Windows 注册表中 <a class="src" href="#s-putty">[7]</a>，它的分支 KiTTY 在此基础上增加了会话过滤功能 <a class="src" href="#s-kitty">[8]</a>。</p>
-      <p data-i18n="fact"><strong>MyXterm：</strong>会话树支持文件夹、收藏和环境标签（PROD、STG、LAB），存储层按 10,000+ 台主机设计，过滤框随输入即时匹配 <span class="st st-partial">部分完成</span> <span class="id">SESS-001</span> <span class="id">SESS-002</span>。它可以导入 <code>~/.ssh/config</code>，以及 MobaXterm、PuTTY 和 SecureCRT 中的 SSH 会话（含文件夹结构） <span class="st st-partial">部分完成</span> <span class="id">SSH-011</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span>。指南<a href="/zh-cn/docs/guides/manage-many-ssh-sessions">管理数百个 SSH 会话</a>给出了一种经得起考验的文件夹布局。</p>
+      <p data-i18n="fact"><strong>MyXterm：</strong>会话树支持文件夹、收藏和环境标签（PROD、STG、LAB），存储层按 10,000+ 台主机设计，过滤框随输入即时匹配。它可以导入 <code>~/.ssh/config</code>，以及 MobaXterm、PuTTY 和 SecureCRT 中的 SSH 会话（含文件夹结构）。指南<a href="/zh-cn/docs/guides/manage-many-ssh-sessions">管理数百个 SSH 会话</a>给出了一种经得起考验的文件夹布局。</p>
       <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="查看完整窗口：MyXterm“主机”页面：已保存的会话以卡片显示，每张卡片都有用户、地址和 PROD 或 STG 标签。"><img src="/assets/crops/hosts-detail.png" width="720" height="300" loading="lazy" decoding="async" alt="MyXterm“主机”页面：已保存的会话以卡片显示，每张卡片都有用户、地址和 PROD 或 STG 标签。"></a><figcaption>按文件夹分组的已保存会话，每张卡片上都写明了所属环境。虚构的演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
       <h3 id="tabs">2. 适合长时间工作的标签页和拆分窗格</h3>
       <p>对网络或运维团队来说，同时开着十到一百个标签页是家常便饭。要找可以重命名、重新排序和复制的标签页，要有拆分窗格，还要有一个标记在每个窗格上标明它连的是哪台主机。这份工作里代价最高的错误，就是把正确的命令敲进了错误的窗口。</p>
-      <p data-i18n="fact"><strong>MyXterm：</strong>标签页菜单提供复制、重命名和“断开连接但保留输出”，标签页可以拖动排序，并支持拆分窗格 <span class="st st-partial">部分完成</span> <span class="id">TERM-003</span> <span class="id">TERM-004</span>。每个远程窗格都有无法隐藏的身份栏，向 PROD 主机粘贴多行内容时总会先询问 <span class="st st-partial">部分完成</span> <span class="id">TERM-017</span> <span class="id">TERM-009</span>。</p>
+      <p data-i18n="fact"><strong>MyXterm：</strong>标签页菜单提供复制、重命名和“断开连接但保留输出”，标签页可以拖动排序，并支持拆分窗格。每个远程窗格都有无法隐藏的身份栏，向 PROD 主机粘贴多行内容时总会先询问。</p>
       <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/terminal-split-dark.png" aria-label="查看完整窗口：MyXterm 中并排的两个终端窗格，每个窗格的输出上方都有各自的身份栏。"><img src="/assets/crops/split-detail.png" width="760" height="180" loading="lazy" decoding="async" alt="MyXterm 中并排的两个终端窗格，每个窗格的输出上方都有各自的身份栏。"></a><figcaption>拆分窗格，每个窗格都有各自的身份栏。虚构的演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
       <h3 id="sftp">3. 终端旁边的 SFTP</h3>
       <p data-i18n="fact">离开 MobaXterm 后，人们最怀念的是出现在 SSH 会话旁边的文件浏览器 <a class="src" href="#s-moba">[1]</a>。各工具在这一点上的差别比其他任何方面都大。Termius、WindTerm 和 electerm 内置了 SFTP <a class="src" href="#s-termius-free">[4]</a> <a class="src" href="#s-windterm">[12]</a> <a class="src" href="#s-electerm">[13]</a>。SecureCRT 有 SFTP 标签页，而图形化的文件传输客户端 SecureFX 是另一款单独定价的产品 <a class="src" href="#s-crt">[5]</a>。Xshell 把图形化传输交给另一款独立产品 Xftp <a class="src" href="#s-xshell">[11]</a>。PuTTY 自带命令行工具 PSFTP 和 PSCP <a class="src" href="#s-putty">[7]</a>。</p>
       <p>还要再检查一点：文件面板绑定的是所在标签页自己的连接，还是根据提示符去猜主机？执行 <code>sudo</code> 或再 <code>ssh</code> 跳一次之后，猜测就会出错，而猜错正是文件落到错误服务器上的原因。</p>
-      <p data-i18n="fact"><strong>MyXterm：</strong>“文件”面板绑定到所在标签页的连接，另有双面板的 Commander，传输先写入临时文件，用 SHA-256 校验通过后才算完成 <span class="st st-partial">部分完成</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span> <span class="id">XFER-002</span>。不支持 SFTP 的设备可以用 SCP 传输单个文件 <span class="st st-partial">部分完成</span> <span class="id">SFTP-002</span>。</p>
+      <p data-i18n="fact"><strong>MyXterm：</strong>“文件”面板绑定到所在标签页的连接，另有双面板的 Commander，传输先写入临时文件，用 SHA-256 校验通过后才算完成。不支持 SFTP 的设备可以用 SCP 传输单个文件。</p>
 
       <h3 id="secrets">4. 密码和密钥存放在哪里</h3>
       <p data-i18n="fact">已保存的密码应该放在操作系统的钥匙串或加密的密码库中，会话文件里只保留一个引用。这样，会话列表就可以放心地备份、同步或共享，而不会泄露任何东西。PuTTY 故意完全不记住密码 <a class="src" href="#s-putty">[7]</a>。Termius 在免费套餐中提供本地密码库，在付费套餐中提供云端密码库 <a class="src" href="#s-termius">[3]</a>。Ásbrú 可以从 KeePassXC 读取 <a class="src" href="#s-asbru">[15]</a>。对任何工具，都找出那个文件，想一想拿到它的一份副本会暴露什么。</p>
-      <p data-i18n="fact"><strong>MyXterm：</strong>机密只会进入系统钥匙串，或你主动选择启用的加密密码库文件，连接时还可以向 1Password、Bitwarden 或 KeePassXC 索取 <span class="st st-partial">部分完成</span> <span class="id">VAULT-001</span> <span class="id">VAULT-002</span> <span class="id">VAULT-102</span>。主机密钥变更时会直接中止连接，而不是弹出一个可以随手点掉的对话框 <span class="st st-partial">部分完成</span> <span class="id">SSH-008</span>。FIDO2 硬件密钥<span class="st st-planned">计划中</span> <span class="id">SSH-007</span>。更多内容见<a href="/zh-cn/docs/security">安全模型</a>。</p>
+      <p data-i18n="fact"><strong>MyXterm：</strong>机密只进入系统钥匙串，绝不写入文件。主机密钥变更时会直接中止连接，而不是弹出一个可以随手点掉的对话框。FIDO2 硬件密钥<span class="st st-planned">计划中</span> <span class="id">SSH-007</span>。更多内容见<a href="/zh-cn/docs/security">安全模型</a>。</p>
       <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/editor-dark.png" aria-label="查看完整窗口：MyXterm 会话编辑器：SSH 字段、PROD 环境标签，以及将要运行的命令预览。"><img src="/assets/crops/editor-detail.png" width="680" height="700" loading="lazy" decoding="async" alt="MyXterm 会话编辑器：SSH 字段、PROD 环境标签，以及将要运行的命令预览。"></a><figcaption>会话编辑器会在保存前显示将要执行的完整命令。虚构的演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
       <h3 id="jump">5. 跳板机和代理</h3>
       <p data-i18n="fact">如果你的服务器位于堡垒机之后，管理器就应该自行串联跳转，而不是要你给每台主机手写一条 <code>ProxyCommand</code>。测试时要用两跳而不是一跳，如果办公室有代理，还要在前面加上 SOCKS 或 HTTP 代理。Tabby 列出了自动跳板机管理 <a class="src" href="#s-tabby">[10]</a>；WindTerm 列出了 ProxyJump、ProxyCommand、HTTP 和 SOCKS5 <a class="src" href="#s-windterm">[12]</a>。</p>
-      <p data-i18n="fact"><strong>MyXterm：</strong>跳板链，在窗格上逐跳显示 <span class="st st-partial">部分完成</span> <span class="id">SSH-009</span>；SOCKS5、HTTP CONNECT 和代理命令，也可以放在跳板机之前 <span class="st st-partial">部分完成</span> <span class="id">SSH-010</span>；本地、远程和动态隧道 <span class="st st-partial">部分完成</span> <span class="id">TUN-001</span>。</p>
+      <p data-i18n="fact"><strong>MyXterm：</strong>跳板链，在窗格上逐跳显示；SOCKS5、HTTP CONNECT 和代理命令，也可以放在跳板机之前；本地、远程和动态隧道。</p>
 
       <h3 id="os">6. 在每个系统上都是同一款工具</h3>
       <p data-i18n="fact">混合环境的团队才是常态。MobaXterm、Xshell、mRemoteNG 和 KiTTY 是 Windows 程序 <a class="src" href="#s-moba">[1]</a> <a class="src" href="#s-xshell">[11]</a> <a class="src" href="#s-mremoteng">[9]</a> <a class="src" href="#s-kitty">[8]</a>。Remmina 和 Ásbrú 是 Linux 工具 <a class="src" href="#s-remmina">[14]</a> <a class="src" href="#s-asbru">[15]</a>。Termius、SecureCRT、Tabby、WindTerm 和 electerm 可在 Windows、macOS 和 Linux 上运行 <a class="src" href="#s-termius">[3]</a> <a class="src" href="#s-crt">[5]</a> <a class="src" href="#s-tabby">[10]</a> <a class="src" href="#s-windterm">[12]</a> <a class="src" href="#s-electerm">[13]</a>。如果你还需要手机端，Termius、electerm 和 Royal Apps 有移动应用 <a class="src" href="#s-termius">[3]</a> <a class="src" href="#s-electerm">[13]</a> <a class="src" href="#s-royal">[6]</a>。</p>
@@ -127,11 +129,11 @@
 
       <h3 id="alive">8. 还有谁在维护</h3>
       <p data-i18n="fact">免费工具往往悄无声息地停更，所以在迁移三百个会话之前，先看看最近一次稳定版的发布日期。截至 2026 年 12 月 2 日：PuTTY 0.85 发布于 2026 年 8 月 <a class="src" href="#s-putty">[7]</a>，Tabby v1.0.238 发布于 2026 年 10 月 <a class="src" href="#s-tabby">[10]</a>，Remmina 1.4.44 发布于 2026 年 11 月 <a class="src" href="#s-remmina">[14]</a>，electerm 6.0.6 发布于 2026 年 12 月 1 日 <a class="src" href="#s-electerm">[13]</a>。mRemoteNG 的最新稳定版仍是 2019 年 4 月的 1.76.20，较新的工作只出现在每夜预发布版中 <a class="src" href="#s-mremoteng">[9]</a>。KiTTY 的最近一次发布在 2023 年 9 月 <a class="src" href="#s-kitty">[8]</a>，WindTerm 的在 2025 年 3 月 <a class="src" href="#s-windterm">[12]</a>。Ásbrú 在 2026 年 4 月发布了 6.4.1，距 6.4.0 已超过三年 <a class="src" href="#s-asbru">[15]</a>。</p>
-      <p data-i18n="fact"><strong>MyXterm</strong> 是这里最年轻的工具：最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>，在 macOS 上已签名并经 Apple 公证，每次合并之后都有预览版。<a href="/zh-cn/roadmap">路线图</a>说明了哪些功能在计划中，以及大致的时间。</p>
+      <p data-i18n="fact"><strong>MyXterm</strong>：最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>，在 macOS 上已签名并经公证。<a href="/zh-cn/roadmap">路线图</a>说明了哪些功能在计划中，以及大致的时间。</p>
 
       <h3 id="rdp">9. 给那台 Windows 机器用的 RDP 和 VNC</h3>
       <p data-i18n="fact">大多数用 SSH 的人手上仍有几台 Windows 服务器要照看。MobaXterm、Royal TS、mRemoteNG、Remmina 和 electerm 在应用内显示 RDP 和 VNC <a class="src" href="#s-moba">[1]</a> <a class="src" href="#s-royal">[6]</a> <a class="src" href="#s-mremoteng">[9]</a> <a class="src" href="#s-remmina">[14]</a> <a class="src" href="#s-electerm">[13]</a>。SecureCRT 和 Xshell 列出了 RDP，其中 SecureCRT 仅限 Windows <a class="src" href="#s-crt">[5]</a> <a class="src" href="#s-xshell">[11]</a>。PuTTY、Tabby 和 WindTerm 没有列出任何远程桌面协议。</p>
-      <p data-i18n="fact"><strong>MyXterm：</strong>已保存的 RDP 会话默认在内置的 RDP 标签页中打开，支持文本和文件的复制粘贴；仍可选择使用系统自带的 RDP 应用 <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>。经过 SSH 隧道的会话仍需使用系统应用。VNC 会话在系统查看器中打开 <span class="st st-partial">部分完成</span> <span class="id">SESS-111</span>，内置 VNC 客户端<span class="st st-in_progress">进行中</span> <span class="id">PROTO-004</span>。</p>
+      <p data-i18n="fact"><strong>MyXterm：</strong>已保存的 RDP 会话默认在内置的 RDP 标签页中打开，支持文本和文件的复制粘贴；仍可选择使用系统自带的 RDP 应用。经过 SSH 隧道的会话仍需使用系统应用。VNC 会话也在标签页中打开，不支持剪贴板和文件传输。</p>
 
       <h2 id="table">十二款工具与 MyXterm 并排对比</h2>
       <p data-i18n="fact">数据于 2026 年 12 月 2 日读取自各厂商的网站或代码仓库；编号对应<a href="#sources">来源</a>。“未提及”和“无相关提及”表示我们读到的页面没有写明，并不表示该功能不存在；据其页面所示，表中没有任何开源工具要求注册账号。价格和许可证会变，决定之前请核对来源。工具名称链接到与 MyXterm 的详细对比。</p>
@@ -151,7 +153,7 @@
             <tr><th scope="row"><a href="/zh-cn/electerm-alternative">electerm</a></th><td data-label="已公布的价格">免费 <a class="src" href="#s-electerm">[13]</a></td><td data-label="运行平台">Windows、macOS、Linux、Android、iOS <a class="src" href="#s-electerm">[13]</a></td><td data-label="是否开源">是，MIT <a class="src" href="#s-electerm">[13]</a></td><td data-label="SFTP">有，SFTP 和 FTP <a class="src" href="#s-electerm">[13]</a></td><td data-label="RDP / VNC">两者均已内置，另有 SPICE <a class="src" href="#s-electerm">[13]</a></td><td data-label="同步">同步到你自己的 GitHub 或 Gitee gist、WebDAV、自定义服务器或 electerm 云 <a class="src" href="#s-electerm">[13]</a></td><td data-label="账号">无相关提及</td></tr>
             <tr><th scope="row"><a href="/zh-cn/remmina-alternative">Remmina</a></th><td data-label="已公布的价格">免费 <a class="src" href="#s-remmina">[14]</a></td><td data-label="运行平台">Linux <a class="src" href="#s-remmina">[14]</a></td><td data-label="是否开源">是，GPLv2+ <a class="src" href="#s-remmina">[14]</a></td><td data-label="SFTP">有，通过 SFTP 插件 <a class="src" href="#s-remmina">[14]</a></td><td data-label="RDP / VNC">两者均以插件形式提供；另有 SPICE 和 X2Go <a class="src" href="#s-remmina">[14]</a></td><td data-label="同步">无相关提及</td><td data-label="账号">无相关提及</td></tr>
             <tr><th scope="row">Ásbrú</th><td data-label="已公布的价格">免费 <a class="src" href="#s-asbru">[15]</a></td><td data-label="运行平台">Linux；Windows 上通过 WSL <a class="src" href="#s-asbru">[15]</a></td><td data-label="是否开源">是，GPL-3.0 <a class="src" href="#s-asbru">[15]</a></td><td data-label="SFTP">未提及</td><td data-label="RDP / VNC">文档中提到了 RDP；未提及 VNC <a class="src" href="#s-asbru">[15]</a></td><td data-label="同步">无相关提及</td><td data-label="账号">无相关提及</td></tr>
-            <tr><th scope="row">MyXterm (<data class="rel" value="v0.1.5">v0.1.5</data>)</th><td data-label="已公布的价格">免费，Apache-2.0，只有一个版本</td><td data-label="运行平台">macOS、Windows、Linux</td><td data-label="是否开源">是，Apache-2.0</td><td data-label="SFTP">有，“文件”面板绑定到所在标签页的连接 <span class="st st-partial">部分完成</span> <span class="id">SFTP-003</span></td><td data-label="RDP / VNC">RDP 默认在内置标签页中打开 <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>；VNC 在系统查看器中打开 <span class="st st-partial">部分完成</span> <span class="id">SESS-111</span></td><td data-label="同步">暂无；可通过由你掌控的文件或 git 实现 <span class="st st-planned">计划中</span> <span class="id">SESS-003</span></td><td data-label="账号">不存在</td></tr>
+            <tr><th scope="row">MyXterm (<data class="rel" value="v0.1.5">v0.1.5</data>)</th><td data-label="已公布的价格">免费，Apache-2.0，只有一个版本</td><td data-label="运行平台">macOS、Windows、Linux</td><td data-label="是否开源">是，Apache-2.0</td><td data-label="SFTP">有，“文件”面板绑定到所在标签页的连接</td><td data-label="RDP / VNC">RDP 默认在内置标签页中打开；VNC 在标签页中打开</td><td data-label="同步">通过你选择的文件夹，加密，默认关闭</td><td data-label="账号">不存在</td></tr>
           </tbody>
         </table>
       </div>
@@ -160,11 +162,11 @@
       <h2 id="better">其他工具更好的地方</h2>
       <p>由参赛者之一撰写的对比，理应给你列出这份清单。</p>
       <ul data-i18n="fact">
-        <li><strong>更长的历史积累。</strong>MyXterm 是表中最年轻的工具：最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>，功能列表里满是“部分完成”。如果这个月绝对不能出问题，请选择历史更久的工具。</li>
+        <li><strong>更长的发布历史。</strong>表中大多数工具都有多年的发行记录。MyXterm 的稳定版从2026年12月开始发布；最新版是 <data class="rel" value="v0.1.5">v0.1.5</data>。</li>
         <li><strong>手机和平板。</strong>Termius 和 electerm 有移动应用，Royal Apps 也有 <a class="src" href="#s-termius">[3]</a> <a class="src" href="#s-electerm">[13]</a> <a class="src" href="#s-royal">[6]</a>。MyXterm 仅限桌面端。</li>
-        <li><strong>现在就能用的同步。</strong>Termius 通过其云服务在付费套餐中同步 <a class="src" href="#s-termius-free">[4]</a>，electerm 同步到你自己的 gist 或 WebDAV 服务器 <a class="src" href="#s-electerm">[13]</a>，Royal 通过共享盘上的文档文件同步 <a class="src" href="#s-royal">[6]</a>。MyXterm 目前没有同步；通过由你掌控的文件或 git 同步<span class="st st-planned">计划中</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span>。</li>
-        <li><strong>自带 X 服务器。</strong>MobaXterm 为 Windows 捆绑了一个 <a class="src" href="#s-moba">[1]</a>。MyXterm 支持转发 X11，但需要你自行安装 X 服务器 <span class="st st-partial">部分完成</span> <span class="id">SSH-018</span>。</li>
-        <li><strong>脚本和厂商支持。</strong>SecureCRT 两样都有售 <a class="src" href="#s-crt">[5]</a>，Ásbrú 用 Expect 自动登录 <a class="src" href="#s-asbru">[15]</a>。MyXterm 的脚本接口<span class="st st-planned">计划中</span> <span class="id">API-101</span>。</li>
+        <li><strong>通过服务器同步。</strong>Termius 通过其云服务在付费套餐中同步 <a class="src" href="#s-termius-free">[4]</a>，electerm 同步到你自己的 gist 或 WebDAV 服务器 <a class="src" href="#s-electerm">[13]</a>，Royal 通过共享盘上的文档文件同步 <a class="src" href="#s-royal">[6]</a>。MyXterm 通过你选择的文件夹同步会话、文件夹、标签和片段，不包含密码；默认关闭。</li>
+        <li><strong>自带经过验证的 X 服务器。</strong>MobaXterm 为 Windows 捆绑了一个 <a class="src" href="#s-moba">[1]</a>。MyXterm 自己的 Windows X 服务器是实验性的，默认关闭，且 Microsoft Store 版本中没有。</li>
+        <li><strong>脚本和厂商支持。</strong>SecureCRT 两样都有售 <a class="src" href="#s-crt">[5]</a>，Ásbrú 用 Expect 自动登录 <a class="src" href="#s-asbru">[15]</a>。MyXterm 没有脚本接口；从 1.0.0 版起，命令行可以打开已保存的会话和工作区。</li>
         <li><strong>以远程桌面为主要工作。</strong>Royal TS、mRemoteNG 和 Remmina 都是围绕 RDP 和 VNC 构建的。Devolutions Remote Desktop Manager 也是如此，它有供个人使用的免费版 <a class="src" href="#s-rdm">[16]</a>；因为 SSH 在其中只占很小一部分，所以没有放进表格。</li>
         <li><strong>插件。</strong>Tabby 有插件生态 <a class="src" href="#s-tabby">[10]</a>。MyXterm 的插件系统<span class="st st-planned">计划中</span> <span class="id">PLUG-001</span>。</li>
         <li><strong>无需学习。</strong>PuTTY 小巧、免费，团队里每个人都已经很熟悉。</li>
@@ -178,18 +180,18 @@
         <li>网络设备、脚本，以及一个能打电话求助的厂商：<a href="/zh-cn/securecrt-alternative">SecureCRT</a>，Windows 上也可选 <a href="/zh-cn/xshell-alternative">Xshell</a>。</li>
         <li>以 RDP 为主，兼用一些 SSH：Windows 上用 <a href="/zh-cn/royal-ts-alternative">Royal TS</a> 或 <a href="/zh-cn/mremoteng-alternative">mRemoteNG</a>，Linux 上用 <a href="/zh-cn/remmina-alternative">Remmina</a>。</li>
         <li>免费、成熟，三大桌面平台都能用：<a href="/zh-cn/tabby-alternative">Tabby</a>、<a href="/zh-cn/windterm-alternative">WindTerm</a> 或 <a href="/zh-cn/electerm-alternative">electerm</a>。</li>
-        <li>免费、完全开源、原生，为大规模资产清单而生，每个窗格都标明是否为生产环境，并且你能接受一个年轻项目的<a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a>：那就是 MyXterm。<a href="/zh-cn/download">下载</a>后，请先在测试主机上试用。</li>
+        <li>免费、完全开源、原生，为大规模资产清单而生，每个窗格都标明是否为生产环境：那就是 MyXterm。<a href="/zh-cn/download">下载</a>并阅读它的<a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a>。</li>
       </ul>
       <p>如果网络工程师还需要串口控制台和 Telnet，可以在<a href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet">网络工程师指南</a>中找到。如果你依赖的功能缺失，请在 <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> 告诉我们；<a href="/zh-cn/news/first-user-feedback-and-plans">用户提出的第一批需求</a>已经在着手处理。</p>
 
       <h2 id="faq">常见问题</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-fm-1">
         <h3 id="faq-fm-1">在 Windows、Mac 或 Linux 上应该用哪款免费 SSH 客户端？</h3>
-        <p>这取决于你除了 SSH 还需要什么。在 Windows 上只连几台主机，PuTTY 就够了。Tabby、WindTerm 和 electerm 免费、成熟，可在 Windows、macOS 和 Linux 上运行。Termius 有不含同步的免费套餐。MyXterm 在这三个平台上都免费开源，但它是个年轻的项目，其 Windows 和 Linux 版本目前还没有代码签名。</p>
+        <p>这取决于你除了 SSH 还需要什么。在 Windows 上只连几台主机，PuTTY 就够了。Tabby、WindTerm 和 electerm 免费、成熟，可在 Windows、macOS 和 Linux 上运行。Termius 有不含同步的免费套餐。MyXterm 在这三个平台上都免费开源；其 Windows 和 Linux 版本目前还没有代码签名。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-fm-2">
         <h3 id="faq-fm-2">Mac 上有 MobaXterm 的对应工具吗？</h3>
-        <p>MobaXterm 是 Windows 应用；Mobatek 的网站上没有提供 Mac 或 Linux 版本。在 Mac 上，能在一个窗口里同时提供已保存的会话、标签页和 SFTP 的最接近的免费工具有 Tabby、WindTerm、electerm 和 Termius；如果你能接受一个有已知限制的年轻项目，还有 MyXterm。它们都没有像 MobaXterm 那样捆绑 X 服务器。</p>
+        <p>MobaXterm 是 Windows 应用；Mobatek 的网站上没有提供 Mac 或 Linux 版本。在 Mac 上，能在一个窗口里同时提供已保存的会话、标签页和 SFTP 的最接近的免费工具有 MyXterm、Tabby、WindTerm、electerm 和 Termius。它们都没有为 Mac 捆绑 X 服务器。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-fm-3">
         <h3 id="faq-fm-3">PuTTY 有 Mac 版吗？</h3>
@@ -213,10 +215,10 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-fm-8">
         <h3 id="faq-fm-8">MyXterm 已经可以取代我的 SSH 客户端了吗？</h3>
-        <p>不适合所有人。MyXterm 是个年轻的项目：其 Windows 和 Linux 版本没有代码签名，大多数功能标注为部分完成。在其<a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a>之内，日常工作完全可以用。如果你依赖的功能缺失或只完成了一部分，目前请继续使用现有的工具。</p>
+        <p>可以，适用于<a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a>范围内的日常工作。Windows 和 Linux 版本尚未代码签名。如果缺少你依赖的某项功能，目前请继续使用现有工具。</p>
       </section>
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">所有来源均读取于 2026 年 12 月 2 日。厂商会更改页面、价格和许可证；决定之前请核对来源。MyXterm 的状态取自同一天的 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>；<q>部分完成</q>表示该功能在应用中可以使用，但尚未满足其完整的验收标准。</p>
+      <p data-i18n="fact" class="small muted">所有来源均读取于2026年12月2日。厂商会更改页面、价格和许可证；决定之前请核对来源。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-moba">MobaXterm 主页和功能页：<a href="https://mobaxterm.mobatek.net/">mobaxterm.mobatek.net</a>、<a href="https://mobaxterm.mobatek.net/features.html">mobaxterm.mobatek.net/features.html</a></li>
         <li id="s-moba-dl">MobaXterm 版本与价格：<a href="https://mobaxterm.mobatek.net/download.html">mobaxterm.mobatek.net/download.html</a></li>
@@ -235,7 +237,7 @@
         <li id="s-asbru">Ásbrú Connection Manager 代码仓库、发布页和文档：<a href="https://github.com/asbru-cm/asbru-cm">github.com/asbru-cm/asbru-cm</a>、<a href="https://docs.asbru-cm.net/">docs.asbru-cm.net</a></li>
         <li id="s-rdm">Remote Desktop Manager 产品页面：<a href="https://devolutions.net/remote-desktop-manager/">devolutions.net/remote-desktop-manager</a></li>
       </ol>
-      <p class="updated">最后更新于 <time datetime="2026-12-06">2026-12-06</time></p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
       </article>
     </div>
   </main>
@@ -247,13 +249,14 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -285,7 +288,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-06">2026-12-06</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

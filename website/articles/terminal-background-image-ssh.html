@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Background image in an SSH terminal, per server | MyXterm</title>
+  <meta name="description" content="How to put a picture behind an SSH terminal in iTerm2, Windows Terminal, kitty and MyXterm, one per server, and keep the text readable.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/articles/terminal-background-image-ssh">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/terminal-background-image-ssh">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:title" content="Background image in an SSH terminal, per server | MyXterm">
+  <meta property="og:description" content="How to put a picture behind an SSH terminal in iTerm2, Windows Terminal, kitty and MyXterm, one per server, and keep the text readable.">
+  <meta property="og:url" content="https://myxterm.org/articles/terminal-background-image-ssh">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Background image in an SSH terminal, per server | MyXterm">
+  <meta name="twitter:description" content="How to put a picture behind an SSH terminal in iTerm2, Windows Terminal, kitty and MyXterm, one per server, and keep the text readable.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm articles" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "Background image per server", "item": "https://myxterm.org/articles/terminal-background-image-ssh"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "A background image in your SSH terminal, and a different one for each server", "description": "How to put a picture behind an SSH terminal in iTerm2, Windows Terminal, kitty and MyXterm, one per server, and keep the text readable.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/terminal-background-image-ssh", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I have a different background for each SSH server?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use one profile per server in iTerm2 or Windows Terminal, start kitty with its own background_image option for each host, or choose Own image in the session's settings in MyXterm."}}, {"@type": "Question", "name": "Does a background image slow the terminal down?", "acceptedAnswer": {"@type": "Answer", "text": "It adds one picture to draw behind the text, and the memory it takes. We have not measured the difference in MyXterm. If scrolling feels slower, try a smaller file or switch the picture off."}}, {"@type": "Question", "name": "How do I make the text readable again?", "acceptedAnswer": {"@type": "Answer", "text": "Lower the strength first: opacity in Windows Terminal, blending in iTerm2, a higher tint in kitty, Faint in MyXterm. If that isn't enough, pick a darker picture with less detail."}}, {"@type": "Question", "name": "Can the server change my background image?", "acceptedAnswer": {"@type": "Answer", "text": "In MyXterm no: only you choose the picture, in Settings or in the session. iTerm2 has an escape code that sets the background image from a program's output, and it asks you to confirm the first time."}}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/">MyXterm</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/alternatives">Compare</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/roadmap">Roadmap</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/ar/articles/terminal-background-image-ssh" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/terminal-background-image-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/terminal-background-image-ssh" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/terminal-background-image-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/terminal-background-image-ssh" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/terminal-background-image-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/terminal-background-image-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/terminal-background-image-ssh" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/terminal-background-image-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/download">Download</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.</p><!-- coming:end -->
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / Background image per server</p>
+      <article class="doc guide">
+      <h1>A background image in your SSH terminal, and a different one for each server</h1>
+      <p class="guide-meta">By Pavel Stegnii · Published <time datetime="2026-12-26">2026-12-26</time> · <a href="/articles/">All articles</a></p>
+      <div class="tldr">
+        <p><strong>Short answer.</strong> iTerm2, Windows Terminal, kitty and MyXterm can all show a picture behind the text. To tell servers apart, tie the picture to the connection: a profile per host in iTerm2 or Windows Terminal, a command-line option in kitty, or a session's own image in MyXterm. Keep it at 10 to 20 % strength and leave production plain.</p>
+      </div>
+
+      <p>A picture in a terminal is mostly decoration, until you have eight SSH tabs that look the same. A quiet map, rack photo or logo per site tells you where you are before you read the prompt. This page shows the setting in each terminal, the per-server version of it, and how to keep the text easy to read.</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-anime-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-anime-dark.webp"><img src="/assets/shots1120/v1-background-anime-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="An SSH terminal in MyXterm with a dim anime drawing behind the text: a system administrator with a mug at a night window, beside a server rack and a sleeping cat."></picture></a><figcaption>A picture behind an SSH session in MyXterm. The drawing was generated for this page and is not part of the program: you choose a picture file of your own. <span class="view-hint">View full window</span></figcaption></figure>
+
+      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#settings">The setting in each terminal</a></li><li><a href="#per-server">One picture per server</a></li><li><a href="#readable">Keep the text readable</a></li><li><a href="#myxterm">How MyXterm does it</a></li><li><a href="#prod">Why PROD has none</a></li><li><a href="#which">Which one to use</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="settings">Where the setting is</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Terminal</th><th scope="col">Setting</th><th scope="col">How the picture fills the window</th><th scope="col">Making it fainter</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">iTerm2 <a class="src" href="#s-iterm">[1]</a></th><td data-label="Setting">Settings › Profiles › Window › Background Image</td><td data-label="How the picture fills the window">Stretch, Tile, Scale to Fill, Scale to Fit</td><td data-label="Making it fainter">The blending slider</td></tr>
+            <tr><th scope="row">Windows Terminal <a class="src" href="#s-wt">[2]</a></th><td data-label="Setting"><code>backgroundImage</code> in a profile</td><td data-label="How the picture fills the window"><code>backgroundImageStretchMode</code>: <code>none</code>, <code>fill</code>, <code>uniform</code>, <code>uniformToFill</code></td><td data-label="Making it fainter"><code>backgroundImageOpacity</code>, 0 to 1</td></tr>
+            <tr><th scope="row">kitty <a class="src" href="#s-kitty">[3]</a></th><td data-label="Setting"><code>background_image</code> in <code>kitty.conf</code></td><td data-label="How the picture fills the window"><code>background_image_layout</code>: <code>tiled</code> (the default), <code>scaled</code>, <code>cscaled</code> and others</td><td data-label="Making it fainter"><code>background_tint</code></td></tr>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[11]</a></th><td data-label="Setting">Settings › Terminal › Background image</td><td data-label="How the picture fills the window">Fill, Fit, Tile</td><td data-label="Making it fainter">Strength: faint, medium, strong</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="per-server">A different picture for each server</h2>
+      <h3>Windows Terminal</h3>
+      <p>Make one profile per server. The <code>commandline</code> setting can start <code>ssh</code> directly <a class="src" href="#s-wtssh">[4]</a>, and each profile takes its own picture:</p>
+      <pre data-i18n="skip"><code>{
+    "name": "web01 (staging)",
+    "commandline": "ssh admin@web01.example.com",
+    "backgroundImage": "C:\\Users\\me\\Pictures\\terminal\\staging.png",
+    "backgroundImageOpacity": 0.15,
+    "backgroundImageStretchMode": "uniformToFill"
+}</code></pre>
+      <h3>iTerm2</h3>
+      <p>Make a profile per server or per site and set its picture. Automatic Profile Switching can then change the profile by host name, for example <code>*.lab.example.com</code>. It depends on iTerm2's shell integration being installed on every machine and account where you use it; where you can't install it, a trigger on the prompt can do the same <a class="src" href="#s-itermaps">[5]</a>.</p>
+      <h3>kitty</h3>
+      <p>Any setting can be given on the command line with <code>-o</code> <a class="src" href="#s-kittyinv">[6]</a>, so an alias per server is enough:</p>
+      <pre data-i18n="skip"><code>kitty -o background_image=$HOME/Pictures/staging.png \
+      -o background_image_layout=cscaled \
+      -o background_tint=0.9 ssh admin@web01.example.com</code></pre>
+      <p>With remote control on, <code>kitten @ set-background-image</code> changes the picture of an open window, and the special value <code>none</code> takes it away <a class="src" href="#s-kittyrc">[7]</a>. If a colour is enough, kitty's <code>ssh</code> kitten sets a <code>color_scheme</code> per <code>hostname</code> pattern <a class="src" href="#s-kittyssh">[8]</a>.</p>
+
+      <h2 id="readable">Keep the text readable</h2>
+      <ul>
+      <li><strong>Start at 10 to 15 % strength</strong> and go up only if you can't see the picture at all. In kitty, more tint means less picture: begin at 0.9.</li>
+      <li><strong>Test with real output.</strong> Run <code>ls --color</code>, open a log with <code>less</code> and look at the dim colours. Dark blue and grey text disappear first.</li>
+      <li><strong>Prefer calm pictures.</strong> Large shapes and little contrast work. Photos with fine detail compete with letters of the same size.</li>
+      <li><strong>Know a yardstick.</strong> The web accessibility rules ask for a contrast ratio of at least 4.5 to 1 for normal text <a class="src" href="#s-wcag">[10]</a>. Measure the lightest spot of the picture against your text colour, not the average.</li>
+      <li><strong>Don't rely on the picture alone.</strong> It says nothing in a screenshot of text, in a log or to a colleague who uses another client. Keep the host name in the prompt.</li>
+      </ul>
+
+      <h2 id="myxterm">Background images in MyXterm</h2>
+      <p data-i18n="fact">MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Windows and Linux. Everything below is in version 1.0.0.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-split-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-split-dark.webp"><img src="/assets/shots1120/v1-background-split-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Two SSH panes side by side in MyXterm, each with a different faint picture behind the text."></picture></a><figcaption>Two sessions in one tab, each with its own picture. <span class="view-hint">View full window</span></figcaption></figure>
+      <ul data-i18n="fact">
+      <li><strong>For all sessions:</strong> Settings › Terminal › Background image › Choose…</li>
+      <li><strong>For one session:</strong> Edit session › Terminal › Background image. <q>As in Settings</q> is the normal state, <q>None</q> keeps the session plain, and <q>Own image</q> gives it its own picture. It goes with the session into every tab, split pane and window, also after a restart.</li>
+      <li><strong>Readable by rule.</strong> Even <q>Strong</q> is held back as far as the text needs, on any picture and any colour scheme.</li>
+      <li><strong>Files:</strong> PNG, JPEG, GIF (its first picture), WebP and BMP, up to 16 MB and 40 megapixels. A session's own picture must be on this computer, not on a network share. MyXterm saves only the path, so a file you move or delete is gone from the terminal too.</li>
+      <li><strong>Not carried along.</strong> Neither an import nor sync brings a picture to another computer. RDP and VNC tabs have none.</li>
+      </ul>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-settings-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-settings-dark.webp"><img src="/assets/shots1120/v1-background-settings-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="The Background image row in MyXterm&#x27;s terminal settings with the choices for size and strength."></picture></a><figcaption>Size and strength in Settings. <span class="view-hint">View full window</span></figcaption></figure>
+      <p data-i18n="fact">The rules for contrast and for production are covered by automated tests. What a large picture costs in drawing speed has not been measured.</p>
+
+      <h2 id="prod">Why there is no picture on PROD</h2>
+      <p data-i18n="fact">MyXterm never draws a picture behind a session marked PROD, behind a terminal tinted by its environment or its own colour, or in the high-contrast theme. A production terminal should look like nothing else on the screen. If staging has a mountain and production has a slightly different mountain, the picture makes the mistake more likely.</p>
+      <p>The same rule works in any terminal: pictures for lab and staging, a plain background with a strong colour for production. More on that in <a href="/articles/wrong-production-server-ssh">how to avoid running a command on the wrong server</a>.</p>
+
+      <h2 id="which">Which one to use</h2>
+      <p>If you already live in iTerm2, kitty or Windows Terminal, stay there: each gives you finer control of the picture than MyXterm's three strengths, and iTerm2 can even rotate through a folder of images. MyXterm fits when the picture should belong to a saved connection, next to its keys, files and tunnels. Setup is described for <a href="/articles/myxterm-on-macos">Mac</a>, <a href="/articles/myxterm-on-windows">Windows</a> and <a href="/articles/myxterm-on-linux">Linux</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/download">Download MyXterm</a> <a class="btn" href="/docs/features">Features and status</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-1">
+        <h3 id="faq-tbis-1">Can I have a different background for each SSH server?</h3>
+        <p>Yes. Use one profile per server in iTerm2 or Windows Terminal, start kitty with its own background_image option for each host, or choose Own image in the session's settings in MyXterm.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-2">
+        <h3 id="faq-tbis-2">Does a background image slow the terminal down?</h3>
+        <p>It adds one picture to draw behind the text, and the memory it takes. We have not measured the difference in MyXterm. If scrolling feels slower, try a smaller file or switch the picture off.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-3">
+        <h3 id="faq-tbis-3">How do I make the text readable again?</h3>
+        <p>Lower the strength first: opacity in Windows Terminal, blending in iTerm2, a higher tint in kitty, Faint in MyXterm. If that isn't enough, pick a darker picture with less detail.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-4">
+        <h3 id="faq-tbis-4">Can the server change my background image?</h3>
+        <p>In MyXterm no: only you choose the picture, in Settings or in the session. iTerm2 has an escape code that sets the background image from a program's output, and it asks you to confirm the first time <a class="src" href="#s-itermesc">[9]</a>.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">All read on 26 December 2026. Hosts and addresses in the examples are documentation addresses and <code>example.com</code>. MyXterm facts are from its changelog, user guide and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> for version 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-iterm">iTerm2 documentation, profile window settings: <a href="https://iterm2.com/documentation-preferences-profiles-window.html">iterm2.com/documentation-preferences-profiles-window.html</a></li>
+        <li id="s-wt">Microsoft Learn, Windows Terminal appearance settings: <a href="https://learn.microsoft.com/en-us/windows/terminal/customize-settings/profile-appearance">learn.microsoft.com/en-us/windows/terminal/customize-settings/profile-appearance</a></li>
+        <li id="s-kitty">kitty configuration, <code>background_image</code> and <code>background_tint</code>: <a href="https://sw.kovidgoyal.net/kitty/conf/">sw.kovidgoyal.net/kitty/conf</a></li>
+        <li id="s-wtssh">Microsoft Learn, SSH in Windows Terminal: <a href="https://learn.microsoft.com/en-us/windows/terminal/tutorials/ssh">learn.microsoft.com/en-us/windows/terminal/tutorials/ssh</a></li>
+        <li id="s-itermaps">iTerm2 documentation, Automatic Profile Switching: <a href="https://iterm2.com/documentation-automatic-profile-switching.html">iterm2.com/documentation-automatic-profile-switching.html</a></li>
+        <li id="s-kittyinv">kitty, command-line options (<code>--override</code>): <a href="https://sw.kovidgoyal.net/kitty/invocation/">sw.kovidgoyal.net/kitty/invocation</a></li>
+        <li id="s-kittyrc">kitty, <code>set-background-image</code>: <a href="https://sw.kovidgoyal.net/kitty/remote-control/">sw.kovidgoyal.net/kitty/remote-control</a></li>
+        <li id="s-kittyssh">kitty, the <code>ssh</code> kitten: <a href="https://sw.kovidgoyal.net/kitty/kittens/ssh/">sw.kovidgoyal.net/kitty/kittens/ssh</a></li>
+        <li id="s-itermesc">iTerm2 documentation, escape codes: <a href="https://iterm2.com/documentation-escape-codes.html">iterm2.com/documentation-escape-codes.html</a></li>
+        <li id="s-wcag">W3C, Understanding contrast (minimum): <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">w3.org/WAI/WCAG22/Understanding/contrast-minimum.html</a></li>
+        <li id="s-mx">MyXterm user guide, background image: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/BACKGROUND_IMAGE.md">docs/user/BACKGROUND_IMAGE.md</a></li>
+      </ol>
+      <p class="updated">Last updated <time datetime="2026-12-26">2026-12-26</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Free and open source forever. No accounts. No telemetry.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/download">Download</a></li>
+            <li><a href="/docs/">Docs</a></li>
+            <li><a href="/alternatives">Compare</a></li>
+            <li><a href="/free">Free forever</a></li>
+            <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/articles/">Articles</a></li>
+            <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
+            <li><a href="/roadmap">Roadmap</a></li>
+            <li><a href="/docs/security">Security</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repository</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Security policy</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Language">
+          <h2 class="footer-h">Language</h2>
+          <ul><li><a href="/articles/terminal-background-image-ssh" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/ar/articles/terminal-background-image-ssh" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/terminal-background-image-ssh" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/terminal-background-image-ssh" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/terminal-background-image-ssh" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/terminal-background-image-ssh" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/terminal-background-image-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/terminal-background-image-ssh" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/terminal-background-image-ssh" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/terminal-background-image-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden and KeePassXC are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
+      <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-26">2026-12-26</time></p>
+    </div>
+  </footer>
+</body>
+</html>

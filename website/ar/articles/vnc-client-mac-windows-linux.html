@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>عميل VNC مجاني للماك وWindows وLinux | MyXterm</title>
+  <meta name="description" content="عملاء VNC مجانيون للماك وWindows وLinux، وكيف ترسل VNC عبر SSH، وما الحماية التي لدى VNC نفسه، وكيف يعرض MyXterm ‏VNC في علامة تبويب.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ar/articles/vnc-client-mac-windows-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/vnc-client-mac-windows-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="عميل VNC مجاني للماك وWindows وLinux | MyXterm">
+  <meta property="og:description" content="عملاء VNC مجانيون للماك وWindows وLinux، وكيف ترسل VNC عبر SSH، وما الحماية التي لدى VNC نفسه، وكيف يعرض MyXterm ‏VNC في علامة تبويب.">
+  <meta property="og:url" content="https://myxterm.org/ar/articles/vnc-client-mac-windows-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="عميل VNC مجاني للماك وWindows وLinux | MyXterm">
+  <meta name="twitter:description" content="عملاء VNC مجانيون للماك وWindows وLinux، وكيف ترسل VNC عبر SSH، وما الحماية التي لدى VNC نفسه، وكيف يعرض MyXterm ‏VNC في علامة تبويب.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="مقالات MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المقالات", "item": "https://myxterm.org/ar/articles/"}, {"@type": "ListItem", "position": 3, "name": "عميل VNC مجاني", "item": "https://myxterm.org/ar/articles/vnc-client-mac-windows-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "عميل VNC مجاني للماك وWindows وLinux، وVNC عبر SSH", "description": "عملاء VNC مجانيون للماك وWindows وLinux، وكيف ترسل VNC عبر SSH، وما الحماية التي لدى VNC نفسه، وكيف يعرض MyXterm ‏VNC في علامة تبويب.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/articles/vnc-client-mac-windows-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل في macOS عميل VNC؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم. تطبيق Screen Sharing في Applications › Utilities جزء من macOS، وتصفه Apple بأنه متوافق مع VNC. اكتب اسم المضيف في شريط أدواته واتصل."}}, {"@type": "Question", "name": "هل VNC مشفّر؟", "acceptedAnswer": {"@type": "Answer", "text": "ليس من تلقاء نفسه. فحص كلمة المرور القياسي في VNC ضعيف، والجلسة التالية مقروءة على الشبكة. استخدم خادمًا وعارضًا يدعمان TLS بـ X.509، أو انقل VNC عبر SSH."}}, {"@type": "Question", "name": "أي منفذ يستخدم VNC؟", "acceptedAnswer": {"@type": "Answer", "text": "5900 مضافًا إليه رقم الشاشة. الشاشة 0 منفذها 5900، والشاشة 1 منفذها 5901. وعبر نفق SSH يمكنك اختيار أي منفذ محلي حر."}}, {"@type": "Question", "name": "لماذا لا تقبل كلمة مرور VNC إلا ثمانية محارف؟", "acceptedAnswer": {"@type": "Answer", "text": "تستخدم مصادقة VNC الكلاسيكية كلمة المرور مفتاح DES، وهو يتسع لثمانية محارف. ويُتجاهل كل ما بعد المحرف الثامن."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="الرئيسية">
+        <ul>
+          <li><a href="/ar/docs/">الوثائق</a></li>
+          <li><a href="/ar/articles/" aria-current="true">المقالات</a></li>
+          <li><a href="/ar/alternatives">مقارنة</a></li>
+          <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+          <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+          <li><a href="/ar/news">الأخبار</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/articles/vnc-client-mac-windows-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/vnc-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/vnc-client-mac-windows-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/vnc-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/vnc-client-mac-windows-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/vnc-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/vnc-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/vnc-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/vnc-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ar/download">تنزيل</a>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">المقارنات</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">من المقرر إصدار MyXterm 1.0.0 في 27 ديسمبر 2026. هذه الصفحات تصفه بالفعل. حتى ذلك الحين يمكنك تنزيل 0.1.5، وهو لا يحتوي بعد على كل ما يظهر هنا.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
+      <p class="breadcrumbs"><a href="/ar/">الرئيسية</a> / <a href="/ar/articles/">المقالات</a> / عميل <bdi dir="ltr">VNC</bdi> مجاني</p>
+      <article class="doc guide">
+      <h1>عميل <bdi dir="ltr">VNC</bdi> مجاني للماك و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>، و<bdi dir="ltr">VNC</bdi> عبر <bdi dir="ltr">SSH</bdi></h1>
+      <p class="guide-meta">بقلم <bdi dir="ltr">Pavel Stegnii</bdi> · نُشر في <time datetime="2026-12-26">26/12/2026</time> · <a href="/ar/articles/">كل المقالات</a></p>
+      <div class="tldr">
+        <p><strong>الجواب المختصر.</strong> <bdi dir="ltr">TigerVNC</bdi> عارض <bdi dir="ltr">VNC</bdi> مجاني للأنظمة الثلاثة، وفي <bdi dir="ltr">macOS</bdi> عارض مدمج، و<bdi dir="ltr">Remmina</bdi> يغطي <bdi dir="ltr">Linux</bdi>. ويعرض <bdi dir="ltr">MyXterm</bdi> ‏<bdi dir="ltr">VNC</bdi> في علامة تبويب بجانب جلسات <bdi dir="ltr">SSH</bdi>. لا يشفّر <bdi dir="ltr">VNC</bdi> العادي الجلسة، فأرسلها عبر <bdi dir="ltr">SSH</bdi>: <code>ssh -L 5901:localhost:5901 user@server</code>، ثم صِل العارض بـ <code>localhost:5901</code>.</p>
+      </div>
+
+      <p>يعرض <bdi dir="ltr">VNC</bdi> شاشة حاسوب آخر ويرسل إليه لوحة مفاتيحك وفأرتك. وهو شائع على أسطح مكتب <bdi dir="ltr">Linux</bdi> واللوحات الصغيرة ووحدات تحكم الآلات الافتراضية. تساعدك هذه الصفحة على اختيار عارض، وتشرح ما يحمي اتصال <bdi dir="ltr">VNC</bdi> وما لا يحميه، وتبيّن طريقة <bdi dir="ltr">SSH</bdi> لأي عارض.</p>
+
+      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#clients">عملاء <bdi dir="ltr">VNC</bdi> المجانيون</a></li><li><a href="#security">ما الذي يحمي <bdi dir="ltr">VNC</bdi></a></li><li><a href="#ssh"><bdi dir="ltr">VNC</bdi> عبر <bdi dir="ltr">SSH</bdi></a></li><li><a href="#myxterm"><bdi dir="ltr">VNC</bdi> في علامة تبويب في <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#rdp"><bdi dir="ltr">VNC</bdi> أم <bdi dir="ltr">RDP</bdi> أم <bdi dir="ltr">X11</bdi></a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
+
+      <h2 id="clients">مقارنة عملاء <bdi dir="ltr">VNC</bdi> المجانيين</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">العميل</th><th scope="col">يعمل على</th><th scope="col"><bdi dir="ltr">SSH</bdi> مدمج</th><th scope="col">من المفيد معرفته</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">عارض <bdi dir="ltr">TigerVNC</bdi> <a class="src" href="#s-tiger">[1]</a></th><td data-label="يعمل على"><bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi></td><td data-label="SSH مدمج">الخيار <code>-via</code>، يستخدم <code>ssh</code> <a class="src" href="#s-via">[2]</a></td><td data-label="من المفيد معرفته">تشفير بـ <bdi dir="ltr">TLS</bdi> وشهادات؛ وحافظة</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">TightVNC</bdi> <a class="src" href="#s-tight">[5]</a></th><td data-label="يعمل على"><bdi dir="ltr">Windows</bdi> (عارض وخادم)</td><td data-label="SSH مدمج">لا</td><td data-label="من المفيد معرفته">شائع على حواسيب <bdi dir="ltr">Windows</bdi> القديمة</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Screen Sharing</bdi> <a class="src" href="#s-apple">[6]</a></th><td data-label="يعمل على"><bdi dir="ltr">macOS</bdi>، جزء من النظام</td><td data-label="SSH مدمج">لا</td><td data-label="من المفيد معرفته">صُنع لأجهزة <bdi dir="ltr">Mac</bdi>؛ وتصفه <bdi dir="ltr">Apple</bdi> بأنه متوافق مع <bdi dir="ltr">VNC</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Remmina</bdi> <a class="src" href="#s-rem">[7]</a></th><td data-label="يعمل على"><bdi dir="ltr">Linux</bdi></td><td data-label="SSH مدمج">نفق <bdi dir="ltr">SSH</bdi> لكل اتصال</td><td data-label="من المفيد معرفته">وأيضًا <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">SSH</bdi> في النافذة نفسها</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">MyXterm</bdi> <a class="src" href="#s-mx">[10]</a></th><td data-label="يعمل على"><bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi></td><td data-label="SSH مدمج">عبر جلسة <bdi dir="ltr">SSH</bdi> محفوظة</td><td data-label="من المفيد معرفته">علامات تبويب <bdi dir="ltr">VNC</bdi> بجانب <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">RDP</bdi> والملفات؛ دون حافظة <bdi dir="ltr">VNC</bdi></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>إن كنت تحتاج إلى <bdi dir="ltr">VNC</bdi> بين حين وآخر فقط، فاستخدم ما في نظامك. وإن كنت تحتاج إلى الحافظة في الاتجاهين، فـ <bdi dir="ltr">TigerVNC</bdi> هو الخيار الأفضل.</p>
+
+      <h2 id="security">ما الأمان الذي لدى <bdi dir="ltr">VNC</bdi></h2>
+      <p>نُشر بروتوكول <bdi dir="ltr">VNC</bdi>، ‏<bdi dir="ltr">RFB</bdi>، على هيئة <bdi dir="ltr">RFC 6143</bdi>. ونصّه نفسه صريح <a class="src" href="#s-rfb">[8]</a>:</p>
+      <ul>
+      <li><strong>فحص كلمة المرور ضعيف.</strong> فهو يستخدم <bdi dir="ltr">DES</bdi>، ولا يُحتسب من كلمة المرور إلا أول ثمانية محارف. ويصفه الـ <bdi dir="ltr">RFC</bdi> بأنه ضعيف من ناحية التعمية وغير مخصص للشبكات غير الموثوقة.</li>
+      <li><strong>الجلسة غير مشفّرة.</strong> بعد فحص كلمة المرور، تعبر الصورة وكل مفتاح تضغطه الشبكة مقروءة، بما فيها كلمات المرور التي تكتبها على سطح المكتب البعيد.</li>
+      <li><strong>تضيف بعض الخوادم <bdi dir="ltr">TLS</bdi>.</strong> يوفّر <bdi dir="ltr">TigerVNC</bdi> ‏<bdi dir="ltr">TLS</bdi> دون فحص للشهادة، و<bdi dir="ltr">X.509</bdi> مع فحص <a class="src" href="#s-xvnc">[3]</a>. والثاني وحده يثبت أي خادم أجاب.</li>
+      </ul>
+      <p>فلا تفتح المنفذ 5900 أو 5901 على الإنترنت أبدًا. دع خادم <bdi dir="ltr">VNC</bdi> يستمع على عنوان الاسترجاع <bdi dir="ltr">(loopback)</bdi> فقط وصِل إليه عبر <bdi dir="ltr">SSH</bdi>.</p>
+
+      <h2 id="ssh"><bdi dir="ltr">VNC</bdi> عبر <bdi dir="ltr">SSH</bdi>، مع أي عارض</h2>
+      <p>شاشة <bdi dir="ltr">VNC</bdi> ‏<code>:1</code> تعني المنفذ 5901، والشاشة <code>:2</code> تعني 5902، وهكذا. على الخادم، دع <bdi dir="ltr">VNC</bdi> يقبل الاتصالات المحلية فقط. وفي <bdi dir="ltr">TigerVNC</bdi> ضع الخيار في سطر مستقل في <code>~/.config/tigervnc/config</code> وأعد تشغيل خدمة <bdi dir="ltr">VNC</bdi> <a class="src" href="#s-howto">[4]</a>:</p>
+      <pre data-i18n="skip"><code>localhost</code></pre>
+      <p>على حاسوبك، افتح النفق واتركه يعمل <a class="src" href="#s-ssh">[9]</a>:</p>
+      <pre data-i18n="skip"><code>ssh -N -L 5901:localhost:5901 admin@desk01.example.com</code></pre>
+      <p>ثم وجّه العارض إلى <code>localhost:5901</code>. يستطيع <bdi dir="ltr">TigerVNC</bdi> القيام بالخطوتين معًا <a class="src" href="#s-via">[2]</a>:</p>
+      <pre data-i18n="skip"><code>vncviewer -via admin@desk01.example.com localhost:1</code></pre>
+      <p>إن كان سطح المكتب على جهاز آخر خلف خادم <bdi dir="ltr">SSH</bdi>، فسمِّ ذلك الجهاز في الوسط: <code>-L 5901:vm12.example.com:5901</code>. وعندئذ لا يكون الجزء بين خادم <bdi dir="ltr">SSH</bdi> وذلك الجهاز مشفّرًا. وتوجد أنماط أخرى في <a href="/ar/articles/ssh-tunnel-port-forwarding-mac">أنفاق <bdi dir="ltr">SSH</bdi> وتمرير المنافذ</a>.</p>
+
+      <h2 id="myxterm"><bdi dir="ltr">VNC</bdi> في علامة تبويب في <bdi dir="ltr">MyXterm</bdi></h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> عميل <bdi dir="ltr">SSH</bdi> ومدير اتصالات مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi> لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>. كل ما يلي موجود في الإصدار 1.0.0.</p>
+      <ol data-i18n="fact">
+      <li>اضغط <strong><bdi dir="ltr">New session</bdi></strong> واختر <strong><bdi dir="ltr">VNC</bdi></strong>. أدخل المضيف والمنفذ، وهو 5901 للشاشة 1.</li>
+      <li>لخادم يستمع على عنوان الاسترجاع <bdi dir="ltr">(loopback)</bdi> فقط، اختر جلسة <bdi dir="ltr">SSH</bdi> المحفوظة التي ينبغي المرور عبرها واستخدم <code>localhost</code> مضيفًا.</li>
+      <li>افتحها. تُطلب كلمة المرور في علامة التبويب.</li>
+      </ol>
+      <ul data-i18n="fact">
+      <li><strong>أنواع الأمان:</strong> دون أمان، وكلمة مرور <bdi dir="ltr">VNC</bdi>، و<bdi dir="ltr">TLS</bdi> بشهادة <bdi dir="ltr">X.509</bdi>. أما <bdi dir="ltr">TLS</bdi> دون شهادة فغير مدعوم، لذا يُوصَل إلى خادم <bdi dir="ltr">TigerVNC</bdi> بإعداداته الافتراضية بكلمة مرور <bdi dir="ltr">VNC</bdi>؛ استخدم <bdi dir="ltr">SSH</bdi> للتشفير.</li>
+      <li><strong>يسأل قبل اتصال غير مشفّر،</strong> وتُرفض جلسة موسومة <bdi dir="ltr">PROD</bdi> دون <bdi dir="ltr">TLS</bdi> ما لم يحملها <bdi dir="ltr">SSH</bdi> طوال الطريق إلى خادم <bdi dir="ltr">VNC</bdi>. وتُفتح أسطح مكتب <bdi dir="ltr">PROD</bdi> في وضع العرض فقط.</li>
+      <li><strong>طريقة <bdi dir="ltr">SSH</bdi> لا تفتح منفذًا محليًا.</strong> تستخدم <code>ssh</code> الخاص بالنظام بمفتاح أو بالوكيل؛ فالجلسات التي تحتاج إلى كلمة مرور هناك لن تعمل. وتُرفض جلسات <bdi dir="ltr">SSH</bdi> ذات البروكسي، وعلى <bdi dir="ltr">Windows</bdi> أيضًا التي لها مضيف وسيط.</li>
+      <li><strong>ينقص:</strong> حافظة <bdi dir="ltr">VNC</bdi>، ونقل الملفات، وكلمات مرور <bdi dir="ltr">VNC</bdi> المحفوظة. وبدلًا من ذلك يكتب <q><bdi dir="ltr">Type clipboard as keys</bdi></q> نصك في سطح المكتب البعيد.</li>
+      </ul>
+      <p data-i18n="fact"><strong>ما جُرّب:</strong> علامة التبويب على <bdi dir="ltr">macOS</bdi> مع <bdi dir="ltr">TigerVNC</bdi>، وعلى <bdi dir="ltr">Windows 11</bdi>. أما طريقة <bdi dir="ltr">SSH</bdi> فلها اختبارات آلية فقط.</p>
+
+      <h2 id="rdp"><bdi dir="ltr">VNC</bdi> أم <bdi dir="ltr">RDP</bdi> أم <bdi dir="ltr">X11</bdi>؟</h2>
+      <p>لحاسوب <bdi dir="ltr">Windows</bdi>، <bdi dir="ltr">RDP</bdi> هو الخيار الأفضل: ففي <bdi dir="ltr">Windows</bdi> الخادم مدمج والاتصال مشفّر. انظر <a href="/ar/articles/free-rdp-client-mac">عميل <bdi dir="ltr">RDP</bdi> المجاني للماك</a>. ولبرنامج واحد من خادم <bdi dir="ltr">Linux</bdi>، لا يحتاج تمرير <bdi dir="ltr">X11</bdi> إلى سطح مكتب هناك؛ انظر <a href="/ar/articles/x-server-windows-x11-forwarding"><bdi dir="ltr">X11</bdi> على <bdi dir="ltr">Windows</bdi></a> أو <a href="/ar/articles/x11-forwarding-macos-26-xquartz">على <bdi dir="ltr">Mac</bdi></a>. ويناسب <bdi dir="ltr">VNC</bdi> حين تريد رؤية الشاشة نفسها التي يراها الشخص الجالس أمامها، أو حين لا توفّر آلة افتراضية شيئًا آخر.</p>
+      <p class="actions"><a class="btn btn-primary" href="/ar/download">تنزيل <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/ar/docs/features">الميزات والحالة</a></p>
+
+      <h2 id="faq">الأسئلة الشائعة</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-vcmw-1">
+        <h3 id="faq-vcmw-1">هل في <bdi dir="ltr">macOS</bdi> عميل <bdi dir="ltr">VNC</bdi>؟</h3>
+        <p>نعم. تطبيق <bdi dir="ltr">Screen Sharing</bdi> في <bdi dir="ltr">Applications</bdi> › <bdi dir="ltr">Utilities</bdi> جزء من <bdi dir="ltr">macOS</bdi>، وتصفه <bdi dir="ltr">Apple</bdi> بأنه متوافق مع <bdi dir="ltr">VNC</bdi>. اكتب اسم المضيف في شريط أدواته واتصل.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-vcmw-2">
+        <h3 id="faq-vcmw-2">هل <bdi dir="ltr">VNC</bdi> مشفّر؟</h3>
+        <p>ليس من تلقاء نفسه. فحص كلمة المرور القياسي في <bdi dir="ltr">VNC</bdi> ضعيف، والجلسة التالية مقروءة على الشبكة. استخدم خادمًا وعارضًا يدعمان <bdi dir="ltr">TLS</bdi> بـ <bdi dir="ltr">X.509</bdi>، أو انقل <bdi dir="ltr">VNC</bdi> عبر <bdi dir="ltr">SSH</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-vcmw-3">
+        <h3 id="faq-vcmw-3">أي منفذ يستخدم <bdi dir="ltr">VNC</bdi>؟</h3>
+        <p>5900 مضافًا إليه رقم الشاشة. الشاشة 0 منفذها 5900، والشاشة 1 منفذها 5901. وعبر نفق <bdi dir="ltr">SSH</bdi> يمكنك اختيار أي منفذ محلي حر.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-vcmw-4">
+        <h3 id="faq-vcmw-4">لماذا لا تقبل كلمة مرور <bdi dir="ltr">VNC</bdi> إلا ثمانية محارف؟</h3>
+        <p>تستخدم مصادقة <bdi dir="ltr">VNC</bdi> الكلاسيكية كلمة المرور مفتاح <bdi dir="ltr">DES</bdi>، وهو يتسع لثمانية محارف. ويُتجاهل كل ما بعد المحرف الثامن.</p>
+      </section>
+
+      <h2 id="sources">المصادر</h2>
+      <p data-i18n="fact" class="small muted">قُرئت جميعها في 26 ديسمبر 2026. المضيفات والعناوين في الأمثلة عناوين مخصصة للتوثيق و<code>example.com</code>. والحقائق عن <bdi dir="ltr">MyXterm</bdi> من سجل تغييراته ودليل المستخدم و<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> للإصدار 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tiger">إصدارات <bdi dir="ltr">TigerVNC</bdi>: ‏<a href="https://github.com/TigerVNC/tigervnc/releases"><bdi dir="ltr">github.com/TigerVNC/tigervnc/releases</bdi></a></li>
+        <li id="s-via">دليل عارض <bdi dir="ltr">TigerVNC</bdi> (<code>-via</code>): <a href="https://tigervnc.org/doc/vncviewer.html"><bdi dir="ltr">tigervnc.org/doc/vncviewer.html</bdi></a></li>
+        <li id="s-xvnc">دليل خادم <bdi dir="ltr">TigerVNC</bdi> (<code>-localhost</code>، <code>SecurityTypes</code>): <a href="https://tigervnc.org/doc/Xvnc.html"><bdi dir="ltr">tigervnc.org/doc/Xvnc.html</bdi></a></li>
+        <li id="s-howto"><bdi dir="ltr">TigerVNC</bdi>، كيف تشغّل الخادم: <a href="https://github.com/TigerVNC/tigervnc/blob/master/unix/vncserver/HOWTO.md"><bdi dir="ltr">github.com/TigerVNC/tigervnc</bdi></a></li>
+        <li id="s-tight"><bdi dir="ltr">TightVNC</bdi>: ‏<a href="https://www.tightvnc.com/"><bdi dir="ltr">tightvnc.com</bdi></a></li>
+        <li id="s-apple"><bdi dir="ltr">Apple</bdi>، <bdi dir="ltr">Screen Sharing</bdi>: ‏<a href="https://support.apple.com/guide/mac-help/share-the-screen-of-another-mac-mh14066/mac"><bdi dir="ltr">support.apple.com</bdi></a></li>
+        <li id="s-rem">ملف <bdi dir="ltr">README</bdi> الخاص بـ <bdi dir="ltr">Remmina</bdi>: ‏<a href="https://gitlab.com/Remmina/Remmina"><bdi dir="ltr">gitlab.com/Remmina/Remmina</bdi></a></li>
+        <li id="s-rfb"><bdi dir="ltr">RFC 6143</bdi>، ‏<bdi dir="ltr">The Remote Framebuffer Protocol</bdi>: ‏<a href="https://www.rfc-editor.org/rfc/rfc6143"><bdi dir="ltr">rfc-editor.org/rfc/rfc6143</bdi></a></li>
+        <li id="s-ssh"><bdi dir="ltr">OpenSSH</bdi>، صفحة دليل <code>ssh</code> (<code>-L</code>، <code>-N</code>): <a href="https://man.openbsd.org/ssh"><bdi dir="ltr">man.openbsd.org/ssh</bdi></a></li>
+        <li id="s-mx">قائمة ميزات <bdi dir="ltr">MyXterm (PROTO-004)</bdi>: ‏<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">docs/features.toml</bdi></a></li>
+      </ol>
+      <p class="updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>مجاني ومفتوح المصدر إلى الأبد. بلا حسابات. بلا قياس عن بُعد.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="الموقع">
+          <h2 class="footer-h">الموقع</h2>
+          <ul>
+            <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/docs/">الوثائق</a></li>
+            <li><a href="/ar/alternatives">مقارنة</a></li>
+            <li><a href="/ar/free">مجاني دائمًا</a></li>
+            <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/docs/guides/">الأدلة</a></li>
+            <li><a href="/ar/articles/">المقالات</a></li>
+            <li><a href="/ar/termius-securecrt-alternative">بديل <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+            <li><a href="/ar/news">الأخبار</a></li>
+            <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
+            <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+            <li><a href="/ar/docs/security">الأمان</a></li>
+            <li><a href="/ar/privacy">الخصوصية</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">المستودع</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">سياسة الأمان</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="اللغة">
+          <h2 class="footer-h">اللغة</h2>
+          <ul><li><a href="/articles/vnc-client-mac-windows-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/vnc-client-mac-windows-linux" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="/de/articles/vnc-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/vnc-client-mac-windows-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/vnc-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/vnc-client-mac-windows-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/vnc-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/vnc-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/vnc-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/vnc-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">لم يراجع هذه الترجمة متحدث أصلي بعد. ساعد في تحسينها على GitHub: <a href="/ar/docs/contributing#translations">كيف تساعد في الترجمة</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ومساهمو <bdi dir="ltr">MyXterm</bdi> · مرخّص بموجب <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · تطوير <bdi dir="ltr">Pavel Stegnii</bdi>، <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
+      <p><bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">KiTTY</bdi> و<bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Royal TSX</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">electerm</bdi> وÁ<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi> و<bdi dir="ltr">1Password</bdi> و<bdi dir="ltr">Bitwarden</bdi> و<bdi dir="ltr">KeePassXC</bdi> علامات تجارية لأصحابها؛ ولا ترتبط <bdi dir="ltr">MyXterm</bdi> بأي منها، ولا تحظى بتأييدها أو رعايتها. وردت أسماؤها فقط لوصف التوافق والاختلافات.</p>
+      <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

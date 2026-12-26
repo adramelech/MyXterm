@@ -40,7 +40,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm على جهاز Mac: جلسة SSH مقسّمة إلى جزأين بجانب لوحة Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="الأخبار وسجل التطوير | MyXterm">
   <meta name="twitter:description" content="أخبار MyXterm: منشورات أسبوعية عمّا يعمل وعمّا تغيّر، إضافة إلى سجل التطوير الكامل المولَّد من git مع رابط لكل commit.">
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="الرئيسية">
         <ul>
+          <li><a href="/ar/features">الميزات</a></li>
           <li><a href="/ar/docs/">الوثائق</a></li>
           <li><a href="/ar/articles/">المقالات</a></li>
           <li><a href="/ar/alternatives">مقارنة</a></li>
@@ -68,11 +69,12 @@
       <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/news" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/news" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/news" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/news" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/news" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/news" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/news" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/ar/download">تنزيل</a>
-      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/features">الميزات</a><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">من المقرر إصدار MyXterm 1.0.0 في 27 ديسمبر 2026. هذه الصفحات تصفه بالفعل. حتى ذلك الحين يمكنك تنزيل 0.1.5، وهو لا يحتوي بعد على كل ما يظهر هنا.</p><!-- coming:end -->
       <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
       <h1>الأخبار وسجل التطوير</h1>
       <p data-i18n="fact" class="lede">منشور كل أسبوع عن شيء يعمل في <bdi dir="ltr">MyXterm</bdi>، مع روابط إلى <bdi dir="ltr">commits</bdi> الخاصة به، وتحته كل ما أُضيف يومًا بيوم من سجل <bdi dir="ltr">git</bdi> الخاص بالمشروع. <a href="/ar/news.xml">موجز <bdi dir="ltr">Atom</bdi></a></p>
@@ -791,12 +793,13 @@
           <h2 class="footer-h">الموقع</h2>
           <ul>
             <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/features">الميزات</a></li>
             <li><a href="/ar/docs/">الوثائق</a></li>
             <li><a href="/ar/alternatives">مقارنة</a></li>
             <li><a href="/ar/free">مجاني دائمًا</a></li>
             <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> للماك: مقارنة البدائل</a></li>
             <li><a href="/ar/docs/guides/">الأدلة</a></li>
-            <li><a href="/ar/termius-securecrt-alternative">بديل لـ <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
             <li><a href="/ar/news">الأخبار</a></li>
             <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>

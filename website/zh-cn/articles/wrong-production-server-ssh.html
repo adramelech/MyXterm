@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="连错生产服务器：避免执行错误命令 | MyXterm">
   <meta name="twitter:description" content="在错误的服务器上执行了命令？本文介绍可以避免这种情况的提示符、生产环境标记、粘贴检查和 PROD 上禁用同步输入的做法，以及 MyXterm 能提供的帮助。">
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -69,11 +70,12 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/wrong-production-server-ssh" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/wrong-production-server-ssh" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/wrong-production-server-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/wrong-production-server-ssh" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/wrong-production-server-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/wrong-production-server-ssh" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/wrong-production-server-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/wrong-production-server-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/wrong-production-server-ssh" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 连错生产服务器</p>
       <article class="doc guide">
@@ -116,14 +118,14 @@
 
       <h2 id="myxterm">MyXterm 的做法</h2>
       <p data-i18n="fact">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）连接管理器和终端。<strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></p>
-      <p data-i18n="fact">生产环境安全贯穿整个界面。它是每个功能都必须遵守的规则，目前仍标记为<span class="st st-partial">部分完成</span> <span class="id">TERM-017</span> <a class="src" href="#s-mx">[2]</a>：</p>
+      <p data-i18n="fact">生产环境安全贯穿整个界面。它是每个功能都必须遵守的规则 <a class="src" href="#s-mx">[2]</a>：</p>
       <ul data-i18n="fact">
         <li><strong>每个窗格都有身份栏。</strong>身份栏无法隐藏。它以一块实心标牌开头，写着 PROD、STG、LAB 或你自己的标签，后面是主机和跳板机。在拆分的标签页里，每个窗格都有各自的身份栏，标签页则显示其中各窗格里最严重的环境。</li>
         <li><strong>你自己的标签。</strong>你可以定义带颜色的标签，被标为类生产环境的标签会获得所有生产环境保护措施。</li>
         <li><strong>选中不等于连接。</strong>在“主机”页面上，单击只会选中卡片。选中生产主机时，状态栏会用文字显示<q>连接到 PROD</q>，命令面板也绝不会预先选中生产主机。</li>
         <li><strong>Enter 无法通过的确认。</strong>在生产环境中，关闭带有活动会话的标签页、在“文件”面板中覆盖或删除文件，以及信任新的主机密钥，都没有默认的 Enter 操作。你必须有意识地按下按钮，其中大多数还需要再按一次。</li>
         <li><strong>重新连接需要按两次。</strong>断开的生产窗格不会因为习惯性按下 Enter 就重新连接。</li>
-        <li><strong>粘贴保护。</strong>向生产窗格粘贴带换行的文本时，会先询问。<span class="st st-partial">部分完成</span> <span class="id">TERM-009</span>。</li>
+        <li><strong>粘贴保护。</strong>向生产窗格粘贴带换行的文本时，会先询问。</li>
         <li><strong>同步输入会跳过生产环境。</strong>向标签页的所有窗格输入时，PROD 窗格会被排除在外，必须再有意地点击一次才会把它们包括进来。</li>
         <li><strong>对生产会话的修改会被显示出来。</strong>更改它的连接目标、开启代理转发或降低其环境级别时，会显示具体的改动，并需要再按一次“保存”。</li>
       </ul>
@@ -135,10 +137,10 @@
         <li><strong>并非在所有系统上都经过人工测试。</strong>这些保护措施有自动化测试覆盖，但并未在每种操作系统上都经过人工检查。请先在你自己的系统上试一试，再决定是否依赖它们。</li>
         <li><strong>标签的效果取决于你怎么用。</strong>只有你为会话打上了标签，MyXterm 才会把它标记为生产环境。没有打标签的生产主机，看起来和其他主机没有区别。</li>
       </ul>
-      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">功能与状态</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">按 ID 列出的功能状态</a></p>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">阅读于 2026年12月14日。MyXterm 的状态取自同一天的 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>；<q>部分完成</q>表示该功能已能在应用中使用，但尚未满足全部验收标准。</p>
+      <p data-i18n="fact" class="small muted">读取于2026年12月14日。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-xterm">XTerm Control Sequences，括号粘贴模式（bracketed paste mode）：<a href="https://invisible-island.net/xterm/ctlseqs/ctlseqs.html">invisible-island.net/xterm/ctlseqs</a></li>
         <li id="s-mx">MyXterm：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> 中的 TERM-009、TERM-017 和 SAFE-001，以及 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">UI_SPEC.md</a></li>
@@ -155,13 +157,14 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>

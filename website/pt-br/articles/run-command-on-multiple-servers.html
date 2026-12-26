@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm no Mac: uma sessão SSH dividida em dois painéis ao lado do painel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm no Mac: a árvore de sessões, um terminal SSH e o painel Files (SFTP) em uma só janela.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Executar comando em vários servidores de uma vez | MyXterm">
   <meta name="twitter:description" content="Executar comando em vários servidores ou switches por SSH: pssh, Ansible, tmux e ClusterSSH, o que dá errado, rotina com canário e proteções do MyXterm.">
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://myxterm.org/pt-br/"}, {"@type": "ListItem", "position": 2, "name": "Artigos", "item": "https://myxterm.org/pt-br/articles/"}, {"@type": "ListItem", "position": 3, "name": "Um comando em muitos hosts", "item": "https://myxterm.org/pt-br/articles/run-command-on-multiple-servers"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Executar um comando em vários servidores ou switches de uma vez, com segurança", "description": "Executar comando em vários servidores ou switches por SSH: pssh, Ansible, tmux e ClusterSSH, o que dá errado, rotina com canário e proteções do MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}, "mainEntityOfPage": "https://myxterm.org/pt-br/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Executar um comando em vários servidores ou switches de uma vez, com segurança", "description": "Executar comando em vários servidores ou switches por SSH: pssh, Ansible, tmux e ClusterSSH, o que dá errado, rotina com canário e proteções do MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}, "mainEntityOfPage": "https://myxterm.org/pt-br/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Como executar um comando em vários servidores por SSH?", "acceptedAnswer": {"@type": "Answer", "text": "A partir de um shell, o pssh lê um arquivo de hosts e executa o comando em todos os hosts em paralelo, e um comando ad hoc do Ansible faz o mesmo a partir de um inventário. Os dois funcionam melhor com autenticação por chave ou agente. Execute primeiro em um host e leia a saída dele antes de ampliar."}}, {"@type": "Question", "name": "Como enviar um comando para várias sessões ao mesmo tempo?", "acceptedAnswer": {"@type": "Answer", "text": "No tmux, ligue o synchronize-panes na janela e o que você digita vai para todos os painéis. O ClusterSSH faz o mesmo com uma janela por host. No MyXterm, a entrada múltipla digita em todos os painéis de uma aba e deixa os painéis de produção de fora até você incluí-los."}}, {"@type": "Question", "name": "O que é um host canário?", "acceptedAnswer": {"@type": "Answer", "text": "Um host que recebe o comando antes dos outros. Você lê o resultado dele e só então deixa o resto executar. Isso transforma um erro em quarenta hosts em um erro em um só."}}, {"@type": "Question", "name": "O MyXterm consegue executar um comando em switches e roteadores?", "acceptedAnswer": {"@type": "Answer", "text": "O Run command on hosts funciona por SSH no motor integrado e envia o comando sem terminal. Isso serve para servidores. Equipamentos de rede diferem na forma como lidam com isso, e não testamos em equipamentos reais. Sessões Telnet e seriais ficam de fora."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "O Google Analytics está ativado neste navegador.", "analytics_off": "Você desativou: o Google Analytics está desligado neste navegador.", "analytics_gpc": "O seu navegador envia o Global Privacy Control, então o Google Analytics está desligado.", "analytics_opt_out": "Desativar a análise", "analytics_opt_in": "Reativar a análise"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/pt-br/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/pt-br/features">Recursos</a></li>
           <li><a href="/pt-br/docs/">Documentação</a></li>
           <li><a href="/pt-br/articles/" aria-current="true">Artigos</a></li>
           <li><a href="/pt-br/alternatives">Comparação</a></li>
@@ -70,11 +71,12 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Português (Brasil) PT-BR"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-code" aria-hidden="true">PT-BR</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/run-command-on-multiple-servers" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/run-command-on-multiple-servers" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/run-command-on-multiple-servers" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/run-command-on-multiple-servers" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/run-command-on-multiple-servers" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/run-command-on-multiple-servers" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ru/articles/run-command-on-multiple-servers" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/run-command-on-multiple-servers" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/run-command-on-multiple-servers" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/pt-br/download">Baixar</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/features">Recursos</a><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">O MyXterm 1.0.0 está previsto para 27 de dezembro de 2026. Estas páginas já o descrevem. Até lá, você pode baixar a 0.1.5, que ainda não tem tudo o que aparece aqui.</p><!-- coming:end -->
       <p class="i18n-note" role="note">O rastreador de issues no GitHub está em inglês. As issues são lidas em inglês (em russo também são aceitas).</p>
       <p class="breadcrumbs"><a href="/pt-br/">Início</a> / <a href="/pt-br/articles/">Artigos</a> / Um comando em muitos hosts</p>
       <article class="doc guide">
@@ -140,7 +142,7 @@ tmux set-option -w synchronize-panes off</code></pre>
       <p data-i18n="fact">O MyXterm é um gerenciador de conexões e terminal grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows. <strong><data class="rel" value="v0.1.5">v0.1.5</data> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></p>
       <p data-i18n="fact">Ele tem as duas ferramentas, e a rotina acima está embutida na primeira <a class="src" href="#s-mx">[5]</a>.</p>
       <h3 id="run-on-hosts">Run command on hosts</h3>
-      <p data-i18n="fact">Selecione sessões SSH salvas ou uma pasta na barra lateral e escolha Tools, <q>Run command on hosts…</q> (executar comando nos hosts) <span class="st st-partial">parcial</span> <span class="id">AUTO-002</span>. Abre-se uma aba com um campo de comando e estas etapas:</p>
+      <p data-i18n="fact">Selecione sessões SSH salvas ou uma pasta na barra lateral e escolha Tools, <q>Run command on hosts…</q>. Um comando salvo de uma linha da lista de snippets chega lá com <q>Run on hosts…</q>, depois que você preenche as lacunas. Abre-se uma aba com um campo de comando e estas etapas:</p>
       <ul data-i18n="fact">
         <li><strong>Preview.</strong> Cada host aparece na lista com o seu ambiente, <code>user@host:port</code>, os seus jump hosts e a única forma pela qual vai se autenticar. Hosts que não podem participar aparecem como excluídos, cada um com o motivo. Duas sessões que apontam para o mesmo host executam uma vez só. O comando é exibido com os caracteres ocultos visíveis.</li>
         <li><strong>Canário primeiro.</strong> Um host executa antes dos outros. Você lê o resultado dele e pressiona Continue, que fica desativado se o canário falhou e durante o primeiro segundo depois que o resultado aparece.</li>
@@ -151,20 +153,22 @@ tmux set-option -w synchronize-panes off</code></pre>
         <li><strong>Um registro.</strong> Antes de enviar qualquer coisa, o MyXterm grava um arquivo de auditoria que só você pode ler: os alvos, o comando e depois, por host, o desfecho, o endereço ao qual se conectou e a impressão digital da chave de host. Se o arquivo não puder ser gravado, uma execução que inclua produção é bloqueada.</li>
       </ul>
       <h3 id="multi-input">Entrada múltipla (multi-input)</h3>
-      <p data-i18n="fact">Para trabalho interativo, a entrada múltipla (⌘⌥I no macOS, Ctrl+Shift+I no Windows e no Linux) envia o que você digita para todos os painéis de uma aba <span class="st st-partial">parcial</span> <span class="id">AUTO-003</span>. Cada painel participante recebe um contorno e um selo MULTI-INPUT, então o modo nunca fica invisível. Painéis PROD ficam de fora até você incluí-los com um segundo clique, e uma colagem com quebra de linha espelhada em um painel PROD ainda pede confirmação nesse painel <span class="st st-partial">parcial</span> <span class="id">TERM-009</span>.</p>
+      <p data-i18n="fact">Para trabalho interativo, a entrada múltipla (⌘⌥I no macOS, Ctrl+Shift+I no Windows e no Linux) envia o que você digita para todos os painéis de uma aba. Cada painel participante recebe um contorno e um selo MULTI-INPUT, então o modo nunca fica invisível. Painéis PROD ficam de fora até você incluí-los com um segundo clique, e uma colagem com quebra de linha espelhada em um painel PROD ainda pede confirmação nesse painel.</p>
 
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-linux.png"><img src="/assets/remote/rdp-linux.png" width="1434" height="1039" loading="lazy" decoding="async" alt="MyXterm em uma área de trabalho Linux: o Multi-input está ligado, um aviso diz que a digitação vai para 2 de 2 painéis, e cada painel tem um selo MULTI-INPUT."></a><figcaption>Multi-input no MyXterm no Linux, visto por Área de Trabalho Remota a partir de um Mac. <span class="view-hint">Ver a janela completa</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-linux.png"><img src="/assets/remote/rdp-linux.png" width="1434" height="925" loading="lazy" decoding="async" alt="MyXterm em uma área de trabalho Linux: o Multi-input está ligado, um aviso diz que a digitação vai para 2 de 2 painéis, e cada painel tem um selo MULTI-INPUT."></a><figcaption>Multi-input no MyXterm no Linux, visto por Área de Trabalho Remota a partir de um Mac. <span class="view-hint">Ver a janela completa</span></figcaption></figure>
+
+      <figure data-i18n="fact" class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-snippets-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-snippets-dark.webp"><img src="/assets/shots1120/v1-snippets-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="A lista de snippets no MyXterm com comandos salvos e uma lacuna para preencher."></picture></a><figcaption>Comandos salvos. Um snippet de uma linha pode ir para Run command on hosts. Dados de demonstração. <span class="view-hint">Ver a janela completa</span></figcaption></figure>
 
       <h2 id="limits">O que o MyXterm ainda não faz</h2>
       <ul data-i18n="fact">
         <li><strong>SSH só no motor integrado.</strong> O Run command on hosts deixa de fora sessões que usam o motor OpenSSH do sistema, hosts que exigiriam autenticação digitada e sessões Telnet e seriais. Eles aparecem na Preview como excluídos.</li>
         <li><strong>Uma linha.</strong> Comandos de várias linhas não são suportados, e execução em ondas também não: ele executa o canário e depois o resto.</li>
         <li><strong>Switches e roteadores.</strong> O comando é enviado sem terminal, o que serve para servidores. Equipamentos de rede diferem na forma como lidam com isso, e não testamos com equipamentos reais.</li>
-        <li><strong>A entrada múltipla fica dentro de uma aba.</strong> Escolher painéis um a um, ou sessões em abas diferentes, está <span class="st st-planned">planejado</span> <span class="id">AUTO-108</span>. Ela foi verificada manualmente com três painéis em uma VM de laboratório.</li>
+        <li><strong>A entrada múltipla fica dentro de uma aba.</strong> Não é possível escolher painéis um a um nem sessões em abas diferentes. Ela foi verificada à mão com três painéis em uma VM de lab.</li>
         <li><strong>Não verificado na tela</strong> nos três temas, e ainda não há registro de um teste manual no Windows ou no Linux.</li>
         <li><strong>Sem scripting.</strong> Se você precisa de loops, condições ou templates, isso é trabalho do Ansible, não de um terminal.</li>
       </ul>
-      <p class="actions"><a class="btn btn-primary" href="/pt-br/download">Baixar o MyXterm</a> <a class="btn" href="/pt-br/docs/features">Recursos e status</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/pt-br/download">Baixar o MyXterm</a> <a class="btn" href="/pt-br/docs/features">Status dos recursos por ID</a></p>
 
       <h2 id="faq">Perguntas frequentes</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-rc-1">
@@ -185,7 +189,7 @@ tmux set-option -w synchronize-panes off</code></pre>
       </section>
 
       <h2 id="sources">Fontes</h2>
-      <p data-i18n="fact" class="small muted">Tudo lido em 4 de dezembro de 2026. Os projetos mudam suas opções; confira a fonte antes de confiar nela. Os status do MyXterm vêm do <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> no mesmo dia; <q>parcial</q> significa que funciona no aplicativo, mas ainda não atende a todos os critérios de aceitação.</p>
+      <p data-i18n="fact" class="small muted">Tudo lido em 4 de dezembro de 2026. Os projetos mudam suas opções; confira a fonte antes de confiar nela. O que o MyXterm faz corresponde à versão 1.0.0.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-pssh">pssh (Parallel SSH Tools), README e a página de manual do <code>pssh</code>: <a href="https://github.com/lilydjwg/pssh">github.com/lilydjwg/pssh</a>, <a href="https://github.com/lilydjwg/pssh/blob/master/man/man1/pssh.1">man/man1/pssh.1</a></li>
         <li id="s-ansible">Ansible, Introduction to ad hoc commands: <a href="https://docs.ansible.com/ansible/latest/command_guide/intro_adhoc.html">docs.ansible.com/ansible/latest/command_guide/intro_adhoc.html</a></li>
@@ -193,7 +197,7 @@ tmux set-option -w synchronize-panes off</code></pre>
         <li id="s-cssh">Repositório e README do ClusterSSH: <a href="https://github.com/duncs/clusterssh">github.com/duncs/clusterssh</a></li>
         <li id="s-mx">MyXterm: as entradas <q>Run command on hosts</q> e multi-input no <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, as regras em <a href="https://github.com/adramelech/MyXterm/blob/main/crates/runon/src/lib.rs">crates/runon/src/lib.rs</a> e o AUTO-002 e o AUTO-003 no <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
       </ol>
-      <p class="updated">Última atualização: <time datetime="2026-12-06">06/12/2026</time></p>
+      <p class="updated">Última atualização: <time datetime="2026-12-26">26/12/2026</time></p>
       </article>
     </div>
   </main>
@@ -205,13 +209,14 @@ tmux set-option -w synchronize-panes off</code></pre>
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/pt-br/download">Download</a></li>
+            <li><a href="/pt-br/features">Recursos</a></li>
             <li><a href="/pt-br/docs/">Documentação</a></li>
             <li><a href="/pt-br/alternatives">Comparação</a></li>
             <li><a href="/pt-br/free">Grátis para sempre</a></li>
             <li><a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a></li>
+            <li><a href="/pt-br/articles/mobaxterm-for-mac">MobaXterm para Mac: alternativas comparadas</a></li>
             <li><a href="/pt-br/docs/guides/">Guias</a></li>
             <li><a href="/pt-br/articles/">Artigos</a></li>
-            <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
             <li><a href="/pt-br/faq">Perguntas</a></li>
             <li><a href="/pt-br/news">Novidades</a></li>
             <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
@@ -243,7 +248,7 @@ tmux set-option -w synchronize-panes off</code></pre>
       <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
       <p>Rust e Cargo são marcas registradas da Rust Foundation. Docker é uma marca registrada da Docker, Inc.</p>
       <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
-      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-06">06/12/2026</time></p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

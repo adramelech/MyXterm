@@ -36,7 +36,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content=""MyXterm.app is damaged": what macOS checks | MyXterm">
   <meta name="twitter:description" content="Why macOS called our app damaged: an unsealed bundle with only the linker's signature, what Gatekeeper checks, the fix, and why notarization matters.">
@@ -54,6 +54,7 @@
       <a class="wordmark" href="/">MyXterm</a>
       <nav class="site-nav" aria-label="Main">
         <ul>
+          <li><a href="/features">Features</a></li>
           <li><a href="/docs/">Docs</a></li>
           <li><a href="/articles/" aria-current="true">Articles</a></li>
           <li><a href="/alternatives">Compare</a></li>
@@ -66,11 +67,12 @@
       <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/ar/articles/macos-app-is-damaged" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/macos-app-is-damaged" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/macos-app-is-damaged" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/macos-app-is-damaged" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/macos-app-is-damaged" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/macos-app-is-damaged" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/macos-app-is-damaged" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/macos-app-is-damaged" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/macos-app-is-damaged" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/download">Download</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/features">Features</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.</p><!-- coming:end -->
       <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / "MyXterm.app is damaged"</p>
       <article class="doc guide">
       <h1>"MyXterm.app is damaged": what macOS actually checks</h1>
@@ -158,13 +160,14 @@ MyXterm.app: code has no resources but signature indicates they must be present<
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/download">Download</a></li>
+            <li><a href="/features">Features</a></li>
             <li><a href="/docs/">Docs</a></li>
             <li><a href="/alternatives">Compare</a></li>
             <li><a href="/free">Free forever</a></li>
             <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/articles/mobaxterm-for-mac">MobaXterm for Mac: alternatives compared</a></li>
             <li><a href="/docs/guides/">Guides</a></li>
             <li><a href="/articles/">Articles</a></li>
-            <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
             <li><a href="/faq">FAQ</a></li>
             <li><a href="/news">News</a></li>
             <li><a href="/docs/changelog">Release notes</a></li>

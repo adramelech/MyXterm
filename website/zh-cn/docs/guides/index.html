@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SSH、RDP 与连接管理器指南 | MyXterm">
   <meta name="twitter:description" content="实用指南：整理 SSH 和 RDP 会话、ssh_config Include、跳板机、串口控制台，以及面向系统管理员和网络工程师的 Telnet。">
@@ -55,6 +55,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/" aria-current="true">文档</a></li>
           <li><a href="/zh-cn/articles/">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -67,11 +68,12 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/docs/guides/" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/guides/" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/guides/" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/guides/" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/guides/" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/guides/" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/guides/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/guides/" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/guides/" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/docs/">文档</a> / 指南</p>
       <article class="doc guide">
@@ -81,8 +83,8 @@
         <li><h2><a href="/zh-cn/docs/guides/manage-many-ssh-sessions">如何管理数百个 SSH 和 RDP 会话而不迷失方向</a></h2><p>唯一可信来源、便于搜索的命名、文件夹与环境标签、用 <code>Include</code> 拆分 <code>ssh_config</code>、跳板机、主机密钥变更，以及标记生产环境。</p></li>
         <li><h2><a href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet">面向网络工程师的 SSH、串口和 Telnet：一套可用的配置</a></h2><p>控制台设置与 USB 串口适配器、Telnet、旧版 SSH 算法、以金丝雀设备优先的批量命令、会话日志，以及用 SCP、TFTP 或 ZMODEM 传输文件。</p></li>
       </ul>
-      <p>与具体产品的对比见<a href="/zh-cn/alternatives">对比页面</a>，每个工具一页，例如 <a href="/zh-cn/mobaxterm-alternative">MobaXterm</a>、<a href="/zh-cn/securecrt-alternative">SecureCRT</a>、<a href="/zh-cn/mremoteng-alternative">mRemoteNG</a> 和 <a href="/zh-cn/remmina-alternative">Remmina</a>。MyXterm 目前逐项能做什么，见<a href="/zh-cn/docs/features">功能与状态</a>。</p>
-      <p class="updated">最后更新于 <time datetime="2026-12-01">2026-12-01</time></p>
+      <p>与具体产品的对比见<a href="/zh-cn/alternatives">对比页面</a>，每个工具一页，例如 <a href="/zh-cn/mobaxterm-alternative">MobaXterm</a>、<a href="/zh-cn/securecrt-alternative">SecureCRT</a>、<a href="/zh-cn/mremoteng-alternative">mRemoteNG</a> 和 <a href="/zh-cn/remmina-alternative">Remmina</a>。MyXterm 目前逐项能做什么，见<a href="/zh-cn/docs/features">按 ID 查看功能状态</a>。</p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
       </article>
     </div>
   </main>
@@ -94,12 +96,13 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -131,7 +134,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>SecureCRT、mRemoteNG 和 Remmina 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。提及它们只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-01">2026-12-01</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

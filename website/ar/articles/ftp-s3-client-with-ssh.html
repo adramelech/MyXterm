@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>عميل FTP وFTPS وS3 بجانب علامات تبويب SSH | MyXterm</title>
+  <meta name="description" content="أي بروتوكول تستخدم لنسخ الملفات، وكيف تختبر FTPS وS3 من سطر الأوامر، وكيف تفتح FTP وتخزين S3 في علامة تبويب بجانب SSH.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ar/articles/ftp-s3-client-with-ssh">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/ftp-s3-client-with-ssh">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ftp-s3-client-with-ssh">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="عميل FTP وFTPS وS3 بجانب علامات تبويب SSH | MyXterm">
+  <meta property="og:description" content="أي بروتوكول تستخدم لنسخ الملفات، وكيف تختبر FTPS وS3 من سطر الأوامر، وكيف تفتح FTP وتخزين S3 في علامة تبويب بجانب SSH.">
+  <meta property="og:url" content="https://myxterm.org/ar/articles/ftp-s3-client-with-ssh">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="عميل FTP وFTPS وS3 بجانب علامات تبويب SSH | MyXterm">
+  <meta name="twitter:description" content="أي بروتوكول تستخدم لنسخ الملفات، وكيف تختبر FTPS وS3 من سطر الأوامر، وكيف تفتح FTP وتخزين S3 في علامة تبويب بجانب SSH.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="مقالات MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المقالات", "item": "https://myxterm.org/ar/articles/"}, {"@type": "ListItem", "position": 3, "name": "FTP وS3 بجانب SSH", "item": "https://myxterm.org/ar/articles/ftp-s3-client-with-ssh"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "FTP وFTPS وتخزين S3 في النافذة نفسها مع جلسات SSH", "description": "أي بروتوكول تستخدم لنسخ الملفات، وكيف تختبر FTPS وS3 من سطر الأوامر، وكيف تفتح FTP وتخزين S3 في علامة تبويب بجانب SSH.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/articles/ftp-s3-client-with-ssh", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل SFTP هو نفسه FTPS؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. SFTP بروتوكول ملفات داخل SSH، على المنفذ 22 بحساب SSH. أما FTPS فهو FTP القديم محاطًا بـ TLS، على المنفذ 21 مع شهادة. وعميل أحدهما لا يتحدث الآخر إلا إن بُني للاثنين."}}, {"@type": "Question", "name": "هل يمكنني تصفح S3 bucket كمجلد؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم، بعميل يعرض البداية المشتركة لأسماء الكائنات على هيئة مجلدات. وإعادة تسمية مثل هذا المجلد تعني نسخ كل كائن فيه، ولهذا يعيد MyXterm تسمية الملفات لا المجلدات."}}, {"@type": "Question", "name": "هل يعمل MyXterm مع Amazon S3؟", "acceptedAnswer": {"@type": "Answer", "text": "يوجد خيار له، لكنه لم يُتحقق منه. اختُبر مع أربعة خوادم متوافقة مع S3. ولـ Amazon S3 استخدم سطر أوامر AWS أو Cyberduck أو rclone إلى أن يتغير ذلك."}}, {"@type": "Question", "name": "هل ينبغي أن أظل أشغّل خادم FTP؟", "acceptedAnswer": {"@type": "Answer", "text": "فقط إن كان جهاز أو شريك لا يستطيع غير ذلك، وعندئذ مع FTPS أو على شبكة منفصلة. ولمن له حساب على الخادم، لا يحتاج SFTP إلى خدمة إضافية ولا إلى منافذ إضافية."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="الرئيسية">
+        <ul>
+          <li><a href="/ar/docs/">الوثائق</a></li>
+          <li><a href="/ar/articles/" aria-current="true">المقالات</a></li>
+          <li><a href="/ar/alternatives">مقارنة</a></li>
+          <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+          <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+          <li><a href="/ar/news">الأخبار</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/articles/ftp-s3-client-with-ssh" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/ftp-s3-client-with-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ftp-s3-client-with-ssh" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ftp-s3-client-with-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ftp-s3-client-with-ssh" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/ftp-s3-client-with-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ftp-s3-client-with-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ftp-s3-client-with-ssh" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/ftp-s3-client-with-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ar/download">تنزيل</a>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">المقارنات</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">من المقرر إصدار MyXterm 1.0.0 في 27 ديسمبر 2026. هذه الصفحات تصفه بالفعل. حتى ذلك الحين يمكنك تنزيل 0.1.5، وهو لا يحتوي بعد على كل ما يظهر هنا.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
+      <p class="breadcrumbs"><a href="/ar/">الرئيسية</a> / <a href="/ar/articles/">المقالات</a> / <bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">S3</bdi> بجانب <bdi dir="ltr">SSH</bdi></p>
+      <article class="doc guide">
+      <h1><bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">FTPS</bdi> وتخزين <bdi dir="ltr">S3</bdi> في النافذة نفسها مع جلسات <bdi dir="ltr">SSH</bdi></h1>
+      <p class="guide-meta">بقلم <bdi dir="ltr">Pavel Stegnii</bdi> · نُشر في <time datetime="2026-12-26">26/12/2026</time> · <a href="/ar/articles/">كل المقالات</a></p>
+      <div class="tldr">
+        <p><strong>الجواب المختصر.</strong> إن كان الخادم يدعم <bdi dir="ltr">SSH</bdi>، فانسخ الملفات عبر <bdi dir="ltr">SFTP</bdi> ودع <bdi dir="ltr">FTP</bdi>. وللمضيفات التي لا توفّر إلا <bdi dir="ltr">FTP</bdi> أصرّ على <bdi dir="ltr">FTPS</bdi>، وللحاويات التخزينية <bdi dir="ltr">(buckets)</bdi> استخدم عميل <bdi dir="ltr">S3</bdi>. يفتح <bdi dir="ltr">MyXterm 1.0.0</bdi> كل ذلك في علامات تبويب داخل نافذة واحدة: <bdi dir="ltr">SFTP</bdi> بجانب الطرفية، و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">FTPS</bdi> و<bdi dir="ltr">S3</bdi> في عرض بلوحتين. وإن كنت تحتاج إلى <bdi dir="ltr">S3</bdi> كل يوم، فالعميل المخصص يستطيع أكثر.</p>
+      </div>
+
+      <p>معظم العمل على الملفات في الخوادم يمر عبر <bdi dir="ltr">SSH</bdi>. والباقي مضيف ويب ليس فيه إلا <bdi dir="ltr">FTP</bdi>، أو مبدّل يريد برنامجه الثابت من خادم <bdi dir="ltr">FTP</bdi>، أو نسخة احتياطية تصل إلى <bdi dir="ltr">bucket</bdi>. تبيّن هذه الصفحة أي بروتوكول تختار، وكيف تختبره، وأي عميل يناسب.</p>
+
+      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#which">أي بروتوكول</a></li><li><a href="#test">الاختبار من الصدفة</a></li><li><a href="#broken">حين ينقطع الرفع</a></li><li><a href="#myxterm"><bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">S3</bdi> في <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#other">خيارات أفضل لـ <bdi dir="ltr">S3</bdi> أو <bdi dir="ltr">FTP</bdi></a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
+
+      <h2 id="which"><bdi dir="ltr">SFTP</bdi> أم <bdi dir="ltr">FTPS</bdi> أم <bdi dir="ltr">FTP</bdi> أم <bdi dir="ltr">S3</bdi>: أيها تستخدم</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">البروتوكول</th><th scope="col">مشفّر</th><th scope="col">المنفذ المعتاد</th><th scope="col">ما ينبغي معرفته</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">SFTP</bdi></th><td data-label="مشفّر">نعم، فهو جزء من <bdi dir="ltr">SSH</bdi></td><td data-label="المنفذ المعتاد">22</td><td data-label="ما ينبغي معرفته">الحساب والمفتاح ومفتاح المضيف أنفسها كما في طرفيتك</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">FTPS</bdi>، صريح <bdi dir="ltr">(explicit)</bdi></th><td data-label="مشفّر">نعم، بعد <code>AUTH TLS</code> <a class="src" href="#s-ftps">[1]</a></td><td data-label="المنفذ المعتاد">21، ومنفذ إضافي لكل عملية نقل</td><td data-label="ما ينبغي معرفته">يحتاج إلى شهادة؛ ويجب أن تسمح جدران الحماية بمنافذ الوضع السلبي</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">FTP</bdi></th><td data-label="مشفّر">لا، تنتقل كلمة المرور نصًا واضحًا <a class="src" href="#s-ftpsec">[2]</a></td><td data-label="المنفذ المعتاد">21، ومنفذ إضافي لكل عملية نقل</td><td data-label="ما ينبغي معرفته">على شبكة تتحكم فيها فقط</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">S3</bdi></th><td data-label="مشفّر">نعم، مع <bdi dir="ltr">HTTPS</bdi></td><td data-label="المنفذ المعتاد">443</td><td data-label="ما ينبغي معرفته">كائنات داخل <bdi dir="ltr">buckets</bdi>؛ وليست المجلدات إلا بداية مشتركة للاسم <a class="src" href="#s-folders">[3]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">FTPS</bdi> متشابهان في الاسم ولا شيء مشترك بينهما. فإن أعطاك مزوّد ما <q><bdi dir="ltr">FTP</bdi> آمنًا</q>، فاسأله أي الاثنين هو، أو جرّب المنفذ 22 أولًا.</p>
+
+      <h2 id="test">اختبار خادم <bdi dir="ltr">FTPS</bdi> أو <bdi dir="ltr">S3</bdi> من الصدفة</h2>
+      <p>قبل أن تلوم العميل، انظر ما الذي يقدّمه الخادم. لـ <bdi dir="ltr">FTPS</bdi>:</p>
+      <pre data-i18n="skip"><code># does it offer TLS, and with which certificate?
+openssl s_client -connect ftp.example.com:21 -starttls ftp
+
+# list the start folder; stop if there is no TLS
+curl --ssl-reqd --user deploy ftp://ftp.example.com/</code></pre>
+      <p>استخدم <code>--ssl-reqd</code> لا <code>--ssl</code>: فالثاني يواصل دون تشفير حين لا يكون لدى الخادم <bdi dir="ltr">TLS</bdi> <a class="src" href="#s-curl">[4]</a>. وإن توقفت قائمة الملفات بعد تسجيل الدخول، فجدار حماية يحجب منافذ الوضع السلبي.</p>
+      <p>لتخزين <bdi dir="ltr">S3</bdi> خاص بك، يعمل سطر أوامر <bdi dir="ltr">AWS</bdi> مع أي خادم متوافق حين تذكر عنوانه <a class="src" href="#s-awscli">[5]</a>:</p>
+      <pre data-i18n="skip"><code>aws configure --profile nas          # access key, secret key, region
+aws s3 ls --profile nas --endpoint-url https://nas.example.com:9000
+aws s3 cp backup.tar.zst s3://backup/ --profile nas --endpoint-url https://nas.example.com:9000</code></pre>
+      <p>للنسخ بين خادم و<bdi dir="ltr">bucket</bdi>، شغّل الأمر على الخادم في علامة تبويب <bdi dir="ltr">SSH</bdi>. عندئذ لا تمر البيانات عبر حاسوبك. ويؤدي <code>rclone</code> العمل نفسه لـ <bdi dir="ltr">S3</bdi> و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">SFTP</bdi> بصياغة واحدة <a class="src" href="#s-rclone">[6]</a>.</p>
+
+      <h2 id="broken">ما يتبقى حين ينقطع الرفع</h2>
+      <ul>
+      <li><strong><bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">SFTP</bdi>:</strong> البرنامج الذي يكتب مباشرة في الاسم النهائي يترك هناك نصف ملف، وقد يكون خادم الويب يقدّمه بالفعل. ارفع إلى اسم مؤقت ثم أعد تسميته حين يكتمل.</li>
+      <li><strong><bdi dir="ltr">S3</bdi>:</strong> لا يظهر الكائن إلا حين يكتمل الرفع. لكن أجزاء الرفع متعدد الأجزاء المنقطع تبقى في الـ <bdi dir="ltr">bucket</bdi>، وتُحاسب <bdi dir="ltr">Amazon</bdi> عليها <a class="src" href="#s-s3multi">[7]</a>. وتتكفّل بذلك قاعدة دورة حياة <bdi dir="ltr">(lifecycle)</bdi> تحذف عمليات الرفع غير المكتملة بعد بضعة أيام <a class="src" href="#s-s3life">[8]</a>.</li>
+      </ul>
+      <pre data-i18n="skip"><code># parts that nobody finished
+aws s3api list-multipart-uploads --bucket backup --profile nas --endpoint-url https://nas.example.com:9000</code></pre>
+
+      <h2 id="myxterm"><bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">FTPS</bdi> و<bdi dir="ltr">S3</bdi> في <bdi dir="ltr">MyXterm</bdi></h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> عميل <bdi dir="ltr">SSH</bdi> ومدير اتصالات مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi> لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>. كل ما يلي موجود في الإصدار 1.0.0.</p>
+      <p data-i18n="fact">تفتح <bdi dir="ltr">New session</bdi> › <strong><bdi dir="ltr">FTP</bdi></strong> أو <strong><bdi dir="ltr">S3</bdi></strong> علامة تبويب فيها حاسوبك على اليسار والخادم أو الـ <bdi dir="ltr">buckets</bdi> على اليمين. وتقع الجلسة في الشجرة نفسها مع مضيفات <bdi dir="ltr">SSH</bdi>، بالوسوم نفسها <bdi dir="ltr">PROD</bdi> و<bdi dir="ltr">STG</bdi> و<bdi dir="ltr">LAB</bdi>.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-ftp-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-ftp-dark.webp"><img src="/assets/shots1120/v1-ftp-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="خادم FTPS في علامة تبويب في MyXterm: ملفات هذا الحاسوب على اليسار، والخادم على اليمين."></picture></a><figcaption>خادم <bdi dir="ltr">FTPS</bdi> في علامة تبويب؛ ويُفتح <bdi dir="ltr">S3 bucket</bdi> في اللوحتين أنفسهما. بيانات تجريبية. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <ul data-i18n="fact">
+      <li><strong><bdi dir="ltr">FTPS</bdi> هو الافتراضي،</strong> ولا يواصل <bdi dir="ltr">MyXterm</bdi> دون تشفير من تلقاء نفسه أبدًا. أما <bdi dir="ltr">FTP</bdi> العادي فخيار تختاره للجلسة، وهو يسأل قبل أول اتصال <a class="src" href="#s-mxftp">[9]</a>.</li>
+      <li><strong>الشهادات التي لا يثق بها حاسوبك</strong> تُعرض مع <bdi dir="ltr">SHA-256</bdi> قبل استخدام أي كلمة مرور أو مفتاح. وإن عرض الخادم لاحقًا شهادة أخرى، توقف <bdi dir="ltr">MyXterm</bdi>.</li>
+      <li><strong>عمليات الرفع عبر <bdi dir="ltr">FTP</bdi></strong> تُكتب في اسم مؤقت وتُعاد تسميتها في النهاية. ومعظم خوادم <bdi dir="ltr">FTP</bdi> لا توفّر مجموعًا تدقيقيًا، لذا كثيرًا ما يُقارن الحجم فقط؛ وتذكر قائمة النقل ما الذي تُحقق منه.</li>
+      <li><strong>مفاتيح <bdi dir="ltr">S3</bdi> السرية</strong> توقّع الطلبات ولا تُرسل أبدًا. ويضع <strong><bdi dir="ltr">Remember</bdi></strong> كلمات المرور والمفاتيح في سلسلة مفاتيح نظامك.</li>
+      <li><strong>تخزين <bdi dir="ltr">S3</bdi>:</strong> التصفح والرفع والتنزيل وإعادة تسمية الملفات وحذفها. ونسخ مجلد يمر عبر حاسوبك <a class="src" href="#s-mxs3">[10]</a>.</li>
+      </ul>
+      <h3 id="tested">ما اختُبر وما هو ناقص</h3>
+      <ul data-i18n="fact">
+      <li><strong><bdi dir="ltr">S3</bdi></strong> اختُبر على <bdi dir="ltr">RustFS</bdi> و<bdi dir="ltr">SeaweedFS</bdi> و<bdi dir="ltr">Garage</bdi> و<bdi dir="ltr">Versity S3 Gateway</bdi>. أما <bdi dir="ltr">Amazon S3</bdi> نفسه و<bdi dir="ltr">MinIO</bdi> و<bdi dir="ltr">Ceph</bdi> و<bdi dir="ltr">Wasabi</bdi> و<bdi dir="ltr">R2</bdi> و<bdi dir="ltr">B2</bdi> فلم يُتحقق منها. جرّبه على <bdi dir="ltr">bucket</bdi> تستطيع تحمّل فقدانه.</li>
+      <li><strong><bdi dir="ltr">FTP</bdi></strong> اختُبر على <bdi dir="ltr">vsftpd</bdi> و<bdi dir="ltr">ProFTPD</bdi>. أما <bdi dir="ltr">IIS</bdi> و<bdi dir="ltr">FileZilla Server</bdi> ومعدات الشبكة فلم يُتحقق منها.</li>
+      <li><strong>يدويًا،</strong> لم يعمل أحد بعدُ عبر نوافذ كتابة الملفات؛ فتلك الاختبارات شغّلتها برامج.</li>
+      <li><strong>غير موجود:</strong> <bdi dir="ltr">FTPS</bdi> الضمني (المنفذ 990)، والوضع النشط <bdi dir="ltr">(active)</bdi>، واستئناف النقل، ونقل عدة أجزاء من ملف <bdi dir="ltr">S3</bdi> واحد معًا، وملفات تعريف <bdi dir="ltr">AWS</bdi> و<bdi dir="ltr">SSO</bdi>، والأذونات والإصدارات والوسوم.</li>
+      </ul>
+
+      <h2 id="other">متى يكون عميل آخر هو الخيار الأفضل</h2>
+      <ul>
+      <li><strong><bdi dir="ltr">Cyberduck</bdi></strong> (<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi>، مفتوح المصدر) يغطي <bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">WebDAV</bdi> و<bdi dir="ltr">Amazon S3</bdi> و<bdi dir="ltr">Azure</bdi> و<bdi dir="ltr">Backblaze B2</bdi> وعدة أقراص سحابية <a class="src" href="#s-cyberduck">[11]</a>.</li>
+      <li><strong><bdi dir="ltr">WinSCP</bdi></strong> (<bdi dir="ltr">Windows</bdi>، مفتوح المصدر) يغطي <bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">SCP</bdi> و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">WebDAV</bdi> و<bdi dir="ltr">S3</bdi>، ويمكن كتابة سكربتات له <a class="src" href="#s-winscp">[12]</a>.</li>
+      <li><strong><bdi dir="ltr">rclone</bdi></strong> (سطر أوامر، على الأنظمة الثلاثة) هو أداة المزامنات التي تُشغَّل كل ليلة.</li>
+      </ul>
+      <p>يكون <bdi dir="ltr">MyXterm</bdi> منطقيًا حين يكون <bdi dir="ltr">SSH</bdi> معظم يومك ويكون <bdi dir="ltr">FTP</bdi> أو <bdi dir="ltr">bucket</bdi> هو الاستثناء، وتريد شجرة جلسات واحدة ومكانًا واحدًا لكلمات المرور.</p>
+      <p>ذو صلة: <a href="/ar/articles/sftp-side-panel-ssh-terminal">اللوحة الجانبية لـ <bdi dir="ltr">SFTP</bdi>، والاستئناف، والملفات الصغيرة الكثيرة</a>، و<a href="/ar/articles/free-ssh-client-windows">عملاء <bdi dir="ltr">SSH</bdi> لـ <bdi dir="ltr">Windows</bdi> مع <bdi dir="ltr">SFTP</bdi></a>، و<a href="/ar/docs/">وثائق <bdi dir="ltr">MyXterm</bdi></a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/ar/download">تنزيل <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/ar/docs/features">الميزات والحالة</a></p>
+
+      <h2 id="faq">الأسئلة الشائعة</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fscw-1">
+        <h3 id="faq-fscw-1">هل <bdi dir="ltr">SFTP</bdi> هو نفسه <bdi dir="ltr">FTPS</bdi>؟</h3>
+        <p>لا. <bdi dir="ltr">SFTP</bdi> بروتوكول ملفات داخل <bdi dir="ltr">SSH</bdi>، على المنفذ 22 بحساب <bdi dir="ltr">SSH</bdi>. أما <bdi dir="ltr">FTPS</bdi> فهو <bdi dir="ltr">FTP</bdi> القديم محاطًا بـ <bdi dir="ltr">TLS</bdi>، على المنفذ 21 مع شهادة. وعميل أحدهما لا يتحدث الآخر إلا إن بُني للاثنين.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fscw-2">
+        <h3 id="faq-fscw-2">هل يمكنني تصفح <bdi dir="ltr">S3 bucket</bdi> كمجلد؟</h3>
+        <p>نعم، بعميل يعرض البداية المشتركة لأسماء الكائنات على هيئة مجلدات. وإعادة تسمية مثل هذا المجلد تعني نسخ كل كائن فيه، ولهذا يعيد <bdi dir="ltr">MyXterm</bdi> تسمية الملفات لا المجلدات.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fscw-3">
+        <h3 id="faq-fscw-3">هل يعمل <bdi dir="ltr">MyXterm</bdi> مع <bdi dir="ltr">Amazon S3</bdi>؟</h3>
+        <p>يوجد خيار له، لكنه لم يُتحقق منه. اختُبر مع أربعة خوادم متوافقة مع <bdi dir="ltr">S3</bdi>. ولـ <bdi dir="ltr">Amazon S3</bdi> استخدم سطر أوامر <bdi dir="ltr">AWS</bdi> أو <bdi dir="ltr">Cyberduck</bdi> أو <bdi dir="ltr">rclone</bdi> إلى أن يتغير ذلك.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fscw-4">
+        <h3 id="faq-fscw-4">هل ينبغي أن أظل أشغّل خادم <bdi dir="ltr">FTP</bdi>؟</h3>
+        <p>فقط إن كان جهاز أو شريك لا يستطيع غير ذلك، وعندئذ مع <bdi dir="ltr">FTPS</bdi> أو على شبكة منفصلة. ولمن له حساب على الخادم، لا يحتاج <bdi dir="ltr">SFTP</bdi> إلى خدمة إضافية ولا إلى منافذ إضافية.</p>
+      </section>
+
+      <h2 id="sources">المصادر</h2>
+      <p data-i18n="fact" class="small muted">قُرئت جميعها في 26 ديسمبر 2026. المضيفات والعناوين في الأمثلة عناوين مخصصة للتوثيق و<code>example.com</code>. والحقائق عن <bdi dir="ltr">MyXterm</bdi> من سجل تغييراته ودليل المستخدم و<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> للإصدار 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ftps"><bdi dir="ltr">RFC 4217</bdi>، تأمين <bdi dir="ltr">FTP</bdi> بـ <bdi dir="ltr">TLS</bdi>: <a href="https://www.rfc-editor.org/rfc/rfc4217"><bdi dir="ltr">rfc-editor.org/rfc/rfc4217</bdi></a></li>
+        <li id="s-ftpsec"><bdi dir="ltr">RFC 2577</bdi>، اعتبارات أمان <bdi dir="ltr">FTP</bdi>: <a href="https://www.rfc-editor.org/rfc/rfc2577"><bdi dir="ltr">rfc-editor.org/rfc/rfc2577</bdi></a></li>
+        <li id="s-folders">دليل مستخدم <bdi dir="ltr">Amazon S3</bdi>، المجلدات: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-folders.html"><bdi dir="ltr">docs.aws.amazon.com</bdi>, <bdi dir="ltr">using-folders</bdi></a></li>
+        <li id="s-curl">صفحة دليل <bdi dir="ltr">curl</bdi> (<code>--ssl</code>، <code>--ssl-reqd</code>): <a href="https://curl.se/docs/manpage.html"><bdi dir="ltr">curl.se/docs/manpage.html</bdi></a></li>
+        <li id="s-awscli">دليل مستخدم <bdi dir="ltr">AWS CLI</bdi>، نقاط النهاية: <a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-endpoints.html"><bdi dir="ltr">docs.aws.amazon.com</bdi>, <bdi dir="ltr">cli-configure-endpoints</bdi></a></li>
+        <li id="s-rclone">الصفحة الرئيسية لـ <bdi dir="ltr">rclone</bdi>: <a href="https://rclone.org/"><bdi dir="ltr">rclone.org</bdi></a></li>
+        <li id="s-s3multi">دليل مستخدم <bdi dir="ltr">Amazon S3</bdi>، الرفع متعدد الأجزاء: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"><bdi dir="ltr">docs.aws.amazon.com</bdi>, <bdi dir="ltr">mpuoverview</bdi></a></li>
+        <li id="s-s3life">دليل مستخدم <bdi dir="ltr">Amazon S3</bdi>، حذف عمليات الرفع متعدد الأجزاء غير المكتملة: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html"><bdi dir="ltr">docs.aws.amazon.com</bdi>, <bdi dir="ltr">mpu-abort-incomplete-mpu-lifecycle-config</bdi></a></li>
+        <li id="s-mxftp">دليل مستخدم <bdi dir="ltr">MyXterm</bdi>، <bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">FTPS</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/FTP.md"><bdi dir="ltr">docs/user/FTP.md</bdi></a></li>
+        <li id="s-mxs3">دليل مستخدم <bdi dir="ltr">MyXterm</bdi>، تخزين <bdi dir="ltr">S3</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/S3.md"><bdi dir="ltr">docs/user/S3.md</bdi></a></li>
+        <li id="s-cyberduck">الصفحة الرئيسية لـ <bdi dir="ltr">Cyberduck</bdi>: <a href="https://cyberduck.io/"><bdi dir="ltr">cyberduck.io</bdi></a></li>
+        <li id="s-winscp">مقدمة <bdi dir="ltr">WinSCP</bdi>: <a href="https://winscp.net/eng/docs/introduction"><bdi dir="ltr">winscp.net/eng/docs/introduction</bdi></a></li>
+      </ol>
+      <p class="updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>مجاني ومفتوح المصدر إلى الأبد. بلا حسابات. بلا قياس عن بُعد.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="الموقع">
+          <h2 class="footer-h">الموقع</h2>
+          <ul>
+            <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/docs/">الوثائق</a></li>
+            <li><a href="/ar/alternatives">مقارنة</a></li>
+            <li><a href="/ar/free">مجاني دائمًا</a></li>
+            <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/docs/guides/">الأدلة</a></li>
+            <li><a href="/ar/articles/">المقالات</a></li>
+            <li><a href="/ar/termius-securecrt-alternative">بديل <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+            <li><a href="/ar/news">الأخبار</a></li>
+            <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
+            <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+            <li><a href="/ar/docs/security">الأمان</a></li>
+            <li><a href="/ar/privacy">الخصوصية</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">المستودع</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">سياسة الأمان</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="اللغة">
+          <h2 class="footer-h">اللغة</h2>
+          <ul><li><a href="/articles/ftp-s3-client-with-ssh" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/ftp-s3-client-with-ssh" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="/de/articles/ftp-s3-client-with-ssh" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ftp-s3-client-with-ssh" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ftp-s3-client-with-ssh" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ftp-s3-client-with-ssh" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/ftp-s3-client-with-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ftp-s3-client-with-ssh" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/ftp-s3-client-with-ssh" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/ftp-s3-client-with-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">لم يراجع هذه الترجمة متحدث أصلي بعد. ساعد في تحسينها على GitHub: <a href="/ar/docs/contributing#translations">كيف تساعد في الترجمة</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ومساهمو <bdi dir="ltr">MyXterm</bdi> · مرخّص بموجب <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · تطوير <bdi dir="ltr">Pavel Stegnii</bdi>، <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
+      <p><bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">KiTTY</bdi> و<bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Royal TSX</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">electerm</bdi> وÁ<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi> و<bdi dir="ltr">1Password</bdi> و<bdi dir="ltr">Bitwarden</bdi> و<bdi dir="ltr">KeePassXC</bdi> علامات تجارية لأصحابها؛ ولا ترتبط <bdi dir="ltr">MyXterm</bdi> بأي منها، ولا تحظى بتأييدها أو رعايتها. وردت أسماؤها فقط لوصف التوافق والاختلافات.</p>
+      <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -36,7 +36,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SSH client for Mac and Linux with SFTP and tabs | MyXterm">
   <meta name="twitter:description" content="A free, open-source SSH client and SSH manager for Mac and Linux: tabs and split panes, SFTP, jump hosts, tunnels, serial consoles, keychain secrets.">
@@ -53,6 +53,7 @@
       <a class="wordmark" href="/">MyXterm</a>
       <nav class="site-nav" aria-label="Main">
         <ul>
+          <li><a href="/features">Features</a></li>
           <li><a href="/docs/">Docs</a></li>
           <li><a href="/articles/">Articles</a></li>
           <li><a href="/alternatives" aria-current="true">Compare</a></li>
@@ -65,48 +66,52 @@
       <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/ar/ssh-client-mac-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/ssh-client-mac-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/ssh-client-mac-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/ssh-client-mac-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/ssh-client-mac-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/ssh-client-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/ssh-client-mac-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/ssh-client-mac-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/ssh-client-mac-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/download">Download</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/features">Features</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.</p><!-- coming:end -->
       <h1>SSH client for Mac and Linux, with SFTP, tabs and tunnels</h1>
       
       <p data-i18n="fact" class="lede">MyXterm is a free, open-source SSH client and SSH manager for the Mac and Linux, and Windows too: a multi-session terminal with tabs, split panes and SFTP. It keeps your saved hosts, jump hosts, tunnels, serial consoles and file transfers in one keyboard-first app, so you don't need a Windows tool under Wine or five separate utilities.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Developed and run on macOS (Apple silicon)</span> <span>Linux tested on Ubuntu and install-tested on 10 distributions</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Developed and run on macOS (Apple silicon)</span> <span>Linux tested on Ubuntu and install-tested on 10 distributions</span> <span><a href="/docs/changelog#v1.0.0-limitations">Known limitations</a></span></p>
 
       <figure class="detail-figure"><a class="zoom detail-frame" href="/assets/shots1120/terminal-split-dark.png"><img src="/assets/crops/split-detail.png" width="760" height="180" alt="Two local zsh panes side by side, each with its own identity strip."></a><figcaption>Split terminals on macOS. Synthetic demo data. <span class="view-hint">View full window</span></figcaption></figure>
 
       <h2 id="ssh">SSH client</h2>
       <ul data-i18n="fact">
-        <li>Use your system OpenSSH (your <code>~/.ssh/config</code>, agent and keys work as they do in a terminal), or the built-in SSH engine with sign-in inside the pane: password, keyboard-interactive and MFA, keys, agent.</li>
+        <li>Use your system OpenSSH (your <code>~/.ssh/config</code>, agent and keys work as they do in a terminal), or the built-in SSH engine with sign-in inside the pane: password, keyboard-interactive and MFA, one-time codes from the keychain, keys (PuTTY keys too), certificates and agents.</li>
         <li>Host-key card with the fingerprint on first connection; a changed host key is a hard stop.</li>
         <li>Jump hosts (ProxyJump chains), shown as a hop chain on host cards and in the status bar.</li>
         <li>SOCKS5, HTTP CONNECT and proxy-command proxies in front of the first hop.</li>
         <li>X11 forwarding, untrusted by default; MyXterm finds XQuartz on the Mac and Xorg or XWayland on Linux.</li>
         <li>An SSH keys tab: generate Ed25519, ECDSA or RSA keys, see the agent's keys, clean up known hosts and deploy a public key to a host.</li>
         <li>Reconnect in the same pane after a drop, with the scrollback kept.</li>
-        <li>A saved-session store designed for 10,000+ hosts, with folders, environments (PROD, staging, lab), favourites, search and import from <code>~/.ssh/config</code>, PuTTY, SecureCRT and MobaXterm (Royal&nbsp;TS planned).</li>
+        <li>A saved-session store designed for 10,000+ hosts, with folders, environments (PROD, staging, lab), favourites, saved searches and import from <code>~/.ssh/config</code>, PuTTY, SecureCRT, MobaXterm, Xshell, mRemoteNG, Remmina, Tabby and others.</li>
       </ul>
 
       <h2 id="sftp">SFTP client</h2>
       <ul data-i18n="fact">
         <li>The Files dock opens on SSH tabs over the same connection: no second sign-in, and it always shows the host it is bound to.</li>
         <li>A two-panel Commander (this computer and the server) with Total Commander keys.</li>
-        <li>Verified transfers: a temporary file, an atomic rename and an optional SHA-256 check before a transfer counts as done; an existing file is never overwritten silently.</li>
+        <li>Verified transfers: a temporary file, an atomic rename and a SHA-256 check before a transfer counts as done; an existing file is never overwritten silently.</li>
+        <li>Pause, resume and retry; preview of text and images; a comparison of two folders; editing in your own editor.</li>
+        <li>FTP, FTPS and S3 storage in the Commander.</li>
         <li>SCP for routers and appliances without SFTP, and ZMODEM (<code>sz</code>, <code>rz</code>) inside SSH, Telnet and serial terminals.</li>
       </ul>
 
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-files.png"><img src="/assets/remote/ssh-files.png" width="1234" height="651" loading="lazy" decoding="async" alt="An SSH session split into two panes, with the Files panel open at /etc on the server."></a><figcaption>SSH and the Files panel on a Mac, connected to a lab Linux host. <span class="view-hint">View full window</span></figcaption></figure>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-commander.png"><img src="/assets/remote/ssh-commander.png" width="1234" height="651" loading="lazy" decoding="async" alt="Commander: this Mac's Applications folder and the server's /var/log side by side."></a><figcaption>Commander: this computer on the left, the server on the right. <span class="view-hint">View full window</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm: the session tree on the left, an SSH terminal in the middle and the Files panel (SFTP) on the right."></picture></a><figcaption>SSH and the Files panel on a Mac, with invented hosts. <span class="view-hint">View full window</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-compare-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-compare-dark.webp"><img src="/assets/shots1120/v1-compare-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="The Commander in MyXterm: this computer on the left, a server on the right, and the files that differ are marked."></picture></a><figcaption>The Commander after it compared two folders. <span class="view-hint">View full window</span></figcaption></figure>
 
       <h2 id="more">Terminal and tools</h2>
       <ul data-i18n="fact">
-        <li>GPU-rendered terminal with tabs and split panes, your own shells (zsh, bash, fish, nushell, pwsh), scrollback search and a paste guard.</li>
+        <li>GPU-rendered terminal with tabs and split panes, your own shells (zsh, bash, fish, nushell, pwsh), scrollback search, snippets, your own highlighting and a paste check.</li>
         <li>Session logging per session, Save output to a file, terminal links that show their real address, and command marks to jump between prompts.</li>
         <li>SSH tunnels (local, remote, SOCKS) that listen on loopback by default.</li>
         <li>Serial consoles with vendor presets for network gear, Telnet (marked unencrypted) and mosh.</li>
-        <li>RDP sessions open in a built-in MyXterm tab by default; VNC sessions, and RDP when you choose, open in the system client (on Linux: Remmina, FreeRDP or <code>vncviewer</code>).</li>
+        <li>RDP and VNC sessions open in a MyXterm tab; the client of your system stays a choice (on Linux: Remmina, FreeRDP or <code>vncviewer</code>).</li>
+        <li>A monitor for the Linux host in front, its docker and podman containers and its tmux sessions.</li>
         <li>Network toolbox: ping, traceroute, DNS lookup, TCP port check, Wake-on-LAN.</li>
       </ul>
       <p>Setting up a large inventory? Read <a href="/docs/guides/manage-many-ssh-sessions">how to manage hundreds of SSH and RDP sessions</a>, or, for routers and switches, <a href="/docs/guides/network-engineer-ssh-serial-telnet">SSH, serial and Telnet for network engineers</a>.</p>
@@ -115,14 +120,14 @@
       <div data-i18n="fact" class="grid-2">
         <div class="card">
           <h3>macOS</h3>
-          <p>Native menu bar, <kbd>⌘</kbd> shortcuts, the macOS Keychain for secrets, mosh from Homebrew or MacPorts found even when the app starts with a minimal PATH. Developed and run on Apple silicon; Intel Macs not checked yet.</p>
+          <p>Native menu bar, <kbd>⌘</kbd> shortcuts, the macOS Keychain for secrets, mosh from Homebrew or MacPorts found even when the app starts with a minimal PATH. Developed on Apple silicon; the package for Intel Macs is built and started in CI and has not been tried by hand.</p>
         </div>
         <div class="card">
           <h3>Linux</h3>
-          <p>Wayland and X11, <kbd>Ctrl+Shift</kbd> shortcuts so plain <kbd>Ctrl</kbd> keys stay with the shell, Secret Service for secrets, serial ports with a <code>dialout</code> hint. Builds in CI; hands-on testing still to do, and reports are welcome.</p>
+          <p>Wayland and X11, <kbd>Ctrl+Shift</kbd> shortcuts so plain <kbd>Ctrl</kbd> keys stay with the shell, Secret Service for secrets, serial ports with a <code>dialout</code> hint. Tested by hand on Ubuntu, install-tested in CI on 10 distributions. Packages for x64 and 64-bit ARM.</p>
         </div>
       </div>
-      <p data-i18n="fact">Secrets are only ever stored in the OS keychain, never in a file. There are no accounts and no telemetry, and it works offline.</p>
+      <p data-i18n="fact">Saved passwords are only in the OS keychain, never in a file. There are no accounts and no telemetry, and it works offline. <a href="/features">Everything MyXterm can do</a> has each function with its limits.</p>
       <p data-i18n="fact"><a class="btn btn-primary" href="/download-macos">Download for Mac</a> <a class="btn" href="/download-linux">Download for Linux</a> <a class="btn" href="/mobaxterm-alternative">MobaXterm alternative: compare</a></p>
     </div>
   </main>
@@ -134,12 +139,13 @@
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/download">Download</a></li>
+            <li><a href="/features">Features</a></li>
             <li><a href="/docs/">Docs</a></li>
             <li><a href="/alternatives">Compare</a></li>
             <li><a href="/free">Free forever</a></li>
             <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/articles/mobaxterm-for-mac">MobaXterm for Mac: alternatives compared</a></li>
             <li><a href="/docs/guides/">Guides</a></li>
-            <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
             <li><a href="/faq">FAQ</a></li>
             <li><a href="/news">News</a></li>
             <li><a href="/docs/changelog">Release notes</a></li>
@@ -169,7 +175,7 @@
       <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

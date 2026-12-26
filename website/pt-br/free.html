@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm no Mac: uma sessão SSH dividida em dois painéis ao lado do painel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm no Mac: a árvore de sessões, um terminal SSH e o painel Files (SFTP) em uma só janela.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Grátis para sempre, sem chave de licença | MyXterm">
   <meta name="twitter:description" content="O MyXterm é grátis para sempre: sem pagamento, edições, chaves de licença, contas, anúncios ou telemetria obrigatória. Apache-2.0, tudo para todos.">
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/pt-br/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/pt-br/features">Recursos</a></li>
           <li><a href="/pt-br/docs/">Documentação</a></li>
           <li><a href="/pt-br/articles/">Artigos</a></li>
           <li><a href="/pt-br/alternatives">Comparação</a></li>
@@ -68,17 +69,18 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Português (Brasil) PT-BR"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-code" aria-hidden="true">PT-BR</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/free" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/free" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/free" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/free" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/free" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/free" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ru/free" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/free" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/free" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/pt-br/download">Baixar</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/features">Recursos</a><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">O MyXterm 1.0.0 está previsto para 27 de dezembro de 2026. Estas páginas já o descrevem. Até lá, você pode baixar a 0.1.5, que ainda não tem tudo o que aparece aqui.</p><!-- coming:end -->
       <p class="i18n-note" role="note">O rastreador de issues no GitHub está em inglês. As issues são lidas em inglês (em russo também são aceitas).</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/pt-br/">Início</a> / Grátis para sempre</p>
       <h1>O MyXterm é grátis para sempre: sem chave de licença e sem edição paga</h1>
 
-      <p data-i18n="fact" class="lede">O MyXterm é uma estação de trabalho de terminal grátis e de código aberto (Apache-2.0) para SSH, SFTP, RDP e serial no macOS, no Windows e no Linux. Não há nada para comprar nem para desbloquear: sem pagamentos, sem edições, sem chaves de licença, sem contas, sem anúncios e sem telemetria obrigatória. As empresas recebem todos os recursos, inclusive os corporativos.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Os releases são testados no macOS (Apple silicon), no Windows 11 e no Ubuntu Linux; os pacotes Linux também têm a instalação testada em 10 distribuições</span> <span><a href="/pt-br/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span></p>
+      <p data-i18n="fact" class="lede">O MyXterm é um único programa grátis e de código aberto (Apache-2.0) para SSH, SFTP, FTP, S3, RDP, VNC, Telnet, serial, túneis, contêineres, tmux e monitoramento de hosts no macOS, Windows e Linux. Não há nada para comprar nem para desbloquear: sem pagamentos, sem edições, sem chaves de licença, sem contas, sem anúncios e sem telemetria obrigatória. As empresas recebem todos os recursos, inclusive os corporativos.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Os releases são testados no macOS (Apple silicon), no Windows 11 e no Ubuntu Linux; os pacotes Linux também têm a instalação testada em 10 distribuições</span> <span><a href="/pt-br/docs/changelog#v1.0.0-limitations">Limitações conhecidas</a></span></p>
 
       <nav class="on-this-page" aria-label="Nesta página"><strong>Nesta página</strong><ul><li><a href="#facts">O que significa grátis</a></li><li><a href="#why">Por que é grátis</a></li><li><a href="#source">Código-fonte</a></li><li><a href="#what">O que você recebe</a></li><li><a href="#paid">Ferramentas pagas comparadas</a></li><li><a href="#download">Baixar</a></li><li><a href="#faq">Perguntas frequentes</a></li></ul></nav>
 
@@ -89,7 +91,7 @@
         <li><strong>Sem chaves de licença.</strong> Nada para ativar, digitar ou renovar, e nada expira.</li>
         <li><strong>Sem contas.</strong> Baixe, instale, conecte. Suas sessões ficam em um arquivo local e seus segredos no chaveiro do sistema.</li>
         <li><strong>Sem anúncios e sem telemetria obrigatória.</strong> O aplicativo não envia dados de uso. A verificação de novas versões (um pequeno arquivo assinado do GitHub, ao iniciar e uma vez por dia) vem ativada por padrão e pode ser desativada em Configurações.</li>
-        <li><strong>Recursos corporativos incluídos.</strong> O que o MyXterm constrói para grandes equipes vem na mesma edição grátis. Hoje isso significa um instalador MSI e um modo portátil <span class="st st-implemented">implementado</span> <span class="id">APP-101</span>; a configuração gerenciada <span class="st st-planned">planejado</span> <span class="id">ENT-001</span> e os arquivos de política <span class="st st-planned">planejado</span> <span class="id">POL-001</span> estão planejados.</li>
+        <li><strong>Recursos corporativos incluídos.</strong> O que o MyXterm constrói para grandes equipes vem na mesma edição grátis. Hoje isso significa um instalador MSI e um modo portátil. Configuração central e arquivos de política ainda não existem.</li>
         <li><strong>Código aberto.</strong> Com a Apache-2.0 você pode ler, compilar, auditar, alterar e redistribuir o código, inclusive para fins comerciais.</li>
       </ul>
 
@@ -103,15 +105,17 @@
 
       <h2 id="what">O que você recebe na edição grátis?</h2>
       <ul data-i18n="fact" id="free-protocols">
-        <li><strong>Terminal e arquivos:</strong> SSH com motor integrado ou com o OpenSSH do sistema, SFTP em um painel Files e em um Commander de dois painéis, túneis, consoles seriais, Telnet e mosh.</li>
-        <li data-status-of="PROTO-003=partial PROTO-004=in_progress SSH-018=partial"><strong>Área de trabalho remota e X11:</strong> RDP em uma aba integrada (parcial), VNC em uma aba integrada (nova na 0.1.3 e ainda em andamento, testada à mão só no macOS; o app VNC do sistema continua sendo uma opção) e encaminhamento X11 (parcial).</li>
-        <li><strong>Configurações do terminal:</strong> qualquer fonte de largura fixa instalada no computador, esquemas de cores, suas próprias 16 cores, um tipo de terminal por sessão, transferências ZMODEM e uma verificação de colagem que mostra o que você cola.</li>
-        <li><strong>Importações:</strong> sessões do MobaXterm, do PuTTY e do SecureCRT e a configuração do OpenSSH. As senhas salvas nunca são lidas.</li>
+        <li><strong>Terminal:</strong> abas, divisões e janelas, busca, destaque personalizado, snippets, logs de sessão, verificação da colagem, consoles seriais, Telnet e mosh.</li>
+        <li><strong>SSH:</strong> um motor integrado ou o OpenSSH do sistema; senhas, chaves, certificados, códigos de uso único, jump hosts, proxies, túneis e redirecionamento X11.</li>
+        <li><strong>Arquivos:</strong> SFTP ao lado do terminal, um Commander de dois painéis, FTP, FTPS e armazenamento S3, com pausa, retomada, pré-visualização e comparação de pastas.</li>
+        <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>Áreas de trabalho remotas:</strong> RDP em uma aba, com área de transferência, som e pastas compartilhadas (os dois últimos desativados por padrão), e VNC em uma aba, por enquanto sem área de transferência nem transferência de arquivos.</li>
+        <li><strong>Importações:</strong> sessões do MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm e outros, tabelas CSV e configuração do OpenSSH. As senhas do MobaXterm só vêm se você pedir.</li>
+        <li><strong>Servidores:</strong> um monitor de hosts, contêineres docker e podman, sessões tmux e um comando em muitos hosts.</li>
         <li><strong>Segurança em produção:</strong> uma faixa de identidade em cada painel remoto que não pode ser ocultada, PROD marcado por escrito e uma parada obrigatória diante de uma chave de host alterada.</li>
-        <li><strong>Segredos:</strong> somente no chaveiro do sistema, nunca em um arquivo do MyXterm.</li>
+        <li><strong>Seus dados:</strong> senhas somente no chaveiro do sistema, nunca em um arquivo do MyXterm; backups no seu computador; sincronização por uma pasta sua, desativada por padrão.</li>
       </ul>
-      <p data-i18n="fact">O MyXterm é jovem: <data class="rel" value="v0.1.5">v0.1.5</data> é o seu release estável mais recente. O app para macOS é assinado e notarizado, para Apple silicon e para Intel (o pacote para Intel até agora só foi iniciado no CI, ainda não foi testado à mão). O .zip e o .msi do Windows no GitHub e os pacotes Linux não têm assinatura de código; o MyXterm também está na <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, e essa versão é assinada pela Microsoft. A maioria dos recursos é parcial em relação à sua especificação completa, e nenhuma auditoria de segurança de terceiros foi feita.</p>
-      <p data-i18n="fact">Recurso por recurso, com o que é parcial e o que é planejado: <a href="/pt-br/docs/features">recursos e status</a> e o <a href="/pt-br/roadmap">roadmap</a>.</p>
+      <p data-i18n="fact"><data class="rel" value="v0.1.5">v0.1.5</data> é o release estável atual. O app para macOS é assinado e notarizado, para Apple silicon e para Intel (o pacote para Intel até agora só foi iniciado na CI, não testado manualmente). O .zip e o .msi do Windows no GitHub e os pacotes Linux não têm assinatura de código; a versão na <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> é assinada pela Microsoft. Nenhuma auditoria de segurança de terceiros foi feita.</p>
+      <p data-i18n="fact">Cada função com seus limites: <a href="/pt-br/features">o que o MyXterm faz</a>. Por ID, com o estado de cada uma: <a href="/pt-br/docs/features">Status dos recursos por ID</a> e o <a href="/pt-br/roadmap">roadmap</a>.</p>
 
       <h2 id="paid">Quanto custam as ferramentas pagas, e qual delas você está substituindo?</h2>
       <p data-i18n="fact">Várias boas ferramentas de terminal têm uma opção grátis e edições pagas. Se você chegou aqui procurando uma chave para uma delas, a página de cada produto mostra quanto ele custa segundo o próprio fabricante, o que o MyXterm cobre hoje e o que ainda não cobre, e como levar suas sessões.</p>
@@ -132,7 +136,7 @@
       <p data-i18n="fact">Para comparações lado a lado sem o ângulo do preço, veja <a href="/pt-br/alternatives">todas as alternativas comparadas</a>, a <a href="/pt-br/mobaxterm-alternative">alternativa ao MobaXterm</a> e <a href="/pt-br/articles/is-mobaxterm-free-for-work">O MobaXterm é grátis para uso profissional?</a></p>
 
       <h2 id="download">Baixar o MyXterm</h2>
-      <p data-i18n="fact" id="free-platforms">Grátis para Windows (x64), macOS (Apple silicon e Intel) e Linux (x64). Cada página de download traz os passos do SHA-256 e as observações de primeira execução para o sistema em questão.</p>
+      <p data-i18n="fact" id="free-platforms">Grátis para Windows (x64), macOS (Apple silicon e Intel) e Linux (x64 e ARM de 64 bits). Cada página de download traz os passos do SHA-256 e as observações de primeira execução para o sistema em questão.</p>
       <p class="actions"><a class="btn btn-primary" href="/pt-br/download">Baixar o MyXterm grátis</a> <a class="btn" href="https://github.com/adramelech/MyXterm">Código-fonte no GitHub</a></p>
 
       <h2 id="faq">Perguntas frequentes</h2>
@@ -162,7 +166,7 @@
         <li>Downloads do cliente SSH grátis para <a href="/pt-br/download-windows">Windows</a>, <a href="/pt-br/download-macos">Mac</a> e <a href="/pt-br/download-linux">Linux</a>, ou <a href="/pt-br/download">todos os downloads</a></li>
         <li><a href="/pt-br/faq">FAQ</a>, <a href="/pt-br/privacy">privacidade</a> e o <a href="/pt-br/docs/security">modelo de segurança</a></li>
       </ul>
-      <p data-i18n="fact" class="updated">Última atualização: <time datetime="2026-12-14">14/12/2026</time></p>
+      <p data-i18n="fact" class="updated">Última atualização: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -173,12 +177,13 @@
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/pt-br/download">Download</a></li>
+            <li><a href="/pt-br/features">Recursos</a></li>
             <li><a href="/pt-br/docs/">Documentação</a></li>
             <li><a href="/pt-br/alternatives">Comparação</a></li>
             <li><a href="/pt-br/free">Grátis para sempre</a></li>
             <li><a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a></li>
+            <li><a href="/pt-br/articles/mobaxterm-for-mac">MobaXterm para Mac: alternativas comparadas</a></li>
             <li><a href="/pt-br/docs/guides/">Guias</a></li>
-            <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
             <li><a href="/pt-br/faq">Perguntas</a></li>
             <li><a href="/pt-br/news">Novidades</a></li>
             <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
@@ -210,7 +215,7 @@
       <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
       <p>MobaXterm, SecureCRT, Xshell, Termius, Royal TS e Remote Desktop Manager são marcas de seus respectivos donos; o MyXterm não é afiliado a nenhum deles, nem endossado ou patrocinado por eles. Eles são citados apenas para descrever compatibilidade e diferenças.</p>
       <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
-      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-22">22/12/2026</time></p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

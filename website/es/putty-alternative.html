@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm en un Mac: una sesión SSH dividida en dos paneles junto al panel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm en un Mac: el árbol de sesiones, un terminal SSH y el panel Files (SFTP) en una sola ventana.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Alternativa a PuTTY para Mac, Linux y Windows | MyXterm">
   <meta name="twitter:description" content="Alternativa a PuTTY con pestañas, árbol de sesiones y SFTP en la misma conexión. De código abierto y gratis para Mac, Linux y Windows; importa sesiones.">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Alternativas", "item": "https://myxterm.org/es/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Alternativa a PuTTY", "item": "https://myxterm.org/es/putty-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Hay una alternativa a PuTTY para Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. MyXterm funciona de forma nativa en macOS, además de Windows y Linux, y puede importar la carpeta ~/.putty/sessions o una exportación .reg de Windows. Sus versiones estables comenzaron en diciembre de 2026; las compilaciones de Windows y Linux aún no tienen firma de código. Las preguntas frecuentes de PuTTY dicen que es poco probable que el equipo principal de PuTTY termine una versión para Mac."}}, {"@type": "Question", "name": "¿Es MyXterm una alternativa a PuTTY con pestañas?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. MyXterm abre sesiones SSH, Telnet y serie en pestañas, con hasta 9 paneles divididos por pestaña y un árbol de sesiones con carpetas. Las ventanas con pestañas están en la lista de deseos de PuTTY, calificadas como complicadas."}}, {"@type": "Question", "name": "¿Puede MyXterm importar mis sesiones de PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, las SSH: desde una exportación .reg de la clave de registro Sessions de PuTTY en Windows, o desde la carpeta ~/.putty/sessions en Linux. Las sesiones Telnet, serie y de otros tipos se omiten y se cuentan. PuTTY no guarda contraseñas, así que no hay ninguna que importar."}}, {"@type": "Question", "name": "¿Puedo usar mis claves .ppk de PuTTY en MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Conviértalas primero. Las claves en formato PuTTY están en la lista de funciones pero aún no se han probado, así que exporte cada clave en formato OpenSSH con PuTTYgen (Conversions, Export OpenSSH key) y use ese archivo."}}, {"@type": "Question", "name": "¿Es MyXterm gratuito como PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. MyXterm es gratuito y de código abierto bajo Apache-2.0, para uso personal y comercial, sin edición de pago y sin cuenta. PuTTY es gratuito bajo la licencia MIT."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Hay una alternativa a PuTTY para Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. MyXterm funciona de forma nativa en macOS, además de Windows y Linux, y puede importar la carpeta ~/.putty/sessions o una exportación .reg de Windows. Sus versiones estables comenzaron en diciembre de 2026; las compilaciones de Windows y Linux aún no tienen firma de código. Las preguntas frecuentes de PuTTY dicen que es poco probable que el equipo principal de PuTTY termine una versión para Mac."}}, {"@type": "Question", "name": "¿Es MyXterm una alternativa a PuTTY con pestañas?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. MyXterm abre sesiones SSH, Telnet y serie en pestañas, con hasta 9 paneles divididos por pestaña y un árbol de sesiones con carpetas. Las ventanas con pestañas están en la lista de deseos de PuTTY, calificadas como complicadas."}}, {"@type": "Question", "name": "¿Puede MyXterm importar mis sesiones de PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Sí: desde una exportación .reg de la clave del registro PuTTY Sessions en Windows, o desde la carpeta ~/.putty/sessions en Linux. Se traen las sesiones SSH, Telnet y serie; las sesiones raw y Rlogin se omiten y se cuentan. PuTTY no guarda contraseñas, así que no hay ninguna que importar."}}, {"@type": "Question", "name": "¿Puedo usar mis claves .ppk de PuTTY en MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, tal cual. MyXterm lee archivos .ppk de los formatos 2 y 3 y pide la frase de contraseña cuando la hay."}}, {"@type": "Question", "name": "¿Es MyXterm gratuito como PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. MyXterm es gratuito y de código abierto bajo Apache-2.0, para uso personal y comercial, sin edición de pago y sin cuenta. PuTTY es gratuito bajo la licencia MIT."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/es/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/es/features">Funciones</a></li>
           <li><a href="/es/docs/">Documentación</a></li>
           <li><a href="/es/articles/">Artículos</a></li>
           <li><a href="/es/alternatives" aria-current="true">Comparativa</a></li>
@@ -68,19 +69,20 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/putty-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/putty-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/putty-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/putty-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/putty-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/putty-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/putty-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/putty-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/putty-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/es/download">Descargar</a>
-      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/features">Funciones</a><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 está previsto para el 27 de diciembre de 2026. Estas páginas ya lo describen. Hasta entonces se puede descargar 0.1.5, que no tiene todo lo que se muestra aquí.</p><!-- coming:end -->
       <p class="i18n-note" role="note">El gestor de incidencias (issues) de GitHub está en inglés. Las incidencias se leen en inglés (también se aceptan en ruso).</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/es/">Inicio</a> / <a href="/es/alternatives">Alternativas</a> / Alternativa a PuTTY</p>
       <h1>Una alternativa a PuTTY con pestañas, para Mac, Linux y Windows</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto (Apache-2.0) para macOS, Linux y Windows, actualmente en la <data class="rel" value="v0.1.5">v0.1.5</data>, su última versión estable. PuTTY se describe como una implementación gratuita de SSH y Telnet para plataformas Windows y Unix <a class="src" href="#s-putty">[1]</a>. Esta página es para quienes usan PuTTY y quieren pestañas, un árbol de sesiones y un explorador de archivos en la misma ventana, y dice claramente en qué casos PuTTY sigue siendo preferible.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> es la versión estable actual. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código.</strong></span> <span>Las versiones se prueban en macOS (Apple silicon), Windows 11 y Ubuntu Linux; además, la instalación de los paquetes de Linux se prueba en 10 distribuciones</span> <span><a href="/es/docs/changelog#v0.1.0-limitations">Limitaciones conocidas</a></span></p>
+      <p data-i18n="fact" class="lede">MyXterm 1.0 es un solo programa gratuito y de código abierto (Apache-2.0) para macOS, Windows y Linux: SSH, SFTP, FTP y S3, RDP y VNC, Telnet y serie, túneles, contenedores, tmux y un monitor de host, en pestañas de una sola ventana. No hay edición de pago ni cuenta. PuTTY se define como una implementación gratuita de SSH y Telnet para plataformas Windows y Unix; MyXterm añade el árbol de sesiones, las pestañas y el explorador de archivos, y abre las sesiones y claves .ppk de PuTTY. <a class="src" href="#s-putty">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> es la versión estable actual. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código.</strong></span> <span>Las versiones se prueban en macOS (Apple silicon), Windows 11 y Ubuntu Linux</span> <span><a href="/es/docs/changelog#v1.0.0-limitations">Limitaciones conocidas</a></span></p>
 
-      <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#glance">De un vistazo</a></li><li><a href="#stay">Quién debería quedarse con PuTTY</a></li><li><a href="#differs">En qué se diferencia MyXterm</a></li><li><a href="#behind">En qué va por detrás</a></li><li><a href="#move">Trasladar las sesiones de PuTTY</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="#sources">Fuentes</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#glance">De un vistazo</a></li><li><a href="#differs">Lo que ofrece MyXterm</a></li><li><a href="#move">Trasladar las sesiones de PuTTY</a></li><li><a href="#behind">Lo que tiene PuTTY y le falta a MyXterm</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="#sources">Fuentes</a></li></ul></nav>
 
       <h2 id="glance">PuTTY y MyXterm de un vistazo</h2>
       <p data-i18n="fact">Columna de PuTTY: lo que dicen el sitio, el manual y la lista de deseos de PuTTY, consultados el 28 de noviembre de 2026. Columna de MyXterm: estado en features.toml con el identificador de la función.</p>
@@ -88,53 +90,45 @@
         <table class="stack">
           <thead><tr><th scope="col">Área</th><th scope="col">PuTTY (según su propio sitio)</th><th scope="col">MyXterm</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Plataformas</th><td data-label="PuTTY">Windows y Unix <a class="src" href="#s-putty">[1]</a>. Las preguntas frecuentes dudan de que el equipo principal llegue a terminar una versión para Mac <a class="src" href="#s-putty-faq">[3]</a></td><td data-label="MyXterm">Una sola aplicación nativa para macOS, Windows y Linux <span class="st st-partial">parcial</span> <span class="id">APP-001</span></td></tr>
+            <tr><th scope="row">Plataformas</th><td data-label="PuTTY">Windows y Unix <a class="src" href="#s-putty">[1]</a>. Las preguntas frecuentes dudan de que el equipo principal llegue a terminar una versión para Mac <a class="src" href="#s-putty-faq">[3]</a></td><td data-label="MyXterm">Un solo programa nativo para macOS, Windows y Linux</td></tr>
             <tr><th scope="row">Licencia y precio</th><td data-label="PuTTY">Gratuito, licencia MIT <a class="src" href="#s-putty-licence">[2]</a></td><td data-label="MyXterm">Gratuito, Apache-2.0, una sola edición</td></tr>
-            <tr><th scope="row">Protocolos</th><td data-label="PuTTY">SSH, Telnet, Rlogin y SUPDUP <a class="src" href="#s-putty-ch1">[4]</a>; una línea serie local <a class="src" href="#s-putty-ch3">[5]</a></td><td data-label="MyXterm">SSH, Telnet, serie, mosh y shells locales <span class="st st-partial">parcial</span> <span class="id">SSH-013</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span>; RDP en una pestaña integrada <span class="st st-partial">parcial</span> <span class="id">PROTO-003</span>, VNC en el cliente del sistema <span class="st st-partial">parcial</span> <span class="id">SESS-111</span>; rlogin <span class="st st-planned">previsto</span> <span class="id">PROTO-101</span></td></tr>
-            <tr><th scope="row">Varias sesiones en una ventana</th><td data-label="PuTTY">Las ventanas con pestañas están en la lista de deseos, calificadas como <q>complicadas</q> <a class="src" href="#s-putty-wish">[6]</a></td><td data-label="MyXterm">Pestañas <span class="st st-partial">parcial</span> <span class="id">TERM-003</span> y hasta 9 paneles divididos por pestaña <span class="st st-partial">parcial</span> <span class="id">TERM-004</span></td></tr>
-            <tr><th scope="row">Sesiones guardadas</th><td data-label="PuTTY">Se guardan en el Registro de Windows y en <code>~/.putty</code> en Unix <a class="src" href="#s-putty-faq">[3]</a>; gestionar mejor muchas sesiones guardadas es un elemento de la lista de deseos <a class="src" href="#s-putty-wish">[6]</a></td><td data-label="MyXterm">Un árbol de sesiones con carpetas, etiquetas de entorno, favoritos y búsqueda, guardado en un archivo de la carpeta de datos de la aplicación <span class="st st-partial">parcial</span> <span class="id">SESS-001</span> <span class="id">SESS-002</span></td></tr>
-            <tr><th scope="row">Contraseñas</th><td data-label="PuTTY">No se recuerdan, a propósito <a class="src" href="#s-putty-faq">[3]</a></td><td data-label="MyXterm">Opcionales y solo en el llavero del sistema operativo, nunca en un archivo <span class="st st-partial">parcial</span> <span class="id">VAULT-001</span></td></tr>
-            <tr><th scope="row">Claves</th><td data-label="PuTTY">PuTTYgen puede exportar claves en formato OpenSSH <a class="src" href="#s-putty-keys">[7]</a>; agente Pageant <a class="src" href="#s-putty-ch3">[5]</a></td><td data-label="MyXterm">Claves OpenSSH y claves cifradas probadas; las claves en formato PuTTY aún no se han probado <span class="st st-partial">parcial</span> <span class="id">SSH-004</span>; ssh-agent, y Pageant en Windows (implementado, no verificado) <span class="st st-partial">parcial</span> <span class="id">SSH-005</span></td></tr>
-            <tr><th scope="row">Transferencia de archivos</th><td data-label="PuTTY">Las herramientas de línea de comandos PSCP y PSFTP <a class="src" href="#s-putty">[1]</a></td><td data-label="MyXterm">Un panel Files sobre la propia conexión de la pestaña SSH <span class="st st-partial">parcial</span> <span class="id">SFTP-003</span> y un Commander de dos paneles <span class="st st-partial">parcial</span> <span class="id">SFTP-005</span>, con transferencias verificadas <span class="st st-partial">parcial</span> <span class="id">XFER-002</span></td></tr>
+            <tr><th scope="row">Protocolos</th><td data-label="PuTTY">SSH, Telnet, Rlogin y SUPDUP <a class="src" href="#s-putty-ch1">[4]</a>; una línea serie local <a class="src" href="#s-putty-ch3">[5]</a></td><td data-label="MyXterm">SSH, Telnet, serie, mosh y shells locales. RDP y VNC en una pestaña, o en el programa del sistema. RDP tiene portapapeles, y sonido y carpetas compartidas cuando se activan; VNC todavía no tiene portapapeles ni transferencia de archivos. Sin Rlogin ni TCP sin procesar</td></tr>
+            <tr><th scope="row">Varias sesiones en una ventana</th><td data-label="PuTTY">Las ventanas con pestañas están en la lista de deseos, calificadas como <q>complicadas</q> <a class="src" href="#s-putty-wish">[6]</a></td><td data-label="MyXterm">Pestañas y hasta 9 paneles divididos por pestaña</td></tr>
+            <tr><th scope="row">Sesiones guardadas</th><td data-label="PuTTY">Se guardan en el Registro de Windows y en <code>~/.putty</code> en Unix <a class="src" href="#s-putty-faq">[3]</a>; gestionar mejor muchas sesiones guardadas es un elemento de la lista de deseos <a class="src" href="#s-putty-wish">[6]</a></td><td data-label="MyXterm">Un árbol de sesiones con carpetas, etiquetas de entorno, favoritos y búsqueda, guardado en un archivo de la carpeta de datos de la aplicación</td></tr>
+            <tr><th scope="row">Contraseñas</th><td data-label="PuTTY">No se recuerdan, a propósito <a class="src" href="#s-putty-faq">[3]</a></td><td data-label="MyXterm">Opcionales y solo en el llavero del sistema operativo, nunca en un archivo</td></tr>
+            <tr><th scope="row">Claves</th><td data-label="PuTTY">PuTTYgen puede exportar claves en formato OpenSSH <a class="src" href="#s-putty-keys">[7]</a>; agente Pageant <a class="src" href="#s-putty-ch3">[5]</a></td><td data-label="MyXterm">Claves OpenSSH, PEM y .ppk de PuTTY, también cifradas; certificados SSH; ssh-agent, y Pageant en Windows (implementado, no verificado)</td></tr>
+            <tr><th scope="row">Transferencia de archivos</th><td data-label="PuTTY">Las herramientas de línea de comandos PSCP y PSFTP <a class="src" href="#s-putty">[1]</a></td><td data-label="MyXterm">Un panel Files sobre la conexión propia de la pestaña SSH y un Commander de dos paneles; las copias SFTP se comprueban con SHA-256. También FTP, FTPS y S3</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2 id="stay">Quién debería quedarse con PuTTY</h2>
+      <h2 id="differs">Lo que ofrece MyXterm</h2>
       <ul data-i18n="fact">
-        <li><strong>Necesita algo probado hoy.</strong> PuTTY es una herramienta publicada, en la versión 0.85 <a class="src" href="#s-putty">[1]</a>; MyXterm solo tiene versiones estables desde diciembre de 2026 y ninguna auditoría de seguridad humana ni de terceros.</li>
-        <li><strong>Automatiza con Plink, PSCP o PSFTP.</strong> MyXterm todavía no tiene herramientas de línea de comandos; un lanzador por CLI está <span class="st st-planned">previsto</span> <span class="id">API-101</span>.</li>
-        <li><strong>Usa sesiones Rlogin, SUPDUP o TCP sin procesar.</strong> MyXterm no las abre (rlogin está previsto; las demás no están en la lista).</li>
-        <li><strong>Solo abre uno o dos hosts al día.</strong> En ese caso, las pestañas y un árbol de sesiones aportan poco, y PuTTY ya le resulta familiar.</li>
-      </ul>
-
-      <h2 id="differs">En qué se diferencia MyXterm</h2>
-      <ul data-i18n="fact">
-        <li><strong>Pestañas y divisiones.</strong> Muchos hosts en una ventana: pestañas, hasta 9 paneles por pestaña y escritura simultánea en todos los paneles de una pestaña, con los paneles de producción excluidos salvo que se confirme <span class="st st-partial">parcial</span> <span class="id">AUTO-003</span>.</li>
+        <li><strong>Pestañas y divisiones.</strong> Muchos hosts en una ventana: pestañas, hasta 9 paneles por pestaña y escritura simultánea en todos los paneles de una pestaña, con los paneles de producción excluidos salvo que se confirme.</li>
         <li><strong>Un árbol de sesiones que escala.</strong> Carpetas, etiquetas de entorno (PROD, STG, LAB), favoritos y un filtro, pensados para más de 10&nbsp;000 sesiones guardadas. Los nombres de carpeta de PuTTY (<code>Folder/Name</code>) se convierten en carpetas reales al importar.</li>
         <li><strong>SFTP sin un segundo inicio de sesión.</strong> El panel Files de una pestaña SSH reutiliza la conexión de esa pestaña y queda vinculado a su host; las subidas se escriben en un archivo temporal, se renombran en su sitio y se comprueban con SHA-256.</li>
         <li><strong>También en Mac y en Linux.</strong> La misma aplicación y el mismo árbol de sesiones en cada sistema con el que trabaja, con atajos <kbd>⌘</kbd> en macOS y <kbd>Ctrl+Shift</kbd> en los demás.</li>
-        <li><strong>Producción indicada con palabras.</strong> Cada panel remoto tiene una franja de identidad con el host y el entorno que no se puede ocultar, y pegar varias líneas requiere confirmación <span class="st st-partial">parcial</span> <span class="id">TERM-017</span> <span class="id">TERM-009</span>.</li>
-        <li><strong>Contraseñas guardadas si las quiere.</strong> PuTTY no guarda contraseñas. MyXterm puede hacerlo, pero solo en el Llavero de macOS, el Administrador de credenciales de Windows o el Secret Service de Linux; no hay alternativa en archivo. En Windows y Linux el código del llavero se comprueba en CI, todavía no a mano.</li>
-      </ul>
-
-      <h2 id="behind">En qué va por detrás MyXterm hoy</h2>
-      <ul data-i18n="fact">
-        <li><strong>Madurez.</strong> Versiones estables solo desde diciembre de 2026: la mayoría de las funciones son parciales frente a su especificación, las compilaciones de Windows y Linux aún no tienen firma de código (las de macOS sí), la compilación para Windows solo se ha comprobado a mano en Windows Server 2022 (arranca y pasa su autocomprobación; todavía no en Windows 10 ni 11) y los paquetes de Linux solo tienen la instalación probada en CI, y no se ha hecho ninguna auditoría de seguridad humana ni de terceros.</li>
-        <li><strong>Claves de PuTTY.</strong> La lectura de archivos <code>.ppk</code> aún no se ha probado. Conviértalos primero al formato OpenSSH con PuTTYgen (véase más abajo).</li>
-        <li><strong>Reenvío de puertos.</strong> El motor de túneles (local, remoto, SOCKS, solo loopback por defecto) existe, pero su pestaña de herramienta aún se está construyendo <span class="st st-partial">parcial</span> <span class="id">TUN-001</span>. El reenvío X11 funciona en los dos motores SSH, no confiable por defecto <span class="st st-partial">parcial</span> <span class="id">SSH-018</span>; el reenvío de agente <span class="st st-partial">parcial</span> <span class="id">SSH-017</span> tiene un ajuste de sesión con aviso, aún sin comprobar en ninguno de los dos motores SSH.</li>
-        <li><strong>Tipos de sesión importados.</strong> El importador de PuTTY trae solo sesiones SSH. Las sesiones Telnet, serie, raw y Rlogin se omiten y se cuentan en el resumen; hay que crearlas de nuevo a mano.</li>
+        <li><strong>Producción indicada con palabras.</strong> Cada panel remoto tiene una franja de identidad con el host y el entorno que no se puede ocultar, y pegar varias líneas requiere confirmación.</li>
+        <li><strong>Contraseñas guardadas si se quieren.</strong> PuTTY no guarda contraseñas. MyXterm puede hacerlo, pero solo en el Llavero de macOS, el Administrador de credenciales de Windows o el Secret Service de Linux; no hay alternativa en archivo.</li>
       </ul>
 
       <h2 id="move">Trasladar las sesiones de PuTTY</h2>
       <ol data-i18n="fact">
         <li><strong>Windows:</strong> PuTTY guarda las sesiones en el Registro <a class="src" href="#s-putty-ch4">[8]</a>. Expórtelas con <code>reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty-sessions.reg</code>, o en el Editor del Registro haga clic derecho en esa clave y elija Exportar. <strong>Linux:</strong> use la carpeta <code>~/.putty/sessions</code> tal cual.</li>
-        <li>En MyXterm, ejecute <q>Import from PuTTY…</q> (paleta de comandos, o Import en la página Hosts) y elija el archivo <code>.reg</code> o la carpeta de sesiones <span class="st st-partial">parcial</span> <span class="id">SESS-006</span>.</li>
-        <li>Las sesiones SSH llegan con host, puerto, usuario, archivo de clave, compresión, keepalive y comando remoto; los nombres de sesión <code>Folder/Name</code> se convierten en carpetas. Los ajustes de proxy se informan, no se aplican. Volver a importar el mismo archivo no crea duplicados.</li>
-        <li><strong>Claves:</strong> cargue cada <code>.ppk</code> en PuTTYgen y use Conversions, Export OpenSSH key <a class="src" href="#s-putty-keys">[7]</a>. Después apunte la sesión al archivo nuevo. El importador conserva las rutas <code>.ppk</code> y las marca para que se vea qué sesiones lo necesitan.</li>
+        <li>En MyXterm, ejecutar <q>Import from PuTTY…</q> (paleta de comandos, o Import en la página Hosts) y elegir el archivo <code>.reg</code> o la carpeta de sesiones.</li>
+        <li>Se traen las sesiones SSH, Telnet y serie: host, puerto, usuario, archivo de clave, compresión, keepalive, comando remoto y los ajustes de la línea serie. Los nombres de sesión <code>Folder/Name</code> se convierten en carpetas. Los ajustes de proxy se nombran en el resumen, no se aplican. Importar el mismo archivo dos veces no genera duplicados.</li>
+        <li>Claves: no hay nada que convertir. MyXterm lee archivos <code>.ppk</code> de los formatos 2 y 3, con o sin frase de contraseña, y las sesiones siguen apuntando a ellos.</li>
         <li>PuTTY no tiene contraseñas guardadas que traer. Si quiere que MyXterm recuerde una, añádala en MyXterm y se guardará en el llavero del sistema operativo.</li>
       </ol>
       <p data-i18n="fact" class="small muted">El importador se ha probado con datos de prueba unitarios (exportaciones del registro en UTF-16 y ANSI, la estructura de carpetas de Unix, entradas dañadas), todavía no con una exportación real y grande de PuTTY. Si algo no se importa, <a href="https://github.com/adramelech/MyXterm/issues">abra una incidencia</a> sin nombres de host.</p>
+
+      <h2 id="behind">Lo que tiene PuTTY y le falta a MyXterm</h2>
+      <ul data-i18n="fact">
+        <li>Herramientas de línea de comandos para scripts: Plink, PSCP y PSFTP. La línea de comandos de MyXterm abre sesiones y espacios de trabajo.</li>
+        <li>Sesiones Rlogin, SUPDUP y TCP sin procesar. El importador las omite y las cuenta.</li>
+        <li>Un reenvío del agente comprobado. MyXterm tiene el ajuste, con una advertencia, y no lo hemos verificado.</li>
+        <li><strong>Datos del proyecto.</strong> Hay versiones estables desde diciembre de 2026. Las compilaciones de Windows y Linux todavía no tienen firma de código, y no ha habido ninguna auditoría de seguridad de terceros.</li>
+      </ul>
 
       <h2 id="faq">Preguntas frecuentes</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-1">
@@ -147,11 +141,11 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-3">
         <h3 id="faq-putty-3">¿Puede MyXterm importar mis sesiones de PuTTY?</h3>
-        <p>Sí, las SSH: desde una exportación .reg de la clave de registro Sessions de PuTTY en Windows, o desde la carpeta ~/.putty/sessions en Linux. Las sesiones Telnet, serie y de otros tipos se omiten y se cuentan. PuTTY no guarda contraseñas, así que no hay ninguna que importar.</p>
+        <p>Sí: desde una exportación <code>.reg</code> de la clave del registro PuTTY Sessions en Windows, o desde la carpeta <code>~/.putty/sessions</code> en Linux. Se traen las sesiones SSH, Telnet y serie; las sesiones raw y Rlogin se omiten y se cuentan. PuTTY no guarda contraseñas, así que no hay ninguna que importar.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-4">
         <h3 id="faq-putty-4">¿Puedo usar mis claves .ppk de PuTTY en MyXterm?</h3>
-        <p>Conviértalas primero. Las claves en formato PuTTY están en la lista de funciones pero aún no se han probado, así que exporte cada clave en formato OpenSSH con PuTTYgen (Conversions, Export OpenSSH key) y use ese archivo.</p>
+        <p>Sí, tal cual. MyXterm lee archivos <code>.ppk</code> de los formatos 2 y 3 y pide la frase de contraseña cuando la hay.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-5">
         <h3 id="faq-putty-5">¿Es MyXterm gratuito como PuTTY?</h3>
@@ -159,7 +153,7 @@
       </section>
 
       <h2 id="sources">Fuentes</h2>
-      <p data-i18n="fact" class="small muted">Todo consultado el 28 de noviembre de 2026. Los proveedores cambian sus páginas, precios y licencias; compruebe la fuente antes de decidir. Los estados de MyXterm proceden de <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> del mismo día, con el identificador de la función; <q>parcial</q> significa que funciona en la aplicación pero todavía no cumple todos sus criterios de aceptación.</p>
+      <p data-i18n="fact" class="small muted">Todo leído el 28 de noviembre de 2026. Los proveedores cambian sus páginas, precios y licencias; conviene comprobar la fuente antes de decidir. La parte de MyXterm describe la versión 1.0.0. <a href="/es/docs/features">Estado de las funciones por ID</a> indica hasta dónde llega cada función.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-putty">Página de inicio de PuTTY: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/">chiark.greenend.org.uk/~sgtatham/putty</a></li>
         <li id="s-putty-licence">Licencia de PuTTY: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html">chiark.greenend.org.uk/~sgtatham/putty/licence.html</a></li>
@@ -176,10 +170,10 @@
       <ul data-i18n="fact">
         <li><a href="/es/alternatives">Todas las alternativas comparadas</a> y la <a href="/es/mobaxterm-alternative">comparación completa con MobaXterm</a></li>
         <li>Descargas del cliente SSH gratuito para <a href="/es/download-windows">Windows</a>, <a href="/es/download-macos">Mac</a> y <a href="/es/download-linux">Linux</a>, o <a href="/es/download">todas las descargas</a></li>
-        <li><a href="/es/docs/features">Qué funciona hoy, función por función</a> y el <a href="/es/docs/security">modelo de seguridad</a></li>
+        <li><a href="/es/docs/features">Estado de las funciones por ID</a> y el <a href="/es/docs/security">modelo de seguridad</a></li>
         <li><a href="/es/securecrt-alternative">Alternativa a SecureCRT</a> y <a href="/es/xshell-alternative">alternativa a Xshell</a>, para otros clientes SSH de Windows</li>
       </ul>
-      <p data-i18n="fact" class="updated">Última actualización: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p data-i18n="fact" class="updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -190,12 +184,13 @@
           <h2 class="footer-h">Sitio</h2>
           <ul>
             <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/features">Funciones</a></li>
             <li><a href="/es/docs/">Documentación</a></li>
             <li><a href="/es/alternatives">Comparativa</a></li>
             <li><a href="/es/free">Gratuito para siempre</a></li>
             <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/articles/mobaxterm-for-mac">Alternativas a MobaXterm para Mac comparadas</a></li>
             <li><a href="/es/docs/guides/">Guías</a></li>
-            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
             <li><a href="/es/faq">Preguntas frecuentes</a></li>
             <li><a href="/es/news">Noticias</a></li>
             <li><a href="/es/docs/changelog">Notas de la versión</a></li>
@@ -227,7 +222,7 @@
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>PuTTY es una marca de sus propietarios; MyXterm no está afiliado a ninguno de ellos ni cuenta con su respaldo o patrocinio. Se mencionan solo para describir la compatibilidad y las diferencias.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

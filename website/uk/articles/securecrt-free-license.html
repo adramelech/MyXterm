@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm на Mac: SSH-сесія, розділена на дві панелі, поруч із панеллю Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сесій, SSH-термінал і панель Files (SFTP) в одному вікні.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Безкоштовна ліцензія SecureCRT: ознайомчий період | MyXterm">
   <meta name="twitter:description" content="Чи є безкоштовна ліцензія SecureCRT? 30-денний ознайомчий період VanDyke, чому ключі з GitHub — піратство й ризик, і клієнти з відкритим кодом на GitHub.">
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Статті", "item": "https://myxterm.org/uk/articles/"}, {"@type": "ListItem", "position": 3, "name": "Безкоштовна ліцензія SecureCRT", "item": "https://myxterm.org/uk/articles/securecrt-free-license"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Чи є безкоштовна ліцензія SecureCRT? Ознайомчий період, ключі на GitHub і безкоштовні варіанти", "description": "Чи є безкоштовна ліцензія SecureCRT? 30-денний ознайомчий період VanDyke, чому ключі з GitHub — піратство й ризик, і клієнти з відкритим кодом на GitHub.", "datePublished": "2026-12-14", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/uk/"}, "mainEntityOfPage": "https://myxterm.org/uk/articles/securecrt-free-license", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Чи є безкоштовна ліцензія SecureCRT? Ознайомчий період, ключі на GitHub і безкоштовні варіанти", "description": "Чи є безкоштовна ліцензія SecureCRT? 30-денний ознайомчий період VanDyke, чому ключі з GitHub — піратство й ризик, і клієнти з відкритим кодом на GitHub.", "datePublished": "2026-12-14", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/uk/"}, "mainEntityOfPage": "https://myxterm.org/uk/articles/securecrt-free-license", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи SecureCRT безкоштовний?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Це комерційна програма. Її можна безкоштовно оцінювати 30 днів з усіма функціями; після цього потрібна ліцензія."}}, {"@type": "Question", "name": "Чи можна продовжити ознайомчий період SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "На сторінці VanDyke про ознайомчі ліцензії сказано звернутися до відділу продажів VanDyke за дозволом та інструкціями."}}, {"@type": "Question", "name": "Чи є безкоштовна ліцензія SecureCRT для студентів?", "acceptedAnswer": {"@type": "Answer", "text": "На сторінці цін VanDyke є окремий розділ для державних і освітніх покупців, але цін там не наведено. Запитайте VanDyke напряму."}}, {"@type": "Question", "name": "Чи є MyXterm на GitHub?", "acceptedAnswer": {"@type": "Answer", "text": "Так, на github.com/adramelech/MyXterm: вихідний код, релізи й трекер завдань."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/uk/">MyXterm</a>
       <nav class="site-nav" aria-label="Основна навігація">
         <ul>
+          <li><a href="/uk/features">Функції</a></li>
           <li><a href="/uk/docs/">Документація</a></li>
           <li><a href="/uk/articles/" aria-current="true">Статті</a></li>
           <li><a href="/uk/alternatives">Порівняння</a></li>
@@ -70,11 +71,12 @@
       <button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Мова: Українська UK"><span class="lang-name" lang="uk">Українська</span><span class="lang-code" aria-hidden="true">UK</span></summary><nav aria-label="Мова"><a class="lang-link" href="/articles/securecrt-free-license" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/securecrt-free-license" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/securecrt-free-license" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/securecrt-free-license" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/securecrt-free-license" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/securecrt-free-license" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/securecrt-free-license" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/securecrt-free-license" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/zh-cn/articles/securecrt-free-license" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/uk/download">Завантажити</a>
-      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/features">Функції</a><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Випуск MyXterm 1.0.0 заплановано на 27 грудня 2026 року. Ці сторінки вже описують його. До того можна завантажити 0.1.5: у ній є ще не все, про що тут написано.</p><!-- coming:end -->
       <p class="i18n-note" role="note">Трекер завдань (issues) на GitHub — англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
       <p class="breadcrumbs"><a href="/uk/">Головна</a> / <a href="/uk/articles/">Статті</a> / Безкоштовна ліцензія SecureCRT</p>
       <article class="doc guide">
@@ -131,12 +133,12 @@
       <h2 id="myxterm">MyXterm: безкоштовно і нічого не треба активувати</h2>
       <p data-i18n="fact">MyXterm&nbsp;— безкоштовний SSH-, Telnet- і serial-клієнт та менеджер підключень з відкритим кодом (Apache-2.0) для Windows, macOS і Linux, який відкрито розробляють на <a href="https://github.com/adramelech/MyXterm">github.com/adramelech/MyXterm</a>. Редакція одна, з усіма функціями: без ліцензійного ключа, без ознайомчого періоду, без облікового запису, і компанія може розгорнути його для кожного інженера.</p>
       <ul data-i18n="fact">
-        <li>SSH із вбудованим рушієм або системним OpenSSH, Telnet і serial-консолі з BREAK і пресетами виробників <span class="st st-partial">частково</span> <span class="id">SSH-001</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span>.</li>
-        <li>Панель Files на власному підключенні SSH-вкладки <span class="st st-partial">частково</span> <span class="id">SFTP-003</span>.</li>
-        <li>Одна команда на багатьох хостах, починаючи з контрольного (canary) хоста <span class="st st-partial">частково</span> <span class="id">AUTO-002</span>.</li>
-        <li>Імпорт сесій SSH2 із SecureCRT з XML-експорту або з папки Config; збережені паролі ніколи не зчитуються <span class="st st-partial">частково</span> <span class="id">SESS-008</span>.</li>
+        <li>SSH із вбудованим рушієм або системним OpenSSH, Telnet і serial-консолі з BREAK і профілями виробників.</li>
+        <li>Панель Files на власному підключенні SSH-вкладки.</li>
+        <li>Одна команда на багатьох хостах, починаючи з контрольного (canary) хоста.</li>
+        <li>Імпорт сесій SSH2 із SecureCRT з XML-експорту або з папки Config; збережені паролі ніколи не зчитуються.</li>
       </ul>
-      <p data-i18n="fact">Чого він поки не вміє: немає скриптів <span class="st st-planned">заплановано</span> <span class="id">AUTO-001</span>, панелі кнопок (button bar), Telnet/TLS і SSH-1. Його останній стабільний реліз&nbsp;— <data class="rel" value="v0.1.5">v0.1.5</data>; збірки для Windows і Linux ще не мають підпису коду, а serial і Telnet ще не перевіряли на реальних мережевих пристроях.</p>
+      <p data-i18n="fact">Чого він поки не вміє: немає скриптів, панелі кнопок (з версії 1.0.0 є список збережених команд), Telnet/TLS і SSH-1. Його останній стабільний реліз: <data class="rel" value="v0.1.5">v0.1.5</data>; збірки для Windows і Linux ще не підписані, а serial і Telnet ще не перевіряли на реальних мережевих пристроях.</p>
       <p class="actions"><a class="btn btn-primary" href="/uk/download">Завантажити MyXterm</a> <a class="btn" href="/uk/securecrt-alternative">Порівняння SecureCRT і MyXterm</a></p>
 
       <h2 id="faq">Поширені запитання</h2>
@@ -151,7 +153,7 @@
       <p>Вам чогось бракує, і через це ви залишаєтеся на SecureCRT? Почніть обговорення в <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> або <a href="https://github.com/adramelech/MyXterm/issues">створіть завдання (issue)</a>.</p>
 
       <h2 id="sources">Джерела</h2>
-      <p data-i18n="fact" class="small muted">Прочитано 14&nbsp;грудня 2026&nbsp;р. Виробники змінюють свої сторінки, ціни й ліцензії; перш ніж вирішувати, перевірте джерело. Статуси MyXterm взято з <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> того самого дня; <q>частково</q> означає, що функція працює в застосунку, але ще не відповідає всім своїм критеріям приймання.</p>
+      <p data-i18n="fact" class="small muted">Прочитано 14&nbsp;грудня 2026&nbsp;р. Виробники змінюють свої сторінки, ціни й ліцензії; перш ніж вирішувати, перевірте джерело.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-vd-product">Сторінка продукту SecureCRT: <a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a></li>
         <li id="s-vd-eval">VanDyke про ознайомчі ліцензії: <a href="https://www.vandyke.com/support/about_evaluation.html">vandyke.com/support/about_evaluation.html</a></li>
@@ -159,7 +161,7 @@
         <li id="s-gh">Репозиторії та їхні ліцензії: <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a>, <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a>, <a href="https://github.com/mRemoteNG/mRemoteNG">github.com/mRemoteNG/mRemoteNG</a>, <a href="https://github.com/adramelech/MyXterm">github.com/adramelech/MyXterm</a></li>
         <li id="s-windterm">README WindTerm: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
       </ol>
-      <p class="updated">Оновлено <time datetime="2026-12-16">16.12.2026</time></p>
+      <p class="updated">Оновлено <time datetime="2026-12-26">26.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -171,13 +173,14 @@
           <h2 class="footer-h">Сайт</h2>
           <ul>
             <li><a href="/uk/download">Завантажити</a></li>
+            <li><a href="/uk/features">Функції</a></li>
             <li><a href="/uk/docs/">Документація</a></li>
             <li><a href="/uk/alternatives">Порівняння</a></li>
             <li><a href="/uk/free">Безкоштовно назавжди</a></li>
             <li><a href="/uk/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/uk/articles/mobaxterm-for-mac">MobaXterm для Mac: порівняння аналогів</a></li>
             <li><a href="/uk/docs/guides/">Посібники</a></li>
             <li><a href="/uk/articles/">Статті</a></li>
-            <li><a href="/uk/termius-securecrt-alternative">Альтернатива Termius і SecureCRT</a></li>
             <li><a href="/uk/faq">FAQ</a></li>
             <li><a href="/uk/news">Новини</a></li>
             <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
@@ -209,7 +212,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, SecureFX, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden і KeePassXC&nbsp;— торговельні марки їхніх власників; MyXterm не пов’язаний із жодним із них, і жоден із них не схвалює й не спонсорує MyXterm. Їх згадано лише для опису сумісності та відмінностей.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-16">16.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

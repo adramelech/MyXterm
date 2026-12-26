@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="רישיון SecureCRT חינמי: ניסיון ואפשרויות חינמיות | MyXterm">
   <meta name="twitter:description" content="האם יש רישיון SecureCRT חינמי? ניסיון של 30 יום מ־VanDyke, למה מפתחות SecureCRT ב־GitHub הם פיראטיים ומסוכנים, ולקוחות קוד פתוח ב־GitHub.">
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "רישיון SecureCRT חינמי", "item": "https://myxterm.org/he/articles/securecrt-free-license"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "האם יש רישיון SecureCRT חינמי? הניסיון, מפתחות ב־GitHub ואפשרויות חינמיות", "description": "האם יש רישיון SecureCRT חינמי? ניסיון של 30 יום מ־VanDyke, למה מפתחות SecureCRT ב־GitHub הם פיראטיים ומסוכנים, ולקוחות קוד פתוח ב־GitHub.", "datePublished": "2026-12-14", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/securecrt-free-license", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "האם יש רישיון SecureCRT חינמי? הניסיון, מפתחות ב־GitHub ואפשרויות חינמיות", "description": "האם יש רישיון SecureCRT חינמי? ניסיון של 30 יום מ־VanDyke, למה מפתחות SecureCRT ב־GitHub הם פיראטיים ומסוכנים, ולקוחות קוד פתוח ב־GitHub.", "datePublished": "2026-12-14", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/securecrt-free-license", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "האם SecureCRT חינמי?", "acceptedAnswer": {"@type": "Answer", "text": "לא. זו תוכנה מסחרית. אפשר להעריך אותה בחינם ל־30 יום, עם כל היכולות; אחרי זה צריך רישיון."}}, {"@type": "Question", "name": "אפשר להאריך את הניסיון של SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "בעמוד ההערכה של VanDyke כתוב לפנות למכירות של VanDyke כדי לבקש אישור והוראות."}}, {"@type": "Question", "name": "האם יש רישיון SecureCRT חינמי לסטודנטים?", "acceptedAnswer": {"@type": "Answer", "text": "בעמוד המחירים של VanDyke יש חלק נפרד לרוכשים ממשלתיים ואקדמיים, אבל אין בו מחירים. שאלו את VanDyke ישירות."}}, {"@type": "Question", "name": "האם MyXterm נמצא ב־GitHub?", "acceptedAnswer": {"@type": "Answer", "text": "כן, בכתובת github.com/adramelech/MyXterm, עם קוד המקור, הגרסאות ומערכת ה־issues."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="ראשי">
         <ul>
+          <li><a href="/he/features">יכולות</a></li>
           <li><a href="/he/docs/">תיעוד</a></li>
           <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
           <li><a href="/he/alternatives">השוואה</a></li>
@@ -70,11 +71,12 @@
       <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/securecrt-free-license" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/securecrt-free-license" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/securecrt-free-license" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/securecrt-free-license" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/securecrt-free-license" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/securecrt-free-license" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/securecrt-free-license" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/securecrt-free-license" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/securecrt-free-license" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/he/download">הורדה</a>
-      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/features">יכולות</a><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 מתוכננת ל־27 בדצמבר 2026. הדפים כאן כבר מתארים אותה. עד אז אפשר להוריד את 0.1.5, שעדיין אין בה את כל מה שמוצג כאן.</p><!-- coming:end -->
       <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
       <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / רישיון <bdi dir="ltr">SecureCRT</bdi> חינמי</p>
       <article class="doc guide">
@@ -131,12 +133,12 @@
       <h2 id="myxterm"><bdi dir="ltr">MyXterm</bdi>: חינמי, בלי שום דבר להפעיל</h2>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא לקוח <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">Telnet</bdi> וחיבור סריאלי ומנהל חיבורים חינמי ובקוד פתוח <bdi dir="ltr">(Apache-2.0)</bdi> ל־<bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi> ו־<bdi dir="ltr">Linux</bdi>, שמפותח בגלוי ב־<a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">github.com/adramelech/MyXterm</bdi></a>. יש מהדורה אחת עם כל היכולות: בלי מפתח רישיון, בלי תקופת הערכה, בלי חשבון, וחברה רשאית לפרוס אותו לכל מהנדס.</p>
       <ul data-i18n="fact">
-        <li><bdi dir="ltr">SSH</bdi> עם מנוע מובנה או עם <bdi dir="ltr">OpenSSH</bdi> של המערכת, וקונסולות <bdi dir="ltr">Telnet</bdi> וקונסולות טוריות עם <bdi dir="ltr">BREAK</bdi> וערכות מוגדרות מראש לפי יצרן <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-001</bdi></span> <span class="id"><bdi dir="ltr">PROTO-001</bdi></span> <span class="id"><bdi dir="ltr">SER-001</bdi></span>.</li>
-        <li>חלונית <bdi dir="ltr">Files</bdi> על החיבור של לשונית ה־<bdi dir="ltr">SSH</bdi> עצמה <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SFTP-003</bdi></span>.</li>
-        <li>הרצת פקודה אחת על הרבה <bdi dir="ltr">hosts</bdi>, החל ב־<bdi dir="ltr">host canary</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">AUTO-002</bdi></span>.</li>
-        <li>ייבוא של <bdi dir="ltr">sessions</bdi> מסוג <bdi dir="ltr">SecureCRT SSH2</bdi> מייצוא <bdi dir="ltr">XML</bdi> או מתיקיית <bdi dir="ltr">Config</bdi>; סיסמאות שמורות לעולם לא נקראות <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-008</bdi></span>.</li>
+        <li><bdi dir="ltr">SSH</bdi> עם מנוע מובנה או עם <bdi dir="ltr">OpenSSH</bdi> של המערכת, <bdi dir="ltr">Telnet</bdi> וקונסולות טוריות עם <bdi dir="ltr">BREAK</bdi> ו־<bdi dir="ltr">presets</bdi> לפי יצרן.</li>
+        <li>חלונית <bdi dir="ltr">Files</bdi> על החיבור של לשונית ה־<bdi dir="ltr">SSH</bdi> עצמה.</li>
+        <li>הרצת פקודה אחת על הרבה <bdi dir="ltr">hosts</bdi>, החל ב־<bdi dir="ltr">host</bdi> מסוג <bdi dir="ltr">canary</bdi>.</li>
+        <li>ייבוא של <bdi dir="ltr">sessions</bdi> מסוג <bdi dir="ltr">SSH2</bdi> מ־<bdi dir="ltr">SecureCRT</bdi> מייצוא <bdi dir="ltr">XML</bdi> או מתיקיית <bdi dir="ltr">Config</bdi>; סיסמאות שמורות אף פעם לא נקראות.</li>
       </ul>
-      <p data-i18n="fact">מה שהוא עדיין לא עושה: אין סקריפטים <span class="st st-planned"><bdi dir="ltr">planned</bdi></span> <span class="id"><bdi dir="ltr">AUTO-001</bdi></span>, אין <bdi dir="ltr">button bar</bdi>, אין <bdi dir="ltr">Telnet/TLS</bdi> ואין <bdi dir="ltr">SSH-1</bdi>. הגרסה היציבה האחרונה שלו היא <data class="rel" value="v0.1.5">v0.1.5</data>; ה־<bdi dir="ltr">builds</bdi> של <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> עדיין לא חתומים דיגיטלית, ו־<bdi dir="ltr">Telnet</bdi> וחיבור סריאלי לא נבדקו על מכשירי רשת אמיתיים.</p>
+      <p data-i18n="fact">מה שהוא עדיין לא עושה: אין סקריפטים, אין סרגל כפתורים (מגרסה 1.0.0 יש רשימה של פקודות שמורות), אין <bdi dir="ltr">Telnet/TLS</bdi> ואין <bdi dir="ltr">SSH-1</bdi>. הגרסה היציבה האחרונה שלו היא <data class="rel" value="v0.1.5">v0.1.5</data>; ה־<bdi dir="ltr">builds</bdi> ל־<bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">Linux</bdi> עדיין לא חתומים דיגיטלית, וחיבור טורי ו־<bdi dir="ltr">Telnet</bdi> לא נבדקו על התקני רשת אמיתיים.</p>
       <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/securecrt-alternative"><bdi dir="ltr">SecureCRT</bdi> ו־<bdi dir="ltr">MyXterm</bdi> בהשוואה</a></p>
 
       <h2 id="faq">שאלות נפוצות</h2>
@@ -151,7 +153,7 @@
       <p>חסר משהו שמשאיר אתכם ב־<bdi dir="ltr">SecureCRT</bdi>? פתחו דיון ב־<a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">GitHub Discussions</bdi></a> או <a href="https://github.com/adramelech/MyXterm/issues">פתחו <bdi dir="ltr">issue</bdi></a>.</p>
 
       <h2 id="sources">מקורות</h2>
-      <p data-i18n="fact" class="small muted">נקרא ב־14 בדצמבר 2026. ספקים משנים עמודים, מחירים ורישיונות; בדקו את המקור לפני שאתם מחליטים. הסטטוסים של <bdi dir="ltr">MyXterm</bdi> לקוחים מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> מאותו יום; <q><bdi dir="ltr">partial</bdi></q> אומר שזה עובד באפליקציה אבל עדיין לא עומד בכל קריטריוני הקבלה שלו.</p>
+      <p data-i18n="fact" class="small muted">נקרא ב־14 בדצמבר 2026. ספקים משנים את הדפים, המחירים והרישיונות שלהם; בדקו את המקור לפני שאתם מחליטים.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-vd-product">עמוד המוצר של <bdi dir="ltr">SecureCRT</bdi>: <a href="https://www.vandyke.com/products/securecrt/"><bdi dir="ltr">vandyke.com/products/securecrt</bdi></a></li>
         <li id="s-vd-eval"><bdi dir="ltr">VanDyke</bdi>, על רישיונות הערכה: <a href="https://www.vandyke.com/support/about_evaluation.html"><bdi dir="ltr">vandyke.com/support/about_evaluation.html</bdi></a></li>
@@ -159,7 +161,7 @@
         <li id="s-gh">מאגרים והרישיונות שלהם: <a href="https://github.com/Eugeny/tabby"><bdi dir="ltr">github.com/Eugeny/tabby</bdi></a>, <a href="https://github.com/electerm/electerm"><bdi dir="ltr">github.com/electerm/electerm</bdi></a>, <a href="https://github.com/mRemoteNG/mRemoteNG"><bdi dir="ltr">github.com/mRemoteNG/mRemoteNG</bdi></a>, <a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">github.com/adramelech/MyXterm</bdi></a></li>
         <li id="s-windterm">ה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">WindTerm</bdi>: <a href="https://github.com/kingToolbox/WindTerm"><bdi dir="ltr">github.com/kingToolbox/WindTerm</bdi></a></li>
       </ol>
-      <p class="updated">עודכן לאחרונה <time datetime="2026-12-16">16.12.2026</time></p>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-26">26.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -171,13 +173,14 @@
           <h2 class="footer-h">האתר</h2>
           <ul>
             <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/features">יכולות</a></li>
             <li><a href="/he/docs/">תיעוד</a></li>
             <li><a href="/he/alternatives">השוואה</a></li>
             <li><a href="/he/free">חינמי לתמיד</a></li>
             <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> למק: השוואת חלופות</a></li>
             <li><a href="/he/docs/guides/">מדריכים</a></li>
             <li><a href="/he/articles/">מאמרים</a></li>
-            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/he/faq">שאלות נפוצות</a></li>
             <li><a href="/he/news">חדשות</a></li>
             <li><a href="/he/docs/changelog">הערות גרסה</a></li>
@@ -209,7 +212,7 @@
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
       <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">SecureFX</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
       <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
-      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-16">16.12.2026</time></p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

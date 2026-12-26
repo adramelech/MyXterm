@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm no Mac: uma sessão SSH dividida em dois painéis ao lado do painel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm no Mac: a árvore de sessões, um terminal SSH e o painel Files (SFTP) em uma só janela.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Painel lateral SFTP ao lado do terminal SSH | MyXterm">
   <meta name="twitter:description" content="Navegue, edite e copie arquivos ao lado de uma sessão SSH sem segundo login: como funciona um painel lateral SFTP e o que conferir antes de confiar nele.">
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://myxterm.org/pt-br/"}, {"@type": "ListItem", "position": 2, "name": "Artigos", "item": "https://myxterm.org/pt-br/articles/"}, {"@type": "ListItem", "position": 3, "name": "Painel lateral SFTP", "item": "https://myxterm.org/pt-br/articles/sftp-side-panel-ssh-terminal"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SFTP ao lado do terminal SSH: um painel lateral para arquivos e como usá-lo com segurança", "description": "Navegue, edite e copie arquivos ao lado de uma sessão SSH sem segundo login: como funciona um painel lateral SFTP e o que conferir antes de confiar nele.", "datePublished": "2026-12-21", "dateModified": "2026-12-21", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}, "mainEntityOfPage": "https://myxterm.org/pt-br/articles/sftp-side-panel-ssh-terminal", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SFTP ao lado do terminal SSH: um painel lateral para arquivos e como usá-lo com segurança", "description": "Navegue, edite e copie arquivos ao lado de uma sessão SSH sem segundo login: como funciona um painel lateral SFTP e o que conferir antes de confiar nele.", "datePublished": "2026-12-21", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}, "mainEntityOfPage": "https://myxterm.org/pt-br/articles/sftp-side-panel-ssh-terminal", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "O Google Analytics está ativado neste navegador.", "analytics_off": "Você desativou: o Google Analytics está desligado neste navegador.", "analytics_gpc": "O seu navegador envia o Global Privacy Control, então o Google Analytics está desligado.", "analytics_opt_out": "Desativar a análise", "analytics_opt_in": "Reativar a análise"}</script>
 </head>
 <body>
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/pt-br/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/pt-br/features">Recursos</a></li>
           <li><a href="/pt-br/docs/">Documentação</a></li>
           <li><a href="/pt-br/articles/" aria-current="true">Artigos</a></li>
           <li><a href="/pt-br/alternatives">Comparação</a></li>
@@ -69,11 +70,12 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Português (Brasil) PT-BR"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-code" aria-hidden="true">PT-BR</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/sftp-side-panel-ssh-terminal" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/sftp-side-panel-ssh-terminal" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/sftp-side-panel-ssh-terminal" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/sftp-side-panel-ssh-terminal" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/sftp-side-panel-ssh-terminal" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/sftp-side-panel-ssh-terminal" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ru/articles/sftp-side-panel-ssh-terminal" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/sftp-side-panel-ssh-terminal" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/sftp-side-panel-ssh-terminal" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/pt-br/download">Baixar</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/features">Recursos</a><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">O MyXterm 1.0.0 está previsto para 27 de dezembro de 2026. Estas páginas já o descrevem. Até lá, você pode baixar a 0.1.5, que ainda não tem tudo o que aparece aqui.</p><!-- coming:end -->
       <p class="i18n-note" role="note">O rastreador de issues no GitHub está em inglês. As issues são lidas em inglês (em russo também são aceitas).</p>
       <p class="breadcrumbs"><a href="/pt-br/">Início</a> / <a href="/pt-br/articles/">Artigos</a> / Painel lateral SFTP</p>
       <article class="doc guide">
@@ -85,7 +87,7 @@
 
       <p>A maioria dos administradores move arquivos com um cliente SFTP separado ou com <code>scp</code> digitado à mão. As duas coisas funcionam, mas significam uma segunda conexão: mais um pedido de senha ou MFA, mais um jump host para configurar e mais uma chance de escolher o servidor errado numa lista. Um painel ao lado do terminal elimina esse passo. Este artigo explica como esse painel funciona, que tarefas do dia a dia ele agiliza e o que conferir antes de confiar nele em hosts de produção.</p>
 
-      <nav class="on-this-page" aria-label="Nesta página"><strong>Nesta página</strong><ul><li><a href="#why">Por que um painel ao lado do terminal</a></li><li><a href="#binding">A regra: o painel fica no seu host</a></li><li><a href="#workflows">Tarefas do dia a dia</a></li><li><a href="#safe">Como é uma transferência segura</a></li><li><a href="#no-sftp">Equipamentos sem SFTP</a></li><li><a href="#myxterm">O que o MyXterm faz</a></li><li><a href="#limits">O que o MyXterm ainda não faz</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="Nesta página"><strong>Nesta página</strong><ul><li><a href="#why">Por que um painel ao lado do terminal</a></li><li><a href="#binding">A regra: o painel fica no seu host</a></li><li><a href="#workflows">Tarefas do dia a dia</a></li><li><a href="#safe">Como é uma transferência segura</a></li><li><a href="#resume">Retomada e muitos arquivos pequenos</a></li><li><a href="#no-sftp">Equipamentos sem SFTP</a></li><li><a href="#myxterm">O que o MyXterm faz</a></li><li><a href="#limits">O que o MyXterm ainda não faz</a></li></ul></nav>
 
       <h2 id="why">Por que um painel ao lado do terminal</h2>
       <p>SFTP não é um protocolo à parte, com porta própria. É um subsistema que roda dentro de uma conexão SSH <a class="src" href="#s-sftp">[1]</a>. Um cliente que já tem uma conexão SSH aberta pode abrir mais um canal nela e falar SFTP por ali. Isso tem efeitos práticos:</p>
@@ -121,39 +123,63 @@
         <li><strong>Confirmações que citam o host.</strong> Um aviso de exclusão ou substituição deve mostrar o host, o caminho completo e quantos itens serão afetados, não só <q>Tem certeza?</q></li>
       </ul>
 
+      <h2 id="resume">Retomar um download interrompido e copiar muitos arquivos pequenos</h2>
+      <p>Um download grande que se interrompe em 90 % não precisa começar de novo. Na linha de comando, você tem três opções:</p>
+      <pre data-i18n="skip"><code>sftp admin@backup.example.com
+sftp&gt; reget /srv/images/disk.img
+
+rsync --partial --progress admin@backup.example.com:/srv/images/disk.img .
+
+lftp -e 'get -c /srv/images/disk.img; quit' sftp://admin@backup.example.com</code></pre>
+      <p data-i18n="fact">O <code>reget</code> continua no fim do arquivo parcial e não olha o que já está lá. O manual avisa que o resultado provavelmente ficará corrompido se as duas partes forem diferentes <a class="src" href="#s-sftp-man">[3]</a>. O <code>rsync --partial</code> mantém o arquivo parcial, compara-o com o do servidor e envia só o que difere <a class="src" href="#s-rsync">[4]</a>, então rode o mesmo comando de novo; ele precisa do rsync dos dois lados. O <code>lftp</code> continua do mesmo jeito com <code>get -c</code> <a class="src" href="#s-lftp">[5]</a>. Depois de <code>reget</code> ou <code>lftp</code>, compare você mesmo um <code>sha256sum</code> dos dois lados.</p>
+      <p data-i18n="fact">Milhares de arquivos pequenos são lentos por outro motivo: o SFTP faz várias perguntas ao servidor por arquivo. Um único fluxo evita isso:</p>
+      <pre data-i18n="skip"><code>ssh admin@web01.example.com 'tar cf - -C /srv/www site' | tar xf -</code></pre>
+      <p data-i18n="fact"><strong>No MyXterm,</strong> um download por SFTP que perdeu a conexão mantém o que já tinha, a partir de 1 MB, até você fechar a aba. <strong>Retry</strong> continua dali, e o arquivo só é salvo quando o SHA-256 é igual ao do servidor. Se o servidor não conseguir calculá-lo, o download recomeça. Envios e arquivos dentro de uma pasta sempre começam do início. As cópias podem ser pausadas e retomadas. Pastas com muitos arquivos pequenos vão sozinhas como um único fluxo <code>tar</code>: no nosso teste, 1.000 arquivos de 1 KB levaram menos de um segundo em vez de uns 25 com os checksums ativados <a class="src" href="#s-mx-log">[6]</a>. Se os seus servidores precisam registrar cada arquivo, desative isso em Settings › Files.</p>
+
+      <figure data-i18n="fact" class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-transfers-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-transfers-dark.webp"><img src="/assets/shots1120/v1-transfers-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="A lista de transferências no MyXterm com um download pausado, um envio em andamento e um arquivo concluído."></picture></a><figcaption>A lista de transferências. Dados de demonstração. <span class="view-hint">Ver a janela completa</span></figcaption></figure>
+
       <h2 id="no-sftp">Equipamentos sem SFTP</h2>
       <p>Muitos switches, roteadores e appliances recusam o subsistema SFTP, mas ainda aceitam SCP para um único arquivo, que é como firmware e configurações costumam ser copiados. Um cliente que recorre ao SCP permite mover esse arquivo sem navegar, e sem perder o terminal quando o SFTP é recusado.</p>
 
       <h2 id="myxterm">O que o MyXterm faz</h2>
       <p data-i18n="fact">O MyXterm é um gerenciador de conexões e terminal grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows. <strong><data class="rel" value="v0.1.5">v0.1.5</data> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></p>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-files.png"><img src="/assets/remote/ssh-files.png" width="1234" height="651" loading="lazy" decoding="async" alt="Uma sessão SSH dividida em dois painéis, com o painel Files aberto em /etc no servidor."></a><figcaption>SSH em dois painéis ao lado do painel Files, em um servidor de lab. <span class="view-hint">Ver a janela completa</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm: a árvore de sessões à esquerda, um terminal SSH no meio e o painel Files (SFTP) à direita."></picture></a><figcaption>Uma sessão SSH ao lado do painel Files. Dados de demonstração. <span class="view-hint">Ver a janela completa</span></figcaption></figure>
       <ul data-i18n="fact">
-        <li><strong>Painel Arquivos na própria conexão da aba.</strong> Sem segundo login; o cabeçalho mostra o host e o usuário a que ele está vinculado. <q>Acompanhar a pasta do terminal</q> vem desligado e só usa OSC 7 quando o host confere <span class="st st-partial">parcial</span> <span class="id">SFTP-003</span>.</li>
-        <li><strong>Downloads do seu jeito.</strong> Selecione vários itens, baixe pastas inteiras, escolha com <q>Baixar para…</q> qualquer pasta para a aba, ou defina uma pasta de download (ou perguntar a cada vez) nas Configurações <span class="st st-partial">parcial</span> <span class="id">SFTP-107</span>, <span class="st st-implemented">implementado</span> <span class="id">SFTP-109</span>.</li>
-        <li><strong>Edição no seu editor.</strong> F4 copia um arquivo de até 8 MiB para uma pasta privada e abre no editor escolhido nas Configurações. Ao salvar, um cartão oferece Enviar e avisa se o arquivo mudou no servidor <span class="st st-partial">parcial</span> <span class="id">SFTP-006</span>.</li>
-        <li><strong>Cópias verificadas.</strong> Cada transferência grava um arquivo temporário, confere o SHA-256 e só então substitui o destino. Nomes que já existem perguntam antes: substituir, pular, renomear ou só se for mais novo <span class="st st-partial">parcial</span> <span class="id">XFER-002</span> <span class="id">XFER-102</span>.</li>
+        <li><strong>Painel Files na própria conexão da aba.</strong> Sem segundo login; o cabeçalho mostra o host e o login a que ele está vinculado. <q>Follow terminal folder</q> vem desativado e só usa OSC 7 quando o host confere.</li>
+        <li><strong>Downloads do seu jeito.</strong> Selecione vários itens, baixe pastas inteiras, escolha com <q>Download to…</q> qualquer pasta para a aba ou defina uma pasta de download (ou perguntar a cada vez) em Settings.</li>
+        <li><strong>Edição no seu editor.</strong> F4 copia um arquivo de até 8 MiB para uma pasta privada e o abre no editor que você escolheu em Settings. Quando você salva, um cartão oferece Upload e avisa se o arquivo mudou no servidor.</li>
+        <li><strong>Pré-visualização.</strong> F3 mostra um arquivo remoto de texto, JSON, CSV ou imagem em uma aba, somente leitura, e não salva nada no seu computador.</li>
+        <li><strong>Arquivos como root.</strong> O botão de cadeado abre e salva arquivos avulsos que a sua própria conta não pode alterar, como os de <code>/etc</code>. O sudo pede a senha no terminal; o painel fica vermelho e o modo termina depois de 10 minutos sem uso.</li>
+        <li><strong>Cópias verificadas.</strong> Cada transferência grava um arquivo temporário, confere o SHA-256 e só então substitui o destino. Nomes que já existem perguntam antes: substituir, pular, renomear ou só se for mais novo.</li>
         <li><strong>Proteção de produção.</strong> Excluir, chmod e substituir mostram o host e o caminho completo; em hosts marcados como PROD, Enter não é o padrão e é preciso confirmar uma segunda vez.</li>
-        <li><strong>Commander e Abrir um terminal aqui.</strong> Uma visão de dois painéis deste computador e do servidor pela mesma conexão, e um novo painel que começa na pasta que você está vendo <span class="st st-partial">parcial</span> <span class="id">SFTP-005</span> <span class="id">SFTP-105</span>.</li>
-        <li><strong>SCP quando o SFTP é recusado.</strong> Arquivos avulsos vão por SCP, e o terminal continua funcionando <span class="st st-partial">parcial</span> <span class="id">SFTP-002</span>.</li>
+        <li><strong>Commander e Open a terminal here.</strong> Uma visualização de dois painéis deste computador e do servidor pela mesma conexão, e um novo painel que começa na pasta que você está vendo. Shift+F2 marca o que um lado não tem ou tem mais antigo; subpastas não são comparadas.</li>
+        <li><strong>FTP e S3.</strong> Servidores sem SSH e buckets abrem em <a href="/pt-br/articles/ftp-s3-client-with-ssh">abas próprias</a>, não neste painel.</li>
+        <li><strong>SCP quando o SFTP é recusado.</strong> Arquivos avulsos vão por SCP, e o terminal continua funcionando.</li>
       </ul>
       <p>O que chegou em cada versão está nas <a href="/pt-br/docs/changelog">notas de versão</a>. Para pastas com centenas de hosts, veja <a href="/pt-br/docs/guides/manage-many-ssh-sessions">gerenciar muitas sessões SSH</a>; vindo do MobaXterm, veja a página <a href="/pt-br/mobaxterm-alternative">alternativa ao MobaXterm</a>.</p>
 
+      <figure data-i18n="fact" class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-preview-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-preview-dark.webp"><img src="/assets/shots1120/v1-preview-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Um arquivo JSON do servidor em uma aba de pré-visualização, com números de linha e cores."></picture></a><figcaption>F3 mostra um arquivo do servidor sem salvá-lo. Dados de demonstração. <span class="view-hint">Ver a janela completa</span></figcaption></figure>
+
       <h2 id="limits">O que o MyXterm ainda não faz</h2>
       <ul data-i18n="fact">
-        <li><strong>Sem janela de fila de transferências.</strong> Pausar, retomar, prioridades e limite de banda estão planejados <span class="id">XFER-001</span>.</li>
-        <li><strong>Sem navegação com sudo e sem sincronização de pastas.</strong> As duas estão planejadas <span class="id">SFTP-101</span> <span class="id">SFTP-103</span>.</li>
-        <li><strong>Arrastar arquivos para fora.</strong> No macOS, arquivos arrastados do painel para o Finder são baixados ali. No Windows e no Linux, soltar fora da janela oferece <q>Baixar para…</q> no lugar <span class="st st-in_progress">em andamento</span> <span class="id">SFTP-108</span>.</li>
-        <li><strong>Não testado à mão em todo lugar.</strong> A maior parte disso só tem testes automatizados; arrastar arquivos para fora não foi conferido à mão em nenhum sistema. Teste num host de testes antes de depender disso.</li>
+        <li><strong>Sem prioridades, sem limite de banda</strong> e sem histórico de transferências depois de reiniciar.</li>
+        <li><strong>Arquivos como root servem para edição.</strong> Não é possível excluir, renomear nem enviar. Não existe sincronização de pastas.</li>
+        <li><strong>Arrastar arquivos para fora.</strong> No macOS, arquivos arrastados do painel para o Finder são baixados ali. No Windows e no Linux, soltar fora da janela oferece <q>Download to…</q> no lugar.</li>
+        <li><strong>Testado principalmente no Windows 11.</strong> Envios, downloads, pausa e retomada, a pré-visualização e os arquivos como root foram testados lá com servidores Linux. Arrastar arquivos para fora não foi testado em nenhum sistema.</li>
       </ul>
-      <p class="actions"><a class="btn btn-primary" href="/pt-br/download">Baixar o MyXterm</a> <a class="btn" href="/pt-br/docs/features">Recursos e status</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/pt-br/download">Baixar o MyXterm</a> <a class="btn" href="/pt-br/docs/features">Status dos recursos por ID</a></p>
 
       <h2 id="sources">Fontes</h2>
-      <p data-i18n="fact" class="small muted">Consultado em 21 de dezembro de 2026. Os status do MyXterm vêm do <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> do mesmo dia; <q>parcial</q> significa que funciona no app, mas ainda não atende a todos os critérios de aceitação.</p>
+      <p data-i18n="fact" class="small muted">Lido em 21 de dezembro de 2026; as páginas de manual do sftp, rsync e lftp, em 26 de dezembro. O que o MyXterm faz corresponde à versão 1.0.0.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-sftp">Manual do OpenBSD, sftp(1): <a href="https://man.openbsd.org/sftp.1">man.openbsd.org/sftp.1</a></li>
         <li id="s-mx">MyXterm: SFTP-002 a SFTP-108, XFER-001, XFER-002 e XFER-102 no <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>; pull requests <a href="https://github.com/adramelech/MyXterm/pull/318">#318</a>, <a href="https://github.com/adramelech/MyXterm/pull/400">#400</a> e <a href="https://github.com/adramelech/MyXterm/pull/420">#420</a></li>
+        <li id="s-sftp-man">OpenSSH, página de manual do <code>sftp</code> (<code>reget</code>, <code>-a</code>): <a href="https://man.openbsd.org/sftp">man.openbsd.org/sftp</a></li>
+        <li id="s-rsync">Página de manual do rsync (<code>--partial</code>): <a href="https://download.samba.org/pub/rsync/rsync.1">download.samba.org/pub/rsync/rsync.1</a></li>
+        <li id="s-lftp">Página de manual do lftp (<code>get -c</code>): <a href="https://lftp.yar.ru/lftp-man.html">lftp.yar.ru/lftp-man.html</a></li>
+        <li id="s-mx-log">Changelog do MyXterm, versão 1.0.0: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
       </ol>
-      <p class="updated">Última atualização: <time datetime="2026-12-21">21/12/2026</time></p>
+      <p class="updated">Última atualização: <time datetime="2026-12-26">26/12/2026</time></p>
       </article>
     </div>
   </main>
@@ -165,13 +191,14 @@
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/pt-br/download">Download</a></li>
+            <li><a href="/pt-br/features">Recursos</a></li>
             <li><a href="/pt-br/docs/">Documentação</a></li>
             <li><a href="/pt-br/alternatives">Comparação</a></li>
             <li><a href="/pt-br/free">Grátis para sempre</a></li>
             <li><a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a></li>
+            <li><a href="/pt-br/articles/mobaxterm-for-mac">MobaXterm para Mac: alternativas comparadas</a></li>
             <li><a href="/pt-br/docs/guides/">Guias</a></li>
             <li><a href="/pt-br/articles/">Artigos</a></li>
-            <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
             <li><a href="/pt-br/faq">Perguntas</a></li>
             <li><a href="/pt-br/news">Novidades</a></li>
             <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
@@ -203,7 +230,7 @@
       <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
       <p>Rust e Cargo são marcas registradas da Rust Foundation. Docker é uma marca registrada da Docker, Inc.</p>
       <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
-      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-21">21/12/2026</time></p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

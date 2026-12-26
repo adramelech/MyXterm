@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="macOS 26 Tahoe 上的 X11 转发：XQuartz 修复情况 | MyXterm">
   <meta name="twitter:description" content="macOS 26 Tahoe 上的 X11 转发：哪些更新修复了 XQuartz 的问题，ssh -X 还是 ssh -Y，DISPLAY 和 xauth 错误，以及分步设置方法。">
@@ -47,8 +47,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "macOS 26 上的 X11 转发", "item": "https://myxterm.org/zh-cn/articles/x11-forwarding-macos-26-xquartz"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "macOS 26 Tahoe 上的 X11 转发：XQuartz 问题，以及如何让远程窗口显示出来", "description": "macOS 26 Tahoe 上的 X11 转发：哪些更新修复了 XQuartz 的问题，ssh -X 还是 ssh -Y，DISPLAY 和 xauth 错误，以及分步设置方法。", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/x11-forwarding-macos-26-xquartz", "image": "https://myxterm.org/assets/og-card.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "在 macOS 26 上我还需要 XQuartz 吗？", "acceptedAnswer": {"@type": "Answer", "text": "需要。macOS 自带没有 X 服务器，所以用 ssh -X 或 ssh -Y 转发的程序需要 XQuartz 来绘制窗口。XQuartz 2.8.6 于2026年7月14日发布。首次安装后，请注销并重新登录，以便设置 DISPLAY。"}}, {"@type": "Question", "name": "为什么我的 X11 窗口在 macOS Tahoe 上是黑的？", "acceptedAnswer": {"@type": "Answer", "text": "macOS 26.0 到 26.4 有一个 bug，会让 X11 窗口在调整大小后变黑或显示旧内容。Apple 在 macOS 26.5 中修复了它。另一个来自 Apple-DRI 扩展的 OpenGL 错误在 macOS 26.6 中修复。请先更新 macOS；改 SSH 设置没有用。"}}, {"@type": "Question", "name": "应该用 ssh -X 还是 ssh -Y？", "acceptedAnswer": {"@type": "Answer", "text": "先用 ssh -X，即不受信任的转发：远程程序受到限制，访问权限在20分钟后结束，除非你修改 ForwardX11Timeout。ssh -Y 即受信任的转发，只用于在这些限制下无法运行的程序，并且只用于你信任的服务器。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "macOS 26 Tahoe 上的 X11 转发：XQuartz 问题，以及如何让远程窗口显示出来", "description": "macOS 26 Tahoe 上的 X11 转发：哪些更新修复了 XQuartz 的问题，ssh -X 还是 ssh -Y，DISPLAY 和 xauth 错误，以及分步设置方法。", "datePublished": "2026-12-04", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/x11-forwarding-macos-26-xquartz", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "在 macOS 26 上我还需要 XQuartz 吗？", "acceptedAnswer": {"@type": "Answer", "text": "需要。macOS 自带没有 X 服务器，所以用 ssh -X 或 ssh -Y 转发的程序需要 XQuartz 来绘制窗口。XQuartz 2.8.7 于2026年12月7日发布。首次安装后，请注销并重新登录，以便设置 DISPLAY。"}}, {"@type": "Question", "name": "为什么我的 X11 窗口在 macOS Tahoe 上是黑的？", "acceptedAnswer": {"@type": "Answer", "text": "macOS 26.0 到 26.4 有一个 bug，会让 X11 窗口在调整大小后变黑或显示旧内容。Apple 在 macOS 26.5 中修复了它。另一个来自 Apple-DRI 扩展的 OpenGL 错误在 macOS 26.6 中修复。请先更新 macOS；改 SSH 设置没有用。"}}, {"@type": "Question", "name": "应该用 ssh -X 还是 ssh -Y？", "acceptedAnswer": {"@type": "Answer", "text": "先用 ssh -X，即不受信任的转发：远程程序受到限制，访问权限在20分钟后结束，除非你修改 ForwardX11Timeout。ssh -Y 即受信任的转发，只用于在这些限制下无法运行的程序，并且只用于你信任的服务器。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -70,18 +71,19 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/x11-forwarding-macos-26-xquartz" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/x11-forwarding-macos-26-xquartz" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/x11-forwarding-macos-26-xquartz" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/x11-forwarding-macos-26-xquartz" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/x11-forwarding-macos-26-xquartz" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/x11-forwarding-macos-26-xquartz" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/x11-forwarding-macos-26-xquartz" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/x11-forwarding-macos-26-xquartz" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/x11-forwarding-macos-26-xquartz" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / macOS 26 上的 X11 转发</p>
       <article class="doc guide">
       <h1>macOS 26 Tahoe 上的 X11 转发：XQuartz 问题，以及如何让远程窗口显示出来</h1>
       <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-04">2026-12-04</time> · <a href="/zh-cn/articles/">全部文章</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>简短回答。</strong>macOS 自带没有 X 服务器，所以要显示远程 X11 窗口就需要 XQuartz。macOS 26（Tahoe）让它出了两个问题：调整大小后窗口变黑，Apple 在 macOS 26.5 中修复；OpenGL 程序报 <code>Apple-DRI</code> 错误，在 macOS 26.6 中修复。所以请把 macOS 更新到 26.6 或更高版本，安装 XQuartz 2.8.6，注销并重新登录一次，然后用 <code>ssh -X</code> 连接（需要完整访问你显示器的程序则用 <code>ssh -Y</code>）。</p>
+        <p data-i18n="fact"><strong>简短回答。</strong>macOS 自带没有 X 服务器，所以要显示远程 X11 窗口就需要 XQuartz。macOS 26（Tahoe）让它出了两个问题：调整大小后窗口变黑，Apple 在 macOS 26.5 中修复；OpenGL 程序报 <code>Apple-DRI</code> 错误，在 macOS 26.6 中修复。所以请把 macOS 更新到 26.6 或更高版本，安装 XQuartz 2.8.7，注销并重新登录一次，然后用 <code>ssh -X</code> 连接（需要完整访问你显示器的程序则用 <code>ssh -Y</code>）。</p>
       </div>
       <pre data-i18n="skip"><code>ssh -X user@server.example.com
 echo $DISPLAY        # on the server: something like localhost:10.0
@@ -92,7 +94,7 @@ xclock               # or xeyes: a window should open on the Mac</code></pre>
       <h2 id="setup">分步设置</h2>
       <ol data-i18n="fact">
         <li><strong>更新 macOS。</strong>重绘问题在 26.5 中消失，OpenGL 问题在 26.6 中消失，两者都是 Apple 修改了系统，而不是 XQuartz 更新的结果 <a class="src" href="#s-438">[1]</a> <a class="src" href="#s-446">[2]</a>。</li>
-        <li><strong>安装 XQuartz 2.8.6</strong>（2026年7月14日），这是自2023年1月的 2.8.5 以来的第一个稳定版，从 xquartz.org 获取 <a class="src" href="#s-xq286">[3]</a>。</li>
+        <li>从 xquartz.org <strong>安装 XQuartz 2.8.7</strong>（2026年12月7日） <a class="src" href="#s-xq287">[5]</a>。</li>
         <li><strong>注销并重新登录一次。</strong>首次安装后，发行说明要求这样做，以便设置 <code>DISPLAY</code> 变量 <a class="src" href="#s-xq286">[3]</a>。</li>
         <li><strong>检查 Mac 端。</strong>在“终端”中运行 <code>echo $DISPLAY</code>，应输出以 <code>org.xquartz:0</code> 结尾的路径。程序第一次使用 XQuartz 时，它会自动启动。</li>
         <li><strong>检查服务器端。</strong><code>sshd_config</code> 中需要有 <code>X11Forwarding yes</code>，并且服务器上必须安装 <code>xauth</code> 程序。</li>
@@ -120,7 +122,7 @@ xclock               # or xeyes: a window should open on the Mac</code></pre>
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact">XQuartz 上的 OpenGL 仍然是薄弱环节。2026年11月有用户反馈，在 macOS 26.7 和 XQuartz 2.8.6 上，一个 OpenGL 程序不刷新，而普通 X 程序正常 <a class="src" href="#s-438">[1]</a>。2026年11月25日发布的预发布版 XQuartz 2.8.7_rc1 更新了 Mesa，附带针对 macOS 26 某个 bug 的变通办法，该 bug 可能导致 OpenGL 表面错位 <a class="src" href="#s-xq287">[5]</a>。它是候选版本，只有受影响时才值得试用。</p>
+      <p data-i18n="fact">XQuartz 上的 OpenGL 是长期以来最薄弱的环节。2026年12月7日的 XQuartz 2.8.7 绕过了一个可能使 OpenGL 表面错位的 macOS 26 缺陷，在 macOS 26.0 至 26.5 上选用另一个 OpenGL 驱动，并修复了几处崩溃 <a class="src" href="#s-xq287">[5]</a>。如果 OpenGL 程序不刷新，先更新 XQuartz。</p>
 
       <h2 id="tahoe">Tahoe 里出了什么问题，何时修复</h2>
       <ul data-i18n="fact">
@@ -130,16 +132,17 @@ xclock               # or xeyes: a window should open on the Mac</code></pre>
         <li><strong>2026年5月：</strong>用户确认该问题在 macOS 26.5 中已经消失，XQuartz 维护者于2026年5月18日关闭了该 issue <a class="src" href="#s-438">[1]</a>。AFNI 表示，它在1月已就此问题向 Apple 提交了报告 <a class="src" href="#s-afni">[6]</a>。</li>
         <li><strong>2026年7月14日：</strong>XQuartz 2.8.6 发布 <a class="src" href="#s-xq286">[3]</a>。</li>
         <li><strong>2026年7月28日：</strong>XQuartz 维护者报告，自2025年9月起一直未解决的 OpenGL bug 已在 macOS 26.6 的系统中修复 <a class="src" href="#s-446">[2]</a>。</li>
+        <li><strong>2026年12月7日：</strong>XQuartz 2.8.7 发布，带来更多针对 macOS 26 的修复 <a class="src" href="#s-xq287">[5]</a>。</li>
       </ul>
       <p>给明年 macOS 的教训：系统升级后 X11 出问题时，先看 XQuartz 的 issue 跟踪页，再去改 SSH 设置。这两个 bug 都与 SSH 无关。</p>
 
       <h2 id="myxterm">macOS 上 MyXterm 的 X11 转发</h2>
-      <p data-i18n="fact">MyXterm 是我们开发的免费开源 SSH 客户端，最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>。它支持转发 X11 <span class="st st-partial">部分完成</span> <span class="id">SSH-018</span>，但内部没有 X 服务器：在 Mac 上需要 XQuartz，和终端里的 <code>ssh</code> 一样。绘制由 XQuartz 和 macOS 完成，所以上面两个 Tahoe bug 在任何 SSH 客户端里表现都一样，MyXterm 不会修复也不会绕过它们。</p>
+      <p data-i18n="fact">MyXterm 是我们开发的免费开源 SSH 客户端；最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>。在 Mac 上它内部没有 X 服务器：像“终端”中的 <code>ssh</code> 一样需要 XQuartz。绘制由 XQuartz 和 macOS 完成，因此上述两个 Tahoe 缺陷在任何 SSH 客户端中表现都一样，MyXterm 不修复也不绕过它们。Windows 版 MyXterm 可以启动自己的实验性 X 服务器；见 <a href="/zh-cn/articles/x-server-windows-x11-forwarding">Windows 上的 X11 转发</a>。</p>
       <p data-i18n="fact">它额外提供的功能 <a class="src" href="#s-mx-doc">[8]</a>：</p>
       <ul data-i18n="fact">
         <li><strong>每个会话单独设置。</strong>会话高级设置中的 <strong>X11 转发</strong>，以及其下的<strong>受信任的 X11</strong>。默认是不受信任，并且绝不会在你不知情时变成受信任：没有 <code>xauth</code> 时，X11 不会被转发，窗格里会说明这一点。</li>
-        <li><strong>无需注销就能找到 XQuartz</strong> <span class="st st-partial">部分完成</span> <span class="id">PROTO-005</span>。当 <code>DISPLAY</code> 尚未设置但 XQuartz 正在运行时，MyXterm 会使用属于你用户的 XQuartz 套接字。如果已安装 XQuartz 但没有运行，窗格会提供<strong>启动 XQuartz</strong>。</li>
-        <li><strong>给出原因，而不是沉默。</strong>没有 X 服务器时，会话仍然会连接，窗格里会用一行说明 X11 为什么没有启用。</li>
+        <li><strong>无需注销就能找到 XQuartz</strong>。当 <code>DISPLAY</code> 尚未设置但 XQuartz 正在运行时，MyXterm 会使用属于你用户的 XQuartz 套接字。如果已安装 XQuartz 但没有运行，窗格会提供<strong>启动 XQuartz</strong>。</li>
+        <li><strong>给出原因，而不是沉默。</strong>没有 X 服务器时，会话仍然能连接。从 1.0.0 版起，会有一张卡片说明其他功能不受影响，并提供<q>如何获取</q>。</li>
         <li><strong>两种 SSH 引擎都支持。</strong>使用系统 OpenSSH 时，MyXterm 会显式设置 <code>ForwardX11Trusted</code>。内置引擎会向服务器提供一个随机 cookie，并在每个 X 连接到达 XQuartz 之前逐一校验。</li>
       </ul>
       <p data-i18n="fact"><strong>测试了什么。</strong>2026年11月30日，在 macOS 26.6 和 XQuartz 2.8.6 上：从 Mac 连接到一台 Ubuntu 24.04 服务器，不受信任模式，两种引擎下，一个小型测试 X 客户端都在 Mac 上打开了窗口 <a class="src" href="#s-mx-lab">[9]</a>；针对本地 OpenSSH 服务器、<code>DISPLAY</code> 未设置时，两种引擎在不受信任和受信任模式下都连到了 XQuartz <a class="src" href="#s-mx-changelog">[10]</a>。在 CI 中，两种引擎都在 Linux 上针对真实的 OpenSSH 服务器和 Xvfb 端到端运行。<strong>未测试：</strong>OpenGL 程序、大型应用程序、XQuartz 是否对不受信任的客户端强制执行限制，以及屏幕上的“启动 XQuartz”按钮。</p>
@@ -147,7 +150,7 @@ xclock               # or xeyes: a window should open on the Mac</code></pre>
       <h2 id="faq">常见问题</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-x11-1">
         <h3 id="faq-x11-1">在 macOS 26 上我还需要 XQuartz 吗？</h3>
-        <p>需要。macOS 自带没有 X 服务器，所以用 ssh -X 或 ssh -Y 转发的程序需要 XQuartz 来绘制窗口。XQuartz 2.8.6 于2026年7月14日发布。首次安装后，请注销并重新登录，以便设置 DISPLAY。</p>
+        <p>需要。macOS 自带没有 X 服务器，所以用 ssh -X 或 ssh -Y 转发的程序需要 XQuartz 来绘制窗口。XQuartz 2.8.7 于2026年12月7日发布。首次安装后，请注销并重新登录，以便设置 DISPLAY。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-x11-2">
         <h3 id="faq-x11-2">为什么我的 X11 窗口在 macOS Tahoe 上是黑的？</h3>
@@ -159,20 +162,20 @@ xclock               # or xeyes: a window should open on the Mac</code></pre>
       </section>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">阅读日期为2026年12月4日。论坛和 issue 帖子的日期为 UTC。MyXterm 的说明取自同日的代码仓库；<q>部分完成</q>表示它在应用中可以使用，但尚未满足全部验收标准。</p>
+      <p data-i18n="fact" class="small muted">读取于2026年12月4日，XQuartz 版本信息读取于2026年12月26日。论坛帖子和 issue 的日期为 UTC。MyXterm 的功能以 1.0.0 版为准。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-438">XQuartz issue 438，macOS Tahoe：调整窗口大小时 X11 应用程序无法正确刷新（2025年6月27日创建，2026年5月18日关闭）：<a href="https://github.com/XQuartz/XQuartz/issues/438">github.com/XQuartz/XQuartz/issues/438</a></li>
         <li id="s-446">XQuartz issue 446，macOS Tahoe 上的 Mesa/GLX 问题（2025年9月16日创建，2026年7月14日关闭）：<a href="https://github.com/XQuartz/XQuartz/issues/446">github.com/XQuartz/XQuartz/issues/446</a></li>
         <li id="s-xq286">XQuartz 2.8.6 发行说明，2026年7月14日：<a href="https://www.xquartz.org/releases/XQuartz-2.8.6.html">xquartz.org/releases/XQuartz-2.8.6.html</a></li>
         <li id="s-man">OpenBSD 手册，ssh_config(5)：<code>ForwardX11</code>、<code>ForwardX11Trusted</code>、<code>ForwardX11Timeout</code>、<code>XAuthLocation</code>：<a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
-        <li id="s-xq287">XQuartz 2.8.7_rc1 发行说明，2026年11月25日：<a href="https://www.xquartz.org/releases/XQuartz-2.8.7_rc1.html">xquartz.org/releases/XQuartz-2.8.7_rc1.html</a></li>
+        <li id="s-xq287">XQuartz 2.8.7 发行说明，2026年12月7日：<a href="https://www.xquartz.org/releases/XQuartz-2.8.7.html">xquartz.org/releases/XQuartz-2.8.7.html</a></li>
         <li id="s-afni">AFNI 留言板，macOS Tahoe 与 AFNI 用户的 XQuartz 问题，2025年12月8日，附后续更新：<a href="https://discuss.afni.nimh.nih.gov/t/re-macos-tahoe-and-xquartz-issues-for-afni-users/9227">discuss.afni.nimh.nih.gov/t/re-macos-tahoe-and-xquartz-issues-for-afni-users/9227</a></li>
         <li id="s-apple">Apple Developer Forums，使用 XQuartz 运行的 X11 应用程序在 macOS Tahoe 中无法正常工作：<a href="https://developer.apple.com/forums/thread/805567">developer.apple.com/forums/thread/805567</a></li>
         <li id="s-mx-doc">MyXterm 用户指南，X11 转发：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/X11_FORWARDING.md">docs/user/X11_FORWARDING.md</a>；pull request <a href="https://github.com/adramelech/MyXterm/pull/50">#50</a></li>
         <li id="s-mx-lab">MyXterm 实验室日志，2026年11月30日，第 3 节：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">docs/testing/LAB_2026-11-30.md</a></li>
         <li id="s-mx-changelog">MyXterm 变更日志，<q>安装 XQuartz 后立即使用 X11</q>：<a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
       </ol>
-      <p class="updated">最后更新于 <time datetime="2026-12-04">2026-12-04</time></p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
       </article>
     </div>
   </main>
@@ -184,13 +187,14 @@ xclock               # or xeyes: a window should open on the Mac</code></pre>
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/roadmap">路线图</a></li>
@@ -221,7 +225,7 @@ xclock               # or xeyes: a window should open on the Mac</code></pre>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>XQuartz 是 X.Org Foundation 社区的项目。OpenSSH 是 OpenBSD Foundation 的项目。这里提到它们，只是为了说明兼容性。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-04">2026-12-04</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

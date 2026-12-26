@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm no Mac: uma sessão SSH dividida em dois painéis ao lado do painel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm no Mac: a árvore de sessões, um terminal SSH e o painel Files (SFTP) em uma só janela.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Túnel SSH no Mac: encaminhamento de portas com GUI | MyXterm">
   <meta name="twitter:description" content="Encaminhamento de portas SSH no Mac: -L, -R e -D com exemplos, ~/.ssh/config, armadilhas do endereço de bind e uma GUI grátis para túneis SSH no MyXterm.">
@@ -48,7 +48,7 @@
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://myxterm.org/pt-br/"}, {"@type": "ListItem", "position": 2, "name": "Artigos", "item": "https://myxterm.org/pt-br/articles/"}, {"@type": "ListItem", "position": 3, "name": "Túneis SSH no Mac", "item": "https://myxterm.org/pt-br/articles/ssh-tunnel-port-forwarding-mac"}]}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Túneis SSH e encaminhamento de portas no Mac sem linha de comando", "description": "Encaminhamento de portas SSH no Mac: -L, -R e -D com exemplos, ~/.ssh/config, armadilhas do endereço de bind e uma GUI grátis para túneis SSH no MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}, "mainEntityOfPage": "https://myxterm.org/pt-br/articles/ssh-tunnel-port-forwarding-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Existe uma GUI para túneis SSH no Mac?", "acceptedAnswer": {"@type": "Answer", "text": "O macOS em si não tem: o jeito integrado é o comando ssh ou o ~/.ssh/config. O MyXterm, que é grátis e de código aberto, tem uma aba Tunnels que salva encaminhamentos locais, remotos e SOCKS e os inicia e para com um botão. Ele é um projeto jovem, e os túneis dele só se autenticam com chaves ou agente."}}, {"@type": "Question", "name": "Qual é a diferença entre ssh -L, -R e -D?", "acceptedAnswer": {"@type": "Answer", "text": "O -L escuta no seu computador e envia as conexões para um destino que o servidor SSH alcança. O -R escuta no servidor SSH e envia as conexões de volta para um destino que o seu computador alcança. O -D escuta no seu computador como um proxy SOCKS, então cada programa escolhe o próprio destino."}}, {"@type": "Question", "name": "Por que outros computadores não alcançam a minha porta encaminhada?", "acceptedAnswer": {"@type": "Answer", "text": "Uma porta encaminhada escuta no endereço de loopback por padrão, então só programas na mesma máquina podem usá-la. Esse é o padrão seguro. Escutar em um endereço de rede exige um endereço de bind explícito ou a opção GatewayPorts, e expõe a essa rede tudo o que está atrás do túnel."}}, {"@type": "Question", "name": "Como evitar que um túnel SSH caia?", "acceptedAnswer": {"@type": "Answer", "text": "Defina ServerAliveInterval para que o ssh perceba uma conexão morta, e ExitOnForwardFailure para que ele saia em vez de continuar rodando sem o encaminhamento. O ssh não reconecta sozinho: um gerenciador de túneis ou um pequeno script precisa iniciá-lo de novo."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Existe uma GUI para túneis SSH no Mac?", "acceptedAnswer": {"@type": "Answer", "text": "O macOS em si não tem: o jeito integrado é o comando ssh ou o ~/.ssh/config. O MyXterm, que é grátis e de código aberto, tem uma aba Tunnels que salva encaminhamentos locais, remotos e SOCKS e os inicia e para com um botão."}}, {"@type": "Question", "name": "Qual é a diferença entre ssh -L, -R e -D?", "acceptedAnswer": {"@type": "Answer", "text": "O -L escuta no seu computador e envia as conexões para um destino que o servidor SSH alcança. O -R escuta no servidor SSH e envia as conexões de volta para um destino que o seu computador alcança. O -D escuta no seu computador como um proxy SOCKS, então cada programa escolhe o próprio destino."}}, {"@type": "Question", "name": "Por que outros computadores não alcançam a minha porta encaminhada?", "acceptedAnswer": {"@type": "Answer", "text": "Uma porta encaminhada escuta no endereço de loopback por padrão, então só programas na mesma máquina podem usá-la. Esse é o padrão seguro. Escutar em um endereço de rede exige um endereço de bind explícito ou a opção GatewayPorts, e expõe a essa rede tudo o que está atrás do túnel."}}, {"@type": "Question", "name": "Como evitar que um túnel SSH caia?", "acceptedAnswer": {"@type": "Answer", "text": "Defina ServerAliveInterval para que o ssh perceba uma conexão morta, e ExitOnForwardFailure para que ele saia em vez de continuar rodando sem o encaminhamento. O ssh não reconecta sozinho: um gerenciador de túneis ou um pequeno script precisa iniciá-lo de novo."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "O Google Analytics está ativado neste navegador.", "analytics_off": "Você desativou: o Google Analytics está desligado neste navegador.", "analytics_gpc": "O seu navegador envia o Global Privacy Control, então o Google Analytics está desligado.", "analytics_opt_out": "Desativar a análise", "analytics_opt_in": "Reativar a análise"}</script>
 </head>
 <body>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/pt-br/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/pt-br/features">Recursos</a></li>
           <li><a href="/pt-br/docs/">Documentação</a></li>
           <li><a href="/pt-br/articles/" aria-current="true">Artigos</a></li>
           <li><a href="/pt-br/alternatives">Comparação</a></li>
@@ -70,11 +71,12 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Português (Brasil) PT-BR"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-code" aria-hidden="true">PT-BR</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/ssh-tunnel-port-forwarding-mac" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/ssh-tunnel-port-forwarding-mac" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ssh-tunnel-port-forwarding-mac" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-tunnel-port-forwarding-mac" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-tunnel-port-forwarding-mac" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ssh-tunnel-port-forwarding-mac" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ru/articles/ssh-tunnel-port-forwarding-mac" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-tunnel-port-forwarding-mac" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/ssh-tunnel-port-forwarding-mac" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/pt-br/download">Baixar</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/features">Recursos</a><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">O MyXterm 1.0.0 está previsto para 27 de dezembro de 2026. Estas páginas já o descrevem. Até lá, você pode baixar a 0.1.5, que ainda não tem tudo o que aparece aqui.</p><!-- coming:end -->
       <p class="i18n-note" role="note">O rastreador de issues no GitHub está em inglês. As issues são lidas em inglês (em russo também são aceitas).</p>
       <p class="breadcrumbs"><a href="/pt-br/">Início</a> / <a href="/pt-br/articles/">Artigos</a> / Túneis SSH no Mac</p>
       <article class="doc guide">
@@ -152,7 +154,7 @@
 
       <h2 id="myxterm">Túneis sem linha de comando: MyXterm</h2>
       <p data-i18n="fact">O MyXterm é um gerenciador de conexões e terminal grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows. <strong><data class="rel" value="v0.1.5">v0.1.5</data> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></p>
-      <p data-i18n="fact">A aba Tunnels (o botão Tunnels na barra de comandos, ou a paleta de comandos) é uma lista de encaminhamentos salvos <span class="st st-partial">parcial</span> <span class="id">TUN-001</span> <a class="src" href="#s-mx-tun">[4]</a>:</p>
+      <p data-i18n="fact">A aba Tunnels dele (o botão Tunnels na barra de comandos ou a paleta de comandos) é uma lista de encaminhamentos salvos <a class="src" href="#s-mx-tun">[4]</a>:</p>
       <ul data-i18n="fact">
         <li><strong>Um formulário para os três tipos.</strong> Nome, tipo (<q>Local → remote</q>, <q>Remote → local</q> ou <q>SOCKS proxy</q>), porta de escuta e destino.</li>
         <li><strong>O servidor SSH é escolhido, nunca presumido.</strong> Você busca nas suas sessões SSH salvas, com o ambiente de cada uma visível, ou digita <code>user@host</code>. Nada vem pré-selecionado, então um túnel nunca passa por um host de produção por acidente.</li>
@@ -166,18 +168,18 @@
 
       <h2 id="limits">O que os túneis do MyXterm ainda não fazem</h2>
       <ul data-i18n="fact">
-        <li><strong>Só chaves ou agente.</strong> Um túnel não pode pedir senha, passphrase de chave ou código de uso único, e a chave de host do servidor já precisa ser confiável. Conecte-se ao servidor uma vez em uma aba de terminal antes.</li>
-        <li><strong>O que foi testado.</strong> Os testes automatizados usam um substituto do <code>ssh</code> e o <code>ssh</code> real contra uma porta de loopback fechada. Manualmente, um encaminhamento local foi verificado com uma VM de laboratório: o serviço respondeu pelo túnel, e nenhum processo <code>ssh</code> ficou para trás depois do Stop.</li>
-        <li><strong>Não verificado:</strong> Windows (o código compila lá, mas não foi verificado), IPv6, túneis por jump hosts, comportamento depois de suspender e retomar, e longas sequências de inícios e paradas repetidos.</li>
-        <li><strong>Ainda não está no formulário:</strong> grupos de túneis e escuta em um endereço de rede. A visão de topologia é um item <span class="st st-planned">planejado</span> <span class="id">TUN-002</span>.</li>
+        <li><strong>Senhas exigem o motor integrado.</strong> Com o OpenSSH do sistema, um túnel só se autentica com uma chave ou um agente, e a chave de host já precisa ser confiável. Escolha o motor SSH próprio do MyXterm em Edit tunnel › Sign in with, e o túnel pode pedir uma senha ou um código de uso único.</li>
+        <li><strong>O que foi testado.</strong> Os testes automatizados usam um substituto do <code>ssh</code> e o <code>ssh</code> real contra uma porta de loopback fechada. Um encaminhamento local também foi testado com um servidor real: o serviço respondeu pelo túnel, e nenhum processo <code>ssh</code> ficou para trás depois do Stop.</li>
+        <li><strong>Não verificado:</strong> IPv6, túneis por jump hosts, comportamento depois de suspender e retomar e longas sequências de inícios e paradas repetidos.</li>
+        <li><strong>Ainda não está no formulário:</strong> grupos de túneis. Escutar em um endereço de rede é possível para os encaminhamentos salvos com uma sessão. Um mapa de topologia está <span class="st st-planned">planejado</span> <span class="id">TUN-002</span>.</li>
         <li><strong>Os encaminhamentos do PuTTY não são importados.</strong> O importador do PuTTY informa os encaminhamentos de porta de uma sessão, mas não cria túneis a partir deles; veja <a href="/pt-br/articles/move-putty-sessions-to-mac-linux">como migrar sessões do PuTTY</a>.</li>
       </ul>
-      <p class="actions"><a class="btn btn-primary" href="/pt-br/download-macos">Baixar o MyXterm para Mac</a> <a class="btn" href="/pt-br/docs/features">Recursos e status</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/pt-br/download-macos">Baixar o MyXterm para Mac</a> <a class="btn" href="/pt-br/docs/features">Status dos recursos por ID</a></p>
 
       <h2 id="faq">Perguntas frequentes</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-st-1">
         <h3 id="faq-st-1">Existe uma GUI para túneis SSH no Mac?</h3>
-        <p>O macOS em si não tem: o jeito integrado é o comando ssh ou o ~/.ssh/config. O MyXterm, que é grátis e de código aberto, tem uma aba Tunnels que salva encaminhamentos locais, remotos e SOCKS e os inicia e para com um botão. Ele é um projeto jovem, e os túneis dele só se autenticam com chaves ou agente.</p>
+        <p>O macOS em si não tem: o jeito integrado é o comando ssh ou o ~/.ssh/config. O MyXterm, que é grátis e de código aberto, tem uma aba Tunnels que salva encaminhamentos locais, remotos e SOCKS e os inicia e para com um botão.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-st-2">
         <h3 id="faq-st-2">Qual é a diferença entre ssh -L, -R e -D?</h3>
@@ -193,7 +195,7 @@
       </section>
 
       <h2 id="sources">Fontes</h2>
-      <p data-i18n="fact" class="small muted">Tudo lido em 4 de dezembro de 2026. Os endereços nos exemplos são endereços de documentação (RFC 5737) e <code>example.com</code>. Os status do MyXterm vêm do <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> no mesmo dia; <q>parcial</q> significa que funciona no aplicativo, mas ainda não atende a todos os critérios de aceitação.</p>
+      <p data-i18n="fact" class="small muted">Tudo lido em 4 de dezembro de 2026. Os endereços nos exemplos são endereços de documentação (RFC 5737) e <code>example.com</code>.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-ssh">OpenSSH, página de manual do <code>ssh</code> (<code>-L</code>, <code>-R</code>, <code>-D</code>, <code>-N</code>, <code>-g</code>): <a href="https://man.openbsd.org/ssh">man.openbsd.org/ssh</a></li>
         <li id="s-ssh-config">OpenSSH, página de manual do <code>ssh_config</code> (<code>LocalForward</code>, <code>RemoteForward</code>, <code>DynamicForward</code>, <code>ExitOnForwardFailure</code>): <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
@@ -212,13 +214,14 @@
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/pt-br/download">Download</a></li>
+            <li><a href="/pt-br/features">Recursos</a></li>
             <li><a href="/pt-br/docs/">Documentação</a></li>
             <li><a href="/pt-br/alternatives">Comparação</a></li>
             <li><a href="/pt-br/free">Grátis para sempre</a></li>
             <li><a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a></li>
+            <li><a href="/pt-br/articles/mobaxterm-for-mac">MobaXterm para Mac: alternativas comparadas</a></li>
             <li><a href="/pt-br/docs/guides/">Guias</a></li>
             <li><a href="/pt-br/articles/">Artigos</a></li>
-            <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
             <li><a href="/pt-br/faq">Perguntas</a></li>
             <li><a href="/pt-br/news">Novidades</a></li>
             <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>

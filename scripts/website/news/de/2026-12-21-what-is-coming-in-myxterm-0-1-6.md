@@ -4,8 +4,10 @@ slug: what-is-coming-in-myxterm-0-1-6
 publish: 2026-12-21
 kind: announcement
 summary: Der Plan für MyXterm 0.1.6: MobaXterm-Import mit Passwörtern, Server-Monitor, Einmalcodes, Übertragungswarteschlange, Dateivorschau und mehr. Alles ist geplant.
-source: ce6628d6103b
+source: af5229f90db6
 ---
+
+*Dieses Release erschien am 27. Dezember 2026 als [MyXterm 1.0.0](/docs/changelog#v1.0.0). Der Plan darunter bleibt, wie er geschrieben wurde.*
 
 Das ist der Plan für MyXterm 0.1.6, das Release nach 0.1.5. **Alles Folgende ist geplant, nichts davon ist fertig.** Die Reihenfolge kann sich ändern, und kleinere Punkte können auf 0.1.7 rutschen.
 

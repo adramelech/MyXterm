@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Cliente VNC gratuito para Mac, Windows y Linux | MyXterm</title>
+  <meta name="description" content="Clientes VNC gratuitos para Mac, Windows y Linux, cómo enviar VNC por SSH, qué protección tiene VNC y cómo MyXterm muestra VNC en una pestaña.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/es/articles/vnc-client-mac-windows-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/vnc-client-mac-windows-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Cliente VNC gratuito para Mac, Windows y Linux | MyXterm">
+  <meta property="og:description" content="Clientes VNC gratuitos para Mac, Windows y Linux, cómo enviar VNC por SSH, qué protección tiene VNC y cómo MyXterm muestra VNC en una pestaña.">
+  <meta property="og:url" content="https://myxterm.org/es/articles/vnc-client-mac-windows-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm en un Mac: el árbol de sesiones, un terminal SSH y el panel Files (SFTP) en una sola ventana.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cliente VNC gratuito para Mac, Windows y Linux | MyXterm">
+  <meta name="twitter:description" content="Clientes VNC gratuitos para Mac, Windows y Linux, cómo enviar VNC por SSH, qué protección tiene VNC y cómo MyXterm muestra VNC en una pestaña.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="Artículos de MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Artículos", "item": "https://myxterm.org/es/articles/"}, {"@type": "ListItem", "position": 3, "name": "Cliente VNC gratuito", "item": "https://myxterm.org/es/articles/vnc-client-mac-windows-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Un cliente VNC gratuito para Mac, Windows y Linux, y VNC a través de SSH", "description": "Clientes VNC gratuitos para Mac, Windows y Linux, cómo enviar VNC por SSH, qué protección tiene VNC y cómo MyXterm muestra VNC en una pestaña.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/vnc-client-mac-windows-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Trae macOS un cliente VNC?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. La aplicación Compartir Pantalla, en Aplicaciones › Utilidades, forma parte de macOS, y Apple la describe como compatible con VNC. Escribir el nombre del host en su barra de herramientas y conectar."}}, {"@type": "Question", "name": "¿Está cifrado VNC?", "acceptedAnswer": {"@type": "Answer", "text": "Por sí solo, no. La comprobación de contraseña estándar de VNC es débil y la sesión que sigue es legible en la red. Usar un servidor y un visor con TLS y X.509, o transportar VNC por SSH."}}, {"@type": "Question", "name": "¿Qué puerto usa VNC?", "acceptedAnswer": {"@type": "Answer", "text": "5900 más el número de pantalla. La pantalla 0 es el puerto 5900 y la pantalla 1, el 5901. A través de un túnel SSH se puede elegir cualquier puerto local libre."}}, {"@type": "Question", "name": "¿Por qué la contraseña VNC solo admite ocho caracteres?", "acceptedAnswer": {"@type": "Answer", "text": "La autenticación clásica de VNC usa la contraseña como clave DES, que tiene sitio para ocho caracteres. Todo lo que pase del octavo carácter se ignora."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/es/">MyXterm</a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="/es/docs/">Documentación</a></li>
+          <li><a href="/es/articles/" aria-current="true">Artículos</a></li>
+          <li><a href="/es/alternatives">Comparativa</a></li>
+          <li><a href="/es/faq">Preguntas frecuentes</a></li>
+          <li><a href="/es/roadmap">Hoja de ruta</a></li>
+          <li><a href="/es/news">Noticias</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/vnc-client-mac-windows-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/vnc-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/vnc-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/articles/vnc-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/vnc-client-mac-windows-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/vnc-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/vnc-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/vnc-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/vnc-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/es/download">Descargar</a>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparar</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 está previsto para el 27 de diciembre de 2026. Estas páginas ya lo describen. Hasta entonces se puede descargar 0.1.5, que no tiene todo lo que se muestra aquí.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">El gestor de incidencias (issues) de GitHub está en inglés. Las incidencias se leen en inglés (también se aceptan en ruso).</p>
+      <p class="breadcrumbs"><a href="/es/">Inicio</a> / <a href="/es/articles/">Artículos</a> / Cliente VNC gratuito</p>
+      <article class="doc guide">
+      <h1>Un cliente VNC gratuito para Mac, Windows y Linux, y VNC a través de SSH</h1>
+      <p class="guide-meta">Por Pavel Stegnii · Publicado: <time datetime="2026-12-26">26/12/2026</time> · <a href="/es/articles/">Todos los artículos</a></p>
+      <div class="tldr">
+        <p><strong>Respuesta breve.</strong> TigerVNC es un visor VNC gratuito para los tres sistemas, macOS trae un visor integrado y Remmina cubre Linux. MyXterm muestra VNC en una pestaña junto a las sesiones SSH. VNC sin más no cifra la sesión, así que conviene enviarlo por SSH: <code>ssh -L 5901:localhost:5901 user@server</code>, y después conectar el visor a <code>localhost:5901</code>.</p>
+      </div>
+
+      <p>VNC muestra la pantalla de otro equipo y le envía el teclado y el ratón. Es habitual en escritorios Linux, en placas pequeñas y en las consolas de máquinas virtuales. Esta página ayuda a elegir un visor, explica qué protege una conexión VNC y qué no, y muestra el camino por SSH para cualquier visor.</p>
+
+      <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#clients">Clientes VNC gratuitos</a></li><li><a href="#security">Qué protege a VNC</a></li><li><a href="#ssh">VNC a través de SSH</a></li><li><a href="#myxterm">VNC en una pestaña de MyXterm</a></li><li><a href="#rdp">VNC, RDP o X11</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="#sources">Fuentes</a></li></ul></nav>
+
+      <h2 id="clients">Clientes VNC gratuitos comparados</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Cliente</th><th scope="col">Funciona en</th><th scope="col">SSH integrado</th><th scope="col">Conviene saber</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Visor TigerVNC <a class="src" href="#s-tiger">[1]</a></th><td data-label="Funciona en">macOS, Windows, Linux</td><td data-label="SSH integrado">Opción <code>-via</code>, usa <code>ssh</code> <a class="src" href="#s-via">[2]</a></td><td data-label="Conviene saber">Cifrado con TLS y certificados; portapapeles</td></tr>
+            <tr><th scope="row">TightVNC <a class="src" href="#s-tight">[5]</a></th><td data-label="Funciona en">Windows (visor y servidor)</td><td data-label="SSH integrado">No</td><td data-label="Conviene saber">Habitual en equipos Windows antiguos</td></tr>
+            <tr><th scope="row">Compartir Pantalla <a class="src" href="#s-apple">[6]</a></th><td data-label="Funciona en">macOS, parte del sistema</td><td data-label="SSH integrado">No</td><td data-label="Conviene saber">Hecho para Mac; Apple lo describe como compatible con VNC</td></tr>
+            <tr><th scope="row">Remmina <a class="src" href="#s-rem">[7]</a></th><td data-label="Funciona en">Linux</td><td data-label="SSH integrado">Túnel SSH por conexión</td><td data-label="Conviene saber">También RDP y SSH en la misma ventana</td></tr>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[10]</a></th><td data-label="Funciona en">macOS, Windows, Linux</td><td data-label="SSH integrado">A través de una sesión SSH guardada</td><td data-label="Conviene saber">Pestañas VNC junto a SSH, RDP y archivos; sin portapapeles VNC</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Si VNC solo se necesita de vez en cuando, conviene usar lo que trae el sistema. Si hace falta el portapapeles en ambos sentidos, TigerVNC es la mejor opción.</p>
+
+      <h2 id="security">Qué seguridad tiene VNC</h2>
+      <p>El protocolo de VNC, RFB, se publicó como RFC 6143. Su propio texto es franco <a class="src" href="#s-rfb">[8]</a>:</p>
+      <ul>
+      <li><strong>La comprobación de la contraseña es débil.</strong> Usa DES y solo cuentan los ocho primeros caracteres de la contraseña. El RFC la califica de criptográficamente débil y no pensada para redes no fiables.</li>
+      <li><strong>La sesión no va cifrada.</strong> Tras comprobar la contraseña, la imagen y cada tecla pulsada cruzan la red de forma legible, incluidas las contraseñas que se escriben en el escritorio remoto.</li>
+      <li><strong>Algunos servidores añaden TLS.</strong> TigerVNC ofrece TLS sin comprobación de certificado, y X.509 con ella <a class="src" href="#s-xvnc">[3]</a>. Solo la segunda opción demuestra qué servidor respondió.</li>
+      </ul>
+      <p>Por eso nunca se debe abrir el puerto 5900 o 5901 a Internet. Conviene que el servidor VNC escuche solo en la dirección de loopback y llegar a él por SSH.</p>
+
+      <h2 id="ssh">VNC a través de SSH, con cualquier visor</h2>
+      <p>La pantalla VNC <code>:1</code> significa puerto 5901, la pantalla <code>:2</code> significa 5902, y así sucesivamente. En el servidor, hacer que VNC acepte solo conexiones locales. Con TigerVNC, poner la opción en una línea propia de <code>~/.config/tigervnc/config</code> y reiniciar el servicio VNC <a class="src" href="#s-howto">[4]</a>:</p>
+      <pre data-i18n="skip"><code>localhost</code></pre>
+      <p>En el equipo propio, abrir el túnel y dejarlo en marcha <a class="src" href="#s-ssh">[9]</a>:</p>
+      <pre data-i18n="skip"><code>ssh -N -L 5901:localhost:5901 admin@desk01.example.com</code></pre>
+      <p>Después, apuntar el visor a <code>localhost:5901</code>. TigerVNC puede hacer los dos pasos a la vez <a class="src" href="#s-via">[2]</a>:</p>
+      <pre data-i18n="skip"><code>vncviewer -via admin@desk01.example.com localhost:1</code></pre>
+      <p>Si el escritorio está en otra máquina detrás del servidor SSH, se nombra esa máquina en medio: <code>-L 5901:vm12.example.com:5901</code>. El tramo entre el servidor SSH y esa máquina no va entonces cifrado. Hay más patrones en <a href="/es/articles/ssh-tunnel-port-forwarding-mac">Túneles SSH y reenvío de puertos</a>.</p>
+
+      <h2 id="myxterm">VNC en una pestaña de MyXterm</h2>
+      <p data-i18n="fact">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto (Apache-2.0) para macOS, Windows y Linux. Todo lo que sigue está en la versión 1.0.0.</p>
+      <ol data-i18n="fact">
+      <li>Pulsar <strong>New session</strong> y elegir <strong>VNC</strong>. Escribir el host y el puerto, 5901 para la pantalla 1.</li>
+      <li>Para un servidor que solo escucha en su dirección de loopback, elegir la sesión SSH guardada por la que debe pasar y usar <code>localhost</code> como host.</li>
+      <li>Abrirla. La contraseña se pide en la pestaña.</li>
+      </ol>
+      <ul data-i18n="fact">
+      <li><strong>Tipos de seguridad:</strong> ninguno, contraseña VNC y TLS con un certificado X.509. TLS sin certificado no se admite, así que a un servidor TigerVNC con los ajustes predeterminados se llega con la contraseña VNC; usar SSH para el cifrado.</li>
+      <li><strong>Pregunta antes de una conexión sin cifrar,</strong> y una sesión marcada como PROD se rechaza sin TLS salvo que SSH la transporte hasta el propio servidor VNC. Los escritorios PROD se abren en modo de solo visualización.</li>
+      <li><strong>La vía SSH no abre ningún puerto local.</strong> Usa el <code>ssh</code> del sistema con una clave o con el agente; las sesiones que ahí necesiten contraseña no funcionarán. Las sesiones SSH con un proxy se rechazan y, en Windows, también las que tienen un host de salto.</li>
+      <li><strong>Falta:</strong> el portapapeles VNC, la transferencia de archivos y las contraseñas VNC guardadas. <q>Type clipboard as keys</q> escribe en cambio el texto en el escritorio remoto.</li>
+      </ul>
+      <p data-i18n="fact"><strong>Qué se probó:</strong> la pestaña en macOS contra TigerVNC, y en Windows 11. La vía SSH solo tiene pruebas automáticas.</p>
+
+      <h2 id="rdp">¿VNC, RDP o X11?</h2>
+      <p>Para un equipo Windows, RDP es la mejor opción: Windows trae el servidor integrado y la conexión va cifrada. Véase <a href="/es/articles/free-rdp-client-mac">el cliente RDP gratuito para Mac</a>. Para un solo programa de un servidor Linux, el reenvío X11 no necesita ningún escritorio en él; véase <a href="/es/articles/x-server-windows-x11-forwarding">X11 en Windows</a> o <a href="/es/articles/x11-forwarding-macos-26-xquartz">en un Mac</a>. VNC encaja cuando se quiere ver la misma pantalla que la persona que está delante, o cuando una máquina virtual no ofrece otra cosa.</p>
+      <p class="actions"><a class="btn btn-primary" href="/es/download">Descargar MyXterm</a> <a class="btn" href="/es/docs/features">Funciones y estado</a></p>
+
+      <h2 id="faq">Preguntas frecuentes</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-vcmw-1">
+        <h3 id="faq-vcmw-1">¿Trae macOS un cliente VNC?</h3>
+        <p>Sí. La aplicación Compartir Pantalla, en Aplicaciones › Utilidades, forma parte de macOS, y Apple la describe como compatible con VNC. Escribir el nombre del host en su barra de herramientas y conectar.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-vcmw-2">
+        <h3 id="faq-vcmw-2">¿Está cifrado VNC?</h3>
+        <p>Por sí solo, no. La comprobación de contraseña estándar de VNC es débil y la sesión que sigue es legible en la red. Usar un servidor y un visor con TLS y X.509, o transportar VNC por SSH.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-vcmw-3">
+        <h3 id="faq-vcmw-3">¿Qué puerto usa VNC?</h3>
+        <p>5900 más el número de pantalla. La pantalla 0 es el puerto 5900 y la pantalla 1, el 5901. A través de un túnel SSH se puede elegir cualquier puerto local libre.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-vcmw-4">
+        <h3 id="faq-vcmw-4">¿Por qué la contraseña VNC solo admite ocho caracteres?</h3>
+        <p>La autenticación clásica de VNC usa la contraseña como clave DES, que tiene sitio para ocho caracteres. Todo lo que pase del octavo carácter se ignora.</p>
+      </section>
+
+      <h2 id="sources">Fuentes</h2>
+      <p data-i18n="fact" class="small muted">Todo consultado el 26 de diciembre de 2026. Los hosts y direcciones de los ejemplos son direcciones de documentación y <code>example.com</code>. Los datos de MyXterm proceden de su registro de cambios, la guía de usuario y <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> de la versión 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tiger">Versiones de TigerVNC: <a href="https://github.com/TigerVNC/tigervnc/releases">github.com/TigerVNC/tigervnc/releases</a></li>
+        <li id="s-via">Manual del visor TigerVNC (<code>-via</code>): <a href="https://tigervnc.org/doc/vncviewer.html">tigervnc.org/doc/vncviewer.html</a></li>
+        <li id="s-xvnc">Manual del servidor TigerVNC (<code>-localhost</code>, <code>SecurityTypes</code>): <a href="https://tigervnc.org/doc/Xvnc.html">tigervnc.org/doc/Xvnc.html</a></li>
+        <li id="s-howto">TigerVNC, cómo iniciar el servidor: <a href="https://github.com/TigerVNC/tigervnc/blob/master/unix/vncserver/HOWTO.md">github.com/TigerVNC/tigervnc</a></li>
+        <li id="s-tight">TightVNC: <a href="https://www.tightvnc.com/">tightvnc.com</a></li>
+        <li id="s-apple">Apple, Compartir Pantalla: <a href="https://support.apple.com/guide/mac-help/share-the-screen-of-another-mac-mh14066/mac">support.apple.com</a></li>
+        <li id="s-rem">README de Remmina: <a href="https://gitlab.com/Remmina/Remmina">gitlab.com/Remmina/Remmina</a></li>
+        <li id="s-rfb">RFC 6143, The Remote Framebuffer Protocol: <a href="https://www.rfc-editor.org/rfc/rfc6143">rfc-editor.org/rfc/rfc6143</a></li>
+        <li id="s-ssh">OpenSSH, página de manual de <code>ssh</code> (<code>-L</code>, <code>-N</code>): <a href="https://man.openbsd.org/ssh">man.openbsd.org/ssh</a></li>
+        <li id="s-mx">Lista de funciones de MyXterm (PROTO-004): <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
+      </ol>
+      <p class="updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Gratuito y de código abierto para siempre. Sin cuentas. Sin telemetría.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Sitio">
+          <h2 class="footer-h">Sitio</h2>
+          <ul>
+            <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/docs/">Documentación</a></li>
+            <li><a href="/es/alternatives">Comparativa</a></li>
+            <li><a href="/es/free">Gratuito para siempre</a></li>
+            <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/docs/guides/">Guías</a></li>
+            <li><a href="/es/articles/">Artículos</a></li>
+            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
+            <li><a href="/es/faq">Preguntas frecuentes</a></li>
+            <li><a href="/es/news">Noticias</a></li>
+            <li><a href="/es/docs/changelog">Notas de la versión</a></li>
+            <li><a href="/es/roadmap">Hoja de ruta</a></li>
+            <li><a href="/es/docs/security">Seguridad</a></li>
+            <li><a href="/es/privacy">Privacidad</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repositorio</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Incidencias (issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discusiones</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Versiones</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Política de seguridad</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Idioma">
+          <h2 class="footer-h">Idioma</h2>
+          <ul><li><a href="/articles/vnc-client-mac-windows-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/vnc-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/vnc-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/vnc-client-mac-windows-linux" hreflang="es" lang="es" aria-current="true">Español</a></li><li><a href="/fr/articles/vnc-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/vnc-client-mac-windows-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/vnc-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/vnc-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/vnc-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/vnc-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Ningún hablante nativo ha revisado aún esta traducción. Ayude a mejorarla en GitHub: <a href="/es/docs/contributing#translations">cómo ayudar con la traducción</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii y colaboradores de MyXterm · Licencia <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desarrollado por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden y KeePassXC son marcas de sus respectivos propietarios; MyXterm no está afiliado a ninguno de ellos ni cuenta con su respaldo o patrocinio. Se nombran solo para describir la compatibilidad y las diferencias.</p>
+      <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

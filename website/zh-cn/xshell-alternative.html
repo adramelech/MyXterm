@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="适用于 Mac、Linux 和 Windows 的 Xshell 替代品 | MyXterm">
   <meta name="twitter:description" content="Xshell 只能在 Windows 上运行；MyXterm 是免费开源的 SSH 客户端，支持 Mac、Linux 和 Windows，商用也免费。附来源的对比。">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "替代品", "item": "https://myxterm.org/zh-cn/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Xshell 替代品", "item": "https://myxterm.org/zh-cn/xshell-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "有适用于 Mac 的 Xshell 替代品吗？", "acceptedAnswer": {"@type": "Answer", "text": "有。MyXterm 原生运行在 macOS、Linux 和 Windows 上，支持标签页、SFTP、串口和 Telnet。它的稳定版从 2026 年 12 月开始发布；Windows 和 Linux 版本尚未代码签名。NetSarang 只列出了 Windows 版的 Xshell。"}}, {"@type": "Question", "name": "MyXterm 可以免费商用吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。MyXterm 采用 Apache-2.0 许可，只有一个免费版本，个人和商业使用都一样。Xshell 的免费许可证仅限个人和教育等非商业用途。"}}, {"@type": "Question", "name": "MyXterm 能导入 Xshell 会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能，没有 Xshell 导入器。MyXterm 可以导入 PuTTY、MobaXterm 和 SecureCRT 的会话以及 ~/.ssh/config；CSV 和 JSON 导入在计划中。"}}, {"@type": "Question", "name": "MyXterm 像 Xshell 一样支持脚本吗？", "acceptedAnswer": {"@type": "Answer", "text": "暂不支持。宏和登录脚本在计划中。目前你可以同时向标签页的所有窗格输入（除非你确认，否则会跳过生产窗格），也可以在多台主机上运行同一条命令，运行前会先预览，并先在一台金丝雀主机上试跑。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "有适用于 Mac 的 Xshell 替代品吗？", "acceptedAnswer": {"@type": "Answer", "text": "有。MyXterm 原生运行在 macOS、Linux 和 Windows 上，支持标签页、SFTP、串口和 Telnet。它的稳定版从 2026 年 12 月开始发布；Windows 和 Linux 版本尚未代码签名。NetSarang 只列出了 Windows 版的 Xshell。"}}, {"@type": "Question", "name": "MyXterm 可以免费商用吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。MyXterm 采用 Apache-2.0 许可，只有一个免费版本，个人和商业使用都一样。Xshell 的免费许可证仅限个人和教育等非商业用途。"}}, {"@type": "Question", "name": "MyXterm 能导入 Xshell 会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以：从 .xsh 文件或 Xshell 的 Sessions 文件夹导入带文件夹的 SSH 和 Telnet 会话。已保存的密码不读取。"}}, {"@type": "Question", "name": "MyXterm 像 Xshell 一样支持脚本吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。你可以同时向一个标签页的所有窗格输入（PROD 窗格在你加入之前不参与）、一起发送多行、保存带字段的片段，并在多台主机上执行一条命令（带预览并先在一台主机上执行）。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/">文章</a></li>
           <li><a href="/zh-cn/alternatives" aria-current="true">对比</a></li>
@@ -68,19 +69,20 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/xshell-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/xshell-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/xshell-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/xshell-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/xshell-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/xshell-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/xshell-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/xshell-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/xshell-alternative" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/alternatives">替代品</a> / Xshell 替代品</p>
       <h1>适用于 Mac、Linux 和 Windows 的 Xshell 替代品</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）SSH 客户端和连接管理器，最新稳定版为 <data class="rel" value="v0.1.5">v0.1.5</data>。Xshell 是 NetSarang 推出的 Windows SSH 客户端 <a class="src" href="#s-xshell-features">[2]</a>，以永久许可证的方式销售，仅对个人和教育用途提供免费许可证 <a class="src" href="#s-xshell-free">[3]</a>。如果你需要在 Mac 或 Linux 上使用同样的工具，或者需要一个工作中也能免费使用的工具，请继续往下看。</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></span> <span>各版本已在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试；Linux 安装包还在 10 个发行版上做过安装测试</span> <span><a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a></span></p>
+      <p data-i18n="fact" class="lede">MyXterm 1.0 是一个面向 macOS、Windows 和 Linux 的免费开源（Apache-2.0）程序：SSH、SFTP、FTP 和 S3、RDP 和 VNC、Telnet 和串口、隧道、容器、tmux 和主机监视器，都在一个窗口的标签页中。没有付费版，也不需要账户。Xshell 是 Windows 客户端，免费许可证仅限个人和教育用途；MyXterm 在三个系统上运行，工作中使用同样免费。<a class="src" href="#s-xshell-features">[2]</a> <a class="src" href="#s-xshell-free">[3]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前的稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未做代码签名。</strong></span> <span>各版本在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试</span> <span><a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a></span></p>
 
-      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#glance">概览</a></li><li><a href="#stay">哪些人更适合继续用 Xshell</a></li><li><a href="#differs">MyXterm 的不同之处</a></li><li><a href="#behind">落后之处</a></li><li><a href="#move">迁移会话</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#glance">概览</a></li><li><a href="#differs">MyXterm 能给你什么</a></li><li><a href="#move">迁移会话</a></li><li><a href="#behind">Xshell 有而 MyXterm 没有的功能</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
 
       <h2 id="glance">Xshell 与 MyXterm 一览</h2>
       <p data-i18n="fact">Xshell 一列：NetSarang 的产品、功能和免费许可证页面，查阅于 2026年11月28日。</p>
@@ -88,50 +90,42 @@
         <table class="stack">
           <thead><tr><th scope="col">方面</th><th scope="col">Xshell（据 NetSarang）</th><th scope="col">MyXterm</th></tr></thead>
           <tbody>
-            <tr><th scope="row">平台</th><td data-label="Xshell">Windows 10/11 以及 Windows Server 2012 至 2022 <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">macOS、Windows 和 Linux <span class="st st-partial">部分完成</span> <span class="id">APP-001</span></td></tr>
+            <tr><th scope="row">平台</th><td data-label="Xshell">Windows 10/11 以及 Windows Server 2012 至 2022 <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">macOS、Windows 和 Linux</td></tr>
             <tr><th scope="row">许可证和价格</th><td data-label="Xshell">$119，单用户，永久许可证，含 1 年维护，最多 2 台设备；Xshell Plus（含 Xftp）$139 <a class="src" href="#s-xshell">[1]</a></td><td data-label="MyXterm">所有人免费，Apache-2.0</td></tr>
             <tr><th scope="row">免费使用</th><td data-label="Xshell">免费许可证仅限个人和教育等非商业用途；下载即表示同意接收推广邮件（可退订）<a class="src" href="#s-xshell-free">[3]</a></td><td data-label="MyXterm">任何用途都免费，商用也包括在内；从 GitHub 下载，无需邮箱</td></tr>
-            <tr><th scope="row">协议</th><td data-label="Xshell">SSH1、SSH2、SFTP、Telnet、Rlogin、串口和 RDP <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">SSH-2、SFTP、Telnet、串口、mosh <span class="st st-partial">部分完成</span> <span class="id">SSH-013</span> <span class="id">SFTP-001</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span>；内置标签页中的 RDP <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>，系统客户端中的 VNC <span class="st st-partial">部分完成</span> <span class="id">SESS-111</span>；rlogin <span class="st st-planned">计划中</span> <span class="id">PROTO-101</span></td></tr>
-            <tr><th scope="row">标签页</th><td data-label="Xshell">在同一个窗口中使用多个标签页和标签页组；Compose Pane 可向多个会话发送整行输入 <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">标签页和最多 9 个拆分窗格 <span class="st st-partial">部分完成</span> <span class="id">TERM-003</span> <span class="id">TERM-004</span>；在标签页的多个窗格间同步输入 <span class="st st-partial">部分完成</span> <span class="id">AUTO-003</span>；撰写框 <span class="st st-planned">计划中</span> <span class="id">AUTO-102</span></td></tr>
-            <tr><th scope="row">会话</th><td data-label="Xshell">会话对话框中的文件夹和树状视图；会话导入和导出 <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">侧边栏中的会话树，支持文件夹、环境标签、收藏和搜索 <span class="st st-partial">部分完成</span> <span class="id">SESS-001</span> <span class="id">SESS-002</span></td></tr>
-            <tr><th scope="row">脚本</th><td data-label="Xshell">VB、JScript 和 Python 脚本 <a class="src" href="#s-xshell-features">[2]</a>；脚本录制 <a class="src" href="#s-xshell">[1]</a></td><td data-label="MyXterm">暂无：宏 <span class="st st-planned">计划中</span> <span class="id">AUTO-001</span></td></tr>
-            <tr><th scope="row">密钥和代理</th><td data-label="Xshell">支持 RSA、DSA、ECDSA 和 Ed25519 的密钥向导，可导入和导出；Xagent <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">使用你的 OpenSSH 密钥和 ssh-agent（Pageant 和 Windows 代理已实现，但未经验证）<span class="st st-partial">部分完成</span> <span class="id">SSH-004</span> <span class="id">SSH-005</span>；密钥管理器，可生成 Ed25519、ECDSA 和 RSA 密钥 <span class="st st-partial">部分完成</span> <span class="id">SSH-014</span> <span class="id">SSH-111</span></td></tr>
+            <tr><th scope="row">协议</th><td data-label="Xshell">SSH1、SSH2、SFTP、Telnet、Rlogin、串口和 RDP <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">SSH-2、SFTP、Telnet、串口、mosh。RDP 和 VNC 可在标签页中打开，或在系统的程序中打开。RDP 支持剪贴板，声音和共享文件夹在你打开后可用；VNC 目前还没有剪贴板和文件传输。不支持 Rlogin</td></tr>
+            <tr><th scope="row">标签页</th><td data-label="Xshell">在同一个窗口中使用多个标签页和标签页组；Compose Pane 可向多个会话发送整行输入 <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">标签页、最多 9 个拆分窗格、独立窗口中的标签页；向标签页的所有窗格输入；撰写文本可将多行一起发送</td></tr>
+            <tr><th scope="row">会话</th><td data-label="Xshell">会话对话框中的文件夹和树状视图；会话导入和导出 <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">带文件夹、图标、环境标签、收藏和已保存搜索的会话树；顺序可手动排列</td></tr>
+            <tr><th scope="row">脚本</th><td data-label="Xshell">VB、JScript 和 Python 脚本 <a class="src" href="#s-xshell-features">[2]</a>；脚本录制 <a class="src" href="#s-xshell">[1]</a></td><td data-label="MyXterm">无。带字段的片段、每个会话的启动命令、在多台主机上执行一条命令</td></tr>
+            <tr><th scope="row">密钥和代理</th><td data-label="Xshell">支持 RSA、DSA、ECDSA 和 Ed25519 的密钥向导，可导入和导出；Xagent <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">OpenSSH、PEM 和 PuTTY 密钥（含加密的）以及 SSH 证书；ssh-agent（Pageant 和 Windows 代理已构建，未验证）；一个可生成 Ed25519、ECDSA 和 RSA 密钥的页面</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2 id="stay">哪些人更适合继续用 Xshell</h2>
-      <ul data-i18n="fact">
-        <li><strong>你的团队只用 Windows</strong>，并且已经购买了许可证；Xshell 是成熟的产品，有维护和支持。</li>
-        <li><strong>你用脚本操作会话</strong>，使用 VB、JScript 或 Python，或者每天都要用 Compose Pane。</li>
-        <li><strong>你在使用 NetSarang 的整套产品。</strong>Xmanager Power Suite 捆绑了 Xmanager、Xshell、Xftp 和 Xlpd <a class="src" href="#s-xshell">[1]</a>；MyXterm 没有 X 服务器，也没有打印服务。</li>
-        <li><strong>你需要 Rlogin 或 SSH-1。</strong>MyXterm 目前两者都不支持。</li>
-      </ul>
-
-      <h2 id="differs">MyXterm 的不同之处</h2>
+      <h2 id="differs">MyXterm 能给你什么</h2>
       <ul data-i18n="fact">
         <li><strong>Mac 和 Linux 也能用。</strong>同一个应用，在三种系统上使用相同的会话树，混合系统的团队在各处的用法都一样。</li>
         <li><strong>工作中免费使用。</strong>无需许可证，不按设备数量限制，没有非商业条款，也不用注册。源代码采用 Apache-2.0 许可。</li>
-        <li><strong>文件传输在同一个应用里。</strong>SFTP 文件面板和双面板 Commander 使用 SSH 标签页自己的连接，传输经过校验（临时文件、原子重命名、SHA-256）<span class="st st-partial">部分完成</span> <span class="id">XFER-002</span>。</li>
+        <li><strong>同一应用中的文件传输。</strong>SFTP “文件”面板和双面板 Commander 使用 SSH 标签页自身的连接，传输经过校验（临时文件、原子重命名、SHA-256）。</li>
         <li><strong>生产环境标注。</strong>每个远程窗格上都有无法隐藏的身份栏，显示主机和环境；主机密钥变更时会直接中止连接。</li>
         <li><strong>机密保存在系统钥匙串中。</strong>Windows 上用 Windows 凭据管理器，macOS 上用钥匙串，Linux 上用 Secret Service；不会回退到文件存储。</li>
       </ul>
 
-      <h2 id="behind">MyXterm 目前落后的地方</h2>
+      <h2 id="move">从 Xshell 迁移你的会话</h2>
+      <p data-i18n="fact">MyXterm 读取 Xshell 自己的会话文件：</p>
       <ul data-i18n="fact">
-        <li><strong>自动化：</strong>暂无脚本和脚本录制。</li>
-        <li><strong>Windows 体验打磨：</strong>MyXterm 是在 macOS 上开发的。Windows 上的预览版只在一台干净的 Windows Server 2022 上做过初步运行，大部分功能还没有在那里手动检查过。</li>
-        <li data-status-of="PROTO-003=partial"><strong>远程桌面：</strong>RDP 默认在 MyXterm 内置标签页中打开 <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>；Windows 远程桌面客户端仍可作为备选。</li>
-        <li><strong>标签页组和撰写窗格：</strong>尚未实现。</li>
-        <li><strong>成熟度：</strong>自 2026 年 12 月起才有稳定版，Windows 和 Linux 版本尚未代码签名，也没有第三方安全审计。</li>
+        <li>在 MyXterm 中依次选择“主机”、“导入”、Xshell，然后选取一个 <code>.xsh</code> 文件或 Xshell 的 <code>Sessions</code> 文件夹。卡片会说明 Xshell 把它存放在哪里。</li>
+        <li>阅读摘要：SSH 和 Telnet 会话连同文件夹一起导入。密码、密钥、代理服务器和端口转发不会导入，卡片会列出它们。</li>
+        <li>按“导入”。同一文件导入两次不会产生重复项。<code>~/.ssh/config</code>、PuTTY、SecureCRT、MobaXterm 或 CSV 表格中的主机可以用同样方式添加。</li>
       </ul>
 
-      <h2 id="move">从 Xshell 迁移你的会话</h2>
-      <p data-i18n="fact">MyXterm 没有 Xshell 导入器，功能清单里也没有计划。目前可行的做法：</p>
+      <h2 id="behind">Xshell 有而 MyXterm 没有的功能</h2>
       <ul data-i18n="fact">
-        <li>如果这些主机在 PuTTY、MobaXterm 或 SecureCRT 里也有，就从那里导入。每个导入器都会带入 SSH 会话及其文件夹，并且从不读取密码。</li>
-        <li>如果主机在 <code>~/.ssh/config</code> 中，MyXterm 可以导入该文件 <span class="st st-partial">部分完成</span> <span class="id">SSH-011</span>。</li>
-        <li>否则，用快速连接（<code>user@host:port</code>、<code>ssh://</code> URL、常见的 <code>ssh</code> 参数）添加它们并保存。CSV 和 JSON 导入 <span class="st st-planned">计划中</span> <span class="id">SESS-007</span>。</li>
+        <li>VB、JScript 和 Python 脚本，以及脚本录制。</li>
+        <li>NetSarang 套件的其他部分，例如打印服务。MyXterm 的 X 服务器面向 Windows，是实验性的，默认关闭。</li>
+        <li>Rlogin 和 SSH-1。</li>
+        <li>厂商支持与维护。</li>
+        <li><strong>项目情况。</strong>稳定版自 2026年12月起才有。Windows 和 Linux 版本尚未做代码签名，也没有做过第三方安全审计。</li>
       </ul>
 
       <h2 id="faq">常见问题</h2>
@@ -145,15 +139,15 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-xshell-3">
         <h3 id="faq-xshell-3">MyXterm 能导入 Xshell 会话吗？</h3>
-        <p>不能，没有 Xshell 导入器。MyXterm 可以导入 PuTTY、MobaXterm 和 SecureCRT 的会话以及 ~/.ssh/config；CSV 和 JSON 导入在计划中。</p>
+        <p>可以：从 <code>.xsh</code> 文件或 Xshell 的 <code>Sessions</code> 文件夹导入带文件夹的 SSH 和 Telnet 会话。已保存的密码不读取。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-xshell-4">
         <h3 id="faq-xshell-4">MyXterm 像 Xshell 一样支持脚本吗？</h3>
-        <p>暂不支持。宏和登录脚本在计划中。目前你可以同时向标签页的所有窗格输入（除非你确认，否则会跳过生产窗格），也可以在多台主机上运行同一条命令，运行前会先预览，并先在一台金丝雀主机上试跑。</p>
+        <p>不能。你可以同时向一个标签页的所有窗格输入（PROD 窗格在你加入之前不参与）、一起发送多行、保存带字段的片段，并在多台主机上执行一条命令（带预览并先在一台主机上执行）。</p>
       </section>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">全部阅读于 2026年11月28日。厂商会更改页面、价格和许可条款，决定之前请先核对来源。MyXterm 的状态取自同日的 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>，并附有功能 ID；<q>部分完成</q>表示该功能在应用中可以使用，但尚未达到其完整的验收标准。</p>
+      <p data-i18n="fact" class="small muted">全部查阅于 2026年11月28日。厂商会修改页面、价格和许可证，做决定前请核对来源。MyXterm 一侧描述的是 1.0.0 版。<a href="/zh-cn/docs/features">按 ID 查看功能状态</a>说明每项功能做到了什么程度。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-xshell">Xshell 产品页面（含价格）：<a href="https://www.netsarang.com/en/xshell/">netsarang.com/en/xshell</a></li>
         <li id="s-xshell-features">Xshell 功能和规格：<a href="https://www.netsarang.com/en/xshell-all-features/">netsarang.com/en/xshell-all-features</a></li>
@@ -164,11 +158,11 @@
       <ul data-i18n="fact">
         <li><a href="/zh-cn/alternatives">全部替代品对比</a>，以及完整的 <a href="/zh-cn/mobaxterm-alternative">MobaXterm 对比</a></li>
         <li>免费 SSH 客户端下载：<a href="/zh-cn/download-windows">Windows</a>、<a href="/zh-cn/download-macos">Mac</a>、<a href="/zh-cn/download-linux">Linux</a>，或<a href="/zh-cn/download">全部下载</a></li>
-        <li><a href="/zh-cn/docs/features">逐项功能：目前哪些可用</a>和<a href="/zh-cn/docs/security">安全模型</a></li>
+        <li><a href="/zh-cn/docs/features">按 ID 列出的功能状态</a>和<a href="/zh-cn/docs/security">安全模型</a></li>
         <li><a href="/zh-cn/securecrt-alternative">SecureCRT 替代品</a>和 <a href="/zh-cn/putty-alternative">PuTTY 替代品</a></li>
         <li><a href="/zh-cn/xshell-license-key">Xshell 价格与免费许可证</a>：Xshell 的费用，以及 MyXterm 在工作中免费覆盖的部分</li>
       </ul>
-      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -179,12 +173,13 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -216,7 +211,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Xshell、Xftp、Xmanager 和 NetSarang 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得它们的认可或赞助。文中提到它们，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

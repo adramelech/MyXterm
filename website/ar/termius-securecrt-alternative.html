@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm على جهاز Mac: جلسة SSH مقسّمة إلى جزأين بجانب لوحة Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="بديل مفتوح المصدر لـ Termius وSecureCRT | MyXterm">
   <meta name="twitter:description" content="MyXterm، مدير اتصالات SSH مجاني ومفتوح المصدر، إلى جانب Termius وSecureCRT وRoyal TS وRemote Desktop Manager وPuTTY وTabby. بمصادر وتواريخ موثّقة.">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "بديل Termius وSecureCRT وRoyal TS", "item": "https://myxterm.org/ar/termius-securecrt-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل MyXterm بديل مجاني لـ Termius؟", "acceptedAnswer": {"@type": "Answer", "text": "بالنسبة إلى SSH وSFTP على سطح المكتب، نعم: MyXterm مجاني للجميع بترخيص Apache-2.0، بلا حساب ولا خطة مدفوعة. وليس له تطبيقات للجوال ولا مزامنة بين الأجهزة، ومعظم ميزاته جزئي، لذا فإن Termius أكثر اكتمالًا اليوم."}}, {"@type": "Question", "name": "هل يستطيع MyXterm استيراد جلسات SecureCRT أو PuTTY؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم. يستورد جلسات SecureCRT من ملف تصدير XML أو من مجلد Config، وجلسات PuTTY من ملف تصدير .reg أو من مجلد ~/.putty/sessions، مع مجلداتها. ولا تُقرأ كلمات المرور المحفوظة أبدًا؛ تضيف الأسرار من جديد فتُحفظ في سلسلة مفاتيح النظام."}}, {"@type": "Question", "name": "هل يحل MyXterm محل Royal TS أو Remote Desktop Manager؟", "acceptedAnswer": {"@type": "Answer", "text": "ليس بعد للأعمال التي تعتمد كثيرًا على سطح المكتب البعيد. يحتفظ MyXterm بجلسات RDP وVNC في الشجرة نفسها؛ وتُفتح RDP في علامة تبويب مدمجة لا تزال جزئية، وVNC في علامة تبويب مدمجة جديدة في 0.1.3 ولا تزال قيد التنفيذ. وليس فيه مشاركة للفريق. واستيراد Royal TS مخطط له."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل MyXterm بديل مجاني لـ Termius؟", "acceptedAnswer": {"@type": "Answer", "text": "لـ SSH وSFTP على سطح المكتب، نعم: MyXterm مجاني للجميع بموجب Apache-2.0، دون حساب ولا خطة مدفوعة. ليست له تطبيقات للهواتف ولا خزنة للفريق."}}, {"@type": "Question", "name": "هل يستطيع MyXterm استيراد جلسات SecureCRT أو PuTTY؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم. يستورد جلسات SecureCRT من تصدير XML أو من مجلد Config، وجلسات PuTTY من تصدير .reg أو من مجلد ~/.putty/sessions. ولا تُقرأ كلمات المرور المحفوظة أبدًا؛ تضيف الأسرار من جديد، فتُحفظ في سلسلة مفاتيح نظام التشغيل."}}, {"@type": "Question", "name": "هل يحل MyXterm محل Royal TS أو Remote Desktop Manager؟", "acceptedAnswer": {"@type": "Answer", "text": "للطرفيات والملفات يستطيع ذلك. أما للعمل الذي معظمه أسطح مكتب بعيدة فينقصه Gateway وعدة شاشات، وليس فيه مشاركة للفرق. ولا تُنشر صيغة تصدير أيٍّ من البرنامجين؛ ويفي جدول CSV بالغرض."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="الرئيسية">
         <ul>
+          <li><a href="/ar/features">الميزات</a></li>
           <li><a href="/ar/docs/">الوثائق</a></li>
           <li><a href="/ar/articles/">المقالات</a></li>
           <li><a href="/ar/alternatives" aria-current="true">مقارنة</a></li>
@@ -68,19 +69,20 @@
       <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/termius-securecrt-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/termius-securecrt-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/termius-securecrt-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/termius-securecrt-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/termius-securecrt-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/termius-securecrt-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/termius-securecrt-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/termius-securecrt-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/termius-securecrt-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/ar/download">تنزيل</a>
-      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/features">الميزات</a><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">من المقرر إصدار MyXterm 1.0.0 في 27 ديسمبر 2026. هذه الصفحات تصفه بالفعل. حتى ذلك الحين يمكنك تنزيل 0.1.5، وهو لا يحتوي بعد على كل ما يظهر هنا.</p><!-- coming:end -->
       <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
       <p class="breadcrumbs"><a href="/ar/">الرئيسية</a> / بديل <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Royal TS</bdi></p>
       <h1>بديل مجاني ومفتوح المصدر لـ <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Royal TS</bdi></h1>
 
-      <p data-i18n="fact" class="lede"><bdi dir="ltr">MyXterm</bdi> عميل <bdi dir="ltr">SSH</bdi> ومدير اتصالات مجاني ومفتوح المصدر لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> و<bdi dir="ltr">Windows</bdi>. تضعه هذه الصفحة إلى جانب الأدوات التي تُقارن به عادةً: <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> و<bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">Tabby</bdi>. ما تقوله كل جهة عن منتجها منقول من موقعها نفسه مع تاريخ قراءته؛ وحيثما كان <bdi dir="ltr">MyXterm</bdi> متأخرًا فإن الصفحة تذكر ذلك.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> هو الإصدار المستقر الحالي. إصدارات <bdi dir="ltr">macOS</bdi> موقّعة وموثّقة من <bdi dir="ltr">Apple (notarized)</bdi>؛ أما إصدارات <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> فغير موقّعة رقميًا حتى الآن.</strong></span> <span>تُختبر الإصدارات على <bdi dir="ltr">macOS (Apple silicon)</bdi> و<bdi dir="ltr">Windows 11</bdi> و<bdi dir="ltr">Ubuntu Linux</bdi>؛ كما اختُبر تثبيت حزم <bdi dir="ltr">Linux</bdi> على 10 توزيعات</span> <span><a href="/ar/docs/changelog#v0.1.0-limitations">القيود المعروفة</a></span></p>
+      <p data-i18n="fact" class="lede"><bdi dir="ltr">MyXterm 1.0</bdi> برنامج واحد مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi> لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>: ‏<bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">S3</bdi> و<bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> و<bdi dir="ltr">Telnet</bdi> والمنفذ التسلسلي والأنفاق والحاويات و<bdi dir="ltr">tmux</bdi> ومراقب المضيف، في علامات تبويب داخل نافذة واحدة. لا يوجد إصدار مدفوع ولا حساب. تضعه هذه الصفحة بجانب <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> و<bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">Tabby</bdi>. وما يقوله كل مورّد منقول عن موقعه نفسه، مع تاريخ قراءته.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> هو الإصدار المستقر الحالي. نسخ <bdi dir="ltr">macOS</bdi> موقّعة وموثّقة من <bdi dir="ltr">Apple</bdi>؛ أما نسخ <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> فليست موقّعة رقميًا بعد.</strong></span> <span>تُختبر الإصدارات على <bdi dir="ltr">macOS (Apple silicon)</bdi> و<bdi dir="ltr">Windows 11</bdi> و<bdi dir="ltr">Ubuntu Linux</bdi></span> <span><a href="/ar/docs/changelog#v1.0.0-limitations">القيود المعروفة</a></span></p>
 
-      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#tools">الأدوات</a></li><li><a href="#differs">أين يختلف <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#behind">أين هو متأخر</a></li><li><a href="#move">نقل جلساتك</a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#tools">الأدوات</a></li><li><a href="#differs">ما يمنحك إياه <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#move">نقل جلساتك</a></li><li><a href="#behind">ما يملكه الآخرون ويفتقر إليه <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
 
       <h2 id="tools">الأدوات في لمحة</h2>
       <p data-i18n="fact">التراخيص والأسعار كما تنشرها كل جهة، وقد قُرئت في 28 نوفمبر 2026. الأسعار تتغير؛ تحقق من المصدر قبل أن تقرر.</p>
@@ -99,46 +101,46 @@
         </table>
       </div>
 
-      <h2 id="differs">أين يختلف <bdi dir="ltr">MyXterm</bdi></h2>
+      <h2 id="differs">ما يمنحك إياه <bdi dir="ltr">MyXterm</bdi></h2>
       <ul data-i18n="fact">
         <li><strong>مجاني دون أي قيود مخفية.</strong> إصدار واحد بترخيص <bdi dir="ltr">Apache-2.0</bdi>: بلا فئة مدفوعة، ولا حدود للاتصالات، ولا مفتاح ترخيص، ولا تسجيل. تحصل الشركات على كل الميزات.</li>
-        <li><strong>تبقى الأسرار في سلسلة مفاتيح نظامك.</strong> سلسلة مفاتيح <bdi dir="ltr">macOS</bdi> أو مدير بيانات الاعتماد في <bdi dir="ltr">Windows</bdi> أو <bdi dir="ltr">Secret Service</bdi> في <bdi dir="ltr">Linux</bdi>؛ لا ملف ولا سحابة خاصة بـ <bdi dir="ltr">MyXterm</bdi>. ولا يوجد قياس عن بُعد. ويمكن اختياريًا جلب بيانات الاعتماد من <bdi dir="ltr">1Password</bdi> أو <bdi dir="ltr">Bitwarden</bdi> أو <bdi dir="ltr">KeePassXC</bdi> عبر أدوات سطر الأوامر الخاصة بها.</li>
+        <li><strong>تبقى الأسرار في سلسلة مفاتيح نظام التشغيل:</strong> سلسلة مفاتيح <bdi dir="ltr">macOS</bdi> أو مدير بيانات الاعتماد في <bdi dir="ltr">Windows</bdi> أو <bdi dir="ltr">Secret Service</bdi> في <bdi dir="ltr">Linux</bdi>؛ لا في ملف أبدًا، ولا في سحابة لدينا. لا يوجد قياس عن بُعد.</li>
         <li><strong>مصمم لمضيفات الإنتاج.</strong> لكل جزء بعيد شريط هوية لا يمكن إخفاؤه (المضيف والقفزات والبيئة)، وتُعلَّم بيئة الإنتاج بالنص الصريح <bdi dir="ltr">PROD</bdi>، وتغيّر مفتاح المضيف يوقف الاتصال فورًا، وتسأل حماية اللصق في <bdi dir="ltr">PROD</bdi> قبل أي لصق يحتوي على فاصل سطر. راجع <a href="/ar/docs/security">نموذج الأمان</a>.</li>
         <li><strong>مدير اتصالات للقوائم الكبيرة.</strong> شجرة جلسات بمجلدات ووسوم بيئة ومفضلة وبحث، مصممة لأكثر من 10,000 جلسة محفوظة، مع لوحة أوامر للانتقال إلى أي مضيف.</li>
-        <li><strong><bdi dir="ltr">SFTP</bdi> على الاتصال نفسه.</strong> تعيد لوحة <bdi dir="ltr">Files</bdi> في علامة تبويب <bdi dir="ltr">SSH</bdi> استخدام اتصال علامة التبويب (دون تسجيل دخول ثانٍ) وترتبط بمضيفها؛ وتستخدم عمليات النقل ملفًا مؤقتًا وإعادة تسمية ذرية وفحص <bdi dir="ltr">SHA-256</bdi> اختياريًا.</li>
+        <li><strong><bdi dir="ltr">SFTP</bdi> على الاتصال نفسه.</strong> تعيد لوحة <bdi dir="ltr">Files</bdi> في علامة تبويب <bdi dir="ltr">SSH</bdi> استخدام اتصال تلك العلامة، فلا يوجد تسجيل دخول ثانٍ، وهي مرتبطة بمضيفها. ولا تأخذ النسخة اسمها إلا بعد فحص <bdi dir="ltr">SHA-256</bdi>.</li>
         <li><strong>تطبيق سطح مكتب أصلي واحد</strong> لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>، مكتوب بلغة <bdi dir="ltr">Rust</bdi> وبواجهة تُرسم على وحدة <bdi dir="ltr">GPU</bdi>.</li>
-      </ul>
-
-      <h2 id="behind">أين <bdi dir="ltr">MyXterm</bdi> متأخر اليوم</h2>
-      <ul data-i18n="fact">
-        <li><strong>النضج.</strong> لا توجد لـ <bdi dir="ltr">MyXterm</bdi> إصدارات مستقرة إلا منذ ديسمبر 2026: فمعظم الميزات جزئي قياسًا بمواصفاتها (<a href="/ar/docs/features">حالة الميزات</a>)، وإصدارات <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> غير موقّعة رقميًا حتى الآن (بخلاف إصدارات <bdi dir="ltr">macOS</bdi>)، ولم يُفحص إصدار <bdi dir="ltr">Windows</bdi> يدويًا إلا على <bdi dir="ltr">Windows Server 2022</bdi> (يبدأ ويجتاز فحصه الذاتي، ولم يُجرَّب بعد على <bdi dir="ltr">Windows 10</bdi> أو 11)، ولم تُختبر حزم <bdi dir="ltr">Linux</bdi> إلا من حيث التثبيت في <bdi dir="ltr">CI</bdi>، ولم يُجرَ أي تدقيق أمني بشري أو من جهة خارجية.</li>
-        <li><strong>لا تطبيقات للجوال ولا مزامنة.</strong> تذكر <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> تطبيقات لنظامي <bdi dir="ltr">iOS</bdi> و<bdi dir="ltr">Android</bdi>؛ أما <bdi dir="ltr">MyXterm</bdi> فلسطح المكتب فقط، بلا مزامنة بين الأجهزة ولا خزنة مشتركة للفريق.</li>
-        <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>سطح المكتب البعيد.</strong> توجد جلسات <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> في الشجرة نفسها. تُفتح <bdi dir="ltr">RDP</bdi> افتراضيًا في علامة تبويب مدمجة، وهي لا تزال جزئية؛ وتُفتح <bdi dir="ltr">VNC</bdi> افتراضيًا في علامة تبويب مدمجة منذ 0.1.3، وهي لا تزال قيد التنفيذ. ويمكن فتح أي منهما في عميل النظام بدلًا من ذلك (<bdi dir="ltr">Windows App</bdi> أو اتصال سطح المكتب البعيد <bdi dir="ltr">(Remote Desktop Connection)</bdi>، أو <bdi dir="ltr">Remmina</bdi> أو <bdi dir="ltr">FreeRDP</bdi> أو مشاركة الشاشة <bdi dir="ltr">(Screen Sharing)</bdi>).</li>
-        <li><strong>الأتمتة.</strong> تذكر <bdi dir="ltr">SecureCRT</bdi> دعم السكربتات؛ أما المقتطفات والماكرو وسكربتات تسجيل الدخول في <bdi dir="ltr">MyXterm</bdi> فمخطط لها ولم تُبنَ بعد.</li>
-        <li><strong>الاستيراد.</strong> لا يمكن بعد استيراد ملفات التصدير من <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> (أدوات استيراد <bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> مخطط لها).</li>
       </ul>
 
       <h2 id="move">نقل جلساتك</h2>
       <ul data-i18n="fact">
-        <li><strong>من <bdi dir="ltr">SecureCRT</bdi>:</strong> استورد ملف تصدير <bdi dir="ltr">XML</bdi> أو المجلد <code>Config</code> (<q><bdi dir="ltr">Import SecureCRT sessions</bdi></q>). تنتقل المجلدات والمضيف والمنفذ والمستخدم؛ وتُحصى كلمات المرور المحفوظة ولا تُقرأ أبدًا.</li>
-        <li><strong>من <bdi dir="ltr">PuTTY</bdi>:</strong> استورد ملف تصدير <code>.reg</code> للمسار <code>HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions</code> على <bdi dir="ltr">Windows</bdi>، أو <code>~/.putty/sessions</code> على <bdi dir="ltr">Linux</bdi> (<q><bdi dir="ltr">Import PuTTY sessions</bdi></q>).</li>
+        <li>من <bdi dir="ltr">SecureCRT</bdi>: استورد تصدير <bdi dir="ltr">XML</bdi> أو مجلد <bdi dir="ltr">Config</bdi>. تنتقل جلسات <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">Telnet</bdi> مع المجلدات والمضيف والمنفذ والمستخدم؛ وتُحصى كلمات المرور المحفوظة، ولا تُقرأ أبدًا.</li>
+        <li>من <bdi dir="ltr">PuTTY</bdi>: استورد تصدير <code>.reg</code> لـ <code>HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions</code> على <bdi dir="ltr">Windows</bdi>، أو <code>~/.putty/sessions</code> على <bdi dir="ltr">Linux</bdi>.</li>
         <li><strong>من <bdi dir="ltr">MobaXterm</bdi>:</strong> ملف تصدير <code>.mxtsessions</code> أو <code>MobaXterm.ini</code>؛ راجع <a href="/ar/mobaxterm-alternative">صفحة بديل <bdi dir="ltr">MobaXterm</bdi></a>.</li>
         <li><strong>من أي أداة تكتب <code>~/.ssh/config</code>:</strong> يستورد <bdi dir="ltr">MyXterm</bdi> الحقول <bdi dir="ltr">Host</bdi> و<bdi dir="ltr">HostName</bdi> و<bdi dir="ltr">User</bdi> و<bdi dir="ltr">Port</bdi> و<bdi dir="ltr">ProxyJump</bdi> و<bdi dir="ltr">IdentityFile</bdi> و<bdi dir="ltr">Include</bdi>.</li>
-        <li>لا تُستورد كلمات المرور أبدًا. أضفها من جديد في <bdi dir="ltr">MyXterm</bdi> لتذهب مباشرةً إلى سلسلة مفاتيح النظام.</li>
+        <li>لا تُستورد كلمات المرور، باستثناء واحد: من <bdi dir="ltr">MobaXterm</bdi>، إن طلبت ذلك وكتبت كلمة المرور الرئيسية الخاصة به. أما الباقي كلها فتكتبها مرة واحدة في <bdi dir="ltr">MyXterm</bdi>، وتُحفظ في سلسلة مفاتيح نظام التشغيل.</li>
+      </ul>
+
+      <h2 id="behind">ما يملكه الآخرون ويفتقر إليه <bdi dir="ltr">MyXterm</bdi></h2>
+      <ul data-i18n="fact">
+        <li>تطبيقات للهواتف وخزنة للفريق: <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi>.</li>
+        <li>السكربتات ودعم الشركة المصنّعة: <bdi dir="ltr">SecureCRT</bdi>.</li>
+        <li><bdi dir="ltr">Remote Desktop Gateway</bdi>، وعدة شاشات في <bdi dir="ltr">RDP</bdi>، وحافظة في <bdi dir="ltr">VNC</bdi>. ويُفتح <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> في علامات تبويب من دونها.</li>
+        <li>المكوّنات الإضافية: <bdi dir="ltr">Tabby</bdi>.</li>
+        <li><strong>حقائق عن المشروع.</strong> الإصدارات المستقرة موجودة منذ ديسمبر 2026. ونسخ <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> ليست موقّعة رقميًا بعد، ولم يُجرَ أي تدقيق أمني من جهة خارجية.</li>
       </ul>
 
       <h2 id="faq">الأسئلة الشائعة</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-termius">
         <h3 id="faq-termius">هل <bdi dir="ltr">MyXterm</bdi> بديل مجاني لـ <bdi dir="ltr">Termius</bdi>؟</h3>
-        <p>بالنسبة إلى <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> على سطح المكتب، نعم: <bdi dir="ltr">MyXterm</bdi> مجاني للجميع بترخيص <bdi dir="ltr">Apache-2.0</bdi>، بلا حساب ولا خطة مدفوعة. وليس له تطبيقات للجوال ولا مزامنة بين الأجهزة، ومعظم ميزاته جزئي، لذا فإن <bdi dir="ltr">Termius</bdi> أكثر اكتمالًا اليوم.</p>
+        <p>لـ <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> على سطح المكتب، نعم: <bdi dir="ltr">MyXterm</bdi> مجاني للجميع بموجب <bdi dir="ltr">Apache-2.0</bdi>، دون حساب ولا خطة مدفوعة. ليست له تطبيقات للهواتف ولا خزنة للفريق.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-import">
         <h3 id="faq-import">هل يستطيع <bdi dir="ltr">MyXterm</bdi> استيراد جلسات <bdi dir="ltr">SecureCRT</bdi> أو <bdi dir="ltr">PuTTY</bdi>؟</h3>
-        <p>نعم. يستورد جلسات <bdi dir="ltr">SecureCRT</bdi> من ملف تصدير <bdi dir="ltr">XML</bdi> أو من مجلد <bdi dir="ltr">Config</bdi>، وجلسات <bdi dir="ltr">PuTTY</bdi> من ملف تصدير <bdi dir="ltr">.reg</bdi> أو من مجلد <bdi dir="ltr">~/.putty/sessions</bdi>، مع مجلداتها. ولا تُقرأ كلمات المرور المحفوظة أبدًا؛ تضيف الأسرار من جديد فتُحفظ في سلسلة مفاتيح النظام.</p>
+        <p>نعم. يستورد جلسات <bdi dir="ltr">SecureCRT</bdi> من تصدير <bdi dir="ltr">XML</bdi> أو من مجلد <bdi dir="ltr">Config</bdi>، وجلسات <bdi dir="ltr">PuTTY</bdi> من تصدير <code>.reg</code> أو من مجلد <code>~/.putty/sessions</code>. ولا تُقرأ كلمات المرور المحفوظة أبدًا؛ تضيف الأسرار من جديد، فتُحفظ في سلسلة مفاتيح نظام التشغيل.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-royal">
         <h3 id="faq-royal">هل يحل <bdi dir="ltr">MyXterm</bdi> محل <bdi dir="ltr">Royal TS</bdi> أو <bdi dir="ltr">Remote Desktop Manager</bdi>؟</h3>
-        <p data-status-of="PROTO-003=partial PROTO-004=in_progress">ليس بعد للأعمال التي تعتمد كثيرًا على سطح المكتب البعيد. يحتفظ <bdi dir="ltr">MyXterm</bdi> بجلسات <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> في الشجرة نفسها؛ وتُفتح <bdi dir="ltr">RDP</bdi> في علامة تبويب مدمجة لا تزال جزئية، و<bdi dir="ltr">VNC</bdi> في علامة تبويب مدمجة جديدة في 0.1.3 ولا تزال قيد التنفيذ. وليس فيه مشاركة للفريق. واستيراد <bdi dir="ltr">Royal TS</bdi> مخطط له.</p>
+        <p>للطرفيات والملفات يستطيع ذلك. أما للعمل الذي معظمه أسطح مكتب بعيدة فينقصه <bdi dir="ltr">Gateway</bdi> وعدة شاشات، وليس فيه مشاركة للفرق. ولا تُنشر صيغة تصدير أيٍّ من البرنامجين؛ ويفي جدول <bdi dir="ltr">CSV</bdi> بالغرض.</p>
       </section>
 
       <h2 id="sources">المصادر</h2>
@@ -156,12 +158,12 @@
 
       <h2 id="more">المزيد</h2>
       <ul>
-        <li><a href="/ar/mobaxterm-alternative">بديل <bdi dir="ltr">MobaXterm</bdi> على <bdi dir="ltr">Mac</bdi> و<bdi dir="ltr">Linux</bdi>: المقارنة الكاملة</a></li>
+        <li><a href="/ar/mobaxterm-alternative">بديل <bdi dir="ltr">MobaXterm</bdi>: المقارنة الكاملة</a></li>
         <li>صفحة لكل أداة: <a href="/ar/alternatives">كل البدائل</a>، ومنها <a href="/ar/termius-alternative"><bdi dir="ltr">Termius</bdi></a> و<a href="/ar/securecrt-alternative"><bdi dir="ltr">SecureCRT</bdi></a> و<a href="/ar/royal-ts-alternative"><bdi dir="ltr">Royal TS</bdi></a> و<a href="/ar/remote-desktop-manager-alternative"><bdi dir="ltr">Remote Desktop Manager</bdi></a> و<a href="/ar/putty-alternative"><bdi dir="ltr">PuTTY</bdi></a> و<a href="/ar/tabby-alternative"><bdi dir="ltr">Tabby</bdi></a> و<a href="/ar/xshell-alternative"><bdi dir="ltr">Xshell</bdi></a></li>
         <li>تنزيلات عميل <bdi dir="ltr">SSH</bdi> المجاني لأنظمة <a href="/ar/download-windows"><bdi dir="ltr">Windows</bdi></a> و<a href="/ar/download-macos"><bdi dir="ltr">Mac</bdi></a> و<a href="/ar/download-linux"><bdi dir="ltr">Linux</bdi></a></li>
-        <li><a href="/ar/docs/features">ما يعمل اليوم، ميزة بميزة</a></li>
+        <li><a href="/ar/docs/features">حالة الميزات حسب المعرّف</a></li>
       </ul>
-      <p class="updated">آخر تحديث <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -172,12 +174,13 @@
           <h2 class="footer-h">الموقع</h2>
           <ul>
             <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/features">الميزات</a></li>
             <li><a href="/ar/docs/">الوثائق</a></li>
             <li><a href="/ar/alternatives">مقارنة</a></li>
             <li><a href="/ar/free">مجاني دائمًا</a></li>
             <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> للماك: مقارنة البدائل</a></li>
             <li><a href="/ar/docs/guides/">الأدلة</a></li>
-            <li><a href="/ar/termius-securecrt-alternative">بديل لـ <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
             <li><a href="/ar/news">الأخبار</a></li>
             <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
@@ -208,7 +211,7 @@
       <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ومساهمو <bdi dir="ltr">MyXterm</bdi> · مرخّص بموجب <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · تطوير <bdi dir="ltr">Pavel Stegnii</bdi>، <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
       <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
-      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>ميزات MyXterm: ‏SSH وSFTP وRDP وVNC والأنفاق والتسلسلي</title>
+  <meta data-i18n="fact" name="description" content="ما يفعله MyXterm 1.0 حسب المهمة: SSH مع مضيفات وسيطة، وملفات SFTP وFTP وS3، وRDP وVNC، وأنفاق، ومنافذ تسلسلية، ومراقب مضيف، ومقتطفات. كله مجاني.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ar/features">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/features">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/features">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/features">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/features">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/features">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/features">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/features">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/features">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/features">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/features">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/features">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="ميزات MyXterm: ‏SSH وSFTP وRDP وVNC والأنفاق والتسلسلي">
+  <meta property="og:description" content="ما يفعله MyXterm 1.0 حسب المهمة: SSH مع مضيفات وسيطة، وملفات SFTP وFTP وS3، وRDP وVNC، وأنفاق، ومنافذ تسلسلية، ومراقب مضيف، ومقتطفات. كله مجاني.">
+  <meta property="og:url" content="https://myxterm.org/ar/features">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ميزات MyXterm: ‏SSH وSFTP وRDP وVNC والأنفاق والتسلسلي">
+  <meta name="twitter:description" content="ما يفعله MyXterm 1.0 حسب المهمة: SSH مع مضيفات وسيطة، وملفات SFTP وFTP وS3، وRDP وVNC، وأنفاق، ومنافذ تسلسلية، ومراقب مضيف، ومقتطفات. كله مجاني.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "الميزات", "item": "https://myxterm.org/ar/features"}]}, {"@type": "WebPage", "name": "What MyXterm can do", "url": "https://myxterm.org/ar/features", "about": {"@id": "https://myxterm.org/ar/#app"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="الرئيسية">
+        <ul>
+          <li><a href="/ar/features" aria-current="page">الميزات</a></li>
+          <li><a href="/ar/docs/">الوثائق</a></li>
+          <li><a href="/ar/articles/">المقالات</a></li>
+          <li><a href="/ar/alternatives">مقارنة</a></li>
+          <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+          <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+          <li><a href="/ar/news">الأخبار</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/features" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/features" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/features" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/features" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/features" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/features" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/features" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ar/download">تنزيل</a>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/features">الميزات</a><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">من المقرر إصدار MyXterm 1.0.0 في 27 ديسمبر 2026. هذه الصفحات تصفه بالفعل. حتى ذلك الحين يمكنك تنزيل 0.1.5، وهو لا يحتوي بعد على كل ما يظهر هنا.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/ar/">الرئيسية</a> / الميزات</p>
+      <h1>ما يستطيع <bdi dir="ltr">MyXterm</bdi> فعله</h1>
+
+      <p data-i18n="fact" class="lede"><bdi dir="ltr">MyXterm 1.0</bdi> برنامج واحد مجاني ومفتوح المصدر لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>. وهو مستقر ومكتمل للعمل اليومي. يفتح طرفيات <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">Telnet</bdi> و<bdi dir="ltr">mosh</bdi> والمنفذ التسلسلي، وملفات <bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">S3</bdi>، وأسطح مكتب <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi>، كلٌّ منها في علامة تبويب. وفيه أيضًا أنفاق وحاويات و<bdi dir="ltr">tmux</bdi> ومراقب مضيف ومقتطفات ورموز لمرة واحدة وخادم <bdi dir="ltr">MCP</bdi> لوكلاء الذكاء الاصطناعي. إصدار واحد، يضم كل شيء، ودون حساب.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> هو الإصدار المستقر الحالي. نسخ <bdi dir="ltr">macOS</bdi> موقّعة وموثّقة من <bdi dir="ltr">Apple</bdi>؛ أما نسخ <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> فليست موقّعة رقميًا بعد.</strong></span> <span><a href="/ar/docs/changelog#v1.0.0-limitations">القيود المعروفة</a></span></p>
+
+      <h2 id="glance">نظرة سريعة</h2>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="MyXterm في نظرة سريعة" tabindex="0">
+        <table>
+          <tbody>
+            <tr><th scope="row">الطرفيات</th><td><bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">Telnet</bdi> و<bdi dir="ltr">mosh</bdi> والتسلسلي والصدفات المحلية و<bdi dir="ltr">WSL</bdi></td></tr>
+            <tr><th scope="row">الملفات</th><td><bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">SCP</bdi> و<bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">FTPS</bdi> و<bdi dir="ltr">S3</bdi> و<bdi dir="ltr">ZMODEM</bdi></td></tr>
+            <tr><th scope="row">أسطح المكتب</th><td><bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> في علامة تبويب، وتمرير <bdi dir="ltr">X11</bdi></td></tr>
+            <tr><th scope="row">يستورد من</th><td><bdi dir="ltr">MobaXterm</bdi> و<bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">KiTTY</bdi> و<bdi dir="ltr">SuperPuTTY</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">electerm</bdi> و<bdi dir="ltr">Remote Desktop Connection Manager</bdi> وملفات <bdi dir="ltr">.rdp</bdi> وجداول <bdi dir="ltr">CSV</bdi> و<code>~/.ssh/config</code></td></tr>
+            <tr><th scope="row">الأنظمة</th><td><bdi dir="ltr">macOS</bdi> (<bdi dir="ltr">Apple silicon</bdi> و<bdi dir="ltr">Intel</bdi>)، و<bdi dir="ltr">Windows 10</bdi> و<bdi dir="ltr">11 (x64)</bdi>، و<bdi dir="ltr">Linux</bdi> (<bdi dir="ltr">x64</bdi> و<bdi dir="ltr">ARM</bdi> بمعمارية 64 بت)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tour-layout">
+      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#terminal">الطرفية</a></li><li><a href="#ssh"><bdi dir="ltr">SSH</bdi> وتسجيل الدخول</a></li><li><a href="#files">الملفات وعمليات النقل</a></li><li><a href="#desktop">سطح المكتب البعيد</a></li><li><a href="#sessions">الجلسات والاستيراد</a></li><li><a href="#watch">الخوادم والحاويات</a></li><li><a href="#network">الأنفاق وأدوات الشبكة</a></li><li><a href="#many">مضيفات كثيرة ومقتطفات</a></li><li><a href="#safety">الأمان</a></li><li><a href="#look">المظهر والراحة</a></li><li><a href="#backup">النسخ الاحتياطية والمزامنة</a></li><li><a href="#agents">وكلاء الذكاء الاصطناعي</a></li><li><a href="#systems">الفروق بين الأنظمة</a></li><li><a href="#not-yet">ما ليس متاحًا بعد</a></li><li><a href="#questions">أسئلة</a></li></ul></nav>
+      <div class="tour-body">
+
+      <p data-i18n="fact">تبيّن وسمة بجانب الاسم أين تكون الوظيفة محدودة: مقصورة على نظام واحد، أو معطّلة حتى تشغّلها، أو نسخة معاينة، أو تجريبية. معظم الوظائف لها اختبارات آلية؛ وما جُرِّب في التطبيق أثناء عمله تجده في <a href="/ar/docs/changelog#v1.0.0-limitations">ملاحظات الإصدار</a>.</p>
+
+      <h2 id="terminal">العمل في طرفية</h2>
+      <p data-i18n="fact">تُفتح الصدفات المحلية و<bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">Telnet</bdi> والتسلسلي و<bdi dir="ltr">mosh</bdi> جميعها في النوع نفسه من علامات التبويب. ومعظم الإعدادات تحت <bdi dir="ltr">Settings</bdi>، ‏<bdi dir="ltr">Terminal</bdi>.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>علامات التبويب والتقسيم والنوافذ</dt><dd>اسحب علامة تبويب إلى طرفية لتقسيم الشاشة، أو خارج النافذة لمنحها نافذة خاصة بها. لا يُعاد الاتصال بشيء. يمكن فتح ما يصل إلى تسع جلسات محفوظة جنبًا إلى جنب في علامة تبويب واحدة.</dd>
+        <dt>الصدفات المحلية</dt><dd><bdi dir="ltr">bash</bdi> و<bdi dir="ltr">zsh</bdi> و<bdi dir="ltr">fish</bdi> و<bdi dir="ltr">tcsh</bdi> و<bdi dir="ltr">PowerShell</bdi> و<bdi dir="ltr">cmd</bdi> و<bdi dir="ltr">Git Bash</bdi> وتوزيعات <bdi dir="ltr">WSL</bdi>، بحسب المثبّت منها. ويعرضها السهم بجانب +.</dd>
+        <dt>مربع البحث</dt><dd><kbd>⌘K</kbd> على <bdi dir="ltr">Mac</bdi>، و<kbd>Ctrl+Shift+K</kbd> على <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>. يجد كل أمر وعلامة تبويب مفتوحة وجلسة محفوظة وإعداد. اكتب <code>user@host</code> فيه للاتصال دون حفظ أي شيء.</dd>
+        <dt>التمييز بالألوان</dt><dd>تبرز الأخطاء والتحذيرات وتغيّرات الحالة في المخرجات، مع مجموعات لأجهزة الشبكة وسجلات <bdi dir="ltr">Linux</bdi>. أضف كلماتك الخاصة، مثل اسم عميل أو رقم دائرة، تحت <bdi dir="ltr">Settings</bdi>، ‏<bdi dir="ltr">Terminal</bdi>، ‏<bdi dir="ltr">Your own words</bdi>. ويمكن للكلمة أيضًا أن تطلق تنبيهًا عند ظهورها في علامة تبويب لا تنظر إليها.</dd>
+        <dt>تنبيهات من علامات التبويب في الخلفية</dt><dd>تُظهر علامة التبويب على أيقونتها أن أمرًا طويلًا انتهى أو فشل، أو أن برنامجًا قرع الجرس. ويراقب خيار “<bdi dir="ltr">Tell me when it goes quiet</bdi>” في مربع البحث علامة التبويب مرة واحدة.</dd>
+        <dt>وضع النسخ</dt><dd>يحرّك <kbd>Ctrl+Shift+Space</kbd> مؤشرًا على الشاشة والسجل بلوحة المفاتيح. ويضع <kbd>F</kbd> حروفًا على كل عنوان ورابط وبصمة <bdi dir="ltr">(hash)</bdi> ومسار: اكتبها فيُنسخ ذلك النص.</dd>
+        <dt>الأسطر الطويلة وأوقات الأسطر</dt><dd>يُبقي خيار “<bdi dir="ltr">Do not wrap long lines</bdi>” في قائمة النقر بالزر الأيمن الجداول العريضة مثل <code>docker ps</code> في أعمدة. ويعرض “<bdi dir="ltr">Line times in this pane</bdi>” وقت وصول كل سطر، بدقة المللي ثانية.</dd>
+        <dt>فحص اللصق وسجل اللصق</dt><dd>النص الملصق المكوّن من عدة أسطر يُعرض أولًا وينتظر <bdi dir="ltr">Enter</bdi>؛ ويمكنك تعديله قبل إرساله. ويمكن لصق آخر 50 نصًا ملصقًا مرة أخرى. وتُحفظ في الذاكرة حتى تُغلق البرنامج.</dd>
+        <dt>اقتراحات الأوامر <span class="plate plate-muted">معطّلة افتراضيًا</span></dt><dd>تظهر بقية أمر سبق أن شغّلته على هذا المضيف بلون رمادي أثناء الكتابة. ويأخذها السهم الأيمن. لا يُرسل شيء إلى أي مكان، ولا يُضغط <bdi dir="ltr">Enter</bdi> نيابة عنك أبدًا. ويجب أن تضع صدفة الخادم علامات على محثّاتها.</dd>
+        <dt>طرفية منسدلة <span class="plate plate-muted">معطّلة افتراضيًا</span></dt><dd>مفتاح واحد يعرض طرفية في أعلى الشاشة من أي برنامج، ثم يخفيها. وعلى <bdi dir="ltr">Wayland</bdi> تربط الأمر <code>myxterm --drop-terminal</code> بمفتاح بنفسك.</dd>
+        <dt>سجلات الجلسات والمخرجات المحفوظة</dt><dd>سجّل الجلسة في ملف وفق قالب للاسم، مع ملفات جديدة حسب الحجم ووقت على كل سطر. واحفظ تحديدًا أو المخرجات كلها نصًا، أو نصًا بالألوان، أو <bdi dir="ltr">HTML</bdi>.</dd>
+        <dt>الملفات عبر الطرفية</dt><dd>يعمل <bdi dir="ltr">ZMODEM</bdi> (<code>sz</code> و<code>rz</code>) في علامات تبويب <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">Telnet</bdi> والتسلسلي، وفي العلامات المحلية على <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi>. ويسأل <bdi dir="ltr">MyXterm</bdi> قبل أن يحفظ أي شيء.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-split-prod-dark.png" aria-label="عرض النافذة كاملة: أربعة أجزاء طرفية في علامة تبويب واحدة في MyXterm، لكل منها شريط يذكر مضيفه؛ وأحدها موسوم بـ PROD."><picture><source type="image/webp" srcset="/assets/shots1120/v1-split-prod-dark.webp"><img src="/assets/shots1120/v1-split-prod-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="أربعة أجزاء طرفية في علامة تبويب واحدة في MyXterm، لكل منها شريط يذكر مضيفه؛ وأحدها موسوم بـ PROD."></picture></a><figcaption>أربعة مضيفات في علامة تبويب واحدة. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+
+      <h2 id="ssh">الاتصال عبر <bdi dir="ltr">SSH</bdi> وتسجيل الدخول</h2>
+      <p data-i18n="fact">لـ <bdi dir="ltr">MyXterm</bdi> محرك <bdi dir="ltr">SSH</bdi> خاص به، ويمكنه أيضًا استخدام <bdi dir="ltr">OpenSSH</bdi> الخاص بنظامك. وتختار لكل جلسة. الوظائف الموسومة “<bdi dir="ltr">built-in SSH engine</bdi>” تتطلب الأول. وهو الافتراضي على <bdi dir="ltr">Windows</bdi>؛ أما <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> فيبدآن بـ <bdi dir="ltr">OpenSSH</bdi> الخاص بالنظام.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>كلمات المرور والمفاتيح والوكلاء</dt><dd>كلمات المرور، وأسئلة <bdi dir="ltr">keyboard-interactive</bdi>، ومفاتيح <bdi dir="ltr">OpenSSH</bdi> و<bdi dir="ltr">PEM</bdi> و<bdi dir="ltr">PuTTY</bdi> <code>.ppk</code> (والمشفّرة منها أيضًا)، و<bdi dir="ltr">ssh-agent</bdi> أو <bdi dir="ltr">Pageant</bdi>. تظهر الأسئلة داخل الجزء الذي يسأل.</dd>
+        <dt>رموز لمرة واحدة <span class="plate plate-muted">محرك <bdi dir="ltr">SSH</bdi> المدمج</span></dt><dd>احفظ مفتاح الإعداد لرمز المصادقة الخاص بالخادم في سلسلة مفاتيح نظامك. وعندما يسأل الخادم، ترسل ضغطة واحدة الرمز. ولا يُرسل أبدًا دون تلك الضغطة.</dd>
+        <dt>شهادات <bdi dir="ltr">SSH</bdi> <span class="plate plate-muted">محرك <bdi dir="ltr">SSH</bdi> المدمج</span></dt><dd>سجّل الدخول بشهادة بجانب مفتاحك، من الوكيل أو مختارة في الجلسة. ويمكن الوثوق بالمضيفات عبر جهة إصدارها في <code>known_hosts</code>.</dd>
+        <dt>المضيفات الوسيطة والوكلاء</dt><dd>سلاسل من المضيفات الوسيطة، يسجّل كل مضيف فيها الدخول بمفتاحه المحفوظ. وتعمل <bdi dir="ltr">SOCKS5</bdi> و<bdi dir="ltr">HTTP CONNECT</bdi> وأوامر الوكيل أمام المضيف الأول.</dd>
+        <dt>ملفك <bdi dir="ltr">~/.ssh/config</bdi></dt><dd>تظهر المضيفات المأخوذة من الملف بجانب جلساتك المحفوظة. تُحلَّل <bdi dir="ltr">Include</bdi> و<bdi dir="ltr">Match</bdi> والرموز البديلة كما يفعل <code>ssh</code>؛ والمضيف الذي لا يمكن قراءة مساره بيقين يُترك ويُذكر اسمه.</dd>
+        <dt>أين فشل الاتصال <span class="plate plate-muted">محرك <bdi dir="ltr">SSH</bdi> المدمج</span></dt><dd>يذكر الاتصال الفاشل المضيف والخطوة، مثل رفض المضيف الوسيط الثاني تسجيل الدخول. وتعرض <bdi dir="ltr">Details</bdi> كل خطوة مع وقتها، ويمكن نسخها في تذكرة.</dd>
+        <dt>إعادة الاتصال</dt><dd>يعيد <bdi dir="ltr">R</bdi> الاتصال في الجزء نفسه ويُبقي المخرجات أعلاه. إعادة الاتصال التلقائية معطّلة افتراضيًا، وتحتاج إلى محرك <bdi dir="ltr">SSH</bdi> المدمج، ولا تمسّ جلسات <bdi dir="ltr">PROD</bdi> أبدًا. ويفيد “<bdi dir="ltr">Reconnect all dropped tabs</bdi>” بعد تغيير <bdi dir="ltr">VPN</bdi>.</dd>
+        <dt>الأجهزة القديمة</dt><dd>يمكن السماح بتبادل المفاتيح <bdi dir="ltr">SHA-1</bdi> ومفاتيح مضيف <bdi dir="ltr">ssh-rsa</bdi> وتشفيرات <bdi dir="ltr">CBC</bdi> لجلسة واحدة، فئة واحدة في كل مرة. وللخوادم الحالية يعرض المحرك المدمج تبادل المفاتيح المقاوم للحوسبة الكمومية أولًا.</dd>
+        <dt>برامج <bdi dir="ltr">X11</bdi></dt><dd>يعرض تمرير <bdi dir="ltr">X11</bdi> البرامج الرسومية لخادم ما في نوافذ هنا. تحتاج إلى خادم <bdi dir="ltr">X</bdi>: ‏<bdi dir="ltr">XQuartz</bdi> على <bdi dir="ltr">Mac</bdi>، وخادم سطح المكتب نفسه على <bdi dir="ltr">Linux</bdi>، و<bdi dir="ltr">VcXsrv</bdi> أو <bdi dir="ltr">X410</bdi> على <bdi dir="ltr">Windows</bdi>.</dd>
+        <dt>خادم <bdi dir="ltr">X</bdi> لنظام <bdi dir="ltr">Windows</bdi> <span class="plate plate-warn">تجريبي</span> <span class="plate plate-muted">معطّل افتراضيًا</span></dt><dd>خادم <bdi dir="ltr">X</bdi> خاص بـ <bdi dir="ltr">MyXterm</bdi>، فلا حاجة إلى <bdi dir="ltr">VcXsrv</bdi>. شغّله لكل جلسة تحت <bdi dir="ltr">Advanced</bdi>، ‏<bdi dir="ltr">X11 forwarding</bdi>، وللخوادم التي تثق بها فقط: فبرنامج هناك يستطيع حينها رؤية شاشتك. وهو موجود في ملفي <bdi dir="ltr">.zip</bdi> و<bdi dir="ltr">.msi</bdi>، وغير موجود في نسخة <bdi dir="ltr">Microsoft Store</bdi>، ويحتاج إلى محرك <bdi dir="ltr">SSH</bdi> المدمج.</dd>
+        <dt>المفاتيح والمضيفات المعروفة</dt><dd><bdi dir="ltr">Tools</bdi>، ‏<bdi dir="ltr">SSH keys and known hosts</bdi>: أنشئ مفاتيح <bdi dir="ltr">Ed25519</bdi> أو <bdi dir="ltr">ECDSA</bdi> أو <bdi dir="ltr">RSA</bdi>، واعرض ما يحتفظ به الوكيل <bdi dir="ltr">(agent)</bdi>، وضع مفتاحًا عامًا على خادم، واحذف مفاتيح المضيفات القديمة.</dd>
+      </dl>
+
+      <h2 id="files">نقل الملفات</h2>
+      <p data-i18n="fact">توجد لوحة <bdi dir="ltr">Files</bdi> في جانب علامة تبويب <bdi dir="ltr">SSH</bdi> وتستخدم اتصال تلك العلامة، فلا يوجد تسجيل دخول ثانٍ.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>لوحة <bdi dir="ltr">Files</bdi> ‏<bdi dir="ltr">(SFTP)</bdi></dt><dd>تصفح الملفات وارفعها ونزّلها وأعد تسميتها واحذفها وغيّر أذوناتها. تذكر اللوحة المضيف المرتبطة به، ويمكنها متابعة مجلد الطرفية. اسحب الملفات إليها؛ وعلى <bdi dir="ltr">Mac</bdi> يمكنك أيضًا سحبها خارجًا إلى <bdi dir="ltr">Finder</bdi>.</dd>
+        <dt><bdi dir="ltr">Commander</bdi></dt><dd>لوحتان جنبًا إلى جنب، هذا الحاسوب والخادم، بمفاتيح <bdi dir="ltr">Total Commander</bdi>. وعلى <bdi dir="ltr">Windows</bdi> تقع قائمة الأقراص في خطوة واحدة فوق الجذر.</dd>
+        <dt>عمليات نقل مفحوصة</dt><dd>يُكتب الملف باسم مؤقت، ويُقارن بـ <bdi dir="ltr">SHA-256</bdi>، وعندها فقط يأخذ اسمه الحقيقي. ولا تُستبدل الملفات الموجودة أبدًا دون سؤال.</dd>
+        <dt>إيقاف مؤقت واستئناف وإعادة محاولة</dt><dd>في قائمة النقل <bdi dir="ltr">Pause</bdi> و<bdi dir="ltr">Resume</bdi> و<bdi dir="ltr">Retry</bdi>. ويستكمل تنزيل <bdi dir="ltr">SFTP</bdi> المنقطع من حيث توقف إن أكّد ذلك المجموع الاختباري من الخادم. وتنتقل المجلدات التي فيها ملفات صغيرة كثيرة في دفق واحد مع محرك <bdi dir="ltr">SSH</bdi> المدمج.</dd>
+        <dt>المعاينة والتحرير</dt><dd>يعرض <kbd>F3</kbd> ملف نص أو <bdi dir="ltr">JSON</bdi> أو <bdi dir="ltr">CSV</bdi> أو صورة في علامة تبويب، للقراءة فقط. ويفتح <kbd>F4</kbd> الملف في محررك الخاص ويعرض رفعه عند الحفظ؛ ويحذّرك إن تغيّر الملف على الخادم.</dd>
+        <dt>مقارنة مجلدين</dt><dd>يضع <kbd>Shift+F2</kbd> في <bdi dir="ltr">Commander</bdi> علامة على ما ينقص الجانب الآخر أو ما هو أقدم فيه. ولا يُنسخ شيء حتى تضغط <kbd>F5</kbd>. لا تُقارن المجلدات الفرعية.</dd>
+        <dt>الملفات بصلاحية <bdi dir="ltr">root</bdi> <span class="plate plate-muted">محرك <bdi dir="ltr">SSH</bdi> المدمج</span></dt><dd>يفتح زر القفل في لوحة <bdi dir="ltr">Files</bdi> ملفات مفردة ويحفظها بصلاحيات <bdi dir="ltr">sudo</bdi>، مثل الملفات الموجودة في <code>/etc</code>. تصبح اللوحة حمراء ما دام مفعّلًا، ولا تُحفظ كلمة المرور.</dd>
+        <dt><bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">FTPS</bdi></dt><dd>يفتح <bdi dir="ltr">New session</bdi>، ‏<bdi dir="ltr">FTP</bdi> خادمًا في <bdi dir="ltr">Commander</bdi>. ‏<bdi dir="ltr">TLS</bdi> هو الافتراضي، ولا يعود <bdi dir="ltr">MyXterm</bdi> أبدًا إلى اتصال غير مشفّر. الوضع السلبي <bdi dir="ltr">(passive)</bdi> فقط.</dd>
+        <dt>تخزين <bdi dir="ltr">S3</bdi></dt><dd>يفتح <bdi dir="ltr">New session</bdi>، ‏<bdi dir="ltr">S3</bdi> الحاويات <bdi dir="ltr">(buckets)</bdi> في <bdi dir="ltr">Commander</bdi>. اختُبر مع <bdi dir="ltr">RustFS</bdi> و<bdi dir="ltr">SeaweedFS</bdi> و<bdi dir="ltr">Garage</bdi> و<bdi dir="ltr">Versity S3 Gateway</bdi>. ولم يُتحقق من <bdi dir="ltr">Amazon S3</bdi> نفسه.</dd>
+        <dt>لصق الملفات في طرفية</dt><dd>الصق لقطة شاشة أو ملفات في طرفية <bdi dir="ltr">SSH</bdi>: فيسأل <bdi dir="ltr">MyXterm</bdi>، ثم يرفعها ويكتب المسار عند المحثّ.</dd>
+        <dt>الأجهزة التي لا تدعم <bdi dir="ltr">SFTP</bdi></dt><dd>تُنقل الملفات المفردة عبر <bdi dir="ltr">SCP</bdi> عندما لا يملك جهاز التوجيه أو الجهاز الشبكي <bdi dir="ltr">SFTP</bdi>.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-compare-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-compare-dark.webp"><img src="/assets/shots1120/v1-compare-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Commander في MyXterm: هذا الحاسوب على اليسار، وخادم على اليمين، والملفات المختلفة معلَّمة."></picture></a><figcaption><bdi dir="ltr">Commander</bdi> بعد مقارنة مجلدين. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+
+      <h2 id="desktop">فتح سطح مكتب بعيد</h2>
+      <p data-i18n="fact">تُفتح جلسات <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> في علامة تبويب في <bdi dir="ltr">MyXterm</bdi> بجانب طرفياتك. وإن كنت تفضّل برنامج نظامك، فاختره تحت <bdi dir="ltr">Settings</bdi>، ‏<bdi dir="ltr">Remote desktop</bdi>، أو لكل جلسة.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt><bdi dir="ltr">RDP</bdi> في علامة تبويب</dt><dd>مصادقة مستوى الشبكة <bdi dir="ltr">(NLA)</bdi>، وفحص الشهادة، ونسخ النصوص والملفات ولصقها. الصورة حادة على الشاشات ذات التكبير وتتبع حجم علامة التبويب.</dd>
+        <dt>الصوت <span class="plate plate-muted">معطّل افتراضيًا</span></dt><dd>شغّله لكل جلسة. تعرض علامة التبويب عندها <bdi dir="ltr">Sound on</bdi> و<bdi dir="ltr">Mute</bdi>. ولا يُعرض الميكروفون أبدًا.</dd>
+        <dt>المجلدات المشتركة <span class="plate plate-muted">معطّلة افتراضيًا</span></dt><dd>اختر من هذا الحاسوب مجلدات يعرضها سطح المكتب البعيد كأقراص. وكل منها للقراءة فقط حتى تسمح بالتغيير.</dd>
+        <dt>مفتاح <bdi dir="ltr">Windows</bdi> <span class="plate plate-muted">على <bdi dir="ltr">Windows</bdi> فقط</span></dt><dd>يذهب مفتاح <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Win+R</bdi> و<bdi dir="ltr">Win+E</bdi> إلى سطح المكتب البعيد ما دامت لوحة المفاتيح له. ويظل <bdi dir="ltr">Win+L</bdi> يقفل حاسوبك أنت.</dd>
+        <dt><bdi dir="ltr">VNC</bdi> في علامة تبويب</dt><dd>للخوادم التي تستخدم تسجيل الدخول القياسي في <bdi dir="ltr">VNC</bdi>، مع <bdi dir="ltr">TLS</bdi> أو دونه. لا توجد حافظة ولا نقل ملفات بعد، ولا تُتذكَّر كلمة المرور.</dd>
+        <dt>كتابة محتوى الحافظة كضغطات مفاتيح</dt><dd>في قائمة <bdi dir="ltr">Edit</bdi>، لشاشات تسجيل الدخول ووحدات التحكم التي لا تقبل اللصق. ويعرض النص والمضيف أولًا.</dd>
+        <dt>عبر جلسة <bdi dir="ltr">SSH</bdi></dt><dd>يمكن أن تمر جلسة <bdi dir="ltr">RDP</bdi> أو <bdi dir="ltr">VNC</bdi> عبر إحدى جلسات <bdi dir="ltr">SSH</bdi> المحفوظة لديك، فلا يحتاج سطح المكتب إلى منفذ مفتوح خاص به. يبقى <bdi dir="ltr">VNC</bdi> في علامة التبويب؛ أما <bdi dir="ltr">RDP</bdi> فيُفتح حينها في برنامج نظامك.</dd>
+        <dt>صفحة ويب لجهاز <span class="plate plate-muted">على <bdi dir="ltr">macOS</bdi> فقط</span></dt><dd>تحتفظ جلسة الويب بصفحة مبدّل أو جدار حماية أو <bdi dir="ltr">iLO</bdi> في قائمة الجلسات وتفتحها في علامة تبويب.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="952" loading="lazy" decoding="async" alt="سطح مكتب Windows 11 عبر سطح المكتب البعيد في علامة تبويب في MyXterm على Mac."></a><figcaption>سطح المكتب البعيد إلى جهاز مختبر بنظام <bdi dir="ltr">Windows 11</bdi>، في علامة تبويب على <bdi dir="ltr">Mac</bdi>. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+
+      <h2 id="sessions">أبقِ جلساتك مرتبة وخذها معك</h2>
+      <p data-i18n="fact">قائمة الجلسات على اليسار؛ وتعرض صفحة <bdi dir="ltr">Hosts</bdi> الجلسات نفسها بطاقاتٍ أو قائمة.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>المجلدات والأيقونات والبيئات</dt><dd>المجلدات والمفضلة والأيقونات والوسوم <bdi dir="ltr">PROD</bdi> و<bdi dir="ltr">STG</bdi> و<bdi dir="ltr">LAB</bdi>. صُمّمت القائمة لأكثر من 10,000 جلسة.</dd>
+        <dt>البحث وعمليات البحث المحفوظة</dt><dd>ابحث حسب الحقل، مثل <code>env:prod kind:ssh -folder:old</code>، واحفظ البحث كزر.</dd>
+        <dt>الاستيراد من برامج أخرى</dt><dd><bdi dir="ltr">MobaXterm</bdi> و<bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">KiTTY</bdi> و<bdi dir="ltr">SuperPuTTY</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">electerm</bdi> و<bdi dir="ltr">Remote Desktop Connection Manager</bdi> وملفات <code>.rdp</code> وجداول <bdi dir="ltr">CSV</bdi> و<code>~/.ssh/config</code>. يذكر ملخص ما سينتقل وما لن ينتقل قبل حفظ أي شيء. ابدأ من <bdi dir="ltr">Import</bdi> في صفحة <bdi dir="ltr">Hosts</bdi>.</dd>
+        <dt>كلمات المرور من <bdi dir="ltr">MobaXterm</bdi></dt><dd>بعد الجلسات، يعرض <bdi dir="ltr">MyXterm</bdi> نسخ كلمات مرورها إلى سلسلة مفاتيح نظامك. يطلب كلمة المرور الرئيسية في <bdi dir="ltr">MobaXterm</bdi> ولا يخزّنها. ولا تُستورد كلمات مرور البرامج الأخرى.</dd>
+        <dt>إضافة جلسات كثيرة</dt><dd>الصق قائمة مضيفات أو اكتب نطاقات مثل <code>10.0.0.1-20</code> و<code>sw-[01-24]</code>، وانظر إلى النتيجة واحفظها في مجلد.</dd>
+        <dt>أي المضيفات يستجيب</dt><dd>انقر بالزر الأيمن على مجلد أو تحديد: فيفتح <bdi dir="ltr">MyXterm</bdi> اتصالًا واحدًا بمنفذ كل مضيف ويعلّم من استجاب. ولا يفعل ذلك إلا حين تطلب.</dd>
+        <dt>مساحات العمل</dt><dd>احفظ علامات التبويب المفتوحة باسم وأعد فتحها لاحقًا. ويمكن أن تُفتح مساحة عمل واحدة عند البدء.</dd>
+        <dt>سطر الأوامر والاختصارات</dt><dd>تفتح <code>myxterm --session</code> و<code>--workspace</code> و<code>--folder</code> العناصر من سكربت. وينشئ خيار “<bdi dir="ltr">Desktop shortcut</bdi>…” ملفًا على سطح المكتب يفتح جلسة واحدة.</dd>
+        <dt>الأدوات الخارجية</dt><dd>شغّل برامجك الخاصة، مثل <bdi dir="ltr">Wireshark</bdi> أو <bdi dir="ltr">WinSCP</bdi>، مع تعبئة مضيف الجلسة ومنفذها ومستخدمها.</dd>
+        <dt><bdi dir="ltr">Serial</bdi> و<bdi dir="ltr">Telnet</bdi></dt><dd>وحدات تحكم تسلسلية مع إعدادات الخط و<bdi dir="ltr">BREAK</bdi> و<bdi dir="ltr">DTR</bdi> و<bdi dir="ltr">RTS</bdi>، وإعدادات مسبقة لأجهزة <bdi dir="ltr">Cisco</bdi> و<bdi dir="ltr">Juniper</bdi> و<bdi dir="ltr">Arista</bdi> و<bdi dir="ltr">FortiGate</bdi>؛ ولصق بطيء للأجهزة التي تفقد النص. وتُوسم علامات تبويب <bdi dir="ltr">Telnet</bdi> بأنها غير مشفّرة، ويمكن أن تمر عبر خادم <bdi dir="ltr">SSH</bdi>. لم يُختبر التسلسلي بمحوّل <bdi dir="ltr">USB</bdi> حقيقي.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-hosts-dark.png" aria-label="عرض النافذة كاملة: صفحة Hosts في MyXterm: جلسات محفوظة على شكل بطاقات، لكل منها المستخدم والعنوان والبيئة."><picture><source type="image/webp" srcset="/assets/shots1120/v1-hosts-dark.webp"><img src="/assets/shots1120/v1-hosts-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="صفحة Hosts في MyXterm: جلسات محفوظة على شكل بطاقات، لكل منها المستخدم والعنوان والبيئة."></picture></a><figcaption>صفحة <bdi dir="ltr">Hosts</bdi>. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+
+      <h2 id="watch">اعرف ما يفعله الخادم</h2>
+      <p data-i18n="fact">تستخدم هذه الوظائف اتصال علامة تبويب <bdi dir="ltr">SSH</bdi> الأمامية. ولا يُثبَّت شيء على الخادم.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>مراقب المضيف <span class="plate plate-muted">محرك <bdi dir="ltr">SSH</bdi> المدمج</span></dt><dd>المعالج والحمل والذاكرة والشبكة ومدة التشغيل والأقراص وأكثر العمليات انشغالًا في مضيف <bdi dir="ltr">Linux</bdi>، في اللوحة أسفل قائمة الجلسات. ويبدأ من تلقاء نفسه، ولكل جلسة مفتاح خاص به.</dd>
+        <dt>حمل الخادم في شريط الحالة</dt><dd>المعالج والذاكرة وأكثر الأقراص امتلاءً وشبكة المضيف الأمامي، في أسفل النافذة، فور تسجيل دخولك. والنقر يفتح اللوحة. ويمكن إيقافه لجلسة واحدة أو للجميع.</dd>
+        <dt>الحاويات</dt><dd>يعرض “<bdi dir="ltr">Containers of this host</bdi>…” في مربع البحث حاويات <bdi dir="ltr">docker</bdi> و<bdi dir="ltr">podman</bdi> على المضيف. افتح صدفة أو السجلات في علامة تبويب، أو شغّل حاوية أو أوقفها أو أعد تشغيلها. لا يُدعم <bdi dir="ltr">Kubernetes</bdi> بعد.</dd>
+        <dt>جلسات <bdi dir="ltr">tmux</bdi> <span class="plate plate-muted">محرك <bdi dir="ltr">SSH</bdi> المدمج</span></dt><dd>يعرضها “<bdi dir="ltr">tmux sessions of this host</bdi>…” ويفتح إحداها في علامة تبويب. وبعد انقطاع الاتصال يمكن لعلامة التبويب فتح الجلسة نفسها من جديد.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-monitor-dark.png" aria-label="عرض النافذة كاملة: مراقب MyXterm بجانب طرفية: المعالج والحمل والذاكرة والشبكة وأقراص مضيف Linux."><picture><source type="image/webp" srcset="/assets/shots1120/v1-monitor-dark.webp"><img src="/assets/shots1120/v1-monitor-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="مراقب MyXterm بجانب طرفية: المعالج والحمل والذاكرة والشبكة وأقراص مضيف Linux."></picture></a><figcaption>مراقب مضيف <bdi dir="ltr">Linux</bdi>. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+
+      <h2 id="network">الأنفاق وأدوات الشبكة</h2>
+      <p data-i18n="fact">تحت <bdi dir="ltr">Tools</bdi>.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>الأنفاق</dt><dd>تمريرات محلية وبعيدة و<bdi dir="ltr">SOCKS</bdi> في صفحة خاصة بها، مع بطاقة تسجيل دخول لكلمات المرور والرموز. تستمع على هذا الحاسوب فقط ما لم تسمح بالشبكة.</dd>
+        <dt>تمريرات الجلسة</dt><dd>يمكن لجلسة <bdi dir="ltr">SSH</bdi> محفوظة أن تحمل تمريراتها الخاصة. تعرضها قائمة علامة التبويب، ويمكنها إيقاف كل منها وتشغيلها ونسخها.</dd>
+        <dt>أي برنامج يشغل منفذًا</dt><dd>تعرض <bdi dir="ltr">Network tools</bdi>، ‏<bdi dir="ltr">Local ports</bdi> المنافذ المستمعة على هذا الحاسوب والبرنامج الذي خلف كل منها.</dd>
+        <dt><bdi dir="ltr">Ping</bdi> و<bdi dir="ltr">traceroute</bdi> و<bdi dir="ltr">DNS</bdi> وفحص المنافذ و<bdi dir="ltr">Wake-on-LAN</bdi></dt><dd>الفحوص اليومية، في علامة تبويب، دون مغادرة البرنامج.</dd>
+      </dl>
+
+      <h2 id="many">العمل على مضيفات كثيرة دفعة واحدة</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt><bdi dir="ltr">Run command on hosts</bdi></dt><dd>اختر جلسات أو مجلدًا واكتب أمرًا واحدًا. ترى كل مضيف أولًا؛ ويُنفَّذ على مضيف واحد قبل البقية، وتأتي مضيفات <bdi dir="ltr">PROD</bdi> أخيرًا بعد تحديد منفصل. وتُجمَّع النتائج حسب المخرجات المتطابقة.</dd>
+        <dt>الإدخال المتعدد <bdi dir="ltr">(Multi-input)</bdi></dt><dd>اكتب في كل أجزاء علامة التبويب دفعة واحدة: <kbd>⌘⌥I</kbd> على <bdi dir="ltr">Mac</bdi>، و<kbd>Ctrl+Shift+I</kbd> على <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>. يبيّن كل جزء هل يتلقى ما تكتبه. وتُستبعد أجزاء <bdi dir="ltr">PROD</bdi> حتى تضمّها.</dd>
+        <dt>المقتطفات <bdi dir="ltr">(Snippets)</bdi></dt><dd>احفظ الأوامر في اللوحة أسفل قائمة الجلسات. تضع النقرة المزدوجة أحدها عند المحثّ دون تشغيله، ويُسأل عن <code>{{name}}</code> في كل مرة.</dd>
+        <dt>سجل الأوامر</dt><dd>يعرض <bdi dir="ltr">Tools</bdi>، ‏<bdi dir="ltr">Command history</bdi> الأوامر التي شغّلتها منذ البدء، مع مرشّح. وعلى <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> يمكن لعلامة تبويب محلية أن تحتفظ بسجل خاص بها (معطّل افتراضيًا).</dd>
+        <dt>اكتب أولًا ثم أرسل</dt><dd>يأخذ “<bdi dir="ltr">Compose text</bdi>…” عدة أسطر ويرسلها معًا.</dd>
+      </dl>
+
+      <h2 id="safety">ابقَ على المضيف الصحيح</h2>
+      <p data-i18n="fact">لم يُجرَ أي تدقيق أمني من جهة خارجية. القواعد في صفحة <a href="/ar/docs/security">نموذج الأمان</a>.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt><bdi dir="ltr">PROD</bdi> مكتوبة بالحروف</dt><dd>لكل جزء بعيد شريط يبيّن المستخدم والمضيف والبيئة ولا يمكن إخفاؤه. تُكتب <bdi dir="ltr">PROD</bdi> بالحروف، لا باللون وحده، والإجراءات الخطرة هناك تسأل مرتين.</dd>
+        <dt>مفاتيح المضيف</dt><dd>الاتصال الأول يعرض البصمة ويسأل. والمفتاح المتغيّر يوقف الاتصال قبل إرسال أي شيء. ويمكنك استبدال المفتاح بعد مقارنة القديم بالجديد.</dd>
+        <dt>كلمات المرور</dt><dd>لا تُحفظ كلمات المرور إلا في سلسلة مفاتيح <bdi dir="ltr">macOS</bdi> أو مدير بيانات الاعتماد في <bdi dir="ltr">Windows</bdi> أو <bdi dir="ltr">Secret Service</bdi> في <bdi dir="ltr">Linux</bdi>. ولا يكتب <bdi dir="ltr">MyXterm</bdi> أيًّا منها في ملف أبدًا.</dd>
+        <dt>المشاهدة فقط</dt><dd>يقفل <kbd>⌘⌥L</kbd> أو <kbd>Ctrl+Shift+R</kbd> الجزء. تستمر مخرجاته، ولا يصله أي شيء تكتبه أو تلصقه.</dd>
+        <dt>وضع عدم الاتصال <span class="plate plate-muted">معطّل افتراضيًا</span></dt><dd>لا يتصل <bdi dir="ltr">MyXterm</bdi> بأي شيء من تلقاء نفسه، ولا حتى للتحديثات. أما اتصالاتك أنت فتعمل كالمعتاد.</dd>
+        <dt>أين بياناتي؟</dt><dd>في قائمة <bdi dir="ltr">Help</bdi>: كل ملف يحتفظ به <bdi dir="ltr">MyXterm</bdi>، مع مكانه وحجمه.</dd>
+        <dt>صدفات المسؤول <span class="plate plate-muted">على <bdi dir="ltr">Windows</bdi> فقط</span></dt><dd>افتح <bdi dir="ltr">PowerShell</bdi> أو <bdi dir="ltr">cmd</bdi> بصلاحيات المسؤول في نافذة موسومة بـ <bdi dir="ltr">ADMIN</bdi>. في النسخة المثبّتة بملف <bdi dir="ltr">.msi</bdi> فقط.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hostkey-dark.png"><img src="/assets/os/windows-hostkey-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="بطاقة مفتاح مضيف جديد مع نوع المفتاح وبصمة SHA256 والأزرار Trust and save وTrust once وCancel."></a><figcaption>الاتصال الأول بمضيف، على <bdi dir="ltr">Windows</bdi>. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+
+      <h2 id="look">اجعله على ذوقك</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>المظاهر والحجم</dt><dd>مظاهر داكنة وفاتحة وعالية التباين، وأنظمة ألوان للطرفية وألوانك الخاصة. ويمكن أن يكون حجم الواجهة كلها من 100 إلى 200 %.</dd>
+        <dt>الصورة الخلفية</dt><dd>صورة خلف نص كل الطرفيات أو جلسة واحدة. ولا تُعرض أبدًا خلف جلسات <bdi dir="ltr">PROD</bdi>.</dd>
+        <dt>اختصارات لوحة المفاتيح</dt><dd>يعرض <bdi dir="ltr">Settings</bdi>، ‏<bdi dir="ltr">Keyboard</bdi> كل الأوامر. غيّر مفاتيح أي منها أو أضفها أو احذفها.</dd>
+        <dt>اللغات</dt><dd>الإنجليزية والروسية والألمانية والإسبانية والفرنسية والبرتغالية البرازيلية والأوكرانية والصينية المبسطة. تُرجمت آليًا ولم يراجعها كلها ناطقون أصليون.</dd>
+        <dt>المساعدة داخل البرنامج</dt><dd>يفتح <bdi dir="ltr">Help</bdi>، ‏<bdi dir="ltr">Help pages</bdi> كل صفحات المستخدم مع بحث. وهي لا تحتاج إلى شبكة، ومكتوبة بالإنجليزية.</dd>
+      </dl>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-anime-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-anime-dark.webp"><img src="/assets/shots1120/v1-background-anime-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="طرفية SSH في MyXterm مع رسم أنمي خافت خلف النص: مسؤول نظام يمسك كوبًا عند نافذة ليلية، بجانب خزانة خوادم وقطة نائمة."></picture></a><figcaption>صورة من اختيارك خلف الطرفية. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <div class="theme-grid theme-pair"><figure class="detail-figure"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-off-dark.png" aria-label="عرض النافذة كاملة: طرفية SSH في MyXterm دون صورة خلفية."><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-off-dark.webp"><img src="/assets/shots1120/v1-background-off-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="طرفية SSH في MyXterm دون صورة خلفية."></picture></a><figcaption>دون صورة خلفية</figcaption></figure><figure class="detail-figure"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-dark.png" aria-label="عرض النافذة كاملة: الطرفية نفسها في MyXterm مع صورة خلفية لتلال ليلًا خلف النص."><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-dark.webp"><img src="/assets/shots1120/v1-background-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="الطرفية نفسها في MyXterm مع صورة خلفية لتلال ليلًا خلف النص."></picture></a><figcaption>مع صورة</figcaption></figure></div>
+
+      <h2 id="backup">احتفظ بنسخة، وبالجلسات نفسها في كل مكان</h2>
+      <p data-i18n="fact">ولا يحتوي أيٌّ منهما على كلمة مرور أبدًا.</p>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>النسخ الاحتياطية</dt><dd>يحتفظ <bdi dir="ltr">MyXterm</bdi> بأحدث 20 نسخة من جلساتك وإعداداتك، وبنسخة واحدة يوميًا لمدة 30 يومًا إضافية. استعد إحداها تحت <bdi dir="ltr">Settings</bdi>، ‏<bdi dir="ltr">Backups</bdi>. ويمكن استرجاع الجلسات المحذوفة هناك لمدة 30 يومًا.</dd>
+        <dt>المزامنة عبر مجلد <span class="plate plate-muted">معطّلة افتراضيًا</span></dt><dd>أبقِ الجلسات والمجلدات والوسوم والمقتطفات متطابقة على حواسيبك عبر مجلد تختاره، مثل <bdi dir="ltr">iCloud Drive</bdi> أو <bdi dir="ltr">OneDrive</bdi> أو <bdi dir="ltr">Dropbox</bdi> أو <bdi dir="ltr">Syncthing</bdi> أو مشاركة على الشبكة. الملفات مشفّرة، ولا يوجد حساب ولا خادم لدينا. جُرِّبت مع مجلدات عادية، لا مع البرامج السحابية الحقيقية بعد.</dd>
+        <dt>التصدير</dt><dd>ملف واحد فيه كل شيء، أو جدول <bdi dir="ltr">CSV</bdi> لجلساتك. ولا يُشفَّر أيٌّ منهما.</dd>
+      </dl>
+
+      <h2 id="agents">دع وكيل ذكاء اصطناعي يشغّل أمرًا</h2>
+      <dl data-i18n="fact" class="facts tour">
+        <dt>خادم <bdi dir="ltr">MCP</bdi> ‏<span class="plate plate-warn">نسخة معاينة</span> <span class="plate plate-muted">معطّل افتراضيًا</span> <span class="plate plate-muted"><bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi></span></dt><dd>يستطيع وكيل برمجة على حاسوبك أن يطلب من <bdi dir="ltr">MyXterm</bdi> تشغيل أمر على مضيف. وتوافق أنت في <bdi dir="ltr">MyXterm</bdi> على كل اتصال وكل أمر. لا يمكن منح مضيفات <bdi dir="ltr">PROD</bdi>، ولا يرى الوكيل كلمة مرور أبدًا. شغّله تحت <bdi dir="ltr">Settings</bdi>، ‏<bdi dir="ltr">AI agents</bdi>.</dd>
+      </dl>
+
+      <h2 id="systems">الفروق بين <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi></h2>
+      <ul data-i18n="fact">
+        <li><strong>على <bdi dir="ltr">macOS</bdi> فقط:</strong> صفحات ويب الأجهزة في علامة تبويب، وسحب الملفات من لوحة <bdi dir="ltr">Files</bdi> إلى <bdi dir="ltr">Finder</bdi>.</li>
+        <li><strong>على <bdi dir="ltr">Windows</bdi> فقط:</strong> خادم <bdi dir="ltr">X</bdi> التجريبي، ومفتاح <bdi dir="ltr">Windows</bdi> في سطح مكتب بعيد، وصدفات المسؤول.</li>
+        <li><strong>على <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> فقط:</strong> خادم <bdi dir="ltr">MCP</bdi> لوكلاء الذكاء الاصطناعي، و<bdi dir="ltr">ZMODEM</bdi> في العلامات المحلية.</li>
+        <li><strong><bdi dir="ltr">SSH</bdi>:</strong> يبدأ <bdi dir="ltr">Windows</bdi> بالمحرك المدمج، و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> بـ <bdi dir="ltr">OpenSSH</bdi> الخاص بالنظام. ويمكنك تغييره لكل جلسة.</li>
+        <li><strong>المفاتيح:</strong> <kbd>&#8984;</kbd> على <bdi dir="ltr">Mac</bdi> هو في الغالب <kbd>Ctrl+Shift</kbd> على <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>.</li>
+        <li><strong>طرق الإدخال:</strong> لم يُختبر الإدخال بالصينية واليابانية والكورية في الطرفيات على <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>.</li>
+      </ul>
+
+      <h2 id="not-yet">ما ليس متاحًا بعد</h2>
+      <p data-i18n="fact">هذه غير موجودة في البرنامج اليوم. ولا يدل الترتيب على أي مواعيد.</p>
+      <ul data-i18n="fact" id="missing">
+        <li data-status-of="PROTO-105=planned">عدة شاشات لجلسة <bdi dir="ltr">RDP</bdi> واحدة</li>
+        <li data-status-of="PROTO-106=planned"><bdi dir="ltr">Remote Desktop Gateway</bdi></li>
+        <li data-status-of="PROTO-103=planned">تسجيل الدخول عبر <bdi dir="ltr">Microsoft Entra</bdi> و<bdi dir="ltr">Azure Virtual Desktop</bdi></li>
+        <li data-status-of="PROTO-004=in_progress">حافظة <bdi dir="ltr">VNC</bdi> ونقل الملفات فيه</li>
+        <li data-status-of="VAULT-102=partial">كلمات المرور من <bdi dir="ltr">1Password</bdi> أو <bdi dir="ltr">Bitwarden</bdi> أو <bdi dir="ltr">KeePassXC</bdi> عند تسجيل الدخول (يمكنك إعدادها واختبارها، لا أكثر)</li>
+        <li data-status-of="SSH-007=planned">مفاتيح أمان <bdi dir="ltr">FIDO2</bdi></li>
+        <li data-status-of="SSH-105=planned">البطاقات الذكية</li>
+        <li data-status-of="SSH-110=planned"><bdi dir="ltr">Kerberos</bdi> في محرك <bdi dir="ltr">SSH</bdi> المدمج</li>
+        <li data-status-of="PLUG-001=planned">المكوّنات الإضافية</li>
+        <li data-status-of="EDIT-001=planned">محرر نصوص داخل البرنامج</li>
+        <li data-status-of="REC-001=planned">تسجيل الجلسة وإعادة تشغيلها</li>
+        <li data-status-of="APP-110=planned">قفل للبرنامج بعد فترة خمول</li>
+        <li data-status-of="TEAM-001=planned">جلسات مشتركة لفريق</li>
+        <li data-status-of="SRV-001=planned"><bdi dir="ltr">TFTP</bdi> وخوادم مدمجة أخرى</li>
+        <li data-status-of="MOB-001=planned">تطبيقات لنظامي <bdi dir="ltr">iOS</bdi> و<bdi dir="ltr">Android</bdi></li>
+      </ul>
+      <p data-i18n="fact">كثير من الوظائف الموجودة لا تفعل كل ما نخطط له. تبيّن <a href="/ar/docs/features">حالة الميزات حسب المعرّف</a> حالة كل منها.</p>
+
+      <h2 id="questions">الأسئلة</h2>
+      <dl data-i18n="fact" class="qa">
+        <dt>هل يعمل كل شيء بالطريقة نفسها على <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi>؟</dt><dd>كل شيء تقريبًا. والاستثناءات <a href="#systems">مذكورة أعلاه</a>.</dd>
+        <dt>ما الوظائف التجريبية؟</dt><dd>خادم <bdi dir="ltr">X</bdi> لنظام <bdi dir="ltr">Windows</bdi>. وخادم <bdi dir="ltr">MCP</bdi> لوكلاء الذكاء الاصطناعي نسخة معاينة. وكلاهما معطّل افتراضيًا.</dd>
+        <dt>هل توجد وظيفة مدفوعة؟</dt><dd>لا. لا يوجد إصدار مدفوع، ولا مفتاح ترخيص، ولا حساب.</dd>
+        <dt>هل يعمل <bdi dir="ltr">MyXterm</bdi> دون إنترنت؟</dt><dd>نعم. لا يطلب من <bdi dir="ltr">GitHub</bdi> إلا التحديثات، ووضع عدم الاتصال يوقف ذلك أيضًا.</dd>
+        <dt>ما الذي تغيّر منذ 0.1.5؟</dt><dd>تضم <a href="/ar/docs/changelog#v1.0.0">ملاحظات الإصدار 1.0.0</a> القائمة كاملة.</dd>
+      </dl>
+
+      <h2 id="next">جرّبه، أو تابع القراءة</h2>
+      <p class="actions"><a class="btn btn-primary" href="/ar/download">نزّل <bdi dir="ltr">MyXterm</bdi> مجانًا</a> <a class="btn" href="/ar/docs/getting-started">البدء</a></p>
+      <ul data-i18n="fact">
+        <li><a href="/ar/docs/features">حالة الميزات حسب المعرّف</a>: حالة كل وظيفة</li>
+        <li><a href="/ar/news/myxterm-1-0-0">الأخبار: ما جاء به 1.0.0</a>، و<a href="/ar/docs/changelog#v1.0.0">ملاحظات الإصدار</a></li>
+        <li><a href="/ar/mobaxterm-alternative"><bdi dir="ltr">MyXterm</bdi> بجانب <bdi dir="ltr">MobaXterm</bdi></a>، أو <a href="/ar/alternatives">بجانب اثني عشر برنامجًا آخر</a></li>
+        <li><a href="/ar/roadmap">خارطة الطريق</a>: ما يأتي بعد 1.0</li>
+      </ul>
+      </div>
+      </div>
+      <p data-i18n="fact" class="updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>مجاني ومفتوح المصدر إلى الأبد. بلا حسابات. بلا قياس عن بُعد.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="الموقع">
+          <h2 class="footer-h">الموقع</h2>
+          <ul>
+            <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/features">الميزات</a></li>
+            <li><a href="/ar/docs/">الوثائق</a></li>
+            <li><a href="/ar/alternatives">مقارنة</a></li>
+            <li><a href="/ar/free">مجاني دائمًا</a></li>
+            <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> للماك: مقارنة البدائل</a></li>
+            <li><a href="/ar/docs/guides/">الأدلة</a></li>
+            <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+            <li><a href="/ar/news">الأخبار</a></li>
+            <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
+            <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+            <li><a href="/ar/docs/security">الأمان</a></li>
+            <li><a href="/ar/privacy">الخصوصية</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">المستودع</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">سياسة الأمان</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="اللغة">
+          <h2 class="footer-h">اللغة</h2>
+          <ul><li><a href="/features" hreflang="en" lang="en">English</a></li><li><a href="/ar/features" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="/de/features" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/features" hreflang="es" lang="es">Español</a></li><li><a href="/fr/features" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/features" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/features" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/features" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/features" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">لم يراجع هذه الترجمة متحدث أصلي بعد. ساعد في تحسينها على GitHub: <a href="/ar/docs/contributing#translations">كيف تساعد في الترجمة</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ومساهمو <bdi dir="ltr">MyXterm</bdi> · مرخّص بموجب <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · تطوير <bdi dir="ltr">Pavel Stegnii</bdi>، <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
+      <p><bdi dir="ltr">MobaXterm</bdi> والمنتجات الأخرى المذكورة هنا علامات تجارية لأصحابها؛ ولا ينتسب <bdi dir="ltr">MyXterm</bdi> إلى أي منها ولا تعتمده ولا ترعاه. ولا تُذكر إلا لوصف التوافق.</p>
+      <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

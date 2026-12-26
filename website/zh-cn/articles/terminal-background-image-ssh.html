@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH 终端背景图片，按服务器设置 | MyXterm</title>
+  <meta name="description" content="如何在 iTerm2、Windows Terminal、kitty 和 MyXterm 中给 SSH 终端加背景图片，每台服务器一张，并保持文字清晰。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/articles/terminal-background-image-ssh">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/terminal-background-image-ssh">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="SSH 终端背景图片，按服务器设置 | MyXterm">
+  <meta property="og:description" content="如何在 iTerm2、Windows Terminal、kitty 和 MyXterm 中给 SSH 终端加背景图片，每台服务器一张，并保持文字清晰。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/articles/terminal-background-image-ssh">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH 终端背景图片，按服务器设置 | MyXterm">
+  <meta name="twitter:description" content="如何在 iTerm2、Windows Terminal、kitty 和 MyXterm 中给 SSH 终端加背景图片，每台服务器一张，并保持文字清晰。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "按服务器设置背景图片", "item": "https://myxterm.org/zh-cn/articles/terminal-background-image-ssh"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "在 SSH 终端中设置背景图片，并为每台服务器设置不同的图片", "description": "如何在 iTerm2、Windows Terminal、kitty 和 MyXterm 中给 SSH 终端加背景图片，每台服务器一张，并保持文字清晰。", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/terminal-background-image-ssh", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "能给每台 SSH 服务器设置不同的背景吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。在 iTerm2 或 Windows Terminal 中每台服务器用一个配置文件，为每台主机用各自的 background_image 选项启动 kitty，或在 MyXterm 的会话设置中选择“自己的图片”。"}}, {"@type": "Question", "name": "背景图片会拖慢终端吗？", "acceptedAnswer": {"@type": "Answer", "text": "它增加了一张要画在文字后面的图片及其占用的内存。我们没有测量过在 MyXterm 中的差异。如果感觉滚动变慢，换个更小的文件或关闭图片试试。"}}, {"@type": "Question", "name": "怎样让文字重新清晰？", "acceptedAnswer": {"@type": "Answer", "text": "先降低强度：Windows Terminal 中调不透明度，iTerm2 中调混合，kitty 中提高着色，MyXterm 中选“弱”。如果还不够，换一张更暗、细节更少的图片。"}}, {"@type": "Question", "name": "服务器能改变我的背景图片吗？", "acceptedAnswer": {"@type": "Answer", "text": "在 MyXterm 中不能：只有你能在设置或会话中选择图片。iTerm2 有一个转义码，可由程序输出设置背景图片，首次使用时会要求你确认。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/terminal-background-image-ssh" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/terminal-background-image-ssh" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/terminal-background-image-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/terminal-background-image-ssh" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/terminal-background-image-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/terminal-background-image-ssh" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/terminal-background-image-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/terminal-background-image-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/terminal-background-image-ssh" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 按服务器设置背景图片</p>
+      <article class="doc guide">
+      <h1>在 SSH 终端中设置背景图片，并为每台服务器设置不同的图片</h1>
+      <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-26">2026-12-26</time> · <a href="/zh-cn/articles/">全部文章</a></p>
+      <div class="tldr">
+        <p><strong>简短回答。</strong>iTerm2、Windows Terminal、kitty 和 MyXterm 都能在文字后面显示图片。要区分服务器，就把图片与连接绑定：在 iTerm2 或 Windows Terminal 中每台主机一个配置文件，在 kitty 中用命令行选项，或在 MyXterm 中给会话设置自己的图片。强度保持在 10% 到 20%，生产环境保持无图。</p>
+      </div>
+
+      <p>终端里的图片多半只是装饰，直到你有八个看起来一模一样的 SSH 标签页。每个站点配一张素雅的地图、机柜照片或徽标，让你在读提示符之前就知道自己在哪里。本页展示各终端中的设置、按服务器设置的做法，以及如何让文字保持易读。</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-anime-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-anime-dark.webp"><img src="/assets/shots1120/v1-background-anime-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="MyXterm 中的 SSH 终端，文字后面是一幅暗淡的动漫插画：一位系统管理员手持马克杯站在夜晚的窗前，旁边是服务器机架和一只睡着的猫。"></picture></a><figcaption>MyXterm 中 SSH 会话背后的图片。图画为本页生成，不是程序的一部分：你自己选择图片文件。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#settings">各终端中的设置</a></li><li><a href="#per-server">每台服务器一张图</a></li><li><a href="#readable">保持文字清晰</a></li><li><a href="#myxterm">MyXterm 的做法</a></li><li><a href="#prod">为什么 PROD 没有</a></li><li><a href="#which">该用哪一个</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+
+      <h2 id="settings">设置在哪里</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">终端</th><th scope="col">设置项</th><th scope="col">图片如何填充窗口</th><th scope="col">让图片变淡</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">iTerm2 <a class="src" href="#s-iterm">[1]</a></th><td data-label="设置项">Settings › Profiles › Window › Background Image</td><td data-label="图片如何填充窗口">Stretch、Tile、Scale to Fill、Scale to Fit</td><td data-label="让图片变淡">混合滑块</td></tr>
+            <tr><th scope="row">Windows Terminal <a class="src" href="#s-wt">[2]</a></th><td data-label="设置项">配置文件中的 <code>backgroundImage</code></td><td data-label="图片如何填充窗口"><code>backgroundImageStretchMode</code>：<code>none</code>、<code>fill</code>、<code>uniform</code>、<code>uniformToFill</code></td><td data-label="让图片变淡"><code>backgroundImageOpacity</code>，0 到 1</td></tr>
+            <tr><th scope="row">kitty <a class="src" href="#s-kitty">[3]</a></th><td data-label="设置项"><code>kitty.conf</code> 中的 <code>background_image</code></td><td data-label="图片如何填充窗口"><code>background_image_layout</code>：<code>tiled</code>（默认）、<code>scaled</code>、<code>cscaled</code> 等</td><td data-label="让图片变淡"><code>background_tint</code></td></tr>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[11]</a></th><td data-label="设置项">设置 › 终端 › 背景图片</td><td data-label="图片如何填充窗口">填充、适应、平铺</td><td data-label="让图片变淡">强度：弱、中、强</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="per-server">每台服务器用不同的图片</h2>
+      <h3>Windows Terminal</h3>
+      <p>每台服务器建一个配置文件。<code>commandline</code> 设置可以直接启动 <code>ssh</code> <a class="src" href="#s-wtssh">[4]</a>，每个配置文件各用自己的图片：</p>
+      <pre data-i18n="skip"><code>{
+    "name": "web01 (staging)",
+    "commandline": "ssh admin@web01.example.com",
+    "backgroundImage": "C:\\Users\\me\\Pictures\\terminal\\staging.png",
+    "backgroundImageOpacity": 0.15,
+    "backgroundImageStretchMode": "uniformToFill"
+}</code></pre>
+      <h3>iTerm2</h3>
+      <p>为每台服务器或每个站点建一个配置文件并设置图片。Automatic Profile Switching 随后可按主机名切换配置文件，例如 <code>*.lab.example.com</code>。它依赖在你使用它的每台机器和每个账户上安装 iTerm2 的 shell integration；无法安装时，提示符上的触发器也能做到同样的事 <a class="src" href="#s-itermaps">[5]</a>。</p>
+      <h3>kitty</h3>
+      <p>任何设置都可以用 <code>-o</code> 在命令行给出 <a class="src" href="#s-kittyinv">[6]</a>，因此每台服务器一个别名就够了：</p>
+      <pre data-i18n="skip"><code>kitty -o background_image=$HOME/Pictures/staging.png \
+      -o background_image_layout=cscaled \
+      -o background_tint=0.9 ssh admin@web01.example.com</code></pre>
+      <p>开启远程控制后，<code>kitten @ set-background-image</code> 可更改已打开窗口的图片，特殊值 <code>none</code> 则去掉图片 <a class="src" href="#s-kittyrc">[7]</a>。如果颜色就够用，kitty 的 <code>ssh</code> kitten 可按 <code>hostname</code> 模式设置 <code>color_scheme</code> <a class="src" href="#s-kittyssh">[8]</a>。</p>
+
+      <h2 id="readable">保持文字清晰</h2>
+      <ul>
+      <li><strong>从 10% 到 15% 的强度开始，</strong>只有完全看不见图片时才调高。在 kitty 中，着色越多图片越淡：从 0.9 开始。</li>
+      <li><strong>用真实输出测试。</strong>运行 <code>ls --color</code>，用 <code>less</code> 打开日志，查看暗色文字。深蓝色和灰色文字最先看不清。</li>
+      <li><strong>优先选素雅的图片。</strong>大色块、低对比度效果好。细节丰富的照片会与同样大小的字母抢眼。</li>
+      <li><strong>心中有个标准。</strong>Web 无障碍规范要求普通文字的对比度至少为 4.5 比 1 <a class="src" href="#s-wcag">[10]</a>。用图片最亮处与你的文字颜色比较，而不是用平均值。</li>
+      <li><strong>不要只靠图片。</strong>在文本截图里、在日志里、对使用其他客户端的同事，它什么都说明不了。请在提示符中保留主机名。</li>
+      </ul>
+
+      <h2 id="myxterm">MyXterm 中的背景图片</h2>
+      <p data-i18n="fact">MyXterm 是适用于 macOS、Windows 和 Linux 的免费开源（Apache-2.0）SSH 客户端和连接管理器。下面的一切都包含在 1.0.0 版中。</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-split-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-split-dark.webp"><img src="/assets/shots1120/v1-background-split-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 中并排的两个 SSH 窗格，文字后面各有一张不同的淡图。"></picture></a><figcaption>同一标签页中的两个会话，各有自己的图片。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <ul data-i18n="fact">
+      <li><strong>用于所有会话：</strong>设置 › 终端 › 背景图片 › 选择…</li>
+      <li><strong>用于单个会话：</strong>编辑会话 › 终端 › 背景图片。<q>与设置中相同</q>是常规状态，<q>无</q>让会话保持无图，<q>自己的图片</q>给它专属的图片。图片随会话进入每个标签页、拆分窗格和窗口，重启后也一样。</li>
+      <li><strong>按规则保证可读。</strong>即使选<q>强</q>，也会按文字可读所需加以限制，适用于任何图片和任何配色方案。</li>
+      <li><strong>文件：</strong>PNG、JPEG、GIF（取第一帧）、WebP 和 BMP，最大 16 MB、4000 万像素。会话自己的图片必须在本机上，不能在网络共享上。MyXterm 只保存路径，因此移动或删除文件后，终端里的图片也随之消失。</li>
+      <li><strong>不会随之带走。</strong>无论导入还是同步，都不会把图片带到另一台计算机。RDP 和 VNC 标签页没有背景图片。</li>
+      </ul>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-settings-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-settings-dark.webp"><img src="/assets/shots1120/v1-background-settings-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 终端设置中的“背景图片”一行，带尺寸和强度选项。"></picture></a><figcaption>设置中的尺寸和强度。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <p data-i18n="fact">对比度和生产环境的规则有自动测试覆盖。大图片对绘制速度的影响尚未测量。</p>
+
+      <h2 id="prod">为什么 PROD 上没有图片</h2>
+      <p data-i18n="fact">MyXterm 从不在标为 PROD 的会话后面、在按环境或自定义颜色着色的终端后面，或在高对比度主题中绘制图片。生产终端应当与屏幕上的任何东西都不一样。如果预发布是一座山，生产是另一座略有不同的山，图片反而更容易让人出错。</p>
+      <p>这条规则适用于任何终端：实验和预发布用图片，生产环境用纯色背景配强烈颜色。更多内容见<a href="/zh-cn/articles/wrong-production-server-ssh">如何避免在错误的服务器上运行命令</a>。</p>
+
+      <h2 id="which">该用哪一个</h2>
+      <p>如果你已经离不开 iTerm2、kitty 或 Windows Terminal，就留在那里：它们对图片的控制都比 MyXterm 的三档强度更细，iTerm2 甚至能轮换一个文件夹里的图片。当图片应当属于某个已保存的连接，并与它的密钥、文件和隧道放在一起时，MyXterm 更合适。安装说明见 <a href="/zh-cn/articles/myxterm-on-macos">Mac</a>、<a href="/zh-cn/articles/myxterm-on-windows">Windows</a> 和 <a href="/zh-cn/articles/myxterm-on-linux">Linux</a>。</p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">功能与状态</a></p>
+
+      <h2 id="faq">常见问题</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-1">
+        <h3 id="faq-tbis-1">能给每台 SSH 服务器设置不同的背景吗？</h3>
+        <p>可以。在 iTerm2 或 Windows Terminal 中每台服务器用一个配置文件，为每台主机用各自的 background_image 选项启动 kitty，或在 MyXterm 的会话设置中选择“自己的图片”。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-2">
+        <h3 id="faq-tbis-2">背景图片会拖慢终端吗？</h3>
+        <p>它增加了一张要画在文字后面的图片及其占用的内存。我们没有测量过在 MyXterm 中的差异。如果感觉滚动变慢，换个更小的文件或关闭图片试试。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-3">
+        <h3 id="faq-tbis-3">怎样让文字重新清晰？</h3>
+        <p>先降低强度：Windows Terminal 中调不透明度，iTerm2 中调混合，kitty 中提高着色，MyXterm 中选“弱”。如果还不够，换一张更暗、细节更少的图片。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-4">
+        <h3 id="faq-tbis-4">服务器能改变我的背景图片吗？</h3>
+        <p>在 MyXterm 中不能：只有你能在设置或会话中选择图片。iTerm2 有一个转义码，可由程序输出设置背景图片，首次使用时会要求你确认 <a class="src" href="#s-itermesc">[9]</a>。</p>
+      </section>
+
+      <h2 id="sources">来源</h2>
+      <p data-i18n="fact" class="small muted">全部读取于2026年12月26日。示例中的主机和地址是文档专用地址和 <code>example.com</code>。MyXterm 的事实取自其 1.0.0 版的变更日志、用户指南和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-iterm">iTerm2 文档，配置文件的窗口设置：<a href="https://iterm2.com/documentation-preferences-profiles-window.html">iterm2.com/documentation-preferences-profiles-window.html</a></li>
+        <li id="s-wt">Microsoft Learn，Windows Terminal 外观设置：<a href="https://learn.microsoft.com/en-us/windows/terminal/customize-settings/profile-appearance">learn.microsoft.com/en-us/windows/terminal/customize-settings/profile-appearance</a></li>
+        <li id="s-kitty">kitty 配置，<code>background_image</code> 和 <code>background_tint</code>：<a href="https://sw.kovidgoyal.net/kitty/conf/">sw.kovidgoyal.net/kitty/conf</a></li>
+        <li id="s-wtssh">Microsoft Learn，Windows Terminal 中的 SSH：<a href="https://learn.microsoft.com/en-us/windows/terminal/tutorials/ssh">learn.microsoft.com/en-us/windows/terminal/tutorials/ssh</a></li>
+        <li id="s-itermaps">iTerm2 文档，Automatic Profile Switching：<a href="https://iterm2.com/documentation-automatic-profile-switching.html">iterm2.com/documentation-automatic-profile-switching.html</a></li>
+        <li id="s-kittyinv">kitty，命令行选项（<code>--override</code>）：<a href="https://sw.kovidgoyal.net/kitty/invocation/">sw.kovidgoyal.net/kitty/invocation</a></li>
+        <li id="s-kittyrc">kitty，<code>set-background-image</code>：<a href="https://sw.kovidgoyal.net/kitty/remote-control/">sw.kovidgoyal.net/kitty/remote-control</a></li>
+        <li id="s-kittyssh">kitty，<code>ssh</code> kitten：<a href="https://sw.kovidgoyal.net/kitty/kittens/ssh/">sw.kovidgoyal.net/kitty/kittens/ssh</a></li>
+        <li id="s-itermesc">iTerm2 文档，转义码：<a href="https://iterm2.com/documentation-escape-codes.html">iterm2.com/documentation-escape-codes.html</a></li>
+        <li id="s-wcag">W3C，理解对比度（最低要求）：<a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">w3.org/WAI/WCAG22/Understanding/contrast-minimum.html</a></li>
+        <li id="s-mx">MyXterm 用户指南，背景图片：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/BACKGROUND_IMAGE.md">docs/user/BACKGROUND_IMAGE.md</a></li>
+      </ol>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/articles/">文章</a></li>
+            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/articles/terminal-background-image-ssh" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/terminal-background-image-ssh" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/terminal-background-image-ssh" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/terminal-background-image-ssh" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/terminal-background-image-ssh" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/terminal-background-image-ssh" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/terminal-background-image-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/terminal-background-image-ssh" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/terminal-background-image-ssh" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/terminal-background-image-ssh" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
+    </div>
+  </footer>
+</body>
+</html>

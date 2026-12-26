@@ -7,7 +7,7 @@ summary: MobaXterm يعمل على Windows فقط. أما MyXterm 0.1.0 فعمي
 image: assets/os/linux-hosts-dark.png
 image_alt: صفحة Hosts على Linux مع جلسات محفوظة موسومة بـ PROD وSTG وLAB، بالمظهر الداكن.
 image_caption: Linux، 6 ديسمبر 2026. مضيفات تجريبية على عناوين مخصصة للتوثيق.
-source: 408f6d5d92db
+source: ea9e70f42dea
 ---
 
 MobaXterm برنامج لنظام Windows، فلا يوجد MobaXterm لنظام Linux. MyXterm بديل مجاني ومفتوح المصدر: عميل SSH مع مستعرض SFTP، ويعمل الإصدار 0.1.0 على أسطح مكتب Linux بمعمارية x64 تحت Wayland أو X11 مع تعريف Vulkan. إليك ما يعمل، وكيف تثبّته، وما لم يُختبر بعد. التفاصيل، من قواعد النوافذ إلى المجموعة `dialout`، في الدليل الجديد [MyXterm على Linux](/articles/myxterm-on-linux).
@@ -34,10 +34,6 @@ MobaXterm برنامج لنظام Windows، فلا يوجد MobaXterm لنظام
 هذه اللقطات من سطح مكتب Linux في 6 ديسمبر، مع SSH إلى الحاسوب نفسه:
 
 ![علامة تبويب مقسّمة إلى جزأين للطرفية](/assets/os/linux-terminal-split-dark.png)
-![بطاقة مفتاح مضيف جديد مع بصمة SHA256](/assets/os/linux-hostkey-dark.png)
-![طرفية SSH مع لوحة Files (SFTP) بجوارها](/assets/os/linux-files-dark.png)
-![Commander: هذا الحاسوب والخادم جنبًا إلى جنب، مع نسخ موثّق](/assets/os/linux-commander-dark.png)
-![جلسة SSH موسومة بـ PROD على شريط الهوية وعلامة التبويب وشريط الحالة](/assets/os/linux-prod-strip-dark.png)
 
 ## القيود المعروفة
 

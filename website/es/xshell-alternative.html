@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm en un Mac: una sesión SSH dividida en dos paneles junto al panel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm en un Mac: el árbol de sesiones, un terminal SSH y el panel Files (SFTP) en una sola ventana.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Alternativa a Xshell para Mac, Linux y Windows | MyXterm">
   <meta name="twitter:description" content="Xshell funciona en Windows; MyXterm es un cliente SSH gratis y de código abierto para Mac, Linux y Windows, también para uso comercial. Con fuentes.">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Alternativas", "item": "https://myxterm.org/es/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Alternativa a Xshell", "item": "https://myxterm.org/es/xshell-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Hay una alternativa a Xshell para Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. MyXterm funciona de forma nativa en macOS, Linux y Windows, con pestañas, SFTP, serie y Telnet. Sus versiones estables comenzaron en diciembre de 2026; las compilaciones de Windows y Linux aún no tienen firma de código. NetSarang indica Xshell solo para Windows."}}, {"@type": "Question", "name": "¿Es MyXterm gratuito para uso comercial?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. MyXterm es Apache-2.0 con una sola edición gratuita, tanto para uso personal como comercial. La licencia gratuita de Xshell es solo para uso personal y educativo, no comercial."}}, {"@type": "Question", "name": "¿Puede MyXterm importar sesiones de Xshell?", "acceptedAnswer": {"@type": "Answer", "text": "No, no hay importador de Xshell. MyXterm importa sesiones de PuTTY, MobaXterm y SecureCRT y ~/.ssh/config; la importación de CSV y JSON está prevista."}}, {"@type": "Question", "name": "¿Tiene MyXterm scripts como Xshell?", "acceptedAnswer": {"@type": "Answer", "text": "Todavía no. Las macros y los scripts de inicio de sesión están previstos. Hoy se puede escribir en todos los paneles de una pestaña a la vez, con los paneles de producción excluidos salvo que se confirme, y ejecutar un comando en muchos hosts con vista previa y primero un host canario."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Hay una alternativa a Xshell para Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. MyXterm funciona de forma nativa en macOS, Linux y Windows, con pestañas, SFTP, serie y Telnet. Sus versiones estables comenzaron en diciembre de 2026; las compilaciones de Windows y Linux aún no tienen firma de código. NetSarang indica Xshell solo para Windows."}}, {"@type": "Question", "name": "¿Es MyXterm gratuito para uso comercial?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. MyXterm es Apache-2.0 con una sola edición gratuita, tanto para uso personal como comercial. La licencia gratuita de Xshell es solo para uso personal y educativo, no comercial."}}, {"@type": "Question", "name": "¿Puede MyXterm importar sesiones de Xshell?", "acceptedAnswer": {"@type": "Answer", "text": "Sí: las sesiones SSH y Telnet con sus carpetas, desde un archivo .xsh o la carpeta Sessions de Xshell. Las contraseñas guardadas no se leen."}}, {"@type": "Question", "name": "¿Tiene MyXterm scripts como Xshell?", "acceptedAnswer": {"@type": "Answer", "text": "No. Se puede escribir en todos los paneles de una pestaña a la vez, con los paneles PROD fuera hasta que se incluyen, enviar varias líneas juntas, guardar fragmentos de comandos con campos y ejecutar un comando en muchos hosts con vista previa y un host primero."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/es/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/es/features">Funciones</a></li>
           <li><a href="/es/docs/">Documentación</a></li>
           <li><a href="/es/articles/">Artículos</a></li>
           <li><a href="/es/alternatives" aria-current="true">Comparativa</a></li>
@@ -68,19 +69,20 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/xshell-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/xshell-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/xshell-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/xshell-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/xshell-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/xshell-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/xshell-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/xshell-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/xshell-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/es/download">Descargar</a>
-      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/features">Funciones</a><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 está previsto para el 27 de diciembre de 2026. Estas páginas ya lo describen. Hasta entonces se puede descargar 0.1.5, que no tiene todo lo que se muestra aquí.</p><!-- coming:end -->
       <p class="i18n-note" role="note">El gestor de incidencias (issues) de GitHub está en inglés. Las incidencias se leen en inglés (también se aceptan en ruso).</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/es/">Inicio</a> / <a href="/es/alternatives">Alternativas</a> / Alternativa a Xshell</p>
       <h1>Una alternativa a Xshell para Mac, Linux y Windows</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto (Apache-2.0) para macOS, Linux y Windows, actualmente en la <data class="rel" value="v0.1.5">v0.1.5</data>, su última versión estable. Xshell es el cliente SSH de NetSarang para Windows <a class="src" href="#s-xshell-features">[2]</a>, que se vende como licencia perpetua, con una licencia gratuita solo para uso personal y educativo <a class="src" href="#s-xshell-free">[3]</a>. Si necesita la misma herramienta en Mac o Linux, o una herramienta gratuita que pueda usar en el trabajo, siga leyendo.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> es la versión estable actual. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código.</strong></span> <span>Las versiones se prueban en macOS (Apple silicon), Windows 11 y Ubuntu Linux; además, la instalación de los paquetes de Linux se prueba en 10 distribuciones</span> <span><a href="/es/docs/changelog#v0.1.0-limitations">Limitaciones conocidas</a></span></p>
+      <p data-i18n="fact" class="lede">MyXterm 1.0 es un solo programa gratuito y de código abierto (Apache-2.0) para macOS, Windows y Linux: SSH, SFTP, FTP y S3, RDP y VNC, Telnet y serie, túneles, contenedores, tmux y un monitor de host, en pestañas de una sola ventana. No hay edición de pago ni cuenta. Xshell es un cliente para Windows con una licencia gratuita solo para uso personal y educativo; MyXterm funciona en tres sistemas y es gratuito también en el trabajo. <a class="src" href="#s-xshell-features">[2]</a> <a class="src" href="#s-xshell-free">[3]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> es la versión estable actual. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código.</strong></span> <span>Las versiones se prueban en macOS (Apple silicon), Windows 11 y Ubuntu Linux</span> <span><a href="/es/docs/changelog#v1.0.0-limitations">Limitaciones conocidas</a></span></p>
 
-      <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#glance">De un vistazo</a></li><li><a href="#stay">Quién debería quedarse con Xshell</a></li><li><a href="#differs">En qué se diferencia MyXterm</a></li><li><a href="#behind">En qué va por detrás</a></li><li><a href="#move">Migrar las sesiones</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="#sources">Fuentes</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#glance">De un vistazo</a></li><li><a href="#differs">Lo que ofrece MyXterm</a></li><li><a href="#move">Migrar las sesiones</a></li><li><a href="#behind">Lo que tiene Xshell y le falta a MyXterm</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="#sources">Fuentes</a></li></ul></nav>
 
       <h2 id="glance">Xshell y MyXterm de un vistazo</h2>
       <p data-i18n="fact">Columna de Xshell: las páginas de producto, de funciones y de licencia gratuita de NetSarang, consultadas el 28 de noviembre de 2026.</p>
@@ -88,50 +90,42 @@
         <table class="stack">
           <thead><tr><th scope="col">Área</th><th scope="col">Xshell (según NetSarang)</th><th scope="col">MyXterm</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Plataformas</th><td data-label="Xshell">Windows 10/11 y Windows Server 2012 a 2022 <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">macOS, Windows y Linux <span class="st st-partial">parcial</span> <span class="id">APP-001</span></td></tr>
+            <tr><th scope="row">Plataformas</th><td data-label="Xshell">Windows 10/11 y Windows Server 2012 a 2022 <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">macOS, Windows y Linux</td></tr>
             <tr><th scope="row">Licencia y precio</th><td data-label="Xshell">$119, un usuario, perpetua, 1 año de mantenimiento, hasta 2 dispositivos; Xshell Plus (con Xftp) $139 <a class="src" href="#s-xshell">[1]</a></td><td data-label="MyXterm">Gratuito para todos, Apache-2.0</td></tr>
             <tr><th scope="row">Uso gratuito</th><td data-label="Xshell">Licencia gratuita solo para uso personal y educativo, no comercial; al descargar se aceptan correos promocionales, con opción de baja <a class="src" href="#s-xshell-free">[3]</a></td><td data-label="MyXterm">Gratuito para cualquier uso, incluido el comercial; las descargas proceden de GitHub, sin correo electrónico</td></tr>
-            <tr><th scope="row">Protocolos</th><td data-label="Xshell">SSH1, SSH2, SFTP, Telnet, Rlogin, serie y RDP <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">SSH-2, SFTP, Telnet, serie, mosh <span class="st st-partial">parcial</span> <span class="id">SSH-013</span> <span class="id">SFTP-001</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span>; RDP en una pestaña integrada <span class="st st-partial">parcial</span> <span class="id">PROTO-003</span>, VNC en el cliente del sistema <span class="st st-partial">parcial</span> <span class="id">SESS-111</span>; rlogin <span class="st st-planned">previsto</span> <span class="id">PROTO-101</span></td></tr>
-            <tr><th scope="row">Pestañas</th><td data-label="Xshell">Varias pestañas y grupos de pestañas en una ventana; Compose Pane para enviar líneas a varias sesiones <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">Pestañas y hasta 9 paneles divididos <span class="st st-partial">parcial</span> <span class="id">TERM-003</span> <span class="id">TERM-004</span>; entrada múltiple en los paneles de una pestaña <span class="st st-partial">parcial</span> <span class="id">AUTO-003</span>; un cuadro de redacción <span class="st st-planned">previsto</span> <span class="id">AUTO-102</span></td></tr>
-            <tr><th scope="row">Sesiones</th><td data-label="Xshell">Vista de carpetas y de árbol en el cuadro de diálogo Sessions; importación y exportación de sesiones <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">Árbol de sesiones en la barra lateral con carpetas, etiquetas de entorno, favoritos y búsqueda <span class="st st-partial">parcial</span> <span class="id">SESS-001</span> <span class="id">SESS-002</span></td></tr>
-            <tr><th scope="row">Scripts</th><td data-label="Xshell">Scripts en VB, JScript y Python <a class="src" href="#s-xshell-features">[2]</a>; grabación de scripts <a class="src" href="#s-xshell">[1]</a></td><td data-label="MyXterm">Todavía nada: macros <span class="st st-planned">previsto</span> <span class="id">AUTO-001</span></td></tr>
-            <tr><th scope="row">Claves y agente</th><td data-label="Xshell">Asistente de claves para RSA, DSA, ECDSA y Ed25519 con importación y exportación; Xagent <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">Usa sus claves OpenSSH y ssh-agent (Pageant y el agente de Windows están hechos, sin verificar) <span class="st st-partial">parcial</span> <span class="id">SSH-004</span> <span class="id">SSH-005</span>; un gestor de claves con generación de claves Ed25519, ECDSA y RSA <span class="st st-partial">parcial</span> <span class="id">SSH-014</span> <span class="id">SSH-111</span></td></tr>
+            <tr><th scope="row">Protocolos</th><td data-label="Xshell">SSH1, SSH2, SFTP, Telnet, Rlogin, serie y RDP <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">SSH-2, SFTP, Telnet, serie, mosh. RDP y VNC en una pestaña, o en el programa del sistema. RDP tiene portapapeles, y sonido y carpetas compartidas cuando se activan; VNC todavía no tiene portapapeles ni transferencia de archivos. Sin Rlogin</td></tr>
+            <tr><th scope="row">Pestañas</th><td data-label="Xshell">Varias pestañas y grupos de pestañas en una ventana; Compose Pane para enviar líneas a varias sesiones <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">Pestañas, hasta 9 paneles divididos, pestañas en ventanas propias; escritura en todos los paneles de una pestaña; Compose text envía varias líneas juntas</td></tr>
+            <tr><th scope="row">Sesiones</th><td data-label="Xshell">Vista de carpetas y de árbol en el cuadro de diálogo Sessions; importación y exportación de sesiones <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">Árbol de sesiones con carpetas, iconos, etiquetas de entorno, favoritos y búsquedas guardadas; el orden se puede fijar a mano</td></tr>
+            <tr><th scope="row">Scripts</th><td data-label="Xshell">Scripts en VB, JScript y Python <a class="src" href="#s-xshell-features">[2]</a>; grabación de scripts <a class="src" href="#s-xshell">[1]</a></td><td data-label="MyXterm">Ninguno. Fragmentos de comandos con campos, un comando de inicio por sesión, un comando en muchos hosts</td></tr>
+            <tr><th scope="row">Claves y agente</th><td data-label="Xshell">Asistente de claves para RSA, DSA, ECDSA y Ed25519 con importación y exportación; Xagent <a class="src" href="#s-xshell-features">[2]</a></td><td data-label="MyXterm">Claves OpenSSH, PEM y PuTTY, también cifradas, y certificados SSH; ssh-agent (Pageant y el agente de Windows implementados, sin verificar); una página que crea claves Ed25519, ECDSA y RSA</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2 id="stay">Quién debería quedarse con Xshell</h2>
-      <ul data-i18n="fact">
-        <li><strong>Su equipo trabaja solo con Windows</strong> y ya tiene licencias; Xshell es un producto maduro con mantenimiento y soporte.</li>
-        <li><strong>Automatiza sesiones con scripts</strong> en VB, JScript o Python, o usa el Compose Pane a diario.</li>
-        <li><strong>Usa la suite completa de NetSarang.</strong> Xmanager Power Suite reúne Xmanager, Xshell, Xftp y Xlpd <a class="src" href="#s-xshell">[1]</a>; MyXterm no tiene servidor X ni servicio de impresión.</li>
-        <li><strong>Necesita Rlogin o SSH-1.</strong> Hoy MyXterm no ofrece ninguno de los dos.</li>
-      </ul>
-
-      <h2 id="differs">En qué se diferencia MyXterm</h2>
+      <h2 id="differs">Lo que ofrece MyXterm</h2>
       <ul data-i18n="fact">
         <li><strong>También en Mac y Linux.</strong> Una sola aplicación con el mismo árbol de sesiones en los tres sistemas, para que un equipo mixto trabaje igual en todas partes.</li>
         <li><strong>Gratuito en el trabajo.</strong> Sin licencia, sin recuento por dispositivo, sin cláusula de uso no comercial y sin nada que registrar. El código es Apache-2.0.</li>
-        <li><strong>Transferencia de archivos en la misma aplicación.</strong> El panel Files SFTP y el Commander de dos paneles usan la propia conexión de la pestaña SSH, con transferencias verificadas (archivo temporal, renombrado atómico, SHA-256) <span class="st st-partial">parcial</span> <span class="id">XFER-002</span>.</li>
+        <li><strong>Transferencia de archivos en la misma aplicación.</strong> El panel Files SFTP y el Commander de dos paneles usan la conexión propia de la pestaña SSH, con transferencias verificadas (archivo temporal, renombrado atómico, SHA-256).</li>
         <li><strong>Marcado de producción.</strong> Una franja de identidad con host y entorno en cada panel remoto que no se puede ocultar, y una detención sin excepciones si cambia la clave de host.</li>
         <li><strong>Secretos en el llavero del sistema operativo.</strong> Administrador de credenciales en Windows, Llavero en macOS, Secret Service en Linux; sin alternativa en archivo.</li>
       </ul>
 
-      <h2 id="behind">En qué va por detrás MyXterm hoy</h2>
+      <h2 id="move">Trasladar las sesiones desde Xshell</h2>
+      <p data-i18n="fact">MyXterm lee los archivos de sesión propios de Xshell:</p>
       <ul data-i18n="fact">
-        <li><strong>Automatización:</strong> sin scripts ni grabación de scripts.</li>
-        <li><strong>Pulido en Windows:</strong> MyXterm se desarrolla en macOS. En Windows se ha iniciado una versión preliminar en un Windows Server 2022 limpio, y la mayoría de las funciones aún no se han comprobado allí a mano.</li>
-        <li data-status-of="PROTO-003=partial"><strong>Escritorio remoto:</strong> RDP se abre por defecto en una pestaña integrada de MyXterm <span class="st st-partial">parcial</span> <span class="id">PROTO-003</span>; el cliente Conexión a Escritorio remoto de Windows sigue siendo una opción.</li>
-        <li><strong>Grupos de pestañas y panel de redacción:</strong> no implementados.</li>
-        <li><strong>Madurez:</strong> versiones estables solo desde diciembre de 2026, compilaciones de Windows y Linux aún sin firma de código, sin auditoría de seguridad de terceros.</li>
+        <li>En MyXterm, elegir Hosts, Import, Xshell y seleccionar un archivo <code>.xsh</code> o la carpeta <code>Sessions</code> de Xshell. La tarjeta indica dónde la guarda Xshell.</li>
+        <li>Leer el resumen: las sesiones SSH y Telnet se traen con sus carpetas. Las contraseñas, las claves, los proxies y los reenvíos de puertos no, y la tarjeta los enumera.</li>
+        <li>Pulsar Import. El mismo archivo importado dos veces no genera duplicados. Los hosts de <code>~/.ssh/config</code>, PuTTY, SecureCRT, MobaXterm o de una tabla CSV se pueden añadir igual.</li>
       </ul>
 
-      <h2 id="move">Trasladar las sesiones desde Xshell</h2>
-      <p data-i18n="fact">MyXterm no tiene importador de Xshell, y no hay ninguno en la lista de funciones. Lo que funciona hoy:</p>
+      <h2 id="behind">Lo que tiene Xshell y le falta a MyXterm</h2>
       <ul data-i18n="fact">
-        <li>Si también tiene los hosts en PuTTY, MobaXterm o SecureCRT, impórtelos desde allí. Cada importador trae las sesiones SSH con sus carpetas y nunca lee contraseñas.</li>
-        <li>Si los hosts están en <code>~/.ssh/config</code>, MyXterm importa ese archivo <span class="st st-partial">parcial</span> <span class="id">SSH-011</span>.</li>
-        <li>Si no, añádalos con la conexión rápida (<code>user@host:port</code>, URL <code>ssh://</code>, opciones habituales de <code>ssh</code>) y guárdelos. La importación de CSV y JSON está <span class="st st-planned">prevista</span> <span class="id">SESS-007</span>.</li>
+        <li>Scripts en VB, JScript y Python, y grabación de scripts.</li>
+        <li>El resto del paquete de NetSarang, como un servicio de impresión. El servidor X de MyXterm es para Windows, experimental y desactivado de forma predeterminada.</li>
+        <li>Rlogin y SSH-1.</li>
+        <li>Soporte y mantenimiento del proveedor.</li>
+        <li><strong>Datos del proyecto.</strong> Hay versiones estables desde diciembre de 2026. Las compilaciones de Windows y Linux todavía no tienen firma de código, y no ha habido ninguna auditoría de seguridad de terceros.</li>
       </ul>
 
       <h2 id="faq">Preguntas frecuentes</h2>
@@ -145,15 +139,15 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-xshell-3">
         <h3 id="faq-xshell-3">¿Puede MyXterm importar sesiones de Xshell?</h3>
-        <p>No, no hay importador de Xshell. MyXterm importa sesiones de PuTTY, MobaXterm y SecureCRT y ~/.ssh/config; la importación de CSV y JSON está prevista.</p>
+        <p>Sí: las sesiones SSH y Telnet con sus carpetas, desde un archivo <code>.xsh</code> o la carpeta <code>Sessions</code> de Xshell. Las contraseñas guardadas no se leen.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-xshell-4">
         <h3 id="faq-xshell-4">¿Tiene MyXterm scripts como Xshell?</h3>
-        <p>Todavía no. Las macros y los scripts de inicio de sesión están previstos. Hoy se puede escribir en todos los paneles de una pestaña a la vez, con los paneles de producción excluidos salvo que se confirme, y ejecutar un comando en muchos hosts con vista previa y primero un host canario.</p>
+        <p>No. Se puede escribir en todos los paneles de una pestaña a la vez, con los paneles PROD fuera hasta que se incluyen, enviar varias líneas juntas, guardar fragmentos de comandos con campos y ejecutar un comando en muchos hosts con vista previa y un host primero.</p>
       </section>
 
       <h2 id="sources">Fuentes</h2>
-      <p data-i18n="fact" class="small muted">Todo consultado el 28 de noviembre de 2026. Los proveedores cambian sus páginas, precios y licencias; compruebe la fuente antes de decidir. Los estados de MyXterm proceden de <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> del mismo día, con el identificador de la función; <q>parcial</q> significa que funciona en la aplicación pero todavía no cumple todos sus criterios de aceptación.</p>
+      <p data-i18n="fact" class="small muted">Todo leído el 28 de noviembre de 2026. Los proveedores cambian sus páginas, precios y licencias; conviene comprobar la fuente antes de decidir. La parte de MyXterm describe la versión 1.0.0. <a href="/es/docs/features">Estado de las funciones por ID</a> indica hasta dónde llega cada función.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-xshell">Página del producto Xshell con precios: <a href="https://www.netsarang.com/en/xshell/">netsarang.com/en/xshell</a></li>
         <li id="s-xshell-features">Funciones y especificaciones de Xshell: <a href="https://www.netsarang.com/en/xshell-all-features/">netsarang.com/en/xshell-all-features</a></li>
@@ -164,11 +158,11 @@
       <ul data-i18n="fact">
         <li><a href="/es/alternatives">Todas las alternativas comparadas</a> y la <a href="/es/mobaxterm-alternative">comparación completa con MobaXterm</a></li>
         <li>Descargas del cliente SSH gratuito para <a href="/es/download-windows">Windows</a>, <a href="/es/download-macos">Mac</a> y <a href="/es/download-linux">Linux</a>, o <a href="/es/download">todas las descargas</a></li>
-        <li><a href="/es/docs/features">Qué funciona hoy, función por función</a> y el <a href="/es/docs/security">modelo de seguridad</a></li>
+        <li><a href="/es/docs/features">Estado de las funciones por ID</a> y el <a href="/es/docs/security">modelo de seguridad</a></li>
         <li><a href="/es/securecrt-alternative">Alternativa a SecureCRT</a> y <a href="/es/putty-alternative">alternativa a PuTTY</a></li>
         <li><a href="/es/xshell-license-key">Precio de Xshell y licencia gratuita</a>: lo que cuesta Xshell y lo que MyXterm cubre gratis en el trabajo</li>
       </ul>
-      <p data-i18n="fact" class="updated">Última actualización: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p data-i18n="fact" class="updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -179,12 +173,13 @@
           <h2 class="footer-h">Sitio</h2>
           <ul>
             <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/features">Funciones</a></li>
             <li><a href="/es/docs/">Documentación</a></li>
             <li><a href="/es/alternatives">Comparativa</a></li>
             <li><a href="/es/free">Gratuito para siempre</a></li>
             <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/articles/mobaxterm-for-mac">Alternativas a MobaXterm para Mac comparadas</a></li>
             <li><a href="/es/docs/guides/">Guías</a></li>
-            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
             <li><a href="/es/faq">Preguntas frecuentes</a></li>
             <li><a href="/es/news">Noticias</a></li>
             <li><a href="/es/docs/changelog">Notas de la versión</a></li>
@@ -216,7 +211,7 @@
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>Xshell, Xftp, Xmanager y NetSarang son marcas de sus propietarios; MyXterm no está afiliado a ninguno de ellos ni cuenta con su respaldo o patrocinio. Se mencionan solo para describir la compatibilidad y las diferencias.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

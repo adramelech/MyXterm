@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="安全地在多台服务器上同时运行一条命令 | MyXterm">
   <meta name="twitter:description" content="通过 SSH 在多台服务器或交换机上运行命令：pssh、Ansible、tmux 和 ClusterSSH，可能出什么问题，先在金丝雀主机上运行的做法，以及 MyXterm 的保护机制。">
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "一条命令，多台主机", "item": "https://myxterm.org/zh-cn/articles/run-command-on-multiple-servers"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "安全地在多台服务器或交换机上同时运行一条命令", "description": "通过 SSH 在多台服务器或交换机上运行命令：pssh、Ansible、tmux 和 ClusterSSH，可能出什么问题，先在金丝雀主机上运行的做法，以及 MyXterm 的保护机制。", "datePublished": "2026-12-04", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "安全地在多台服务器或交换机上同时运行一条命令", "description": "通过 SSH 在多台服务器或交换机上运行命令：pssh、Ansible、tmux 和 ClusterSSH，可能出什么问题，先在金丝雀主机上运行的做法，以及 MyXterm 的保护机制。", "datePublished": "2026-12-04", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "如何通过 SSH 在多台服务器上运行一条命令？", "acceptedAnswer": {"@type": "Answer", "text": "在 Shell 中，pssh 会读取主机文件并在每台主机上并行运行命令，Ansible 的临时命令（ad hoc）也能基于 inventory 做到同样的事。两者在使用密钥或 agent 登录时效果最好。先在一台主机上运行，读完它的输出再扩大范围。"}}, {"@type": "Question", "name": "如何一次向多个会话发送一条命令？", "acceptedAnswer": {"@type": "Answer", "text": "在 tmux 中，为窗口开启 synchronize-panes，你的输入就会发到每个窗格。ClusterSSH 的做法类似，只是每台主机一个窗口。在 MyXterm 中，同步输入会同时输入到一个标签页的所有窗格，并把生产窗格排除在外，直到你主动将其纳入。"}}, {"@type": "Question", "name": "什么是金丝雀主机？", "acceptedAnswer": {"@type": "Answer", "text": "就是比其他主机先收到命令的那一台。你先看它的结果，然后才让其余主机运行。这样，原本会波及四十台主机的错误，就只会出现在一台上。"}}, {"@type": "Question", "name": "MyXterm 能在交换机和路由器上运行命令吗？", "acceptedAnswer": {"@type": "Answer", "text": "“在多台主机上运行命令”通过内置引擎上的 SSH 工作，并在没有终端的情况下发送命令。这适合服务器。网络设备对此的处理方式各不相同，我们没有在真实设备上测试过。Telnet 和串口会话不在支持范围内。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -70,11 +71,12 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/run-command-on-multiple-servers" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/run-command-on-multiple-servers" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/run-command-on-multiple-servers" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/run-command-on-multiple-servers" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/run-command-on-multiple-servers" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/run-command-on-multiple-servers" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/run-command-on-multiple-servers" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/run-command-on-multiple-servers" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/run-command-on-multiple-servers" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 一条命令发往多台主机</p>
       <article class="doc guide">
@@ -140,7 +142,7 @@ tmux set-option -w synchronize-panes off</code></pre>
       <p data-i18n="fact">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）连接管理器和终端。<strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></p>
       <p data-i18n="fact">两种工具它都有，而上面的流程已内置在第一种里 <a class="src" href="#s-mx">[5]</a>。</p>
       <h3 id="run-on-hosts">在多台主机上运行命令</h3>
-      <p data-i18n="fact">在侧边栏中选中已保存的 SSH 会话或一个文件夹，然后选择“工具”，<q>在多台主机上运行命令…</q> <span class="st st-partial">部分完成</span> <span class="id">AUTO-002</span>。随后会打开一个标签页，其中有一个命令输入框和以下步骤：</p>
+      <p data-i18n="fact">在侧边栏中选中已保存的 SSH 会话或一个文件夹，然后选择“工具”，<q>在多台主机上运行命令…</q>。片段列表中已保存的单行命令，在填好空位后，可通过<q>在主机上运行…</q>带到那里。随后会打开一个标签页，其中有一个命令输入框和以下步骤：</p>
       <ul data-i18n="fact">
         <li><strong>预览。</strong>列出每台主机的环境、<code>user@host:port</code>、它的跳板机，以及它将使用的唯一登录方式。无法参与的主机会被列为已排除，并附上原因。指向同一主机的两个会话只运行一次。命令中的隐藏字符会以可见形式显示。</li>
         <li><strong>先跑金丝雀。</strong>先在一台主机上运行，再运行其余主机。你查看它的结果后按“继续”；如果金丝雀失败，或结果出现后的第一秒内，该按钮是禁用的。</li>
@@ -151,20 +153,22 @@ tmux set-option -w synchronize-panes off</code></pre>
         <li><strong>留有记录。</strong>在发送任何内容之前，MyXterm 会写入一个仅你本人可读的审计文件：目标、命令，以及每台主机的结果、所连接的地址和主机密钥指纹。如果文件无法写入，包含生产环境的运行会被阻止。</li>
       </ul>
       <h3 id="multi-input">同步输入</h3>
-      <p data-i18n="fact">做交互式操作时，同步输入（macOS 上为 ⌘⌥I，Windows 和 Linux 上为 Ctrl+Shift+I）会把你的输入发送到一个标签页中的所有窗格 <span class="st st-partial">部分完成</span> <span class="id">AUTO-003</span>。每个参与的窗格都会有轮廓线和“同步输入”（MULTI-INPUT）徽章，因此这种模式绝不会不为人察觉。PROD 窗格会被排除在外，直到你再点一次把它们纳入；而带换行的粘贴内容如果被镜像到 PROD 窗格，仍会在该窗格中询问确认 <span class="st st-partial">部分完成</span> <span class="id">TERM-009</span>。</p>
+      <p data-i18n="fact">做交互式操作时，同步输入（macOS 上为 ⌘⌥I，Windows 和 Linux 上为 Ctrl+Shift+I）会把你的输入发送到一个标签页中的所有窗格。每个参与的窗格都会有轮廓线和“同步输入”（MULTI-INPUT）徽章，因此这种模式绝不会不为人察觉。PROD 窗格会被排除在外，直到你再点一次把它们纳入；而带换行的粘贴内容如果被镜像到 PROD 窗格，仍会在该窗格中询问确认。</p>
 
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-linux.png"><img src="/assets/remote/rdp-linux.png" width="1434" height="1039" loading="lazy" decoding="async" alt="Linux 桌面上的 MyXterm：同步输入已开启，横幅提示输入会发送到 2 个窗格中的 2 个，每个窗格都有“同步输入”（MULTI-INPUT）徽章。"></a><figcaption>Linux 上的 MyXterm 同步输入，通过 Mac 上的远程桌面查看。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-linux.png"><img src="/assets/remote/rdp-linux.png" width="1434" height="925" loading="lazy" decoding="async" alt="Linux 桌面上的 MyXterm：同步输入已开启，横幅提示输入会发送到 2 个窗格中的 2 个，每个窗格都有“同步输入”（MULTI-INPUT）徽章。"></a><figcaption>Linux 上的 MyXterm 同步输入，通过 Mac 上的远程桌面查看。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+
+      <figure data-i18n="fact" class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-snippets-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-snippets-dark.webp"><img src="/assets/shots1120/v1-snippets-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 中的片段列表，带有已保存的命令和一个待填的空位。"></picture></a><figcaption>已保存的命令。单行片段可以送到“在多台主机上运行命令”。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
       <h2 id="limits">MyXterm 目前还做不到什么</h2>
       <ul data-i18n="fact">
         <li><strong>仅支持内置引擎上的 SSH。</strong>“在多台主机上运行命令”会排除使用系统 OpenSSH 引擎的会话、需要手动输入登录信息的主机，以及 Telnet 和串口会话。它们会在预览中显示为已排除。</li>
         <li><strong>仅限一行。</strong>不支持多行命令，也不支持分批：它先运行金丝雀，再运行其余主机。</li>
         <li><strong>交换机和路由器。</strong>命令是在没有终端的情况下发送的，这适合服务器。网络设备对此的处理方式各不相同，我们没有在真实设备上测试过。</li>
-        <li><strong>同步输入只限于一个标签页内。</strong>逐个选择窗格，或跨标签页选择会话，<span class="st st-planned">计划中</span> <span class="id">AUTO-108</span>。已在一台实验室虚拟机上用三个窗格手动检查过。</li>
+        <li><strong>同步输入只限于一个标签页内。</strong>无法逐个选择窗格，或跨标签页选择会话。已在一台实验室虚拟机上用三个窗格手动检查过。</li>
         <li><strong>尚未在三种主题下实际查看界面</strong>，也还没有在 Windows 或 Linux 上手动测试的记录。</li>
         <li><strong>不支持脚本。</strong>如果你需要循环、条件或模板，那是 Ansible 的工作，不是终端的工作。</li>
       </ul>
-      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">功能与状态</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">按 ID 列出的功能状态</a></p>
 
       <h2 id="faq">常见问题</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-rc-1">
@@ -185,7 +189,7 @@ tmux set-option -w synchronize-panes off</code></pre>
       </section>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">全部阅读于 2026 年 12 月 4 日。各项目的选项会变化；依赖前请核对原始来源。MyXterm 的状态取自同一天的 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>；<q>部分完成</q>表示该功能已能在应用中使用，但尚未满足其完整的验收标准。</p>
+      <p data-i18n="fact" class="small muted">全部读取于2026年12月4日。各项目的选项会变化；依赖前请核对原始来源。MyXterm 的功能以 1.0.0 版为准。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-pssh">pssh（Parallel SSH Tools），README 和 <code>pssh</code> 手册页：<a href="https://github.com/lilydjwg/pssh">github.com/lilydjwg/pssh</a>、<a href="https://github.com/lilydjwg/pssh/blob/master/man/man1/pssh.1">man/man1/pssh.1</a></li>
         <li id="s-ansible">Ansible，Introduction to ad hoc commands：<a href="https://docs.ansible.com/ansible/latest/command_guide/intro_adhoc.html">docs.ansible.com/ansible/latest/command_guide/intro_adhoc.html</a></li>
@@ -193,7 +197,7 @@ tmux set-option -w synchronize-panes off</code></pre>
         <li id="s-cssh">ClusterSSH 代码仓库和 README：<a href="https://github.com/duncs/clusterssh">github.com/duncs/clusterssh</a></li>
         <li id="s-mx">MyXterm：<a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> 中的<q>在多台主机上运行命令</q>和同步输入条目，<a href="https://github.com/adramelech/MyXterm/blob/main/crates/runon/src/lib.rs">crates/runon/src/lib.rs</a> 中的规则，以及 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> 中的 AUTO-002 和 AUTO-003</li>
       </ol>
-      <p class="updated">最后更新于 <time datetime="2026-12-06">2026-12-06</time></p>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
       </article>
     </div>
   </main>
@@ -205,13 +209,14 @@ tmux set-option -w synchronize-panes off</code></pre>
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -243,7 +248,7 @@ tmux set-option -w synchronize-panes off</code></pre>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Rust 和 Cargo 是 Rust Foundation 的商标。Docker 是 Docker, Inc. 的商标。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-06">2026-12-06</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

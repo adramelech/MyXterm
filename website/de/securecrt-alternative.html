@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm auf dem Mac: eine SSH-Session in zwei Bereichen neben dem Files-Panel (SFTP).">
+  <meta property="og:image:alt" content="MyXterm auf dem Mac: der Session-Baum, ein SSH-Terminal und das Files-Panel (SFTP) in einem Fenster.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SecureCRT-Alternative, kostenlos und Open Source | MyXterm">
   <meta name="twitter:description" content="Kostenlose Open-Source-Alternative zu SecureCRT für Netzwerker: Tabs, seriell und Telnet, Schlüsselwort-Hervorhebung, Import von SecureCRT-Sessions.">
@@ -47,7 +47,7 @@
   <script src="/assets/analytics.js" defer></script>
   <script src="/assets/lightbox.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Start", "item": "https://myxterm.org/de/"}, {"@type": "ListItem", "position": 2, "name": "Alternativen", "item": "https://myxterm.org/de/alternatives"}, {"@type": "ListItem", "position": 3, "name": "SecureCRT-Alternative", "item": "https://myxterm.org/de/securecrt-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ist MyXterm eine kostenlose Alternative zu SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "Für interaktive Arbeit mit SSH, Telnet, seriell und SFTP soll es das sein: Es ist kostenlos unter Apache-2.0, ohne Lizenzschlüssel. Es hat noch keine Skripte, daher bleibt SecureCRT die Wahl für skriptgesteuerte Arbeit."}}, {"@type": "Question", "name": "Kann MyXterm SecureCRT-Sessions importieren?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Es liest einen XML-Export oder den SecureCRT-Ordner Config und importiert SSH2-Sessions mit ihren Ordnern, Host, Port und Benutzer. Andere Session-Typen werden übersprungen und gezählt, und gespeicherte Passwörter werden nie gelesen."}}, {"@type": "Question", "name": "Unterstützt MyXterm Skripte wie SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "Noch nicht. Snippets und Makros sind geplant, und von den Login-Skripten gibt es bisher nur den ersten Teil: Eine Session kann direkt nach der Anmeldung mit su - oder sudo -i zu root werden. Heute bietet MyXterm die Eingabe in alle Bereiche eines Tabs, wobei Produktivbereiche ausgenommen sind, sofern Sie nicht bestätigen, und das Ausführen eines Befehls auf vielen Hosts mit Vorschau und zuerst einem Canary-Host."}}, {"@type": "Question", "name": "Eignet sich MyXterm für Netzwerker?", "acceptedAnswer": {"@type": "Answer", "text": "Es ist mit Blick auf Netzwerker gebaut: serielle Konsolen mit Herstellervorlagen und BREAK, Telnet für Laborgeräte, ein Terminaltyp pro Session (vt100 für alte Geräte), ZMODEM-Übertragungen, Schlüsselwort-Hervorhebung für Geräteausgaben und Kennzeichnung der Produktion. Diese Funktionen sind teilweise umgesetzt, und MyXterm ist ein junges Projekt."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ist MyXterm eine kostenlose Alternative zu SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "Für interaktive Arbeit mit SSH, Telnet, seriell und SFTP soll es das sein: Es ist kostenlos unter Apache-2.0, ohne Lizenzschlüssel. Es hat noch keine Skripte, daher bleibt SecureCRT die Wahl für skriptgesteuerte Arbeit."}}, {"@type": "Question", "name": "Kann MyXterm SecureCRT-Sessions importieren?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Es liest einen XML-Export oder den SecureCRT-Ordner Config und importiert SSH2- und Telnet-Sessions mit ihren Ordnern, Host, Port und Benutzer. Andere Session-Typen werden übersprungen und gezählt, und gespeicherte Passwörter werden nie gelesen."}}, {"@type": "Question", "name": "Unterstützt MyXterm Skripte wie SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. MyXterm hat Snippets mit Feldern, einen Startbefehl pro Session und den Wechsel zu root nach der Anmeldung mit su - oder sudo -i. Es kann in alle Bereiche eines Tabs tippen und einen Befehl auf vielen Hosts ausführen, mit Vorschau und einem Host zuerst."}}, {"@type": "Question", "name": "Eignet sich MyXterm für Netzwerker?", "acceptedAnswer": {"@type": "Answer", "text": "Es ist mit Blick auf Netzwerkingenieure gebaut: serielle Konsolen mit Hersteller-Presets und BREAK, ein langsames Einfügen für Geräte, die Text verlieren, Telnet über einen SSH-Server, ein Terminaltyp pro Session (vt100 für alte Geräte), alte SSH-Algorithmen für eine Session erlaubt, ZMODEM, Hervorhebung für Geräteausgaben mit eigenen Wörtern und Produktionskennzeichnung. Seriell wurde nicht mit einem echten USB-Adapter ausprobiert."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics ist in diesem Browser eingeschaltet.", "analytics_off": "Sie haben widersprochen: Google Analytics ist in diesem Browser ausgeschaltet.", "analytics_gpc": "Ihr Browser sendet Global Privacy Control, daher ist Google Analytics ausgeschaltet.", "analytics_opt_out": "Analytics deaktivieren", "analytics_opt_in": "Analytics wieder einschalten"}</script>
 </head>
 <body>
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/de/">MyXterm</a>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <ul>
+          <li><a href="/de/features">Funktionen</a></li>
           <li><a href="/de/docs/">Doku</a></li>
           <li><a href="/de/articles/">Artikel</a></li>
           <li><a href="/de/alternatives" aria-current="true">Vergleich</a></li>
@@ -69,19 +70,20 @@
       <button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Sprache: Deutsch DE"><span class="lang-name" lang="de">Deutsch</span><span class="lang-code" aria-hidden="true">DE</span></summary><nav aria-label="Sprache"><a class="lang-link" href="/securecrt-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/securecrt-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/es/securecrt-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/securecrt-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/securecrt-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/securecrt-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/securecrt-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/securecrt-alternative" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/securecrt-alternative" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/de/download">Download</a>
-      <details class="mobile-menu"><summary>Menü</summary><nav aria-label="Mobile Hauptnavigation"><a href="/de/docs/">Doku</a><a href="/de/articles/">Artikel</a><a href="/de/alternatives">Vergleich</a><a href="/de/faq">FAQ</a><a href="/de/roadmap">Roadmap</a><a href="/de/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menü</summary><nav aria-label="Mobile Hauptnavigation"><a href="/de/features">Funktionen</a><a href="/de/docs/">Doku</a><a href="/de/articles/">Artikel</a><a href="/de/alternatives">Vergleich</a><a href="/de/faq">FAQ</a><a href="/de/roadmap">Roadmap</a><a href="/de/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 ist für den 27. Dezember 2026 geplant. Diese Seiten beschreiben es bereits. Bis dahin gibt es 0.1.5 zum Herunterladen; darin fehlt noch einiges von dem, was hier steht.</p><!-- coming:end -->
       <p class="i18n-note" role="note">Der Issue-Tracker auf GitHub ist auf Englisch. Issues lesen wir auf Englisch (auf Russisch geht es auch).</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/de/">Start</a> / <a href="/de/alternatives">Alternativen</a> / SecureCRT-Alternative</p>
       <h1>Eine kostenlose Open-Source-Alternative zu SecureCRT für Netzwerk- und Systemadministratoren</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm ist ein kostenloser Open-Source-SSH-Client (Apache-2.0) und Verbindungsmanager für macOS, Linux und Windows, derzeit bei <data class="rel" value="v0.1.5">v0.1.5</data>, seinem neuesten stabilen Release. SecureCRT ist der kommerzielle Terminal-Client von VanDyke Software für Windows, macOS und Linux <a class="src" href="#s-crt">[1]</a>, verkauft pro Lizenz mit einem oder drei Jahren Updates <a class="src" href="#s-crt-pricing">[2]</a>. Er ist ausgereift und skriptfähig; MyXterm ist jünger und kostenlos. Diese Seite zeigt, was das in der Praxis bedeutet.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> ist das aktuelle stabile Release. macOS-Builds sind signiert und notarisiert; Windows- und Linux-Builds sind noch nicht codesigniert.</strong></span> <span>Releases werden unter macOS (Apple silicon), Windows 11 und Ubuntu Linux getestet; die Linux-Pakete werden zusätzlich auf 10 Distributionen installationsgetestet</span> <span><a href="/de/docs/changelog#v0.1.0-limitations">Bekannte Einschränkungen</a></span></p>
+      <p data-i18n="fact" class="lede">MyXterm 1.0 ist ein kostenloses Open-Source-Programm (Apache-2.0) für macOS, Windows und Linux: SSH, SFTP, FTP und S3, RDP und VNC, Telnet und seriell, Tunnel, Container, tmux und ein Host-Monitor, in Tabs eines Fensters. Es gibt keine kostenpflichtige Edition und kein Konto. SecureCRT ist ein kommerzieller Terminal-Client, verkauft pro Lizenz mit einem oder drei Jahren Updates; MyXterm kostet nichts und importiert Ihre SecureCRT-Sessions mit ihren Ordnern. <a class="src" href="#s-crt">[1]</a> <a class="src" href="#s-crt-pricing">[2]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> ist das aktuelle stabile Release. Die macOS-Builds sind signiert und notarisiert; die Builds für Windows und Linux sind noch nicht codesigniert.</strong></span> <span>Releases werden unter macOS (Apple Silicon), Windows 11 und Ubuntu Linux getestet</span> <span><a href="/de/docs/changelog#v1.0.0-limitations">Bekannte Einschränkungen</a></span></p>
 
-      <nav class="on-this-page" aria-label="Auf dieser Seite"><strong>Auf dieser Seite</strong><ul><li><a href="#glance">Auf einen Blick</a></li><li><a href="#stay">Wer bei SecureCRT bleiben sollte</a></li><li><a href="#differs">Was MyXterm anders macht</a></li><li><a href="#behind">Wo es zurückliegt</a></li><li><a href="#move">SecureCRT-Sessions importieren</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Quellen</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="Auf dieser Seite"><strong>Auf dieser Seite</strong><ul><li><a href="#glance">Auf einen Blick</a></li><li><a href="#differs">Was MyXterm Ihnen bietet</a></li><li><a href="#move">SecureCRT-Sessions importieren</a></li><li><a href="#behind">Was SecureCRT hat und MyXterm fehlt</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Quellen</a></li></ul></nav>
 
       <h2 id="glance">SecureCRT und MyXterm auf einen Blick</h2>
       <p data-i18n="fact">Spalte SecureCRT: Produkt- und Preisseiten von VanDyke, gelesen am 28.&nbsp;November 2026. Preise ändern sich, und die Mehrwertsteuer kommt an der Kasse hinzu; prüfen Sie die Quelle.</p>
@@ -89,17 +91,17 @@
         <table class="stack">
           <thead><tr><th scope="col">Bereich</th><th scope="col">SecureCRT (laut VanDyke)</th><th scope="col">MyXterm</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Plattformen</th><td data-label="SecureCRT">Windows, macOS und Linux; VanDyke führt SecureCRT auch für iOS <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">Desktop mit macOS, Windows und Linux <span class="st st-partial">teilweise</span> <span class="id">APP-001</span></td></tr>
+            <tr><th scope="row">Plattformen</th><td data-label="SecureCRT">Windows, macOS und Linux; VanDyke führt SecureCRT auch für iOS <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">Desktop mit macOS, Windows und Linux</td></tr>
             <tr><th scope="row">Preis</th><td data-label="SecureCRT">$119 pro Lizenz mit 1 Jahr Updates, $190 mit 3 Jahren; Mengenstaffeln; Paket SecureCRT + SecureFX $129 oder $206 <a class="src" href="#s-crt-pricing">[2]</a>; 30 Tage Testphase <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">Kostenlos, Apache-2.0, keine Lizenzschlüssel</td></tr>
-            <tr><th scope="row">Protokolle</th><td data-label="SecureCRT">SSH2, SSH1, Telnet, Telnet/TLS, seriell, RDP (nur Windows) und weitere <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">SSH-2, Telnet, seriell, mosh <span class="st st-partial">teilweise</span> <span class="id">SSH-013</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span>; RDP in einem integrierten Tab <span class="st st-partial">teilweise</span> <span class="id">PROTO-003</span>; VNC in einem integrierten Tab <span class="st st-in_progress">in Arbeit</span> <span class="id">PROTO-004</span> oder in der VNC-App des Systems <span class="st st-partial">teilweise</span> <span class="id">SESS-111</span>. SSH-1 wird bewusst abgelehnt</td></tr>
-            <tr><th scope="row">Skripte</th><td data-label="SecureCRT">VBScript, JScript, PerlScript oder Python <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">Noch kein Scripting. Snippets und Makros <span class="st st-planned">geplant</span> <span class="id">AUTO-001</span>; Login-Skripte, bisher nur <q>Become root after sign-in</q> (<code>su -</code> oder <code>sudo -i</code>) <span class="st st-partial">teilweise</span> <span class="id">AUTO-107</span>; Run on N hosts <span class="st st-partial">teilweise</span> <span class="id">AUTO-002</span></td></tr>
-            <tr><th scope="row">Tabs und Arbeitsbereiche</th><td data-label="SecureCRT">Tabs, Tab-Gruppen, Snapshots (gespeicherte Arbeitsbereiche), geklonte Sessions <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">Tabs <span class="st st-partial">teilweise</span> <span class="id">TERM-003</span>, bis zu 9 geteilte Bereiche, per Ziehen in der Größe änderbar <span class="st st-partial">teilweise</span> <span class="id">TERM-004</span>; gespeicherte Arbeitsbereiche <span class="st st-partial">teilweise</span> <span class="id">WS-001</span></td></tr>
-            <tr><th scope="row">Befehle an viele Sessions</th><td data-label="SecureCRT">Command Manager und Button Bar <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">Eingabe in jeden Bereich eines Tabs, Produktivbereiche ausgenommen, sofern nicht bestätigt <span class="st st-partial">teilweise</span> <span class="id">AUTO-003</span></td></tr>
-            <tr><th scope="row">Hervorhebung</th><td data-label="SecureCRT">Schlüsselwort-Hervorhebung, mit regulären Ausdrücken <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">Eingebaute Regelsätze, u.&nbsp;a. für Netzwerkgeräte und Linux-Syslog <span class="st st-partial">teilweise</span> <span class="id">TERM-015</span></td></tr>
-            <tr><th scope="row">Terminaltyp</th><td data-label="SecureCRT">Hier nicht verglichen</td><td data-label="MyXterm">Pro Session: xterm-256color (Standard), xterm, vt220, vt100 oder ein anderer Name, für alte Geräte, die verirrte Zeichen ausgeben <span class="st st-partial">teilweise</span> <span class="id">TERM-126</span></td></tr>
-            <tr><th scope="row">Schriften und Farben</th><td data-label="SecureCRT">Hier nicht verglichen</td><td data-label="MyXterm">Jede auf dem Computer installierte Festbreitenschrift, Größe, Farbschemata und eigene 16 ANSI-Farben <span class="st st-partial">teilweise</span> <span class="id">TERM-126</span></td></tr>
-            <tr><th scope="row">Sicheres Einfügen</th><td data-label="SecureCRT">Hier nicht verglichen</td><td data-label="MyXterm">Einfügen mit Zeilenumbruch oder versteckten Zeichen wartet auf Enter und zeigt den Text Zeile für Zeile; bei PROD immer an <span class="st st-partial">teilweise</span> <span class="id">TERM-009</span></td></tr>
-            <tr><th scope="row">Dateiübertragung</th><td data-label="SecureCRT">SecureFX ist ein eigenes Produkt, erhältlich im Paket <a class="src" href="#s-crt-pricing">[2]</a></td><td data-label="MyXterm">SFTP-Files-Dock und Commander in derselben App, über die Verbindung des Tabs <span class="st st-partial">teilweise</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span>; ZMODEM (rz/sz) in SSH-, Telnet- und seriellen Terminals <span class="st st-partial">teilweise</span> <span class="id">XFER-101</span></td></tr>
+            <tr><th scope="row">Protokolle</th><td data-label="SecureCRT">SSH2, SSH1, Telnet, Telnet/TLS, seriell, RDP (nur Windows) und weitere <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">SSH-2, Telnet (auch über einen SSH-Server), seriell, mosh. RDP und VNC in einem Tab oder im Programm Ihres Systems. RDP hat Zwischenablage sowie Ton und freigegebene Ordner, wenn Sie sie einschalten; VNC hat noch keine Zwischenablage und keine Dateiübertragung. SSH-1 wird bewusst abgelehnt</td></tr>
+            <tr><th scope="row">Skripte</th><td data-label="SecureCRT">VBScript, JScript, PerlScript oder Python <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">Kein Scripting. Snippets mit Feldern, die abgefragt werden; ein Startbefehl pro Session und Wechsel zu root nach der Anmeldung (<code>su -</code> oder <code>sudo -i</code>); ein Befehl auf vielen Hosts</td></tr>
+            <tr><th scope="row">Tabs und Arbeitsbereiche</th><td data-label="SecureCRT">Tabs, Tab-Gruppen, Snapshots (gespeicherte Arbeitsbereiche), geklonte Sessions <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">Tabs, bis zu 9 geteilte Bereiche, Tabs in eigenen Fenstern, gespeicherte Arbeitsbereiche</td></tr>
+            <tr><th scope="row">Befehle an viele Sessions</th><td data-label="SecureCRT">Command Manager und Button Bar <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">Tippen in jeden Bereich eines Tabs, PROD-Bereiche bleiben außen vor, bis Sie sie einbeziehen; ein Feld, das mehrere Zeilen an alle sendet</td></tr>
+            <tr><th scope="row">Hervorhebung</th><td data-label="SecureCRT">Schlüsselwort-Hervorhebung, mit regulären Ausdrücken <a class="src" href="#s-crt">[1]</a></td><td data-label="MyXterm">Eingebaute Sätze für Netzwerkgeräte und Linux-Logs sowie eigene Wörter und Muster in sieben Farben, auf Wunsch mit Meldung</td></tr>
+            <tr><th scope="row">Terminaltyp</th><td data-label="SecureCRT">Hier nicht verglichen</td><td data-label="MyXterm">Pro Session: xterm-256color (Standard), xterm, vt220, vt100 oder ein anderer Name, für alte Geräte, die verirrte Zeichen ausgeben</td></tr>
+            <tr><th scope="row">Schriften und Farben</th><td data-label="SecureCRT">Hier nicht verglichen</td><td data-label="MyXterm">Jede auf dem Computer installierte Festbreitenschrift, Größe, Farbschemata und eigene 16 ANSI-Farben</td></tr>
+            <tr><th scope="row">Sicheres Einfügen</th><td data-label="SecureCRT">Hier nicht verglichen</td><td data-label="MyXterm">Ein eingefügter Text mit Zeilenumbruch oder verborgenen Zeichen wartet auf die Eingabetaste und wird Zeile für Zeile angezeigt; bei PROD immer aktiv</td></tr>
+            <tr><th scope="row">Dateiübertragung</th><td data-label="SecureCRT">SecureFX ist ein eigenes Produkt, erhältlich im Paket <a class="src" href="#s-crt-pricing">[2]</a></td><td data-label="MyXterm">SFTP-Panel und ein Commander mit zwei Spalten im selben Programm; SCP für Geräte ohne SFTP; FTP, FTPS und S3; ZMODEM in SSH-, Telnet- und seriellen Terminals</td></tr>
           </tbody>
         </table>
       </div>
@@ -109,42 +111,35 @@
         <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/news/0.1.3/become-root.png"><img src="/assets/news/0.1.3/become-root.png" width="1120" height="730" loading="lazy" decoding="async" alt="Ein SSH-Tab an einem root-Prompt, mit dem Hinweis, dass die Session statt der Login-Shell ihren entfernten Befehl ausführt: sudo -i."></a><figcaption>Eine gespeicherte Session, die nach der Anmeldung mit <code>sudo -i</code> zu root wird. Fiktive Demodaten. <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
       </div>
 
-      <h2 id="stay">Wer bei SecureCRT bleiben sollte</h2>
-      <ul data-i18n="fact">
-        <li><strong>Ihre Arbeit läuft über Skripte.</strong> Wenn Sie Geräte in SecureCRT mit Python oder VBScript steuern, kann MyXterm diese Skripte nicht ausführen; Automatisierung ist dort geplant, nicht gebaut.</li>
-        <li><strong>Sie verlassen sich auf Button Bars, den Command Manager oder Snapshots.</strong> MyXterm hat dafür noch keine Entsprechung.</li>
-        <li><strong>Sie brauchen Herstellersupport und ein ausgereiftes Release.</strong> VanDyke-Lizenzen enthalten ein Jahr Updates und Support <a class="src" href="#s-crt-pricing">[2]</a>. MyXterm ist ein Open-Source-Projekt mit stabilen Releases erst seit Dezember 2026, mit GitHub-Issues.</li>
-        <li><strong>Sie brauchen Telnet/TLS oder SSH-1 für alte Geräte.</strong> MyXterm bietet beides nicht.</li>
-      </ul>
-
-      <h2 id="differs">Was MyXterm anders macht</h2>
+      <h2 id="differs">Was MyXterm Ihnen bietet</h2>
       <ul data-i18n="fact">
         <li><strong>Kostenlos für das ganze Team.</strong> Keine Lizenzen pro Platz, keine Verlängerung für Updates, keine Testphase. Jede Funktion steckt in der einen Edition, und der Code steht unter Apache-2.0.</li>
         <li><strong>Produktion in Worten gekennzeichnet.</strong> Jeder Remote-Bereich trägt einen Identitätsstreifen (Host, Umgebung), der sich nicht ausblenden lässt; der Einfügeschutz fragt bei PROD vor jedem Einfügen mit Zeilenumbruch; Multi-Input lässt PROD-Bereiche aus, sofern Sie nicht bestätigen.</li>
-        <li><strong>Seriell und Telnet mit ehrlichen Kennzeichnungen.</strong> Serielle Konsolen mit Leitungseinstellungen, BREAK und Vorlagen für Cisco, Juniper, Arista und FortiGate <span class="st st-partial">teilweise</span> <span class="id">SER-001</span>. Telnet-Tabs tragen einen Streifen <q>TELNET · unencrypted</q>.</li>
+        <li><strong>Seriell und Telnet mit ehrlicher Kennzeichnung.</strong> Serielle Konsolen mit Leitungseinstellungen, BREAK und Presets für Cisco, Juniper, Arista und FortiGate. Telnet-Tabs tragen einen Streifen <q>TELNET · unencrypted</q>.</li>
         <li><strong>Dateien im selben Fenster.</strong> Das SFTP-Dock und der zweispaltige Commander laufen über die eigene Verbindung des SSH-Tabs: keine zweite Anmeldung, und der Dateibrowser kann nicht zu einem anderen Host abdriften.</li>
-        <li><strong>Geheimnisse im Schlüsselbund des Betriebssystems.</strong> Nie in einer MyXterm-Datei. Session-Protokolle auf Festplatte mit Vorlagen und Rotation schlagen laut fehl, wenn die Festplatte voll ist, statt still Zeilen zu verlieren <span class="st st-partial">teilweise</span> <span class="id">TERM-014</span>.</li>
+        <li><strong>Geheimnisse im Schlüsselbund des Betriebssystems.</strong> Nie in einer Datei von MyXterm. Sitzungsprotokolle auf Datenträger mit Vorlagen und Rotation melden deutlich einen Fehler, wenn der Datenträger voll ist, statt still Zeilen zu verlieren.</li>
       </ul>
 
-      <h2 id="behind">Wo MyXterm heute zurückliegt</h2>
-      <ul data-i18n="fact">
-        <li><strong>Automatisierung:</strong> noch keine Skripte, Makros oder Button Bar; von den Login-Skripten gibt es bisher nur <q>Become root after sign-in</q>.</li>
-        <li data-status-of="WS-001=partial"><strong>Arbeitsbereiche:</strong> Benannte Arbeitsbereiche speichern Tabs und Teilungen und stellen sie wieder her, aber noch keine Fenster, Monitorpositionen, Tunnelgruppen oder Größen der Teilungen.</li>
-        <li data-status-of="PROTO-003=partial"><strong>Protokolle:</strong> kein Telnet/TLS, kein SSH-1, und der integrierte RDP-Tab, Standard für RDP, ist noch teilweise umgesetzt; ZMODEM-Übertragungen sind <span class="st st-partial">teilweise</span> umgesetzt <span class="id">XFER-101</span>, XMODEM gibt es noch nicht.</li>
-        <li><strong>Schlüsselwort-Hervorhebung:</strong> nur eingebaute Sätze; eine eigene Regeldatei in der App zu laden, ist noch nicht umgesetzt.</li>
-        <li><strong>Reife:</strong> stabile Releases erst seit dem 6.&nbsp;Dezember 2026; unter macOS signiert und notarisiert, unter Windows und Linux nicht codesigniert; die meisten Änderungen in 0.1.3 haben bisher nur automatisierte Tests; kein Sicherheitsaudit durch Dritte.</li>
-      </ul>
-
-      <p>Einen breiteren Überblick über kostenlose Tools für serielle Konsolen, Telnet und Befehle an viele Geräte gibt <a href="/de/articles/securecrt-alternatives-network-engineers">Kostenlose SecureCRT-Alternativen für Netzwerker</a>.</p>
       <h2 id="move">SecureCRT-Sessions importieren</h2>
       <ol data-i18n="fact">
         <li>Verwenden Sie einen XML-Export Ihrer SecureCRT-Einstellungen oder den Ordner <code>Config</code> selbst (der Import liest <code>Config/Sessions/&hellip;/*.ini</code>).</li>
-        <li>Führen Sie in MyXterm <q>Import from SecureCRT…</q> aus (Befehlspalette oder Import auf der Seite Hosts) <span class="st st-partial">teilweise</span> <span class="id">SESS-008</span>.</li>
-        <li>SSH2-Sessions werden mit ihren Ordnern, Host, Port und Benutzer übernommen. Telnet-, serielle, RLogin- und andere Session-Typen werden übersprungen und gezählt; SSH-1-Sessions werden mit Begründung übersprungen.</li>
+        <li>Führen Sie in MyXterm <q>Import from SecureCRT…</q> aus (Befehlspalette oder Import auf der Seite Hosts).</li>
+        <li>SSH2- und Telnet-Sessions werden mit ihren Ordnern, Host, Port und Benutzer übernommen. Serielle, RLogin- und andere Typen werden übersprungen und gezählt; SSH-1-Sessions werden mit Begründung übersprungen.</li>
         <li>Gespeicherte Passwörter werden gezählt, nie entschlüsselt: Die Zusammenfassung sagt Ihnen, wie viele Sie neu eingeben müssen, und sie landen im Schlüsselbund des Betriebssystems. Firewall-(Jump-)Einstellungen und Schlüsselpfade werden zur Prüfung gemeldet, nicht still übernommen.</li>
       </ol>
       <p>Schritt für Schritt, mit einem Skript für <code>~/.ssh/config</code>: <a href="/de/articles/move-securecrt-sessions">SecureCRT-Sessions exportieren</a>.</p>
       <p data-i18n="fact" class="small muted">Der SecureCRT-Import ist mit Unit-Fixtures getestet, noch nicht mit einem großen echten Export. Bitte <a href="https://github.com/adramelech/MyXterm/issues">melden Sie</a>, was nicht übernommen wird, ohne Hostnamen.</p>
+
+      <h2 id="behind">Was SecureCRT hat und MyXterm fehlt</h2>
+      <ul data-i18n="fact">
+        <li>Skripte in Python und VBScript, aufgezeichnete Makros und eine Button Bar. MyXterm hat Snippets mit Feldern und einen Befehl auf vielen Hosts.</li>
+        <li>Support vom Hersteller. MyXterm hat GitHub-Issues.</li>
+        <li>Telnet über TLS, SSH-1, XMODEM und YMODEM.</li>
+        <li>Arbeitsbereiche, die auch Fenster, Monitore und Tunnel wiederherstellen. Ein MyXterm-Arbeitsbereich stellt Tabs und Teilungen wieder her.</li>
+        <li>Hervorhebungsregeln pro Session. In MyXterm gelten Ihre Regeln, bis zu 50, für alle Sessions.</li>
+        <li><strong>Fakten zum Projekt.</strong> Stabile Releases gibt es seit Dezember 2026. Die Builds für Windows und Linux sind noch nicht codesigniert, und ein Sicherheitsaudit durch Dritte hat es nicht gegeben.</li>
+      </ul>
+      <p>Einen breiteren Überblick über kostenlose Tools für serielle Konsolen, Telnet und Befehle an viele Geräte gibt <a href="/de/articles/securecrt-alternatives-network-engineers">Kostenlose SecureCRT-Alternativen für Netzwerker</a>.</p>
 
       <h2 id="faq">FAQ</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crt-1">
@@ -153,19 +148,19 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crt-2">
         <h3 id="faq-crt-2">Kann MyXterm SecureCRT-Sessions importieren?</h3>
-        <p>Ja. Es liest einen XML-Export oder den SecureCRT-Ordner Config und importiert SSH2-Sessions mit ihren Ordnern, Host, Port und Benutzer. Andere Session-Typen werden übersprungen und gezählt, und gespeicherte Passwörter werden nie gelesen.</p>
+        <p>Ja. Es liest einen XML-Export oder den SecureCRT-Ordner Config und importiert SSH2- und Telnet-Sessions mit ihren Ordnern, Host, Port und Benutzer. Andere Session-Typen werden übersprungen und gezählt, und gespeicherte Passwörter werden nie gelesen.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crt-3">
         <h3 id="faq-crt-3">Unterstützt MyXterm Skripte wie SecureCRT?</h3>
-        <p>Noch nicht. Snippets und Makros sind geplant, und von den Login-Skripten gibt es bisher nur den ersten Teil: Eine Session kann direkt nach der Anmeldung mit su - oder sudo -i zu root werden. Heute bietet MyXterm die Eingabe in alle Bereiche eines Tabs, wobei Produktivbereiche ausgenommen sind, sofern Sie nicht bestätigen, und das Ausführen eines Befehls auf vielen Hosts mit Vorschau und zuerst einem Canary-Host.</p>
+        <p>Nein. MyXterm hat Snippets mit Feldern, einen Startbefehl pro Session und den Wechsel zu root nach der Anmeldung mit <code>su -</code> oder <code>sudo -i</code>. Es kann in alle Bereiche eines Tabs tippen und einen Befehl auf vielen Hosts ausführen, mit Vorschau und einem Host zuerst.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crt-4">
         <h3 id="faq-crt-4">Eignet sich MyXterm für Netzwerker?</h3>
-        <p>Es ist mit Blick auf Netzwerker gebaut: serielle Konsolen mit Herstellervorlagen und BREAK, Telnet für Laborgeräte, ein Terminaltyp pro Session (vt100 für alte Geräte), ZMODEM-Übertragungen, Schlüsselwort-Hervorhebung für Geräteausgaben und Kennzeichnung der Produktion. Diese Funktionen sind teilweise umgesetzt, und MyXterm ist ein junges Projekt.</p>
+        <p>Es ist mit Blick auf Netzwerkingenieure gebaut: serielle Konsolen mit Hersteller-Presets und BREAK, ein langsames Einfügen für Geräte, die Text verlieren, Telnet über einen SSH-Server, ein Terminaltyp pro Session (vt100 für alte Geräte), alte SSH-Algorithmen für eine Session erlaubt, ZMODEM, Hervorhebung für Geräteausgaben mit eigenen Wörtern und Produktionskennzeichnung. Seriell wurde nicht mit einem echten USB-Adapter ausprobiert.</p>
       </section>
 
       <h2 id="sources">Quellen</h2>
-      <p data-i18n="fact" class="small muted">Alles gelesen am 28.&nbsp;November 2026. Hersteller ändern ihre Seiten, Preise und Lizenzen; prüfen Sie die Quelle, bevor Sie sich entscheiden. Die MyXterm-Status stammen aus <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>, aktualisiert am 14.&nbsp;Dezember 2026 für Release 0.1.3, mit der Feature-ID; <q>teilweise</q> bedeutet, dass die Funktion in der App läuft, aber ihre Abnahmekriterien noch nicht vollständig erfüllt.</p>
+      <p data-i18n="fact" class="small muted">Alle gelesen am 28. November 2026. Anbieter ändern ihre Seiten, Preise und Lizenzen; prüfen Sie die Quelle, bevor Sie entscheiden. Die Angaben zu MyXterm beschreiben Version 1.0.0. <a href="/de/docs/features">Funktionsstand nach ID</a> sagt, wie weit jede Funktion ist.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-crt">Produktseite von SecureCRT: <a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a></li>
         <li id="s-crt-pricing">Preise von VanDyke: <a href="https://www.vandyke.com/pricing/">vandyke.com/pricing</a></li>
@@ -175,12 +170,12 @@
       <ul data-i18n="fact">
         <li><a href="/de/alternatives">Alle Alternativen im Vergleich</a> und der vollständige <a href="/de/mobaxterm-alternative">Vergleich mit MobaXterm</a></li>
         <li>Kostenlose SSH-Clients zum Download für <a href="/de/download-windows">Windows</a>, <a href="/de/download-macos">Mac</a> und <a href="/de/download-linux">Linux</a> oder <a href="/de/download">alle Downloads</a></li>
-        <li><a href="/de/docs/features">Was heute funktioniert, Funktion für Funktion</a> und das <a href="/de/docs/security">Sicherheitsmodell</a></li>
+        <li><a href="/de/docs/features">Funktionen und Stand</a> und das <a href="/de/docs/security">Sicherheitsmodell</a></li>
         <li><a href="/de/xshell-alternative">Xshell-Alternative</a> und <a href="/de/putty-alternative">PuTTY-Alternative</a></li>
         <li><a href="/de/securecrt-license-key">SecureCRT-Preis und Lizenz</a>: Was SecureCRT kostet und was MyXterm kostenlos abdeckt</li>
         <li><a href="/de/articles/securecrt-free-license">Kostenlose SecureCRT-Lizenz</a>: die 30-Tage-Testversion und die kostenlosen Optionen</li>
       </ul>
-      <p data-i18n="fact" class="updated">Zuletzt aktualisiert: <time datetime="2026-12-16">16.12.2026</time></p>
+      <p data-i18n="fact" class="updated">Zuletzt aktualisiert: <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -191,12 +186,13 @@
           <h2 class="footer-h">Website</h2>
           <ul>
             <li><a href="/de/download">Download</a></li>
+            <li><a href="/de/features">Funktionen</a></li>
             <li><a href="/de/docs/">Doku</a></li>
             <li><a href="/de/alternatives">Vergleich</a></li>
             <li><a href="/de/free">Für immer kostenlos</a></li>
             <li><a href="/de/mobaxterm-alternative">MobaXterm-Alternative</a></li>
+            <li><a href="/de/articles/mobaxterm-for-mac">MobaXterm für Mac: Alternativen im Vergleich</a></li>
             <li><a href="/de/docs/guides/">Ratgeber</a></li>
-            <li><a href="/de/termius-securecrt-alternative">Alternative zu Termius, SecureCRT</a></li>
             <li><a href="/de/faq">FAQ</a></li>
             <li><a href="/de/news">News</a></li>
             <li><a href="/de/docs/changelog">Release Notes</a></li>
@@ -228,7 +224,7 @@
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       <p>SecureCRT, SecureFX und VanDyke sind Marken ihrer Inhaber; MyXterm ist mit keinem von ihnen verbunden und wird von keinem unterstützt oder gesponsert. Die Namen werden nur genannt, um Kompatibilität und Unterschiede zu beschreiben.</p>
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-23">23.12.2026</time></p>
+      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

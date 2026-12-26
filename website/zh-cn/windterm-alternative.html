@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="WindTerm 替代品：开源 SSH 客户端 | MyXterm">
   <meta name="twitter:description" content="WindTerm 是免费的 SSH、SFTP、Telnet 和串口终端，源代码只有部分开放。MyXterm 完全开源（Apache-2.0）。两者对比。">
@@ -46,8 +46,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "替代品", "item": "https://myxterm.org/zh-cn/alternatives"}, {"@type": "ListItem", "position": 3, "name": "WindTerm 替代品", "item": "https://myxterm.org/zh-cn/windterm-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "A WindTerm alternative that is fully open source", "description": "WindTerm 是免费的 SSH、SFTP、Telnet 和串口终端，源代码只有部分开放。MyXterm 完全开源（Apache-2.0）。两者对比。", "url": "https://myxterm.org/zh-cn/windterm-alternative", "datePublished": "2026-12-01", "dateModified": "2026-12-16", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "WindTerm 是开源的吗？", "acceptedAnswer": {"@type": "Answer", "text": "部分是。它的 README 称其为部分开源项目：目前已发布的源代码采用 Apache-2.0，第三方目录除外，其余部分将逐步开放。MyXterm 的全部代码都采用 Apache-2.0。"}}, {"@type": "Question", "name": "WindTerm 被放弃了吗？", "acceptedAnswer": {"@type": "Answer", "text": "标题为“This project has been abandoned”的 issue，是维护者在 2023 年 4 月 1 日愚人节发的帖子，同一帖子还说 WindTerm 不会轻易被放弃。截至 2026 年 12 月 1 日，它在 GitHub 上的最新版本是 2025 年 3 月 11 日发布的 2.7.0。"}}, {"@type": "Question", "name": "MyXterm 像 WindTerm 一样支持 ZMODEM 吗？", "acceptedAnswer": {"@type": "Answer", "text": "部分支持。MyXterm 会在 SSH、Telnet 和串口标签页中检测 rz 和 sz，并用 ZMODEM 传输。XModem 和 YModem 还不支持。"}}, {"@type": "Question", "name": "MyXterm 可以导入 WindTerm 的会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。如果主机在 ~/.ssh/config 中，MyXterm 可以导入该文件；也可以导入 MobaXterm、PuTTY 和 SecureCRT。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "WebPage", "name": "A WindTerm alternative that is fully open source", "description": "WindTerm 是免费的 SSH、SFTP、Telnet 和串口终端，源代码只有部分开放。MyXterm 完全开源（Apache-2.0）。两者对比。", "url": "https://myxterm.org/zh-cn/windterm-alternative", "datePublished": "2026-12-01", "dateModified": "2026-12-26", "isPartOf": {"@type": "WebSite", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "WindTerm 是开源的吗？", "acceptedAnswer": {"@type": "Answer", "text": "部分是。它的 README 称其为部分开源项目：目前已发布的源代码采用 Apache-2.0，第三方目录除外，其余部分将逐步开放。MyXterm 的全部代码都采用 Apache-2.0。"}}, {"@type": "Question", "name": "WindTerm 被放弃了吗？", "acceptedAnswer": {"@type": "Answer", "text": "标题为“This project has been abandoned”的 issue，是维护者在 2023 年 4 月 1 日愚人节发的帖子，同一帖子还说 WindTerm 不会轻易被放弃。截至 2026 年 12 月 1 日，它在 GitHub 上的最新版本是 2025 年 3 月 11 日发布的 2.7.0。"}}, {"@type": "Question", "name": "MyXterm 像 WindTerm 一样支持 ZMODEM 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。MyXterm 在 SSH、Telnet 和串口标签页中检测 rz 和 sz，并用 ZMODEM 传输。XModem 和 YModem 暂时还没有。"}}, {"@type": "Question", "name": "MyXterm 可以导入 WindTerm 的会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以：从 WindTerm 的 user.sessions 文件导入带文件夹的 SSH 和 Telnet 会话。密码、密钥、代理服务器和端口转发不会迁移。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/">文章</a></li>
           <li><a href="/zh-cn/alternatives" aria-current="true">对比</a></li>
@@ -69,19 +70,20 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/windterm-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/windterm-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/windterm-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/windterm-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/windterm-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/windterm-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/windterm-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/windterm-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/windterm-alternative" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/alternatives">对比</a> / WindTerm 替代品</p>
       <h1>完全开源的 WindTerm 替代品</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）SSH 客户端和连接管理器，当前最新稳定版为 <data class="rel" value="v0.1.5">v0.1.5</data>。WindTerm 自称是专业的跨平台 SSH/SFTP/Shell/Telnet/Tmux/Serial 终端，商业和非商业用途均免费 <a class="src" href="#s-windterm">[1]</a>。两者在三个系统上覆盖的范围相同；区别在于代码的开放程度、成熟度，以及各自优先考虑的方面。</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></span> <span>各版本已在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试；Linux 安装包还在 10 个发行版上做过安装测试</span> <span><a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a></span></p>
+      <p data-i18n="fact" class="lede">MyXterm 1.0 是一个面向 macOS、Windows 和 Linux 的免费开源（Apache-2.0）程序：SSH、SFTP、FTP 和 S3、RDP 和 VNC、Telnet 和串口、隧道、容器、tmux 和主机监视器，都在一个窗口的标签页中。没有付费版，也不需要账户。WindTerm 同样免费，但只公开了部分源代码；MyXterm 的每一行代码都开放，并且还能打开远程桌面。<a class="src" href="#s-windterm">[1]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前的稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未做代码签名。</strong></span> <span>各版本在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试</span> <span><a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a></span></p>
 
-      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#glance">概览</a></li><li><a href="#stay">哪些人更适合继续用 WindTerm</a></li><li><a href="#differs">MyXterm 的不同之处</a></li><li><a href="#behind">落后之处</a></li><li><a href="#move">迁移会话</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#glance">概览</a></li><li><a href="#differs">MyXterm 能给你什么</a></li><li><a href="#move">迁移会话</a></li><li><a href="#behind">WindTerm 有而 MyXterm 没有的功能</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
 
       <h2 id="glance">WindTerm 与 MyXterm 一览</h2>
       <p data-i18n="fact">WindTerm 一列：来自其 GitHub 仓库、README 和发行版本，查阅于 2026 年 12 月 1 日。</p>
@@ -92,45 +94,39 @@
             <tr><th scope="row">许可证和价格</th><td data-label="WindTerm">商业和非商业用途均免费；部分开源项目：已发布的源代码采用 Apache-2.0，第三方目录除外 <a class="src" href="#s-windterm">[1]</a></td><td data-label="MyXterm">免费，全部代码采用 Apache-2.0，所有人使用同一个版本，无需账号</td></tr>
             <tr><th scope="row">运行平台</th><td data-label="WindTerm">Windows、macOS 和 Linux <a class="src" href="#s-windterm">[1]</a></td><td data-label="MyXterm">macOS、Windows、Linux（仅桌面端）</td></tr>
             <tr><th scope="row">发布状态</th><td data-label="WindTerm">2.7.0，发布于 2025 年 3 月 11 日 <a class="src" href="#s-windterm-rel">[2]</a></td><td data-label="MyXterm">稳定版 <data class="rel" value="v0.1.5">v0.1.5</data>；仅 macOS 版已签名</td></tr>
-            <tr><th scope="row">协议</th><td data-label="WindTerm">SSH v2、Telnet、原始 TCP、串口和本地 shell <a class="src" href="#s-windterm">[1]</a></td><td data-label="MyXterm">SSH <span class="st st-partial">部分完成</span> <span class="id">SSH-001</span>，串口 <span class="st st-partial">部分完成</span> <span class="id">SER-001</span>，Telnet <span class="st st-partial">部分完成</span> <span class="id">PROTO-001</span>，mosh <span class="st st-partial">部分完成</span> <span class="id">PROTO-002</span>，本地 shell；RDP 在内置标签页中打开 <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>，VNC 在系统客户端中打开 <span class="st st-partial">部分完成</span> <span class="id">SESS-111</span></td></tr>
-            <tr><th scope="row">文件</th><td data-label="WindTerm">内置 SFTP 和 SCP 客户端；XModem、YModem 和 ZModem <a class="src" href="#s-windterm">[1]</a></td><td data-label="MyXterm">基于标签页自身连接的 SFTP“文件”停靠栏和双窗格 Commander <span class="st st-partial">部分完成</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span>；SCP 回退 <span class="st st-partial">部分完成</span> <span class="id">SFTP-002</span>；ZMODEM <span class="st st-partial">部分完成</span> <span class="id">XFER-101</span></td></tr>
-            <tr><th scope="row">tmux</th><td data-label="WindTerm">tmux 集成 <a class="src" href="#s-windterm">[1]</a></td><td data-label="MyXterm">重新连接到已命名的 tmux 或 screen 会话 <span class="st st-planned">计划中</span> <span class="id">SSH-108</span></td></tr>
-            <tr><th scope="row">导入主机</th><td data-label="WindTerm">README 中未列出任何导入器</td><td data-label="MyXterm">可导入 MobaXterm、PuTTY、SecureCRT 和 <code>~/.ssh/config</code> <span class="st st-partial">部分完成</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SESS-008</span> <span class="id">SSH-011</span></td></tr>
+            <tr><th scope="row">协议</th><td data-label="WindTerm">SSH v2、Telnet、原始 TCP、串口和本地 shell <a class="src" href="#s-windterm">[1]</a></td><td data-label="MyXterm">SSH、串口、Telnet、mosh、本地 Shell。RDP 和 VNC 可在标签页中打开，或在系统的程序中打开。RDP 支持剪贴板，声音和共享文件夹在你打开后可用；VNC 目前还没有剪贴板和文件传输</td></tr>
+            <tr><th scope="row">文件</th><td data-label="WindTerm">内置 SFTP 和 SCP 客户端；XModem、YModem 和 ZModem <a class="src" href="#s-windterm">[1]</a></td><td data-label="MyXterm">使用标签页自身连接的 SFTP 面板和双面板 Commander，支持暂停、续传和预览；面向无 SFTP 设备的 SCP；FTP、FTPS 和 S3；ZMODEM</td></tr>
+            <tr><th scope="row">tmux</th><td data-label="WindTerm">tmux 集成 <a class="src" href="#s-windterm">[1]</a></td><td data-label="MyXterm">列出主机的 tmux 会话并在标签页中打开一个；连接断开后标签页可以再次打开它。没有控制模式</td></tr>
+            <tr><th scope="row">导入主机</th><td data-label="WindTerm">README 中未列出任何导入器</td><td data-label="MyXterm">可从 MobaXterm、PuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm 等导入，也可导入 CSV 表格和 <code>~/.ssh/config</code></td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2 id="stay">哪些人更适合继续用 WindTerm</h2>
-      <ul data-i18n="fact">
-        <li><strong>你想要发布历史更久的工具。</strong>WindTerm 自 2019 年起就在 GitHub 上发布版本 <a class="src" href="#s-windterm-rel">[2]</a>；MyXterm 自 2026 年 12 月才有稳定版。</li>
-        <li data-status-of="SSH-108=planned"><strong>你用它的 tmux 集成，或 XModem 和 YModem。</strong>MyXterm 没有 tmux 集成，其 ZMODEM 支持也还不涵盖 XModem 或 YModem。</li>
-        <li><strong>部分开源对你来说没问题，</strong>而且 WindTerm 已经满足你的需求。</li>
-      </ul>
-
-      <h2 id="differs">MyXterm 的不同之处</h2>
+      <h2 id="differs">MyXterm 能给你什么</h2>
       <ul data-i18n="fact">
         <li><strong>全部代码都是开放的。</strong>WindTerm 的 README 说它是部分开源项目，源代码将逐步开放 <a class="src" href="#s-windterm">[1]</a>。MyXterm 的每一行代码都在 GitHub 上以 Apache-2.0 发布，每次修改都经过公开的 pull request。</li>
-        <li><strong>适合大规模主机清单的连接管理器。</strong>会话树支持文件夹、环境标签和收藏，按 10,000+ 个已保存会话设计，可导入 MobaXterm、PuTTY、SecureCRT 和 <code>~/.ssh/config</code>。</li>
+        <li><strong>适合大型主机清单的连接管理器。</strong>带文件夹、环境标签、收藏和已保存搜索的会话树，按超过 10,000 个已保存会话设计。</li>
         <li><strong>机密存放在系统钥匙串中：</strong>macOS 钥匙串、Windows 凭据管理器或 Linux 的 Secret Service。</li>
         <li><strong>SFTP 与连接绑定。</strong>“文件”停靠栏复用 SSH 标签页自己的连接，不会漂移到其他主机；传输用 SHA-256 校验。</li>
         <li><strong>生产环境标记。</strong>无法隐藏的身份栏，用文字标明 PROD，在 PROD 下粘贴含换行的内容前会先询问的粘贴保护，以及主机密钥变更时直接中止连接。</li>
-        <li><strong>同一棵会话树里就有远程桌面。</strong>RDP 会话在内置标签页中打开；VNC 会话启动系统客户端。</li>
-      </ul>
-
-      <h2 id="behind">MyXterm 目前落后的地方</h2>
-      <ul data-i18n="fact">
-        <li><strong>成熟度：</strong>自 2026 年 12 月才有稳定版，在 macOS 上已签名并经 Apple 公证，但 Windows 和 Linux 版没有代码签名；Windows 版只在 Windows Server 2022 上手动检查过（能启动并通过自检），尚未在 Windows 10 或 11 上检查；没有第三方安全审计。</li>
-        <li data-status-of="XFER-001=planned"><strong>传输：</strong>ZMODEM 可用于 SSH、Telnet 和串口标签页，但暂不支持 XModem 和 YModem；传输队列在计划中。</li>
-        <li data-status-of="SSH-108=planned"><strong>tmux：</strong>没有集成；重新连接到已命名会话在计划中。</li>
-        <li data-status-of="APP-002=in_progress"><strong>主题：</strong>已有深色、浅色和高对比度的终端配色方案；切换整个界面的主题正在开发中。</li>
+        <li><strong>远程桌面在同一棵树中。</strong>RDP 和 VNC 可在标签页中打开，或在系统的程序中打开。RDP 支持剪贴板，声音和共享文件夹在你打开后可用；VNC 目前还没有剪贴板和文件传输。</li>
       </ul>
 
       <h2 id="move">把会话从 WindTerm 迁移过来</h2>
-      <p data-i18n="fact">MyXterm 没有 WindTerm 导入功能，功能清单中也没有。目前可行的做法：</p>
+      <ol data-i18n="fact">
+        <li>在 MyXterm 中依次选择“主机”、“导入”、WindTerm，然后选取 WindTerm 的 <code>user.sessions</code>。卡片会说明 WindTerm 把它存放在哪里。</li>
+        <li>SSH 和 Telnet 会话连同文件夹一起导入。</li>
+        <li>已保存的密码、密钥、代理服务器和端口转发不会导入，卡片会列出它们。</li>
+        <li>让会话指向你的密钥文件，或使用 ssh-agent。你添加的密码会存入系统钥匙串。</li>
+      </ol>
+      <p data-i18n="fact" class="small muted">该导入器依据公开的格式编写，只用为测试制作的文件试过，没有用该程序自己写出的文件试过。如果有内容没有迁过来，请提交 Issue，并去掉主机名。</p>
+
+      <h2 id="behind">WindTerm 有而 MyXterm 没有的功能</h2>
       <ul data-i18n="fact">
-        <li>如果你的主机在 <code>~/.ssh/config</code> 中，MyXterm 可以导入它们（Host、HostName、User、Port、ProxyJump、IdentityFile、Include）<span class="st st-partial">部分完成</span> <span class="id">SSH-011</span>。</li>
-        <li>快速连接支持 <code>user@host:port</code>、<code>ssh://</code> URL 和常见的 <code>ssh</code> 参数；可以把结果保存为会话。</li>
-        <li>你的 OpenSSH 密钥文件和 ssh-agent 可以直接使用。你新添加的密码会存入系统钥匙串。</li>
+        <li>把 tmux 窗口显示为标签页。MyXterm 列出主机的 tmux 会话并在标签页中打开它们。</li>
+        <li>XMODEM 和 YMODEM。MyXterm 有 ZMODEM。</li>
+        <li>自 2019 年起持续发布版本。</li>
+        <li><strong>项目情况。</strong>稳定版自 2026年12月起才有。Windows 和 Linux 版本尚未做代码签名，也没有做过第三方安全审计。</li>
       </ul>
 
       <h2 id="faq">常见问题</h2>
@@ -144,15 +140,15 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-windterm-3">
         <h3 id="faq-windterm-3">MyXterm 像 WindTerm 一样支持 ZMODEM 吗？</h3>
-        <p>部分支持。MyXterm 会在 SSH、Telnet 和串口标签页中检测 rz 和 sz，并用 ZMODEM 传输。XModem 和 YModem 还不支持。</p>
+        <p>可以。MyXterm 在 SSH、Telnet 和串口标签页中检测 rz 和 sz，并用 ZMODEM 传输。XModem 和 YModem 暂时还没有。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-windterm-4">
         <h3 id="faq-windterm-4">MyXterm 可以导入 WindTerm 的会话吗？</h3>
-        <p>不能。如果主机在 ~/.ssh/config 中，MyXterm 可以导入该文件；也可以导入 MobaXterm、PuTTY 和 SecureCRT。</p>
+        <p>可以：从 WindTerm 的 <code>user.sessions</code> 文件导入带文件夹的 SSH 和 Telnet 会话。密码、密钥、代理服务器和端口转发不会迁移。</p>
       </section>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">均查阅于 2026 年 12 月 1 日。厂商会修改页面、价格和许可证；决定之前请核对来源。MyXterm 的状态取自同日的 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>，并附功能 ID；<q>部分完成</q>表示它在应用中可用，但尚未满足完整的验收标准。</p>
+      <p data-i18n="fact" class="small muted">全部查阅于 2026年12月1日。厂商会修改页面、价格和许可证，做决定前请核对来源。MyXterm 一侧描述的是 1.0.0 版。<a href="/zh-cn/docs/features">按 ID 查看功能状态</a>说明每项功能做到了什么程度。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-windterm">WindTerm 代码仓库和 README：<a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
         <li id="s-windterm-rel">WindTerm 版本发布：<a href="https://github.com/kingToolbox/WindTerm/releases">github.com/kingToolbox/WindTerm/releases</a></li>
@@ -163,11 +159,11 @@
       <ul data-i18n="fact">
         <li><a href="/zh-cn/alternatives">全部替代品对比</a>，以及完整的 <a href="/zh-cn/mobaxterm-alternative">MobaXterm 对比</a></li>
         <li>免费 SSH 客户端下载：<a href="/zh-cn/download-windows">Windows</a>、<a href="/zh-cn/download-macos">Mac</a>、<a href="/zh-cn/download-linux">Linux</a>，或<a href="/zh-cn/download">全部下载</a></li>
-        <li><a href="/zh-cn/docs/features">逐项功能：目前哪些可用</a>和<a href="/zh-cn/docs/security">安全模型</a></li>
+        <li><a href="/zh-cn/docs/features">按 ID 列出的功能状态</a>和<a href="/zh-cn/docs/security">安全模型</a></li>
         <li>指南：<a href="/zh-cn/docs/guides/manage-many-ssh-sessions">管理数百个 SSH 和 RDP 会话</a>和<a href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet">网络工程师的串口和 Telnet 指南</a></li>
         <li><a href="/zh-cn/tabby-alternative">Tabby 替代品</a>和 <a href="/zh-cn/electerm-alternative">electerm 替代品</a>，另外两款免费的跨平台客户端</li>
       </ul>
-      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -178,12 +174,13 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -215,7 +212,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>WindTerm、Tabby 和 electerm 是其各自所有者的商标；MyXterm 与它们均无关联，也未获其认可或赞助。文中提及这些名称，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

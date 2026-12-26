@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Termius 替代品，免费开源 | MyXterm">
   <meta name="twitter:description" content="免费开源的桌面端 SSH 和 SFTP Termius 替代品：无需账号，无需订阅，机密保存在系统钥匙串中。支持 Mac、Linux、Windows。">
@@ -47,7 +47,7 @@
   <script src="/assets/analytics.js" defer></script>
   <script src="/assets/lightbox.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "替代品", "item": "https://myxterm.org/zh-cn/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Termius 替代品", "item": "https://myxterm.org/zh-cn/termius-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 是 Termius 的免费替代品吗？", "acceptedAnswer": {"@type": "Answer", "text": "就桌面端 SSH 和 SFTP 而言，可以：MyXterm 以 Apache-2.0 协议向所有人免费提供，无需账号，也没有付费方案。它没有移动应用，也没有同步，而且大多数功能只完成了一部分，所以目前 Termius 更完善。"}}, {"@type": "Question", "name": "MyXterm 需要账号吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要。没有注册，没有登录，也没有 MyXterm 服务器。会话保存在你的电脑上，已保存的机密保存在系统钥匙串中。"}}, {"@type": "Question", "name": "MyXterm 会在设备之间同步主机吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。MyXterm 没有同步，也没有云密码库。通过 HTTPS 或 SFTP 提供只读的共享会话列表在计划中，但那不是设备同步。"}}, {"@type": "Question", "name": "MyXterm 有 iPhone 或 Android 应用吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有。MyXterm 是适用于 macOS、Windows 和 Linux 的桌面应用。移动应用在路线图中标为计划中，没有日期，目前还没有构建任何内容。"}}, {"@type": "Question", "name": "我能把 Termius 的主机导入 MyXterm 吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能直接导入；没有 Termius 导入器。如果你的主机同时也在 ~/.ssh/config 中，MyXterm 可以导入该文件。CSV 和 JSON 导入在计划中。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 是 Termius 的免费替代品吗？", "acceptedAnswer": {"@type": "Answer", "text": "就桌面端 SSH 和 SFTP 而言，可以：MyXterm 以 Apache-2.0 向所有人免费提供，无需账户，也没有付费方案。它没有移动应用，也没有团队密码库。"}}, {"@type": "Question", "name": "MyXterm 需要账号吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要。没有注册，没有登录，也没有 MyXterm 服务器。会话保存在你的电脑上，已保存的机密保存在系统钥匙串中。"}}, {"@type": "Question", "name": "MyXterm 会在设备之间同步主机吗？", "acceptedAnswer": {"@type": "Answer", "text": "电脑之间可以：会话、文件夹、标签和片段，经加密后通过由你自己的云应用或文件共享承载的文件夹传递。默认关闭。密码不同步，也没有手机应用。"}}, {"@type": "Question", "name": "MyXterm 有 iPhone 或 Android 应用吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有。MyXterm 是适用于 macOS、Windows 和 Linux 的桌面应用。移动应用在路线图中标为计划中，没有日期，目前还没有构建任何内容。"}}, {"@type": "Question", "name": "我能把 Termius 的主机导入 MyXterm 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，通过 CSV 表格。文件夹、名称、地址、协议、端口和用户名会迁移；表格中保存的密钥、标记和密码不会。~/.ssh/config 中的主机也可以导入。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/">文章</a></li>
           <li><a href="/zh-cn/alternatives" aria-current="true">对比</a></li>
@@ -69,19 +70,20 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/termius-alternative" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/termius-alternative" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/termius-alternative" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/termius-alternative" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/termius-alternative" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/termius-alternative" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/termius-alternative" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/termius-alternative" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/termius-alternative" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/alternatives">替代品</a> / Termius 替代品</p>
       <h1>免费开源的桌面端 Termius 替代品</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）SSH 客户端和连接管理器，最新稳定版为 <data class="rel" value="v0.1.5">v0.1.5</data>。Termius 自称是适用于 Mac、Windows、Linux、iOS 和 Android 的现代 SSH 客户端 <a class="src" href="#s-termius">[1]</a>，有免费的 Starter 方案，以及增加云同步和团队密码库的付费方案 <a class="src" href="#s-termius-pricing">[2]</a>。MyXterm 的取舍不同：只做桌面端，无需注册，也没有付费档。</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></span> <span>各版本已在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试；Linux 安装包还在 10 个发行版上做过安装测试</span> <span><a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a></span></p>
+      <p data-i18n="fact" class="lede">MyXterm 1.0 是一个面向 macOS、Windows 和 Linux 的免费开源（Apache-2.0）程序：SSH、SFTP、FTP 和 S3、RDP 和 VNC、Telnet 和串口、隧道、容器、tmux 和主机监视器，都在一个窗口的标签页中。没有付费版，也不需要账户。Termius 是面向桌面和手机的客户端，有免费的 Starter 方案和用于同步与团队密码库的付费方案；在 MyXterm 中，每项功能都在同一个免费版本里。<a class="src" href="#s-termius">[1]</a> <a class="src" href="#s-termius-pricing">[2]</a></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前的稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未做代码签名。</strong></span> <span>各版本在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试</span> <span><a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a></span></p>
 
-      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#glance">概览</a></li><li><a href="#stay">哪些人适合继续使用 Termius</a></li><li><a href="#differs">MyXterm 的不同之处</a></li><li><a href="#behind">落后之处</a></li><li><a href="#move">迁移你的主机</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#glance">概览</a></li><li><a href="#differs">MyXterm 能给你什么</a></li><li><a href="#move">迁移你的主机</a></li><li><a href="#behind">Termius 有而 MyXterm 没有的功能</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
 
       <h2 id="glance">Termius 和 MyXterm 概览</h2>
       <p data-i18n="fact">Termius 列：Termius 的主页和价格页面，阅读于 2026年11月28日。价格会变动，请核对来源。</p>
@@ -89,14 +91,14 @@
         <table class="stack">
           <thead><tr><th scope="col">方面</th><th scope="col">Termius（据 termius.com）</th><th scope="col">MyXterm</th></tr></thead>
           <tbody>
-            <tr><th scope="row">平台</th><td data-label="Termius">Mac、Windows、Linux、iOS 和 Android <a class="src" href="#s-termius">[1]</a></td><td data-label="MyXterm">仅限 macOS、Windows 和 Linux 桌面端 <span class="st st-partial">部分完成</span> <span class="id">APP-001</span></td></tr>
+            <tr><th scope="row">平台</th><td data-label="Termius">Mac、Windows、Linux、iOS 和 Android <a class="src" href="#s-termius">[1]</a></td><td data-label="MyXterm">macOS、Windows 和 Linux；不支持手机和平板</td></tr>
             <tr><th scope="row">价格</th><td data-label="Termius">Starter 免费，商业用途也可使用；Pro 每月 $10；Team 每席位每月 $20，Business 每席位每月 $30，按年计费；Enterprise 需洽谈 <a class="src" href="#s-termius-pricing">[2]</a></td><td data-label="MyXterm">所有人免费，只有一个版本，Apache-2.0</td></tr>
             <tr><th scope="row">免费档</th><td data-label="Termius">Starter：本地密码库、SSH 和 SFTP、人工智能自动补全、端口转发 <a class="src" href="#s-termius-pricing">[2]</a></td><td data-label="MyXterm">应用的全部功能；没有其他档位</td></tr>
-            <tr><th scope="row">同步和密码库</th><td data-label="Termius">Pro 提供移动端和桌面端之间的同步以及个人云密码库；Team 和 Business 提供团队密码库 <a class="src" href="#s-termius-pricing">[2]</a>；密码库被描述为端到端加密 <a class="src" href="#s-termius">[1]</a></td><td data-label="MyXterm">没有同步，也没有云。会话保存在本地文件中，机密保存在系统钥匙串中 <span class="st st-partial">部分完成</span> <span class="id">SESS-001</span> <span class="id">VAULT-001</span></td></tr>
-            <tr><th scope="row">文件传输</th><td data-label="Termius">所有方案都有 SFTP <a class="src" href="#s-termius-pricing">[2]</a></td><td data-label="MyXterm">使用标签页自身连接的“文件”面板和双面板的 Commander <span class="st st-partial">部分完成</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span></td></tr>
-            <tr><th scope="row">其他会话类型</th><td data-label="Termius">此处不作比较</td><td data-label="MyXterm">Telnet、串口、mosh、本地 Shell <span class="st st-partial">部分完成</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span> <span class="id">TERM-111</span>；内置标签页中的 RDP <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>；内置标签页中的 VNC <span class="st st-in_progress">进行中</span> <span class="id">PROTO-004</span>，或使用系统 VNC 应用 <span class="st st-partial">部分完成</span> <span class="id">SESS-111</span></td></tr>
-            <tr><th scope="row">终端设置</th><td data-label="Termius">此处不作比较</td><td data-label="MyXterm">电脑上安装的任何等宽字体、字号、配色方案以及你自己的 16 种 ANSI 颜色；每个会话可设置终端类型，例如 vt100 <span class="st st-partial">部分完成</span> <span class="id">TERM-126</span></td></tr>
-            <tr><th scope="row">粘贴安全</th><td data-label="Termius">此处不作比较</td><td data-label="MyXterm">包含换行或隐藏字符的粘贴内容会等待 Enter，并逐行显示文本；PROD 始终开启 <span class="st st-partial">部分完成</span> <span class="id">TERM-009</span></td></tr>
+            <tr><th scope="row">同步和密码库</th><td data-label="Termius">Pro 提供移动端和桌面端之间的同步以及个人云密码库；Team 和 Business 提供团队密码库 <a class="src" href="#s-termius-pricing">[2]</a>；密码库被描述为端到端加密 <a class="src" href="#s-termius">[1]</a></td><td data-label="MyXterm">经你选择的文件夹（iCloud Drive、OneDrive、Dropbox、Syncthing、网络共享）同步会话、文件夹、标签和片段，加密，默认关闭。密码不同步，留在各台电脑的钥匙串中</td></tr>
+            <tr><th scope="row">文件传输</th><td data-label="Termius">所有方案都有 SFTP <a class="src" href="#s-termius-pricing">[2]</a></td><td data-label="MyXterm">SFTP 面板和双面板 Commander，支持暂停和续传、预览；FTP、FTPS 和 S3</td></tr>
+            <tr><th scope="row">其他会话类型</th><td data-label="Termius">此处不作比较</td><td data-label="MyXterm">Telnet、串口、mosh、本地 Shell。RDP 和 VNC 可在标签页中打开，或在系统的程序中打开。RDP 支持剪贴板，声音和共享文件夹在你打开后可用；VNC 目前还没有剪贴板和文件传输</td></tr>
+            <tr><th scope="row">终端设置</th><td data-label="Termius">此处不作比较</td><td data-label="MyXterm">电脑上安装的任意等宽字体、字号、配色方案以及自定义 16 种 ANSI 颜色；按会话设置终端类型，例如 vt100</td></tr>
+            <tr><th scope="row">粘贴安全</th><td data-label="Termius">此处不作比较</td><td data-label="MyXterm">含换行或隐藏字符的粘贴内容会逐行显示并等待 Enter；PROD 上始终启用</td></tr>
           </tbody>
         </table>
       </div>
@@ -106,46 +108,38 @@
         <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/news/0.1.3/custom-palette.png"><img src="/assets/news/0.1.3/custom-palette.png" width="1120" height="730" loading="lazy" decoding="async" alt="一个 SSH 标签页，在目录列表上方以编号色块显示 16 种 ANSI 颜色，所用颜色在“设置”中设定。"></a><figcaption>SSH 会话中你自己设定的 16 种终端颜色。Windows 11，虚构的演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
       </div>
 
-      <h2 id="stay">哪些人适合继续使用 Termius</h2>
+      <h2 id="differs">MyXterm 能给你什么</h2>
       <ul data-i18n="fact">
-        <li><strong>你用手机或平板做 SSH。</strong>Termius 列出了 iOS 和 Android 应用。MyXterm 没有；移动应用在计划中，没有日期。</li>
-        <li><strong>你希望主机出现在每台设备上。</strong>Termius Pro 列出了移动端和桌面端之间的同步。MyXterm 没有同步。</li>
-        <li><strong>你的团队共用一个密码库。</strong>Termius Team 和 Business 列出了团队密码库。MyXterm 没有共享密码库。</li>
-        <li><strong>你现在就想要更完整的产品。</strong>MyXterm 的大多数功能只完成了完整规格的一部分（<a href="/zh-cn/docs/features">功能状态</a>）。</li>
-      </ul>
-
-      <h2 id="differs">MyXterm 的不同之处</h2>
-      <ul data-i18n="fact">
-        <li><strong>无需账号，没有云。</strong>下载后即可连接。没有 MyXterm 服务器保存你的主机列表，应用也不发送遥测数据。</li>
+        <li><strong>无需账户，没有我们的云。</strong>下载后即可连接。没有保存你主机列表的 MyXterm 服务器，应用也不发送遥测数据。</li>
         <li><strong>没有订阅，没有功能限制。</strong>MyXterm 的所有功能都在唯一的免费版本中，公司也一样。源代码采用 Apache-2.0，你可以自己阅读和构建。</li>
-        <li><strong>机密保存在系统钥匙串中。</strong>macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service，绝不保存在 MyXterm 的文件或服务器上。凭据也可以在连接时通过 1Password、Bitwarden 或 KeePassXC 的命令行工具获取（Windows 上暂不支持）<span class="st st-partial">部分完成</span> <span class="id">VAULT-102</span>。</li>
-        <li><strong>为大型主机清单而设计。</strong>带文件夹、环境标签和收藏的会话树，按 10,000 个以上已保存会话的规模设计，并支持从 MobaXterm、PuTTY 和 SecureCRT 导入。</li>
-        <li><strong>网络设备和控制台工作。</strong>带厂商预设的串口控制台、身份栏标有<q>未加密</q>的 Telnet，以及带网络设备规则集的关键字高亮 <span class="st st-partial">部分完成</span> <span class="id">TERM-015</span>。</li>
+        <li><strong>机密保存在系统钥匙串中：</strong>macOS 钥匙串、Windows 凭据管理器或 Linux 的 Secret Service，绝不放在 MyXterm 的文件或服务器上。</li>
+        <li><strong>为大型主机清单而做。</strong>带文件夹、环境标签和收藏的会话树，按超过 10,000 个已保存会话设计，可从 MobaXterm、PuTTY、SecureCRT、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm 等导入，也可导入 CSV 表格和 <code>~/.ssh/config</code>。</li>
+        <li><strong>网络设备和控制台工作。</strong>带厂商预设的串口控制台、标明为未加密的 Telnet，以及带网络设备规则集和自定义词语的高亮。</li>
         <li><strong>生产环境安全。</strong>每个远程窗格都用无法隐藏的栏显示主机和环境；主机密钥变更时会直接中止连接。</li>
       </ul>
 
-      <h2 id="behind">MyXterm 目前落后的地方</h2>
-      <ul data-i18n="fact">
-        <li><strong>移动端和同步：</strong>没有。通过 HTTPS 或 SFTP 提供只读的共享会话列表 <span class="st st-planned">计划中</span> <span class="id">SESS-108</span>；这不是设备同步。</li>
-        <li><strong>自动补全：</strong>Termius 在免费方案中列出了人工智能自动补全。MyXterm 没有类似功能；可选的本地助手（默认关闭）<span class="st st-planned">计划中</span> <span class="id">AI-001</span>。</li>
-        <li><strong>片段：</strong><span class="st st-planned">计划中</span> <span class="id">AUTO-001</span>。</li>
-        <li><strong>端口转发：</strong>“隧道”标签页可以运行已保存的本地、远程和 SOCKS 转发，但尚未覆盖其规格中的全部内容 <span class="st st-partial">部分完成</span> <span class="id">TUN-001</span>。</li>
-        <li><strong>成熟度：</strong>2026年12月6日起才有稳定版；macOS 版本已签名并经公证，Windows 和 Linux 版本尚未代码签名；0.1.3 中的大多数变更目前只有自动化测试；没有第三方安全审计。</li>
-      </ul>
-
       <h2 id="move">从 Termius 迁移你的主机</h2>
-      <p data-i18n="fact">MyXterm 没有 Termius 导入器，功能清单中也没有。目前可行的做法：</p>
+      <ol data-i18n="fact">
+        <li>在 MyXterm 中依次选择“主机”、“导入”、CSV 表格。Termius 没有公开其 CSV 的列清单；MyXterm 读取 <code>Groups</code>、<code>Label</code>、<code>Hostname/IP</code>、<code>Protocol</code>、<code>Port</code> 和 <code>Username</code> 等列。</li>
+        <li>标记、表格中保存的密钥和密码不会迁移。摘要会列出哪些内容被省略。</li>
+        <li><code>~/.ssh/config</code> 中的主机也可以添加：MyXterm 按 ssh 的方式解析 Host、Match、Include、ProxyJump 等。</li>
+        <li>让会话指向你的密钥文件，或使用 ssh-agent。密码在你添加时存入系统钥匙串。</li>
+      </ol>
+      <p data-i18n="fact" class="small muted">该导入器依据公开的格式编写，只用为测试制作的文件试过，没有用该程序自己写出的文件试过。如果有内容没有迁过来，请提交 Issue，并去掉主机名。</p>
+
+      <h2 id="behind">Termius 有而 MyXterm 没有的功能</h2>
       <ul data-i18n="fact">
-        <li><strong>如果你的主机在 <code>~/.ssh/config</code> 中</strong>，MyXterm 会读取它们（Host、HostName、User、Port、ProxyJump、IdentityFile、Include）<span class="st st-partial">部分完成</span> <span class="id">SSH-011</span>。</li>
-        <li><strong>快速连接</strong>支持 <code>user@host:port</code>、<code>ssh://</code> URL 和常用的 <code>ssh</code> 参数（<code>-p</code>、<code>-l</code>、<code>-J</code>、<code>-i</code>），并且可以保存结果 <span class="st st-partial">部分完成</span> <span class="id">SESS-004</span>。</li>
-        <li>CSV 和 JSON 导入 <span class="st st-planned">计划中</span> <span class="id">SESS-007</span>。</li>
-        <li>密钥：让会话指向你的 OpenSSH 密钥文件，或使用你的 ssh-agent。密码在你添加时会存入系统钥匙串。</li>
+        <li>iOS 和 Android 应用。MyXterm 计划做，没有日期。</li>
+        <li>团队共享的密码库。</li>
+        <li>包含手机的同步。MyXterm 通过你选择的文件夹同步桌面电脑，不含密码；我们还没有在两台电脑之间用真实的云应用试过。</li>
+        <li>AI 自动补全。MyXterm 根据你以前运行过的命令补全；不涉及 AI。</li>
+        <li><strong>项目情况。</strong>稳定版自 2026年12月起才有。Windows 和 Linux 版本尚未做代码签名，也没有做过第三方安全审计。</li>
       </ul>
 
       <h2 id="faq">常见问题</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-termius-1">
         <h3 id="faq-termius-1">MyXterm 是 Termius 的免费替代品吗？</h3>
-        <p>就桌面端 SSH 和 SFTP 而言，可以：MyXterm 以 Apache-2.0 协议向所有人免费提供，无需账号，也没有付费方案。它没有移动应用，也没有同步，而且大多数功能只完成了一部分，所以目前 Termius 更完善。</p>
+        <p>就桌面端 SSH 和 SFTP 而言，可以：MyXterm 以 Apache-2.0 向所有人免费提供，无需账户，也没有付费方案。它没有移动应用，也没有团队密码库。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-termius-2">
         <h3 id="faq-termius-2">MyXterm 需要账号吗？</h3>
@@ -153,7 +147,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-termius-3">
         <h3 id="faq-termius-3">MyXterm 会在设备之间同步主机吗？</h3>
-        <p>不会。MyXterm 没有同步，也没有云密码库。通过 HTTPS 或 SFTP 提供只读的共享会话列表在计划中，但那不是设备同步。</p>
+        <p>电脑之间可以：会话、文件夹、标签和片段，经加密后通过由你自己的云应用或文件共享承载的文件夹传递。默认关闭。密码不同步，也没有手机应用。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-termius-4">
         <h3 id="faq-termius-4">MyXterm 有 iPhone 或 Android 应用吗？</h3>
@@ -161,11 +155,11 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-termius-5">
         <h3 id="faq-termius-5">我能把 Termius 的主机导入 MyXterm 吗？</h3>
-        <p>不能直接导入；没有 Termius 导入器。如果你的主机同时也在 ~/.ssh/config 中，MyXterm 可以导入该文件。CSV 和 JSON 导入在计划中。</p>
+        <p>可以，通过 CSV 表格。文件夹、名称、地址、协议、端口和用户名会迁移；表格中保存的密钥、标记和密码不会。<code>~/.ssh/config</code> 中的主机也可以导入。</p>
       </section>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">全部阅读于 2026年11月28日。厂商会更改页面、价格和许可条款，决定之前请先核对来源。MyXterm 的状态取自 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>（2026年12月14日针对 0.1.3 版本更新），并附有功能 ID；<q>部分完成</q>表示该功能在应用中可以使用，但尚未达到其完整的验收标准。</p>
+      <p data-i18n="fact" class="small muted">全部查阅于 2026年11月28日。厂商会修改页面、价格和许可证，做决定前请核对来源。MyXterm 一侧描述的是 1.0.0 版。<a href="/zh-cn/docs/features">按 ID 查看功能状态</a>说明每项功能做到了什么程度。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-termius">Termius 首页：<a href="https://termius.com/">termius.com</a></li>
         <li id="s-termius-pricing">Termius 价格：<a href="https://termius.com/pricing">termius.com/pricing</a></li>
@@ -175,11 +169,11 @@
       <ul data-i18n="fact">
         <li><a href="/zh-cn/alternatives">全部替代品对比</a>，以及完整的 <a href="/zh-cn/mobaxterm-alternative">MobaXterm 对比</a></li>
         <li>免费 SSH 客户端下载：<a href="/zh-cn/download-windows">Windows</a>、<a href="/zh-cn/download-macos">Mac</a>、<a href="/zh-cn/download-linux">Linux</a>，或<a href="/zh-cn/download">全部下载</a></li>
-        <li><a href="/zh-cn/docs/features">逐项功能：目前哪些可用</a>和<a href="/zh-cn/docs/security">安全模型</a></li>
+        <li><a href="/zh-cn/docs/features">按 ID 列出的功能状态</a>和<a href="/zh-cn/docs/security">安全模型</a></li>
         <li><a href="/zh-cn/tabby-alternative">Tabby 替代品</a>，另一款跨平台 SSH 客户端</li>
         <li><a href="/zh-cn/termius-pro-free">Termius 免费吗？</a>Termius 各方案的价格，以及 MyXterm 无需订阅就能覆盖的内容</li>
       </ul>
-      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -190,12 +184,13 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -227,7 +222,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Termius 是其所有者的商标；MyXterm 与其无关联，也未获得其认可或赞助。文中提及该名称，仅用于说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

@@ -7,7 +7,7 @@ summary: MobaXterm يعمل على Windows فقط. أما MyXterm 0.1.0 فعمي
 image: assets/shots1120/hosts-dark.png
 image_alt: صفحة Hosts على Mac مع جلسات محفوظة موسومة بـ PROD وSTG وLAB، بالمظهر الداكن.
 image_caption: macOS، 6 ديسمبر 2026. مضيفات تجريبية على عناوين مخصصة للتوثيق.
-source: 5b4114111f66
+source: 6038e2cb7c54
 ---
 
 MobaXterm برنامج لنظام Windows، فلا يوجد MobaXterm لنظام Mac. MyXterm بديل مجاني ومفتوح المصدر: عميل SSH مع مستعرض SFTP، طُوّر على Mac. يعمل الإصدار 0.1.0 على أجهزة Mac بمعالج Apple silicon، وبحزمة منفصلة على أجهزة Mac بمعالج Intel. إليك ما يعمل، وكيف تثبّته، وما لم يُختبر بعد. التفاصيل، من Gatekeeper إلى أسماء الأجهزة التسلسلية، في الدليل الجديد [MyXterm على macOS](/articles/myxterm-on-macos).
@@ -30,10 +30,6 @@ MobaXterm برنامج لنظام Windows، فلا يوجد MobaXterm لنظام
 
 هذه اللقطات من macOS في 6 ديسمبر، متصلًا بأجهزة مختبر المشروع:
 
-![جلسة SSH مقسّمة إلى جزأين، ولوحة Files مفتوحة على /etc في الخادم](/assets/remote/ssh-files.png)
-![بطاقة مفتاح مضيف جديد مع بصمة SHA256](/assets/shots1120/hostkey-dark.png)
-![Commander: مجلد Applications في جهاز Mac هذا ومجلد /var/log في الخادم جنبًا إلى جنب](/assets/remote/ssh-commander.png)
-![جلسة SSH موسومة بـ PROD على شريط الهوية وعلامة التبويب وشريط الحالة](/assets/shots1120/prod-strip-dark.png)
 ![سطح مكتب Windows 11 عبر سطح المكتب البعيد في علامة تبويب MyXterm](/assets/remote/rdp-windows.png)
 
 ## القيود المعروفة

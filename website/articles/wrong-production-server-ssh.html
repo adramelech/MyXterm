@@ -36,7 +36,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Wrong production server: avoid bad commands | MyXterm">
   <meta name="twitter:description" content="Run a command on the wrong server? Prompts, production markers, paste checks and no multi-input on PROD that prevent it, and how MyXterm helps.">
@@ -54,6 +54,7 @@
       <a class="wordmark" href="/">MyXterm</a>
       <nav class="site-nav" aria-label="Main">
         <ul>
+          <li><a href="/features">Features</a></li>
           <li><a href="/docs/">Docs</a></li>
           <li><a href="/articles/" aria-current="true">Articles</a></li>
           <li><a href="/alternatives">Compare</a></li>
@@ -66,11 +67,12 @@
       <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/ar/articles/wrong-production-server-ssh" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/wrong-production-server-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/wrong-production-server-ssh" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/wrong-production-server-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/wrong-production-server-ssh" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/wrong-production-server-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/wrong-production-server-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/wrong-production-server-ssh" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/wrong-production-server-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/download">Download</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/features">Features</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.</p><!-- coming:end -->
       <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / Wrong production server</p>
       <article class="doc guide">
       <h1>How to avoid running a command on the wrong production server: habits and settings that work</h1>
@@ -112,14 +114,14 @@
 
       <h2 id="myxterm">What MyXterm does</h2>
       <p data-i18n="fact">MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. <strong><data class="rel" value="v0.1.5">v0.1.5</data> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></p>
-      <p data-i18n="fact">Production safety runs through the whole interface. It is a rule that each feature has to follow, and it is still marked <span class="st st-partial">partial</span> <span class="id">TERM-017</span> <a class="src" href="#s-mx">[2]</a>:</p>
+      <p data-i18n="fact">Production safety runs through the whole interface. It is a rule that each feature has to follow <a class="src" href="#s-mx">[2]</a>:</p>
       <ul data-i18n="fact">
         <li><strong>An identity strip on every pane.</strong> It cannot be hidden. It starts with a filled plate that says PROD, STG, LAB or your own label, followed by the host and the jump hosts. In a split tab each pane has its own strip, and the tab shows the most severe environment among its panes.</li>
         <li><strong>Your own labels.</strong> You can define labels with a colour, and a label marked production-like gets every production safeguard.</li>
         <li><strong>Selecting is not connecting.</strong> On the Hosts page a single click only selects a card. Selecting a production host shows <q>Connect to PROD</q> in words in the status bar, and the command palette never preselects a production host.</li>
         <li><strong>Confirmations that Enter can't pass.</strong> On production, closing a tab with a live session, overwriting or deleting files in the Files panel, and trusting a new host key have no Enter default. You press the button on purpose, and most of them need a second press.</li>
         <li><strong>A reconnect needs two presses.</strong> A dropped production pane doesn't reconnect on a reflexive Enter.</li>
-        <li><strong>The paste guard.</strong> Pasting text with a line break into a production pane asks first. <span class="st st-partial">partial</span> <span class="id">TERM-009</span>.</li>
+        <li><strong>The paste guard.</strong> Pasting text with a line break into a production pane asks first.</li>
         <li><strong>Multi-input skips production.</strong> Typing into every pane of a tab leaves PROD panes out until you include them with a second, deliberate click.</li>
         <li><strong>Edits to a production session are shown.</strong> Changing where it connects, turning agent forwarding on or lowering its environment shows the exact change and needs a second Save.</li>
       </ul>
@@ -131,10 +133,10 @@
         <li><strong>Not tested by hand everywhere.</strong> The safeguards are covered by automated tests, but they have not all been checked by hand on every OS. Try them on your own system before you rely on them.</li>
         <li><strong>A label is only as good as you make it.</strong> MyXterm marks a session as production only if you have tagged it. An untagged production host looks like any other.</li>
       </ul>
-      <p class="actions"><a class="btn btn-primary" href="/download">Download MyXterm</a> <a class="btn" href="/docs/features">Features and status</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/download">Download MyXterm</a> <a class="btn" href="/docs/features">Feature status by ID</a></p>
 
       <h2 id="sources">Sources</h2>
-      <p data-i18n="fact" class="small muted">Read on 14 December 2026. MyXterm statuses are from <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> on the same day; <q>partial</q> means it works in the app but does not meet its full acceptance criteria yet.</p>
+      <p data-i18n="fact" class="small muted">Read on 14 December 2026.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-xterm">XTerm Control Sequences, bracketed paste mode: <a href="https://invisible-island.net/xterm/ctlseqs/ctlseqs.html">invisible-island.net/xterm/ctlseqs</a></li>
         <li id="s-mx">MyXterm: TERM-009, TERM-017 and SAFE-001 in <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>, and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">UI_SPEC.md</a></li>
@@ -151,13 +153,14 @@
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/download">Download</a></li>
+            <li><a href="/features">Features</a></li>
             <li><a href="/docs/">Docs</a></li>
             <li><a href="/alternatives">Compare</a></li>
             <li><a href="/free">Free forever</a></li>
             <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/articles/mobaxterm-for-mac">MobaXterm for Mac: alternatives compared</a></li>
             <li><a href="/docs/guides/">Guides</a></li>
             <li><a href="/articles/">Articles</a></li>
-            <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
             <li><a href="/faq">FAQ</a></li>
             <li><a href="/news">News</a></li>
             <li><a href="/docs/changelog">Release notes</a></li>

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Проброс X11 в Windows: какой X-сервер выбрать | MyXterm</title>
+  <meta name="description" content="Программы Linux по SSH в Windows: VcXsrv, X410, Xming, WSLg и экспериментальный X-сервер MyXterm, настройки и риски.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ru/articles/x-server-windows-x11-forwarding">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/x-server-windows-x11-forwarding">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Проброс X11 в Windows: какой X-сервер выбрать | MyXterm">
+  <meta property="og:description" content="Программы Linux по SSH в Windows: VcXsrv, X410, Xming, WSLg и экспериментальный X-сервер MyXterm, настройки и риски.">
+  <meta property="og:url" content="https://myxterm.org/ru/articles/x-server-windows-x11-forwarding">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сессий, SSH-терминал и панель Files (SFTP) в одном окне.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Проброс X11 в Windows: какой X-сервер выбрать | MyXterm">
+  <meta name="twitter:description" content="Программы Linux по SSH в Windows: VcXsrv, X410, Xming, WSLg и экспериментальный X-сервер MyXterm, настройки и риски.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="Статьи MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Проброс X11 в Windows", "item": "https://myxterm.org/ru/articles/x-server-windows-x11-forwarding"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Проброс X11 в Windows: X-серверы, настройки и что видит удалённая сторона", "description": "Программы Linux по SSH в Windows: VcXsrv, X410, Xming, WSLg и экспериментальный X-сервер MyXterm, настройки и риски.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/x-server-windows-x11-forwarding", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Есть ли в Windows X-сервер?", "acceptedAnswer": {"@type": "Answer", "text": "Для обычных SSH-сессий нет. WSL 2 приносит его с WSLg, но пользоваться им могут только программы Linux внутри WSL. Для ssh из PowerShell, PuTTY или MyXterm нужен VcXsrv, X410, Xming или клиент со своим сервером."}}, {"@type": "Question", "name": "Что значит «Can't open display»?", "acceptedAnswer": {"@type": "Answer", "text": "Программа на сервере не нашла X-дисплей. Проверьте, что X-сервер запущен на ПК, что DISPLAY там задана до запуска ssh, что вы использовали -X или -Y и что на сервере разрешён проброс X11 и есть xauth."}}, {"@type": "Question", "name": "Шифруется ли проброс X11 по SSH?", "acceptedAnswer": {"@type": "Answer", "text": "Да, между вашим ПК и сервером. Шифрование не ограничивает то, что удалённая программа может делать с вашим дисплеем, поэтому сервер должен быть тем, которому вы доверяете."}}, {"@type": "Question", "name": "Что использовать в Windows: ssh -X или ssh -Y?", "acceptedAnswer": {"@type": "Answer", "text": "-X осторожнее, но ему нужен на ПК X-сервер с расширением SECURITY и xauth. X410 работает только с -Y. Используйте -Y только для серверов, которым вы доверили бы и свою клавиатуру."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ru/">MyXterm</a>
+      <nav class="site-nav" aria-label="Основное меню">
+        <ul>
+          <li><a href="/ru/docs/">Документация</a></li>
+          <li><a href="/ru/articles/" aria-current="true">Статьи</a></li>
+          <li><a href="/ru/alternatives">Сравнение</a></li>
+          <li><a href="/ru/faq">Вопросы</a></li>
+          <li><a href="/ru/roadmap">Дорожная карта</a></li>
+          <li><a href="/ru/news">Новости</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Язык: Русский RU"><span class="lang-name" lang="ru">Русский</span><span class="lang-code" aria-hidden="true">RU</span></summary><nav aria-label="Язык"><a class="lang-link" href="/articles/x-server-windows-x11-forwarding" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/x-server-windows-x11-forwarding" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/x-server-windows-x11-forwarding" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/x-server-windows-x11-forwarding" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/x-server-windows-x11-forwarding" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/x-server-windows-x11-forwarding" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/x-server-windows-x11-forwarding" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/uk/articles/x-server-windows-x11-forwarding" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/x-server-windows-x11-forwarding" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ru/download">Скачать</a>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основное меню (мобильное)"><a href="/ru/docs/">Документация</a><a href="/ru/articles/">Статьи</a><a href="/ru/alternatives">Сравнение</a><a href="/ru/faq">FAQ</a><a href="/ru/roadmap">Дорожная карта</a><a href="/ru/news">Новости</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Выпуск MyXterm 1.0.0 запланирован на 27 декабря 2026 года. Эти страницы уже описывают его. До этого можно скачать 0.1.5: в ней есть ещё не всё, о чём здесь написано.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Трекер задач на GitHub — на английском. Задачи мы читаем на английском; можно писать и по-русски.</p>
+      <p class="breadcrumbs"><a href="/ru/">Главная</a> / <a href="/ru/articles/">Статьи</a> / Проброс X11 в Windows</p>
+      <article class="doc guide">
+      <h1>Проброс X11 в Windows: X-серверы, настройки и что видит удалённая сторона</h1>
+      <p class="guide-meta">Автор: Pavel Stegnii · Опубликовано <time datetime="2026-12-26">26.12.2026</time> · <a href="/ru/articles/">Все статьи</a></p>
+      <div class="tldr">
+        <p><strong>Коротко.</strong> Чтобы видеть графические программы сервера в Windows, нужен X-сервер на ПК и проброс X11 в SSH-клиенте. VcXsrv бесплатен, X410 платный и поддерживается производителем, WSLg охватывает программы Linux, запущенные в WSL, а в MyXterm 1.0.0 есть экспериментальный X-сервер, по умолчанию выключенный. Что бы вы ни выбрали, программа на сервере может видеть ваши X-окна и управлять ими, поэтому пробрасывайте X11 только с серверов, которым доверяете.</p>
+      </div>
+
+      <p>В X11 сервером называется часть с экраном, поэтому он работает на вашем ПК, а удалённая программа является его клиентом. SSH переносит трафик между ними. На этой странице сравниваются X-серверы, настраивается один из них и сказано, что вы разрешаете, включая проброс.</p>
+
+      <nav class="on-this-page" aria-label="На этой странице"><strong>На этой странице</strong><ul><li><a href="#servers">X-серверы для Windows</a></li><li><a href="#setup">Настройка с ssh или PuTTY</a></li><li><a href="#see">Что видит сервер</a></li><li><a href="#wsl">WSLg</a></li><li><a href="#myxterm">X-сервер MyXterm</a></li><li><a href="#faq">Вопросы</a></li><li><a href="#sources">Источники</a></li></ul></nav>
+
+      <h2 id="servers">Сравнение X-серверов для Windows</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">X-сервер</th><th scope="col">Цена</th><th scope="col">Состояние на 26&nbsp;декабря 2026&nbsp;г.</th><th scope="col">Для чего подходит</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">VcXsrv <a class="src" href="#s-vcx">[1]</a></th><td data-label="Цена">Бесплатный, открытый код</td><td data-label="Состояние на 26&nbsp;декабря 2026&nbsp;г.">Последний релиз 21.1.16.1 от 10&nbsp;марта 2025&nbsp;г.</td><td data-label="Для чего подходит">Бесплатный X-сервер для любого SSH-клиента</td></tr>
+            <tr><th scope="row">X410 <a class="src" href="#s-x410">[2]</a></th><td data-label="Цена">Платный; Microsoft Store или отдельно</td><td data-label="Состояние на 26&nbsp;декабря 2026&nbsp;г.">Версия 5 объявлена в июне 2026&nbsp;г.</td><td data-label="Для чего подходит">Ежедневная работа, экраны высокого разрешения, поддержка производителя</td></tr>
+            <tr><th scope="row">Xming <a class="src" href="#s-xming">[3]</a></th><td data-label="Цена">От £10 за год актуальных релизов, для личного использования; бесплатный релиз от мая 2007&nbsp;г.</td><td data-label="Состояние на 26&nbsp;декабря 2026&nbsp;г.">Релиз на сайте 7.7.1.34 от 6&nbsp;декабря 2026&nbsp;г.</td><td data-label="Для чего подходит">Тех, кто уже пользуется им с PuTTY</td></tr>
+            <tr><th scope="row">WSLg <a class="src" href="#s-wslg">[4]</a></th><td data-label="Цена">Часть WSL 2</td><td data-label="Состояние на 26&nbsp;декабря 2026&nbsp;г.">Windows 11 или Windows 10 сборки 19044 и новее <a class="src" href="#s-wslgui">[5]</a></td><td data-label="Для чего подходит">Программы Linux, работающие в WSL</td></tr>
+            <tr><th scope="row">MobaXterm <a class="src" href="#s-moba">[6]</a></th><td data-label="Цена">Часть программы</td><td data-label="Состояние на 26&nbsp;декабря 2026&nbsp;г.">Встроен</td><td data-label="Для чего подходит">X11 без настройки, если вы всё равно пользуетесь MobaXterm</td></tr>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[12]</a></th><td data-label="Цена">Бесплатный, открытый код</td><td data-label="Состояние на 26&nbsp;декабря 2026&nbsp;г.">Экспериментальный, по умолчанию выключен</td><td data-label="Для чего подходит">Пробы с серверами, которым вы доверяете</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Если ваша работа каждый день зависит от X11, сейчас лучше выбрать X410 или MobaXterm. Собственный X-сервер MyXterm экспериментальный; его пробовали в Windows 11 и Windows 10 с xterm, xeyes и xclock, но не с большими программами.</p>
+
+      <h2 id="setup">Настройка: X-сервер, сторона сервера, клиент</h2>
+      <ol>
+      <li><strong>На сервере</strong> в <code>sshd_config</code> нужно <code>X11Forwarding yes</code> (по умолчанию в OpenSSH <code>no</code> <a class="src" href="#s-sshd">[7]</a>), и должна быть установлена программа <code>xauth</code>. После изменения перезагрузите <code>sshd</code>.</li>
+      <li><strong>На ПК</strong> запустите X-сервер. В XLaunch из VcXsrv выберите <q>Multiple windows</q>, номер дисплея 0 и <q>Start no client</q>. Оставьте <q>Disable access control</q> невыбранным и не позволяйте брандмауэру Защитника Windows открывать программу в сеть.</li>
+      <li><strong>В PowerShell</strong> укажите <code>ssh</code>, где слушает X-сервер, и подключитесь:</li>
+      </ol>
+      <pre data-i18n="skip"><code>$env:DISPLAY = "127.0.0.1:0.0"
+ssh -Y admin@build01.example.com</code></pre>
+      <p>В этой сессии <code>echo $DISPLAY</code> должна вывести что-то вроде <code>localhost:10.0</code>. Сами там эту переменную не задавайте. Затем запустите небольшую программу, например <code>xclock</code>.</p>
+      <p><strong>PuTTY:</strong> отметьте <q>Enable X11 forwarding</q> в Connection › SSH › X11 до открытия сессии <a class="src" href="#s-putty">[8]</a>.</p>
+      <p><strong>Окна тормозят?</strong> В OpenSSH 9.5 добавлена защита, скрывающая тайминг нажатий клавиш, и производитель X410 сообщает, что из-за неё проброшенные окна отстают. Для одного доверенного хоста её можно выключить через <code>-o ObscureKeystrokeTiming=no</code> <a class="src" href="#s-x410ssh">[9]</a>.</p>
+
+      <h2 id="see">Что программа на сервере может видеть и делать</h2>
+      <p>X11 создавался для программ, которые доверяют друг другу. В руководстве OpenSSH сказано, что тот, кто может обойти права доступа к файлам на сервере, например root, может добраться до вашего дисплея через проброшенное соединение и тогда следить за вашими нажатиями клавиш <a class="src" href="#s-ssh">[10]</a>.</p>
+      <ul>
+      <li><strong>Недоверенный режим, <code>ssh -X</code>:</strong> удалённые программы сдерживает расширение X SECURITY, а доступ заканчивается через 20 минут <a class="src" href="#s-sshcfg">[11]</a>. Производитель X410 говорит, что <code>-X</code> с X410 использовать нельзя <a class="src" href="#s-x410ssh">[9]</a>.</li>
+      <li><strong>Доверенный режим, <code>ssh -Y</code>:</strong> удалённые программы получают полный доступ к дисплею <a class="src" href="#s-sshcfg">[11]</a>. Они могут читать набираемое в других X-окнах и посылать им ввод.</li>
+      </ul>
+      <p>Поэтому включайте проброс X11 для отдельных хостов, никогда под <code>Host *</code> и никогда на сервере, которым могут управлять незнакомые вам люди.</p>
+
+      <h2 id="wsl">WSLg: когда его достаточно</h2>
+      <p>WSLg показывает программы Linux, работающие в WSL 2, как окна Windows, и X-сервер устанавливать не нужно <a class="src" href="#s-wslg">[4]</a>. Он задаёт <code>DISPLAY</code> внутри дистрибутива Linux, поэтому у <code>ssh -X</code>, набранного в оболочке WSL, есть дисплей для проброса. MyXterm для Windows не может добраться до X-сервера WSLg.</p>
+
+      <h2 id="myxterm">Собственный X-сервер MyXterm (экспериментальный)</h2>
+      <p data-i18n="fact">MyXterm является бесплатным SSH-клиентом и менеджером подключений с открытым исходным кодом (Apache-2.0) для macOS, Windows и Linux. Всё описанное ниже есть в версии 1.0.0.</p>
+      <p data-i18n="fact">MyXterm для Windows работает с X-сервером, уже запущенным у вас на <code>localhost:0</code>. Начиная с версии 1.0.0 он может запускать и свой <a class="src" href="#s-mx">[12]</a>:</p>
+      <ul data-i18n="fact">
+      <li><strong>Выключен, пока вы его не включите</strong> для одной сессии: Edit session › Advanced › X11 forwarding › <q>MyXterm's own X server (experimental)</q>. Нужен SSH-движок MyXterm.</li>
+      <li><strong>Есть в .zip и .msi, в версии из Microsoft Store нет.</strong> В версии из Store такого пункта нет.</li>
+      <li><strong>Что вы разрешаете:</strong> программа на удалённом сервере может видеть экран этого компьютера. Она может открыть окно без заголовка, закрывающее экран и похожее на вход в Windows, и получит то, что вы там наберёте. Если появился экран входа, а вы не блокировали ПК, сначала нажмите Ctrl+Alt+Del: на это отвечает только Windows.</li>
+      <li><strong>Что отгорожено:</strong> X-сервер работает отдельной программой, которую Windows не подпускает к вашим файлам, буферу обмена, реестру и сети. Экран это не защищает, а для файлов на дисках FAT и exFAT такой защиты нет.</li>
+      <li><strong>PROD спрашивает каждый раз,</strong> а после автоматического переподключения X-сервер остаётся выключенным, пока вы не подключитесь вручную.</li>
+      <li><strong>Чего нет:</strong> звука, буфера обмена, 3D (OpenGL) и раскладок клавиатуры, кроме американской, британской, немецкой и французской.</li>
+      </ul>
+      <p data-i18n="fact"><strong>Пробовали</strong> в Windows 11 и Windows 10 (1809) из <code>.zip</code>, с xterm, xeyes и xclock. <strong>Не пробовали:</strong> большие программы, несколько экранов, копию, которую ставит <code>.msi</code>, а также VcXsrv, X410 или Xming вместе с MyXterm. На Mac вместо этого нужен XQuartz: <a href="/ru/articles/x11-forwarding-macos-26-xquartz">проброс X11 в macOS 26</a>. Об остальном в MyXterm на Windows см. <a href="/ru/articles/myxterm-on-windows">руководство по настройке</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/ru/download">Скачать MyXterm</a> <a class="btn" href="/ru/docs/features">Функции и статус</a></p>
+
+      <h2 id="faq">Вопросы и ответы</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-1">
+        <h3 id="faq-xswx-1">Есть ли в Windows X-сервер?</h3>
+        <p>Для обычных SSH-сессий нет. WSL 2 приносит его с WSLg, но пользоваться им могут только программы Linux внутри WSL. Для ssh из PowerShell, PuTTY или MyXterm нужен VcXsrv, X410, Xming или клиент со своим сервером.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-2">
+        <h3 id="faq-xswx-2">Что значит «Can't open display»?</h3>
+        <p>Программа на сервере не нашла X-дисплей. Проверьте, что X-сервер запущен на ПК, что DISPLAY там задана до запуска ssh, что вы использовали -X или -Y и что на сервере разрешён проброс X11 и есть xauth.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-3">
+        <h3 id="faq-xswx-3">Шифруется ли проброс X11 по SSH?</h3>
+        <p>Да, между вашим ПК и сервером. Шифрование не ограничивает то, что удалённая программа может делать с вашим дисплеем, поэтому сервер должен быть тем, которому вы доверяете.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-4">
+        <h3 id="faq-xswx-4">Что использовать в Windows: ssh -X или ssh -Y?</h3>
+        <p>-X осторожнее, но ему нужен на ПК X-сервер с расширением SECURITY и xauth. X410 работает только с -Y. Используйте -Y только для серверов, которым вы доверили бы и свою клавиатуру.</p>
+      </section>
+
+      <h2 id="sources">Источники</h2>
+      <p data-i18n="fact" class="small muted">Всё прочитано 26&nbsp;декабря 2026&nbsp;г. Хосты и адреса в примерах взяты из диапазонов для документации и <code>example.com</code>. Факты о MyXterm взяты из списка изменений, руководства пользователя и <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> для версии 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-vcx">Релизы VcXsrv: <a href="https://github.com/marchaesen/vcxsrv/releases">github.com/marchaesen/vcxsrv/releases</a></li>
+        <li id="s-x410">Главная страница и новости X410: <a href="https://x410.dev/">x410.dev</a></li>
+        <li id="s-xming">Xming, релизы и пожертвования: <a href="http://www.straightrunning.com/XmingNotes/">straightrunning.com/XmingNotes</a></li>
+        <li id="s-wslg">README WSLg: <a href="https://github.com/microsoft/wslg">github.com/microsoft/wslg</a></li>
+        <li id="s-wslgui">Microsoft Learn, графические приложения Linux в WSL: <a href="https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps">learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps</a></li>
+        <li id="s-moba">Возможности MobaXterm: <a href="https://mobaxterm.mobatek.net/features.html">mobaxterm.mobatek.net/features.html</a></li>
+        <li id="s-sshd">OpenSSH, страница руководства <code>sshd_config</code>: <a href="https://man.openbsd.org/sshd_config">man.openbsd.org/sshd_config</a></li>
+        <li id="s-putty">Руководство PuTTY, проброс X11: <a href="https://the.earth.li/~sgtatham/putty/0.83/htmldoc/Chapter3.html">the.earth.li/~sgtatham/putty/0.83/htmldoc/Chapter3.html</a></li>
+        <li id="s-x410ssh">X410 cookbook, проброс X11 со встроенным в Windows <code>ssh</code>: <a href="https://x410.dev/cookbook/built-in-ssh-x11-forwarding-in-powershell-or-windows-command-prompt/">x410.dev/cookbook</a></li>
+        <li id="s-ssh">OpenSSH, страница руководства <code>ssh</code> (<code>-X</code>, <code>-Y</code>): <a href="https://man.openbsd.org/ssh">man.openbsd.org/ssh</a></li>
+        <li id="s-sshcfg">OpenSSH, страница руководства <code>ssh_config</code> (<code>ForwardX11Trusted</code>, <code>ForwardX11Timeout</code>): <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-mx">Руководство пользователя MyXterm, проброс X11: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/X11_FORWARDING.md">docs/user/X11_FORWARDING.md</a></li>
+      </ol>
+      <p class="updated">Обновлено <time datetime="2026-12-26">26.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Бесплатно и с открытым кодом навсегда. Без аккаунтов. Без телеметрии.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Сайт">
+          <h2 class="footer-h">Сайт</h2>
+          <ul>
+            <li><a href="/ru/download">Скачать</a></li>
+            <li><a href="/ru/docs/">Документация</a></li>
+            <li><a href="/ru/alternatives">Сравнение</a></li>
+            <li><a href="/ru/free">Бесплатно навсегда</a></li>
+            <li><a href="/ru/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/ru/docs/guides/">Руководства</a></li>
+            <li><a href="/ru/articles/">Статьи</a></li>
+            <li><a href="/ru/termius-securecrt-alternative">Аналог Termius и SecureCRT</a></li>
+            <li><a href="/ru/faq">Вопросы</a></li>
+            <li><a href="/ru/news">Новости</a></li>
+            <li><a href="/ru/docs/changelog">Примечания к релизам</a></li>
+            <li><a href="/ru/roadmap">Дорожная карта</a></li>
+            <li><a href="/ru/docs/security">Безопасность</a></li>
+            <li><a href="/ru/privacy">Конфиденциальность</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Репозиторий</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Задачи (Issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Обсуждения</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Релизы</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Политика безопасности</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Язык">
+          <h2 class="footer-h">Язык</h2>
+          <ul><li><a href="/articles/x-server-windows-x11-forwarding" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/x-server-windows-x11-forwarding" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/x-server-windows-x11-forwarding" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/x-server-windows-x11-forwarding" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/x-server-windows-x11-forwarding" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/x-server-windows-x11-forwarding" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/x-server-windows-x11-forwarding" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/x-server-windows-x11-forwarding" hreflang="ru" lang="ru" aria-current="true">Русский</a></li><li><a href="/uk/articles/x-server-windows-x11-forwarding" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/x-server-windows-x11-forwarding" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Этот перевод ещё не проверен носителем языка&nbsp;— помогите улучшить его на GitHub: <a href="/ru/docs/contributing#translations">как помочь с переводом</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii и участники проекта MyXterm · Лицензия <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Разработчик Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden и KeePassXC&nbsp;— товарные знаки их владельцев; MyXterm не связан с ними, не одобрен и не спонсируется ни одним из них. Они упоминаются только для описания совместимости и различий.</p>
+      <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-26">26.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

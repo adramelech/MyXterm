@@ -6,7 +6,7 @@
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
   <title>路线图 | MyXterm 文档</title>
-  <meta data-i18n="fact" name="description" content="MyXterm 的里程碑和 v1.0 范围。目前尚未发布任何版本；不承诺具体日期。">
+  <meta data-i18n="fact" name="description" content="MyXterm 的工作如何划分为里程碑和层级，从终端到企业功能。不承诺日期。">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -33,15 +33,15 @@
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="路线图 | MyXterm 文档">
-  <meta property="og:description" content="MyXterm 的里程碑和 v1.0 范围。目前尚未发布任何版本；不承诺具体日期。">
+  <meta property="og:description" content="MyXterm 的工作如何划分为里程碑和层级，从终端到企业功能。不承诺日期。">
   <meta property="og:url" content="https://myxterm.org/zh-cn/docs/roadmap">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="路线图 | MyXterm 文档">
-  <meta name="twitter:description" content="MyXterm 的里程碑和 v1.0 范围。目前尚未发布任何版本；不承诺具体日期。">
+  <meta name="twitter:description" content="MyXterm 的工作如何划分为里程碑和层级，从终端到企业功能。不承诺日期。">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
@@ -55,6 +55,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/" aria-current="true">文档</a></li>
           <li><a href="/zh-cn/articles/">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -67,22 +68,23 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/docs/roadmap" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/roadmap" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/roadmap" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/roadmap" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/roadmap" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/roadmap" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/roadmap" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/roadmap" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/roadmap" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/zh-cn/docs/">文档</a> / 路线图</p>
-      <details class="docs-mobile"><summary>文档菜单</summary>      <nav class="docs-nav" aria-label="移动端文档页面"><ul><li><a href="/zh-cn/docs/">概览</a></li><li><a href="/zh-cn/docs/getting-started">快速入门</a></li><li><a href="/zh-cn/docs/guides/">指南</a></li><li><a href="/zh-cn/docs/features">功能与状态</a></li><li><a href="/zh-cn/docs/roadmap" aria-current="page">路线图</a></li><li><a href="/zh-cn/docs/security">安全模型</a></li><li><a href="/zh-cn/docs/contributing">参与贡献</a></li><li><a href="/zh-cn/docs/changelog">发行说明</a></li></ul></nav></details>
+      <details class="docs-mobile"><summary>文档菜单</summary>      <nav class="docs-nav" aria-label="移动端文档页面"><ul><li><a href="/zh-cn/docs/">概览</a></li><li><a href="/zh-cn/docs/getting-started">快速入门</a></li><li><a href="/zh-cn/docs/guides/">指南</a></li><li><a href="/zh-cn/docs/features">按 ID 查看功能状态</a></li><li><a href="/zh-cn/docs/roadmap" aria-current="page">路线图</a></li><li><a href="/zh-cn/docs/security">安全模型</a></li><li><a href="/zh-cn/docs/contributing">参与贡献</a></li><li><a href="/zh-cn/docs/changelog">发行说明</a></li></ul></nav></details>
       <div data-i18n="fact" class="docs-layout">
-      <nav class="docs-nav" aria-label="文档页面"><ul><li><a href="/zh-cn/docs/">概览</a></li><li><a href="/zh-cn/docs/getting-started">快速入门</a></li><li><a href="/zh-cn/docs/guides/">指南</a></li><li><a href="/zh-cn/docs/features">功能与状态</a></li><li><a href="/zh-cn/docs/roadmap" aria-current="page">路线图</a></li><li><a href="/zh-cn/docs/security">安全模型</a></li><li><a href="/zh-cn/docs/contributing">参与贡献</a></li><li><a href="/zh-cn/docs/changelog">发行说明</a></li></ul></nav>
+      <nav class="docs-nav" aria-label="文档页面"><ul><li><a href="/zh-cn/docs/">概览</a></li><li><a href="/zh-cn/docs/getting-started">快速入门</a></li><li><a href="/zh-cn/docs/guides/">指南</a></li><li><a href="/zh-cn/docs/features">按 ID 查看功能状态</a></li><li><a href="/zh-cn/docs/roadmap" aria-current="page">路线图</a></li><li><a href="/zh-cn/docs/security">安全模型</a></li><li><a href="/zh-cn/docs/contributing">参与贡献</a></li><li><a href="/zh-cn/docs/changelog">发行说明</a></li></ul></nav>
       <article class="doc">
-<nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#milestones">里程碑</a></li><li><a href="#v1">一句话看 v1.0（P0）</a></li></ul></nav>
+<nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#milestones">里程碑</a></li><li><a href="#v1">一句话看第一层级</a></li></ul></nav>
       <h1>路线图</h1>
       
-      <p data-i18n="fact" class="doc-meta">来源：<a href="https://github.com/adramelech/MyXterm/blob/main/ROADMAP.md">ROADMAP.md</a>，渲染自提交 <code>6fb53aa</code>。</p>
-      <p data-i18n="fact">分级依据 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">UI_SPEC</a> §8。<strong>目前尚未发布任何版本；不承诺具体日期。所有级别都免费。</strong></p>
+      <p data-i18n="fact" class="doc-meta">来源：<a href="https://github.com/adramelech/MyXterm/blob/main/ROADMAP.md">ROADMAP.md</a>。每个版本带来了什么，以及 1.0 之后有什么，见<a href="/zh-cn/roadmap">路线图</a>。</p>
+      <p data-i18n="fact">层级来自 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">UI_SPEC</a> §8。层级表示工作顺序：先做 P0，再做 P1 和 P2。它们不是某个版本的内容：1.0.0 包含全部三级的功能，P0 中仍有一些未完成。不承诺日期。<strong>所有层级都免费。</strong></p>
 
       <h2 id="milestones">里程碑</h2>
       <div data-i18n="fact" class="table-wrap" role="region" aria-label="里程碑" tabindex="0">
@@ -98,7 +100,7 @@
             <tr><td>M06 SSH</td><td>传输状态机、认证、主机密钥、密码库、跳板机、重连 · 跳板机故障转移（P2）</td><td>P0（故障转移为 P2）</td></tr>
             <tr><td>M07 会话</td><td>1 万会话存储、关联 TOML 文件夹、导入器（MobaXterm 核心流程）、工作区 · 模板 + 批量添加、自定义字段、带选项连接、最近删除、外部工具（P1）· RDCMan/iTerm2/.rdp 导入（P2）</td><td>P0（扩展项为 P1/P2）</td></tr>
             <tr><td>M08 文件</td><td>SFTP 引擎、传输引擎、“文件”面板、外部编辑器安全保存</td><td>P0（内置编辑器为 P1）</td></tr>
-            <tr><td>M09 隧道/串口</td><td>隧道管理器、串口控制台 → <strong>v1.0 候选版本</strong></td><td>P0（片段、在多台主机上运行、广播、登录脚本为 P1）</td></tr>
+            <tr><td>M09 隧道/串口</td><td>隧道管理器、串口控制台</td><td>P0（片段、在多台主机上运行、广播、登录脚本为 P1）</td></tr>
             <tr><td>M10 协议</td><td>Telnet、mosh（P1）· RDP/VNC、X11、FTP/FTPS/S3（P2）</td><td>P1/P2</td></tr>
             <tr><td>M11 工具箱/运维</td><td>网络工具箱、日志查看器、统一搜索、设备配置文件（P1）· 监控、服务器、事件工作区、mDNS 服务浏览器（P2）</td><td>P1/P2</td></tr>
             <tr><td>M12 企业</td><td>策略文件、自动化 CLI、插件</td><td>P1/P2</td></tr>
@@ -108,9 +110,9 @@
         </table>
       </div>
 
-      <h2 id="v1">一句话看 v1.0（P0）</h2>
+      <h2 id="v1">一句话看第一层级（P0）</h2>
       <p data-i18n="fact">快速的 GPU 终端 · 本地 Shell · 支持跳板机/代理/MFA 的 SSH · 主机身份安全 · 带校验传输的 SFTP · 隧道 · 串口 · 1 万个会话 + 从 MobaXterm/PuTTY/OpenSSH 导入 · 工作区 · 日志 · 高亮 · 命令面板 · 已签名的更新检查 · macOS、Windows、Linux。</p>
-      <p data-i18n="fact">各项目目前的进展见：<a href="/zh-cn/docs/features">功能与状态</a>。最近落地的内容见：<a href="/zh-cn/news">开发日志</a>。</p>
+      <p data-i18n="fact">各项目前的进展见<a href="/zh-cn/docs/features">按 ID 查看功能状态</a>。每个版本带来了什么见<a href="/zh-cn/docs/changelog">发行说明</a>。</p>
       </article>
       </div>
 
@@ -124,12 +126,13 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -160,7 +163,7 @@
       <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-11-28">2026-11-28</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

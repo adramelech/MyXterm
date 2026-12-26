@@ -36,7 +36,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Is MobaXterm free for work? Home vs Professional | MyXterm">
   <meta name="twitter:description" content="What MobaXterm's Home licence allows at work, its limits (12 sessions, 2 tunnels, 4 macros) and Professional pricing, from Mobatek's own pages.">
@@ -46,7 +46,7 @@
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "Is MobaXterm free for work?", "item": "https://myxterm.org/articles/is-mobaxterm-free-for-work"}]}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Is MobaXterm free for work? Home vs Professional explained", "description": "What MobaXterm's Home licence allows at work, its limits (12 sessions, 2 tunnels, 4 macros) and Professional pricing, from Mobatek's own pages.", "datePublished": "2026-12-04", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/is-mobaxterm-free-for-work", "image": "https://myxterm.org/assets/og-card.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I use MobaXterm Home Edition at work?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, according to section 5.1 of its licence, if you downloaded it from the MobaXterm website and installed it yourself. Deploying it inside a company, installing it for others, or sharing one installation between several users is not allowed with Home; the licence says those uses are covered by the Professional Edition."}}, {"@type": "Question", "name": "How much does MobaXterm Professional cost?", "acceptedAnswer": {"@type": "Answer", "text": "Mobatek's download page lists the Professional Edition at $69 / 49€ per user, excluding tax, with volume discounts available, 12 months of updates included and a lifetime right to use. Prices can change, so check the download page before buying."}}, {"@type": "Question", "name": "What are the limits of MobaXterm Home Edition?", "acceptedAnswer": {"@type": "Answer", "text": "At most 12 saved sessions, 2 SSH tunnels and 4 macros, and TFTP, NFS and Cron stop after 360 seconds. The Professional Edition removes all four limits."}}, {"@type": "Question", "name": "Is there a free MobaXterm alternative for commercial use?", "acceptedAnswer": {"@type": "Answer", "text": "MyXterm is free and open source under Apache-2.0, including for companies, with one edition and no session limits. It runs on Windows, macOS and Linux and imports MobaXterm sessions. It is a young project and lacks some MobaXterm features, such as the bundled X server and macros."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I use MobaXterm Home Edition at work?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, according to section 5.1 of its licence, if you downloaded it from the MobaXterm website and installed it yourself. Deploying it inside a company, installing it for others, or sharing one installation between several users is not allowed with Home; the licence says those uses are covered by the Professional Edition."}}, {"@type": "Question", "name": "How much does MobaXterm Professional cost?", "acceptedAnswer": {"@type": "Answer", "text": "Mobatek's download page lists the Professional Edition at $69 / 49€ per user, excluding tax, with volume discounts available, 12 months of updates included and a lifetime right to use. Prices can change, so check the download page before buying."}}, {"@type": "Question", "name": "What are the limits of MobaXterm Home Edition?", "acceptedAnswer": {"@type": "Answer", "text": "At most 12 saved sessions, 2 SSH tunnels and 4 macros, and TFTP, NFS and Cron stop after 360 seconds. The Professional Edition removes all four limits."}}, {"@type": "Question", "name": "Is there a free MobaXterm alternative for commercial use?", "acceptedAnswer": {"@type": "Answer", "text": "MyXterm is free and open source under Apache-2.0, including for companies, with one edition and no session limits. It runs on Windows, macOS and Linux and imports MobaXterm sessions. It lacks some MobaXterm features, such as recorded macros and network servers."}}]}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -55,6 +55,7 @@
       <a class="wordmark" href="/">MyXterm</a>
       <nav class="site-nav" aria-label="Main">
         <ul>
+          <li><a href="/features">Features</a></li>
           <li><a href="/docs/">Docs</a></li>
           <li><a href="/articles/" aria-current="true">Articles</a></li>
           <li><a href="/alternatives">Compare</a></li>
@@ -67,11 +68,12 @@
       <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/ar/articles/is-mobaxterm-free-for-work" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/is-mobaxterm-free-for-work" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/is-mobaxterm-free-for-work" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/is-mobaxterm-free-for-work" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/is-mobaxterm-free-for-work" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/is-mobaxterm-free-for-work" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/is-mobaxterm-free-for-work" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/is-mobaxterm-free-for-work" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/is-mobaxterm-free-for-work" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/download">Download</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/features">Features</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.</p><!-- coming:end -->
       <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / Is MobaXterm free for work?</p>
       <article class="doc guide">
       <h1>Is MobaXterm free for work? Home vs Professional explained</h1>
@@ -140,8 +142,8 @@
       <p>If you are unsure, ask Mobatek through the contact page on its site before rolling anything out.</p>
 
       <h2 id="free">If you need a free option for the whole team</h2>
-      <p data-i18n="fact">MyXterm is our free, open-source SSH client and connection manager, licensed under Apache-2.0. It is free for commercial use, with no editions, no per-user licences, no session caps and no licence keys, so IT can deploy it to everyone. It runs on Windows, macOS and Linux and imports MobaXterm sessions with their folders <span class="st st-partial">partial</span> <span class="id">SESS-005</span>.</p>
-      <p data-i18n="fact">It is not a drop-in replacement yet. MyXterm's latest stable release is <data class="rel" value="v0.1.5">v0.1.5</data>; its Windows and Linux builds are not code-signed; it has no bundled X server, macros or embedded network servers; and most of its features are marked partial. The <a href="/mobaxterm-alternative">MobaXterm comparison</a> sets out, feature by feature, where it matches and where it is behind.</p>
+      <p data-i18n="fact">MyXterm is our free, open-source SSH client and connection manager, licensed under Apache-2.0. It is free for commercial use, with no editions, no per-user licences, no session caps and no licence keys, so IT can deploy it to everyone. It runs on Windows, macOS and Linux and imports MobaXterm sessions with their folders.</p>
+      <p data-i18n="fact">It does not do everything MobaXterm does. Its latest stable release is <data class="rel" value="v0.1.5">v0.1.5</data>; its Windows and Linux builds are not code-signed; it has no recorded macros and no embedded network servers, and its own X server for Windows is experimental and off by default. The <a href="/mobaxterm-alternative">MobaXterm comparison</a> sets out, feature by feature, where it matches and where it is behind.</p>
       <p class="actions"><a class="btn btn-primary" href="/download">Download MyXterm</a> <a class="btn" href="/mobaxterm-alternative">MobaXterm alternative: compare</a></p>
       <p>What MobaXterm Professional costs, next to a free option with no license key: <a href="/mobaxterm-license-key">MobaXterm price</a>. Why MyXterm is free: <a href="/free">Free forever</a>.</p>
 
@@ -160,7 +162,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mw-4">
         <h3 id="faq-mw-4">Is there a free MobaXterm alternative for commercial use?</h3>
-        <p>MyXterm is free and open source under Apache-2.0, including for companies, with one edition and no session limits. It runs on Windows, macOS and Linux and imports MobaXterm sessions. It is a young project and lacks some MobaXterm features, such as the bundled X server and macros.</p>
+        <p>MyXterm is free and open source under Apache-2.0, including for companies, with one edition and no session limits. It runs on Windows, macOS and Linux and imports MobaXterm sessions. It lacks some MobaXterm features, such as recorded macros and network servers.</p>
       </section>
 
       <h2 id="sources">Sources</h2>
@@ -183,13 +185,14 @@
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/download">Download</a></li>
+            <li><a href="/features">Features</a></li>
             <li><a href="/docs/">Docs</a></li>
             <li><a href="/alternatives">Compare</a></li>
             <li><a href="/free">Free forever</a></li>
             <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/articles/mobaxterm-for-mac">MobaXterm for Mac: alternatives compared</a></li>
             <li><a href="/docs/guides/">Guides</a></li>
             <li><a href="/articles/">Articles</a></li>
-            <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
             <li><a href="/faq">FAQ</a></li>
             <li><a href="/news">News</a></li>
             <li><a href="/docs/changelog">Release notes</a></li>

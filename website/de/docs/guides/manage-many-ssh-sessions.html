@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm auf dem Mac: eine SSH-Session in zwei Bereichen neben dem Files-Panel (SFTP).">
+  <meta property="og:image:alt" content="MyXterm auf dem Mac: der Session-Baum, ein SSH-Terminal und das Files-Panel (SFTP) in einem Fenster.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Hunderte SSH- und RDP-Sessions verwalten | MyXterm">
   <meta name="twitter:description" content="Namen, Ordner, Umgebungsmarkierungen, ssh_config Include, Jump-Hosts, Host-Keys und Geheimnisse: ein SSH- und RDP-Inventar, das auch bei 1.000 Hosts trägt.">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Start", "item": "https://myxterm.org/de/"}, {"@type": "ListItem", "position": 2, "name": "Doku", "item": "https://myxterm.org/de/docs/"}, {"@type": "ListItem", "position": 3, "name": "Ratgeber", "item": "https://myxterm.org/de/docs/guides/"}, {"@type": "ListItem", "position": 4, "name": "Hunderte SSH- und RDP-Sessions verwalten", "item": "https://myxterm.org/de/docs/guides/manage-many-ssh-sessions"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "Hunderte SSH- und RDP-Sessions verwalten, ohne den Überblick zu verlieren", "description": "Namen, Ordner, Umgebungsmarkierungen, ssh_config Include, Jump-Hosts, Host-Keys und Geheimnisse: ein SSH- und RDP-Inventar, das auch bei 1.000 Hosts trägt.", "datePublished": "2026-12-01", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/de/"}, "mainEntityOfPage": "https://myxterm.org/de/docs/guides/manage-many-ssh-sessions", "image": "https://myxterm.org/assets/crops/editor-detail.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "Hunderte SSH- und RDP-Sessions verwalten, ohne den Überblick zu verlieren", "description": "Namen, Ordner, Umgebungsmarkierungen, ssh_config Include, Jump-Hosts, Host-Keys und Geheimnisse: ein SSH- und RDP-Inventar, das auch bei 1.000 Hosts trägt.", "datePublished": "2026-12-01", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/de/"}, "mainEntityOfPage": "https://myxterm.org/de/docs/guides/manage-many-ssh-sessions", "image": "https://myxterm.org/assets/crops/editor-detail.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wie organisiere ich Hunderte SSH-Verbindungen?", "acceptedAnswer": {"@type": "Answer", "text": "Wählen Sie ein Inventar als maßgebliche Quelle, benennen Sie Hosts nach Standort, Rolle, Umgebung und Nummer, nutzen Sie Ordner für den Ort und eine Markierung für die Umgebung, und speichern Sie Jump-Hosts und Zugangsdaten als Einstellungen der jeweiligen Session oder des Ordners."}}, {"@type": "Question", "name": "Soll ich ~/.ssh/config oder einen grafischen Verbindungsmanager verwenden?", "acceptedAnswer": {"@type": "Answer", "text": "Nehmen Sie ~/.ssh/config, wenn alle Ihre Hosts SSH sind und Ihr Team Änderungen als Text prüft. Nehmen Sie einen Verbindungsmanager, wenn die Liste RDP, VNC, seriell oder Telnet enthält oder wenn Ihre Leute Suche, Umgebungskennzeichnung und Importe brauchen. Viele Teams behalten die Konfigurationsdatei als Original und importieren sie."}}, {"@type": "Question", "name": "Wie verbinde ich mich über einen Jump-Host?", "acceptedAnswer": {"@type": "Answer", "text": "Mit ProxyJump: ssh -J user@bastion user@target auf der Kommandozeile oder eine ProxyJump-Zeile in ~/.ssh/config. Ihr Laptop prüft dann beide Host-Keys, und Ihr privater Schlüssel muss nie auf die Bastion kopiert werden."}}, {"@type": "Question", "name": "Was tun, wenn SSH meldet, dass sich die Identifikation des entfernten Hosts geändert hat?", "acceptedAnswer": {"@type": "Answer", "text": "Halten Sie an und prüfen Sie den neuen Fingerprint auf anderem Weg, etwa an der Konsole oder mit der Person, die den Host neu aufgesetzt hat. Erst dann entfernen Sie den alten Eintrag mit ssh-keygen -R und verbinden sich erneut."}}, {"@type": "Question", "name": "Wo sollten SSH-Passwörter gespeichert werden?", "acceptedAnswer": {"@type": "Answer", "text": "Nicht in der Session-Liste. Verwenden Sie, wo möglich, Schlüssel mit einem Agent, und legen Sie Passwörter im Schlüsselbund des Betriebssystems oder in einem Passwortmanager ab, per Name referenziert von den Sessions, die sie brauchen."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics ist in diesem Browser eingeschaltet.", "analytics_off": "Sie haben widersprochen: Google Analytics ist in diesem Browser ausgeschaltet.", "analytics_gpc": "Ihr Browser sendet Global Privacy Control, daher ist Google Analytics ausgeschaltet.", "analytics_opt_out": "Analytics deaktivieren", "analytics_opt_in": "Analytics wieder einschalten"}</script>
 </head>
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/de/">MyXterm</a>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <ul>
+          <li><a href="/de/features">Funktionen</a></li>
           <li><a href="/de/docs/" aria-current="true">Doku</a></li>
           <li><a href="/de/articles/">Artikel</a></li>
           <li><a href="/de/alternatives">Vergleich</a></li>
@@ -69,11 +70,12 @@
       <button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Sprache: Deutsch DE"><span class="lang-name" lang="de">Deutsch</span><span class="lang-code" aria-hidden="true">DE</span></summary><nav aria-label="Sprache"><a class="lang-link" href="/docs/guides/manage-many-ssh-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/guides/manage-many-ssh-sessions" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/es/docs/guides/manage-many-ssh-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/guides/manage-many-ssh-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/guides/manage-many-ssh-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/guides/manage-many-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/guides/manage-many-ssh-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/guides/manage-many-ssh-sessions" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/docs/guides/manage-many-ssh-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/de/download">Download</a>
-      <details class="mobile-menu"><summary>Menü</summary><nav aria-label="Mobile Hauptnavigation"><a href="/de/docs/">Doku</a><a href="/de/articles/">Artikel</a><a href="/de/alternatives">Vergleich</a><a href="/de/faq">FAQ</a><a href="/de/roadmap">Roadmap</a><a href="/de/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menü</summary><nav aria-label="Mobile Hauptnavigation"><a href="/de/features">Funktionen</a><a href="/de/docs/">Doku</a><a href="/de/articles/">Artikel</a><a href="/de/alternatives">Vergleich</a><a href="/de/faq">FAQ</a><a href="/de/roadmap">Roadmap</a><a href="/de/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 ist für den 27. Dezember 2026 geplant. Diese Seiten beschreiben es bereits. Bis dahin gibt es 0.1.5 zum Herunterladen; darin fehlt noch einiges von dem, was hier steht.</p><!-- coming:end -->
       <p class="i18n-note" role="note">Der Issue-Tracker auf GitHub ist auf Englisch. Issues lesen wir auf Englisch (auf Russisch geht es auch).</p>
       <p class="breadcrumbs"><a href="/de/">Start</a> / <a href="/de/docs/">Doku</a> / <a href="/de/docs/guides/">Ratgeber</a> / Hunderte SSH- und RDP-Sessions verwalten</p>
       <article class="doc guide">
@@ -249,13 +251,13 @@ Host ams1-*
       <h2 id="myxterm">Wie MyXterm damit umgeht</h2>
       <p data-i18n="fact">MyXterm ist ein kostenloser Open-Source-Verbindungsmanager (Apache-2.0) und ein Terminal für macOS, Linux und Windows. <strong><data class="rel" value="v0.1.5">v0.1.5</data> ist das aktuelle stabile Release. macOS-Builds sind signiert und notarisiert; Windows- und Linux-Builds sind noch nicht codesigniert.</strong> Was es für die Ideen oben gibt:</p>
       <ul data-i18n="fact">
-        <li>Ein Session-Baum mit Ordnern, Favoriten und Umgebungsmarkierungen; Massenbearbeitung und Ordner-Standardwerte fehlen noch <span class="st st-partial">teilweise</span> <span class="id">SESS-002</span>.</li>
-        <li>Import von <code>~/.ssh/config</code> (Host, Match, HostName, User, Port, ProxyJump, ProxyCommand, IdentityFile, Include), pro Host aufgelöst wie von <code>ssh</code>; ein Host, dessen Route sich nicht sicher lesen lässt, wird ausgelassen und namentlich genannt, nie ohne seinen Jump-Host importiert <span class="st st-partial">teilweise</span> <span class="id">SSH-011</span>, sowie von Sessions aus MobaXterm, PuTTY und SecureCRT <span class="st st-partial">teilweise</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SESS-008</span>.</li>
-        <li>Jump-Host-Ketten mit Prüfung des Host-Keys jedes Hops <span class="st st-partial">teilweise</span> <span class="id">SSH-009</span>; ein geänderter Host-Key führt zum harten Abbruch <span class="st st-partial">teilweise</span> <span class="id">SSH-008</span>.</li>
-        <li>Benannte Zugangsdaten, die viele Sessions gemeinsam nutzen <span class="st st-partial">teilweise</span> <span class="id">VAULT-101</span>, gespeichert im Schlüsselbund des Betriebssystems <span class="st st-partial">teilweise</span> <span class="id">VAULT-001</span>.</li>
-        <li>Ein Identitätsstreifen in jedem Bereich und ein Einfügeschutz, der bei PROD vor jedem Einfügen mit Zeilenumbruch fragt <span class="st st-partial">teilweise</span> <span class="id">TERM-017</span> <span class="id">TERM-009</span>.</li>
-        <li>Datum und Ergebnis der letzten Verbindung im Baum, um tote Einträge zu finden <span class="st st-planned">geplant</span> <span class="id">SESS-112</span>.</li>
-        <li>Importer für Remote Desktop Manager und mRemoteNG <span class="st st-planned">geplant</span> <span class="id">SESS-107</span>, dazu CSV und JSON <span class="st st-planned">geplant</span> <span class="id">SESS-007</span>. Für Xshell, Termius, Tabby, WindTerm, electerm und Remmina gibt es keinen Importer; übernehmen Sie diese Hosts über <code>~/.ssh/config</code> oder Quick connect.</li>
+        <li>Ein Session-Baum mit Ordnern, Favoriten, Symbolen, Umgebungsmarkierungen und gespeicherten Suchen; die Reihenfolge lässt sich von Hand festlegen. Ordner-Standardwerte fehlen noch.</li>
+        <li>Import von <code>~/.ssh/config</code>, pro Host so aufgelöst, wie ssh es tut; ein Host, dessen Route sich nicht sicher lesen lässt, wird ausgelassen und benannt, nie ohne seinen Jump-Host importiert. Import aus MobaXterm, PuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm und anderen sowie aus CSV-Tabellen.</li>
+        <li>Jump-Host-Ketten mit Prüfung des Host-Keys jedes Hops; ein geänderter Host-Key führt zum harten Abbruch.</li>
+        <li>Benannte Zugangsdaten, die viele Sessions gemeinsam nutzen, gespeichert im Schlüsselbund des Betriebssystems.</li>
+        <li>Ein Identitätsstreifen in jedem Bereich und ein Einfügeschutz, der bei PROD vor jedem Einfügen mit Zeilenumbruch fragt.</li>
+        <li>Datum und Ergebnis der letzten Verbindung im Baum, um tote Einträge zu finden.</li>
+        <li>Keinen Importer gibt es für Royal TS und Remote Desktop Manager, die kein Exportformat veröffentlichen; übernehmen Sie diese Hosts über eine CSV-Tabelle. <q>Add many sessions…</q> erstellt Sessions aus einer eingefügten Liste oder aus Bereichen wie <code>10.0.0.1-20</code>.</li>
       </ul>
       <p>Was ein Verbindungsmanager überhaupt ist, steht in <a href="/de/articles/what-is-a-connection-manager">Was ist ein Verbindungsmanager?</a> Netzwerkgeräte bringen ihre eigenen Probleme mit: <a href="/de/docs/guides/network-engineer-ssh-serial-telnet">seriell, Telnet und Massenbefehle</a>.</p>
 
@@ -281,7 +283,7 @@ Host ams1-*
         <p>Nicht in der Session-Liste. Verwenden Sie, wo möglich, Schlüssel mit einem Agent, und legen Sie Passwörter im Schlüsselbund des Betriebssystems oder in einem Passwortmanager ab, per Name referenziert von den Sessions, die sie brauchen.</p>
       </section>
       <h2 id="sources">Quellen</h2>
-      <p data-i18n="fact" class="small muted">Quellen 1 bis 3 gelesen am 1. Dezember 2026, die übrigen an dem jeweils angegebenen Datum. Die Status von MyXterm stammen aus <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> vom selben Tag; <q>teilweise</q> heißt, dass es in der App funktioniert, aber noch nicht alle Abnahmekriterien erfüllt.</p>
+      <p data-i18n="fact" class="small muted">Quellen 1 bis 3 gelesen am 1. Dezember 2026; die übrigen an dem jeweils angegebenen Datum. Die Angaben zu MyXterm beschreiben Version 1.0.0. <a href="/de/docs/features">Funktionsstand nach ID</a> sagt, wie weit jede Funktion ist.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-ssh73">Release Notes zu OpenSSH 7.3 (Include, ProxyJump): <a href="https://www.openssh.org/txt/release-7.3">openssh.org/txt/release-7.3</a></li>
         <li id="s-sshconfig">OpenSSH <code>ssh_config(5)</code>: <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
@@ -301,7 +303,7 @@ Host ams1-*
         <li id="s-electerm">Repository und README von electerm, gelesen am 1. Dezember 2026: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
         <li id="s-remmina">Repository und README von Remmina, gelesen am 1. Dezember 2026: <a href="https://gitlab.com/Remmina/Remmina">gitlab.com/Remmina/Remmina</a></li>
       </ol>
-      <p class="updated">Zuletzt aktualisiert: <time datetime="2026-12-11">11.12.2026</time></p>
+      <p class="updated">Zuletzt aktualisiert: <time datetime="2026-12-26">26.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -313,12 +315,13 @@ Host ams1-*
           <h2 class="footer-h">Website</h2>
           <ul>
             <li><a href="/de/download">Download</a></li>
+            <li><a href="/de/features">Funktionen</a></li>
             <li><a href="/de/docs/">Doku</a></li>
             <li><a href="/de/alternatives">Vergleich</a></li>
             <li><a href="/de/free">Für immer kostenlos</a></li>
             <li><a href="/de/mobaxterm-alternative">MobaXterm-Alternative</a></li>
+            <li><a href="/de/articles/mobaxterm-for-mac">MobaXterm für Mac: Alternativen im Vergleich</a></li>
             <li><a href="/de/docs/guides/">Ratgeber</a></li>
-            <li><a href="/de/termius-securecrt-alternative">Alternative zu Termius, SecureCRT</a></li>
             <li><a href="/de/faq">FAQ</a></li>
             <li><a href="/de/news">News</a></li>
             <li><a href="/de/docs/changelog">Release Notes</a></li>
@@ -350,7 +353,7 @@ Host ams1-*
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       <p>PuTTY, Termius, Tabby, SecureCRT, Xshell, Royal TS, Remote Desktop Manager, mRemoteNG, Remmina, WindTerm, electerm und Windows Terminal sind Marken ihrer jeweiligen Inhaber; MyXterm steht mit keinem davon in Verbindung und wird von keinem unterstützt oder gesponsert. Sie werden nur genannt, um Kompatibilität und Unterschiede zu beschreiben.</p>
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-11">11.12.2026</time></p>
+      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

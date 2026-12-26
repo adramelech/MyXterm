@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>X11 forwarding on Windows: which X server to use | MyXterm</title>
+  <meta name="description" content="Show Linux programs from an SSH server on Windows: VcXsrv, X410, Xming, WSLg and MyXterm&#x27;s experimental X server, the settings and the risks.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/articles/x-server-windows-x11-forwarding">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/x-server-windows-x11-forwarding">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/x-server-windows-x11-forwarding">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:title" content="X11 forwarding on Windows: which X server to use | MyXterm">
+  <meta property="og:description" content="Show Linux programs from an SSH server on Windows: VcXsrv, X410, Xming, WSLg and MyXterm&#x27;s experimental X server, the settings and the risks.">
+  <meta property="og:url" content="https://myxterm.org/articles/x-server-windows-x11-forwarding">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="X11 forwarding on Windows: which X server to use | MyXterm">
+  <meta name="twitter:description" content="Show Linux programs from an SSH server on Windows: VcXsrv, X410, Xming, WSLg and MyXterm&#x27;s experimental X server, the settings and the risks.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm articles" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "X11 forwarding on Windows", "item": "https://myxterm.org/articles/x-server-windows-x11-forwarding"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "X11 forwarding on Windows: X servers, settings and what the remote side can see", "description": "Show Linux programs from an SSH server on Windows: VcXsrv, X410, Xming, WSLg and MyXterm's experimental X server, the settings and the risks.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/x-server-windows-x11-forwarding", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Windows have an X server?", "acceptedAnswer": {"@type": "Answer", "text": "Not for ordinary SSH sessions. WSL 2 brings one with WSLg, but only Linux programs inside WSL can use it. For PowerShell's ssh, PuTTY or MyXterm you need VcXsrv, X410, Xming or a client that brings its own."}}, {"@type": "Question", "name": "What does \"Can't open display\" mean?", "acceptedAnswer": {"@type": "Answer", "text": "The program on the server found no X display. Check that the X server runs on the PC, that DISPLAY was set there before you ran ssh, that you used -X or -Y, and that the server allows X11 forwarding and has xauth."}}, {"@type": "Question", "name": "Is X11 forwarding over SSH encrypted?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, between your PC and the server. Encryption doesn't limit what the remote program may do with your display, which is why the server has to be one you trust."}}, {"@type": "Question", "name": "Should I use ssh -X or ssh -Y on Windows?", "acceptedAnswer": {"@type": "Answer", "text": "-X is the more careful one, but it needs an X server with the SECURITY extension and xauth on the PC. X410 works only with -Y. Use -Y only for servers you would also trust with your keyboard."}}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/">MyXterm</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/alternatives">Compare</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/roadmap">Roadmap</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/ar/articles/x-server-windows-x11-forwarding" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/x-server-windows-x11-forwarding" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/x-server-windows-x11-forwarding" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/x-server-windows-x11-forwarding" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/x-server-windows-x11-forwarding" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/x-server-windows-x11-forwarding" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/x-server-windows-x11-forwarding" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/x-server-windows-x11-forwarding" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/x-server-windows-x11-forwarding" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/download">Download</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.</p><!-- coming:end -->
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / X11 forwarding on Windows</p>
+      <article class="doc guide">
+      <h1>X11 forwarding on Windows: X servers, settings and what the remote side can see</h1>
+      <p class="guide-meta">By Pavel Stegnii · Published <time datetime="2026-12-26">2026-12-26</time> · <a href="/articles/">All articles</a></p>
+      <div class="tldr">
+        <p><strong>Short answer.</strong> To see a server's graphical programs on Windows you need an X server on the PC and X11 forwarding in the SSH client. VcXsrv is free, X410 is paid and maintained by its vendor, WSLg covers Linux programs you run in WSL, and MyXterm 1.0.0 carries an experimental X server that is off by default. Whichever you pick, a program on the server may see and control your X windows, so forward X11 only from servers you trust.</p>
+      </div>
+
+      <p>In X11 the server is the part with the screen, so it runs on your PC, and the remote program is its client. SSH carries the traffic between them. This page compares the X servers, sets one up, and says what you allow when you switch it on.</p>
+
+      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#servers">X servers for Windows</a></li><li><a href="#setup">Set it up with ssh or PuTTY</a></li><li><a href="#see">What the server can see</a></li><li><a href="#wsl">WSLg</a></li><li><a href="#myxterm">MyXterm's X server</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="servers">X servers for Windows compared</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">X server</th><th scope="col">Price</th><th scope="col">State on 26 December 2026</th><th scope="col">Good for</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">VcXsrv <a class="src" href="#s-vcx">[1]</a></th><td data-label="Price">Free, open source</td><td data-label="State on 26 December 2026">Latest release 21.1.16.1 of 10 March 2025</td><td data-label="Good for">A free X server for any SSH client</td></tr>
+            <tr><th scope="row">X410 <a class="src" href="#s-x410">[2]</a></th><td data-label="Price">Paid; Microsoft Store or standalone</td><td data-label="State on 26 December 2026">Version 5 announced in June 2026</td><td data-label="Good for">Daily use, high-resolution screens, support from a vendor</td></tr>
+            <tr><th scope="row">Xming <a class="src" href="#s-xming">[3]</a></th><td data-label="Price">From £10 for a year of current releases, private use; the free release is from May 2007</td><td data-label="State on 26 December 2026">Website release 7.7.1.34 of 6 December 2026</td><td data-label="Good for">People who already use it with PuTTY</td></tr>
+            <tr><th scope="row">WSLg <a class="src" href="#s-wslg">[4]</a></th><td data-label="Price">Part of WSL 2</td><td data-label="State on 26 December 2026">Windows 11, or Windows 10 build 19044 and later <a class="src" href="#s-wslgui">[5]</a></td><td data-label="Good for">Linux programs that run in WSL</td></tr>
+            <tr><th scope="row">MobaXterm <a class="src" href="#s-moba">[6]</a></th><td data-label="Price">Part of the program</td><td data-label="State on 26 December 2026">Built in</td><td data-label="Good for">X11 without setup, if you use MobaXterm anyway</td></tr>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[12]</a></th><td data-label="Price">Free, open source</td><td data-label="State on 26 December 2026">Experimental, off by default</td><td data-label="Good for">Trying it out with servers you trust</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>If your work depends on X11 every day, X410 or MobaXterm is the better choice at the moment. MyXterm's own X server is experimental; it was tried on Windows 11 and Windows 10 with xterm, xeyes and xclock, not with large programs.</p>
+
+      <h2 id="setup">Set it up: X server, server side, client</h2>
+      <ol>
+      <li><strong>On the server</strong>, <code>sshd_config</code> needs <code>X11Forwarding yes</code> (the OpenSSH default is <code>no</code> <a class="src" href="#s-sshd">[7]</a>) and the <code>xauth</code> program must be installed. Reload <code>sshd</code> after a change.</li>
+      <li><strong>On the PC</strong>, start the X server. In VcXsrv's XLaunch choose <q>Multiple windows</q>, display number 0 and <q>Start no client</q>. Leave <q>Disable access control</q> unticked, and don't let Windows Defender Firewall open the program to the network.</li>
+      <li><strong>In PowerShell</strong>, tell <code>ssh</code> where the X server listens and connect:</li>
+      </ol>
+      <pre data-i18n="skip"><code>$env:DISPLAY = "127.0.0.1:0.0"
+ssh -Y admin@build01.example.com</code></pre>
+      <p>In that session, <code>echo $DISPLAY</code> should print something like <code>localhost:10.0</code>. Don't set it yourself there. Then start a small program such as <code>xclock</code>.</p>
+      <p><strong>PuTTY:</strong> tick <q>Enable X11 forwarding</q> under Connection › SSH › X11 before you open the session <a class="src" href="#s-putty">[8]</a>.</p>
+      <p><strong>Slow windows?</strong> OpenSSH 9.5 added a protection that hides the timing of key presses, and X410's vendor reports that it makes forwarded windows lag. For one trusted host you can switch it off with <code>-o ObscureKeystrokeTiming=no</code> <a class="src" href="#s-x410ssh">[9]</a>.</p>
+
+      <h2 id="see">What a program on the server can see and do</h2>
+      <p>X11 was designed for programs that trust each other. The OpenSSH manual says that anyone who can bypass file permissions on the server, root for example, can reach your display through the forwarded connection and may then watch your keystrokes <a class="src" href="#s-ssh">[10]</a>.</p>
+      <ul>
+      <li><strong>Untrusted, <code>ssh -X</code>:</strong> remote programs are held back by the X SECURITY extension, and access ends after 20 minutes <a class="src" href="#s-sshcfg">[11]</a>. X410's vendor says <code>-X</code> can't be used with X410 <a class="src" href="#s-x410ssh">[9]</a>.</li>
+      <li><strong>Trusted, <code>ssh -Y</code>:</strong> remote programs get full access to the display <a class="src" href="#s-sshcfg">[11]</a>. They can read what is typed in other X windows and send input to them.</li>
+      </ul>
+      <p>So keep X11 forwarding per host, never under <code>Host *</code>, and never on a server that people you don't know can administer.</p>
+
+      <h2 id="wsl">WSLg: when it is enough</h2>
+      <p>WSLg shows Linux programs that run in WSL 2 as Windows windows, with no X server to install <a class="src" href="#s-wslg">[4]</a>. It sets <code>DISPLAY</code> inside the Linux distribution, so <code>ssh -X</code> typed in a WSL shell has a display to forward to. MyXterm for Windows can't reach WSLg's X server.</p>
+
+      <h2 id="myxterm">MyXterm's own X server (experimental)</h2>
+      <p data-i18n="fact">MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Windows and Linux. Everything below is in version 1.0.0.</p>
+      <p data-i18n="fact">MyXterm for Windows works with an X server you already run on <code>localhost:0</code>. From version 1.0.0 it can also start its own <a class="src" href="#s-mx">[12]</a>:</p>
+      <ul data-i18n="fact">
+      <li><strong>Off until you switch it on</strong> for one session: Edit session › Advanced › X11 forwarding › <q>MyXterm's own X server (experimental)</q>. It needs MyXterm's SSH engine.</li>
+      <li><strong>In the .zip and the .msi, not in the Microsoft Store version.</strong> The Store version shows no such option.</li>
+      <li><strong>What you allow:</strong> a program on the remote server can see this computer's screen. It can open a window without a title that covers the screen and looks like the Windows sign-in, and it gets what you type there. If a sign-in screen appears and you didn't lock the PC, press Ctrl+Alt+Del first: only Windows answers that.</li>
+      <li><strong>What is fenced off:</strong> the X server runs as a separate program that Windows keeps from your files, clipboard, registry and network. That doesn't protect the screen, and files on FAT and exFAT drives have no such protection.</li>
+      <li><strong>PROD asks each time,</strong> and after an automatic reconnect the X server stays off until you reconnect by hand.</li>
+      <li><strong>Missing:</strong> sound, the clipboard, 3D (OpenGL), and keyboard layouts other than US, UK, German and French.</li>
+      </ul>
+      <p data-i18n="fact"><strong>Tried</strong> on Windows 11 and Windows 10 (1809) from the <code>.zip</code>, with xterm, xeyes and xclock. <strong>Not tried:</strong> large programs, several screens, the copy that the <code>.msi</code> installs, and VcXsrv, X410 or Xming together with MyXterm. On a Mac you need XQuartz instead: <a href="/articles/x11-forwarding-macos-26-xquartz">X11 forwarding on macOS 26</a>. For the rest of MyXterm on Windows see <a href="/articles/myxterm-on-windows">the setup guide</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/download">Download MyXterm</a> <a class="btn" href="/docs/features">Features and status</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-1">
+        <h3 id="faq-xswx-1">Does Windows have an X server?</h3>
+        <p>Not for ordinary SSH sessions. WSL 2 brings one with WSLg, but only Linux programs inside WSL can use it. For PowerShell's ssh, PuTTY or MyXterm you need VcXsrv, X410, Xming or a client that brings its own.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-2">
+        <h3 id="faq-xswx-2">What does "Can't open display" mean?</h3>
+        <p>The program on the server found no X display. Check that the X server runs on the PC, that DISPLAY was set there before you ran ssh, that you used -X or -Y, and that the server allows X11 forwarding and has xauth.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-3">
+        <h3 id="faq-xswx-3">Is X11 forwarding over SSH encrypted?</h3>
+        <p>Yes, between your PC and the server. Encryption doesn't limit what the remote program may do with your display, which is why the server has to be one you trust.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-xswx-4">
+        <h3 id="faq-xswx-4">Should I use ssh -X or ssh -Y on Windows?</h3>
+        <p>-X is the more careful one, but it needs an X server with the SECURITY extension and xauth on the PC. X410 works only with -Y. Use -Y only for servers you would also trust with your keyboard.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">All read on 26 December 2026. Hosts and addresses in the examples are documentation addresses and <code>example.com</code>. MyXterm facts are from its changelog, user guide and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> for version 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-vcx">VcXsrv releases: <a href="https://github.com/marchaesen/vcxsrv/releases">github.com/marchaesen/vcxsrv/releases</a></li>
+        <li id="s-x410">X410 home page and news: <a href="https://x410.dev/">x410.dev</a></li>
+        <li id="s-xming">Xming, releases and donations: <a href="http://www.straightrunning.com/XmingNotes/">straightrunning.com/XmingNotes</a></li>
+        <li id="s-wslg">WSLg README: <a href="https://github.com/microsoft/wslg">github.com/microsoft/wslg</a></li>
+        <li id="s-wslgui">Microsoft Learn, Linux GUI apps on WSL: <a href="https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps">learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps</a></li>
+        <li id="s-moba">MobaXterm features: <a href="https://mobaxterm.mobatek.net/features.html">mobaxterm.mobatek.net/features.html</a></li>
+        <li id="s-sshd">OpenSSH, <code>sshd_config</code> manual page: <a href="https://man.openbsd.org/sshd_config">man.openbsd.org/sshd_config</a></li>
+        <li id="s-putty">PuTTY manual, X11 forwarding: <a href="https://the.earth.li/~sgtatham/putty/0.83/htmldoc/Chapter3.html">the.earth.li/~sgtatham/putty/0.83/htmldoc/Chapter3.html</a></li>
+        <li id="s-x410ssh">X410 cookbook, X11 forwarding with the built-in Windows <code>ssh</code>: <a href="https://x410.dev/cookbook/built-in-ssh-x11-forwarding-in-powershell-or-windows-command-prompt/">x410.dev/cookbook</a></li>
+        <li id="s-ssh">OpenSSH, <code>ssh</code> manual page (<code>-X</code>, <code>-Y</code>): <a href="https://man.openbsd.org/ssh">man.openbsd.org/ssh</a></li>
+        <li id="s-sshcfg">OpenSSH, <code>ssh_config</code> manual page (<code>ForwardX11Trusted</code>, <code>ForwardX11Timeout</code>): <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-mx">MyXterm user guide, X11 forwarding: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/X11_FORWARDING.md">docs/user/X11_FORWARDING.md</a></li>
+      </ol>
+      <p class="updated">Last updated <time datetime="2026-12-26">2026-12-26</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Free and open source forever. No accounts. No telemetry.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/download">Download</a></li>
+            <li><a href="/docs/">Docs</a></li>
+            <li><a href="/alternatives">Compare</a></li>
+            <li><a href="/free">Free forever</a></li>
+            <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/articles/">Articles</a></li>
+            <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
+            <li><a href="/roadmap">Roadmap</a></li>
+            <li><a href="/docs/security">Security</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repository</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Security policy</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Language">
+          <h2 class="footer-h">Language</h2>
+          <ul><li><a href="/articles/x-server-windows-x11-forwarding" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/ar/articles/x-server-windows-x11-forwarding" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/x-server-windows-x11-forwarding" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/x-server-windows-x11-forwarding" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/x-server-windows-x11-forwarding" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/x-server-windows-x11-forwarding" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/x-server-windows-x11-forwarding" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/x-server-windows-x11-forwarding" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/x-server-windows-x11-forwarding" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/x-server-windows-x11-forwarding" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden and KeePassXC are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
+      <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-26">2026-12-26</time></p>
+    </div>
+  </footer>
+</body>
+</html>

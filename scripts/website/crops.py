@@ -42,7 +42,7 @@ FRAMES = {
 # Single captures that need a tighter frame than their system's (system, name): rectangle in the raw capture.
 # windows terminal-split-dark: a Windows "Run" box covers the bottom left; keep the rows above it.
 EXCEPTIONS = {('windows', 'terminal-split-dark'): (1, 1, 1120, 578)}
-# Captures not copied into the site (system, name): why. The macOS set is kept whole (docs/screenshots uses it).
+# Captures not copied into the site (system, name): why. 
 SKIP = {
     ('linux', 'editor-dark'): 'no page shows it',
     ('linux', 'hosts-high-contrast'): 'no page shows it',
@@ -54,15 +54,33 @@ SKIP = {
     ('windows', 'hosts-high-contrast'): 'no page shows it',
     ('windows', 'settings-dark'): 'no page shows it',
     ('windows', 'terminal-highlight-dark'): 'no page shows it',
+    ('linux', 'hostkey-dark'): 'shows a real login',
+    ('linux', 'files-dark'): 'shows a real login',
+    ('linux', 'commander-dark'): 'shows a real login',
+    ('linux', 'prod-strip-dark'): 'shows a real login',
+    ('macos', 'hostkey-dark'): 'shows a real login and address',
+    ('macos', 'files-dark'): 'shows a real login and address',
+    ('macos', 'commander-dark'): 'shows a real login and address',
+    ('macos', 'prod-strip-dark'): 'shows a real login and address',
 }
 
 # Owner captures (macOS, 1494 or 1694 px wide): cut off the Sessions sidebar (x < 260), which lists private session
-# names, and the command bar above the tabs (it would start mid-word); keep the window from the tab bar down.
+# names, and everything above the remote desktop (tabs and strip name the address and the login).
 OWNER = {
-    'rdp-windows': ('mac-rdp-windows-split.png', (260, 36, 1434, 1039)),
-    'rdp-linux': ('mac-rdp-linux-split.png', (260, 36, 1434, 1039)),
-    'ssh-files': ('mac-ssh-files.png', (260, 36, 1234, 651)),
-    'ssh-commander': ('mac-ssh-commander.png', (260, 36, 1234, 651)),
+    'rdp-windows': ('mac-rdp-windows-split.png', (260, 99, 1434, 952)),
+    'rdp-linux': ('mac-rdp-linux-split.png', (260, 126, 1434, 925)),
+}
+# Addresses that were published with a real login or a private address in the picture. Other sites link to them, so
+# they stay, with the picture of the invented hosts that shows the same thing.
+KEPT_ADDRESSES = {
+    'website/assets/shots1120/files-dark.png': 'v1-workstation-dark',
+    'website/assets/shots1120/commander-dark.png': 'v1-compare-dark',
+    'website/assets/shots1120/prod-strip-dark.png': 'v1-split-prod-dark',
+    'website/assets/remote/ssh-files.png': 'v1-workstation-dark',
+    'website/assets/remote/ssh-commander.png': 'v1-compare-dark',
+    'docs/screenshots/files-dark.png': 'v1-workstation-dark',
+    'docs/screenshots/commander-dark.png': 'v1-compare-dark',
+    'docs/screenshots/prod-strip-dark.png': 'v1-split-prod-dark',
 }
 
 # Copies of imported files under other names: destination: source (paths under the repository).
@@ -76,8 +94,9 @@ EXTRA = {
     'docs/screenshots/close-confirm-dark.png': 'website/assets/os/windows-prod-strip-dark.png',
 }
 
-# Open Graph card (the share image of every page): 1200 x 630 from the top left of the live SSH and SFTP capture.
-OG = ('website/assets/remote/ssh-files.png', (0, 0, 1200, 630), 'website/assets/og-card.png')
+# Open Graph card (the share image of every page): 588 rows of the workstation capture from the tab bar down at native scale, with a
+# plain margin up to 1200 x 630.
+OG = ('v1-workstation-dark', (0, 36, 1120, 588), 'website/assets/og-card.png')
 
 # Detail crops of the macOS captures in shots1120: name: source, rectangle (left, top, width, height).
 CROPS = {
@@ -92,8 +111,10 @@ CROPS = {
     'hosts-theme-light': ('hosts-light', (624, 176, 348, 200)),
     'hosts-theme-high-contrast': ('hosts-high-contrast', (624, 176, 348, 200)),
     'hosts-theme-dark': ('hosts-dark', (624, 176, 348, 200)),
-    'hostkey-detail': ('hostkey-dark', (418, 106, 546, 266)),
-    'files-detail': ('files-dark', (260, 36, 760, 420)),
+    # Release 1.0.0, invented hosts (the v1-* captures). Pages use the WebP copy (cwebp -q 90) with the PNG as fallback.
+    'v1-workstation-detail-dark': ('v1-workstation-dark', (260, 36, 760, 420)),
+    'v1-workstation-detail-light': ('v1-workstation-light', (260, 36, 760, 420)),
+    'v1-hosts-detail': ('v1-hosts-dark', (264, 372, 720, 300)),
 }
 
 try:
@@ -153,9 +174,19 @@ def import_captures(base):
     for dest, src in EXTRA.items():
         if (REPO / src).exists():
             crop(REPO / src, None, REPO / dest)
-    src, rect, dest = OG
-    if (REPO / src).exists():
-        crop(REPO / src, rect, REPO / dest)
+
+
+def share_card():
+    stem, rect, dest = OG
+    crop(NEW / f'{stem}.png', rect, REPO / dest)
+    if Image:
+        with Image.open(REPO / dest) as im:
+            card = Image.new('RGB', (1200, 630), '#0e0f12')
+            card.paste(im.convert('RGB'), ((1200 - im.width) // 2, (630 - im.height) // 2))
+        card.save(REPO / dest, optimize=True)
+    else:
+        subprocess.run(['sips', '-p', '630', '1200', '--padColor', '0E0F12', str(REPO / dest)], check=True,
+                       stdout=subprocess.DEVNULL)
 
 
 def main(argv):
@@ -172,6 +203,9 @@ def main(argv):
             print(f'skip {name}: no source')
             continue
         crop(src, rect, OUT / f'{name}.png')
+    for dest, stem in KEPT_ADDRESSES.items():
+        crop(NEW / f'{stem}.png', None, REPO / dest)
+    share_card()
 
 
 if __name__ == '__main__':

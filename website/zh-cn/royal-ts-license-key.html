@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Royal TS 和 Royal TSX 的价格、免费版限制与免费替代品">
   <meta name="twitter:description" content="Royal TS Lite 最多支持 10 个连接；许可证 €49。MyXterm 是适用于 Windows、macOS 和 Linux 的免费开源 SSH 和 SFTP 连接管理器。">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "永久免费", "item": "https://myxterm.org/zh-cn/free"}, {"@type": "ListItem", "position": 3, "name": "Royal TS 价格", "item": "https://myxterm.org/zh-cn/royal-ts-license-key"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Royal TS 多少钱？", "acceptedAnswer": {"@type": "Answer", "text": "Royal Apps 列出免费的 Lite 模式，最多 10 个连接、10 个凭据和 1 个文档，以及 €49 的 Single User 许可证，无需订阅（2026年12月6日核对）。"}}, {"@type": "Question", "name": "MyXterm 有连接数限制吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有。MyXterm 没有 Lite 模式，也没有任何上限；它的会话树按 10,000 个已保存的会话设计。"}}, {"@type": "Question", "name": "MyXterm 能导入 Royal TS 文档吗？", "acceptedAnswer": {"@type": "Answer", "text": "暂时没有。Royal TS 导入功能已列入计划。目前 MyXterm 可以导入 OpenSSH 配置，以及 MobaXterm、PuTTY 和 SecureCRT 的会话。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Royal TS 多少钱？", "acceptedAnswer": {"@type": "Answer", "text": "Royal Apps 列出免费的 Lite 模式，最多 10 个连接、10 个凭据和 1 个文档，以及 €49 的 Single User 许可证，无需订阅（2026年12月6日核对）。"}}, {"@type": "Question", "name": "MyXterm 有连接数限制吗？", "acceptedAnswer": {"@type": "Answer", "text": "没有。MyXterm 没有 Lite 模式，也没有任何上限；它的会话树按 10,000 个已保存的会话设计。"}}, {"@type": "Question", "name": "MyXterm 能导入 Royal TS 文档吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。Royal TS 文档格式未公开。可以用连接的 CSV 表格，.rdp 文件、RDCMan、PuTTY 和 ~/.ssh/config 也可以。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -68,11 +69,12 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/royal-ts-license-key" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/royal-ts-license-key" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/royal-ts-license-key" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/royal-ts-license-key" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/royal-ts-license-key" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/royal-ts-license-key" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/royal-ts-license-key" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/royal-ts-license-key" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/royal-ts-license-key" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/free">永久免费</a> / Royal TS 价格</p>
       <h1>Royal TS 和 Royal TSX 价格：免费 Lite 的限制与免费替代品</h1>
@@ -103,35 +105,37 @@
         <table class="stack">
           <thead><tr><th scope="col">方面</th><th scope="col">Royal TS / TSX（据 Royal Apps）</th><th scope="col">MyXterm 目前</th></tr></thead>
           <tbody>
-            <tr><th scope="row">应用</th><td data-label="Royal TS / TSX（据 Royal Apps）">Windows 版 Royal TS、macOS 版 Royal TSX、iOS 版 Royal TSi、Android 版 Royal TSD；文档可在四者之间通用 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm 目前">macOS、Windows 和 Linux <span class="st st-partial">部分完成</span> <span class="id">APP-001</span></td></tr>
-            <tr><th scope="row">连接类型</th><td data-label="Royal TS / TSX（据 Royal Apps）">远程桌面、终端（SSH 和 Telnet）、VNC、Web、文件传输、TeamViewer、VMware、Hyper-V、Windows 事件、服务和进程、PowerShell 等 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm 目前">SSH（内置引擎或系统 OpenSSH）、Telnet、带 BREAK 和厂商预设的串口、mosh；标签页和拆分窗格 <span class="st st-partial">部分完成</span> <span class="id">SSH-013</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span> <span class="id">TERM-004</span></td></tr>
-            <tr><th scope="row">远程桌面</th><td data-label="Royal TS / TSX（据 Royal Apps）">远程桌面和 VNC 连接类型 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm 目前">RDP 在内置标签页中 <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>；VNC 自 0.1.3 起在内置标签页中 <span class="st st-in_progress">进行中</span> <span class="id">PROTO-004</span>；可选用系统客户端 <span class="st st-partial">部分完成</span> <span class="id">SESS-111</span></td></tr>
-            <tr><th scope="row">凭据</th><td data-label="Royal TS / TSX（据 Royal Apps）">凭据对象可关联到连接和文件夹，并从文件夹继承；支持 LastPass 和 KeePass 凭据 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm 目前">只保存在系统钥匙串中：macOS 钥匙串、Windows 凭据管理器、Linux Secret Service <span class="st st-partial">部分完成</span> <span class="id">VAULT-001</span></td></tr>
-            <tr><th scope="row">团队</th><td data-label="Royal TS / TSX（据 Royal Apps）">共享不含个人凭据的连接列表；通过网络共享或云存储同步文档；Royal Server 可托管文档 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm 目前">无：仅限桌面端，没有同步、共享密码库或移动应用</td></tr>
-            <tr><th scope="row">SFTP</th><td data-label="Royal TS / TSX（据 Royal Apps）">文件传输连接 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm 目前">文件面板使用 SSH 标签页自己的连接，另有双栏的“Commander” <span class="st st-partial">部分完成</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span></td></tr>
+            <tr><th scope="row">应用</th><td data-label="Royal TS / TSX（据 Royal Apps）">Windows 版 Royal TS、macOS 版 Royal TSX、iOS 版 Royal TSi、Android 版 Royal TSD；文档可在四者之间通用 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm 目前">macOS、Windows 和 Linux</td></tr>
+            <tr><th scope="row">连接类型</th><td data-label="Royal TS / TSX（据 Royal Apps）">远程桌面、终端（SSH 和 Telnet）、VNC、Web、文件传输、TeamViewer、VMware、Hyper-V、Windows 事件、服务和进程、PowerShell 等 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm 目前">SSH（内置引擎或系统 OpenSSH）、Telnet、带 BREAK 和厂商预设的串口、mosh；标签页、拆分窗格和独立窗口中的标签页</td></tr>
+            <tr><th scope="row">远程桌面</th><td data-label="Royal TS / TSX（据 Royal Apps）">远程桌面和 VNC 连接类型 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm 目前">RDP 和 VNC 可在标签页中打开，或在系统的程序中打开。RDP 支持剪贴板，声音和共享文件夹在你打开后可用；VNC 目前还没有剪贴板和文件传输</td></tr>
+            <tr><th scope="row">凭据</th><td data-label="Royal TS / TSX（据 Royal Apps）">凭据对象可关联到连接和文件夹，并从文件夹继承；支持 LastPass 和 KeePass 凭据 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm 目前">只保存在系统钥匙串中：macOS 钥匙串、Windows 凭据管理器、Linux Secret Service</td></tr>
+            <tr><th scope="row">团队</th><td data-label="Royal TS / TSX（据 Royal Apps）">共享不含个人凭据的连接列表；通过网络共享或云存储同步文档；Royal Server 可托管文档 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm 目前">没有：没有共享文档，也没有移动应用。你自己的电脑可以通过你选择的文件夹共享会话</td></tr>
+            <tr><th scope="row">SFTP</th><td data-label="Royal TS / TSX（据 Royal Apps）">文件传输连接 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm 目前">使用 SSH 标签页自身连接的 SFTP 面板和双面板 Commander，支持暂停、续传和预览；FTP、FTPS 和 S3</td></tr>
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact" class="small muted">MyXterm 一列的资料来源：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>，2026年12月16日：<q>部分完成</q>表示可用但不完整，<q>计划中</q>表示尚未实现。</p>
+      <p data-i18n="fact" class="small muted">MyXterm 列：1.0.0 版，2026年12月27日。<a href="/zh-cn/docs/features">按 ID 查看功能状态</a>说明每项功能做到了什么程度。</p>
 
       <h2 id="stay">什么时候 Royal TS 是更好的选择？</h2>
       <ul data-i18n="fact">
-        <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>你一天中的大部分时间都在用 RDP 或 VNC。</strong>Royal TS 可内嵌这些会话；MyXterm 自带的 RDP 标签页是默认方式，但仍是部分完成，其 VNC 标签页是 0.1.3 新增的，正在进行中，且只在 macOS 上手动试用过。</li>
+        <li><strong>你一天的大部分工作是 RDP 或 VNC。</strong>MyXterm 在标签页中打开两者，但没有 Remote Desktop Gateway，只支持一个显示器，VNC 中也没有剪贴板。</li>
         <li><strong>你在一个地方管理 Windows 服务器。</strong>Hyper-V、服务、事件、进程和 PowerShell 这些连接类型，MyXterm 里都没有对应的功能。</li>
         <li><strong>你的团队要共享文档</strong>，通过文件共享、云存储或 Royal Server。</li>
         <li><strong>你需要移动端应用。</strong>MyXterm 没有。</li>
       </ul>
 
       <h2 id="move">如何把 Royal TS 连接迁移到 MyXterm？</h2>
-      <p data-i18n="fact">Royal TS 导入器 <span class="st st-planned" data-scope="part">计划中</span> <span class="id">SESS-008</span>，尚未实现。上线后，它只会带入连接和凭据名称，绝不带入密码；你需要重新输入机密，它们会存入系统钥匙串。在此之前：</p>
-      <ul data-i18n="fact">
-        <li><code>~/.ssh/config</code> 中的 SSH 主机现在就可以导入 <span class="st st-partial">部分完成</span> <span class="id">SSH-011</span>，如果你在那里保存了 MobaXterm、PuTTY 和 SecureCRT 会话，它们也可以导入。</li>
-        <li>可以在 MyXterm 中创建 RDP 和 VNC 会话；两者默认都在内置标签页中打开。</li>
-        <li>导入 RDCMan 文件以及 <code>.rdp</code> / <code>.vnc</code> 文件 <span class="st st-planned">计划中</span> <span class="id">SESS-120</span>；CSV 和 JSON <span class="st st-planned">计划中</span> <span class="id">SESS-007</span>。</li>
-      </ul>
+      <p data-i18n="fact">没有针对 Royal TS 文档的导入器：其格式未公开。用表格即可：</p>
+      <ol data-i18n="fact">
+        <li>制作一个 CSV 表格，列名如 <code>Label</code>、<code>Groups</code>、<code>Hostname/IP</code>、<code>Protocol</code>、<code>Port</code> 和 <code>Username</code>。</li>
+        <li>在 MyXterm 中依次选择“主机”、“导入”、CSV 表格，在按下“导入”前先阅读摘要。</li>
+        <li>同时以 <code>.rdp</code> 文件、Remote Desktop Connection Manager、PuTTY 或 <code>~/.ssh/config</code> 保存的连接，可以从那里导入。</li>
+        <li>密码不会被读取。在 MyXterm 中输入一次，它们就会存入系统钥匙串。</li>
+      </ol>
+
 
       <h2 id="download">下载 MyXterm</h2>
-      <p data-i18n="fact"><data class="rel" value="v0.1.5">v0.1.5</data> 可在 Windows、macOS 和 Linux 上运行；它目前还做不到的事，见<a href="/zh-cn/docs/changelog#v0.1.0-limitations">发行说明</a>。</p>
+      <p data-i18n="fact"><data class="rel" value="v0.1.5">v0.1.5</data> 可在 Windows、macOS 和 Linux 上运行；它目前还做不到的事见<a href="/zh-cn/docs/changelog#v1.0.0-limitations">发行说明</a>。</p>
       <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">免费下载 MyXterm</a></p>
 
       <h2 id="faq">常见问题</h2>
@@ -145,7 +149,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-royalkey-4">
         <h3 id="faq-royalkey-4">MyXterm 能导入 Royal TS 文档吗？</h3>
-        <p>暂时没有。Royal TS 导入功能已列入计划。目前 MyXterm 可以导入 OpenSSH 配置，以及 MobaXterm、PuTTY 和 SecureCRT 的会话。</p>
+        <p>不能。Royal TS 文档格式未公开。可以用连接的 CSV 表格，.rdp 文件、RDCMan、PuTTY 和 <code>~/.ssh/config</code> 也可以。</p>
       </section>
 
       <h2 id="sources">来源</h2>
@@ -158,7 +162,7 @@
       <ul data-i18n="fact">
         <li><a href="/zh-cn/royal-ts-alternative">Royal TS 替代品：完整对比</a>和 <a href="/zh-cn/articles/what-is-a-connection-manager">什么是连接管理器？</a></li>
       </ul>
-      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p data-i18n="fact" class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -169,12 +173,13 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -206,7 +211,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Royal TS、Royal TSX、Royal TSi、Royal TSD、Royal Server 和 Royal Apps 是其各自所有者的商标；MyXterm 与它们均无关联，也未获其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
     </div>
   </footer>
 </body>

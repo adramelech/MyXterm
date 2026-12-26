@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="לקוח SSH ל־Mac ול־Linux עם SFTP ולשוניות | MyXterm">
   <meta name="twitter:description" content="לקוח SSH ומנהל SSH חינמי ובקוד פתוח ל־Mac ול־Linux: לשוניות וחלוניות מפוצלות, SFTP, jump hosts, tunnels, קונסולות טוריות, סודות במאגר הסיסמאות של המערכת.">
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="ראשי">
         <ul>
+          <li><a href="/he/features">יכולות</a></li>
           <li><a href="/he/docs/">תיעוד</a></li>
           <li><a href="/he/articles/">מאמרים</a></li>
           <li><a href="/he/alternatives" aria-current="true">השוואה</a></li>
@@ -68,49 +69,53 @@
       <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/ssh-client-mac-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/ssh-client-mac-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/ssh-client-mac-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/ssh-client-mac-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/ssh-client-mac-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/ssh-client-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/ssh-client-mac-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/ssh-client-mac-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/ssh-client-mac-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/he/download">הורדה</a>
-      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/features">יכולות</a><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 מתוכננת ל־27 בדצמבר 2026. הדפים כאן כבר מתארים אותה. עד אז אפשר להוריד את 0.1.5, שעדיין אין בה את כל מה שמוצג כאן.</p><!-- coming:end -->
       <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
       <h1>לקוח <bdi dir="ltr">SSH</bdi> ל־<bdi dir="ltr">Mac</bdi> ול־<bdi dir="ltr">Linux</bdi>, עם <bdi dir="ltr">SFTP</bdi>, לשוניות ו־<bdi dir="ltr">tunnels</bdi></h1>
       
       <p data-i18n="fact" class="lede"><bdi dir="ltr">MyXterm</bdi> הוא לקוח <bdi dir="ltr">SSH</bdi> ומנהל <bdi dir="ltr">SSH</bdi> חינמי ובקוד פתוח ל־<bdi dir="ltr">Mac</bdi> ול־<bdi dir="ltr">Linux</bdi>, וגם ל־<bdi dir="ltr">Windows</bdi>: מסוף מרובה <bdi dir="ltr">sessions</bdi> עם לשוניות, חלוניות מפוצלות ו־<bdi dir="ltr">SFTP</bdi>. הוא מרכז את ה־<bdi dir="ltr">hosts</bdi> השמורים, ה־<bdi dir="ltr">jump hosts</bdi>, ה־<bdi dir="ltr">tunnels</bdi>, הקונסולות הטוריות והעברות הקבצים באפליקציה אחת שמתאימה למקלדת, ולכן אין צורך בכלי <bdi dir="ltr">Windows</bdi> מעל <bdi dir="ltr">Wine</bdi> או בחמישה כלים נפרדים.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> היא הגרסה היציבה הנוכחית. גרסאות <bdi dir="ltr">macOS</bdi> חתומות ומאושרות ב־<bdi dir="ltr">Apple (notarized)</bdi>; גרסאות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> עדיין לא חתומות דיגיטלית.</strong></span> <span>מפותח ורץ ב־<bdi dir="ltr">macOS (Apple silicon)</bdi></span> <span>נבדק ב־<bdi dir="ltr">Linux</bdi> ב־<bdi dir="ltr">Ubuntu</bdi>, ונבדק להתקנה ב־10 הפצות</span> <span><a href="/he/docs/changelog#v0.1.0-limitations">מגבלות ידועות</a></span></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> היא הגרסה היציבה הנוכחית. גרסאות <bdi dir="ltr">macOS</bdi> חתומות ומאושרות <bdi dir="ltr">(notarized)</bdi>; גרסאות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> עדיין לא חתומות דיגיטלית.</strong></span> <span>מפותח ורץ ב־<bdi dir="ltr">macOS (Apple silicon)</bdi></span> <span><bdi dir="ltr">Linux</bdi> נבדק ב־<bdi dir="ltr">Ubuntu</bdi>, וההתקנה נבדקה ב־10 הפצות</span> <span><a href="/he/docs/changelog#v1.0.0-limitations">מגבלות ידועות</a></span></p>
 
       <figure class="detail-figure"><a class="zoom detail-frame" href="/assets/shots1120/terminal-split-dark.png"><img src="/assets/crops/split-detail.png" width="760" height="180" alt="שתי חלוניות zsh מקומיות זו לצד זו, לכל אחת פס זהות משלה."></a><figcaption>מסופים מפוצלים ב־<bdi dir="ltr">macOS</bdi>. נתוני הדגמה סינתטיים. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
 
       <h2 id="ssh">לקוח <bdi dir="ltr">SSH</bdi></h2>
       <ul data-i18n="fact">
-        <li>השתמשו ב־<bdi dir="ltr">OpenSSH</bdi> של המערכת (הקובץ <code>~/.ssh/config</code>, ה־<bdi dir="ltr">agent</bdi> והמפתחות שלכם עובדים כמו במסוף), או במנוע ה־<bdi dir="ltr">SSH</bdi> המובנה עם כניסה בתוך החלונית: סיסמה, <bdi dir="ltr">keyboard-interactive</bdi> ו־<bdi dir="ltr">MFA</bdi>, מפתחות, <bdi dir="ltr">agent</bdi>.</li>
+        <li>השתמשו ב־<bdi dir="ltr">OpenSSH</bdi> של המערכת שלכם (ה־<code>~/.ssh/config</code>, ה־<bdi dir="ltr">agent</bdi> והמפתחות שלכם עובדים כמו במסוף), או במנוע ה־<bdi dir="ltr">SSH</bdi> המובנה עם כניסה בתוך החלונית: סיסמה, <bdi dir="ltr">keyboard-interactive</bdi> ו־<bdi dir="ltr">MFA</bdi>, קודים חד־פעמיים מה־<bdi dir="ltr">keychain</bdi>, מפתחות (גם של <bdi dir="ltr">PuTTY</bdi>), תעודות ו־<bdi dir="ltr">agents</bdi>.</li>
         <li>כרטיס <bdi dir="ltr">host key</bdi> עם ה־<bdi dir="ltr">fingerprint</bdi> בחיבור הראשון; <bdi dir="ltr">host key</bdi> ששונה עוצר את החיבור לגמרי.</li>
         <li><bdi dir="ltr">Jump hosts</bdi> (שרשראות <bdi dir="ltr">ProxyJump</bdi>), מוצגים כשרשרת <bdi dir="ltr">hops</bdi> בכרטיסי ה־<bdi dir="ltr">hosts</bdi> ובשורת המצב.</li>
         <li><bdi dir="ltr">proxies</bdi> מסוג <bdi dir="ltr">SOCKS5</bdi>, <bdi dir="ltr">HTTP CONNECT</bdi> ו־<bdi dir="ltr">proxy-command</bdi> לפני ה־<bdi dir="ltr">hop</bdi> הראשון.</li>
         <li>הפניית <bdi dir="ltr">X11</bdi>, לא מהימנה כברירת מחדל; <bdi dir="ltr">MyXterm</bdi> מוצא את <bdi dir="ltr">XQuartz</bdi> ב־<bdi dir="ltr">Mac</bdi> ואת <bdi dir="ltr">Xorg</bdi> או <bdi dir="ltr">XWayland</bdi> ב־<bdi dir="ltr">Linux</bdi>.</li>
         <li>לשונית מפתחות <bdi dir="ltr">SSH</bdi>: יצירת מפתחות <bdi dir="ltr">Ed25519</bdi>, <bdi dir="ltr">ECDSA</bdi> או <bdi dir="ltr">RSA</bdi>, הצגת המפתחות של ה־<bdi dir="ltr">agent</bdi>, ניקוי <bdi dir="ltr">known hosts</bdi> והתקנת מפתח ציבורי ב־<bdi dir="ltr">host</bdi>.</li>
         <li>התחברות מחדש באותה חלונית אחרי ניתוק, עם היסטוריית הגלילה נשמרת.</li>
-        <li>מאגר <bdi dir="ltr">sessions</bdi> שמורים שתוכנן ליותר מ־10,<bdi dir="ltr">000 hosts</bdi>, עם תיקיות, סביבות <bdi dir="ltr">(PROD, staging, lab)</bdi>, מועדפים, חיפוש וייבוא מ־<code>~/.ssh/config</code>, מ־<bdi dir="ltr">PuTTY</bdi>, מ־<bdi dir="ltr">SecureCRT</bdi> ומ־<bdi dir="ltr">MobaXterm</bdi> (<bdi dir="ltr">Royal</bdi>&nbsp;<bdi dir="ltr">TS</bdi> מתוכנן).</li>
+        <li>מאגר <bdi dir="ltr">sessions</bdi> שמורים שמתוכנן ליותר מ־10,<bdi dir="ltr">000 hosts</bdi>, עם תיקיות, סביבות <bdi dir="ltr">(PROD, staging, lab)</bdi>, מועדפים, חיפושים שמורים וייבוא מ־<code>~/.ssh/config</code>, <bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">Tabby</bdi> ואחרים.</li>
       </ul>
 
       <h2 id="sftp">לקוח <bdi dir="ltr">SFTP</bdi></h2>
       <ul data-i18n="fact">
         <li>ה־<bdi dir="ltr">Files dock</bdi> נפתח בלשוניות <bdi dir="ltr">SSH</bdi> על אותו חיבור: בלי כניסה שנייה, והוא מציג תמיד את ה־<bdi dir="ltr">host</bdi> שאליו הוא קשור.</li>
         <li><bdi dir="ltr">Commander</bdi> דו־חלונית (המחשב הזה והשרת) עם מקשי <bdi dir="ltr">Total Commander</bdi>.</li>
-        <li>העברות מאומתות: קובץ זמני, שינוי שם אטומי ובדיקת <bdi dir="ltr">SHA-256</bdi> אופציונלית לפני שהעברה נחשבת גמורה; קובץ קיים לא נדרס בשקט לעולם.</li>
+        <li>העברות מאומתות: קובץ זמני, שינוי שם אטומי ובדיקת <bdi dir="ltr">SHA-256</bdi> לפני שהעברה נחשבת גמורה; קובץ קיים לעולם לא נדרס בשקט.</li>
+        <li>השהיה, המשך וניסיון חוזר; תצוגה מקדימה של טקסט ותמונות; השוואת שתי תיקיות; עריכה בעורך שלכם.</li>
+        <li>אחסון <bdi dir="ltr">FTP</bdi>, <bdi dir="ltr">FTPS</bdi> ו־<bdi dir="ltr">S3</bdi> ב־<bdi dir="ltr">Commander</bdi>.</li>
         <li><bdi dir="ltr">SCP</bdi> לראוטרים ולמכשירים בלי <bdi dir="ltr">SFTP</bdi>, ו־<bdi dir="ltr">ZMODEM</bdi> (<code>sz</code>, <code>rz</code>) בתוך מסופי <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">Telnet</bdi> ומסופים טוריים.</li>
       </ul>
 
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-files.png"><img src="/assets/remote/ssh-files.png" width="1234" height="651" loading="lazy" decoding="async" alt="session של SSH מפוצל לשתי חלוניות, עם חלונית Files פתוחה על /etc בשרת."></a><figcaption><bdi dir="ltr">SSH</bdi> ולוח <bdi dir="ltr">Files</bdi> ב־<bdi dir="ltr">Mac</bdi>, מחוברים ל־<bdi dir="ltr">host</bdi> של <bdi dir="ltr">Linux</bdi> במעבדה. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-commander.png"><img src="/assets/remote/ssh-commander.png" width="1234" height="651" loading="lazy" decoding="async" alt="Commander: תיקיית Applications של ה־Mac הזה ו־/var/log של השרת זו לצד זו."></a><figcaption><bdi dir="ltr">Commander</bdi>: המחשב הזה משמאל, השרת מימין. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm: עץ ה־sessions בצד שמאל, מסוף SSH באמצע וחלונית Files (SFTP) בצד ימין."></picture></a><figcaption><bdi dir="ltr">SSH</bdi> וחלונית <bdi dir="ltr">Files</bdi> ב־<bdi dir="ltr">Mac</bdi>, עם <bdi dir="ltr">hosts</bdi> מומצאים. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-compare-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-compare-dark.webp"><img src="/assets/shots1120/v1-compare-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="ה־Commander ב־MyXterm: המחשב הזה משמאל, שרת מימין, והקבצים השונים מסומנים."></picture></a><figcaption>ה־<bdi dir="ltr">Commander</bdi> אחרי שהשווה שתי תיקיות. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
 
       <h2 id="more">מסוף וכלים</h2>
       <ul data-i18n="fact">
-        <li>מסוף שמעובד ב־<bdi dir="ltr">GPU</bdi> עם לשוניות וחלוניות מפוצלות, ה־<bdi dir="ltr">shells</bdi> שלכם <bdi dir="ltr">(zsh, bash, fish, nushell, pwsh)</bdi>, חיפוש ב־<bdi dir="ltr">scrollback</bdi> והגנת הדבקה.</li>
+        <li>מסוף שמרונדר ב־<bdi dir="ltr">GPU</bdi> עם לשוניות וחלוניות מפוצלות, ה־<bdi dir="ltr">shells</bdi> שלכם <bdi dir="ltr">(zsh, bash, fish, nushell, pwsh)</bdi>, חיפוש בהיסטוריית הגלילה, <bdi dir="ltr">snippets</bdi>, הדגשה משלכם ובדיקת הדבקה.</li>
         <li>תיעוד <bdi dir="ltr">session</bdi> לכל <bdi dir="ltr">session</bdi>, <bdi dir="ltr">Save output</bdi> לקובץ, קישורים במסוף שמציגים את הכתובת האמיתית שלהם, וסימוני פקודות לקפיצה בין <bdi dir="ltr">prompts</bdi>.</li>
         <li><bdi dir="ltr">Tunnels</bdi> של <bdi dir="ltr">SSH</bdi> (מקומי, מרוחק, <bdi dir="ltr">SOCKS</bdi>) שמאזינים כברירת מחדל ב־<bdi dir="ltr">loopback</bdi>.</li>
         <li>קונסולות טוריות עם פריסטים של יצרנים לציוד רשת, <bdi dir="ltr">Telnet</bdi> (מסומן כלא מוצפן) ו־<bdi dir="ltr">mosh</bdi>.</li>
-        <li><bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">RDP</bdi> נפתחים כברירת מחדל בלשונית מובנית של <bdi dir="ltr">MyXterm</bdi>; <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">VNC</bdi>, ו־<bdi dir="ltr">RDP</bdi> כשבוחרים, נפתחים בלקוח של המערכת (ב־<bdi dir="ltr">Linux: Remmina</bdi>, <bdi dir="ltr">FreeRDP</bdi> או <code>vncviewer</code>).</li>
+        <li><bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi> נפתחים בלשונית של <bdi dir="ltr">MyXterm</bdi>; הלקוח של המערכת שלכם נשאר אפשרות (ב־<bdi dir="ltr">Linux: Remmina</bdi>, <bdi dir="ltr">FreeRDP</bdi> או <code>vncviewer</code>).</li>
+        <li><bdi dir="ltr">monitor</bdi> ל־<bdi dir="ltr">host</bdi> של <bdi dir="ltr">Linux</bdi> הקדמי, ה־<bdi dir="ltr">containers</bdi> של <bdi dir="ltr">docker</bdi> ושל <bdi dir="ltr">podman</bdi> שלו וה־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">tmux</bdi> שלו.</li>
         <li>ארגז כלי רשת: <bdi dir="ltr">ping</bdi>, <bdi dir="ltr">traceroute</bdi>, שאילתת <bdi dir="ltr">DNS</bdi>, בדיקת פורט <bdi dir="ltr">TCP</bdi>, <bdi dir="ltr">Wake-on-LAN</bdi>.</li>
       </ul>
       <p>מגדירים מלאי גדול? קראו <a href="/he/docs/guides/manage-many-ssh-sessions">איך לנהל מאות <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi> ו־<bdi dir="ltr">RDP</bdi></a>, או, לראוטרים וסוויצ'ים, <a href="/he/docs/guides/network-engineer-ssh-serial-telnet"><bdi dir="ltr">SSH</bdi>, חיבור טורי ו־<bdi dir="ltr">Telnet</bdi> למהנדסי רשת</a>.</p>
@@ -119,14 +124,14 @@
       <div data-i18n="fact" class="grid-2">
         <div class="card">
           <h3><bdi dir="ltr">macOS</bdi></h3>
-          <p>שורת תפריטים מקורית, קיצורי <kbd>⌘</kbd>, ה־<bdi dir="ltr">Keychain</bdi> של <bdi dir="ltr">macOS</bdi> לסודות, <bdi dir="ltr">mosh</bdi> מ־<bdi dir="ltr">Homebrew</bdi> או מ־<bdi dir="ltr">MacPorts</bdi> נמצא גם כשהאפליקציה עולה עם <bdi dir="ltr">PATH</bdi> מינימלי. מפותח ורץ על <bdi dir="ltr">Apple silicon</bdi>; <bdi dir="ltr">Mac</bdi> עם <bdi dir="ltr">Intel</bdi> עדיין לא נבדק.</p>
+          <p>שורת תפריטים מקורית, קיצורי <kbd>⌘</kbd>, ה־<bdi dir="ltr">Keychain</bdi> של <bdi dir="ltr">macOS</bdi> לסודות, <bdi dir="ltr">mosh</bdi> מ־<bdi dir="ltr">Homebrew</bdi> או מ־<bdi dir="ltr">MacPorts</bdi> נמצא גם כשהתוכנה עולה עם <bdi dir="ltr">PATH</bdi> מינימלי. מפותח על <bdi dir="ltr">Apple silicon</bdi>; החבילה ל־<bdi dir="ltr">Macs</bdi> עם <bdi dir="ltr">Intel</bdi> נבנית ומופעלת ב־<bdi dir="ltr">CI</bdi> ולא נוסתה ידנית.</p>
         </div>
         <div class="card">
           <h3><bdi dir="ltr">Linux</bdi></h3>
-          <p><bdi dir="ltr">Wayland</bdi> ו־<bdi dir="ltr">X11</bdi>, קיצורי <kbd>Ctrl+Shift</kbd> כדי שמקשי <kbd>Ctrl</kbd> רגילים יישארו ל־<bdi dir="ltr">shell</bdi>, <bdi dir="ltr">Secret Service</bdi> לסודות, פורטים טוריים עם רמז על <code>dialout</code>. נבנה ב־<bdi dir="ltr">CI</bdi>; בדיקה ידנית עדיין לפנינו, ודיווחים יתקבלו בברכה.</p>
+          <p><bdi dir="ltr">Wayland</bdi> ו־<bdi dir="ltr">X11</bdi>, קיצורי <kbd>Ctrl+Shift</kbd> כדי שמקשי <kbd>Ctrl</kbd> רגילים יישארו ל־<bdi dir="ltr">shell</bdi>, <bdi dir="ltr">Secret Service</bdi> לסודות, פורטים טוריים עם רמז על <code>dialout</code>. נבדק ידנית ב־<bdi dir="ltr">Ubuntu</bdi>, וההתקנה נבדקה ב־<bdi dir="ltr">CI</bdi> על 10 הפצות. חבילות ל־<bdi dir="ltr">x64</bdi> ול־<bdi dir="ltr">ARM</bdi> של 64 ביט.</p>
         </div>
       </div>
-      <p data-i18n="fact">סודות נשמרים אך ורק במאגר הסיסמאות של מערכת ההפעלה, אף פעם לא בקובץ. אין חשבונות ואין טלמטריה, וזה עובד גם במצב לא מקוון.</p>
+      <p data-i18n="fact">סיסמאות שמורות נמצאות רק ב־<bdi dir="ltr">keychain</bdi> של מערכת ההפעלה, אף פעם לא בקובץ. אין חשבונות ואין טלמטריה, והוא עובד גם לא מקוון. <a href="/he/features">כל מה ש־<bdi dir="ltr">MyXterm</bdi> יודע לעשות</a> מפרט כל פונקציה עם המגבלות שלה.</p>
       <p data-i18n="fact"><a class="btn btn-primary" href="/he/download-macos">הורדה ל־<bdi dir="ltr">Mac</bdi></a> <a class="btn" href="/he/download-linux">הורדה ל־<bdi dir="ltr">Linux</bdi></a> <a class="btn" href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi>: השוואה</a></p>
     </div>
   </main>
@@ -138,12 +143,13 @@
           <h2 class="footer-h">האתר</h2>
           <ul>
             <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/features">יכולות</a></li>
             <li><a href="/he/docs/">תיעוד</a></li>
             <li><a href="/he/alternatives">השוואה</a></li>
             <li><a href="/he/free">חינמי לתמיד</a></li>
             <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> למק: השוואת חלופות</a></li>
             <li><a href="/he/docs/guides/">מדריכים</a></li>
-            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/he/faq">שאלות נפוצות</a></li>
             <li><a href="/he/news">חדשות</a></li>
             <li><a href="/he/docs/changelog">הערות גרסה</a></li>
@@ -174,7 +180,7 @@
       <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
       <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
-      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-16">16.12.2026</time></p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

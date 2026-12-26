@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm على جهاز Mac: جلسة SSH مقسّمة إلى جزأين بجانب لوحة Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="كيف تدير مئات جلسات SSH وRDP | MyXterm">
   <meta name="twitter:description" content="الأسماء والمجلدات ووسوم البيئات وInclude في ssh_config والمضيفات الوسيطة ومفاتيح المضيف والأسرار: تخطيط لمخزون SSH وRDP يظل صالحًا عند 1,000 مضيف.">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "الوثائق", "item": "https://myxterm.org/ar/docs/"}, {"@type": "ListItem", "position": 3, "name": "الأدلة", "item": "https://myxterm.org/ar/docs/guides/"}, {"@type": "ListItem", "position": 4, "name": "إدارة مئات جلسات SSH وRDP", "item": "https://myxterm.org/ar/docs/guides/manage-many-ssh-sessions"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "كيف تدير مئات جلسات SSH وRDP دون أن تفقد أثرها", "description": "الأسماء والمجلدات ووسوم البيئات وInclude في ssh_config والمضيفات الوسيطة ومفاتيح المضيف والأسرار: تخطيط لمخزون SSH وRDP يظل صالحًا عند 1,000 مضيف.", "datePublished": "2026-12-01", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/docs/guides/manage-many-ssh-sessions", "image": "https://myxterm.org/assets/crops/editor-detail.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "كيف تدير مئات جلسات SSH وRDP دون أن تفقد أثرها", "description": "الأسماء والمجلدات ووسوم البيئات وInclude في ssh_config والمضيفات الوسيطة ومفاتيح المضيف والأسرار: تخطيط لمخزون SSH وRDP يظل صالحًا عند 1,000 مضيف.", "datePublished": "2026-12-01", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/docs/guides/manage-many-ssh-sessions", "image": "https://myxterm.org/assets/crops/editor-detail.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "كيف أنظّم مئات اتصالات SSH؟", "acceptedAnswer": {"@type": "Answer", "text": "اختر مخزونًا واحدًا كمصدر للحقيقة، وسمِّ المضيفات حسب الموقع والدور والبيئة والرقم، واستخدم المجلدات للموقع ووسمًا للبيئة، واحفظ المضيفات الوسيطة وبيانات الاعتماد كإعدادات لكل جلسة أو مجلد."}}, {"@type": "Question", "name": "هل أستخدم ~/.ssh/config أم مدير اتصالات رسوميًا؟", "acceptedAnswer": {"@type": "Answer", "text": "استخدم ~/.ssh/config إذا كانت مضيفاتك كلها SSH وكان فريقك يراجع التغييرات كنص. واستخدم مدير اتصالات عندما تتضمن القائمة RDP أو VNC أو الاتصال التسلسلي أو Telnet، أو عندما يحتاج الناس إلى البحث ووسم البيئة والاستيراد. تحتفظ فرق كثيرة بملف الإعداد كأصل وتستورد منه."}}, {"@type": "Question", "name": "كيف أتصل عبر مضيف وسيط؟", "acceptedAnswer": {"@type": "Answer", "text": "استخدم ProxyJump: الأمر ssh -J user@bastion user@target في سطر الأوامر، أو سطر ProxyJump في ~/.ssh/config. عندها يفحص حاسوبك المحمول مفتاحي المضيف كليهما، ولا يحتاج مفتاحك الخاص إلى النسخ إلى البوابة."}}, {"@type": "Question", "name": "ماذا أفعل عندما يقول SSH إن هوية المضيف البعيد قد تغيّرت؟", "acceptedAnswer": {"@type": "Answer", "text": "توقف وتحقق من البصمة الجديدة بطريقة أخرى، مثلًا على وحدة التحكم أو مع الشخص الذي أعاد بناء المضيف. وعندها فقط أزل الإدخال القديم بـ ssh-keygen -R ثم اتصل مجددًا."}}, {"@type": "Question", "name": "أين ينبغي تخزين كلمات مرور SSH؟", "acceptedAnswer": {"@type": "Answer", "text": "ليس في قائمة الجلسات. استخدم المفاتيح مع وكيل حيثما أمكن، واحفظ كلمات المرور في سلسلة مفاتيح نظام التشغيل أو مدير كلمات المرور، وأشِر إليها بالاسم من الجلسات التي تحتاجها."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
 </head>
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="الرئيسية">
         <ul>
+          <li><a href="/ar/features">الميزات</a></li>
           <li><a href="/ar/docs/" aria-current="true">الوثائق</a></li>
           <li><a href="/ar/articles/">المقالات</a></li>
           <li><a href="/ar/alternatives">مقارنة</a></li>
@@ -69,11 +70,12 @@
       <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/docs/guides/manage-many-ssh-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/docs/guides/manage-many-ssh-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/guides/manage-many-ssh-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/guides/manage-many-ssh-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/docs/guides/manage-many-ssh-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/guides/manage-many-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/guides/manage-many-ssh-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/guides/manage-many-ssh-sessions" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/docs/guides/manage-many-ssh-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/ar/download">تنزيل</a>
-      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/features">الميزات</a><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">من المقرر إصدار MyXterm 1.0.0 في 27 ديسمبر 2026. هذه الصفحات تصفه بالفعل. حتى ذلك الحين يمكنك تنزيل 0.1.5، وهو لا يحتوي بعد على كل ما يظهر هنا.</p><!-- coming:end -->
       <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
       <p class="breadcrumbs"><a href="/ar/">الرئيسية</a> / <a href="/ar/docs/">التوثيق</a> / <a href="/ar/docs/guides/">الأدلة</a> / إدارة مئات جلسات <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">RDP</bdi></p>
       <article class="doc guide">
@@ -249,13 +251,13 @@ Host ams1-*
       <h2 id="myxterm">كيف يتعامل <bdi dir="ltr">MyXterm</bdi> مع هذا</h2>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مدير اتصالات وطرفية مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi> لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> و<bdi dir="ltr">Windows</bdi>. <strong><data class="rel" value="v0.1.5">v0.1.5</data> هو الإصدار المستقر الحالي. إصدارات <bdi dir="ltr">macOS</bdi> موقّعة وموثّقة من <bdi dir="ltr">Apple</bdi>؛ أما إصدارات <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> فغير موقّعة رقميًا بعد.</strong> وما يوجد من الأفكار أعلاه:</p>
       <ul data-i18n="fact">
-        <li>شجرة جلسات بمجلدات ومفضلة ووسوم بيئة؛ والتحرير الجماعي وافتراضيات المجلدات لم تُنجز بعد <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SESS-002</bdi></span>.</li>
-        <li>استيراد <code>~/.ssh/config</code> (<bdi dir="ltr">Host</bdi> و<bdi dir="ltr">Match</bdi> و<bdi dir="ltr">HostName</bdi> و<bdi dir="ltr">User</bdi> و<bdi dir="ltr">Port</bdi> و<bdi dir="ltr">ProxyJump</bdi> و<bdi dir="ltr">ProxyCommand</bdi> و<bdi dir="ltr">IdentityFile</bdi> و<bdi dir="ltr">Include</bdi>)، يُحلّ لكل مضيف كما يفعل <code>ssh</code>؛ ويُستبعد المضيف الذي لا يمكن قراءة مساره بيقين ويُذكر اسمه، ولا يُستورد أبدًا دون مضيفه الوسيط <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SSH-011</bdi></span>، وكذلك جلسات <bdi dir="ltr">MobaXterm</bdi> و<bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">SecureCRT</bdi> <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SESS-005</bdi></span> <span class="id"><bdi dir="ltr">SESS-006</bdi></span> <span class="id"><bdi dir="ltr">SESS-008</bdi></span>.</li>
-        <li>سلاسل المضيفات الوسيطة مع فحص مفتاح مضيف كل قفزة <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SSH-009</bdi></span>؛ وتغيّر مفتاح المضيف يوقف الاتصال فورًا <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SSH-008</bdi></span>.</li>
-        <li>بيانات اعتماد مسمّاة مشتركة بين جلسات كثيرة <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">VAULT-101</bdi></span>، مخزنة في سلسلة مفاتيح النظام <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">VAULT-001</bdi></span>.</li>
-        <li>شريط هوية على كل جزء، وحماية لصق تسأل في <bdi dir="ltr">PROD</bdi> قبل أي لصق يحوي فاصل سطر <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">TERM-017</bdi></span> <span class="id"><bdi dir="ltr">TERM-009</bdi></span>.</li>
-        <li>تاريخ آخر اتصال ونتيجته في الشجرة، لاكتشاف العناصر الميتة <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SESS-112</bdi></span>.</li>
-        <li>مستوردات لـ <bdi dir="ltr">Remote Desktop Manager</bdi> و<bdi dir="ltr">mRemoteNG</bdi> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SESS-107</bdi></span>، ولـ <bdi dir="ltr">CSV</bdi> و<bdi dir="ltr">JSON</bdi> <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">SESS-007</bdi></span>. لا يوجد مستورد لـ <bdi dir="ltr">Xshell</bdi> أو <bdi dir="ltr">Termius</bdi> أو <bdi dir="ltr">Tabby</bdi> أو <bdi dir="ltr">WindTerm</bdi> أو <bdi dir="ltr">electerm</bdi> أو <bdi dir="ltr">Remmina</bdi>؛ انقل هذه المضيفات عبر <code>~/.ssh/config</code> أو <bdi dir="ltr">Quick connect</bdi>.</li>
+        <li>شجرة جلسات بمجلدات ومفضلة وأيقونات ووسوم بيئة وعمليات بحث محفوظة؛ ويمكن ضبط الترتيب يدويًا. أما افتراضيات المجلدات فليست متاحة بعد.</li>
+        <li>استيراد <code>~/.ssh/config</code>، مع تحليله لكل مضيف كما يفعل <bdi dir="ltr">ssh</bdi>؛ والمضيف الذي لا يمكن قراءة مساره بيقين يُترك ويُذكر اسمه، ولا يُستورد أبدًا دون مضيفه الوسيط. والاستيراد من <bdi dir="ltr">MobaXterm</bdi> و<bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">electerm</bdi> وغيرها، ومن جداول <bdi dir="ltr">CSV</bdi>.</li>
+        <li>سلاسل المضيفات الوسيطة مع فحص مفتاح مضيف كل قفزة؛ وتغيّر مفتاح المضيف يوقف الاتصال فورًا.</li>
+        <li>بيانات اعتماد مسمّاة مشتركة بين جلسات كثيرة، مخزّنة في سلسلة مفاتيح نظام التشغيل.</li>
+        <li>شريط هوية على كل جزء، وحماية لصق تسأل في <bdi dir="ltr">PROD</bdi> قبل أي لصق يحوي فاصل سطر.</li>
+        <li>تاريخ آخر اتصال ونتيجته في الشجرة، لاكتشاف العناصر الميتة.</li>
+        <li>لا مستورِد لـ <bdi dir="ltr">Royal TS</bdi> ولا لـ <bdi dir="ltr">Remote Desktop Manager</bdi>، إذ لا ينشران صيغة تصدير؛ فانقل تلك المضيفات عبر جدول <bdi dir="ltr">CSV</bdi>. ينشئ <q><bdi dir="ltr">Add many sessions</bdi>…</q> جلسات من قائمة ملصقة أو من نطاقات مثل <code>10.0.0.1-20</code>.</li>
       </ul>
       <p>لمعرفة ما هو مدير الاتصالات أصلًا، راجع <a href="/ar/articles/what-is-a-connection-manager">ما هو مدير الاتصالات؟</a> وتأتي أجهزة الشبكات بمشكلاتها الخاصة: <a href="/ar/docs/guides/network-engineer-ssh-serial-telnet">الاتصال التسلسلي و<bdi dir="ltr">Telnet</bdi> والأوامر الجماعية</a>.</p>
 
@@ -281,7 +283,7 @@ Host ams1-*
         <p>ليس في قائمة الجلسات. استخدم المفاتيح مع وكيل حيثما أمكن، واحفظ كلمات المرور في سلسلة مفاتيح نظام التشغيل أو مدير كلمات المرور، وأشِر إليها بالاسم من الجلسات التي تحتاجها.</p>
       </section>
       <h2 id="sources">المصادر</h2>
-      <p data-i18n="fact" class="small muted">قُرئت المصادر 1 إلى 3 في 1 ديسمبر 2026؛ والبقية في التاريخ المذكور مع كل منها. حالات <bdi dir="ltr">MyXterm</bdi> مأخوذة من <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> في اليوم نفسه؛ و<q>جزئي</q> تعني أن الميزة تعمل في التطبيق لكنها لا تستوفي معايير قبولها الكاملة بعد.</p>
+      <p data-i18n="fact" class="small muted">قُرئت المصادر من 1 إلى 3 في 1 ديسمبر 2026؛ والبقية في التاريخ المذكور مع كل منها. وما يخص <bdi dir="ltr">MyXterm</bdi> يصف الإصدار 1.0.0. وتبيّن <a href="/ar/docs/features">حالة الميزات حسب المعرّف</a> مدى اكتمال كل وظيفة.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-ssh73">ملاحظات إصدار <bdi dir="ltr">OpenSSH 7.3</bdi> (<bdi dir="ltr">Include</bdi> و<bdi dir="ltr">ProxyJump</bdi>): <a href="https://www.openssh.org/txt/release-7.3"><bdi dir="ltr">openssh.org/txt/release-7.3</bdi></a></li>
         <li id="s-sshconfig">الصفحة <code>ssh_config(5)</code> في <bdi dir="ltr">OpenSSH</bdi>: <a href="https://man.openbsd.org/ssh_config"><bdi dir="ltr">man.openbsd.org/ssh_config</bdi></a></li>
@@ -301,7 +303,7 @@ Host ams1-*
         <li id="s-electerm">مستودع <bdi dir="ltr">electerm</bdi> و<bdi dir="ltr">README</bdi>، قُرئا في 1 ديسمبر 2026: <a href="https://github.com/electerm/electerm"><bdi dir="ltr">github.com/electerm/electerm</bdi></a></li>
         <li id="s-remmina">مستودع <bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">README</bdi>، قُرئا في 1 ديسمبر 2026: <a href="https://gitlab.com/Remmina/Remmina"><bdi dir="ltr">gitlab.com/Remmina/Remmina</bdi></a></li>
       </ol>
-      <p class="updated">آخر تحديث <time datetime="2026-12-11">11/12/2026</time></p>
+      <p class="updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
       </article>
     </div>
   </main>
@@ -313,12 +315,13 @@ Host ams1-*
           <h2 class="footer-h">الموقع</h2>
           <ul>
             <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/features">الميزات</a></li>
             <li><a href="/ar/docs/">الوثائق</a></li>
             <li><a href="/ar/alternatives">مقارنة</a></li>
             <li><a href="/ar/free">مجاني دائمًا</a></li>
             <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> للماك: مقارنة البدائل</a></li>
             <li><a href="/ar/docs/guides/">الأدلة</a></li>
-            <li><a href="/ar/termius-securecrt-alternative">بديل لـ <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
             <li><a href="/ar/news">الأخبار</a></li>
             <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
@@ -350,7 +353,7 @@ Host ams1-*
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
       <p><bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">electerm</bdi> و<bdi dir="ltr">Windows Terminal</bdi> علامات تجارية لأصحابها؛ <bdi dir="ltr">MyXterm</bdi> غير تابع لأي منها ولا معتمد منها ولا برعايتها. تُذكر أسماؤها فقط لوصف التوافق والاختلافات.</p>
       <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
-      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-11">11/12/2026</time></p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

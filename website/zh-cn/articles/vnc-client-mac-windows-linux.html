@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Mac、Windows、Linux 免费 VNC 客户端 | MyXterm</title>
+  <meta name="description" content="Mac、Windows 和 Linux 的免费 VNC 客户端，如何经 SSH 传输 VNC，VNC 自身有哪些保护，以及 MyXterm 如何在标签页中显示 VNC。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/articles/vnc-client-mac-windows-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/vnc-client-mac-windows-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/vnc-client-mac-windows-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Mac、Windows、Linux 免费 VNC 客户端 | MyXterm">
+  <meta property="og:description" content="Mac、Windows 和 Linux 的免费 VNC 客户端，如何经 SSH 传输 VNC，VNC 自身有哪些保护，以及 MyXterm 如何在标签页中显示 VNC。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/articles/vnc-client-mac-windows-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mac、Windows、Linux 免费 VNC 客户端 | MyXterm">
+  <meta name="twitter:description" content="Mac、Windows 和 Linux 的免费 VNC 客户端，如何经 SSH 传输 VNC，VNC 自身有哪些保护，以及 MyXterm 如何在标签页中显示 VNC。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "免费 VNC 客户端", "item": "https://myxterm.org/zh-cn/articles/vnc-client-mac-windows-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "适用于 Mac、Windows 和 Linux 的免费 VNC 客户端，以及经 SSH 使用 VNC", "description": "Mac、Windows 和 Linux 的免费 VNC 客户端，如何经 SSH 传输 VNC，VNC 自身有哪些保护，以及 MyXterm 如何在标签页中显示 VNC。", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/vnc-client-mac-windows-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "macOS 有 VNC 客户端吗？", "acceptedAnswer": {"@type": "Answer", "text": "有。“应用程序 › 实用工具”中的“屏幕共享”应用是 macOS 的一部分，Apple 称它兼容 VNC。在其工具栏中输入主机名并连接。"}}, {"@type": "Question", "name": "VNC 是加密的吗？", "acceptedAnswer": {"@type": "Answer", "text": "它本身不加密。标准 VNC 密码校验很弱，之后的会话在网络上可读。请使用支持 X.509 TLS 的服务器和查看器，或经 SSH 传输 VNC。"}}, {"@type": "Question", "name": "VNC 使用哪个端口？", "acceptedAnswer": {"@type": "Answer", "text": "5900 加显示器编号。显示器 0 是端口 5900，显示器 1 是 5901。经 SSH 隧道时，可以选任意空闲的本地端口。"}}, {"@type": "Question", "name": "为什么 VNC 密码只接受八个字符？", "acceptedAnswer": {"@type": "Answer", "text": "经典 VNC 认证把密码用作 DES 密钥，只能容纳八个字符。第八个字符之后的内容会被忽略。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/vnc-client-mac-windows-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/vnc-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/vnc-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/vnc-client-mac-windows-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/vnc-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/vnc-client-mac-windows-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/vnc-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/vnc-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/vnc-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 免费 VNC 客户端</p>
+      <article class="doc guide">
+      <h1>适用于 Mac、Windows 和 Linux 的免费 VNC 客户端，以及经 SSH 使用 VNC</h1>
+      <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-26">2026-12-26</time> · <a href="/zh-cn/articles/">全部文章</a></p>
+      <div class="tldr">
+        <p><strong>简短回答。</strong>TigerVNC 是适用于三个系统的免费 VNC 查看器，macOS 自带查看器，Remmina 覆盖 Linux。MyXterm 在 SSH 会话旁的标签页中显示 VNC。普通 VNC 不加密会话，所以要经 SSH 传输：<code>ssh -L 5901:localhost:5901 user@server</code>，然后让查看器连接 <code>localhost:5901</code>。</p>
+      </div>
+
+      <p>VNC 显示另一台计算机的屏幕，并把你的键盘和鼠标发送过去。它常见于 Linux 桌面、小型开发板和虚拟机控制台。本页帮你选择查看器，说明什么能保护 VNC 连接、什么不能，并展示适用于任何查看器的 SSH 方法。</p>
+
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#clients">免费 VNC 客户端</a></li><li><a href="#security">什么保护 VNC</a></li><li><a href="#ssh">经 SSH 使用 VNC</a></li><li><a href="#myxterm">MyXterm 标签页中的 VNC</a></li><li><a href="#rdp">VNC、RDP 还是 X11</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+
+      <h2 id="clients">免费 VNC 客户端对比</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">客户端</th><th scope="col">运行平台</th><th scope="col">是否内置 SSH</th><th scope="col">须知</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">TigerVNC 查看器 <a class="src" href="#s-tiger">[1]</a></th><td data-label="运行平台">macOS、Windows、Linux</td><td data-label="是否内置 SSH"><code>-via</code> 选项，使用 <code>ssh</code> <a class="src" href="#s-via">[2]</a></td><td data-label="须知">用 TLS 和证书加密；剪贴板</td></tr>
+            <tr><th scope="row">TightVNC <a class="src" href="#s-tight">[5]</a></th><td data-label="运行平台">Windows（查看器和服务器）</td><td data-label="是否内置 SSH">不支持</td><td data-label="须知">在较旧的 Windows 计算机上很常见</td></tr>
+            <tr><th scope="row">“屏幕共享” <a class="src" href="#s-apple">[6]</a></th><td data-label="运行平台">macOS，系统自带</td><td data-label="是否内置 SSH">不支持</td><td data-label="须知">为 Mac 打造；Apple 称其兼容 VNC</td></tr>
+            <tr><th scope="row">Remmina <a class="src" href="#s-rem">[7]</a></th><td data-label="运行平台">Linux</td><td data-label="是否内置 SSH">每个连接可设 SSH 隧道</td><td data-label="须知">同一窗口中还有 RDP 和 SSH</td></tr>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[10]</a></th><td data-label="运行平台">macOS、Windows、Linux</td><td data-label="是否内置 SSH">通过已保存的 SSH 会话</td><td data-label="须知">VNC 标签页与 SSH、RDP 和文件并列；没有 VNC 剪贴板</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>如果只是偶尔需要 VNC，用系统自带的就行。如果需要双向剪贴板，TigerVNC 是更好的选择。</p>
+
+      <h2 id="security">VNC 有哪些安全措施</h2>
+      <p>VNC 协议 RFB 以 RFC 6143 发布。其正文说得很直白 <a class="src" href="#s-rfb">[8]</a>：</p>
+      <ul>
+      <li><strong>密码校验很弱。</strong>它使用 DES，只有密码的前八个字符有效。RFC 称其在密码学上很弱，不适用于不受信任的网络。</li>
+      <li><strong>会话不加密。</strong>密码校验之后，画面和你按下的每个键都以可读形式穿过网络，包括你在远程桌面上输入的密码。</li>
+      <li><strong>有些服务器加了 TLS。</strong>TigerVNC 提供不校验证书的 TLS，以及带证书校验的 X.509 <a class="src" href="#s-xvnc">[3]</a>。只有后者能证明应答的是哪台服务器。</li>
+      </ul>
+      <p>所以绝不要把 5900 或 5901 端口开放到互联网。让 VNC 服务器只监听回环地址，并通过 SSH 访问它。</p>
+
+      <h2 id="ssh">经 SSH 使用 VNC，适用于任何查看器</h2>
+      <p>VNC 显示器 <code>:1</code> 对应端口 5901，<code>:2</code> 对应 5902，依此类推。在服务器上让 VNC 只接受本地连接。对 TigerVNC，在 <code>~/.config/tigervnc/config</code> 中单独一行写入该选项，并重启 VNC 服务 <a class="src" href="#s-howto">[4]</a>：</p>
+      <pre data-i18n="skip"><code>localhost</code></pre>
+      <p>在你的计算机上打开隧道并保持运行 <a class="src" href="#s-ssh">[9]</a>：</p>
+      <pre data-i18n="skip"><code>ssh -N -L 5901:localhost:5901 admin@desk01.example.com</code></pre>
+      <p>然后让查看器连接 <code>localhost:5901</code>。TigerVNC 可以一次完成两步 <a class="src" href="#s-via">[2]</a>：</p>
+      <pre data-i18n="skip"><code>vncviewer -via admin@desk01.example.com localhost:1</code></pre>
+      <p>如果桌面在 SSH 服务器后面的另一台机器上，就在中间写那台机器：<code>-L 5901:vm12.example.com:5901</code>。此时 SSH 服务器到那台机器这一段是不加密的。更多用法见 <a href="/zh-cn/articles/ssh-tunnel-port-forwarding-mac">SSH 隧道与端口转发</a>。</p>
+
+      <h2 id="myxterm">MyXterm 标签页中的 VNC</h2>
+      <p data-i18n="fact">MyXterm 是适用于 macOS、Windows 和 Linux 的免费开源（Apache-2.0）SSH 客户端和连接管理器。下面的一切都包含在 1.0.0 版中。</p>
+      <ol data-i18n="fact">
+      <li>按<strong>新建会话</strong>并选择 <strong>VNC</strong>。输入主机和端口，显示器 1 对应 5901。</li>
+      <li>对只监听回环地址的服务器，选择它应经由的已保存 SSH 会话，主机填 <code>localhost</code>。</li>
+      <li>打开它。密码在标签页中询问。</li>
+      </ol>
+      <ul data-i18n="fact">
+      <li><strong>安全类型：</strong>无、VNC 密码、带 X.509 证书的 TLS。不支持无证书的 TLS，因此默认设置的 TigerVNC 服务器用 VNC 密码访问；加密请用 SSH。</li>
+      <li><strong>建立未加密连接前会询问，</strong>标为 PROD 的会话在没有 TLS 时会被拒绝，除非 SSH 一直承载到 VNC 服务器。PROD 桌面以仅查看模式打开。</li>
+      <li><strong>SSH 方式不打开本地端口。</strong>它使用系统的 <code>ssh</code> 配合密钥或 SSH 代理；那里需要密码的会话行不通。带代理服务器的 SSH 会话会被拒绝，在 Windows 上带跳板机的会话也一样。</li>
+      <li><strong>缺少：</strong>VNC 剪贴板、文件传输和保存 VNC 密码。<q>以按键方式输入剪贴板</q>会把你的文字打进远程桌面。</li>
+      </ul>
+      <p data-i18n="fact"><strong>试过什么：</strong>该标签页在 macOS 上对 TigerVNC 试过，也在 Windows 11 上试过。SSH 方式只有自动测试。</p>
+
+      <h2 id="rdp">VNC、RDP 还是 X11？</h2>
+      <p>对 Windows 计算机，RDP 是更好的选择：Windows 自带服务器端，连接是加密的。见<a href="/zh-cn/articles/free-rdp-client-mac">免费 Mac RDP 客户端</a>。要运行 Linux 服务器上的某一个程序，X11 转发不需要那里有桌面；见 <a href="/zh-cn/articles/x-server-windows-x11-forwarding">Windows 上的 X11</a> 或<a href="/zh-cn/articles/x11-forwarding-macos-26-xquartz">Mac 上的 X11</a>。当你想和坐在电脑前的人看到同一画面，或虚拟机只提供这一种方式时，VNC 合适。</p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">功能与状态</a></p>
+
+      <h2 id="faq">常见问题</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-vcmw-1">
+        <h3 id="faq-vcmw-1">macOS 有 VNC 客户端吗？</h3>
+        <p>有。“应用程序 › 实用工具”中的“屏幕共享”应用是 macOS 的一部分，Apple 称它兼容 VNC。在其工具栏中输入主机名并连接。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-vcmw-2">
+        <h3 id="faq-vcmw-2">VNC 是加密的吗？</h3>
+        <p>它本身不加密。标准 VNC 密码校验很弱，之后的会话在网络上可读。请使用支持 X.509 TLS 的服务器和查看器，或经 SSH 传输 VNC。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-vcmw-3">
+        <h3 id="faq-vcmw-3">VNC 使用哪个端口？</h3>
+        <p>5900 加显示器编号。显示器 0 是端口 5900，显示器 1 是 5901。经 SSH 隧道时，可以选任意空闲的本地端口。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-vcmw-4">
+        <h3 id="faq-vcmw-4">为什么 VNC 密码只接受八个字符？</h3>
+        <p>经典 VNC 认证把密码用作 DES 密钥，只能容纳八个字符。第八个字符之后的内容会被忽略。</p>
+      </section>
+
+      <h2 id="sources">来源</h2>
+      <p data-i18n="fact" class="small muted">全部读取于2026年12月26日。示例中的主机和地址是文档专用地址和 <code>example.com</code>。MyXterm 的事实取自其 1.0.0 版的变更日志、用户指南和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tiger">TigerVNC 发行版本：<a href="https://github.com/TigerVNC/tigervnc/releases">github.com/TigerVNC/tigervnc/releases</a></li>
+        <li id="s-via">TigerVNC 查看器手册（<code>-via</code>）：<a href="https://tigervnc.org/doc/vncviewer.html">tigervnc.org/doc/vncviewer.html</a></li>
+        <li id="s-xvnc">TigerVNC 服务器手册（<code>-localhost</code>、<code>SecurityTypes</code>）：<a href="https://tigervnc.org/doc/Xvnc.html">tigervnc.org/doc/Xvnc.html</a></li>
+        <li id="s-howto">TigerVNC，如何启动服务器：<a href="https://github.com/TigerVNC/tigervnc/blob/master/unix/vncserver/HOWTO.md">github.com/TigerVNC/tigervnc</a></li>
+        <li id="s-tight">TightVNC：<a href="https://www.tightvnc.com/">tightvnc.com</a></li>
+        <li id="s-apple">Apple，屏幕共享：<a href="https://support.apple.com/guide/mac-help/share-the-screen-of-another-mac-mh14066/mac">support.apple.com</a></li>
+        <li id="s-rem">Remmina README：<a href="https://gitlab.com/Remmina/Remmina">gitlab.com/Remmina/Remmina</a></li>
+        <li id="s-rfb">RFC 6143，远程帧缓冲协议（RFB）：<a href="https://www.rfc-editor.org/rfc/rfc6143">rfc-editor.org/rfc/rfc6143</a></li>
+        <li id="s-ssh">OpenSSH，<code>ssh</code> 手册页（<code>-L</code>、<code>-N</code>）：<a href="https://man.openbsd.org/ssh">man.openbsd.org/ssh</a></li>
+        <li id="s-mx">MyXterm 功能列表（PROTO-004）：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
+      </ol>
+      <p class="updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/articles/">文章</a></li>
+            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/articles/vnc-client-mac-windows-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/vnc-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/vnc-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/vnc-client-mac-windows-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/vnc-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/vnc-client-mac-windows-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/vnc-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/vnc-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/vnc-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/vnc-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-26">2026-12-26</time></p>
+    </div>
+  </footer>
+</body>
+</html>

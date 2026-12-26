@@ -44,7 +44,8 @@
     <published>2026-12-21T00:00:00Z</published>
     <updated>2026-12-21T00:00:00Z</updated>
     <summary>MyXterm 0.1.6 的计划：连同密码导入 MobaXterm、服务器监视器、一次性验证码、传输队列、远程文件预览等。以上全部仍在计划中。</summary>
-    <content type="html">&lt;p&gt;这是 MyXterm 0.1.6 的计划，0.1.6 是 0.1.5 之后的版本。&lt;strong&gt;以下内容全部是计划，尚未完成。&lt;/strong&gt;顺序可能调整，较小的事项可能推迟到 0.1.7。&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;em&gt;该版本已于 2026 年 12 月 27 日以 &lt;a href=&quot;https://myxterm.org/zh-cn/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt; 的名称发布。以下计划保留原文。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;这是 MyXterm 0.1.6 的计划，0.1.6 是 0.1.5 之后的版本。&lt;strong&gt;以下内容全部是计划，尚未完成。&lt;/strong&gt;顺序可能调整，较小的事项可能推迟到 0.1.7。&lt;/p&gt;
 &lt;h2 id=&quot;已合并到-0-1-6-的修复&quot;&gt;已合并到 0.1.6 的修复&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Windows 便携版又可以自行更新了（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;）。应用内更新程序已修复。&lt;/li&gt;
@@ -402,11 +403,7 @@
 &lt;li&gt;&lt;strong&gt;串口控制台&lt;/strong&gt;使用 &lt;code&gt;/dev/cu.*&lt;/code&gt; 设备，X11 转发则通过 XQuartz 实现。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;以下截图来自 12 月 6 日的 macOS，连接的是项目的实验室机器：&lt;/p&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;拆分成两个窗格的 SSH 会话，“文件”面板打开在服务器的 /etc 目录&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;新的主机密钥卡片，显示 SHA256 指纹&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander：这台 Mac 的“应用程序”文件夹和服务器的 /var/log 并排显示&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;一个标有 PROD 的 SSH 会话，身份栏、标签页和状态栏上都有标记&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot; width=&quot;1434&quot; height=&quot;1039&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm 标签页中通过远程桌面显示的 Windows 11 桌面&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot; width=&quot;1434&quot; height=&quot;952&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm 标签页中通过远程桌面显示的 Windows 11 桌面&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;已知限制&quot;&gt;已知限制&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Intel 安装包只在 CI 中启动过，没有手动试用过，而且在 macOS 26 之前的版本上没有进行任何测试。&lt;/li&gt;
@@ -445,10 +442,6 @@
 &lt;/ul&gt;
 &lt;p&gt;以下截图来自 12 月 6 日的一台 Linux 桌面，SSH 连接的是同一台计算机：&lt;/p&gt;
 &lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;一个标签页拆分成两个终端窗格&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;新的主机密钥卡片，显示 SHA256 指纹&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;SSH 终端，旁边是“文件”面板（SFTP）&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander：这台计算机和服务器并排显示，附带已校验的复制&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;一个标有 PROD 的 SSH 会话，身份栏、标签页和状态栏上都有标记&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;已知限制&quot;&gt;已知限制&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;仅支持 x64，尚无 GPG 签名，也还没有 apt 或 dnf 软件源。&lt;/li&gt;

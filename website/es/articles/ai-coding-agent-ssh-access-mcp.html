@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Acceso SSH para un agente de IA sin sus claves | MyXterm</title>
+  <meta name="description" content="Cómo Claude Code, OpenCode u otro agente de código pueden ejecutar comandos en un servidor: cada uno se aprueba y las claves SSH no se entregan.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/es/articles/ai-coding-agent-ssh-access-mcp">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/ai-coding-agent-ssh-access-mcp">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ai-coding-agent-ssh-access-mcp">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Acceso SSH para un agente de IA sin sus claves | MyXterm">
+  <meta property="og:description" content="Cómo Claude Code, OpenCode u otro agente de código pueden ejecutar comandos en un servidor: cada uno se aprueba y las claves SSH no se entregan.">
+  <meta property="og:url" content="https://myxterm.org/es/articles/ai-coding-agent-ssh-access-mcp">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm en un Mac: el árbol de sesiones, un terminal SSH y el panel Files (SFTP) en una sola ventana.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Acceso SSH para un agente de IA sin sus claves | MyXterm">
+  <meta name="twitter:description" content="Cómo Claude Code, OpenCode u otro agente de código pueden ejecutar comandos en un servidor: cada uno se aprueba y las claves SSH no se entregan.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="Artículos de MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Artículos", "item": "https://myxterm.org/es/articles/"}, {"@type": "ListItem", "position": 3, "name": "Acceso SSH para agentes de IA", "item": "https://myxterm.org/es/articles/ai-coding-agent-ssh-access-mcp"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Dar a un agente de IA acceso a servidores sin entregarle contraseñas ni claves", "description": "Cómo Claude Code, OpenCode u otro agente de código pueden ejecutar comandos en un servidor: cada uno se aprueba y las claves SSH no se entregan.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/ai-coding-agent-ssh-access-mcp", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Puede Claude Code usar SSH?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Puede ejecutar ssh en la shell como cualquier otro comando, con las claves y el agente del usuario. A través de un servidor MCP como el de MyXterm puede ejecutar comandos en un host sin tener la clave."}}, {"@type": "Question", "name": "¿Ve el agente de IA mi contraseña?", "acceptedAnswer": {"@type": "Answer", "text": "A través de MyXterm, no. MyXterm inicia sesión él mismo y devuelve solo la salida del comando."}}, {"@type": "Question", "name": "¿Puedo dejar que el agente trabaje en servidores de producción?", "acceptedAnswer": {"@type": "Answer", "text": "A través de MyXterm, no: las sesiones marcadas como PROD o sin etiqueta no se pueden conceder. La mejor forma es una cuenta aparte con una clave vinculada a un único comando de solo lectura."}}, {"@type": "Question", "name": "¿Funciona en Windows?", "acceptedAnswer": {"@type": "Answer", "text": "El servidor MCP solo está en las versiones para macOS y Linux. En Windows, usar en el servidor una cuenta y una clave restringidas."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/es/">MyXterm</a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="/es/docs/">Documentación</a></li>
+          <li><a href="/es/articles/" aria-current="true">Artículos</a></li>
+          <li><a href="/es/alternatives">Comparativa</a></li>
+          <li><a href="/es/faq">Preguntas frecuentes</a></li>
+          <li><a href="/es/roadmap">Hoja de ruta</a></li>
+          <li><a href="/es/news">Noticias</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/ai-coding-agent-ssh-access-mcp" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/ai-coding-agent-ssh-access-mcp" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ai-coding-agent-ssh-access-mcp" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/articles/ai-coding-agent-ssh-access-mcp" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ai-coding-agent-ssh-access-mcp" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/ai-coding-agent-ssh-access-mcp" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ai-coding-agent-ssh-access-mcp" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ai-coding-agent-ssh-access-mcp" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/ai-coding-agent-ssh-access-mcp" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/es/download">Descargar</a>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparar</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 está previsto para el 27 de diciembre de 2026. Estas páginas ya lo describen. Hasta entonces se puede descargar 0.1.5, que no tiene todo lo que se muestra aquí.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">El gestor de incidencias (issues) de GitHub está en inglés. Las incidencias se leen en inglés (también se aceptan en ruso).</p>
+      <p class="breadcrumbs"><a href="/es/">Inicio</a> / <a href="/es/articles/">Artículos</a> / Acceso SSH para agentes de IA</p>
+      <article class="doc guide">
+      <h1>Dar a un agente de IA acceso a servidores sin entregarle contraseñas ni claves</h1>
+      <p class="guide-meta">Por Pavel Stegnii · Publicado: <time datetime="2026-12-26">26/12/2026</time> · <a href="/es/articles/">Todos los artículos</a></p>
+      <div class="tldr">
+        <p><strong>Respuesta breve.</strong> No hay que dejar una contraseña o una clave privada donde el agente pueda leerla, ni permitirle ejecutar <code>ssh</code> con el agente y las claves propias sin vigilancia. O se le da en el servidor una cuenta que solo pueda hacer una tarea, o se pone entre ambos un intermediario que inicie sesión él mismo y pregunte antes. MyXterm 1.0.0 tiene ese intermediario en forma de servidor MCP. Es una versión preliminar para macOS y Linux.</p>
+      </div>
+
+      <p>Un agente capaz de leer un registro o reiniciar un servicio de pruebas en un host real ahorra mucho copiar y pegar. La cuestión es qué más puede hacer con ese mismo acceso.</p>
+
+      <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#risk">A qué puede llegar un agente</a></li><li><a href="#ways">Comparación de tres formas</a></li><li><a href="#restricted">Una clave que hace una sola cosa</a></li><li><a href="#myxterm">El servidor MCP de MyXterm</a></li><li><a href="#setup">Configuración</a></li><li><a href="#limits">Límites</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="#sources">Fuentes</a></li></ul></nav>
+
+      <h2 id="risk">A qué puede llegar un agente cuando ejecuta ssh en su nombre</h2>
+      <p>Un agente en el terminal actúa como el propio usuario. Si puede ejecutar <code>ssh</code>, inicia sesión con cualquier clave que tenga <code>ssh-agent</code>, en cualquier host de <code>~/.ssh/config</code>. No necesita ver una clave para usarla.</p>
+      <p>Además, se le puede engañar. El texto de un archivo de registro o de un repositorio puede contener instrucciones que el modelo siga. OWASP lo llama inyección indirecta de prompts y aconseja el mínimo privilegio y la aprobación humana para las acciones de riesgo <a class="src" href="#s-owasp">[1]</a>.</p>
+      <p>Los agentes tienen reglas de permisos, y conviene usarlas:</p>
+      <ul>
+      <li><strong>Claude Code</strong> pregunta antes de la mayoría de los comandos de shell y tiene reglas para denegar, preguntar y permitir. Su documentación dice que los patrones que limitan los argumentos de un comando son frágiles, y que una regla contra la lectura de un archivo no abarca un script que lo abra <a class="src" href="#s-ccperm">[2]</a>.</li>
+      <li>A <strong>OpenCode</strong> se le puede indicar que pregunte antes de cada comando de shell <a class="src" href="#s-ocperm">[3]</a>.</li>
+      </ul>
+      <p>Estas reglas examinan texto en el equipo local. No saben qué host es de producción.</p>
+
+      <h2 id="ways">Tres formas de dar a un agente acceso a un servidor</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Forma</th><th scope="col">Qué tiene el agente</th><th scope="col">Quién decide</th><th scope="col">Indicado para</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>ssh</code> y claves propios</th><td data-label="Qué tiene el agente">Todo lo que abren las claves propias</td><td data-label="Quién decide">Las reglas de permisos del agente</td><td data-label="Indicado para">Una VM desechable</td></tr>
+            <tr><th scope="row">Su propia cuenta y una clave restringida</th><td data-label="Qué tiene el agente">Una clave que hace una sola cosa</td><td data-label="Quién decide">El servidor</td><td data-label="Indicado para">Una tarea fija, como leer un registro o comprobar una copia de seguridad</td></tr>
+            <tr><th scope="row">Un intermediario que inicia sesión por él</th><td data-label="Qué tiene el agente">Ni clave ni contraseña</td><td data-label="Quién decide">El usuario, en cada comando</td><td data-label="Indicado para">Tareas cambiantes en hosts de lab y staging</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="restricted">Una clave que solo puede hacer una cosa</h2>
+      <p>Para una tarea fija no hace falta software adicional. Se crea una cuenta y una clave aparte y, en el servidor, se vincula la clave a un único comando en <code>authorized_keys</code>:</p>
+      <pre data-i18n="skip"><code>restrict,command="journalctl -u nginx -n 200 --no-pager" ssh-ed25519 AAAA... agent-readlog</code></pre>
+      <p>Con <code>command=</code> el servidor ejecuta ese comando pida lo que pida el cliente, y <code>restrict</code> desactiva el reenvío de puertos, del agente y de X11 <a class="src" href="#s-sshd">[4]</a>. La cuenta tiene que pertenecer al grupo <code>systemd-journal</code> para leer el journal. Es la más sólida de las tres formas, porque es el servidor quien la impone. No sirve para un trabajo que cambia cada vez.</p>
+      <p>Si el agente usa las claves propias, conviene cargarlas con <code>ssh-add -c</code>. Así <code>ssh-agent</code> pregunta cada vez que se usa una clave <a class="src" href="#s-sshadd">[5]</a>. Pregunta por el inicio de sesión, no por el comando.</p>
+
+      <h2 id="myxterm">El servidor MCP de MyXterm: cada comando se aprueba</h2>
+      <p data-i18n="fact">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto (Apache-2.0) para macOS, Windows y Linux. Todo lo que sigue está en la versión 1.0.0.</p>
+      <p data-i18n="fact">MCP, Model Context Protocol, es la forma en que los agentes llaman a herramientas externas. Un servidor local es un programa que el agente inicia y con el que se comunica por la entrada y la salida estándar <a class="src" href="#s-mcp">[6]</a>. El de MyXterm es un pequeño auxiliar, <code>myxterm mcp</code>, que pasa las peticiones a la aplicación en ejecución <a class="src" href="#s-mx">[7]</a>. Nada escucha en la red.</p>
+      <ul data-i18n="fact">
+      <li><strong>El agente ve</strong> los nombres de las sesiones SSH que se le han concedido. Puede pedir que se ejecute un comando en una de ellas.</li>
+      <li><strong>El usuario ve</strong> en MyXterm una tarjeta de aprobación con el comando exacto, el host y el motivo que da el agente. No se envía nada antes de la aprobación. Se puede permitir que exactamente el mismo comando se repita durante unos minutos.</li>
+      <li><strong>MyXterm inicia sesión</strong> con la contraseña o la clave de la sesión. El agente recibe solo la salida. Si esta contiene una contraseña o una clave que MyXterm conoce para ese host, se retiene el resultado completo.</li>
+      <li><strong>Producción queda fuera.</strong> Una sesión marcada como PROD no se puede conceder, y una sesión sin etiqueta de entorno cuenta como PROD.</li>
+      <li><strong>Las concesiones caducan</strong> a las 8 horas en una sesión de lab y a la hora en staging, salvo que se elija otra cosa. Si cambia el host, el usuario, el host de salto o la clave de host, la concesión se detiene hasta que se revise. Las peticiones y los resultados se registran en el equipo local.</li>
+      </ul>
+      <p data-i18n="fact">Cuando un comando arranca un script, como <code>cd /srv/app && ./deploy.sh</code>, la tarjeta nombra el archivo. <strong>Check the file</strong> muestra su contenido y su SHA-256. Si el archivo ha cambiado en el momento de ejecutar el comando, no se ejecuta nada.</p>
+
+      <h2 id="setup">Configuración con Claude Code u OpenCode</h2>
+      <ol data-i18n="fact">
+      <li>Etiquetar como LAB o STG las sesiones que el agente pueda usar.</li>
+      <li>Activar los agentes de IA en Settings, emparejar la herramienta en la página Agents y concederle esas sesiones. MyXterm muestra un identificador de cliente y el texto que hay que pegar.</li>
+      <li>Añadir el servidor al agente. Para Claude Code en un Mac, con el identificador de cliente propio:</li>
+      </ol>
+      <pre data-i18n="skip"><code>claude mcp add myxterm -- /Applications/MyXterm.app/Contents/MacOS/MyXterm mcp --client claude-code-91c0</code></pre>
+      <p data-i18n="fact">En Linux el programa es <code>myxterm</code>. Hay que volver a permitir los agentes después de cada arranque de MyXterm.</p>
+      <p>Después, denegar <code>ssh</code> y <code>scp</code> en la shell del propio agente, por ejemplo con <code>Bash(ssh *)</code> en <code>deny</code> en Claude Code. La regla no coincide con un <code>ssh</code> iniciado por su ruta o desde un script <a class="src" href="#s-ccperm">[2]</a>, así que orienta al agente, pero no es una barrera.</p>
+
+      <h2 id="limits">De qué no protege esto</h2>
+      <ul data-i18n="fact">
+      <li><strong>Es una versión preliminar.</strong> Claude Code se probó en macOS. OpenCode, otros agentes y Linux, no. La versión para Windows no lo incluye.</li>
+      <li><strong>La aprobación del usuario es la protección.</strong> MyXterm no juzga si un comando es dañino.</li>
+      <li><strong>El agente sigue actuando como el usuario.</strong> Puede leer lo mismo que el usuario, también <code>~/.ssh</code>, salvo que un sandbox lo impida.</li>
+      <li><strong>La salida sale del equipo</strong> si el modelo del agente se ejecuta en la nube.</li>
+      <li><strong>Un script puede cargar otros archivos.</strong> Solo se comprueba el archivo que figura en la tarjeta.</li>
+      </ul>
+      <p>Para cambios en muchos servidores, conviene que el agente escriba un playbook de Ansible, revisarlo como cualquier otro código y ejecutarlo uno mismo. Para tareas nocturnas, usar la clave restringida, porque no hay nadie para aprobar.</p>
+      <p>Relacionado: <a href="/es/articles/run-command-on-multiple-servers">ejecutar un comando en varios servidores</a>, <a href="/es/articles/ssh-jump-host-proxyjump">hosts de salto en lugar del reenvío del agente</a> y <a href="/es/docs/">la documentación de MyXterm</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/es/download">Descargar MyXterm</a> <a class="btn" href="/es/docs/features">Funciones y estado</a></p>
+
+      <h2 id="faq">Preguntas frecuentes</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-acas-1">
+        <h3 id="faq-acas-1">¿Puede Claude Code usar SSH?</h3>
+        <p>Sí. Puede ejecutar ssh en la shell como cualquier otro comando, con las claves y el agente del usuario. A través de un servidor MCP como el de MyXterm puede ejecutar comandos en un host sin tener la clave.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-acas-2">
+        <h3 id="faq-acas-2">¿Ve el agente de IA mi contraseña?</h3>
+        <p>A través de MyXterm, no. MyXterm inicia sesión él mismo y devuelve solo la salida del comando.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-acas-3">
+        <h3 id="faq-acas-3">¿Puedo dejar que el agente trabaje en servidores de producción?</h3>
+        <p>A través de MyXterm, no: las sesiones marcadas como PROD o sin etiqueta no se pueden conceder. La mejor forma es una cuenta aparte con una clave vinculada a un único comando de solo lectura.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-acas-4">
+        <h3 id="faq-acas-4">¿Funciona en Windows?</h3>
+        <p>El servidor MCP solo está en las versiones para macOS y Linux. En Windows, usar en el servidor una cuenta y una clave restringidas.</p>
+      </section>
+
+      <h2 id="sources">Fuentes</h2>
+      <p data-i18n="fact" class="small muted">Todo consultado el 26 de diciembre de 2026. Los hosts y direcciones de los ejemplos son direcciones de documentación y <code>example.com</code>. Los datos de MyXterm proceden de su registro de cambios, la guía de usuario y <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> de la versión 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-owasp">OWASP, inyección de prompts (LLM01): <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">genai.owasp.org/llmrisk/llm01-prompt-injection</a></li>
+        <li id="s-ccperm">Documentación de Claude Code, permisos: <a href="https://code.claude.com/docs/en/permissions">code.claude.com/docs/en/permissions</a></li>
+        <li id="s-ocperm">Documentación de OpenCode, permisos: <a href="https://opencode.ai/docs/permissions/">opencode.ai/docs/permissions</a></li>
+        <li id="s-sshd">OpenSSH, página de manual de <code>sshd</code>, opciones de <code>authorized_keys</code>: <a href="https://man.openbsd.org/sshd.8">man.openbsd.org/sshd.8</a></li>
+        <li id="s-sshadd">OpenSSH, página de manual de <code>ssh-add</code>: <a href="https://man.openbsd.org/ssh-add.1">man.openbsd.org/ssh-add.1</a></li>
+        <li id="s-mcp">Model Context Protocol, arquitectura: <a href="https://modelcontextprotocol.io/docs/learn/architecture">modelcontextprotocol.io/docs/learn/architecture</a></li>
+        <li id="s-mx">Guía de usuario de MyXterm, agentes de IA: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/AI_AGENTS.md">docs/user/AI_AGENTS.md</a></li>
+      </ol>
+      <p class="updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Gratuito y de código abierto para siempre. Sin cuentas. Sin telemetría.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Sitio">
+          <h2 class="footer-h">Sitio</h2>
+          <ul>
+            <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/docs/">Documentación</a></li>
+            <li><a href="/es/alternatives">Comparativa</a></li>
+            <li><a href="/es/free">Gratuito para siempre</a></li>
+            <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/docs/guides/">Guías</a></li>
+            <li><a href="/es/articles/">Artículos</a></li>
+            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
+            <li><a href="/es/faq">Preguntas frecuentes</a></li>
+            <li><a href="/es/news">Noticias</a></li>
+            <li><a href="/es/docs/changelog">Notas de la versión</a></li>
+            <li><a href="/es/roadmap">Hoja de ruta</a></li>
+            <li><a href="/es/docs/security">Seguridad</a></li>
+            <li><a href="/es/privacy">Privacidad</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repositorio</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Incidencias (issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discusiones</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Versiones</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Política de seguridad</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Idioma">
+          <h2 class="footer-h">Idioma</h2>
+          <ul><li><a href="/articles/ai-coding-agent-ssh-access-mcp" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/ai-coding-agent-ssh-access-mcp" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/ai-coding-agent-ssh-access-mcp" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ai-coding-agent-ssh-access-mcp" hreflang="es" lang="es" aria-current="true">Español</a></li><li><a href="/fr/articles/ai-coding-agent-ssh-access-mcp" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ai-coding-agent-ssh-access-mcp" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/ai-coding-agent-ssh-access-mcp" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ai-coding-agent-ssh-access-mcp" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/ai-coding-agent-ssh-access-mcp" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/ai-coding-agent-ssh-access-mcp" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Ningún hablante nativo ha revisado aún esta traducción. Ayude a mejorarla en GitHub: <a href="/es/docs/contributing#translations">cómo ayudar con la traducción</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii y colaboradores de MyXterm · Licencia <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desarrollado por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden y KeePassXC son marcas de sus respectivos propietarios; MyXterm no está afiliado a ninguno de ellos ni cuenta con su respaldo o patrocinio. Se nombran solo para describir la compatibilidad y las diferencias.</p>
+      <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

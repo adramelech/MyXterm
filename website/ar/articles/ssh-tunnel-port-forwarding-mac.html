@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm على جهاز Mac: جلسة SSH مقسّمة إلى جزأين بجانب لوحة Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="تمرير منافذ SSH على Mac: أنفاق بواجهة رسومية | MyXterm">
   <meta name="twitter:description" content="تمرير منافذ SSH على Mac: الخيارات -L و-R و-D بأمثلة بسيطة، و~/.ssh/config، ومزالق عنوان الربط، وواجهة رسومية مجانية لأنفاق SSH في MyXterm.">
@@ -48,7 +48,7 @@
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المقالات", "item": "https://myxterm.org/ar/articles/"}, {"@type": "ListItem", "position": 3, "name": "أنفاق SSH على Mac", "item": "https://myxterm.org/ar/articles/ssh-tunnel-port-forwarding-mac"}]}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "أنفاق SSH وتمرير المنافذ على Mac دون سطر الأوامر", "description": "تمرير منافذ SSH على Mac: الخيارات -L و-R و-D بأمثلة بسيطة، و~/.ssh/config، ومزالق عنوان الربط، وواجهة رسومية مجانية لأنفاق SSH في MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/articles/ssh-tunnel-port-forwarding-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل توجد واجهة رسومية لأنفاق SSH على Mac؟", "acceptedAnswer": {"@type": "Answer", "text": "لا يوفّرها macOS نفسه: الطريقة المدمجة هي الأمر ssh أو ~/.ssh/config. أما MyXterm، وهو مجاني ومفتوح المصدر، ففيه علامة تبويب Tunnels تحفظ التمريرات المحلية والبعيدة وSOCKS وتبدؤها وتوقفها بزر. وهو مشروع فتي، وأنفاقه تسجّل الدخول بالمفاتيح أو agent فقط."}}, {"@type": "Question", "name": "ما الفرق بين ssh -L و-R و-D؟", "acceptedAnswer": {"@type": "Answer", "text": "يستمع -L على حاسوبك ويرسل الاتصالات إلى هدف يستطيع خادم SSH الوصول إليه. ويستمع -R على خادم SSH ويعيد الاتصالات إلى هدف يستطيع حاسوبك الوصول إليه. ويستمع -D على حاسوبك كوكيل SOCKS، فيختار كل برنامج هدفه بنفسه."}}, {"@type": "Question", "name": "لماذا لا تستطيع الحواسيب الأخرى الوصول إلى المنفذ الممرَّر عندي؟", "acceptedAnswer": {"@type": "Answer", "text": "يستمع المنفذ الممرَّر افتراضيًا على عنوان الاسترجاع، فلا يستخدمه إلا البرامج على الجهاز نفسه. وهذا هو الافتراضي الآمن. أما الاستماع على عنوان شبكة فيتطلب عنوان ربط صريحًا أو الخيار GatewayPorts، ويعرّض كل ما خلف النفق لتلك الشبكة."}}, {"@type": "Question", "name": "كيف أمنع انقطاع نفق SSH؟", "acceptedAnswer": {"@type": "Answer", "text": "اضبط ServerAliveInterval ليلاحظ ssh الاتصال الميت، وExitOnForwardFailure ليخرج بدل أن يعمل دون التمرير. ولا يعيد ssh الاتصال من تلقاء نفسه: يجب أن يبدأه مدير أنفاق أو سكربت صغير من جديد."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل توجد واجهة رسومية لأنفاق SSH على Mac؟", "acceptedAnswer": {"@type": "Answer", "text": "لا يوفّرها macOS نفسه: الطريقة المدمجة هي الأمر ssh أو ~/.ssh/config. أما MyXterm، وهو مجاني ومفتوح المصدر، ففيه علامة تبويب Tunnels تحفظ التمريرات المحلية والبعيدة وSOCKS وتبدؤها وتوقفها بزر."}}, {"@type": "Question", "name": "ما الفرق بين ssh -L و-R و-D؟", "acceptedAnswer": {"@type": "Answer", "text": "يستمع -L على حاسوبك ويرسل الاتصالات إلى هدف يستطيع خادم SSH الوصول إليه. ويستمع -R على خادم SSH ويعيد الاتصالات إلى هدف يستطيع حاسوبك الوصول إليه. ويستمع -D على حاسوبك كوكيل SOCKS، فيختار كل برنامج هدفه بنفسه."}}, {"@type": "Question", "name": "لماذا لا تستطيع الحواسيب الأخرى الوصول إلى المنفذ الممرَّر عندي؟", "acceptedAnswer": {"@type": "Answer", "text": "يستمع المنفذ الممرَّر افتراضيًا على عنوان الاسترجاع، فلا يستخدمه إلا البرامج على الجهاز نفسه. وهذا هو الافتراضي الآمن. أما الاستماع على عنوان شبكة فيتطلب عنوان ربط صريحًا أو الخيار GatewayPorts، ويعرّض كل ما خلف النفق لتلك الشبكة."}}, {"@type": "Question", "name": "كيف أمنع انقطاع نفق SSH؟", "acceptedAnswer": {"@type": "Answer", "text": "اضبط ServerAliveInterval ليلاحظ ssh الاتصال الميت، وExitOnForwardFailure ليخرج بدل أن يعمل دون التمرير. ولا يعيد ssh الاتصال من تلقاء نفسه: يجب أن يبدأه مدير أنفاق أو سكربت صغير من جديد."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
 </head>
 <body>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="الرئيسية">
         <ul>
+          <li><a href="/ar/features">الميزات</a></li>
           <li><a href="/ar/docs/">الوثائق</a></li>
           <li><a href="/ar/articles/" aria-current="true">المقالات</a></li>
           <li><a href="/ar/alternatives">مقارنة</a></li>
@@ -70,11 +71,12 @@
       <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/articles/ssh-tunnel-port-forwarding-mac" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/ssh-tunnel-port-forwarding-mac" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-tunnel-port-forwarding-mac" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-tunnel-port-forwarding-mac" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ssh-tunnel-port-forwarding-mac" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/ssh-tunnel-port-forwarding-mac" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-tunnel-port-forwarding-mac" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-tunnel-port-forwarding-mac" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/ssh-tunnel-port-forwarding-mac" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/ar/download">تنزيل</a>
-      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/features">الميزات</a><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">من المقرر إصدار MyXterm 1.0.0 في 27 ديسمبر 2026. هذه الصفحات تصفه بالفعل. حتى ذلك الحين يمكنك تنزيل 0.1.5، وهو لا يحتوي بعد على كل ما يظهر هنا.</p><!-- coming:end -->
       <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
       <p class="breadcrumbs"><a href="/ar/">الرئيسية</a> / <a href="/ar/articles/">المقالات</a> / أنفاق <bdi dir="ltr">SSH</bdi> على <bdi dir="ltr">Mac</bdi></p>
       <article class="doc guide">
@@ -152,7 +154,7 @@
 
       <h2 id="myxterm">أنفاق بلا سطر أوامر: <bdi dir="ltr">MyXterm</bdi></h2>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مدير اتصالات وطرفية مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi> لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> و<bdi dir="ltr">Windows</bdi>. <strong>الإصدار <data class="rel" value="v0.1.5">v0.1.5</data> هو الإصدار المستقر الحالي. بنيات <bdi dir="ltr">macOS</bdi> موقّعة وموثّقة <bdi dir="ltr">(notarized)</bdi>؛ أما بنيات <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> فغير موقّعة رقميًا حتى الآن.</strong></p>
-      <p data-i18n="fact">علامة التبويب <bdi dir="ltr">Tunnels</bdi> فيه (زر <bdi dir="ltr">Tunnels</bdi> في شريط الأوامر، أو لوحة الأوامر) هي قائمة بالتمريرات المحفوظة <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">TUN-001</bdi></span> <a class="src" href="#s-mx-tun">[4]</a>:</p>
+      <p data-i18n="fact">علامة التبويب <bdi dir="ltr">Tunnels</bdi> فيه (زر <bdi dir="ltr">Tunnels</bdi> في شريط الأوامر، أو لوحة الأوامر) قائمة بالتمريرات المحفوظة <a class="src" href="#s-mx-tun">[4]</a>:</p>
       <ul data-i18n="fact">
         <li><strong>نموذج واحد للأنواع الثلاثة.</strong> الاسم، والنوع (<q><bdi dir="ltr">Local</bdi> → <bdi dir="ltr">remote</bdi></q> أو <q><bdi dir="ltr">Remote</bdi> → <bdi dir="ltr">local</bdi></q> أو <q><bdi dir="ltr">SOCKS proxy</bdi></q>)، ومنفذ الاستماع والهدف.</li>
         <li><strong>خادم <bdi dir="ltr">SSH</bdi> يُختار ولا يُفترض أبدًا.</strong> تبحث في جلسات <bdi dir="ltr">SSH</bdi> المحفوظة، مع إظهار بيئتها، أو تكتب <code>user@host</code>. لا شيء محدّد مسبقًا، فلا يمرّ نفق عبر مضيف إنتاج عن طريق الخطأ.</li>
@@ -166,18 +168,18 @@
 
       <h2 id="limits">ما لا تفعله أنفاق <bdi dir="ltr">MyXterm</bdi> بعد</h2>
       <ul data-i18n="fact">
-        <li><strong>مفاتيح أو <bdi dir="ltr">agent</bdi> فقط.</strong> لا يستطيع النفق أن يطلب كلمة مرور أو عبارة مرور مفتاح أو رمزًا لمرة واحدة، ويجب أن يكون مفتاح مضيف الخادم موثوقًا به مسبقًا. اتصل بالخادم مرة واحدة في علامة تبويب طرفية أولًا.</li>
-        <li><strong>ما اختُبر.</strong> تستخدم الاختبارات الآلية بديلًا عن <code>ssh</code> و<code>ssh</code> الحقيقي مقابل منفذ استرجاع مغلق. ويدويًا فُحص تمرير محلي على جهاز افتراضي في المختبر: أجابت الخدمة عبر النفق، ولم تبقَ عملية <code>ssh</code> بعد <bdi dir="ltr">Stop</bdi>.</li>
-        <li><strong>لم يُتحقق منه:</strong> <bdi dir="ltr">Windows</bdi> (تُترجم الشيفرة هناك لكن لم يُتحقق منها)، و<bdi dir="ltr">IPv6</bdi>، والأنفاق عبر المضيفات الوسيطة، والسلوك بعد السكون والاستيقاظ، والتشغيلات الطويلة من البدء والإيقاف المتكرر.</li>
-        <li><strong>غير موجود في النموذج بعد:</strong> مجموعات الأنفاق والاستماع على عنوان شبكة. أما عرض الطوبولوجيا فهو <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">TUN-002</bdi></span>.</li>
+        <li><strong>كلمات المرور تحتاج إلى المحرك المدمج.</strong> مع <bdi dir="ltr">OpenSSH</bdi> الخاص بالنظام يسجّل النفق الدخول بمفتاح أو بوكيل فقط، ويجب أن يكون مفتاح المضيف موثوقًا مسبقًا. اختر محرك <bdi dir="ltr">SSH</bdi> الخاص بـ <bdi dir="ltr">MyXterm</bdi> تحت <bdi dir="ltr">Edit tunnel</bdi> › <bdi dir="ltr">Sign in with</bdi>، فيستطيع النفق طلب كلمة مرور أو رمز المرة الواحدة.</li>
+        <li><strong>ما اختُبر.</strong> تستخدم الاختبارات الآلية بديلًا عن <code>ssh</code> و<code>ssh</code> الحقيقي مقابل منفذ استرجاع <bdi dir="ltr">(loopback)</bdi> مغلق. كما جُرّب تمرير محلي على خادم حقيقي: أجابت الخدمة عبر النفق، ولم تبقَ عملية <code>ssh</code> بعد <bdi dir="ltr">Stop</bdi>.</li>
+        <li><strong>لم يُتحقق منه:</strong> <bdi dir="ltr">IPv6</bdi>، والأنفاق عبر المضيفات الوسيطة، والسلوك بعد السكون والاستيقاظ، والتشغيلات الطويلة من البدء والإيقاف المتكرر.</li>
+        <li><strong>ليس في النموذج بعد:</strong> مجموعات الأنفاق. والاستماع على عنوان شبكة ممكن للتمريرات المحفوظة مع جلسة. أما عرض الطوبولوجيا فهو <span class="st st-planned">مخطط</span> <span class="id"><bdi dir="ltr">TUN-002</bdi></span>.</li>
         <li><strong>لا تُستورد تمريرات <bdi dir="ltr">PuTTY</bdi>.</strong> يبلّغ مستورد <bdi dir="ltr">PuTTY</bdi> عن تمريرات المنافذ في الجلسة لكنه لا ينشئ منها أنفاقًا؛ انظر <a href="/ar/articles/move-putty-sessions-to-mac-linux">نقل جلسات <bdi dir="ltr">PuTTY</bdi></a>.</li>
       </ul>
-      <p class="actions"><a class="btn btn-primary" href="/ar/download-macos">تنزيل <bdi dir="ltr">MyXterm</bdi> لنظام <bdi dir="ltr">Mac</bdi></a> <a class="btn" href="/ar/docs/features">الميزات والحالة</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/ar/download-macos">تنزيل <bdi dir="ltr">MyXterm</bdi> للماك</a> <a class="btn" href="/ar/docs/features">حالة الميزات حسب المعرّف</a></p>
 
       <h2 id="faq">الأسئلة الشائعة</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-st-1">
         <h3 id="faq-st-1">هل توجد واجهة رسومية لأنفاق <bdi dir="ltr">SSH</bdi> على <bdi dir="ltr">Mac</bdi>؟</h3>
-        <p>لا يوفّرها <bdi dir="ltr">macOS</bdi> نفسه: الطريقة المدمجة هي الأمر <bdi dir="ltr">ssh</bdi> أو <bdi dir="ltr">~/.ssh/config</bdi>. أما <bdi dir="ltr">MyXterm</bdi>، وهو مجاني ومفتوح المصدر، ففيه علامة تبويب <bdi dir="ltr">Tunnels</bdi> تحفظ التمريرات المحلية والبعيدة و<bdi dir="ltr">SOCKS</bdi> وتبدؤها وتوقفها بزر. وهو مشروع فتي، وأنفاقه تسجّل الدخول بالمفاتيح أو <bdi dir="ltr">agent</bdi> فقط.</p>
+        <p>لا يوفّرها <bdi dir="ltr">macOS</bdi> نفسه: الطريقة المدمجة هي الأمر <bdi dir="ltr">ssh</bdi> أو <bdi dir="ltr">~/.ssh/config</bdi>. أما <bdi dir="ltr">MyXterm</bdi>، وهو مجاني ومفتوح المصدر، ففيه علامة تبويب <bdi dir="ltr">Tunnels</bdi> تحفظ التمريرات المحلية والبعيدة و<bdi dir="ltr">SOCKS</bdi> وتبدؤها وتوقفها بزر.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-st-2">
         <h3 id="faq-st-2">ما الفرق بين <bdi dir="ltr">ssh</bdi> -<bdi dir="ltr">L</bdi> و-<bdi dir="ltr">R</bdi> و-<bdi dir="ltr">D</bdi>؟</h3>
@@ -193,7 +195,7 @@
       </section>
 
       <h2 id="sources">المصادر</h2>
-      <p data-i18n="fact" class="small muted">جميعها قُرئت في 4 ديسمبر 2026. العناوين في الأمثلة هي عناوين مخصصة للتوثيق <bdi dir="ltr">(RFC 5737)</bdi> و<code>example.com</code>. حالات <bdi dir="ltr">MyXterm</bdi> مأخوذة من <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> في اليوم نفسه؛ و<q>جزئي</q> تعني أن الميزة تعمل في التطبيق لكنها لا تستوفي بعد معايير القبول الكاملة.</p>
+      <p data-i18n="fact" class="small muted">قُرئت جميعها في 4 ديسمبر 2026. العناوين في الأمثلة عناوين مخصصة للتوثيق <bdi dir="ltr">(RFC 5737)</bdi> و<code>example.com</code>.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-ssh"><bdi dir="ltr">OpenSSH</bdi>، صفحة دليل <code>ssh</code> (<code>-L</code>، <code>-R</code>، <code>-D</code>، <code>-N</code>، <code>-g</code>): <a href="https://man.openbsd.org/ssh"><bdi dir="ltr">man.openbsd.org/ssh</bdi></a></li>
         <li id="s-ssh-config"><bdi dir="ltr">OpenSSH</bdi>، صفحة دليل <code>ssh_config</code> (<code>LocalForward</code>، <code>RemoteForward</code>، <code>DynamicForward</code>، <code>ExitOnForwardFailure</code>): <a href="https://man.openbsd.org/ssh_config"><bdi dir="ltr">man.openbsd.org/ssh_config</bdi></a></li>
@@ -212,13 +214,14 @@
           <h2 class="footer-h">الموقع</h2>
           <ul>
             <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/features">الميزات</a></li>
             <li><a href="/ar/docs/">الوثائق</a></li>
             <li><a href="/ar/alternatives">مقارنة</a></li>
             <li><a href="/ar/free">مجاني دائمًا</a></li>
             <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> للماك: مقارنة البدائل</a></li>
             <li><a href="/ar/docs/guides/">الأدلة</a></li>
             <li><a href="/ar/articles/">المقالات</a></li>
-            <li><a href="/ar/termius-securecrt-alternative">بديل لـ <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
             <li><a href="/ar/news">الأخبار</a></li>
             <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>

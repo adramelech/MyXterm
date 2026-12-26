@@ -4,8 +4,10 @@ slug: what-is-coming-in-myxterm-0-1-6
 publish: 2026-12-21
 kind: announcement
 summary: MyXterm 0.1.6 的计划：连同密码导入 MobaXterm、服务器监视器、一次性验证码、传输队列、远程文件预览等。以上全部仍在计划中。
-source: ce6628d6103b
+source: af5229f90db6
 ---
+
+*该版本已于 2026 年 12 月 27 日以 [MyXterm 1.0.0](/docs/changelog#v1.0.0) 的名称发布。以下计划保留原文。*
 
 这是 MyXterm 0.1.6 的计划，0.1.6 是 0.1.5 之后的版本。**以下内容全部是计划，尚未完成。**顺序可能调整，较小的事项可能推迟到 0.1.7。
 

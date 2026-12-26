@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm على جهاز Mac: جلسة SSH مقسّمة إلى جزأين بجانب لوحة Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="عميل SSH لـ Mac وLinux مع SFTP وعلامات تبويب | MyXterm">
   <meta name="twitter:description" content="عميل SSH ومدير SSH مجاني ومفتوح المصدر لـ Mac وLinux: علامات تبويب وأجزاء مقسّمة وSFTP ومضيفات وسيطة وأنفاق ومنافذ تسلسلية وأسرار آمنة.">
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="الرئيسية">
         <ul>
+          <li><a href="/ar/features">الميزات</a></li>
           <li><a href="/ar/docs/">الوثائق</a></li>
           <li><a href="/ar/articles/">المقالات</a></li>
           <li><a href="/ar/alternatives" aria-current="true">مقارنة</a></li>
@@ -68,49 +69,53 @@
       <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/ssh-client-mac-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/ssh-client-mac-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/ssh-client-mac-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/ssh-client-mac-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/ssh-client-mac-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/ssh-client-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/ssh-client-mac-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/ssh-client-mac-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/ssh-client-mac-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/ar/download">تنزيل</a>
-      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/features">الميزات</a><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">من المقرر إصدار MyXterm 1.0.0 في 27 ديسمبر 2026. هذه الصفحات تصفه بالفعل. حتى ذلك الحين يمكنك تنزيل 0.1.5، وهو لا يحتوي بعد على كل ما يظهر هنا.</p><!-- coming:end -->
       <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
       <h1>عميل <bdi dir="ltr">SSH</bdi> لـ <bdi dir="ltr">Mac</bdi> و<bdi dir="ltr">Linux</bdi>، مع <bdi dir="ltr">SFTP</bdi> وعلامات تبويب وأنفاق</h1>
       
       <p data-i18n="fact" class="lede"><bdi dir="ltr">MyXterm</bdi> عميل <bdi dir="ltr">SSH</bdi> ومدير <bdi dir="ltr">SSH</bdi> مجاني ومفتوح المصدر لـ <bdi dir="ltr">Mac</bdi> و<bdi dir="ltr">Linux</bdi>، ولـ <bdi dir="ltr">Windows</bdi> أيضًا: طرفية متعددة الجلسات بعلامات تبويب وأجزاء مقسّمة و<bdi dir="ltr">SFTP</bdi>. يجمع المضيفات المحفوظة والمضيفات الوسيطة والأنفاق ووحدات التحكم التسلسلية وعمليات نقل الملفات في تطبيق واحد يعتمد لوحة المفاتيح أولًا، فلا تحتاج إلى أداة <bdi dir="ltr">Windows</bdi> تعمل عبر <bdi dir="ltr">Wine</bdi> ولا إلى خمس أدوات منفصلة.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> هو الإصدار المستقر الحالي. إصدارات <bdi dir="ltr">macOS</bdi> موقّعة وموثّقة من <bdi dir="ltr">Apple (notarized)</bdi>؛ أما إصدارات <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> فغير موقّعة رقميًا حتى الآن.</strong></span> <span>يُطوَّر ويُشغَّل على <bdi dir="ltr">macOS (Apple silicon)</bdi></span> <span>اختُبر على <bdi dir="ltr">Ubuntu Linux</bdi> واختُبر تثبيته على 10 توزيعات</span> <span><a href="/ar/docs/changelog#v0.1.0-limitations">القيود المعروفة</a></span></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> هو الإصدار المستقر الحالي. نسخ <bdi dir="ltr">macOS</bdi> موقّعة وموثّقة من <bdi dir="ltr">Apple</bdi>؛ أما نسخ <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> فليست موقّعة رقميًا بعد.</strong></span> <span>يُطوَّر ويُشغَّل على <bdi dir="ltr">macOS (Apple silicon)</bdi></span> <span>اختُبر <bdi dir="ltr">Linux</bdi> على <bdi dir="ltr">Ubuntu</bdi>، واختُبر التثبيت على 10 توزيعات</span> <span><a href="/ar/docs/changelog#v1.0.0-limitations">القيود المعروفة</a></span></p>
 
       <figure class="detail-figure"><a class="zoom detail-frame" href="/assets/shots1120/terminal-split-dark.png"><img src="/assets/crops/split-detail.png" width="760" height="180" alt="جزآن محليان لـ zsh جنبًا إلى جنب، لكل منهما شريط الهوية الخاص به."></a><figcaption>طرفيات مقسّمة على <bdi dir="ltr">macOS</bdi>. بيانات تجريبية اصطناعية. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
 
       <h2 id="ssh">عميل <bdi dir="ltr">SSH</bdi></h2>
       <ul data-i18n="fact">
-        <li>استخدم <bdi dir="ltr">OpenSSH</bdi> الموجود في نظامك (يعمل ملف <code>~/.ssh/config</code> والوكيل والمفاتيح كما تعمل في الطرفية)، أو محرك <bdi dir="ltr">SSH</bdi> المدمج مع تسجيل الدخول داخل الجزء نفسه: كلمة المرور و<bdi dir="ltr">keyboard-interactive</bdi> و<bdi dir="ltr">MFA</bdi> والمفاتيح والوكيل.</li>
+        <li>استخدم <bdi dir="ltr">OpenSSH</bdi> الخاص بنظامك (يعمل <code>~/.ssh/config</code> والوكيل ومفاتيحك كما تعمل في الطرفية)، أو محرك <bdi dir="ltr">SSH</bdi> المدمج مع تسجيل الدخول داخل الجزء: كلمة المرور و<bdi dir="ltr">keyboard-interactive</bdi> و<bdi dir="ltr">MFA</bdi> ورموز لمرة واحدة من سلسلة المفاتيح ومفاتيح (ومنها مفاتيح <bdi dir="ltr">PuTTY</bdi>) وشهادات ووكلاء.</li>
         <li>بطاقة مفتاح المضيف مع البصمة عند أول اتصال؛ وتغيّر مفتاح المضيف يوقف الاتصال فورًا.</li>
         <li>مضيفات وسيطة (سلاسل <bdi dir="ltr">ProxyJump</bdi>)، تظهر كسلسلة قفزات على بطاقات المضيفات وفي شريط الحالة.</li>
         <li>وكلاء <bdi dir="ltr">SOCKS5</bdi> و<bdi dir="ltr">HTTP CONNECT</bdi> و<bdi dir="ltr">proxy-command</bdi> أمام القفزة الأولى.</li>
         <li>تمرير <bdi dir="ltr">X11</bdi>، غير موثوق افتراضيًا؛ ويعثر <bdi dir="ltr">MyXterm</bdi> على <bdi dir="ltr">XQuartz</bdi> في <bdi dir="ltr">Mac</bdi> وعلى <bdi dir="ltr">Xorg</bdi> أو <bdi dir="ltr">XWayland</bdi> في <bdi dir="ltr">Linux</bdi>.</li>
         <li>علامة تبويب لمفاتيح <bdi dir="ltr">SSH</bdi>: أنشئ مفاتيح <bdi dir="ltr">Ed25519</bdi> أو <bdi dir="ltr">ECDSA</bdi> أو <bdi dir="ltr">RSA</bdi>، واطّلع على مفاتيح الوكيل، ونظّف المضيفات المعروفة، وانشر مفتاحًا عامًا على مضيف.</li>
         <li>إعادة الاتصال في الجزء نفسه بعد انقطاعه، مع الإبقاء على سجل التمرير.</li>
-        <li>مخزن جلسات محفوظة مصمم لأكثر من 10,000 مضيف، مع مجلدات وبيئات (<bdi dir="ltr">PROD</bdi> و<bdi dir="ltr">staging</bdi> و<bdi dir="ltr">lab</bdi>) ومفضلة وبحث واستيراد من <code>~/.ssh/config</code> و<bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">MobaXterm</bdi> (<bdi dir="ltr">Royal</bdi>&nbsp;<bdi dir="ltr">TS</bdi> مخطط له).</li>
+        <li>مخزن جلسات محفوظة صُمّم لأكثر من 10,000 مضيف، مع مجلدات وبيئات (<bdi dir="ltr">PROD</bdi> و<bdi dir="ltr">staging</bdi> و<bdi dir="ltr">lab</bdi>) ومفضلة وعمليات بحث محفوظة، واستيراد من <code>~/.ssh/config</code> و<bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">MobaXterm</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">Tabby</bdi> وغيرها.</li>
       </ul>
 
       <h2 id="sftp">عميل <bdi dir="ltr">SFTP</bdi></h2>
       <ul data-i18n="fact">
         <li>تُفتح لوحة <bdi dir="ltr">Files</bdi> في علامات تبويب <bdi dir="ltr">SSH</bdi> على الاتصال نفسه: بلا تسجيل دخول ثانٍ، وهي تعرض دائمًا المضيف المرتبطة به.</li>
         <li>مدير <bdi dir="ltr">Commander</bdi> بلوحتين (هذا الحاسوب والخادم) باختصارات <bdi dir="ltr">Total Commander</bdi>.</li>
-        <li>عمليات نقل موثّقة: ملف مؤقت وإعادة تسمية ذرية وفحص <bdi dir="ltr">SHA-256</bdi> اختياري قبل اعتبار النقل منتهيًا؛ ولا يُستبدل ملف موجود بصمت أبدًا.</li>
+        <li>عمليات نقل موثّقة: ملف مؤقت، وإعادة تسمية ذرية، وفحص <bdi dir="ltr">SHA-256</bdi> قبل أن يُعدّ النقل منتهيًا؛ ولا يُستبدل ملف موجود بصمت أبدًا.</li>
+        <li>إيقاف مؤقت واستئناف وإعادة محاولة؛ ومعاينة النصوص والصور؛ ومقارنة مجلدين؛ والتحرير في محررك الخاص.</li>
+        <li>تخزين <bdi dir="ltr">FTP</bdi> و<bdi dir="ltr">FTPS</bdi> و<bdi dir="ltr">S3</bdi> في <bdi dir="ltr">Commander</bdi>.</li>
         <li><bdi dir="ltr">SCP</bdi> للراوترات والأجهزة التي لا تدعم <bdi dir="ltr">SFTP</bdi>، و<bdi dir="ltr">ZMODEM</bdi> (<code>sz</code> و<code>rz</code>) داخل طرفيات <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">Telnet</bdi> والاتصال التسلسلي.</li>
       </ul>
 
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-files.png"><img src="/assets/remote/ssh-files.png" width="1234" height="651" loading="lazy" decoding="async" alt="جلسة SSH مقسّمة إلى جزأين، ولوحة Files مفتوحة على المسار /etc في الخادم."></a><figcaption><bdi dir="ltr">SSH</bdi> ولوحة <bdi dir="ltr">Files</bdi> على <bdi dir="ltr">Mac</bdi>، متصلان بمضيف <bdi dir="ltr">Linux</bdi> في المختبر. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-commander.png"><img src="/assets/remote/ssh-commander.png" width="1234" height="651" loading="lazy" decoding="async" alt="Commander: مجلد Applications في هذا Mac ومجلد /var/log في الخادم جنبًا إلى جنب."></a><figcaption><bdi dir="ltr">Commander</bdi>: هذا الحاسوب على اليسار والخادم على اليمين. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm: شجرة الجلسات على اليسار، وطرفية SSH في الوسط، ولوحة Files (SFTP) على اليمين."></picture></a><figcaption><bdi dir="ltr">SSH</bdi> ولوحة <bdi dir="ltr">Files</bdi> على <bdi dir="ltr">Mac</bdi>، مع مضيفات متخيَّلة. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-compare-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-compare-dark.webp"><img src="/assets/shots1120/v1-compare-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Commander في MyXterm: هذا الحاسوب على اليسار، وخادم على اليمين، والملفات المختلفة معلَّمة."></picture></a><figcaption><bdi dir="ltr">Commander</bdi> بعد مقارنة مجلدين. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
 
       <h2 id="more">الطرفية والأدوات</h2>
       <ul data-i18n="fact">
-        <li>طرفية تُرسم على وحدة <bdi dir="ltr">GPU</bdi> بعلامات تبويب وأجزاء مقسّمة، وصدفاتك الخاصة (<bdi dir="ltr">zsh</bdi> و<bdi dir="ltr">bash</bdi> و<bdi dir="ltr">fish</bdi> و<bdi dir="ltr">nushell</bdi> و<bdi dir="ltr">pwsh</bdi>)، وبحث في سجل التمرير، وحماية اللصق.</li>
+        <li>طرفية تُرسم على <bdi dir="ltr">GPU</bdi> بعلامات تبويب وأجزاء مقسّمة، وصدفاتك الخاصة (<bdi dir="ltr">zsh</bdi> و<bdi dir="ltr">bash</bdi> و<bdi dir="ltr">fish</bdi> و<bdi dir="ltr">nushell</bdi> و<bdi dir="ltr">pwsh</bdi>)، وبحث في سجل التمرير، ومقتطفات، وتمييز خاص بك، وفحص اللصق.</li>
         <li>تسجيل سجلات لكل جلسة، و<bdi dir="ltr">Save output to a file</bdi>، وروابط في الطرفية تعرض عنوانها الحقيقي، وعلامات على الأوامر للتنقل بين المطالبات.</li>
         <li>أنفاق <bdi dir="ltr">SSH</bdi> (محلية وبعيدة و<bdi dir="ltr">SOCKS</bdi>) تستمع على <bdi dir="ltr">loopback</bdi> افتراضيًا.</li>
         <li>وحدات تحكم تسلسلية بإعدادات مسبقة لمصنّعي أجهزة الشبكات، و<bdi dir="ltr">Telnet</bdi> (موسوم بأنه غير مشفّر)، و<bdi dir="ltr">mosh</bdi>.</li>
-        <li>تُفتح جلسات <bdi dir="ltr">RDP</bdi> افتراضيًا في علامة تبويب مدمجة في <bdi dir="ltr">MyXterm</bdi>؛ أما جلسات <bdi dir="ltr">VNC</bdi>، و<bdi dir="ltr">RDP</bdi> عند اختيارك ذلك، فتُفتح في عميل النظام (في <bdi dir="ltr">Linux: Remmina</bdi> أو <bdi dir="ltr">FreeRDP</bdi> أو <code>vncviewer</code>).</li>
+        <li>تُفتح جلسات <bdi dir="ltr">RDP</bdi> و<bdi dir="ltr">VNC</bdi> في علامة تبويب في <bdi dir="ltr">MyXterm</bdi>؛ ويبقى عميل نظامك خيارًا (على <bdi dir="ltr">Linux</bdi>: ‏<bdi dir="ltr">Remmina</bdi> أو <bdi dir="ltr">FreeRDP</bdi> أو <code>vncviewer</code>).</li>
+        <li>مراقب لمضيف <bdi dir="ltr">Linux</bdi> الأمامي، وحاويات <bdi dir="ltr">docker</bdi> و<bdi dir="ltr">podman</bdi> فيه، وجلسات <bdi dir="ltr">tmux</bdi>.</li>
         <li>صندوق أدوات الشبكة: <bdi dir="ltr">ping</bdi> و<bdi dir="ltr">traceroute</bdi> واستعلام <bdi dir="ltr">DNS</bdi> وفحص منفذ <bdi dir="ltr">TCP</bdi> و<bdi dir="ltr">Wake-on-LAN</bdi>.</li>
       </ul>
       <p>تجهّز قائمة كبيرة؟ اقرأ <a href="/ar/docs/guides/manage-many-ssh-sessions">كيف تدير مئات جلسات <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">RDP</bdi></a>، أو، للراوترات والمبدّلات، <a href="/ar/docs/guides/network-engineer-ssh-serial-telnet"><bdi dir="ltr">SSH</bdi> والاتصال التسلسلي و<bdi dir="ltr">Telnet</bdi> لمهندسي الشبكات</a>.</p>
@@ -119,14 +124,14 @@
       <div data-i18n="fact" class="grid-2">
         <div class="card">
           <h3><bdi dir="ltr">macOS</bdi></h3>
-          <p>شريط قوائم أصلي، واختصارات <kbd>⌘</kbd>، وسلسلة مفاتيح <bdi dir="ltr">macOS</bdi> للأسرار، وإيجاد <bdi dir="ltr">mosh</bdi> المثبّت من <bdi dir="ltr">Homebrew</bdi> أو <bdi dir="ltr">MacPorts</bdi> حتى عندما يبدأ التطبيق بمتغير <bdi dir="ltr">PATH</bdi> مختصر. طُوّر وشُغّل على <bdi dir="ltr">Apple silicon</bdi>؛ ولم تُفحص أجهزة <bdi dir="ltr">Mac</bdi> بمعالج <bdi dir="ltr">Intel</bdi> بعد.</p>
+          <p>شريط قوائم أصلي، واختصارات <kbd>⌘</kbd>، وسلسلة مفاتيح <bdi dir="ltr">macOS</bdi> للأسرار، وإيجاد <bdi dir="ltr">mosh</bdi> من <bdi dir="ltr">Homebrew</bdi> أو <bdi dir="ltr">MacPorts</bdi> حتى عندما يبدأ التطبيق بمتغير <bdi dir="ltr">PATH</bdi> مختصر. طُوّر على <bdi dir="ltr">Apple silicon</bdi>؛ وحزمة أجهزة <bdi dir="ltr">Mac</bdi> بمعالج <bdi dir="ltr">Intel</bdi> تُبنى وتُشغَّل في <bdi dir="ltr">CI</bdi> ولم تُجرَّب يدويًا.</p>
         </div>
         <div class="card">
           <h3><bdi dir="ltr">Linux</bdi></h3>
-          <p><bdi dir="ltr">Wayland</bdi> و<bdi dir="ltr">X11</bdi>، واختصارات <kbd>Ctrl+Shift</kbd> حتى تبقى مفاتيح <kbd>Ctrl</kbd> العادية للصدفة <bdi dir="ltr">(shell)</bdi>، و<bdi dir="ltr">Secret Service</bdi> للأسرار، والمنافذ التسلسلية مع تلميح <code>dialout</code>. يُبنى في <bdi dir="ltr">CI</bdi>؛ ولا يزال الاختبار اليدوي مطلوبًا، والتقارير مرحّب بها.</p>
+          <p><bdi dir="ltr">Wayland</bdi> و<bdi dir="ltr">X11</bdi>، واختصارات <kbd>Ctrl+Shift</kbd> حتى تبقى مفاتيح <kbd>Ctrl</kbd> العادية للصدفة، و<bdi dir="ltr">Secret Service</bdi> للأسرار، ومنافذ تسلسلية مع تلميح <code>dialout</code>. اختُبر يدويًا على <bdi dir="ltr">Ubuntu</bdi>، واختُبر التثبيت في <bdi dir="ltr">CI</bdi> على 10 توزيعات. حزم لـ <bdi dir="ltr">x64</bdi> ولـ <bdi dir="ltr">ARM</bdi> بمعمارية 64 بت.</p>
         </div>
       </div>
-      <p data-i18n="fact">لا تُخزَّن الأسرار إلا في سلسلة مفاتيح نظام التشغيل، ولا تُحفظ في أي ملف. لا توجد حسابات ولا قياس عن بُعد <bdi dir="ltr">(telemetry)</bdi>، ويعمل دون اتصال بالإنترنت.</p>
+      <p data-i18n="fact">كلمات المرور المحفوظة في سلسلة مفاتيح نظام التشغيل فقط، ولا تُحفظ أبدًا في ملف. لا توجد حسابات ولا قياس عن بُعد، ويعمل دون اتصال. تعرض صفحة <a href="/ar/features">كل ما يستطيع <bdi dir="ltr">MyXterm</bdi> فعله</a> كل وظيفة مع حدودها.</p>
       <p data-i18n="fact"><a class="btn btn-primary" href="/ar/download-macos">تنزيل لنظام <bdi dir="ltr">Mac</bdi></a> <a class="btn" href="/ar/download-linux">تنزيل لنظام <bdi dir="ltr">Linux</bdi></a> <a class="btn" href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi>: مقارنة</a></p>
     </div>
   </main>
@@ -138,12 +143,13 @@
           <h2 class="footer-h">الموقع</h2>
           <ul>
             <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/features">الميزات</a></li>
             <li><a href="/ar/docs/">الوثائق</a></li>
             <li><a href="/ar/alternatives">مقارنة</a></li>
             <li><a href="/ar/free">مجاني دائمًا</a></li>
             <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> للماك: مقارنة البدائل</a></li>
             <li><a href="/ar/docs/guides/">الأدلة</a></li>
-            <li><a href="/ar/termius-securecrt-alternative">بديل لـ <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
             <li><a href="/ar/news">الأخبار</a></li>
             <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
@@ -174,7 +180,7 @@
       <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ومساهمو <bdi dir="ltr">MyXterm</bdi> · مرخّص بموجب <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · تطوير <bdi dir="ltr">Pavel Stegnii</bdi>، <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
       <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
-      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

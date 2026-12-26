@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>Аналог MobaXterm для Linux: посібник | MyXterm</title>
-  <meta name="description" content="MobaXterm працює лише у Windows. MyXterm — безкоштовний SSH-клієнт для Linux з SFTP: .deb, .rpm, AppImage, Wayland, сховище ключів, serial, обмеження.">
+  <title>Налаштування MyXterm у Linux: встановлення, перша сесія</title>
+  <meta name="description" content="Встановлення MyXterm у Linux з .deb, .rpm, AppImage чи .tar.gz: Wayland і X11, перша сесія, ~/.ssh/config, keyring, послідовні порти й обмеження.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -32,22 +32,22 @@
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:locale" content="uk_UA">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="Аналог MobaXterm для Linux: посібник | MyXterm">
-  <meta property="og:description" content="MobaXterm працює лише у Windows. MyXterm — безкоштовний SSH-клієнт для Linux з SFTP: .deb, .rpm, AppImage, Wayland, сховище ключів, serial, обмеження.">
+  <meta property="og:title" content="Налаштування MyXterm у Linux: встановлення, перша сесія">
+  <meta property="og:description" content="Встановлення MyXterm у Linux з .deb, .rpm, AppImage чи .tar.gz: Wayland і X11, перша сесія, ~/.ssh/config, keyring, послідовні порти й обмеження.">
   <meta property="og:url" content="https://myxterm.org/uk/articles/myxterm-on-linux">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm на Mac: SSH-сесія, розділена на дві панелі, поруч із панеллю Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сесій, SSH-термінал і панель Files (SFTP) в одному вікні.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Аналог MobaXterm для Linux: посібник | MyXterm">
-  <meta name="twitter:description" content="MobaXterm працює лише у Windows. MyXterm — безкоштовний SSH-клієнт для Linux з SFTP: .deb, .rpm, AppImage, Wayland, сховище ключів, serial, обмеження.">
+  <meta name="twitter:title" content="Налаштування MyXterm у Linux: встановлення, перша сесія">
+  <meta name="twitter:description" content="Встановлення MyXterm у Linux з .deb, .rpm, AppImage чи .tar.gz: Wayland і X11, перша сесія, ~/.ssh/config, keyring, послідовні порти й обмеження.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="alternate" type="application/atom+xml" title="Статті MyXterm" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Статті", "item": "https://myxterm.org/uk/articles/"}, {"@type": "ListItem", "position": 3, "name": "MyXterm у Linux", "item": "https://myxterm.org/uk/articles/myxterm-on-linux"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MyXterm у Linux: безкоштовний аналог MobaXterm для Linux із SFTP, сховищем ключів і serial-портами", "description": "MobaXterm працює лише у Windows. MyXterm — безкоштовний SSH-клієнт для Linux з SFTP: .deb, .rpm, AppImage, Wayland, сховище ключів, serial, обмеження.", "datePublished": "2026-12-06", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/uk/"}, "mainEntityOfPage": "https://myxterm.org/uk/articles/myxterm-on-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Налаштування MyXterm у Linux: встановлення, перша сесія, keyring і послідовні порти", "description": "Встановлення MyXterm у Linux з .deb, .rpm, AppImage чи .tar.gz: Wayland і X11, перша сесія, ~/.ssh/config, keyring, послідовні порти й обмеження.", "datePublished": "2026-12-06", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/uk/"}, "mainEntityOfPage": "https://myxterm.org/uk/articles/myxterm-on-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Який пакет для Linux обрати?", "acceptedAnswer": {"@type": "Answer", "text": ".deb у Debian, Ubuntu та їхніх похідних, .rpm у Fedora, RHEL і openSUSE, а в решті випадків AppImage або .tar.gz. Усі лише для x64."}}, {"@type": "Question", "name": "Чи працює MyXterm під Wayland?", "acceptedAnswer": {"@type": "Answer", "text": "Так. Він працює нативно і під Wayland, і під X11. Wayland перевірено менше, ніж X11."}}, {"@type": "Question", "name": "Чому MyXterm не відкриває мій USB-адаптер послідовного порту?", "acceptedAnswer": {"@type": "Answer", "text": "Імовірно, вашого користувача немає в групі dialout (uucp в Arch). Виконайте sudo usermod -aG dialout $USER, потім вийдіть із системи й увійдіть знову."}}, {"@type": "Question", "name": "Де MyXterm зберігає мої паролі в Linux?", "acceptedAnswer": {"@type": "Answer", "text": "У Secret Service вашої стільниці, наприклад GNOME Keyring, KWallet або KeePassXC. Без нього MyXterm не може зберігати паролі; запасного варіанта у файлі немає."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
 </head>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/uk/">MyXterm</a>
       <nav class="site-nav" aria-label="Основна навігація">
         <ul>
+          <li><a href="/uk/features">Функції</a></li>
           <li><a href="/uk/docs/">Документація</a></li>
           <li><a href="/uk/articles/" aria-current="true">Статті</a></li>
           <li><a href="/uk/alternatives">Порівняння</a></li>
@@ -70,18 +71,19 @@
       <button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Мова: Українська UK"><span class="lang-name" lang="uk">Українська</span><span class="lang-code" aria-hidden="true">UK</span></summary><nav aria-label="Мова"><a class="lang-link" href="/articles/myxterm-on-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/myxterm-on-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/myxterm-on-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/myxterm-on-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/myxterm-on-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/myxterm-on-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/myxterm-on-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/myxterm-on-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/zh-cn/articles/myxterm-on-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/uk/download">Завантажити</a>
-      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/features">Функції</a><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">Випуск MyXterm 1.0.0 заплановано на 27 грудня 2026 року. Ці сторінки вже описують його. До того можна завантажити 0.1.5: у ній є ще не все, про що тут написано.</p><!-- coming:end -->
       <p class="i18n-note" role="note">Трекер завдань (issues) на GitHub — англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
       <p class="breadcrumbs"><a href="/uk/">Головна</a> / <a href="/uk/articles/">Статті</a> / MyXterm у Linux</p>
       <article class="doc guide">
-      <h1>MyXterm у Linux: безкоштовний аналог MobaXterm для Linux із SFTP, сховищем ключів і serial-портами</h1>
+      <h1>Налаштування MyXterm у Linux: встановлення, перша сесія, keyring і послідовні порти</h1>
       <p class="guide-meta">Автор: Pavel Stegnii · Опубліковано <time datetime="2026-12-06">06.12.2026</time> · <a href="/uk/articles/">Усі статті</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>Коротко.</strong> MobaXterm — програма для Windows. MyXterm — безкоштовний аналог MobaXterm для Linux з відкритим кодом: SSH-клієнт із вкладками та SFTP-оглядачем для x64-стільниць під Wayland або X11 із драйвером Vulkan. Встановіть <code>.deb</code> у Debian і Ubuntu, <code>.rpm</code> у Fedora, RHEL і openSUSE, а в решті випадків AppImage або переносний <code>.tar.gz</code>. Пакети поки не підписані GPG, тож звіряйте SHA-256. SSH за замовчуванням працює через системний OpenSSH і <code>~/.ssh/config</code>, паролі зберігаються в Secret Service (GNOME Keyring, KWallet або KeePassXC), а для послідовних портів потрібна група <code>dialout</code>. Перевірено 6 грудня 2026&nbsp;р. на v0.1.0.</p>
+        <p data-i18n="fact"><strong>Коротко.</strong> MyXterm є безкоштовним SSH-клієнтом з відкритим кодом для Linux із вкладками та SFTP-оглядачем, для x64-десктопів під Wayland або X11 із драйвером Vulkan. Встановіть <code>.deb</code> у Debian і Ubuntu, <code>.rpm</code> у Fedora, RHEL і openSUSE, а в решті випадків AppImage або портативний <code>.tar.gz</code>. Пакети поки не підписані GPG, тож звіряйте SHA-256. SSH типово працює через системний OpenSSH і <code>~/.ssh/config</code>, паролі зберігаються в Secret Service (GNOME Keyring, KWallet або KeePassXC), а для послідовних портів потрібна група <code>dialout</code>. Оновлено для версії 1.0.0 27&nbsp;грудня 2026&nbsp;р.</p>
       </div>
 
       <nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#requirements">Що потрібно</a></li><li><a href="#install">Варіанти встановлення</a></li><li><a href="#first-run">Перший запуск</a></li><li><a href="#desktop">Wayland і X11</a></li><li><a href="#shells">Локальні оболонки</a></li><li><a href="#ssh">SSH</a></li><li><a href="#keyring">Паролі</a></li><li><a href="#serial">Serial</a></li><li><a href="#rdp">Віддалений робочий стіл</a></li><li><a href="#keyboard">Клавіатура</a></li><li><a href="#data">Дані</a></li><li><a href="#limits">Відомі обмеження</a></li><li><a href="#feedback">Зворотний зв’язок</a></li><li><a href="#related">Пов’язане</a></li><li><a href="#faq">Питання й відповіді</a></li></ul></nav>
@@ -114,7 +116,7 @@
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hosts-dark.png"><img src="/assets/os/linux-hosts-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Сторінка Hosts зі збереженими сесіями з мітками PROD, STG і LAB, темна тема."></a><figcaption>Сторінка Hosts у Linux. Демонстраційні хости на адресах для документації. <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
 
       <h2 id="first-run">Перший запуск і ваші старі сесії</h2>
-      <p data-i18n="fact">У Linux немає кроку зі SmartScreen чи Gatekeeper, але пакети поки не мають підпису GPG, тож перед встановленням звіряйте SHA-256. Запустіть MyXterm із меню застосунків або виконайте <code>myxterm</code>; він відкривається на сторінці Hosts. <code>MYXTERM_DEMO=1 myxterm</code> запускає його з вигаданими хостами, які ніколи не зберігаються. <strong>Import</strong> на сторінці Hosts читає сесії MobaXterm, PuTTY і SecureCRT, але ніколи не їхні паролі.</p>
+      <p data-i18n="fact">У Linux немає кроку зі SmartScreen чи Gatekeeper, але пакети поки не мають підпису GPG, тож перед встановленням звіряйте SHA-256. Запустіть MyXterm із меню застосунків або виконайте <code>myxterm</code>; він відкривається на сторінці Hosts. <code>MYXTERM_DEMO=1 myxterm</code> запускає його з вигаданими хостами, які ніколи не зберігаються. <strong>Import</strong> на сторінці Hosts читає сесії MobaXterm, PuTTY і SecureCRT, а з версії 1.0.0 також Xshell, WindTerm, mRemoteNG, RDCMan, Remmina, Tabby і таблиці CSV. Зі збережених паролів перенестися можуть лише паролі з MobaXterm, <a href="/uk/articles/move-mobaxterm-sessions-to-mac-linux#passwords">окремим кроком</a>.</p>
 
       <h2 id="desktop">Чи працює MyXterm під Wayland і X11?</h2>
       <p data-i18n="fact">MyXterm малює вікно через Vulkan і працює нативно і під Wayland, і під X11. У Wayland він малює власний заголовок вікна; під X11 заголовок малює віконний менеджер. Ідентифікатор застосунку <code>org.myxterm.MyXterm</code> є і Wayland-<code>app_id</code>, і X11-<code>WM_CLASS</code>, для правил вікон. Wayland перевірено менше, ніж X11. Якщо MyXterm не запускається, переконайтеся, що ви в стільничному сеансі і що <code>vulkaninfo --summary</code> показує ваш GPU.</p>
@@ -125,12 +127,8 @@
 
       <h2 id="ssh">SSH через OpenSSH і ~/.ssh/config та SFTP-оглядач</h2>
       <p data-i18n="fact">У Linux нові сесії SSH використовують ваш системний OpenSSH, тож <code>~/.ssh/config</code>, ваш агент і ключі працюють так само, як у терміналі. Хости з <code>~/.ssh/config</code> показано в бічній панелі лише для читання, і палітра команд їх знаходить. Вбудований рушій можна вибрати для кожної сесії окремо. Обидва рушії довіряють тому самому <code>~/.ssh/known_hosts</code>; <code>.tar.gz</code> тримає власний у <code>data/ssh/known_hosts</code>.</p>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hostkey-dark.png"><img src="/assets/os/linux-hostkey-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Картка New host key з типом ключа, відбитком SHA256 і кнопками Trust and save, Trust once та Cancel."></a><figcaption>Перевірка ключа хоста під час першого підключення. <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
 
       <p data-i18n="fact">У вкладці SSH панель Files переглядає сервер через SFTP на тому самому з’єднанні, а Commander копіює між цим комп’ютером і сервером у двох панелях. Сесії з міткою PROD отримують червону смугу ідентифікації й запитують підтвердження перед вставленням тексту з розривом рядка.</p>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-files-dark.png"><img src="/assets/os/linux-files-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="SSH-термінал із панеллю Files (SFTP) поруч."></a><figcaption>Панель Files поруч із сесією SSH. <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-commander-dark.png"><img src="/assets/os/linux-commander-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Commander: цей комп’ютер і сервер поруч, у рядку стану — перевірена копія."></a><figcaption>Commander, копіювання перевірено за SHA-256. <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
-      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-prod-strip-dark.png"><img src="/assets/os/linux-prod-strip-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="SSH-сесія з міткою PROD: червона плашка й лінія на смузі ідентифікації, PROD на вкладці та в рядку стану."></a><figcaption>Сесія з міткою PROD. <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
 
       <h2 id="keyring">Де зберігаються паролі? Secret Service</h2>
       <p data-i18n="fact">Збережені паролі та інші секрети потрапляють у Secret Service через D-Bus, до його типової колекції, з міткою <code>MyXterm credential &lt;id&gt;</code> і атрибутом <code>application = org.myxterm.MyXterm</code>. Мітки ніколи не містять імен хостів чи користувачів. GNOME Keyring перевірено вручну в Ubuntu 26.04. На комп’ютері без Secret Service, наприклад на сервері без стільничного сеансу, MyXterm повідомляє про це й не зберігає секрет; запасного варіанта у файлі немає.</p>
@@ -141,7 +139,7 @@
       <p data-i18n="fact">Без цього відкриття порту завершується помилкою доступу, де сказано те саме. Список портів зчитується в момент відкриття, тому спершу підключіть адаптер. Пресети для консолей Cisco, Juniper, Arista і FortiGate підставляють параметри лінії з документації виробників, а <kbd>Ctrl+Shift+F9</kbd> надсилає BREAK. Serial тестували на віртуальній парі портів на Mac; у Linux вручну його ще не перевіряли.</p>
 
       <h2 id="rdp">Віддалений робочий стіл (RDP), VNC і X11-перенаправлення</h2>
-      <p data-i18n="fact">Сесії RDP за замовчуванням відкриваються у вкладці MyXterm; кожен пакет містить помічник, потрібний вкладці. Вкладка поки експериментальна (статус «частково»). Вона працює з xrdp і серверами Windows. GNOME Remote Desktop, типовий сервер RDP в актуальній Ubuntu, закриває з’єднання після входу, бо вкладка поки не підтримує графічного конвеєра, який той вимагає. Якщо вибрати системний застосунок у <strong>Settings › Remote desktop</strong>, сесії відкриваються в Remmina, а якщо Remmina не встановлено&nbsp;— у FreeRDP. Сесії VNC за замовчуванням відкриваються у вкладці MyXterm з версії 0.1.3, поки перевірені вручну лише на macOS; якщо вибрано системний застосунок, вони відкриваються в vncviewer або Remmina. X11-перенаправлення перевіряється в CI на Xvfb, але ще не на стільницях Xorg чи XWayland.</p>
+      <p data-i18n="fact">Сесії RDP типово відкриваються у вкладці MyXterm; кожен пакет містить помічник, потрібний вкладці. Починаючи з версії 1.0.0 сесія може відтворювати звук віддаленого комп’ютера (для цього потрібна бібліотека ALSA, <code>libasound.so.2</code>) і надавати спільний доступ до папок вашого комп’ютера; обидва типово вимкнені й ще не пробувалися в Linux. Вкладка працює з xrdp і серверами Windows. GNOME Remote Desktop, типовий RDP-сервер в актуальній Ubuntu, закриває з’єднання після входу, бо вкладка ще не підтримує графічного конвеєра, який той вимагає. Якщо вибрати системний застосунок у <strong>Settings › Remote desktop</strong>, сесії відкриваються в Remmina, а якщо Remmina не встановлено, у FreeRDP. Сесії VNC типово відкриваються у вкладці MyXterm; якщо вибрано системний застосунок, вони відкриваються у vncviewer або Remmina. Переспрямування X11 перевіряється в CI на Xvfb, але ще не на десктопах Xorg чи XWayland.</p>
 
       <h2 id="keyboard">Сполучення клавіш у Linux</h2>
       <p data-i18n="fact">Сполучення застосунку використовують Ctrl+Shift, як у GNOME Terminal: <kbd>Ctrl+Shift+T</kbd> нова вкладка, <kbd>Ctrl+Shift+W</kbd> закрити вкладку, <kbd>Ctrl+Shift+K</kbd> палітра команд, <kbd>Ctrl+Shift+C</kbd> і <kbd>Ctrl+Shift+V</kbd> копіювати й вставити, <kbd>Ctrl+Shift+D</kbd> і <kbd>Ctrl+Shift+S</kbd> розділити праворуч і вниз, <kbd>Alt+1</kbd>–<kbd>Alt+9</kbd> перемикання вкладок. Жодне сполучення не вимагає одночасно Alt і Shift, тому вони працюють і там, де Alt+Shift перемикає розкладку клавіатури.</p>
@@ -157,7 +155,7 @@
         <li>Пакети не підписані GPG, а репозиторію apt чи dnf поки немає; Flatpak можливий пізніше.</li>
         <li>Лише x64. Дистрибутиви зі старішою бібліотекою C, ніж в Ubuntu 24.04, не перевірено.</li>
         <li>Wayland перевірено менше, ніж X11; драйвери GPU і стільниці, відмінні від GNOME, вручну не перевірено.</li>
-        <li>Вкладка RDP поки не може підключитися до GNOME Remote Desktop; X11-перенаправлення працює частково.</li>
+        <li>Вкладка RDP поки не може підключитися до GNOME Remote Desktop; переспрямування X11 не перевірено вручну на Linux-десктопах.</li>
         <li>Складання тексту через методи введення IBus або fcitx5 не тестувалося.</li>
         <li>Сполучення із Shift і клавішею розділового знака відповідають американській розкладці.</li>
       </ul>
@@ -199,7 +197,7 @@
         <li>Нічний тест встановлення пакетів: <a href="https://github.com/adramelech/MyXterm/blob/main/.github/workflows/package-install.yml">package-install.yml</a></li>
         <li>Тест у лабораторії Linux, 29 листопада 2026&nbsp;р.: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LINUX_LAB_2026-11-29.md">docs/testing/LINUX_LAB_2026-11-29.md</a></li>
       </ol>
-      <p class="updated">Оновлено <time datetime="2026-12-16">16.12.2026</time></p>
+      <p class="updated">Оновлено <time datetime="2026-12-26">26.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -211,13 +209,14 @@
           <h2 class="footer-h">Сайт</h2>
           <ul>
             <li><a href="/uk/download">Завантажити</a></li>
+            <li><a href="/uk/features">Функції</a></li>
             <li><a href="/uk/docs/">Документація</a></li>
             <li><a href="/uk/alternatives">Порівняння</a></li>
             <li><a href="/uk/free">Безкоштовно назавжди</a></li>
             <li><a href="/uk/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/uk/articles/mobaxterm-for-mac">MobaXterm для Mac: порівняння аналогів</a></li>
             <li><a href="/uk/docs/guides/">Посібники</a></li>
             <li><a href="/uk/articles/">Статті</a></li>
-            <li><a href="/uk/termius-securecrt-alternative">Альтернатива Termius і SecureCRT</a></li>
             <li><a href="/uk/faq">FAQ</a></li>
             <li><a href="/uk/news">Новини</a></li>
             <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
@@ -249,7 +248,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden і KeePassXC&nbsp;— торговельні марки їхніх власників; MyXterm не пов’язаний із жодним із них, і жоден із них не схвалює й не спонсорує MyXterm. Їх згадано лише для опису сумісності та відмінностей.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-16">16.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="הרצת פקודה על שרת production הלא נכון: איך נמנעים | MyXterm">
   <meta name="twitter:description" content="הרצת פקודה על השרת הלא נכון? prompts, סימון production, בדיקות הדבקה וללא קלט מרובה ב־PROD שמונעים זאת, ואיך MyXterm עוזר.">
@@ -57,6 +57,7 @@
       <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="ראשי">
         <ul>
+          <li><a href="/he/features">יכולות</a></li>
           <li><a href="/he/docs/">תיעוד</a></li>
           <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
           <li><a href="/he/alternatives">השוואה</a></li>
@@ -69,11 +70,12 @@
       <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/wrong-production-server-ssh" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/wrong-production-server-ssh" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/wrong-production-server-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/wrong-production-server-ssh" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/wrong-production-server-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/wrong-production-server-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/wrong-production-server-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/wrong-production-server-ssh" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/wrong-production-server-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/he/download">הורדה</a>
-      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/features">יכולות</a><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 מתוכננת ל־27 בדצמבר 2026. הדפים כאן כבר מתארים אותה. עד אז אפשר להוריד את 0.1.5, שעדיין אין בה את כל מה שמוצג כאן.</p><!-- coming:end -->
       <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
       <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / שרת <bdi dir="ltr">production</bdi> לא נכון</p>
       <article class="doc guide">
@@ -116,14 +118,14 @@
 
       <h2 id="myxterm">מה <bdi dir="ltr">MyXterm</bdi> עושה</h2>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> היא מנהל חיבורים ומסוף חינמי בקוד פתוח <bdi dir="ltr">(Apache-2.0)</bdi> ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Linux</bdi> ול־<bdi dir="ltr">Windows</bdi>. <strong><data class="rel" value="v0.1.5">v0.1.5</data> היא הגרסה היציבה הנוכחית. גרסאות <bdi dir="ltr">macOS</bdi> חתומות ומאושרות ב־<bdi dir="ltr">Apple</bdi>; גרסאות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> עדיין לא חתומות דיגיטלית.</strong></p>
-      <p data-i18n="fact">בטיחות <bdi dir="ltr">production</bdi> עוברת בכל הממשק. זה כלל שכל יכולת חייבת לקיים, והוא עדיין מסומן <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TERM-017</bdi></span> <a class="src" href="#s-mx">[2]</a>:</p>
+      <p data-i18n="fact">בטיחות <bdi dir="ltr">production</bdi> עוברת בכל הממשק. זה כלל שכל יכולת חייבת לקיים <a class="src" href="#s-mx">[2]</a>:</p>
       <ul data-i18n="fact">
         <li><strong>פס זהות בכל חלונית.</strong> אי אפשר להסתיר אותו. הוא מתחיל בלוחית מלאה שכתוב עליה <bdi dir="ltr">PROD</bdi>, <bdi dir="ltr">STG</bdi>, <bdi dir="ltr">LAB</bdi> או התווית שלכם, ואחריה ה־<bdi dir="ltr">host</bdi> וה־<bdi dir="ltr">jump hosts</bdi>. בלשונית מפוצלת לכל חלונית יש פס משלה, והלשונית מציגה את הסביבה החמורה ביותר מבין החלוניות שלה.</li>
         <li><strong>תוויות משלכם.</strong> אפשר להגדיר תוויות עם צבע, ותווית שסומנה כדמוית <bdi dir="ltr">production</bdi> מקבלת כל אמצעי הגנה של <bdi dir="ltr">production</bdi>.</li>
         <li><strong>בחירה אינה חיבור.</strong> בדף <bdi dir="ltr">Hosts</bdi> לחיצה אחת רק בוחרת כרטיס. בחירת <bdi dir="ltr">host</bdi> של <bdi dir="ltr">production</bdi> מציגה בשורת הסטטוס <q><bdi dir="ltr">Connect to PROD</bdi></q> במילים, ולוח הפקודות אף פעם אינו בוחר מראש <bdi dir="ltr">host</bdi> של <bdi dir="ltr">production</bdi>.</li>
         <li><strong>אישורים ש־<bdi dir="ltr">Enter</bdi> לא עובר.</strong> ב־<bdi dir="ltr">production</bdi>, לסגירת לשונית עם <bdi dir="ltr">session</bdi> חי, לדריסה או מחיקה של קבצים בחלונית <bdi dir="ltr">Files</bdi> ולאישור <bdi dir="ltr">host key</bdi> חדש אין ברירת מחדל ב־<bdi dir="ltr">Enter</bdi>. אתם לוחצים על הכפתור במכוון, ובמרביתם נדרשת לחיצה שנייה.</li>
         <li><strong>התחברות מחדש דורשת שתי לחיצות.</strong> חלונית <bdi dir="ltr">production</bdi> שהתנתקה לא מתחברת מחדש בלחיצת <bdi dir="ltr">Enter</bdi> רפלקסיבית.</li>
-        <li><strong>הגנת ההדבקה.</strong> הדבקת טקסט עם מעבר שורה לחלונית <bdi dir="ltr">production</bdi> מבקשת אישור קודם. <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TERM-009</bdi></span>.</li>
+        <li><strong>הגנת ההדבקה.</strong> הדבקת טקסט עם מעבר שורה לחלונית <bdi dir="ltr">production</bdi> שואלת קודם.</li>
         <li><strong>קלט מרובה מדלג על <bdi dir="ltr">production</bdi>.</strong> הקלדה בכל חלוניות הלשונית משאירה את חלוניות <bdi dir="ltr">PROD</bdi> בחוץ עד שתכללו אותן בלחיצה שנייה ומכוונת.</li>
         <li><strong>עריכות ב־<bdi dir="ltr">session</bdi> של <bdi dir="ltr">production</bdi> מוצגות.</strong> שינוי היעד שאליו הוא מתחבר, הפעלת הפניית <bdi dir="ltr">agent</bdi> או הורדת הסביבה שלו מציגים את השינוי המדויק ודורשים <bdi dir="ltr">Save</bdi> שני.</li>
       </ul>
@@ -135,10 +137,10 @@
         <li><strong>לא נבדק ידנית בכל מקום.</strong> אמצעי ההגנה מכוסים בבדיקות אוטומטיות, אבל לא כולם נבדקו ידנית בכל מערכת הפעלה. נסו אותם במערכת שלכם לפני שאתם סומכים עליהם.</li>
         <li><strong>תווית טובה רק כמו שתעשו אותה.</strong> <bdi dir="ltr">MyXterm</bdi> מסמן <bdi dir="ltr">session</bdi> כ־<bdi dir="ltr">production</bdi> רק אם תייגתם אותו. <bdi dir="ltr">host</bdi> של <bdi dir="ltr">production</bdi> ללא תג נראה כמו כל <bdi dir="ltr">host</bdi> אחר.</li>
       </ul>
-      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/docs/features">יכולות וסטטוס</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/docs/features">מצב היכולות לפי מזהה</a></p>
 
       <h2 id="sources">מקורות</h2>
-      <p data-i18n="fact" class="small muted">נקרא ב־14 בדצמבר 2026. הסטטוסים של <bdi dir="ltr">MyXterm</bdi> לקוחים מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> מאותו יום; <q>חלקי</q> פירושו שהיכולת עובדת באפליקציה אך עדיין אינה עומדת בכל קריטריוני הקבלה שלה.</p>
+      <p data-i18n="fact" class="small muted">נקרא ב־14 בדצמבר 2026.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-xterm"><bdi dir="ltr">XTerm Control Sequences</bdi>, מצב <bdi dir="ltr">bracketed paste</bdi>: <a href="https://invisible-island.net/xterm/ctlseqs/ctlseqs.html"><bdi dir="ltr">invisible-island.net/xterm/ctlseqs</bdi></a></li>
         <li id="s-mx"><bdi dir="ltr">MyXterm: TERM-009</bdi>, <bdi dir="ltr">TERM-017</bdi> ו־<bdi dir="ltr">SAFE-001</bdi> ב־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a>, ו־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md"><bdi dir="ltr">UI_SPEC.md</bdi></a></li>
@@ -155,13 +157,14 @@
           <h2 class="footer-h">האתר</h2>
           <ul>
             <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/features">יכולות</a></li>
             <li><a href="/he/docs/">תיעוד</a></li>
             <li><a href="/he/alternatives">השוואה</a></li>
             <li><a href="/he/free">חינמי לתמיד</a></li>
             <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> למק: השוואת חלופות</a></li>
             <li><a href="/he/docs/guides/">מדריכים</a></li>
             <li><a href="/he/articles/">מאמרים</a></li>
-            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/he/faq">שאלות נפוצות</a></li>
             <li><a href="/he/news">חדשות</a></li>
             <li><a href="/he/docs/changelog">הערות גרסה</a></li>

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>מפת דרכים: מה הושלם, מה בבדיקה ומה הבא | MyXterm</title>
-  <meta data-i18n="fact" name="description" content="מה עובד ב־MyXterm היום, מספר היכולות, מה בבדיקה, מה ביקשו המשתמשים ומה יגיע בהמשך. תאריכים משוערים שעשויים להשתנות. ללא מהדורות בתשלום.">
+  <title>מפת דרכים: מה הושלם ומה בא אחרי 1.0 | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="מה הביאה MyXterm 1.0, כמה מהיכולות שבמעקב עובדות, מה ביקשו המשתמשים ומה בא אחרי 1.0. חינמי, בלי מהדורות בתשלום.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -32,16 +32,16 @@
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:locale" content="he_IL">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="מפת דרכים: מה הושלם, מה בבדיקה ומה הבא | MyXterm">
-  <meta data-i18n="fact" property="og:description" content="מה עובד ב־MyXterm היום, מספר היכולות, מה בבדיקה, מה ביקשו המשתמשים ומה יגיע בהמשך. תאריכים משוערים שעשויים להשתנות. ללא מהדורות בתשלום.">
+  <meta property="og:title" content="מפת דרכים: מה הושלם ומה בא אחרי 1.0 | MyXterm">
+  <meta data-i18n="fact" property="og:description" content="מה הביאה MyXterm 1.0, כמה מהיכולות שבמעקב עובדות, מה ביקשו המשתמשים ומה בא אחרי 1.0. חינמי, בלי מהדורות בתשלום.">
   <meta property="og:url" content="https://myxterm.org/he/roadmap">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="מפת דרכים: מה הושלם, מה בבדיקה ומה הבא | MyXterm">
-  <meta data-i18n="fact" name="twitter:description" content="מה עובד ב־MyXterm היום, מספר היכולות, מה בבדיקה, מה ביקשו המשתמשים ומה יגיע בהמשך. תאריכים משוערים שעשויים להשתנות. ללא מהדורות בתשלום.">
+  <meta name="twitter:title" content="מפת דרכים: מה הושלם ומה בא אחרי 1.0 | MyXterm">
+  <meta data-i18n="fact" name="twitter:description" content="מה הביאה MyXterm 1.0, כמה מהיכולות שבמעקב עובדות, מה ביקשו המשתמשים ומה בא אחרי 1.0. חינמי, בלי מהדורות בתשלום.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
@@ -54,6 +54,7 @@
       <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
       <nav class="site-nav" aria-label="ראשי">
         <ul>
+          <li><a href="/he/features">יכולות</a></li>
           <li><a href="/he/docs/">תיעוד</a></li>
           <li><a href="/he/articles/">מאמרים</a></li>
           <li><a href="/he/alternatives">השוואה</a></li>
@@ -66,112 +67,154 @@
       <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/roadmap" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/roadmap" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/roadmap" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/roadmap" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/roadmap" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/roadmap" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/roadmap" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/roadmap" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/roadmap" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/he/download">הורדה</a>
-      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/features">יכולות</a><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 מתוכננת ל־27 בדצמבר 2026. הדפים כאן כבר מתארים אותה. עד אז אפשר להוריד את 0.1.5, שעדיין אין בה את כל מה שמוצג כאן.</p><!-- coming:end -->
       <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
       <h1>מפת דרכים</h1>
 
-      <p data-i18n="fact" class="lede"><bdi dir="ltr">MyXterm</bdi> הוא לקוח <bdi dir="ltr">SSH</bdi> ומנהל חיבורים חינמי ובקוד פתוח ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Linux</bdi> ול־<bdi dir="ltr">Windows</bdi>. <data class="rel" value="v0.1.5">v0.1.5</data>, הגרסה היציבה האחרונה, יצאה; <a href="/he/docs/changelog#v0.1.0-limitations">המגבלות הידועות</a> שלה מפורטות בהערות הגרסה. בדף הזה מפורט מה עובד ב־<bdi dir="ltr">builds</bdi> הנוכחיים, מה נמצא כעת בבדיקה, מה ביקשו המשתמשים הראשונים ומה יגיע בהמשך. התאריכים בתוכנית משוערים ועשויים להשתנות, וכל יכולת חינמית.</p>
-      <p data-i18n="fact">המצב נכון ל־<time datetime="2026-12-07">07.12.2026</time>. הסטטוס ליד כל פריט לקוח מ<a href="/he/docs/features">רשימת היכולות</a>; <q>חלקי</q> פירושו שהיכולת עובדת, אך לא כל מה שבמפרט שלה כבר קיים.</p>
+      <p data-i18n="fact" class="lede"><bdi dir="ltr">MyXterm</bdi> הוא לקוח <bdi dir="ltr">SSH</bdi> ומנהל חיבורים חינמי ובקוד פתוח ל־<bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi> ו־<bdi dir="ltr">Windows</bdi>. <data class="rel" value="v0.1.5">v0.1.5</data> היא הגרסה היציבה הנוכחית; <a href="/he/docs/changelog#v1.0.0-limitations">המגבלות הידועות</a> שלה מופיעות בהערות הגרסה. הדף הזה אומר מה הביאה כל גרסה, מה ביקשו המשתמשים ומה בא אחרי 1.0. אין כאן תאריכים לתוכניות, וכל יכולת חינמית.</p>
+      <p data-i18n="fact">הסטטוס שליד כל פריט מגיע מ<a href="/he/docs/features">סטטוס יכולות לפי מזהה</a>; <q>חלקי</q> פירושו שהיכולת עובדת, אבל עדיין לא כל מה שבמפרט שלה.</p>
 
-      <nav class="faq-index" aria-label="בדף הזה"><h2>בדף הזה</h2><ul><li><a href="#today">מה עובד היום</a></li><li><a href="#done-0-1-3">הושלם (ב־0.1.3)</a></li><li><a href="#done-0-1-2">הושלם (ב־0.1.2)</a></li><li><a href="#done-0-1-1">הושלם (ב־0.1.1)</a></li><li><a href="#done">הושלם (ב־0.1.0)</a></li><li><a href="#review">בבדיקה כעת</a></li><li><a href="#feedback">ממשוב המשתמשים</a></li><li><a href="#rc">נמצא בבדיקות <bdi dir="ltr">release candidate</bdi></a></li><li><a href="#planned-0-1-6">מתוכנן ל־0.1.6</a></li><li><a href="#when">מה הבא ומתי</a></li><li><a href="#next">הבא</a></li><li><a href="#later">בהמשך (ללא תאריכים)</a></li><li><a href="#wont">מה לא נעשה</a></li></ul></nav>
+      <nav class="faq-index" aria-label="בדף הזה"><h2>בדף הזה</h2><ul><li><a href="#today">מה עובד היום</a></li><li><a href="#next">מה בא אחרי 1.0</a></li><li><a href="#later">בהמשך (ללא תאריכים)</a></li><li><a href="#done-1-0-0">הושלם ב־1.0.0</a></li><li><a href="#done-0-1-5">הושלם ב־0.1.5</a></li><li><a href="#done-0-1-3">הושלם ב־0.1.3</a></li><li><a href="#done-0-1-2">הושלם ב־0.1.2</a></li><li><a href="#done-0-1-1">הושלם ב־0.1.1</a></li><li><a href="#done">הושלם ב־0.1.0</a></li><li><a href="#feedback">ממשוב המשתמשים</a></li><li><a href="#rc">נמצא בבדיקות <bdi dir="ltr">release candidate</bdi></a></li><li><a href="#wont">מה לא נעשה</a></li><li><a href="#matters">ספרו לנו מה חשוב</a></li></ul></nav>
 
       <section data-i18n="fact" aria-labelledby="today">
         <div class="section-head">
           <h2 id="today">מה עובד היום</h2>
-          <span class="muted small">בגרסה הנוכחית, ב־<bdi dir="ltr">macOS</bdi>, ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi></span>
         </div>
-        <p>כל זה נמצא בגרסה הנוכחית ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">Linux</bdi>. פריטים שייכים למערכת אחת מציינים זאת.</p>
-        <div class="grid works-grid">
-          <div class="card">
-            <h3>מסוף</h3>
-            <ul>
-              <li>מסוף עם רינדור ב־<bdi dir="ltr">GPU</bdi>, <bdi dir="ltr">shells</bdi> מקומיים (<bdi dir="ltr">zsh</bdi>, <bdi dir="ltr">bash</bdi>, <bdi dir="ltr">fish</bdi>, <bdi dir="ltr">PowerShell</bdi>, זיהוי <bdi dir="ltr">WSL</bdi>), לשוניות וחלוניות מפוצלות</li>
-              <li>תפריט לשונית (שינוי שם, שכפול, ניתוק, סגירת האחרות); גרירת לשוניות לשינוי הסדר</li>
-              <li>העתקה בבחירה והדבקה בלחצן עכבר, שניהם כבויים כברירת מחדל</li>
-              <li>חיפוש ב־<bdi dir="ltr">scrollback</bdi>, הגנת הדבקה (שואלת לפני הדבקה של כמה שורות; ב־<bdi dir="ltr">PROD</bdi> לפני כל הדבקה שכוללת מעבר שורה), מעקב אחר תיקיית העבודה, שינוי גודל גופן לכל חלונית</li>
-              <li>קישורים במסוף שמציגים את הכתובת האמיתית; סימוני פקודות למעבר בין <bdi dir="ltr">prompts</bdi></li>
-              <li>רישום <bdi dir="ltr">session</bdi> עם הגדרות לכל <bdi dir="ltr">session</bdi>, <bdi dir="ltr">Save output to file</bdi>, הדגשת פלט</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h3><bdi dir="ltr">SSH</bdi></h3>
-            <ul>
-              <li><bdi dir="ltr">OpenSSH</bdi> של המערכת, או המנוע המובנה עם הזדהות בתוך החלונית: סיסמה, <bdi dir="ltr">keyboard-interactive/MFA</bdi>, מפתחות, <bdi dir="ltr">agent</bdi></li>
-              <li>כרטיס <bdi dir="ltr">host key</bdi> עם <bdi dir="ltr">fingerprint</bdi>; מפתח ששונה עוצר את החיבור לגמרי</li>
-              <li>שרשראות <bdi dir="ltr">ProxyJump</bdi>, <bdi dir="ltr">proxy</bdi> מסוג <bdi dir="ltr">SOCKS5</bdi>, <bdi dir="ltr">HTTP</bdi> ו־<bdi dir="ltr">proxy-command</bdi>, ייבוא <code>~/.ssh/config</code></li>
-              <li>הפניית <bdi dir="ltr">X11</bdi>, לא מהימנה כברירת מחדל; מוצא את <bdi dir="ltr">XQuartz</bdi> ושרתי <bdi dir="ltr">X</bdi> מקומיים אחרים</li>
-              <li>לשונית <bdi dir="ltr">SSH keys</bdi>: יצירת מפתחות, המפתחות של ה־<bdi dir="ltr">agent</bdi>, <bdi dir="ltr">known hosts</bdi>, פריסת מפתח ציבורי ל־<bdi dir="ltr">host</bdi></li>
-              <li>שמירת סיסמה במאגר הסיסמאות של מערכת ההפעלה, רק אחרי שהשרת קיבל אותה</li>
-              <li>סרגל חיבור מחדש באותה חלונית, עם שמירת ה־<bdi dir="ltr">scrollback</bdi></li>
-            </ul>
-          </div>
-          <div class="card">
-            <h3>קבצים <bdi dir="ltr">(SFTP)</bdi></h3>
-            <ul>
-              <li><bdi dir="ltr">Files dock</bdi> הקשור לחיבור של הלשונית עצמה, ולעולם לא נגזר מטקסט ה־<bdi dir="ltr">prompt</bdi></li>
-              <li><bdi dir="ltr">Commander</bdi> דו־חלוני (מקומי ומרוחק)</li>
-              <li>העברות מאומתות: קובץ זמני, שינוי שם אטומי, בדיקת <bdi dir="ltr">SHA-256</bdi>; כרטיסי התנגשות</li>
-              <li><bdi dir="ltr">SCP</bdi> להתקנים בלי <bdi dir="ltr">SFTP</bdi>; <bdi dir="ltr">ZMODEM</bdi> (<code>sz</code>, <code>rz</code>) בתוך המסוף</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h3><bdi dir="ltr">Sessions</bdi> ופרטי הזדהות</h3>
-            <ul>
-              <li>מאגר <bdi dir="ltr">sessions</bdi> שתוכנן ל־10,<bdi dir="ltr">000+ hosts</bdi>: תיקיות, סביבות, מועדפים, אחרונים (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">אינדקס סרגל הצד נמדד ב־10,<bdi dir="ltr">000 sessions</bdi></a>; הפריים באפליקציה עדיין לא נמדד)</li>
-              <li>ייבוא מ־<bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">SecureCRT</bdi> ו־<bdi dir="ltr">OpenSSH config</bdi> (<bdi dir="ltr">Royal</bdi>&nbsp;<bdi dir="ltr">TS</bdi> מתוכנן)</li>
-              <li>פרטי הזדהות בעלי שם במאגר הסיסמאות של מערכת ההפעלה; אופציונלית דרך כלי שורת הפקודה של <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi></li>
-              <li><bdi dir="ltr">Workspaces</bdi>: שמירת לשוניות ופיצולים בשם, ופתיחה מחדש כלשוניות שמתחברות רק לפי בקשה</li>
-              <li>שינוי או מחיקה של סיסמה שמורה (מאז <bdi dir="ltr">RC2</bdi>)</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h3>עוד פרוטוקולים וכלים</h3>
-            <ul>
-              <li><bdi dir="ltr">tunnels</bdi> של <bdi dir="ltr">SSH</bdi> (מקומי, מרוחק, <bdi dir="ltr">SOCKS</bdi>), על <bdi dir="ltr">loopback</bdi> כברירת מחדל</li>
-              <li>קונסולות טוריות, <bdi dir="ltr">Telnet</bdi> (מסומן כלא מוצפן), <bdi dir="ltr">mosh</bdi></li>
-              <li>הרצת פקודה אחת על הרבה <bdi dir="ltr">hosts</bdi>: תצוגה מקדימה, <bdi dir="ltr">host</bdi> קנרי תחילה, <bdi dir="ltr">PROD</bdi> אחרון</li>
-              <li><bdi dir="ltr">RDP</bdi> בלשונית מובנית כברירת מחדל, ואפליקציית ה־<bdi dir="ltr">RDP</bdi> של המערכת כאפשרות; <bdi dir="ltr">VNC</bdi> בלשונית מובנית כברירת מחדל, ולקוח ה־<bdi dir="ltr">VNC</bdi> של המערכת כאפשרות; ללא סיסמה בשורת פקודה</li>
-              <li>ארגז כלים לרשת: <bdi dir="ltr">ping</bdi>, <bdi dir="ltr">traceroute</bdi>, <bdi dir="ltr">DNS</bdi>, בדיקת פורט <bdi dir="ltr">TCP</bdi>, <bdi dir="ltr">Wake-on-LAN</bdi></li>
-            </ul>
-          </div>
-          <div class="card">
-            <h3>אפליקציה</h3>
-            <ul>
-              <li>ערכות נושא כהה, בהירה ובניגודיות גבוהה</li>
-              <li><bdi dir="ltr">Command bar</bdi>, תפריטים מטבלת פקודות אחת, לוח פקודות</li>
-              <li>הגדרות עם חיפוש, <bdi dir="ltr">toasts</bdi>, <bdi dir="ltr">JetBrains Mono</bdi> מצורף</li>
-              <li>בדיקת עדכונים (פעילה כברירת מחדל, אפשר לכבות), עם הודעות עדכון חתומות; מצב נייד <bdi dir="ltr">(portable)</bdi> לקובץ ה־<bdi dir="ltr">.zip</bdi> של <bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">.tar.gz</bdi> של <bdi dir="ltr">Linux</bdi></li>
-              <li>דוחות קריסה שנשארים במחשב שלכם; שום דבר לא נשלח</li>
-            </ul>
-          </div>
-        </div>
-
-        <h3>מתוכנן, עדיין לא קיים</h3>
-        <ul>
-          <li><bdi dir="ltr">builds</bdi> חתומים ל־<bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">Linux</bdi> (ה־<bdi dir="ltr">builds</bdi> ל־<bdi dir="ltr">macOS</bdi> כבר חתומים ומאושרים ב־<bdi dir="ltr">Apple</bdi>)</li>
-          <li><bdi dir="ltr">Snippets</bdi> ו־<bdi dir="ltr">macros</bdi></li>
-          <li><bdi dir="ltr">FTP/FTPS</bdi> באפליקציה (ליבת הפרוטוקול ומנוע ההעברות קיימים; השילוב עם <bdi dir="ltr">Files</bdi> ו־<bdi dir="ltr">Commander</bdi> הוא הבא בתור)</li>
-          <li>כל מה שב<a href="#next">הבא</a> וב<a href="#later">בהמשך</a> שלהלן, וב<a href="/he/docs/roadmap">מפת הדרכים של אבני הדרך</a></li>
-        </ul>
+        <p><a href="/he/features">מה <bdi dir="ltr">MyXterm</bdi> יודע לעשות</a> עובר על כל פונקציה לפי משימה, אומר איפה למצוא אותה ומציין את המגבלות שלה: מסוף, <bdi dir="ltr">SSH</bdi>, קבצים, שולחנות עבודה מרוחקים, <bdi dir="ltr">sessions</bdi> וייבוא, שרתים ו־<bdi dir="ltr">containers</bdi>, <bdi dir="ltr">tunnels</bdi>, הרבה <bdi dir="ltr">hosts</bdi> בבת אחת, בטיחות, גיבויים ו־<bdi dir="ltr">AI agents</bdi>.</p>
         <h3 id="numbers">מצב היכולות במספרים</h3>
         <p>כל יכולת נמעקת עם קריטריוני קבלה ב־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">docs/features.toml</bdi></a>. המספרים האלה נספרים מהקובץ הזה בכל בנייה של האתר.</p>
         <dl class="facts">
-          <dt>יכולות במעקב</dt><dd><data class="fcount" value="total">257</data></dd>
-          <dt>מיושמות</dt><dd><data class="fcount" value="implemented">20</data></dd>
-          <dt>חלקיות</dt><dd><data class="fcount" value="partial">95</data> (הן עובדות, אך לא כל מה שבמפרט שלהן כבר קיים)</dd>
-          <dt>בתהליך</dt><dd><data class="fcount" value="in_progress">4</data></dd>
-          <dt>מתוכננות</dt><dd><data class="fcount" value="planned">138</data></dd>
+          <dt>יכולות במעקב</dt><dd><data class="fcount" value="total">270</data></dd>
+          <dt>מיושמות</dt><dd><data class="fcount" value="implemented">40</data></dd>
+          <dt>חלקיות</dt><dd><data class="fcount" value="partial">134</data> (הן עובדות, אך לא כל מה שבמפרט שלהן כבר קיים)</dd>
+          <dt>בתהליך</dt><dd><data class="fcount" value="in_progress">10</data></dd>
+          <dt>מתוכננות</dt><dd><data class="fcount" value="planned">86</data></dd>
           <dt>מאומתות</dt><dd><data class="fcount" value="verified">0</data> (מיושמות, והבדיקות עוברות בכל מערכת שהיכולת רלוונטית אליה)</dd>
         </dl>
-        <p><a href="/he/docs/features">מצב היכולות המלא, יכולת אחר יכולת</a></p>
+        <p><a href="/he/docs/features">סטטוס יכולות לפי מזהה</a></p>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="next">
+        <h2 id="next">מה בא אחרי 1.0</h2>
+        <p>באגים שאנשים מדווחים עליהם קודמים לפונקציות חדשות. אחרי כן אנחנו מתכננים את אלה. לאף אחד מהם אין תאריך.</p>
+        <ol>
+          <li><strong><bdi dir="ltr">Remote Desktop Gateway</bdi></strong> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-106</bdi></span>: <bdi dir="ltr">RDP</bdi> לשולחנות עבודה שאפשר להגיע אליהם רק דרך שרת <bdi dir="ltr">gateway</bdi></li>
+          <li><strong>כמה מסכים ל־<bdi dir="ltr">session</bdi> אחד של <bdi dir="ltr">RDP</bdi></strong> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-105</bdi></span></li>
+          <li><strong>הקלטה וניגון חוזר של <bdi dir="ltr">sessions</bdi></strong> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">REC-001</bdi></span></li>
+          <li><strong>נעילת התוכנה</strong> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">APP-110</bdi></span>: הסתרת החלון אחרי זמן ללא פעילות ופתיחה שלו עם כניסת המערכת, בזמן שה־<bdi dir="ltr">sessions</bdi> ממשיכים</li>
+          <li><strong>שרת <bdi dir="ltr">X</bdi> ל־<bdi dir="ltr">Windows</bdi> בלי חלון משלו</strong> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SSH-018</bdi></span>: שרת ה־<bdi dir="ltr">X</bdi> של היום ניסיוני ומאפשר לתוכנית בשרת לראות את כל המסך שלכם, ולכן הוא לשרתים שאתם סומכים עליהם; הבא אמור לסיים את זה</li>
+        </ol>
+        <h3>התחיל, לא הסתיים</h3>
+        <ul>
+          <li><bdi dir="ltr">VNC</bdi>: לוח העתקה, העברת קבצים וסיסמה שנזכרת <span class="st st-in_progress">בתהליך</span> <span class="id"><bdi dir="ltr">PROTO-004</bdi></span></li>
+          <li>סיסמאות מ־<bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> או <bdi dir="ltr">KeePassXC</bdi> בכניסה; היום אפשר להגדיר ולבדוק אותם, לא יותר <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">VAULT-102</bdi></span></li>
+          <li><bdi dir="ltr">AI agents</bdi> דרך <bdi dir="ltr">MCP</bdi> ב־<bdi dir="ltr">Windows</bdi>; היום זו תצוגה מקדימה ב־<bdi dir="ltr">macOS</bdi> וב־<bdi dir="ltr">Linux</bdi> <span class="st st-in_progress">בתהליך</span> <span class="id"><bdi dir="ltr">MCP-001</bdi></span></li>
+          <li>דפי אינטרנט של מכשירים בלשונית ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi>; היום ב־<bdi dir="ltr">macOS</bdi> בלבד <span class="id"><bdi dir="ltr">PROTO-008</bdi></span></li>
+          <li><bdi dir="ltr">Kubernetes</bdi> לצד ה־<bdi dir="ltr">containers</bdi> של <bdi dir="ltr">docker</bdi> ושל <bdi dir="ltr">podman</bdi> שיש היום <span class="st st-in_progress">בתהליך</span> <span class="id"><bdi dir="ltr">PROTO-104</bdi></span> <span class="id"><bdi dir="ltr">CONT-001</bdi></span></li>
+          <li><bdi dir="ltr">macros</bdi> לצד ה־<bdi dir="ltr">snippets</bdi> שיש היום <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">AUTO-001</bdi></span></li>
+        </ul>
+        <h3>סביב התוכנה</h3>
+        <ul>
+          <li>חבילות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> חתומות דיגיטלית (גרסאות <bdi dir="ltr">macOS</bdi> חתומות ומאושרות <bdi dir="ltr">(notarized)</bdi>)</li>
+          <li>סקירת אבטחה חיצונית. עד כה לא הייתה אף אחת.</li>
+          <li>מספרי ביצועים שאפשר לשחזר <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">BENCH-001</bdi></span></li>
+          <li>תמיכה בקוראי מסך במסוף <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">TERM-013</bdi></span></li>
+          <li><bdi dir="ltr">Windows</bdi> על <bdi dir="ltr">ARM64</bdi>, וגרסת <bdi dir="ltr">Linux</bdi> למערכות ישנות יותר כמו <bdi dir="ltr">Ubuntu 20.04</bdi></li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="later">
+        <h2 id="later">בהמשך (בלי תאריכים)</h2>
+        <p>כל מה שכאן מתוכנן, בלי תאריך ובלי הבטחה. אנחנו בונים אותו בהדרגה, לפי הסדר שבו אנשים מבקשים אותו. הכול נשאר חינמי, בלי חשבון, בלי ענן חובה ובלי טלמטריה; כל מה שמתקשר לרשת כבוי עד שתפעילו אותו.</p>
+        <h3>כניסה</h3>
+        <ul>
+          <li>מפתחות אבטחה <bdi dir="ltr">FIDO2</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SSH-007</bdi></span> וכרטיסים חכמים <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SSH-105</bdi></span></li>
+          <li><bdi dir="ltr">Kerberos</bdi> במנוע ה־<bdi dir="ltr">SSH</bdi> המובנה <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SSH-110</bdi></span></li>
+          <li>קובץ מוצפן לסיסמאות, כאפשרות לצד ה־<bdi dir="ltr">keychain</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">VAULT-002</bdi></span></li>
+        </ul>
+        <h3>שולחן עבודה מרוחק</h3>
+        <ul>
+          <li>הפעלות <bdi dir="ltr">Apple Remote Desktop</bdi> (שיתוף מסך) <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-109</bdi></span></li>
+          <li>עוד ב־<bdi dir="ltr">RDP</bdi>: המיקרופון שלכם ומדפסות (צליל ותיקיות משותפות נמצאים ב־1.0.0) <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">PROTO-107</bdi></span></li>
+        </ul>
+        <h3>פרוטוקולים נוספים והעברת קבצים</h3>
+        <ul>
+          <li><bdi dir="ltr">SCP</bdi> כאפשרות רגילה, ולא רק כגיבוי להתקנים בלי <bdi dir="ltr">SFTP</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SFTP-002</bdi></span></li>
+          <li><bdi dir="ltr">WebDAV</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-110</bdi></span></li>
+          <li><bdi dir="ltr">WinRM (PowerShell remoting)</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-111</bdi></span></li>
+        </ul>
+        <h3>קונטיינרים ווירטואליזציה</h3>
+        <ul>
+          <li><bdi dir="ltr">Proxmox</bdi>, <bdi dir="ltr">Hyper-V</bdi> ו־<bdi dir="ltr">VMware</bdi>: מלאי וקונסולות <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">VIRT-001</bdi></span></li>
+        </ul>
+        <h3>מסדי נתונים</h3>
+        <ul>
+          <li>לקוח מסדי נתונים ל־<bdi dir="ltr">PostgreSQL</bdi>, ל־<bdi dir="ltr">MySQL</bdi> ול־<bdi dir="ltr">MariaDB</bdi>, ל־<bdi dir="ltr">SQL Server</bdi>, ל־<bdi dir="ltr">Oracle</bdi>, ל־<bdi dir="ltr">ClickHouse</bdi> ול־<bdi dir="ltr">MongoDB</bdi>, דרך <bdi dir="ltr">tunnels</bdi> של <bdi dir="ltr">SSH</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">DB-001</bdi></span></li>
+        </ul>
+        <h3>תובנות על שרתים וכלים</h3>
+        <ul>
+          <li>עוד כלי רשת: <bdi dir="ltr">MTR</bdi>, בדיקת <bdi dir="ltr">TLS</bdi>, מחשבון <bdi dir="ltr">subnets</bdi> ורשומות <bdi dir="ltr">DNS</bdi> (<bdi dir="ltr">ping</bdi>, <bdi dir="ltr">traceroute</bdi>, <bdi dir="ltr">DNS lookup</bdi>, בדיקת פורט ו־<bdi dir="ltr">Wake-on-LAN</bdi> קיימים כבר היום) <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TOOL-001</bdi></span></li>
+          <li>סורק רשת וסורק פורטים <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">TOOL-101</bdi></span></li>
+          <li>שרת <bdi dir="ltr">TFTP</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SRV-001</bdi></span></li>
+          <li>עורך מובנה ותצוגת <bdi dir="ltr">diff</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">EDIT-001</bdi></span> <span class="id"><bdi dir="ltr">EDIT-002</bdi></span></li>
+        </ul>
+        <h3>הרחבה</h3>
+        <ul>
+          <li>תוספים: מבודדים, בתוך <bdi dir="ltr">sandbox</bdi> ומבוססי <bdi dir="ltr">capabilities</bdi> (<bdi dir="ltr">WebAssembly</bdi> היא המועמדת המובילה), ו־<bdi dir="ltr">Git</bdi> ראשון <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PLUG-001</bdi></span></li>
+          <li>עוד לשורת הפקודה (כתובות, <bdi dir="ltr">snippets</bdi>, יציאה בסיום) ול־<bdi dir="ltr">triggers</bdi> של פלט <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">API-101</bdi></span> <span class="id"><bdi dir="ltr">AUTO-101</bdi></span></li>
+          <li>לקוח <bdi dir="ltr">REST</bdi> ו־<bdi dir="ltr">HTTP</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">HTTP-001</bdi></span></li>
+          <li>שילוב עם עורכי קוד: תוספים ל־<bdi dir="ltr">IDE</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">IDE-001</bdi></span></li>
+        </ul>
+        <h3>מכשירים וצוותים</h3>
+        <ul>
+          <li>אפליקציות לנייד ל־<bdi dir="ltr">iOS</bdi> ול־<bdi dir="ltr">Android</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">MOB-001</bdi></span></li>
+          <li>סנכרון דרך <bdi dir="ltr">WebDAV</bdi> או <bdi dir="ltr">git</bdi>, ושל הגדרות ו־<bdi dir="ltr">workspaces</bdi> (סנכרון <bdi dir="ltr">sessions</bdi> דרך תיקייה נמצא ב־1.0.0) <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SYNC-001</bdi></span></li>
+          <li>רשימות <bdi dir="ltr">sessions</bdi> המקושרות מתיקייה משותפת או מכתובת אינטרנט <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SESS-003</bdi></span> <span class="id"><bdi dir="ltr">SESS-108</bdi></span></li>
+          <li>העברה ישירה בין מכשירים <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">XFER-104</bdi></span></li>
+          <li>שיתוף חיבורים בצוות, בלי לשתף סודות <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">TEAM-001</bdi></span></li>
+          <li><bdi dir="ltr">Single sign-on</bdi> (<bdi dir="ltr">SAML</bdi> ו־<bdi dir="ltr">OIDC</bdi>) מול ספק הזהויות שלכם <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">ENT-103</bdi></span></li>
+          <li>הקלטה וייצוא לביקורת עבור גישה מורשית <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">ENT-104</bdi></span></li>
+          <li>תרגומי ממשק שנבדקו בידי דוברי שפת אם <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">APP-111</bdi></span></li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" id="planned-0-1-6" aria-labelledby="done-1-0-0">
+        <h2 id="done-1-0-0">הושלם ב־1.0.0</h2>
+        <p>פורסם ב־27 בדצמבר 2026 (<a href="/he/docs/changelog#v1.0.0">הערות הגרסה</a>, <a href="/he/news/myxterm-1-0-0">חדשות</a>). הכרזנו על הגרסה הזו כ־0.1.6.</p>
+        <ul>
+          <li><strong>ייבוא:</strong> <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">electerm</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">SuperPuTTY</bdi>, <bdi dir="ltr">Remote Desktop Connection Manager</bdi> וטבלאות <bdi dir="ltr">CSV</bdi>; סיסמאות מ־<bdi dir="ltr">MobaXterm</bdi>, אם תרצו, אל ה־<bdi dir="ltr">keychain</bdi> של המערכת</li>
+          <li><strong>שרתים:</strong> <bdi dir="ltr">host monitor</bdi>, <bdi dir="ltr">containers</bdi> של <bdi dir="ltr">docker</bdi> ושל <bdi dir="ltr">podman</bdi>, ו־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">tmux</bdi> של ה־<bdi dir="ltr">host</bdi> הקדמי</li>
+          <li><strong><bdi dir="ltr">SSH</bdi>:</strong> קודים חד־פעמיים מה־<bdi dir="ltr">keychain</bdi>, תעודות, מפתחות <bdi dir="ltr">PuTTY</bdi> מוצפנים, והשלב שבו חיבור נכשל; שרת <bdi dir="ltr">X</bdi> ניסיוני ל־<bdi dir="ltr">Windows</bdi>, כבוי כברירת מחדל ולא בגרסה של <bdi dir="ltr">Microsoft Store</bdi></li>
+          <li><strong>קבצים:</strong> השהיה, המשך וניסיון חוזר, תצוגה מקדימה, השוואת שתי תיקיות, קבצים כ־<bdi dir="ltr">root</bdi>, תיקיות של קבצים קטנים בזרם אחד; <bdi dir="ltr">FTP</bdi>, <bdi dir="ltr">FTPS</bdi> ו־<bdi dir="ltr">S3</bdi> (<a href="https://github.com/adramelech/MyXterm/issues/474">#474</a>)</li>
+          <li><strong><bdi dir="ltr">Remote Desktop</bdi>:</strong> צליל ותיקיות משותפות (שניהם כבויים כברירת מחדל), תמונה חדה ב־125 % ובקני מידה אחרים (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>), מקש <bdi dir="ltr">Windows</bdi> (<a href="https://github.com/adramelech/MyXterm/issues/462">#462</a>), חשבונות בלי סיסמה (<a href="https://github.com/adramelech/MyXterm/issues/471">#471</a>)</li>
+          <li><strong><bdi dir="ltr">Sessions</bdi>:</strong> גרירה לשינוי גודל סרגל הצד, סדר תיקיות וכותרות (<a href="https://github.com/adramelech/MyXterm/issues/448">#448</a>), לחיצה אחת ללשונית פתוחה (<a href="https://github.com/adramelech/MyXterm/issues/466">#466</a>), חיפושים שמורים, <bdi dir="ltr">sessions</bdi> ו־<bdi dir="ltr">workspaces</bdi> משורת הפקודה (<a href="https://github.com/adramelech/MyXterm/discussions/464">#464</a>), שאלה על שם המשתמש (<a href="https://github.com/adramelech/MyXterm/issues/465">#465</a>)</li>
+          <li><strong>מסוף:</strong> <bdi dir="ltr">snippets</bdi> וחלונית פקודות (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>), הדגשה משלכם, זמני שורות, שורות ארוכות בלי גלישה, מצב העתקה, הצעות לפקודות (כבויות כברירת מחדל), כל ה־<bdi dir="ltr">shells</bdi> של <code>/etc/shells</code> (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>)</li>
+          <li><strong>לשוניות:</strong> גרירת לשונית אל מסוף כדי לפצל (<a href="https://github.com/adramelech/MyXterm/issues/213">#213</a>) או החוצה לחלון משלה (<a href="https://github.com/adramelech/MyXterm/issues/342">#342</a>)</li>
+          <li><strong>מראה ומקשים:</strong> תמונת רקע, וקיצורי מקלדת משלכם (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>)</li>
+          <li><strong>הנתונים שלכם:</strong> גיבויים, <bdi dir="ltr">sessions</bdi> שנמחקו לאחרונה, סנכרון דרך תיקייה שלכם (כבוי כברירת מחדל), <bdi dir="ltr">Offline mode</bdi></li>
+          <li><strong>תיקונים:</strong> עדכון עותקים ניידים ב־<bdi dir="ltr">Windows</bdi> (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>), קיצורי <bdi dir="ltr">Alt</bdi> ב־<bdi dir="ltr">nano</bdi> וב־<bdi dir="ltr">emacs</bdi> (<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>), <bdi dir="ltr">jump hosts</bdi> שנכנסים עם מפתח משלהם (<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>), סגירת חלונית בפיצול צפוף (<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>), שמות בקירילית מ־<bdi dir="ltr">MobaXterm</bdi> (<a href="https://github.com/adramelech/MyXterm/issues/431">#431</a>), שרתי <bdi dir="ltr">TurboVNC</bdi> בלי תעודה (<a href="https://github.com/adramelech/MyXterm/issues/445">#445</a>)</li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="done-0-1-5">
+        <h2 id="done-0-1-5">הושלם ב־0.1.5</h2>
+        <p>פורסם ב־20 בדצמבר 2026 (<a href="/he/docs/changelog#v0.1.5">הערות הגרסה</a>, <a href="/he/news/myxterm-0-1-5">חדשות</a>).</p>
+        <ul>
+          <li><strong>ממשק:</strong> שבע שפות נוספות (<a href="https://github.com/adramelech/MyXterm/issues/305">#305</a>), גודל 100 עד 200 % (<a href="https://github.com/adramelech/MyXterm/issues/347">#347</a>), לשוניות בחלונות משלהן (<a href="https://github.com/adramelech/MyXterm/issues/342">#342</a>), אייקונים ל־<bdi dir="ltr">sessions</bdi> ולתיקיות (<a href="https://github.com/adramelech/MyXterm/issues/343">#343</a>)</li>
+          <li><strong><bdi dir="ltr">SSH</bdi>:</strong> <bdi dir="ltr">forwards</bdi> שנשמרים עם <bdi dir="ltr">session</bdi> ו־<bdi dir="ltr">tunnels</bdi> שמבקשים סיסמה או קוד (<a href="https://github.com/adramelech/MyXterm/issues/335">#335</a>), אלגוריתמים ישנים לכל <bdi dir="ltr">session</bdi> לסוויצ'ים ישנים (<a href="https://github.com/adramelech/MyXterm/issues/346">#346</a>), <bdi dir="ltr">Duplicate tab</bdi> בלי כניסה שנייה</li>
+          <li><strong>קבצים:</strong> כמה קבצים ותיקיות שלמות בבת אחת (<a href="https://github.com/adramelech/MyXterm/issues/369">#369</a>), עריכה בעורך שלכם, תיקיית הורדות לבחירתכם (<a href="https://github.com/adramelech/MyXterm/issues/337">#337</a>)</li>
+          <li><strong>מסוף:</strong> לחיצה ימנית מעתיקה או מדביקה (<a href="https://github.com/adramelech/MyXterm/issues/344">#344</a>), אפשר לערוך הדבקה קודם (<a href="https://github.com/adramelech/MyXterm/issues/302">#302</a>), <bdi dir="ltr">shells</bdi> של מנהל מערכת שמסומנים <bdi dir="ltr">ADMIN</bdi> ב־<bdi dir="ltr">Windows</bdi> (<a href="https://github.com/adramelech/MyXterm/issues/360">#360</a>)</li>
+          <li><strong>ועוד:</strong> דפי אינטרנט של מכשירים בלשונית ב־<bdi dir="ltr">macOS</bdi> (<a href="https://github.com/adramelech/MyXterm/issues/301">#301</a>), תצוגה מקדימה של <bdi dir="ltr">AI agents</bdi> דרך <bdi dir="ltr">MCP</bdi> ב־<bdi dir="ltr">macOS</bdi> וב־<bdi dir="ltr">Linux</bdi> (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>), חבילות <bdi dir="ltr">Linux</bdi> ל־<bdi dir="ltr">ARM</bdi> של 64 ביט</li>
+        </ul>
       </section>
 
       <section data-i18n="fact" aria-labelledby="done-0-1-3">
-        <h2 id="done-0-1-3">הושלם (ב־0.1.3)</h2>
+        <h2 id="done-0-1-3">הושלם ב־0.1.3</h2>
         <p>מה שהמשתמשים ביקשו אחרי 0.1.2, שפורסם ב־14 בדצמבר 2026 (<a href="/he/docs/changelog#v0.1.3">הערות הגרסה</a>). רובו נבדק עד כה רק בבדיקות אוטומטיות; הערות הגרסה מציינות מה נבדק ידנית.</p>
         <ul>
           <li><strong><bdi dir="ltr">Windows</bdi>:</strong> אפשר שוב להזיז, לשנות גודל, למזער ולסגור את החלון בעכבר ב־<bdi dir="ltr">Windows 10 1809</bdi> ובגרסאות אחרות שקדמו ל־2004 (<a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>), והשורה העליונה של <bdi dir="ltr">MyXterm</bdi> מזיזה אותו בכל גרסת <bdi dir="ltr">Windows</bdi> (<a href="https://github.com/adramelech/MyXterm/issues/287">#287</a>); טקסט המסוף חד כשהחלקת הגופנים כבויה (<a href="https://github.com/adramelech/MyXterm/issues/277">#277</a>)</li>
@@ -186,7 +229,7 @@
       </section>
 
       <section data-i18n="fact" aria-labelledby="done-0-1-2">
-        <h2 id="done-0-1-2">הושלם (ב־0.1.2)</h2>
+        <h2 id="done-0-1-2">הושלם ב־0.1.2</h2>
         <p>תיקונים למה שהמשתמשים דיווחו אחרי 0.1.0 ו־0.1.1, שפורסמו ב־12 בדצמבר 2026 (<a href="/he/docs/changelog#v0.1.2">הערות הגרסה</a>).</p>
         <ul>
           <li><strong>עכבר בתוכניות מסוף:</strong> <bdi dir="ltr">Midnight Commander</bdi>, <bdi dir="ltr">htop</bdi>, <bdi dir="ltr">vim</bdi> ו־<bdi dir="ltr">tmux</bdi> מקבלים לחיצות, גרירות וגלגלת; לחצו <bdi dir="ltr">Shift</bdi> כדי לבחור טקסט כמו קודם (<a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>); נבדק ידנית ב־<bdi dir="ltr">Windows 11</bdi>, ב־<bdi dir="ltr">Linux</bdi> וב־<bdi dir="ltr">macOS</bdi></li>
@@ -201,7 +244,7 @@
       </section>
 
       <section data-i18n="fact" aria-labelledby="done-0-1-1">
-        <h2 id="done-0-1-1">הושלם (ב־0.1.1)</h2>
+        <h2 id="done-0-1-1">הושלם ב־0.1.1</h2>
         <p>עדכון קטן ל־0.1.0, שפורסם ב־7 בדצמבר 2026 (<a href="/he/news/myxterm-0-1-1-terminal-scrollbar">חדשות</a>, <a href="/he/docs/changelog#v0.1.1">הערות הגרסה</a>).</p>
         <ul>
           <li><strong>פס גלילה במסוף:</strong> פס גלילה על הקצה הימני של המסוף, ו־<bdi dir="ltr">Shift+PgUp</bdi> / <bdi dir="ltr">Shift+PgDn</bdi> למעבר דף בתוך ה־<bdi dir="ltr">scrollback</bdi> (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>); מכוסה בבדיקות אוטומטיות, ועדיין לא נבדק ידנית באף מערכת הפעלה</li>
@@ -212,14 +255,14 @@
       </section>
 
       <section data-i18n="fact" aria-labelledby="done">
-        <h2 id="done">הושלם (ב־0.1.0)</h2>
+        <h2 id="done">הושלם ב־0.1.0</h2>
         <p>מה שנכנס לפני 0.1.0, <bdi dir="ltr">release candidate</bdi> אחר <bdi dir="ltr">release candidate</bdi>. מאז <bdi dir="ltr">RC1</bdi> כל גרסה נבדקה ידנית ב־<bdi dir="ltr">macOS (Apple silicon)</bdi>, ב־<bdi dir="ltr">Windows 11</bdi> / <bdi dir="ltr">Windows Server 2022</bdi> וב־<bdi dir="ltr">Linux</bdi>; <a href="/he/download">גרסה 0.1.0</a> כוללת את כל זה.</p>
         <ul>
           <li><strong>מסוף:</strong> <bdi dir="ltr">shells</bdi> מקומיים, לשוניות וחלוניות מפוצלות, חיפוש ב־<bdi dir="ltr">scrollback</bdi>, הגנת הדבקה ששואלת לפני הדבקה של כמה שורות, וב־<bdi dir="ltr">PROD</bdi> לפני כל הדבקה שכוללת מעבר שורה <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">TERM-001</bdi></span> <span class="id"><bdi dir="ltr">TERM-004</bdi></span> <span class="id"><bdi dir="ltr">TERM-009</bdi></span></li>
           <li><strong><bdi dir="ltr">SSH</bdi>:</strong> <bdi dir="ltr">OpenSSH</bdi> של המערכת או המנוע המובנה; סיסמאות, <bdi dir="ltr">MFA</bdi>, מפתחות ו־<bdi dir="ltr">agent</bdi>; <bdi dir="ltr">jump hosts</bdi>; <bdi dir="ltr">host key</bdi> ששונה עוצר את החיבור לגמרי <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-003</bdi></span> <span class="id"><bdi dir="ltr">SSH-009</bdi></span> <span class="id"><bdi dir="ltr">SSH-008</bdi></span></li>
           <li><strong>קבצים:</strong> לוח <bdi dir="ltr">SFTP</bdi> הקשור לחיבור של הלשונית עצמה, <bdi dir="ltr">Commander</bdi> דו־חלוני, העברות שנבדקות ב־<bdi dir="ltr">SHA-256</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SFTP-003</bdi></span> <span class="id"><bdi dir="ltr">SFTP-005</bdi></span> <span class="id"><bdi dir="ltr">XFER-002</bdi></span></li>
           <li><strong><bdi dir="ltr">Sessions</bdi>:</strong> מאגר שנבנה ל־10,<bdi dir="ltr">000+ hosts</bdi>; ייבוא מ־<bdi dir="ltr">MobaXterm</bdi> (<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi>), <bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">SecureCRT</bdi> ו־<bdi dir="ltr">OpenSSH config</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-001</bdi></span> <span class="id"><bdi dir="ltr">SESS-005</bdi></span> <span class="id"><bdi dir="ltr">SESS-006</bdi></span> <span class="id"><bdi dir="ltr">SSH-011</bdi></span></li>
-          <li><strong>סודות:</strong> רק במאגר הסיסמאות של מערכת ההפעלה, או נשלפים מ־<bdi dir="ltr">1Password</bdi>, מ־<bdi dir="ltr">Bitwarden</bdi> או מ־<bdi dir="ltr">KeePassXC</bdi> בעת הצורך <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">VAULT-001</bdi></span> <span class="id"><bdi dir="ltr">VAULT-102</bdi></span></li>
+          <li><strong>סודות:</strong> רק ב־<bdi dir="ltr">keychain</bdi> של מערכת ההפעלה <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">VAULT-001</bdi></span></li>
           <li><strong>עוד חיבורים:</strong> <bdi dir="ltr">tunnels</bdi> של <bdi dir="ltr">SSH</bdi>, קונסולות טוריות, <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">mosh</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">TUN-001</bdi></span> <span class="id"><bdi dir="ltr">SER-001</bdi></span> <span class="id"><bdi dir="ltr">PROTO-001</bdi></span> <span class="id"><bdi dir="ltr">PROTO-002</bdi></span>; <bdi dir="ltr">RDP</bdi> בלשונית מובנית כברירת מחדל <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">PROTO-003</bdi></span>; <bdi dir="ltr">VNC</bdi>, ו־<bdi dir="ltr">RDP</bdi> כשבוחרים בכך, בלקוח של המערכת <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-111</bdi></span></li>
           <li><strong>אפליקציה:</strong> ערכות נושא כהה, בהירה ובניגודיות גבוהה, לוח הפקודות, ארגז כלים לרשת, בדיקות עדכונים שפעילות כברירת מחדל ואפשר לכבות אותן, מצב נייד <bdi dir="ltr">(portable)</bdi></li>
           <li><strong>נכנס ב־29 בנובמבר:</strong> החלפת מפתחות פוסט־קוונטית <bdi dir="ltr">ML-KEM</bdi> בראש הרשימה במנוע ה־<bdi dir="ltr">SSH</bdi> המובנה <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-106</bdi></span>; לוח ההעתקה מהצד המרוחק דרך <bdi dir="ltr">OSC 52</bdi>, עם הגנה <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">TERM-007</bdi></span>; לחיצה עם <bdi dir="ltr">Cmd/Ctrl</bdi> על כתובות אינטרנט; <bdi dir="ltr">SSH</bdi> דרך <bdi dir="ltr">SOCKS5</bdi>, <bdi dir="ltr">HTTP CONNECT</bdi> ופקודות <bdi dir="ltr">proxy</bdi>, גם לפני <bdi dir="ltr">jump hosts</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-010</bdi></span>; פקודה אחת על הרבה <bdi dir="ltr">hosts</bdi> עם תצוגה מקדימה, <bdi dir="ltr">host</bdi> קנרי תחילה ותוצאות מקובצות <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">AUTO-002</bdi></span>; <bdi dir="ltr">SCP</bdi> להתקנים בלי <bdi dir="ltr">SFTP</bdi>, קבצים בודדים בלבד <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SFTP-002</bdi></span></li>
@@ -236,17 +279,9 @@
         </ul>
       </section>
 
-      <section data-i18n="fact" aria-labelledby="review">
-        <h2 id="review">בבדיקה כעת</h2>
-        <p>כתוב ונבדק כעת; כל פריט מגיע לגרסאות התצוגה המקדימה בתום הבדיקה שלו.</p>
-        <ul>
-          <li>רינדור לפי נזק: המסוף מצייר מחדש רק את השורות ששונו (<a href="https://github.com/adramelech/MyXterm/pull/162">#162</a>)</li>
-        </ul>
-      </section>
-
       <section data-i18n="fact" aria-labelledby="feedback">
         <h2 id="feedback">ממשוב משתמשים</h2>
-        <p>מה ביקשו הבודקים הראשונים ב־<a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">GitHub Discussions</bdi></a> ב־1 וב־2 בדצמבר 2026, עם מצב הבקשות ב־3 בדצמבר. "תוקן" אומר שה־<bdi dir="ltr">pull request</bdi> מוזג; "בתהליך" אומר ששום חלק מהבקשה עדיין לא נמצא ב־<bdi dir="ltr">build</bdi>. הפרטים מופיעים ב<a href="/he/news/first-user-feedback-and-plans">פוסט החדשות</a>.</p>
+        <p>מה ביקשו הבודקים הראשונים ב־<a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">GitHub Discussions</bdi></a> ב־1 וב־2 בדצמבר 2026. כל החמש תוקנו. הפרטים מופיעים ב<a href="/he/news/first-user-feedback-and-plans">פוסט החדשות</a>.</p>
         <ul>
           <li>הפעלות <bdi dir="ltr">RDP</bdi> שמורות נפתחות בלשונית ה־<bdi dir="ltr">RDP</bdi> המובנית, כך שאין עוד צורך באפליקציה של <bdi dir="ltr">Microsoft</bdi> ב־<bdi dir="ltr">Mac</bdi> (<a href="https://github.com/adramelech/MyXterm/discussions/89">#89</a>): תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/93">#93</a></li>
           <li>העתקה בעת בחירה, כמו ב־<bdi dir="ltr">PuTTY</bdi>, והדבקה אופציונלית בלחצן עכבר (<a href="https://github.com/adramelech/MyXterm/discussions/90">#90</a>): תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/95">#95</a></li>
@@ -256,16 +291,16 @@
         </ul>
         <p>שילוב <bdi dir="ltr">Git</bdi> (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) מתוכנן יחד עם מערכת התוספים. עד אז <bdi dir="ltr">Git</bdi> עובד בכל לשונית מסוף.</p>
         <h3 id="feedback-0-1">אחרי 0.1.0</h3>
-        <p>מה ביקשו משתמשים ב־<bdi dir="ltr">GitHub issues</bdi> ובתגובות לפוסטי ההשקה, עם מצב הבקשות ב־14 בדצמבר 2026.</p>
+        <p>מה ביקשו משתמשים ב־<bdi dir="ltr">GitHub issues</bdi> ובתגובות לפוסטי ההשקה, עם המצב בגרסה 1.0.0.</p>
         <ul>
           <li>פס גלילה במסוף וגלילה בהיסטוריה עם <bdi dir="ltr">Shift+PgUp</bdi> / <bdi dir="ltr">Shift+PgDn</bdi> (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): תוקן ב־0.1.1</li>
           <li>דפי ההגדרות והכלים האחרים נגללים כשהם גבוהים מהחלון (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): תוקן ב־0.1.2</li>
           <li><bdi dir="ltr">RDP</bdi> לשרתים עם רישוי <bdi dir="ltr">Remote Desktop</bdi>, והפעלות <bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi> בייבוא מ־<bdi dir="ltr">MobaXterm</bdi>: תוקן ב־0.1.2</li>
-          <li>שינוי קיצורי מקלדת ב־<bdi dir="ltr">Settings</bdi>, והעברת <bdi dir="ltr">Ctrl+PgUp</bdi> / <bdi dir="ltr">Ctrl+PgDn</bdi> לתוכנות כמו <bdi dir="ltr">vim</bdi> במקום מעבר בין לשוניות (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): <bdi dir="ltr">Ctrl+PgUp</bdi> / <bdi dir="ltr">Ctrl+PgDn</bdi> תוקנו ב־0.1.3; שינוי קיצורים מתוכנן</li>
-          <li>פאנל היסטוריית פקודות עם מסנן, שבו לחיצה כפולה מדביקה פקודה (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): מתוכנן</li>
+          <li>שינוי קיצורי מקלדת ב־<bdi dir="ltr">Settings</bdi>, והעברת <bdi dir="ltr">Ctrl+PgUp</bdi> / <bdi dir="ltr">Ctrl+PgDn</bdi> לתוכניות כמו <bdi dir="ltr">vim</bdi> במקום מעבר בין לשוניות (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): <bdi dir="ltr">Ctrl+PgUp</bdi> / <bdi dir="ltr">Ctrl+PgDn</bdi> תוקנו ב־0.1.3; קיצורים משלכם: הושלם ב־1.0.0</li>
+          <li>חלונית היסטוריית פקודות עם סינון, שבה לחיצה כפולה מדביקה פקודה (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): הושלם ב־0.1.5, וכחלונית צד ב־1.0.0</li>
           <li>תיקייה או קובץ <bdi dir="ltr">sessions</bdi> משותפים שכל צוות טוען מהם את החיבורים שלו: מתוכנן</li>
           <li><bdi dir="ltr">XMODEM</bdi> ו־<bdi dir="ltr">YMODEM</bdi> לציוד עם קונסולה טורית, לצד <bdi dir="ltr">ZMODEM</bdi> הקיים: מתוכנן</li>
-          <li><bdi dir="ltr">Snippets</bdi> ומאקרואים: מתוכנן</li>
+          <li><bdi dir="ltr">Snippets</bdi>: הושלם ב־1.0.0; <bdi dir="ltr">macros</bdi> מתוכננים</li>
         </ul>
       </section>
 
@@ -289,126 +324,6 @@
         </ul>
       </section>
 
-      <section data-i18n="fact" aria-labelledby="planned-0-1-6">
-        <h2 id="planned-0-1-6">מתוכנן ל־0.1.6</h2>
-        <p>זו התוכנית אחרי 0.1.5. כל מה שכאן מתוכנן, ושום דבר מזה עדיין לא גמור. הסדר עשוי להשתנות, ופריטים קטנים יותר עשויים לעבור ל־0.1.7. כבר מוזג ל־0.1.6: עותקים ניידים של <bdi dir="ltr">Windows</bdi> יכולים שוב לעדכן את עצמם (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>), והאתר מגיש עותק חתום של נתוני העדכון, כך שבדיקת עדכונים ממשיכה לעבוד גם כש־<bdi dir="ltr">GitHub</bdi> איטי או חסום.</p>
-        <ol>
-          <li><strong>ייבוא מ־<bdi dir="ltr">MobaXterm</bdi> עם סיסמאות שמורות ונתיבי מפתחות.</strong> בהסכמה בלבד. מקלידים את הסיסמה הראשית של <bdi dir="ltr">MobaXterm</bdi>, הסיסמאות עוברות ישירות ל־<bdi dir="ltr">keychain</bdi> של מערכת ההפעלה, ושום דבר מפוענח לא נכתב לדיסק.</li>
-          <li><strong>מוניטור שרת</strong> ל־<bdi dir="ltr">session</bdi> של <bdi dir="ltr">SSH</bdi>: מעבד, זיכרון, דיסק, רשת והתהליכים הכבדים ביותר. לקריאה בלבד; הוא דוגם רק כשהחלונית פתוחה.</li>
-          <li><strong>קודים חד־פעמיים (<bdi dir="ltr">TOTP</bdi> ו־<bdi dir="ltr">HOTP</bdi>)</strong> השמורים ב־<bdi dir="ltr">keychain</bdi> של מערכת ההפעלה, עם ייבוא באמצעות <bdi dir="ltr">QR</bdi>. הקוד מוזן רק ל־<bdi dir="ltr">host</bdi> שאליו הוא קשור.</li>
-          <li><strong>תור העברות</strong> עם השהיה, המשך וניסיון חוזר.</li>
-          <li><strong>תצוגה מקדימה של קבצים מרוחקים</strong> בלי להוריד אותם: טקסט, <bdi dir="ltr">JSON</bdi>, <bdi dir="ltr">CSV</bdi> ותמונות.</li>
-          <li><strong>חותמות זמן</strong> לצד שורות הטרמינל; לחיצה על כתובת <bdi dir="ltr">IP</bdi> או על <bdi dir="ltr">host:port</bdi> פותחת <bdi dir="ltr">session</bdi>.</li>
-          <li><strong>תמונת רקע ושקיפות</strong> לטרמינל. כבוי כברירת מחדל. פס הזהות של ה־<bdi dir="ltr">host</bdi> וסימוני <bdi dir="ltr">PROD</bdi> נשארים תמיד אטומים.</li>
-          <li><strong>ייבוא מ־<bdi dir="ltr">Xshell</bdi> ומ־<bdi dir="ltr">WindTerm</bdi>.</strong></li>
-          <li><strong>ייצוא מוצפן של כל ההגדרות</strong> לקובץ אחד. סיסמאות לא נכללות אלא אם מסמנים "כלול סודות"; עם הסימון הן נמצאות בתוך הקובץ המוצפן.</li>
-          <li><strong>סרגל הצד <bdi dir="ltr">Sessions</bdi>:</strong> גרירה לשינוי הרוחב (הרוחב נשמר), סדר תיקיות ידני וכותרות מקטעים משלכם (<a href="https://github.com/adramelech/MyXterm/issues/448">#448</a>).</li>
-          <li><strong>גרסאות <bdi dir="ltr">Windows</bdi> ל־<bdi dir="ltr">ARM64</bdi></strong> וגרסת <bdi dir="ltr">Linux</bdi> למערכות ישנות יותר <bdi dir="ltr">(glibc 2.31, Ubuntu 20.04)</bdi>.</li>
-          <li><strong><bdi dir="ltr">RDP</bdi> בלי קווים דקים ובלי טשטוש ב־125 % ובקני מידה שבריים אחרים של <bdi dir="ltr">Windows</bdi>:</strong> שולחן העבודה המרוחק מצויר בגודל הפיקסלים האמיתי שלכם, אחד לאחד (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>).</li>
-          <li><strong>בחירת מעטפת מקומית:</strong> כל מעטפת מתוך <code>/etc/shells</code> בשמה שלה, ברשימה נפתחת, עם אפשרות להקליד נתיב מעטפת משלכם (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>).</li>
-          <li><strong>חשבונות <bdi dir="ltr">RDP</bdi> בלי סיסמה:</strong> אפשרות שמציינת שהסיסמה הריקה מכוונת (<a href="https://github.com/adramelech/MyXterm/issues/471">#471</a>). <strong>צירופים עם מקש <bdi dir="ltr">Windows</bdi></strong>, כמו <bdi dir="ltr">Win+R</bdi>, נשלחים לשולחן העבודה המרוחק כל עוד הלשונית שלו בפוקוס, ופריט בתפריט שולח <bdi dir="ltr">Ctrl+Alt+Del</bdi> (<a href="https://github.com/adramelech/MyXterm/issues/462">#462</a>).</li>
-          <li><strong>מפתחות <bdi dir="ltr">PuTTY</bdi> עם סיסמה (<bdi dir="ltr">.ppk</bdi>):</strong> <bdi dir="ltr">MyXterm</bdi> יבקש את הסיסמה; היום הוא מדלג על מפתח כזה.</li>
-          <li><strong>בקשת פרטי התחברות:</strong> בחיבור לפי שם מארח בלבד <bdi dir="ltr">MyXterm</bdi> יבקש שם משתמש וסיסמה, ו־<bdi dir="ltr">session SSH</bdi> שמור יוכל לבקש אותם בכל פעם (<a href="https://github.com/adramelech/MyXterm/issues/465">#465</a>).</li>
-          <li><strong>לחיצה אחת בסרגל הצד <bdi dir="ltr">Sessions</bdi></strong> עוברת ללשונית שכבר פתוחה עבור המארח; לחיצה כפולה פותחת לשונית חדשה (<a href="https://github.com/adramelech/MyXterm/issues/466">#466</a>).</li>
-          <li><strong>הדבקה בלחיצה ימנית בלשוניות <bdi dir="ltr">PROD</bdi></strong> כאפשרות, כבויה כברירת מחדל. הבדיקה של <bdi dir="ltr">PROD</bdi> לטקסט המודבק נשארת (<a href="https://github.com/adramelech/MyXterm/issues/467">#467</a>).</li>
-          <li><strong>פתיחת <bdi dir="ltr">session</bdi> או סביבת עבודה משורת הפקודה</strong>, סביבות עבודה בדף הבית והגדרה למספר הפריטים האחרונים (<a href="https://github.com/adramelech/MyXterm/discussions/464">#464</a>).</li>
-          <li><strong>חלונית פקודות</strong> מתחת לעץ ה־<bdi dir="ltr">Sessions</bdi>, כבויה כברירת מחדל: היסטוריית הפקודות של הלשונית הנוכחית עם מסנן (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>).</li>
-          <li><strong>תיקונים:</strong> שני מארחי קפיצה או יותר עם לקוח ה־<bdi dir="ltr">SSH</bdi> של המערכת (<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>), קיצורי <bdi dir="ltr">Alt+Shift</bdi> ב־<bdi dir="ltr">nano</bdi> ב־<bdi dir="ltr">Windows</bdi> (<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>) וכפתור הסגירה בפיצול לחמש חלוניות או יותר (<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>).</li>
-          <li>תיקוני <bdi dir="ltr">VNC</bdi> ל־<bdi dir="ltr">TurboVNC</bdi> (<a href="https://github.com/adramelech/MyXterm/issues/445">#445</a>, <a href="https://github.com/adramelech/MyXterm/issues/422">#422</a>) ותיקונים קטנים יותר שדווחו ב־<bdi dir="ltr">GitHub</bdi>.</li>
-        </ol>
-        <p>בהמשך, ב־0.1.7: חלונית <bdi dir="ltr">Docker</bdi>, סנכרון מוצפן ל־<bdi dir="ltr">WebDAV</bdi> או ל־<bdi dir="ltr">S3</bdi> שלכם, נעילת אפליקציה, סמל במגש המערכת והערות לכל <bdi dir="ltr">session</bdi>. כדי לבקש משהו או לדווח על באג, פתחו דיון ב־<a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">GitHub Discussions</bdi></a> או <a href="https://github.com/adramelech/MyXterm/issues">פתחו <bdi dir="ltr">issue</bdi></a>.</p>
-      </section>
-
-      <section data-i18n="fact" aria-labelledby="when">
-        <h2 id="when">מה הלאה ומתי</h2>
-        <p>כל מה שבטבלה מתוכנן. התאריכים הם יעדים ולא הבטחות, והם עשויים להשתנות.</p>
-        <div class="table-wrap" role="region" aria-label="עבודה מתוכננת לפי תאריך" tabindex="0">
-          <table>
-            <thead><tr><th scope="col">מתי (בקירוב)</th><th scope="col">מה</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">3 בדצמבר 2026 (הושלם)</th><td><bdi dir="ltr">RC1 (v0.1.0 release candidate 1)</bdi> פורסם, עם הורדות חתומות ומאושרות ל־<bdi dir="ltr">Mac</bdi> ו־<bdi dir="ltr">Homebrew cask</bdi> לגרסאות <bdi dir="ltr">release candidate</bdi> (<a href="/he/news/release-candidate-1">חדשות</a>)</td></tr>
-              <tr><th scope="row">4 בדצמבר 2026 (הושלם)</th><td><bdi dir="ltr">RC2</bdi>, <bdi dir="ltr">RC3</bdi>, <bdi dir="ltr">RC4</bdi> ו־<bdi dir="ltr">RC5</bdi> פורסמו (<a href="/he/news/release-candidate-2"><bdi dir="ltr">RC2</bdi></a>, <a href="/he/news/release-candidate-3"><bdi dir="ltr">RC3</bdi></a>, <a href="/he/news/release-candidate-4"><bdi dir="ltr">RC4</bdi></a>, <a href="/he/news/release-candidate-5"><bdi dir="ltr">RC5</bdi></a>)</td></tr>
-              <tr><th scope="row">דצמבר 2026 (הושלם)</th><td>0.1.0, הגרסה היציבה הראשונה: גרסאות <bdi dir="ltr">release candidate</bdi> מתעדכנות אליה בעצמן, והיא מותקנת דרך <bdi dir="ltr">Homebrew</bdi> <code>adramelech/tap/myxterm</code> ו־<bdi dir="ltr">Scoop</bdi> <code>myxterm/myxterm</code> (<a href="/he/docs/changelog#v0.1.0">הערות גרסה</a>)</td></tr>
-              <tr><th scope="row">7 בדצמבר 2026 (הושלם)</th><td>0.1.1: פס גלילה וגלילה בהיסטוריה עם <bdi dir="ltr">Shift+PgUp</bdi> / <bdi dir="ltr">Shift+PgDn</bdi> במסוף, היסטוריה לא ריקה בלשונית <bdi dir="ltr">Windows</bdi> חדשה, וידית פס גלילה שעוקבת אחרי גרירה ממושכת (<a href="/he/news/myxterm-0-1-1-terminal-scrollbar">חדשות</a>, <a href="/he/docs/changelog#v0.1.1">הערות גרסה</a>)</td></tr>
-              <tr><th scope="row">12 בדצמבר 2026 (הושלם)</th><td>0.1.2: העכבר ב־<bdi dir="ltr">mc</bdi>, ב־<bdi dir="ltr">htop</bdi>, ב־<bdi dir="ltr">vim</bdi> וב־<bdi dir="ltr">tmux</bdi>, <bdi dir="ltr">jump hosts</bdi> מ־<code>~/.ssh/config</code>, מעקב אחרי תיקיית המסוף בלי <bdi dir="ltr">OSC 7</bdi>, ייבוא הפעלות <bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi> מ־<bdi dir="ltr">MobaXterm</bdi>, גודל החלון ומיקומו, ו־<bdi dir="ltr">RDP</bdi> לשרתים עם רישוי <bdi dir="ltr">Remote Desktop</bdi> (<a href="/he/docs/changelog#v0.1.2">הערות גרסה</a>)</td></tr>
-              <tr><th scope="row">14 בדצמבר 2026 (הושלם)</th><td>0.1.3: חלון <bdi dir="ltr">Windows 10 1809</bdi>, תצוגת <bdi dir="ltr">Hosts</bdi>, פאנל <bdi dir="ltr">Files</bdi> וסרגל צד שנזכרים בהפעלה הבאה, בורר גופנים וצבעי מסוף משלכם, <bdi dir="ltr">Ctrl+C</bdi> / <bdi dir="ltr">Ctrl+V</bdi> אופציונליים, סגירה בלי שאלה, תצוגה מקדימה של הדבקה, סדר ידני של <bdi dir="ltr">sessions</bdi>, מעבר ל־<bdi dir="ltr">root</bdi> אחרי כניסה, <bdi dir="ltr">RDP keep-alive</bdi>, ו־<bdi dir="ltr">VNC</bdi> בלשונית של <bdi dir="ltr">MyXterm</bdi> (<a href="/he/docs/changelog#v0.1.3">הערות גרסה</a>)</td></tr>
-              <tr><th scope="row">דצמבר 2026</th><td><bdi dir="ltr">MyXterm</bdi> זמין ב־<a href="https://apps.microsoft.com/detail/9P17PJMVCL8P"><bdi dir="ltr">Microsoft Store</bdi></a> מאז 22 בדצמבר (<a href="/he/news">חדשות</a>)</td></tr>
-              <tr><th scope="row">דצמבר 2026</th><td>בדיקה של התראות עדכון חתומות בתוך האפליקציה: בכל <bdi dir="ltr">release candidate</bdi> מובנים מפתחות החתימה של העדכונים (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), ולכן אפשר להודיע לה על גרסה חדשה יותר</td></tr>
-              <tr><th scope="row">דצמבר 2026 (הושלם)</th><td>חבילה נפרדת ל־<bdi dir="ltr">Mac</bdi> עם <bdi dir="ltr">Intel (x86_64)</bdi>, שנוספה ל־<bdi dir="ltr">v0.1.0</bdi>; עד כה היא רק הורצה ב־<bdi dir="ltr">CI</bdi>, ולא נוסתה ידנית</td></tr>
-              <tr><th scope="row">סוף דצמבר 2026 – ינואר 2027</th><td>חבילות <bdi dir="ltr">Linux</bdi> ל־<bdi dir="ltr">ARM64 (aarch64)</bdi>: <bdi dir="ltr">Raspberry Pi 4</bdi> ו־5 ומכונות <bdi dir="ltr">Linux</bdi> אחרות עם <bdi dir="ltr">ARM</bdi> של 64 ביט, כ־<bdi dir="ltr">deb</bdi>, <bdi dir="ltr">rpm</bdi>, <bdi dir="ltr">AppImage</bdi> ו־<bdi dir="ltr">tar.gz</bdi>, שנבנות ומורצות ב־<bdi dir="ltr">CI</bdi> על <bdi dir="ltr">runners</bdi> של <bdi dir="ltr">ARM</bdi> לפני כל גרסה; <bdi dir="ltr">Windows</bdi> ל־<bdi dir="ltr">ARM</bdi> אחר כך. כיום חבילות ה־<bdi dir="ltr">Linux</bdi> הן ל־<bdi dir="ltr">x86_64</bdi> בלבד</td></tr>
-              <tr><th scope="row">2027</th><td>מערכת התוספים <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PLUG-001</bdi></span>, ושילוב <bdi dir="ltr">Git</bdi> איתה; מסך לכספת המוצפנת</td></tr>
-              <tr><th scope="row">אחרי 0.1.0 (עדיין בלי תאריך)</th><td>בדרך ל־1.0: חבילות <bdi dir="ltr">Windows</bdi> חתומות דיגיטלית וחבילות <bdi dir="ltr">Linux</bdi> חתומות; סקירת אבטחה חיצונית; ביצועים ותוצאות <bdi dir="ltr">soak</bdi> ארוכות טווח בגבולות ה<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/PERFORMANCE_BUDGET.md">תקציב הביצועים</a>; עדכון שמותקן מתוך האפליקציה ונבדק בכל מערכת; וכארבעה שבועות של שימוש ציבורי בגרסה יציבה בלי באג קריטי או חמור פתוח</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section data-i18n="fact" aria-labelledby="next">
-        <h2 id="next">הבא בתור</h2>
-        <p>מה שמונע מרוב האנשים לעבור ל־<bdi dir="ltr">MyXterm</bdi>. שום דבר מזה עדיין לא התחיל.</p>
-        <ul>
-          <li>מפתחות חומרה <bdi dir="ltr">FIDO2</bdi>, תעודות <bdi dir="ltr">SSH</bdi> וכרטיסים חכמים <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SSH-007</bdi></span> <span class="id"><bdi dir="ltr">SSH-006</bdi></span> <span class="id"><bdi dir="ltr">SSH-105</bdi></span></li>
-          <li>עריכה מרוכזת, ייבוא וייצוא <bdi dir="ltr">CSV</bdi>, גיבויים אוטומטיים <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SESS-007</bdi></span> <span class="id"><bdi dir="ltr">APP-104</bdi></span></li>
-          <li>ייבוא מלא מ־<bdi dir="ltr">MobaXterm</bdi>: כל סוגי ה־<bdi dir="ltr">sessions</bdi>, וסיסמאות שמורות רק אם תסכימו <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">VAULT-103</bdi></span></li>
-          <li>תמיכה בקוראי מסך <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">TERM-013</bdi></span></li>
-          <li>מספרי ביצועים שאפשר לשחזר <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">BENCH-001</bdi></span></li>
-        </ul>
-      </section>
-
-      <section data-i18n="fact" aria-labelledby="later">
-        <h2 id="later">בהמשך (בלי תאריכים)</h2>
-        <p>כל מה שכאן מתוכנן, בלי תאריך ובלי הבטחה. אנחנו בונים אותו בהדרגה, לפי הסדר שבו אנשים מבקשים אותו. הכול נשאר חינמי, בלי חשבון, בלי ענן חובה ובלי טלמטריה; כל מה שמתקשר לרשת כבוי עד שתפעילו אותו.</p>
-        <h3>שולחן עבודה מרוחק</h3>
-        <ul>
-          <li>לקוח <bdi dir="ltr">VNC</bdi> מובנה בלשונית <span class="st st-in_progress">בתהליך</span> <span class="id"><bdi dir="ltr">PROTO-004</bdi></span>: נפתח כברירת מחדל מאז 0.1.3; לוח ההעתקה, העברת קבצים וסיסמת <bdi dir="ltr">VNC</bdi> שמורה עדיין לא קיימים</li>
-          <li>הפעלות <bdi dir="ltr">Apple Remote Desktop</bdi> (שיתוף מסך) <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-109</bdi></span></li>
-          <li>הפניית התקנים ב־<bdi dir="ltr">RDP</bdi>: שמע מהמחשב המרוחק, מיקרופון, תיקיות מקומיות כדיסקים, ומדפסות; כל אחד כבוי כברירת מחדל, נבחר לכל <bdi dir="ltr">session</bdi> בנפרד ומוצג בזמן שהוא פעיל. עד אז, אם אתם צריכים שמע, בחרו ב־<bdi dir="ltr">Settings</bdi> באפליקציית ה־<bdi dir="ltr">RDP</bdi> של המערכת <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-107</bdi></span></li>
-        </ul>
-        <h3>פרוטוקולים נוספים והעברת קבצים</h3>
-        <ul>
-          <li><bdi dir="ltr">SCP</bdi> כאפשרות רגילה, ולא רק כגיבוי להתקנים בלי <bdi dir="ltr">SFTP</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SFTP-002</bdi></span></li>
-          <li><bdi dir="ltr">FTP</bdi> ו־<bdi dir="ltr">FTPS</bdi> בפאנל <bdi dir="ltr">Files</bdi> (המנוע קיים, אבל הפאנל עדיין לא משתמש בו) <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">PROTO-006</bdi></span></li>
-          <li><bdi dir="ltr">WebDAV</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-110</bdi></span></li>
-          <li>אחסון תואם <bdi dir="ltr">S3</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-007</bdi></span></li>
-          <li><bdi dir="ltr">WinRM (PowerShell remoting)</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-111</bdi></span></li>
-        </ul>
-        <h3>קונטיינרים ווירטואליזציה</h3>
-        <ul>
-          <li><bdi dir="ltr">Docker</bdi>: קונטיינרים, לוגים, <bdi dir="ltr">exec</bdi> והפניית פורטים <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-104</bdi></span> <span class="id"><bdi dir="ltr">CONT-001</bdi></span></li>
-          <li><bdi dir="ltr">Kubernetes: pods</bdi>, לוגים, <bdi dir="ltr">exec</bdi> והפניית פורטים <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PROTO-104</bdi></span> <span class="id"><bdi dir="ltr">CONT-001</bdi></span></li>
-          <li><bdi dir="ltr">Proxmox</bdi>, <bdi dir="ltr">Hyper-V</bdi> ו־<bdi dir="ltr">VMware</bdi>: מלאי וקונסולות <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">VIRT-001</bdi></span></li>
-        </ul>
-        <h3>מסדי נתונים</h3>
-        <ul>
-          <li>לקוח מסדי נתונים ל־<bdi dir="ltr">PostgreSQL</bdi>, ל־<bdi dir="ltr">MySQL</bdi> ול־<bdi dir="ltr">MariaDB</bdi>, ל־<bdi dir="ltr">SQL Server</bdi>, ל־<bdi dir="ltr">Oracle</bdi>, ל־<bdi dir="ltr">ClickHouse</bdi> ול־<bdi dir="ltr">MongoDB</bdi>, דרך <bdi dir="ltr">tunnels</bdi> של <bdi dir="ltr">SSH</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">DB-001</bdi></span></li>
-        </ul>
-        <h3>תובנות על שרתים וכלים</h3>
-        <ul>
-          <li>מוניטור משאבים לשרת מחובר: <bdi dir="ltr">CPU</bdi>, זיכרון, רשת והתהליכים הכבדים ביותר <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">MON-001</bdi></span></li>
-          <li>עוד כלי רשת: <bdi dir="ltr">MTR</bdi>, בדיקת <bdi dir="ltr">TLS</bdi>, מחשבון <bdi dir="ltr">subnets</bdi> ורשומות <bdi dir="ltr">DNS</bdi> (<bdi dir="ltr">ping</bdi>, <bdi dir="ltr">traceroute</bdi>, <bdi dir="ltr">DNS lookup</bdi>, בדיקת פורט ו־<bdi dir="ltr">Wake-on-LAN</bdi> קיימים כבר היום) <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TOOL-001</bdi></span></li>
-          <li>סורק רשת וסורק פורטים <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">TOOL-101</bdi></span></li>
-          <li>שרת <bdi dir="ltr">TFTP</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SRV-001</bdi></span></li>
-          <li>עורך מובנה ותצוגת <bdi dir="ltr">diff</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">EDIT-001</bdi></span> <span class="id"><bdi dir="ltr">EDIT-002</bdi></span></li>
-        </ul>
-        <h3>הרחבה</h3>
-        <ul>
-          <li>תוספים: מבודדים, בתוך <bdi dir="ltr">sandbox</bdi> ומבוססי <bdi dir="ltr">capabilities</bdi> (<bdi dir="ltr">WebAssembly</bdi> היא המועמדת המובילה), ו־<bdi dir="ltr">Git</bdi> ראשון <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">PLUG-001</bdi></span></li>
-          <li>מפעיל משורת פקודה, <bdi dir="ltr">triggers</bdi> על פלט וממשק סקריפטים <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">API-101</bdi></span> <span class="id"><bdi dir="ltr">AUTO-101</bdi></span></li>
-          <li>לקוח <bdi dir="ltr">REST</bdi> ו־<bdi dir="ltr">HTTP</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">HTTP-001</bdi></span></li>
-          <li>שילוב עם עורכי קוד: תוספים ל־<bdi dir="ltr">IDE</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">IDE-001</bdi></span></li>
-        </ul>
-        <h3>מכשירים וצוותים</h3>
-        <ul>
-          <li>אפליקציות לנייד ל־<bdi dir="ltr">iOS</bdi> ול־<bdi dir="ltr">Android</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">MOB-001</bdi></span></li>
-          <li>סנכרון אופציונלי עם הצפנה מקצה לקצה באחסון לבחירתכם, ובשום מקרה לא חשבון אצלנו; וגם סנכרון דרך קבצים או <bdi dir="ltr">git</bdi> שבשליטתכם <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SYNC-001</bdi></span> <span class="id"><bdi dir="ltr">SESS-003</bdi></span> <span class="id"><bdi dir="ltr">SESS-108</bdi></span></li>
-          <li>העברה ישירה בין מכשירים <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">XFER-104</bdi></span></li>
-          <li>שיתוף חיבורים בצוות, בלי לשתף סודות <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">TEAM-001</bdi></span></li>
-          <li><bdi dir="ltr">Single sign-on</bdi> (<bdi dir="ltr">SAML</bdi> ו־<bdi dir="ltr">OIDC</bdi>) מול ספק הזהויות שלכם <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">ENT-103</bdi></span></li>
-          <li>הקלטת <bdi dir="ltr">sessions</bdi> וביקורת <bdi dir="ltr">(audit)</bdi> לגישה מורשית <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">REC-001</bdi></span> <span class="id"><bdi dir="ltr">ENT-104</bdi></span></li>
-          <li>האפליקציה בשפות של האתר הזה <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">APP-111</bdi></span></li>
-        </ul>
-      </section>
-
       <section data-i18n="fact" aria-labelledby="wont">
         <h2 id="wont">מה לא נעשה</h2>
         <ul>
@@ -420,7 +335,7 @@
       </section>
 
       <h2 id="matters">ספרו לנו מה חשוב לכם</h2>
-      <p>חסר לכם משהו שאתם משתמשים בו כל יום? פתחו שרשור ב־<a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">GitHub Discussions</bdi></a> או <a href="https://github.com/adramelech/MyXterm/issues">פתחו <bdi dir="ltr">issue</bdi></a> וספרו לשם מה אתם צריכים אותו. <a href="/he/docs/roadmap">מפת הדרכים לפי אבני דרך</a> ו<a href="/he/docs/features">רשימת היכולות</a> כוללות את הפרטים.</p>
+      <p>חסר לכם משהו שאתם משתמשים בו כל יום? פתחו דיון ב־<a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">GitHub Discussions</bdi></a> או <a href="https://github.com/adramelech/MyXterm/issues">פתחו <bdi dir="ltr">issue</bdi></a> וספרו למה אתם צריכים את זה. <a href="/he/docs/roadmap">מפת הדרכים לפי אבני דרך</a> ו<a href="/he/docs/features">סטטוס יכולות לפי מזהה</a> כוללים את הפרטים.</p>
     </div>
   </main>
   <footer class="site-footer">
@@ -431,12 +346,13 @@
           <h2 class="footer-h">האתר</h2>
           <ul>
             <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/features">יכולות</a></li>
             <li><a href="/he/docs/">תיעוד</a></li>
             <li><a href="/he/alternatives">השוואה</a></li>
             <li><a href="/he/free">חינמי לתמיד</a></li>
             <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> למק: השוואת חלופות</a></li>
             <li><a href="/he/docs/guides/">מדריכים</a></li>
-            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
             <li><a href="/he/faq">שאלות נפוצות</a></li>
             <li><a href="/he/news">חדשות</a></li>
             <li><a href="/he/docs/changelog">הערות גרסה</a></li>
@@ -467,7 +383,7 @@
       <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
       <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
       <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
-      <p class="updated footer-updated" data-content="9cb88fc9a5ba">עודכן לאחרונה <time datetime="2026-12-23">23.12.2026</time></p>
+      <p class="updated footer-updated" data-content="6c0f04b2359a">עודכן לאחרונה <time datetime="2026-12-26">26.12.2026</time></p>
     </div>
   </footer>
 </body>

@@ -37,12 +37,13 @@ FULL = SITE / "llms-full.txt"
 INDEX = [
     ("Product", [
         ("index.html", "Overview"),
-        ("download.html", "Download and build"),
+        ("features.html", "Features: what MyXterm can do, by task, and what is missing"),
+        ("download.html", "Download, package managers and build from source"),
         ("download-windows.html", "MyXterm for Windows"),
         ("download-macos.html", "MyXterm for macOS"),
         ("download-linux.html", "MyXterm for Linux"),
         ("faq.html", "FAQ"),
-        ("roadmap.html", "Roadmap: done, in review, next, later"),
+        ("roadmap.html", "Roadmap: what is done and what comes after 1.0"),
         ("mobaxterm-alternative.html", "MobaXterm alternative: comparison"),
         ("termius-securecrt-alternative.html", "Termius, SecureCRT, Royal TS, PuTTY and Tabby compared"),
         ("alternatives.html", "Compare: MyXterm next to twelve other SSH clients and connection managers"),
@@ -80,7 +81,14 @@ INDEX = [
         ("articles/mobaxterm-professional-license-key.html", "MobaXterm Professional license key: how the per-user licence works, and why not a cracked key"),
         ("articles/securecrt-free-license.html", "Is there a free SecureCRT license? The 30-day trial, keys on GitHub, and free open-source options"),
         ("articles/store-ssh-passwords-os-keychain.html", "Where an SSH client should keep saved passwords: the OS keychain, what it protects and what it does not"),
-        ("articles/ssh-clients-compared-december-2026.html", "MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm and MyXterm 0.1.5 compared (December 2026)"),
+        ("articles/ssh-clients-compared.html", "Seven SSH clients compared: MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm, MyXterm"),
+        ("articles/terminal-background-image-ssh.html", "A background image in your SSH terminal, and a different one for each server"),
+        ("articles/monitor-linux-server-over-ssh.html", "Monitor a Linux server over SSH without installing an agent"),
+        ("articles/x-server-windows-x11-forwarding.html", "X11 forwarding on Windows: X servers, settings and what the remote side can see"),
+        ("articles/move-mremoteng-rdcman-remmina-sessions.html", "Move sessions from mRemoteNG, RDCMan, Remmina or Tabby to a Mac or Linux"),
+        ("articles/vnc-client-mac-windows-linux.html", "A free VNC client for Mac, Windows and Linux, and VNC through SSH"),
+        ("articles/ai-coding-agent-ssh-access-mcp.html", "Give an AI coding agent access to servers without handing over passwords or keys"),
+        ("articles/ftp-s3-client-with-ssh.html", "FTP, FTPS and S3 storage in the same window as your SSH sessions"),
         ("articles/move-securecrt-sessions.html", "How to export SecureCRT sessions and move them to OpenSSH or another client"),
         ("articles/sftp-side-panel-ssh-terminal.html", "An SFTP side panel next to the SSH terminal: how it works, everyday workflows and safe transfers"),
         ("articles/wrong-production-server-ssh.html", "How to avoid running a command on the wrong production server: prompts, markers, paste checks"),
@@ -110,8 +118,8 @@ INDEX = [
         ("articles/what-is-a-connection-manager.html", "What is a connection manager? SSH, RDP and serial in one place"),
     ]),
     ("Docs", [
-        ("docs/getting-started.html", "Getting started: build from source"),
-        ("docs/features.html", "Features and status"),
+        ("docs/getting-started.html", "Getting started: install, first connection, files, import"),
+        ("docs/features.html", "Feature status by ID: every tracked feature with its state"),
         ("docs/security.html", "Security model"),
         ("docs/roadmap.html", "Roadmap"),
         ("docs/contributing.html", "Contributing"),
@@ -123,13 +131,20 @@ INDEX = [
     ]),
 ]
 # Pages whose main content goes into llms-full.txt, in this order.
-FULL_PAGES = ["index.html", "faq.html", "docs/features.html", "docs/security.html", "mobaxterm-alternative.html",
+FULL_PAGES = ["index.html", "features.html", "faq.html", "docs/features.html", "docs/security.html", "mobaxterm-alternative.html",
               "termius-securecrt-alternative.html", "alternatives.html", "putty-alternative.html", "termius-alternative.html",
               "securecrt-alternative.html", "xshell-alternative.html", "royal-ts-alternative.html",
               "remote-desktop-manager-alternative.html", "tabby-alternative.html", "mremoteng-alternative.html",
               "remmina-alternative.html", "windterm-alternative.html", "electerm-alternative.html", "free.html", "mobaxterm-license-key.html", "securecrt-license-key.html", "xshell-license-key.html", "termius-pro-free.html", "royal-ts-license-key.html", "remote-desktop-manager-license-key.html", "download.html", "download-windows.html", "download-macos.html", "download-linux.html",
               "docs/getting-started.html", "docs/guides/manage-many-ssh-sessions.html",
-              "docs/guides/network-engineer-ssh-serial-telnet.html", "articles/macos-app-is-damaged.html", "articles/windows-build-did-not-start.html", "articles/what-is-a-connection-manager.html", "articles/terminals-and-ssh-clients-2026.html", "articles/free-ssh-connection-manager.html", "articles/is-myxterm-safe-to-install.html", "articles/ssh-flow-control.html", "articles/free-ssh-client-windows.html", "articles/is-mobaxterm-free-for-work.html", "articles/mobaxterm-for-mac.html", "articles/move-mobaxterm-sessions-to-mac-linux.html", "articles/termius-without-account-or-subscription.html", "articles/free-rdp-client-mac.html", "articles/securecrt-alternatives-network-engineers.html", "articles/cisco-console-mac-usb-serial.html", "articles/run-command-on-multiple-servers.html", "articles/move-putty-sessions-to-mac-linux.html", "articles/ssh-tunnel-port-forwarding-mac.html", "articles/ssh-no-matching-host-key-type-ssh-rsa.html", "articles/openssh-post-quantum-key-exchange-warning.html", "articles/putty-alternatives-fake-putty-downloads.html", "articles/x11-forwarding-macos-26-xquartz.html", "articles/myxterm-on-windows.html", "articles/myxterm-on-linux.html", "articles/myxterm-on-macos.html", "articles/ssh-jump-host-proxyjump.html", "articles/wrong-production-server-ssh.html", "articles/mobaxterm-alternative-windows.html", "articles/mobaxterm-professional-license-key.html", "articles/securecrt-free-license.html", "articles/store-ssh-passwords-os-keychain.html", "articles/sftp-side-panel-ssh-terminal.html", "articles/move-securecrt-sessions.html", "articles/ssh-clients-compared-december-2026.html"]
+              "docs/guides/network-engineer-ssh-serial-telnet.html", "articles/terminal-background-image-ssh.html",
+              "articles/monitor-linux-server-over-ssh.html",
+              "articles/x-server-windows-x11-forwarding.html",
+              "articles/move-mremoteng-rdcman-remmina-sessions.html",
+              "articles/vnc-client-mac-windows-linux.html",
+              "articles/ai-coding-agent-ssh-access-mcp.html",
+              "articles/ftp-s3-client-with-ssh.html",
+              "articles/macos-app-is-damaged.html", "articles/windows-build-did-not-start.html", "articles/what-is-a-connection-manager.html", "articles/terminals-and-ssh-clients-2026.html", "articles/free-ssh-connection-manager.html", "articles/is-myxterm-safe-to-install.html", "articles/ssh-flow-control.html", "articles/free-ssh-client-windows.html", "articles/is-mobaxterm-free-for-work.html", "articles/mobaxterm-for-mac.html", "articles/move-mobaxterm-sessions-to-mac-linux.html", "articles/termius-without-account-or-subscription.html", "articles/free-rdp-client-mac.html", "articles/securecrt-alternatives-network-engineers.html", "articles/cisco-console-mac-usb-serial.html", "articles/run-command-on-multiple-servers.html", "articles/move-putty-sessions-to-mac-linux.html", "articles/ssh-tunnel-port-forwarding-mac.html", "articles/ssh-no-matching-host-key-type-ssh-rsa.html", "articles/openssh-post-quantum-key-exchange-warning.html", "articles/putty-alternatives-fake-putty-downloads.html", "articles/x11-forwarding-macos-26-xquartz.html", "articles/myxterm-on-windows.html", "articles/myxterm-on-linux.html", "articles/myxterm-on-macos.html", "articles/ssh-jump-host-proxyjump.html", "articles/wrong-production-server-ssh.html", "articles/mobaxterm-alternative-windows.html", "articles/mobaxterm-professional-license-key.html", "articles/securecrt-free-license.html", "articles/store-ssh-passwords-os-keychain.html", "articles/sftp-side-panel-ssh-terminal.html", "articles/move-securecrt-sessions.html", "articles/ssh-clients-compared.html"]
 SKIP_TAGS = {"script", "noscript", "figure", "img", "picture", "nav", "style", "template"}
 SKIP_CLASSES = {"breadcrumbs", "area", "platforms", "docs-nav", "actions"}
 SKIP_IDS = {"release-status", "platforms", "release-list"}
@@ -384,6 +399,7 @@ def build_llms():
            "affiliated with Mobatek or MobaXterm.", "",
            f"The full text of the main pages, as one Markdown file: {BASE}llms-full.txt", "",
            language_line(), ""]
+    out[4:4] = facts()
     out += free_facts()
     for section, pages in INDEX:
         out.append(f"## {section}")
@@ -407,6 +423,64 @@ def build_llms():
              "preview builds"),
             ""]
     return "\n".join(out)
+
+
+# The install commands of the package managers, as the download pages and README.md give them.
+INSTALL = [
+    ("macOS, Homebrew", "brew install --cask adramelech/tap/myxterm"),
+    ("Windows, Microsoft Store", "https://apps.microsoft.com/detail/9P17PJMVCL8P"),
+    ("Windows, Scoop", "scoop bucket add myxterm https://github.com/adramelech/scoop-bucket && scoop install myxterm/myxterm"),
+    ("Windows, Chocolatey", "choco install myxterm"),
+    ("Arch Linux, AUR (community package)", "yay -S myxterm"),
+]
+# The programs MyXterm is an alternative to: (name, comparison page).
+REPLACES = [
+    ("MobaXterm", "mobaxterm-alternative"), ("PuTTY", "putty-alternative"), ("SecureCRT", "securecrt-alternative"),
+    ("Xshell", "xshell-alternative"), ("Termius", "termius-alternative"), ("mRemoteNG", "mremoteng-alternative"),
+    ("Royal TS and Royal TSX", "royal-ts-alternative"), ("Remote Desktop Manager", "remote-desktop-manager-alternative"),
+    ("Remmina", "remmina-alternative"), ("Tabby", "tabby-alternative"), ("WindTerm", "windterm-alternative"),
+    ("electerm", "electerm-alternative"),
+]
+
+
+def facts():
+    """The first block of llms.txt: short statements a reader can copy. The table and the list of what is missing come
+    from features.html (#glance, #missing), so they change with that page; the version comes from release.py."""
+    t, wrap = load("features.html")
+    table = find(wrap, lambda n: n.tag == "table")
+    missing = find(wrap, lambda n: n.attrs.get("id") == "missing")
+    if table is None or missing is None:
+        raise SystemExit("llms: features.html has no 'At a glance' table or no #missing list")
+    rows = []
+
+    def walk(n):
+        for c in n.children:
+            if isinstance(c, Node):
+                if c.tag == "tr":
+                    rows.append([text(x) for x in c.children if isinstance(x, Node)])
+                else:
+                    walk(c)
+    walk(table)
+    lacks = "; ".join(text(li).rstrip(".") for li in missing.children if isinstance(li, Node))
+    out = ["## Facts", "",
+           "- What it is: a free, open-source SSH client and connection manager, one native desktop program written in Rust",
+           f"- Version: {release.RELEASE.removeprefix('v')}. Release notes: {BASE}docs/changelog",
+           "- Price: free, one edition, no license keys, no account, no telemetry. License: Apache-2.0"]
+    out += [f"- {head}: {cell}" for head, cell in rows]
+    out += ["- Passwords: only in the macOS Keychain, Windows Credential Manager or the Linux Secret Service",
+            "- Off until switched on: sync through a folder, RDP sound and shared folders, automatic reconnect",
+            "- Experimental and off by default: MyXterm's own X server for Windows (not in the Microsoft Store version)",
+            f"- Not in this version: {lacks}",
+            "- Signing: macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. "
+            "No outside security audit has been done",
+            f"- Download: {BASE}download. Everything it does, by task: {BASE}features",
+            "- Made by: Pavel Stegnii and contributors, https://github.com/adramelech/MyXterm", "",
+            "MyXterm is an alternative to these programs on macOS, Windows and Linux. Each link is a comparison with sources: "
+            + ", ".join(f"[{name}]({BASE}{page})" for name, page in REPLACES) + ".", "",
+            "## Install", ""]
+    out += [f"- {where}: " + (cmd if cmd.startswith("https://") else f"`{cmd}`") for where, cmd in INSTALL]
+    out += [f"- Files for every system (.dmg, .msi, .zip, .deb, .rpm, AppImage, .tar.gz) with SHA-256 sums: {BASE}download", ""]
+    return out
 
 
 def free_facts():

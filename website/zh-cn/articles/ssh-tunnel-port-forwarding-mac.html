@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mac 上的 SSH 端口转发：带图形界面的隧道 | MyXterm">
   <meta name="twitter:description" content="Mac 上的 SSH 端口转发：用简单示例讲解 -L、-R 和 -D、~/.ssh/config、绑定地址的陷阱，以及 MyXterm 中免费的 SSH 隧道图形界面。">
@@ -48,7 +48,7 @@
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "Mac 上的 SSH 隧道", "item": "https://myxterm.org/zh-cn/articles/ssh-tunnel-port-forwarding-mac"}]}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "在 Mac 上不用命令行也能使用 SSH 隧道和端口转发", "description": "Mac 上的 SSH 端口转发：用简单示例讲解 -L、-R 和 -D、~/.ssh/config、绑定地址的陷阱，以及 MyXterm 中免费的 SSH 隧道图形界面。", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/ssh-tunnel-port-forwarding-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Mac 上有 SSH 隧道的图形界面吗？", "acceptedAnswer": {"@type": "Answer", "text": "macOS 本身没有：内置的方式是 ssh 命令或 ~/.ssh/config。MyXterm 免费开源，它有一个“隧道”标签页，可以保存本地、远程和 SOCKS 转发，并用按钮启动和停止。这是一个年轻的项目，它的隧道只用密钥或 agent 登录。"}}, {"@type": "Question", "name": "ssh -L、-R 和 -D 有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "-L 在你的计算机上监听，并把连接发送到 SSH 服务器能够访问的目标。-R 在 SSH 服务器上监听，并把连接送回你的计算机能够访问的目标。-D 在你的计算机上作为 SOCKS 代理监听，由每个程序自行选择目标。"}}, {"@type": "Question", "name": "为什么其他计算机无法访问我转发的端口？", "acceptedAnswer": {"@type": "Answer", "text": "转发的端口默认监听回环地址，所以只有同一台机器上的程序能使用它。这是安全的默认值。要监听网络地址，需要明确的绑定地址或 GatewayPorts 选项，而这会把隧道后面的一切暴露给该网络。"}}, {"@type": "Question", "name": "如何避免 SSH 隧道断开？", "acceptedAnswer": {"@type": "Answer", "text": "设置 ServerAliveInterval，让 ssh 能察觉到失效的连接；设置 ExitOnForwardFailure，让它在没有转发时退出，而不是继续空转。ssh 不会自行重连：需要由隧道管理器或一个小脚本再次启动它。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Mac 上有 SSH 隧道的图形界面吗？", "acceptedAnswer": {"@type": "Answer", "text": "macOS 本身没有：内置的方式是 ssh 命令或 ~/.ssh/config。MyXterm 免费开源，它有一个“隧道”标签页，可以保存本地、远程和 SOCKS 转发，并用按钮启动和停止。"}}, {"@type": "Question", "name": "ssh -L、-R 和 -D 有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "-L 在你的计算机上监听，并把连接发送到 SSH 服务器能够访问的目标。-R 在 SSH 服务器上监听，并把连接送回你的计算机能够访问的目标。-D 在你的计算机上作为 SOCKS 代理监听，由每个程序自行选择目标。"}}, {"@type": "Question", "name": "为什么其他计算机无法访问我转发的端口？", "acceptedAnswer": {"@type": "Answer", "text": "转发的端口默认监听回环地址，所以只有同一台机器上的程序能使用它。这是安全的默认值。要监听网络地址，需要明确的绑定地址或 GatewayPorts 选项，而这会把隧道后面的一切暴露给该网络。"}}, {"@type": "Question", "name": "如何避免 SSH 隧道断开？", "acceptedAnswer": {"@type": "Answer", "text": "设置 ServerAliveInterval，让 ssh 能察觉到失效的连接；设置 ExitOnForwardFailure，让它在没有转发时退出，而不是继续空转。ssh 不会自行重连：需要由隧道管理器或一个小脚本再次启动它。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -58,6 +58,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -70,11 +71,12 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/ssh-tunnel-port-forwarding-mac" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/ssh-tunnel-port-forwarding-mac" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ssh-tunnel-port-forwarding-mac" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-tunnel-port-forwarding-mac" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-tunnel-port-forwarding-mac" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ssh-tunnel-port-forwarding-mac" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/ssh-tunnel-port-forwarding-mac" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-tunnel-port-forwarding-mac" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-tunnel-port-forwarding-mac" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 计划于 2026 年 12 月 27 日 发布。本站页面已按该版本撰写。在此之前可下载 0.1.5，其中尚不包含此处介绍的全部功能。</p><!-- coming:end -->
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / Mac 上的 SSH 隧道</p>
       <article class="doc guide">
@@ -152,7 +154,7 @@
 
       <h2 id="myxterm">不用命令行的隧道：MyXterm</h2>
       <p data-i18n="fact">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）连接管理器和终端。<strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></p>
-      <p data-i18n="fact">它的“隧道”标签页（命令栏中的“隧道”按钮，或命令面板）是一个已保存转发的列表 <span class="st st-partial">部分完成</span> <span class="id">TUN-001</span> <a class="src" href="#s-mx-tun">[4]</a>：</p>
+      <p data-i18n="fact">它的“隧道”标签页（命令栏中的“隧道”按钮，或命令面板）是一个已保存转发的列表 <a class="src" href="#s-mx-tun">[4]</a>：</p>
       <ul data-i18n="fact">
         <li><strong>一个表单搞定三种类型。</strong>名称、类型（<q>本地 → 远程</q>、<q>远程 → 本地</q>或<q>SOCKS 代理</q>）、监听端口和目标。</li>
         <li><strong>SSH 服务器由你选择，绝不替你假设。</strong>你可以在已保存的 SSH 会话中搜索（会显示它们的环境），或输入 <code>user@host</code>。没有任何预选项，所以隧道绝不会误走生产主机。</li>
@@ -166,18 +168,18 @@
 
       <h2 id="limits">MyXterm 的隧道目前还不能做什么</h2>
       <ul data-i18n="fact">
-        <li><strong>只支持密钥或 agent。</strong>隧道无法询问密码、密钥密码短语或一次性验证码，而且服务器的主机密钥必须已经受信任。请先在终端标签页中连接一次该服务器。</li>
-        <li><strong>测试了什么。</strong>自动化测试使用 <code>ssh</code> 的替身，以及针对一个已关闭的回环端口的真实 <code>ssh</code>。手动方面，在一台实验室虚拟机上检查了本地转发：服务通过隧道作出了响应，停止后没有遗留 <code>ssh</code> 进程。</li>
-        <li><strong>未验证：</strong>Windows（代码能在那里编译，但尚未验证）、IPv6、经由跳板机的隧道、睡眠和唤醒后的行为，以及反复启动和停止的长时间运行。</li>
-        <li><strong>表单中还没有：</strong>隧道分组和监听网络地址。拓扑视图 <span class="st st-planned">计划中</span> <span class="id">TUN-002</span>。</li>
+        <li><strong>密码需要内置引擎。</strong>使用系统 OpenSSH 时，隧道只能用密钥或 SSH 代理登录，且主机密钥必须已受信任。在“编辑隧道 › 登录方式”中选择 MyXterm 自己的 SSH 引擎，隧道就可以询问密码或一次性验证码。</li>
+        <li><strong>测试了什么。</strong>自动化测试使用 <code>ssh</code> 的替身，以及针对一个已关闭的回环端口的真实 <code>ssh</code>。本地转发还对一台真实服务器试过：服务通过隧道作出了响应，停止后没有遗留 <code>ssh</code> 进程。</li>
+        <li><strong>未验证：</strong>IPv6、经由跳板机的隧道、睡眠和唤醒后的行为，以及反复启动和停止的长时间运行。</li>
+        <li><strong>表单中还没有：</strong>隧道分组。随会话保存的转发可以监听网络地址。拓扑视图<span class="st st-planned">计划中</span> <span class="id">TUN-002</span>。</li>
         <li><strong>不导入 PuTTY 转发。</strong>PuTTY 导入器会报告会话的端口转发，但不会据此创建隧道；参见<a href="/zh-cn/articles/move-putty-sessions-to-mac-linux">迁移 PuTTY 会话</a>。</li>
       </ul>
-      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download-macos">下载适用于 Mac 的 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">功能与状态</a></p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download-macos">下载适用于 Mac 的 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">按 ID 列出的功能状态</a></p>
 
       <h2 id="faq">常见问题</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-st-1">
         <h3 id="faq-st-1">Mac 上有 SSH 隧道的图形界面吗？</h3>
-        <p>macOS 本身没有：内置的方式是 ssh 命令或 ~/.ssh/config。MyXterm 免费开源，它有一个“隧道”标签页，可以保存本地、远程和 SOCKS 转发，并用按钮启动和停止。这是一个年轻的项目，它的隧道只用密钥或 agent 登录。</p>
+        <p>macOS 本身没有：内置的方式是 ssh 命令或 ~/.ssh/config。MyXterm 免费开源，它有一个“隧道”标签页，可以保存本地、远程和 SOCKS 转发，并用按钮启动和停止。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-st-2">
         <h3 id="faq-st-2">ssh -L、-R 和 -D 有什么区别？</h3>
@@ -193,7 +195,7 @@
       </section>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">全部阅读于 2026 年 12 月 4 日。示例中的地址是文档专用地址（RFC 5737）和 <code>example.com</code>。MyXterm 的状态取自同一天的 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>；<q>部分完成</q>表示该功能已能在应用中使用，但尚未满足其完整的验收标准。</p>
+      <p data-i18n="fact" class="small muted">全部读取于2026年12月4日。示例中的地址是文档专用地址（RFC 5737）和 <code>example.com</code>。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-ssh">OpenSSH，<code>ssh</code> 手册页（<code>-L</code>、<code>-R</code>、<code>-D</code>、<code>-N</code>、<code>-g</code>）：<a href="https://man.openbsd.org/ssh">man.openbsd.org/ssh</a></li>
         <li id="s-ssh-config">OpenSSH，<code>ssh_config</code> 手册页（<code>LocalForward</code>、<code>RemoteForward</code>、<code>DynamicForward</code>、<code>ExitOnForwardFailure</code>）：<a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
@@ -212,13 +214,14 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
             <li><a href="/zh-cn/articles/">文章</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>

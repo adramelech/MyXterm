@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Sept clients SSH comparés, avec sources | MyXterm</title>
+  <meta name="description" content="MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm et MyXterm côte à côte : prix, systèmes, protocoles, mots de passe, synchro. Sources et dates.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/fr/articles/ssh-clients-compared">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/ssh-clients-compared">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ssh-clients-compared">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Sept clients SSH comparés, avec sources | MyXterm">
+  <meta property="og:description" content="MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm et MyXterm côte à côte : prix, systèmes, protocoles, mots de passe, synchro. Sources et dates.">
+  <meta property="og:url" content="https://myxterm.org/fr/articles/ssh-clients-compared">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm sur Mac&nbsp;: l’arborescence des sessions, un terminal SSH et le panneau Files (SFTP) dans une seule fenêtre.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sept clients SSH comparés, avec sources | MyXterm">
+  <meta name="twitter:description" content="MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm et MyXterm côte à côte : prix, systèmes, protocoles, mots de passe, synchro. Sources et dates.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="Articles MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://myxterm.org/fr/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/fr/articles/"}, {"@type": "ListItem", "position": 3, "name": "Clients SSH comparés", "item": "https://myxterm.org/fr/articles/ssh-clients-compared"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Sept clients SSH comparés : MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm, MyXterm", "description": "MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm et MyXterm côte à côte : prix, systèmes, protocoles, mots de passe, synchro. Sources et dates.", "datePublished": "2026-12-21", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/fr/"}, "mainEntityOfPage": "https://myxterm.org/fr/articles/ssh-clients-compared", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics est activé dans ce navigateur.", "analytics_off": "Vous l’avez désactivé : Google Analytics est coupé dans ce navigateur.", "analytics_gpc": "Votre navigateur envoie Global Privacy Control : Google Analytics est donc désactivé.", "analytics_opt_out": "Désactiver l’analyse d’audience", "analytics_opt_in": "Réactiver l’analyse d’audience"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/fr/">MyXterm</a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="/fr/features">Fonctions</a></li>
+          <li><a href="/fr/docs/">Docs</a></li>
+          <li><a href="/fr/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/fr/alternatives">Comparer</a></li>
+          <li><a href="/fr/faq">FAQ</a></li>
+          <li><a href="/fr/roadmap">Feuille de route</a></li>
+          <li><a href="/fr/news">Actualités</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Langue: Français FR"><span class="lang-name" lang="fr">Français</span><span class="lang-code" aria-hidden="true">FR</span></summary><nav aria-label="Langue"><a class="lang-link" href="/articles/ssh-clients-compared" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/ssh-clients-compared" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ssh-clients-compared" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-clients-compared" hreflang="es" lang="es">Español</a><a class="lang-link" href="/he/articles/ssh-clients-compared" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/ssh-clients-compared" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-clients-compared" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-clients-compared" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/ssh-clients-compared" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/fr/download">Télécharger</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation principale (mobile)"><a href="/fr/features">Fonctions</a><a href="/fr/docs/">Docs</a><a href="/fr/articles/">Articles</a><a href="/fr/alternatives">Comparer</a><a href="/fr/faq">FAQ</a><a href="/fr/roadmap">Feuille de route</a><a href="/fr/news">Actualités</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 est prévu pour le 27 décembre 2026. Ces pages le décrivent déjà. D’ici là, vous pouvez télécharger 0.1.5, qui n’a pas encore tout ce qui est présenté ici.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">Le suivi des tickets (issues) sur GitHub est en anglais. Les tickets sont lus en anglais (le russe est aussi accepté).</p>
+      <p class="breadcrumbs"><a href="/fr/">Accueil</a> / <a href="/fr/articles/">Articles</a> / Clients SSH comparés</p>
+      <article class="doc guide">
+      <h1>Sept clients SSH comparés&nbsp;: MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm, MyXterm</h1>
+      <p class="guide-meta">Par Pavel Stegnii · Publié le <time datetime="2026-12-21">21/12/2026</time> · <a href="/fr/articles/">Tous les articles</a></p>
+      <div class="tldr">
+        <p><strong>En bref.</strong> Pour tout avoir dans un seul programme gratuit et open source sous macOS, Windows et Linux, prenez MyXterm&nbsp;: des sept programmes présentés ici, c’est le seul qui, sous une licence gratuite et entièrement ouverte, ouvre des connexions SSH, SFTP, FTP, stockage S3, RDP, VNC, Telnet et série sur les trois systèmes. MobaXterm a un serveur X éprouvé et fonctionne sous Windows. Termius est celui des téléphones. SecureCRT est le choix payant pour le travail réseau scripté. Tabby, WindTerm et NyaTerm sont gratuits et fonctionnent aussi sur les trois systèmes.</p>
+        <p data-i18n="fact"><strong>Dernière vérification.</strong> Partie MyXterm&nbsp;: 27 décembre 2026, version 1.0.0. NyaTerm et Tabby&nbsp;: 26 décembre 2026, README et notes de version. Les autres programmes&nbsp;: leurs propres pages, lues entre le 27 novembre et le 21 décembre 2026, chacune avec sa date sous <a href="#sources">Sources</a>. La page a d’abord été publiée le 21 décembre 2026.</p>
+      </div>
+      <p>Voici une comparaison courte et sourcée pour ceux qui choisissent un client pour le travail quotidien sur des serveurs, commutateurs et pare-feu. Elle est écrite par le projet MyXterm&nbsp;; lisez-la en en tenant compte&nbsp;: nous n’indiquons que ce qu’un éditeur publie, précisons quand nous l’avons lu et signalons tout ce que nous n’avons pas vérifié. Nous n’avons ni installé ni testé les autres outils. Quand une cellule indique <q>selon la doc de l’éditeur</q>, c’est l’affirmation de l’éditeur lui-même.</p>
+
+      <nav class="on-this-page" aria-label="Sur cette page"><strong>Sur cette page</strong><ul><li><a href="#price">Prix, plateformes et comptes</a></li><li><a href="#features">Protocoles, mots de passe, sécurité, assistants et synchronisation</a></li><li><a href="#new">Ce qui a changé dans MyXterm</a></li><li><a href="#pick">Lequel choisir</a></li><li><a href="#behind">Ce que les autres ont et pas MyXterm</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="price">Prix, plateformes et comptes</h2>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Prix, licence, plateformes et comptes de sept clients SSH" tabindex="0">
+        <table class="stack stack-4">
+          <thead><tr><th scope="col">Outil</th><th scope="col">Prix et licence (selon la doc de l’éditeur)</th><th scope="col">Plateformes</th><th scope="col">Compte requis</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MobaXterm</th><td data-label="Prix et licence">Édition Home gratuite (12 sessions, 2 tunnels SSH, 4 macros)&nbsp;; Professional 69&nbsp;$ / 49&nbsp;€ par utilisateur <a class="src" href="#s-moba-dl">[2]</a></td><td data-label="Plateformes">Windows <a class="src" href="#s-moba">[1]</a></td><td data-label="Compte requis">Non vérifié</td></tr>
+            <tr><th scope="row">Termius</th><td data-label="Prix et licence">Starter gratuit&nbsp;; Pro 10&nbsp;$ par mois&nbsp;; Team 20&nbsp;$ et Business 30&nbsp;$ par poste et par mois, facturés à l’année <a class="src" href="#s-termius-pricing">[4]</a></td><td data-label="Plateformes">macOS, Windows, Linux, iOS, Android <a class="src" href="#s-termius">[3]</a></td><td data-label="Compte requis">Non précisé sur la page des tarifs&nbsp;; chaque offre renvoie à une inscription <a class="src" href="#s-termius-pricing">[4]</a></td></tr>
+            <tr><th scope="row">SecureCRT</th><td data-label="Prix et licence">119&nbsp;$ avec 1 an de mises à jour, 190&nbsp;$ avec 3 ans&nbsp;; évaluation de 30 jours <a class="src" href="#s-crt-pricing">[6]</a></td><td data-label="Plateformes">Windows, macOS, Linux <a class="src" href="#s-crt">[5]</a></td><td data-label="Compte requis">Non vérifié</td></tr>
+            <tr><th scope="row">Tabby</th><td data-label="Prix et licence">Gratuit, licence MIT <a class="src" href="#s-tabby">[7]</a></td><td data-label="Plateformes">Windows, macOS, Linux <a class="src" href="#s-tabby">[7]</a></td><td data-label="Compte requis">Non vérifié</td></tr>
+            <tr><th scope="row">WindTerm</th><td data-label="Prix et licence">Gratuit, y compris pour un usage commercial&nbsp;; en partie open source (source publiée sous Apache-2.0, sauf un répertoire tiers) <a class="src" href="#s-windterm">[8]</a></td><td data-label="Plateformes">Windows, macOS, Linux <a class="src" href="#s-windterm">[8]</a></td><td data-label="Compte requis">Non vérifié</td></tr>
+            <tr><th scope="row">NyaTerm</th><td data-label="Prix et licence">Gratuit, Apache-2.0 <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="Plateformes">Windows 10/11 (x64, arm64), macOS 12+ (Intel, Apple silicon), Linux <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="Compte requis">Non mentionné dans son README ni sur sa page d’accueil <a class="src" href="#s-nyaterm">[9]</a></td></tr>
+            <tr><th scope="row">MyXterm</th><td data-label="Prix et licence">Gratuit, Apache-2.0, une seule édition, aucune clé de licence</td><td data-label="Plateformes">macOS (Apple silicon, Intel), Windows 10/11 x64, Linux x64 et ARM 64 bits&nbsp;; ordinateurs de bureau uniquement</td><td data-label="Compte requis">Non. Il n’y a pas de serveur MyXterm auquel se connecter</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="features">Protocoles, mots de passe, sécurité, assistants et synchronisation</h2>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Protocoles, mots de passe enregistrés, sécurité en production, assistants et synchronisation de sept clients SSH" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">Outil</th><th scope="col">Protocoles</th><th scope="col">Mots de passe enregistrés</th><th scope="col">Sécurité en production</th><th scope="col">Assistants, MCP et synchronisation</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MobaXterm</th><td data-label="Protocoles">SSH, Telnet, Rsh, XDMCP, RDP, VNC, FTP, SFTP, série, mosh, AWS S3, WSL, navigateur <a class="src" href="#s-moba-doc">[10]</a></td><td data-label="Mots de passe enregistrés">Enregistrés, protégés par un mot de passe principal <a class="src" href="#s-moba-dl">[2]</a></td><td data-label="Sécurité en production">Non comparé</td><td data-label="Assistants, MCP et synchronisation">Non vérifié</td></tr>
+            <tr><th scope="row">Termius</th><td data-label="Protocoles">SSH et SFTP, redirection de ports <a class="src" href="#s-termius-pricing">[4]</a>&nbsp;; autres protocoles non vérifiés</td><td data-label="Mots de passe enregistrés">Coffre local avec Starter&nbsp;; coffres décrits comme chiffrés de bout en bout <a class="src" href="#s-termius">[3]</a></td><td data-label="Sécurité en production">Non vérifié</td><td data-label="Assistants, MCP et synchronisation">Une aide à la saisie semi-automatique avec Starter&nbsp;; coffre cloud et synchronisation entre mobile et bureau à partir de Pro <a class="src" href="#s-termius-pricing">[4]</a></td></tr>
+            <tr><th scope="row">SecureCRT</th><td data-label="Protocoles">SSH2, SSH1, Telnet, Telnet/TLS, série, RDP (Windows uniquement) et autres <a class="src" href="#s-crt">[5]</a></td><td data-label="Mots de passe enregistrés">Non vérifié</td><td data-label="Sécurité en production">Non vérifié</td><td data-label="Assistants, MCP et synchronisation">Non vérifié</td></tr>
+            <tr><th scope="row">Tabby</th><td data-label="Protocoles">SSH2, série, Telnet, shells locaux <a class="src" href="#s-tabby">[7]</a></td><td data-label="Mots de passe enregistrés">Un conteneur chiffré intégré pour les secrets SSH et la configuration <a class="src" href="#s-tabby">[7]</a></td><td data-label="Sécurité en production">Non vérifié</td><td data-label="Assistants, MCP et synchronisation">Non vérifié</td></tr>
+            <tr><th scope="row">WindTerm</th><td data-label="Protocoles">SSH v2, SFTP, Telnet, TCP brut, série, shell local <a class="src" href="#s-windterm">[8]</a></td><td data-label="Mots de passe enregistrés">Non vérifié</td><td data-label="Sécurité en production">Non vérifié</td><td data-label="Assistants, MCP et synchronisation">Non vérifié</td></tr>
+            <tr><th scope="row">NyaTerm</th><td data-label="Protocoles">SSH, shell local, Telnet, série, mosh, RDP, VNC, SPICE, SFTP, FTP et FTPS <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="Mots de passe enregistrés">Stockage local chiffré, mot de passe principal, gestionnaire d’identifiants <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="Sécurité en production">Validations pour son assistant et pour les outils MCP&nbsp;; marquage d’environnement non indiqué <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="Assistants, MCP et synchronisation">Assistant de chat intégré (modes question et agent)&nbsp;; serveur MCP pour les agents externes&nbsp;; synchronisation et sauvegarde chiffrées via WebDAV, un stockage compatible S3 ou GitHub Gist <a class="src" href="#s-nyaterm">[9]</a></td></tr>
+            <tr><th scope="row">MyXterm</th><td data-label="Protocoles">SSH, Telnet, série, mosh, shells locaux&nbsp;; SFTP, SCP, FTP, FTPS et S3&nbsp;; RDP et VNC dans des onglets (VNC sans presse-papiers ni transfert de fichiers)&nbsp;; la page web d’un équipement dans un onglet (macOS uniquement)</td><td data-label="Mots de passe enregistrés">Uniquement dans le trousseau du système, sans repli sur un fichier</td><td data-label="Sécurité en production">PROD, STG et LAB nommés en toutes lettres sur le bandeau d’identité de chaque volet&nbsp;; une clé d’hôte modifiée bloque net la connexion&nbsp;; volets PROD exclus par défaut de la saisie partagée&nbsp;; PROD ne peut jamais être accordé à un agent</td><td data-label="Assistants, MCP et synchronisation">Un agent de code externe peut demander par MCP à exécuter une commande, et vous approuvez chacune (préversion sous macOS et Linux). Pas d’assistant intégré. Synchronisation des sessions, dossiers, étiquettes et snippets par un dossier que vous choisissez, chiffrée, désactivée par défaut, sans les mots de passe</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact" class="small muted">Les colonnes des éditeurs reprennent ce que chacun publie, lu aux dates indiquées dans les sources&nbsp;; <q>Non vérifié</q> signifie que nous n’avons pas regardé, pas que la fonction manque. La partie MyXterm décrit la version 1.0.0&nbsp;; <a href="/fr/docs/features">État des fonctions par ID</a> indique où en est chaque fonction.</p>
+
+      <h2 id="new">Ce qui a changé dans MyXterm</h2>
+      <p data-i18n="fact">Depuis la première version de cette page, qui décrivait la 0.1.5, MyXterm a acquis (<a href="/fr/docs/changelog#v1.0.0">notes de version de la 1.0.0</a>)&nbsp;:</p>
+      <ul data-i18n="fact">
+        <li><strong>Fichiers&nbsp;:</strong> pause et reprise, aperçu en lecture seule, comparaison de deux dossiers, fichiers isolés en root, FTP, FTPS et S3.</li>
+        <li><strong>L’hôte&nbsp;:</strong> un moniteur pour les hôtes Linux, les conteneurs docker et podman, les sessions tmux.</li>
+        <li><strong>Connexion&nbsp;:</strong> certificats SSH, codes à usage unique depuis le trousseau, clés PuTTY chiffrées.</li>
+        <li><strong>Bureau à distance&nbsp;:</strong> son et dossiers partagés en RDP, tous deux désactivés par défaut.</li>
+        <li><strong>Sessions&nbsp;:</strong> import depuis Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm et d’autres, et synchronisation par un dossier.</li>
+        <li><strong>X11&nbsp;:</strong> un serveur X expérimental pour Windows, désactivé par défaut et absent de la version Microsoft Store.</li>
+      </ul>
+      <p data-i18n="fact">Beaucoup de ces fonctions n’ont pour l’instant que des tests automatisés&nbsp;; les notes de version nomment ce qui a été essayé à la main.</p>
+
+
+      <h2 id="pick">Lequel choisir</h2>
+      <ul data-i18n="fact">
+        <li>Une seule application Windows avec un serveur X et de nombreux protocoles dès aujourd’hui&nbsp;: MobaXterm.</li>
+        <li>Vos hôtes sur tous vos appareils, téléphones compris&nbsp;: Termius.</li>
+        <li>Du travail scripté sur du matériel réseau avec support éditeur&nbsp;: SecureCRT.</li>
+        <li>Un terminal multiplateforme gratuit avec des plugins&nbsp;: Tabby&nbsp;; avec SSH, SFTP et série dans une seule fenêtre&nbsp;: WindTerm.</li>
+        <li>Gratuit, avec un assistant intégré, OTP et un gestionnaire Docker plus complet&nbsp;: NyaTerm.</li>
+        <li>Gratuit, open source, hôtes de production marqués en toutes lettres, mots de passe dans le trousseau du système, agents qui demandent votre accord pour chaque commande&nbsp;: MyXterm.</li>
+      </ul>
+      <p data-i18n="fact">Chaque outil a sa propre page avec ses sources&nbsp;: <a href="/fr/alternatives">toutes les alternatives comparées</a>, <a href="/fr/mobaxterm-alternative">alternative à MobaXterm</a>, <a href="/fr/termius-alternative">Termius</a>, <a href="/fr/securecrt-alternative">SecureCRT</a>, <a href="/fr/tabby-alternative">Tabby</a> et <a href="/fr/windterm-alternative">WindTerm</a>.</p>
+      <p data-i18n="fact">Articles liés : <a href="/fr/articles/mobaxterm-for-mac">MobaXterm existe-t-il sur Mac ?</a> (il n’existe que pour Windows), <a href="/fr/articles/securecrt-alternatives-network-engineers">alternatives à SecureCRT pour les ingénieurs réseau</a>, <a href="/fr/articles/securecrt-free-license">licence gratuite de SecureCRT</a> et <a href="/fr/articles/termius-without-account-or-subscription">Termius sans compte ni abonnement</a>.</p>
+      <p data-i18n="fact">Vous avez trouvé une erreur ou une information périmée ici, ou un outil à ajouter&nbsp;? Ouvrez une <a href="https://github.com/adramelech/MyXterm/discussions">discussion GitHub</a> ou un <a href="https://github.com/adramelech/MyXterm/issues">ticket</a>. Nous corrigeons généralement cela en quelques heures, au plus en quelques jours.</p>
+      <p class="actions"><a class="btn btn-primary" href="/fr/download">Télécharger MyXterm</a> <a class="btn" href="/fr/alternatives">Toutes les comparaisons</a></p>
+
+      <h2 id="behind">Ce que les autres ont et pas MyXterm</h2>
+      <ul data-i18n="fact">
+        <li>NyaTerm&nbsp;: un assistant de chat intégré, SPICE, les clés de sécurité matérielles, les fenêtres tmux dans l’onglet, les images, volumes et Compose pour Docker, et la synchronisation via WebDAV, S3 ou GitHub Gist.</li>
+        <li>Termius&nbsp;: des applications iOS et Android, et un coffre partagé par une équipe.</li>
+        <li>SecureCRT&nbsp;: les scripts et le support de l’éditeur.</li>
+        <li>MobaXterm&nbsp;: un serveur X éprouvé, les macros enregistrées, les plugins et les serveurs embarqués. Le serveur X de MyXterm est pour Windows, expérimental et désactivé par défaut.</li>
+        <li><strong>MyXterm lui-même&nbsp;:</strong> les versions stables existent depuis décembre 2026, les builds Windows et Linux ne sont pas encore signés, et il n’y a pas eu d’audit de sécurité par un tiers.</li>
+      </ul>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">Les sources 1 à 8 et 10 ont été lues les 27 et 28 novembre 2026 et le 1er décembre 2026&nbsp;; les tarifs de Termius ont été relus le 21 décembre 2026&nbsp;; Tabby (7) et NyaTerm (9) le 26 décembre 2026. Les éditeurs modifient leurs prix et leurs fonctions&nbsp;; vérifiez la source avant de décider.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-moba">Page d’accueil de MobaXterm&nbsp;: <a href="https://mobaxterm.mobatek.net/">mobaxterm.mobatek.net</a></li>
+        <li id="s-moba-dl">Téléchargement et éditions de MobaXterm&nbsp;: <a href="https://mobaxterm.mobatek.net/download.html">mobaxterm.mobatek.net/download.html</a></li>
+        <li id="s-termius">Page d’accueil de Termius&nbsp;: <a href="https://termius.com/">termius.com</a></li>
+        <li id="s-termius-pricing">Tarifs de Termius&nbsp;: <a href="https://termius.com/pricing">termius.com/pricing</a></li>
+        <li id="s-crt">Page produit de SecureCRT&nbsp;: <a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a></li>
+        <li id="s-crt-pricing">Tarifs de VanDyke&nbsp;: <a href="https://www.vandyke.com/pricing/">vandyke.com/pricing</a></li>
+        <li id="s-tabby">Dépôt et README de Tabby&nbsp;: <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
+        <li id="s-windterm">Dépôt et README de WindTerm&nbsp;: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
+        <li id="s-nyaterm">Dépôt et README de NyaTerm&nbsp;: <a href="https://github.com/nyakang/nyaterm">github.com/nyakang/nyaterm</a>&nbsp;; page d’accueil <a href="https://nyaterm.app/">nyaterm.app</a></li>
+        <li id="s-moba-doc">Documentation de MobaXterm, types de sessions&nbsp;: <a href="https://mobaxterm.mobatek.net/documentation.html#1_2">mobaxterm.mobatek.net/documentation.html</a></li>
+        <li id="s-mx">MyXterm&nbsp;: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, section de la 1.0.0, et <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
+      </ol>
+      <p class="updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-26">26/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Gratuit et open source pour toujours. Sans compte. Sans télémétrie.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/fr/download">Télécharger</a></li>
+            <li><a href="/fr/features">Fonctions</a></li>
+            <li><a href="/fr/docs/">Docs</a></li>
+            <li><a href="/fr/alternatives">Comparer</a></li>
+            <li><a href="/fr/free">Gratuit pour toujours</a></li>
+            <li><a href="/fr/mobaxterm-alternative">Alternative à MobaXterm</a></li>
+            <li><a href="/fr/articles/mobaxterm-for-mac">MobaXterm pour Mac&nbsp;: les alternatives comparées</a></li>
+            <li><a href="/fr/docs/guides/">Guides</a></li>
+            <li><a href="/fr/articles/">Articles</a></li>
+            <li><a href="/fr/faq">FAQ</a></li>
+            <li><a href="/fr/news">Actualités</a></li>
+            <li><a href="/fr/docs/changelog">Notes de version</a></li>
+            <li><a href="/fr/roadmap">Feuille de route</a></li>
+            <li><a href="/fr/docs/security">Sécurité</a></li>
+            <li><a href="/fr/privacy">Confidentialité</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Dépôt</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Tickets</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Versions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Politique de sécurité</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Langue">
+          <h2 class="footer-h">Langue</h2>
+          <ul><li><a href="/articles/ssh-clients-compared" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/ssh-clients-compared" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/ssh-clients-compared" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ssh-clients-compared" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ssh-clients-compared" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a href="/he/articles/ssh-clients-compared" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/ssh-clients-compared" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ssh-clients-compared" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/ssh-clients-compared" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/ssh-clients-compared" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Cette traduction n’a pas encore été relue par un locuteur natif. Aidez à l’améliorer sur GitHub&nbsp;: <a href="/fr/docs/contributing#translations">comment aider à la traduction</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii et les contributeurs de MyXterm · Sous licence <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Développé par Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm est un projet indépendant, sans lien avec Mobatek ni MobaXterm. MobaXterm est une marque de Mobatek. Ce site utilise Google Analytics, qui dépose des cookies, pour compter les visites (<a href="/fr/privacy#analytics">confidentialité et désactivation</a>)&nbsp;; les pages de téléchargement et des versions interrogent aussi l’API publique de GitHub pour obtenir la liste des versions.</p>
+      <p>Rust et Cargo sont des marques de la Rust Foundation. Docker est une marque de Docker, Inc.</p>
+      <p>Apple et macOS sont des marques d’Apple Inc. Windows est une marque de Microsoft Corporation. Linux est une marque déposée de Linus Torvalds. Icônes Apple et Linux issues de <a href="https://simpleicons.org/">Simple Icons</a> (CC0)&nbsp;; l’icône Windows est une fenêtre générique dessinée pour ce site.</p>
+      <p class="updated footer-updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-26">26/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

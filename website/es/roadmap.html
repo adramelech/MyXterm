@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>Hoja de ruta: hecho, en revisión y próximo | MyXterm</title>
-  <meta data-i18n="fact" name="description" content="Qué funciona hoy en MyXterm, cifras por función, qué está en revisión, qué pidieron los usuarios y qué viene después. Fechas aproximadas. Sin pago.">
+  <title>Hoja de ruta: lo hecho y lo que viene tras la 1.0 | MyXterm</title>
+  <meta data-i18n="fact" name="description" content="Qué trajo MyXterm 1.0, cuántas funciones seguidas funcionan, qué pidieron los usuarios y qué viene después. Gratis, sin ediciones de pago.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -32,16 +32,16 @@
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:locale" content="es_ES">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="Hoja de ruta: hecho, en revisión y próximo | MyXterm">
-  <meta data-i18n="fact" property="og:description" content="Qué funciona hoy en MyXterm, cifras por función, qué está en revisión, qué pidieron los usuarios y qué viene después. Fechas aproximadas. Sin pago.">
+  <meta property="og:title" content="Hoja de ruta: lo hecho y lo que viene tras la 1.0 | MyXterm">
+  <meta data-i18n="fact" property="og:description" content="Qué trajo MyXterm 1.0, cuántas funciones seguidas funcionan, qué pidieron los usuarios y qué viene después. Gratis, sin ediciones de pago.">
   <meta property="og:url" content="https://myxterm.org/es/roadmap">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm en un Mac: una sesión SSH dividida en dos paneles junto al panel Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm en un Mac: el árbol de sesiones, un terminal SSH y el panel Files (SFTP) en una sola ventana.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Hoja de ruta: hecho, en revisión y próximo | MyXterm">
-  <meta data-i18n="fact" name="twitter:description" content="Qué funciona hoy en MyXterm, cifras por función, qué está en revisión, qué pidieron los usuarios y qué viene después. Fechas aproximadas. Sin pago.">
+  <meta name="twitter:title" content="Hoja de ruta: lo hecho y lo que viene tras la 1.0 | MyXterm">
+  <meta data-i18n="fact" name="twitter:description" content="Qué trajo MyXterm 1.0, cuántas funciones seguidas funcionan, qué pidieron los usuarios y qué viene después. Gratis, sin ediciones de pago.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
@@ -54,6 +54,7 @@
       <a class="wordmark" href="/es/">MyXterm</a>
       <nav class="site-nav" aria-label="Principal">
         <ul>
+          <li><a href="/es/features">Funciones</a></li>
           <li><a href="/es/docs/">Documentación</a></li>
           <li><a href="/es/articles/">Artículos</a></li>
           <li><a href="/es/alternatives">Comparativa</a></li>
@@ -66,112 +67,154 @@
       <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/roadmap" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/roadmap" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/roadmap" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/roadmap" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/roadmap" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/roadmap" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/roadmap" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/roadmap" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/roadmap" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/es/download">Descargar</a>
-      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/features">Funciones</a><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 está previsto para el 27 de diciembre de 2026. Estas páginas ya lo describen. Hasta entonces se puede descargar 0.1.5, que no tiene todo lo que se muestra aquí.</p><!-- coming:end -->
       <p class="i18n-note" role="note">El gestor de incidencias (issues) de GitHub está en inglés. Las incidencias se leen en inglés (también se aceptan en ruso).</p>
       <h1>Hoja de ruta</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto para macOS, Linux y Windows. Ya está publicada la <data class="rel" value="v0.1.5">v0.1.5</data>, la última versión estable; sus <a href="/es/docs/changelog#v0.1.0-limitations">limitaciones conocidas</a> figuran en las notas de la versión. Esta página dice qué funciona en las compilaciones actuales, qué está en revisión ahora, qué pidieron los primeros usuarios y qué viene después. Las fechas del plan son aproximadas y pueden cambiar, y todas las funciones son gratuitas.</p>
-      <p data-i18n="fact">Estado a <time datetime="2026-12-07">07/12/2026</time>. El estado junto a cada punto viene de la <a href="/es/docs/features">lista de funciones</a>; <q>parcial</q> significa que funciona, pero todavía no todo lo que pide su especificación.</p>
+      <p data-i18n="fact" class="lede">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto para macOS, Linux y Windows. <data class="rel" value="v0.1.5">v0.1.5</data> es la versión estable actual; sus <a href="/es/docs/changelog#v1.0.0-limitations">limitaciones conocidas</a> figuran en las notas de la versión. Esta página explica qué trajo cada versión, qué pidieron los usuarios y qué viene después de la 1.0. Los planes no tienen fechas aquí, y todas las funciones son gratuitas.</p>
+      <p data-i18n="fact">El estado junto a cada punto viene de <a href="/es/docs/features">Estado de las funciones por ID</a>; <q>parcial</q> significa que funciona, pero todavía no todo lo que pide su especificación.</p>
 
-      <nav class="faq-index" aria-label="En esta página"><h2>En esta página</h2><ul><li><a href="#today">Qué funciona hoy</a></li><li><a href="#done-0-1-3">Hecho (en 0.1.3)</a></li><li><a href="#done-0-1-2">Hecho (en 0.1.2)</a></li><li><a href="#done-0-1-1">Hecho (en 0.1.1)</a></li><li><a href="#done">Hecho (en 0.1.0)</a></li><li><a href="#review">En revisión ahora</a></li><li><a href="#feedback">A partir de lo que pidieron los usuarios</a></li><li><a href="#rc">Encontrado en las pruebas de la versión candidata</a></li><li><a href="#planned-0-1-6">Previsto para la 0.1.6</a></li><li><a href="#when">Qué viene y cuándo</a></li><li><a href="#next">Próximo</a></li><li><a href="#later">Más adelante (sin fechas)</a></li><li><a href="#wont">Lo que no haremos</a></li></ul></nav>
+      <nav class="faq-index" aria-label="En esta página"><h2>En esta página</h2><ul><li><a href="#today">Qué funciona hoy</a></li><li><a href="#next">Lo que viene después de la 1.0</a></li><li><a href="#later">Más adelante (sin fechas)</a></li><li><a href="#done-1-0-0">Hecho en 1.0.0</a></li><li><a href="#done-0-1-5">Hecho en 0.1.5</a></li><li><a href="#done-0-1-3">Hecho en 0.1.3</a></li><li><a href="#done-0-1-2">Hecho en 0.1.2</a></li><li><a href="#done-0-1-1">Hecho en 0.1.1</a></li><li><a href="#done">Hecho en 0.1.0</a></li><li><a href="#feedback">A partir de lo que pidieron los usuarios</a></li><li><a href="#rc">Encontrado en las pruebas de la versión candidata</a></li><li><a href="#wont">Lo que no haremos</a></li><li><a href="#matters">Contar qué importa</a></li></ul></nav>
 
       <section data-i18n="fact" aria-labelledby="today">
         <div class="section-head">
           <h2 id="today">Qué funciona hoy</h2>
-          <span class="muted small">en la versión actual, en macOS, Windows y Linux</span>
         </div>
-        <p>Todo esto está en la versión actual para macOS, Windows y Linux. Lo que corresponde a un solo sistema lo indica.</p>
-        <div class="grid works-grid">
-          <div class="card">
-            <h3>Terminal</h3>
-            <ul>
-              <li>Terminal renderizado por GPU, shells locales (zsh, bash, fish, PowerShell, detección de WSL), pestañas y paneles divididos</li>
-              <li>Menú de pestaña (renombrar, duplicar, desconectar, cerrar las demás); arrastrar las pestañas para reordenarlas</li>
-              <li>Copiar al seleccionar y pegar con un botón del ratón, ambos desactivados por defecto</li>
-              <li>Búsqueda en el historial de desplazamiento, protección de pegado (pregunta antes de pegar varias líneas; en PROD, antes de cualquier pegado con un salto de línea), seguimiento del directorio de trabajo, zoom de fuente por panel</li>
-              <li>Enlaces en el terminal que muestran su dirección real; marcas de comandos para saltar entre prompts</li>
-              <li>Registro de sesión con ajustes por sesión, Save output to file, resaltado de la salida</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h3>SSH</h3>
-            <ul>
-              <li>OpenSSH del sistema o el motor integrado con inicio de sesión dentro del panel: contraseña, keyboard-interactive/MFA, claves, agente</li>
-              <li>Tarjeta de clave de host con huella digital; una clave cambiada detiene la conexión sin excepciones</li>
-              <li>Cadenas ProxyJump, proxies SOCKS5, HTTP y proxy-command, importación de <code>~/.ssh/config</code></li>
-              <li>Reenvío X11, no confiable por defecto; encuentra XQuartz y otros servidores X locales</li>
-              <li>Pestaña de claves SSH: generar claves, las claves del agente, hosts conocidos, instalar una clave pública en un host</li>
-              <li>Recordar una contraseña en el llavero del sistema operativo, solo después de que el servidor la haya aceptado</li>
-              <li>Barra de reconexión en el mismo panel, con el historial de desplazamiento conservado</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h3>Archivos (SFTP)</h3>
-            <ul>
-              <li>Panel Files vinculado a la propia conexión de la pestaña, nunca deducido del texto del prompt</li>
-              <li>Commander de dos paneles (local y remoto)</li>
-              <li>Transferencias verificadas: archivo temporal, renombrado atómico, comprobación SHA-256; tarjetas de conflicto</li>
-              <li>SCP para equipos sin SFTP; ZMODEM (<code>sz</code>, <code>rz</code>) en el terminal</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h3>Sesiones y credenciales</h3>
-            <ul>
-              <li>Almacén de sesiones diseñado para más de 10&nbsp;000 hosts: carpetas, entornos, favoritos, recientes (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">índice de la barra lateral medido con 10&nbsp;000 sesiones</a>; el fotograma dentro de la aplicación aún no se ha medido)</li>
-              <li>Importación desde MobaXterm, PuTTY, SecureCRT y configuración de OpenSSH (Royal&nbsp;TS previsto)</li>
-              <li>Credenciales con nombre en el llavero del sistema operativo; CLI opcionales de 1Password, Bitwarden y KeePassXC</li>
-              <li>Espacios de trabajo: guardar pestañas y divisiones con un nombre y reabrirlas como pestañas que solo se conectan cuando se pide</li>
-              <li>Cambiar u olvidar una contraseña guardada (desde RC2)</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h3>Más protocolos y herramientas</h3>
-            <ul>
-              <li>Túneles SSH (local, remoto, SOCKS), en loopback por defecto</li>
-              <li>Consolas serie, Telnet (marcado como no cifrado), mosh</li>
-              <li>Ejecutar un comando en muchos hosts: vista previa, primero un host canario, PROD al final</li>
-              <li>RDP en una pestaña integrada por defecto, con la aplicación RDP del sistema como opción; VNC en una pestaña integrada por defecto, con el cliente VNC del sistema como opción; ninguna contraseña en una línea de comandos</li>
-              <li>Caja de herramientas de red: ping, traceroute, DNS, comprobación de puertos TCP, Wake-on-LAN</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h3>Aplicación</h3>
-            <ul>
-              <li>Temas oscuro, claro y de alto contraste</li>
-              <li>Barra de comandos, menús generados desde una única tabla de comandos, paleta de comandos</li>
-              <li>Ajustes con búsqueda, notificaciones emergentes, JetBrains Mono incluida</li>
-              <li>Comprobación de actualizaciones (activada por defecto, se puede desactivar), con avisos de actualización firmados; modo portátil para el .zip de Windows y el .tar.gz de Linux</li>
-              <li>Informes de fallos que se quedan en el equipo; no se envía nada</li>
-            </ul>
-          </div>
-        </div>
-
-        <h3>Previsto, aún no disponible</h3>
-        <ul>
-          <li>Compilaciones firmadas para Windows y Linux (las compilaciones de macOS ya están firmadas y notarizadas)</li>
-          <li>Fragmentos de comandos y macros</li>
-          <li>FTP/FTPS en la aplicación (el núcleo del protocolo y el motor de transferencias existen; la integración con Files y Commander es lo siguiente)</li>
-          <li>Todo lo de <a href="#next">Próximo</a> y <a href="#later">Más adelante</a>, más abajo, y de la <a href="/es/docs/roadmap">hoja de ruta por hitos</a></li>
-        </ul>
+        <p><a href="/es/features">Qué puede hacer MyXterm</a> repasa todas las funciones por tarea, dice dónde encontrarlas y nombra sus límites: terminal, SSH, archivos, escritorios remotos, sesiones e importación, servidores y contenedores, túneles, muchos hosts a la vez, seguridad, copias de seguridad y agentes de IA.</p>
         <h3 id="numbers">Estado de las funciones en cifras</h3>
         <p>Cada función se sigue con criterios de aceptación en <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>. Estas cifras se cuentan a partir de ese archivo cada vez que se genera el sitio.</p>
         <dl class="facts">
-          <dt>Funciones registradas</dt><dd><data class="fcount" value="total">257</data></dd>
-          <dt>Implementadas</dt><dd><data class="fcount" value="implemented">20</data></dd>
-          <dt>Parciales</dt><dd><data class="fcount" value="partial">95</data> (funcionan, pero todavía no cumplen todo lo de su especificación)</dd>
-          <dt>En curso</dt><dd><data class="fcount" value="in_progress">4</data></dd>
-          <dt>Previstas</dt><dd><data class="fcount" value="planned">138</data></dd>
+          <dt>Funciones registradas</dt><dd><data class="fcount" value="total">270</data></dd>
+          <dt>Implementadas</dt><dd><data class="fcount" value="implemented">40</data></dd>
+          <dt>Parciales</dt><dd><data class="fcount" value="partial">134</data> (funcionan, pero todavía no cumplen todo lo de su especificación)</dd>
+          <dt>En curso</dt><dd><data class="fcount" value="in_progress">10</data></dd>
+          <dt>Previstas</dt><dd><data class="fcount" value="planned">86</data></dd>
           <dt>Verificadas</dt><dd><data class="fcount" value="verified">0</data> (implementadas y con las pruebas superadas en todos los sistemas a los que se aplica la función)</dd>
         </dl>
-        <p><a href="/es/docs/features">Estado completo, función por función</a></p>
+        <p><a href="/es/docs/features">Estado de las funciones por ID</a></p>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="next">
+        <h2 id="next">Lo que viene después de la 1.0</h2>
+        <p>Los errores que comunican los usuarios van antes que las funciones nuevas. Después está previsto lo siguiente. Nada de esto tiene fecha.</p>
+        <ol>
+          <li><strong>Remote Desktop Gateway</strong> <span class="st st-planned">previsto</span> <span class="id">PROTO-106</span>: RDP a escritorios a los que solo se llega a través de un servidor de pasarela</li>
+          <li><strong>Varios monitores para una sesión RDP</strong> <span class="st st-planned">previsto</span> <span class="id">PROTO-105</span></li>
+          <li><strong>Grabación y reproducción de sesiones</strong> <span class="st st-planned">previsto</span> <span class="id">REC-001</span></li>
+          <li><strong>Bloqueo de la aplicación</strong> <span class="st st-planned">previsto</span> <span class="id">APP-110</span>: ocultar la ventana tras un tiempo de inactividad y desbloquearla con el inicio de sesión del sistema, mientras las sesiones continúan</li>
+          <li><strong>Un servidor X para Windows sin ventana propia</strong> <span class="st st-partial">parcial</span> <span class="id">SSH-018</span>: el servidor X actual es experimental y permite que un programa del servidor vea toda la pantalla, así que es para servidores de confianza; el siguiente pretende acabar con eso</li>
+        </ol>
+        <h3>Empezado, sin terminar</h3>
+        <ul>
+          <li>VNC: portapapeles, transferencia de archivos y contraseña recordada <span class="st st-in_progress">en curso</span> <span class="id">PROTO-004</span></li>
+          <li>Contraseñas de 1Password, Bitwarden o KeePassXC al iniciar sesión; hoy se pueden configurar y probar, nada más <span class="st st-partial">parcial</span> <span class="id">VAULT-102</span></li>
+          <li>Agentes de IA por MCP en Windows; hoy es una versión preliminar en macOS y Linux <span class="st st-in_progress">en curso</span> <span class="id">MCP-001</span></li>
+          <li>Páginas web de dispositivos en una pestaña en Windows y Linux; hoy solo en macOS <span class="id">PROTO-008</span></li>
+          <li>Kubernetes junto a los contenedores docker y podman actuales <span class="st st-in_progress">en curso</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span></li>
+          <li>Macros junto a los fragmentos de comandos actuales <span class="st st-partial">parcial</span> <span class="id">AUTO-001</span></li>
+        </ul>
+        <h3>En torno al programa</h3>
+        <ul>
+          <li>Paquetes para Windows y Linux con firma de código (las compilaciones de macOS están firmadas y notarizadas)</li>
+          <li>Una revisión de seguridad externa. Hasta ahora no ha habido ninguna.</li>
+          <li>Cifras de rendimiento que usted puede reproducir <span class="st st-planned">previsto</span> <span class="id">BENCH-001</span></li>
+          <li>Compatibilidad con lectores de pantalla en el terminal <span class="st st-planned">previsto</span> <span class="id">TERM-013</span></li>
+          <li>Windows en ARM64 y una compilación de Linux para sistemas antiguos como Ubuntu 20.04</li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="later">
+        <h2 id="later">Más adelante (sin fechas)</h2>
+        <p>Todo lo de aquí está previsto, sin fecha y sin promesas. Lo construimos poco a poco, en el orden en que lo pide la gente. Todo seguirá siendo gratuito, sin cuenta, sin nube obligatoria y sin telemetría; lo que use una red está desactivado hasta que lo active.</p>
+        <h3>Inicio de sesión</h3>
+        <ul>
+          <li>Llaves de seguridad FIDO2 <span class="st st-planned">previsto</span> <span class="id">SSH-007</span> y tarjetas inteligentes <span class="st st-planned">previsto</span> <span class="id">SSH-105</span></li>
+          <li>Kerberos en el motor SSH integrado <span class="st st-planned">previsto</span> <span class="id">SSH-110</span></li>
+          <li>Un archivo cifrado para las contraseñas, como opción junto al llavero <span class="st st-partial">parcial</span> <span class="id">VAULT-002</span></li>
+        </ul>
+        <h3>Escritorio remoto</h3>
+        <ul>
+          <li>Sesiones de Apple Remote Desktop (compartir pantalla) <span class="st st-planned">previsto</span> <span class="id">PROTO-109</span></li>
+          <li>Más para RDP: el micrófono y las impresoras (el sonido y las carpetas compartidas están en la 1.0.0) <span class="st st-partial">parcial</span> <span class="id">PROTO-107</span></li>
+        </ul>
+        <h3>Más protocolos y transferencia de archivos</h3>
+        <ul>
+          <li>SCP como opción normal, no solo como alternativa para dispositivos sin SFTP <span class="st st-partial">parcial</span> <span class="id">SFTP-002</span></li>
+          <li>WebDAV <span class="st st-planned">previsto</span> <span class="id">PROTO-110</span></li>
+          <li>WinRM (PowerShell remoto) <span class="st st-planned">previsto</span> <span class="id">PROTO-111</span></li>
+        </ul>
+        <h3>Contenedores y virtualización</h3>
+        <ul>
+          <li>Proxmox, Hyper-V y VMware: inventario y consolas <span class="st st-planned">previsto</span> <span class="id">VIRT-001</span></li>
+        </ul>
+        <h3>Bases de datos</h3>
+        <ul>
+          <li>Un cliente de bases de datos para PostgreSQL, MySQL y MariaDB, SQL Server, Oracle, ClickHouse y MongoDB, a través de túneles SSH <span class="st st-planned">previsto</span> <span class="id">DB-001</span></li>
+        </ul>
+        <h3>Información del servidor y herramientas</h3>
+        <ul>
+          <li>Más herramientas de red: MTR, inspección TLS, una calculadora de subredes y registros DNS (ping, traceroute, consulta DNS, comprobación de puertos y Wake-on-LAN ya existen) <span class="st st-partial">parcial</span> <span class="id">TOOL-001</span></li>
+          <li>Un escáner de red y de puertos <span class="st st-planned">previsto</span> <span class="id">TOOL-101</span></li>
+          <li>Un servidor TFTP <span class="st st-planned">previsto</span> <span class="id">SRV-001</span></li>
+          <li>Un editor integrado y una vista de diferencias <span class="st st-planned">previsto</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span></li>
+        </ul>
+        <h3>Extensibilidad</h3>
+        <ul>
+          <li>Plugins: aislados, en un entorno restringido y basados en capacidades (WebAssembly es el candidato principal), primero con Git <span class="st st-planned">previsto</span> <span class="id">PLUG-001</span></li>
+          <li>Más para la línea de comandos (direcciones, fragmentos de comandos, salir al terminar) y para los disparadores de salida <span class="st st-partial">parcial</span> <span class="id">API-101</span> <span class="id">AUTO-101</span></li>
+          <li>Un cliente REST y HTTP <span class="st st-planned">previsto</span> <span class="id">HTTP-001</span></li>
+          <li>Integración con editores: plugins para IDE <span class="st st-planned">previsto</span> <span class="id">IDE-001</span></li>
+        </ul>
+        <h3>Dispositivos y equipos</h3>
+        <ul>
+          <li>Apps móviles para iOS y Android <span class="st st-planned">previsto</span> <span class="id">MOB-001</span></li>
+          <li>Sincronización por WebDAV o git, y de ajustes y espacios de trabajo (la sincronización de sesiones a través de una carpeta está en la 1.0.0) <span class="st st-partial">parcial</span> <span class="id">SYNC-001</span></li>
+          <li>Listas de sesiones enlazadas desde una carpeta compartida o una dirección web <span class="st st-planned">previsto</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span></li>
+          <li>Transferencia directa de dispositivo a dispositivo <span class="st st-planned">previsto</span> <span class="id">XFER-104</span></li>
+          <li>Compartir conexiones en equipo, sin compartir secretos <span class="st st-planned">previsto</span> <span class="id">TEAM-001</span></li>
+          <li>Inicio de sesión único (SAML y OIDC) con su propio proveedor de identidad <span class="st st-planned">previsto</span> <span class="id">ENT-103</span></li>
+          <li>Grabación y exportación de auditoría para el acceso privilegiado <span class="st st-planned">previsto</span> <span class="id">ENT-104</span></li>
+          <li>Traducciones de la interfaz revisadas por hablantes nativos <span class="st st-partial">parcial</span> <span class="id">APP-111</span></li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" id="planned-0-1-6" aria-labelledby="done-1-0-0">
+        <h2 id="done-1-0-0">Hecho en 1.0.0</h2>
+        <p>Publicado el 27 de diciembre de 2026 (<a href="/es/docs/changelog#v1.0.0">notas de la versión</a>, <a href="/es/news/myxterm-1-0-0">noticia</a>). Habíamos anunciado esta versión como 0.1.6.</p>
+        <ul>
+          <li><strong>Importación:</strong> Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, KiTTY, SuperPuTTY, Remote Desktop Connection Manager y tablas CSV; las contraseñas de MobaXterm, si se quiere, al llavero del sistema</li>
+          <li><strong>Servidores:</strong> un monitor de host, contenedores docker y podman, y sesiones tmux del host que está delante</li>
+          <li><strong>SSH:</strong> códigos de un solo uso desde el llavero, certificados, claves PuTTY cifradas y el paso en el que falló una conexión; un servidor X experimental para Windows, desactivado de forma predeterminada y no incluido en la versión de Microsoft Store</li>
+          <li><strong>Archivos:</strong> pausar, reanudar y reintentar, vista previa, comparación de dos carpetas, archivos como root, carpetas de archivos pequeños en un solo flujo; FTP, FTPS y S3 (<a href="https://github.com/adramelech/MyXterm/issues/474">#474</a>)</li>
+          <li><strong>Escritorio remoto:</strong> sonido y carpetas compartidas (ambos desactivados de forma predeterminada), una imagen nítida al 125&nbsp;% y otras escalas (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>), la tecla Windows (<a href="https://github.com/adramelech/MyXterm/issues/462">#462</a>), cuentas sin contraseña (<a href="https://github.com/adramelech/MyXterm/issues/471">#471</a>)</li>
+          <li><strong>Sesiones:</strong> cambiar el ancho de la barra lateral arrastrando, orden y encabezados de carpetas (<a href="https://github.com/adramelech/MyXterm/issues/448">#448</a>), un clic para ir a una pestaña abierta (<a href="https://github.com/adramelech/MyXterm/issues/466">#466</a>), búsquedas guardadas, sesiones y espacios de trabajo desde la línea de comandos (<a href="https://github.com/adramelech/MyXterm/discussions/464">#464</a>), una pregunta por el nombre de usuario (<a href="https://github.com/adramelech/MyXterm/issues/465">#465</a>)</li>
+          <li><strong>Terminal:</strong> fragmentos de comandos y un panel de comandos (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>), resaltado propio, hora de cada línea, líneas largas sin ajuste, modo de copia, sugerencias de comandos (desactivadas de forma predeterminada), todos los shells de <code>/etc/shells</code> (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>)</li>
+          <li><strong>Pestañas:</strong> arrastrar una pestaña sobre un terminal para dividir (<a href="https://github.com/adramelech/MyXterm/issues/213">#213</a>) o fuera, a su propia ventana (<a href="https://github.com/adramelech/MyXterm/issues/342">#342</a>)</li>
+          <li><strong>Aspecto y teclas:</strong> una imagen de fondo y atajos de teclado propios (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>)</li>
+          <li><strong>Los datos propios:</strong> copias de seguridad, sesiones eliminadas recientemente, sincronización a través de una carpeta propia (desactivada de forma predeterminada), modo sin conexión</li>
+          <li><strong>Correcciones:</strong> actualizaciones de las copias portátiles en Windows (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>), atajos con Alt en nano y emacs (<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>), hosts de salto que inician sesión con su propia clave (<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>), cierre de un panel en una división densa (<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>), nombres en cirílico de MobaXterm (<a href="https://github.com/adramelech/MyXterm/issues/431">#431</a>), servidores TurboVNC sin certificado (<a href="https://github.com/adramelech/MyXterm/issues/445">#445</a>)</li>
+        </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="done-0-1-5">
+        <h2 id="done-0-1-5">Hecho en 0.1.5</h2>
+        <p>Publicado el 20 de diciembre de 2026 (<a href="/es/docs/changelog#v0.1.5">notas de la versión</a>, <a href="/es/news/myxterm-0-1-5">noticia</a>).</p>
+        <ul>
+          <li><strong>Interfaz:</strong> siete idiomas más (<a href="https://github.com/adramelech/MyXterm/issues/305">#305</a>), tamaño del 100 al 200&nbsp;% (<a href="https://github.com/adramelech/MyXterm/issues/347">#347</a>), pestañas en ventanas propias (<a href="https://github.com/adramelech/MyXterm/issues/342">#342</a>), iconos para sesiones y carpetas (<a href="https://github.com/adramelech/MyXterm/issues/343">#343</a>)</li>
+          <li><strong>SSH:</strong> reenvíos guardados con una sesión y túneles que piden una contraseña o un código (<a href="https://github.com/adramelech/MyXterm/issues/335">#335</a>), algoritmos antiguos por sesión para switches antiguos (<a href="https://github.com/adramelech/MyXterm/issues/346">#346</a>), Duplicate tab sin un segundo inicio de sesión</li>
+          <li><strong>Archivos:</strong> varios archivos y carpetas completas a la vez (<a href="https://github.com/adramelech/MyXterm/issues/369">#369</a>), edición en el editor propio, una carpeta de descargas a elección (<a href="https://github.com/adramelech/MyXterm/issues/337">#337</a>)</li>
+          <li><strong>Terminal:</strong> el clic derecho copia o pega (<a href="https://github.com/adramelech/MyXterm/issues/344">#344</a>), un pegado se puede editar antes (<a href="https://github.com/adramelech/MyXterm/issues/302">#302</a>), shells de administrador marcados como ADMIN en Windows (<a href="https://github.com/adramelech/MyXterm/issues/360">#360</a>)</li>
+          <li><strong>Más:</strong> páginas web de dispositivos en una pestaña en macOS (<a href="https://github.com/adramelech/MyXterm/issues/301">#301</a>), una versión preliminar de agentes de IA por MCP en macOS y Linux (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>), paquetes de Linux para ARM de 64 bits</li>
+        </ul>
       </section>
 
       <section data-i18n="fact" aria-labelledby="done-0-1-3">
-        <h2 id="done-0-1-3">Hecho (en 0.1.3)</h2>
+        <h2 id="done-0-1-3">Hecho en 0.1.3</h2>
         <p>Lo que pidieron los usuarios tras la 0.1.2, publicado el 14 de diciembre de 2026 (<a href="/es/docs/changelog#v0.1.3">notas de la versión</a>). La mayor parte solo tiene pruebas automáticas por ahora; las notas de la versión indican qué se comprobó a mano.</p>
         <ul>
           <li><strong>Windows:</strong> la ventana se puede mover, cambiar de tamaño, minimizar y cerrar con el ratón de nuevo en Windows 10 1809 y otras versiones anteriores a la 2004 (<a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>), y la fila superior de MyXterm la mueve en todas las versiones de Windows (<a href="https://github.com/adramelech/MyXterm/issues/287">#287</a>); el texto del terminal se ve nítido cuando el suavizado de fuentes está desactivado (<a href="https://github.com/adramelech/MyXterm/issues/277">#277</a>)</li>
@@ -186,7 +229,7 @@
       </section>
 
       <section data-i18n="fact" aria-labelledby="done-0-1-2">
-        <h2 id="done-0-1-2">Hecho (en 0.1.2)</h2>
+        <h2 id="done-0-1-2">Hecho en 0.1.2</h2>
         <p>Correcciones de lo que comunicaron los usuarios tras la 0.1.0 y la 0.1.1, publicadas el 12 de diciembre de 2026 (<a href="/es/docs/changelog#v0.1.2">notas de la versión</a>).</p>
         <ul>
           <li><strong>Ratón en los programas de terminal:</strong> Midnight Commander, htop, vim y tmux reciben clics, arrastres y la rueda; con Shift pulsada se selecciona texto como antes (<a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>); comprobado a mano en Windows 11, Linux y macOS</li>
@@ -201,7 +244,7 @@
       </section>
 
       <section data-i18n="fact" aria-labelledby="done-0-1-1">
-        <h2 id="done-0-1-1">Hecho (en 0.1.1)</h2>
+        <h2 id="done-0-1-1">Hecho en 0.1.1</h2>
         <p>Una pequeña actualización de 0.1.0, publicada el 7 de diciembre de 2026 (<a href="/es/news/myxterm-0-1-1-terminal-scrollbar">noticia</a>, <a href="/es/docs/changelog#v0.1.1">notas de la versión</a>).</p>
         <ul>
           <li><strong>Barra de desplazamiento del terminal:</strong> una barra sobre el borde derecho del terminal y Shift+PgUp / Shift+PgDn para recorrer el historial de desplazamiento de página en página (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>); cubierta por pruebas automáticas, aún sin comprobar a mano en ningún sistema</li>
@@ -212,14 +255,14 @@
       </section>
 
       <section data-i18n="fact" aria-labelledby="done">
-        <h2 id="done">Hecho (en 0.1.0)</h2>
+        <h2 id="done">Hecho en 0.1.0</h2>
         <p>Lo que llegó antes de 0.1.0, versión candidata a versión candidata. Desde RC1, cada versión se prueba a mano en macOS (Apple silicon), Windows 11 / Windows Server 2022 y Linux; <a href="/es/download">la versión 0.1.0</a> lo incluye todo.</p>
         <ul>
           <li><strong>Terminal:</strong> shells locales, pestañas y paneles divididos, búsqueda en el historial de desplazamiento, una protección de pegado que pregunta antes de pegar varias líneas y, en PROD, antes de cualquier pegado con un salto de línea <span class="st st-partial">parcial</span> <span class="id">TERM-001</span> <span class="id">TERM-004</span> <span class="id">TERM-009</span></li>
           <li><strong>SSH:</strong> el OpenSSH del sistema o el motor integrado; contraseñas, MFA, claves y agente; hosts de salto; una clave de host cambiada detiene la conexión sin excepciones <span class="st st-partial">parcial</span> <span class="id">SSH-003</span> <span class="id">SSH-009</span> <span class="id">SSH-008</span></li>
           <li><strong>Archivos:</strong> un panel SFTP ligado a la conexión de su propia pestaña, un Commander de dos paneles, transferencias comprobadas con SHA-256 <span class="st st-partial">parcial</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span> <span class="id">XFER-002</span></li>
           <li><strong>Sesiones:</strong> un almacén pensado para más de 10&nbsp;000 hosts; importación desde MobaXterm (sesiones SSH), PuTTY, SecureCRT y la configuración de OpenSSH <span class="st st-partial">parcial</span> <span class="id">SESS-001</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SSH-011</span></li>
-          <li><strong>Secretos:</strong> solo en el llavero del sistema operativo, o traídos de 1Password, Bitwarden o KeePassXC cuando hacen falta <span class="st st-partial">parcial</span> <span class="id">VAULT-001</span> <span class="id">VAULT-102</span></li>
+          <li><strong>Secretos:</strong> solo en el llavero del sistema operativo <span class="st st-partial">parcial</span> <span class="id">VAULT-001</span></li>
           <li><strong>Más conexiones:</strong> túneles SSH, consolas serie, Telnet, mosh <span class="st st-partial">parcial</span> <span class="id">TUN-001</span> <span class="id">SER-001</span> <span class="id">PROTO-001</span> <span class="id">PROTO-002</span>; RDP en una pestaña integrada por defecto <span class="st st-partial">parcial</span> <span class="id">PROTO-003</span>; VNC, y RDP si se elige, en el cliente del sistema <span class="st st-partial">parcial</span> <span class="id">SESS-111</span></li>
           <li><strong>Aplicación:</strong> temas oscuro, claro y de alto contraste, la paleta de comandos, una caja de herramientas de red, búsqueda de actualizaciones (activada por defecto, se puede desactivar), modo portátil</li>
           <li><strong>Llegó el 29 de noviembre:</strong> intercambio de claves poscuántico ML-KEM en primer lugar en el motor SSH integrado <span class="st st-partial">parcial</span> <span class="id">SSH-106</span>; portapapeles desde el equipo remoto por OSC 52, con protección <span class="st st-partial">parcial</span> <span class="id">TERM-007</span>; Cmd/Ctrl-clic en direcciones web; SSH a través de SOCKS5, HTTP CONNECT y comandos proxy, también delante de hosts de salto <span class="st st-partial">parcial</span> <span class="id">SSH-010</span>; un comando en muchos hosts con vista previa, primero un host de prueba y resultados agrupados <span class="st st-partial">parcial</span> <span class="id">AUTO-002</span>; SCP para dispositivos sin SFTP, solo archivos sueltos <span class="st st-partial">parcial</span> <span class="id">SFTP-002</span></li>
@@ -236,17 +279,9 @@
         </ul>
       </section>
 
-      <section data-i18n="fact" aria-labelledby="review">
-        <h2 id="review">En revisión ahora</h2>
-        <p>Escrito y en pruebas; cada punto llega a las versiones preliminares cuando termina su revisión.</p>
-        <ul>
-          <li>Renderizado con seguimiento de cambios: el terminal solo vuelve a dibujar las filas que cambiaron (<a href="https://github.com/adramelech/MyXterm/pull/162">#162</a>)</li>
-        </ul>
-      </section>
-
       <section data-i18n="fact" aria-labelledby="feedback">
         <h2 id="feedback">A partir de lo que pidieron los usuarios</h2>
-        <p>Lo que pidieron los primeros usuarios en <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> el 1 y el 2 de diciembre de 2026, con su estado a 3 de diciembre. «Corregido» significa que el pull request está fusionado; «en curso» significa que nada de ello está todavía en una compilación. La <a href="/es/news/first-user-feedback-and-plans">noticia</a> tiene los detalles.</p>
+        <p>Lo que pidieron los primeros usuarios en <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> el 1 y el 2 de diciembre de 2026. Las cinco peticiones están corregidas. La <a href="/es/news/first-user-feedback-and-plans">noticia</a> tiene los detalles.</p>
         <ul>
           <li>Las sesiones RDP guardadas se abren en la pestaña RDP integrada, así que en un Mac ya no hace falta la aplicación de Microsoft (<a href="https://github.com/adramelech/MyXterm/discussions/89">#89</a>): corregido en <a href="https://github.com/adramelech/MyXterm/pull/93">#93</a></li>
           <li>Copiar al seleccionar, como en PuTTY, y pegado opcional con un botón del ratón (<a href="https://github.com/adramelech/MyXterm/discussions/90">#90</a>): corregido en <a href="https://github.com/adramelech/MyXterm/pull/95">#95</a></li>
@@ -256,16 +291,16 @@
         </ul>
         <p>La integración con Git (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) está prevista junto con el sistema de plugins. Hasta entonces, Git funciona en cualquier pestaña de terminal.</p>
         <h3 id="feedback-0-1">Después de 0.1.0</h3>
-        <p>Lo que pidieron los usuarios en las issues de GitHub y en los comentarios de las publicaciones de lanzamiento, con su estado al 14 de diciembre de 2026.</p>
+        <p>Lo que pidieron los usuarios en las issues de GitHub y en los comentarios de las publicaciones de lanzamiento, con su estado en la 1.0.0.</p>
         <ul>
           <li>Una barra de desplazamiento en el terminal y retroceso con Mayús+RePág / Mayús+AvPág (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): corregido en 0.1.1</li>
           <li>Los ajustes y las demás páginas de herramientas se desplazan cuando son más altas que la ventana (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): corregido en 0.1.2</li>
           <li>RDP a servidores con licencias de Escritorio remoto, y sesiones RDP y VNC en la importación de MobaXterm: corregido en 0.1.2</li>
-          <li>Reasignar atajos de teclado en los ajustes, y que Ctrl+PgUp / Ctrl+PgDn lleguen a programas como vim en lugar de cambiar de pestaña (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): Ctrl+PgUp / Ctrl+PgDn corregido en 0.1.3; reasignar atajos previsto</li>
-          <li>Un panel de historial de comandos con filtro, donde un doble clic pega un comando (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): previsto</li>
+          <li>Reasignar atajos de teclado en Settings, y que Ctrl+PgUp / Ctrl+PgDn lleguen a programas como vim en lugar de cambiar de pestaña (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): Ctrl+PgUp / Ctrl+PgDn corregido en 0.1.3; atajos propios: hecho en 1.0.0</li>
+          <li>Un panel de historial de comandos con filtro, donde un doble clic pega un comando (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): hecho en 0.1.5, y como panel lateral en 1.0.0</li>
           <li>Una carpeta o un archivo de sesiones compartido del que todo un equipo carga sus conexiones: previsto</li>
           <li>XMODEM e YMODEM para la consola serie de los equipos, junto al ZMODEM que ya funciona: previsto</li>
-          <li>Fragmentos y macros: previsto</li>
+          <li>Fragmentos de comandos: hechos en 1.0.0; las macros están previstas</li>
         </ul>
       </section>
 
@@ -289,126 +324,6 @@
         </ul>
       </section>
 
-      <section data-i18n="fact" aria-labelledby="planned-0-1-6">
-        <h2 id="planned-0-1-6">Previsto para la 0.1.6</h2>
-        <p>Este es el plan posterior a la 0.1.5. Todo lo de aquí está previsto, nada está terminado. El orden puede cambiar y los puntos pequeños pueden pasar a la 0.1.7. Ya integrado para la 0.1.6: las copias portables de Windows vuelven a poder actualizarse solas (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>) y el sitio web sirve una copia firmada de los metadatos de actualización, de modo que la comprobación de actualizaciones sigue funcionando cuando GitHub va lento o está bloqueado.</p>
-        <ol>
-          <li><strong>Importación de MobaXterm con contraseñas guardadas y rutas de claves.</strong> Es opcional. Usted escribe su contraseña maestra de MobaXterm, las contraseñas pasan directamente al llavero del sistema operativo y nada descifrado se escribe en el disco.</li>
-          <li><strong>Monitor del servidor</strong> para una sesión SSH: CPU, memoria, disco, red y procesos principales. Solo lectura; consulta datos únicamente mientras el panel está abierto.</li>
-          <li><strong>Códigos de un solo uso (TOTP y HOTP)</strong> guardados en el llavero del sistema operativo, con importación por QR. El código solo se rellena para el host al que está vinculado.</li>
-          <li><strong>Cola de transferencias</strong> con pausa, reanudación y reintento.</li>
-          <li><strong>Vista previa de archivos remotos</strong> sin descargarlos: texto, JSON, CSV e imágenes.</li>
-          <li><strong>Marcas de tiempo</strong> junto a las líneas del terminal; un clic en una IP o en host:puerto abre una sesión.</li>
-          <li><strong>Imagen de fondo y translucidez</strong> para el terminal. Desactivadas por defecto. La franja de identidad del host y las marcas PROD siempre se mantienen opacas.</li>
-          <li><strong>Importación desde Xshell y WindTerm.</strong></li>
-          <li><strong>Exportación cifrada de todos los ajustes</strong> a un solo archivo. Las contraseñas se dejan fuera salvo que marque «incluir secretos»; con la casilla marcada, quedan dentro del archivo cifrado.</li>
-          <li><strong>Barra lateral Sessions:</strong> arrastrar para cambiar el ancho (se recuerda), orden manual de carpetas y sus propios encabezados de sección (<a href="https://github.com/adramelech/MyXterm/issues/448">#448</a>).</li>
-          <li><strong>Compilaciones de Windows para ARM64</strong> y una compilación de Linux para sistemas antiguos (glibc 2.31, Ubuntu 20.04).</li>
-          <li><strong>RDP sin líneas finas ni desenfoque al 125 % y en otras escalas fraccionarias de Windows:</strong> el escritorio remoto se dibuja a su tamaño real en píxeles, uno a uno (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>).</li>
-          <li><strong>Selector de shell local:</strong> todas las shells de <code>/etc/shells</code> con su propio nombre, en una lista desplegable, con la opción de escribir una ruta de shell propia (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>).</li>
-          <li><strong>Cuentas RDP sin contraseña:</strong> una opción que indica que la contraseña vacía es intencionada (<a href="https://github.com/adramelech/MyXterm/issues/471">#471</a>). <strong>Las combinaciones con la tecla Windows</strong>, como Win+R, van al escritorio remoto mientras su pestaña tiene el foco, y una opción de menú envía Ctrl+Alt+Del (<a href="https://github.com/adramelech/MyXterm/issues/462">#462</a>).</li>
-          <li><strong>Claves de PuTTY con frase de contraseña (.ppk):</strong> MyXterm pide la frase; hoy omite esas claves.</li>
-          <li><strong>Petición de credenciales:</strong> al conectar solo con un nombre de host, MyXterm pide el usuario y la contraseña, y una sesión SSH guardada puede pedirlos cada vez (<a href="https://github.com/adramelech/MyXterm/issues/465">#465</a>).</li>
-          <li><strong>Un clic en la barra lateral Sessions</strong> lleva a la pestaña ya abierta de ese host; un doble clic abre una nueva (<a href="https://github.com/adramelech/MyXterm/issues/466">#466</a>).</li>
-          <li><strong>Pegar con el botón derecho en pestañas PROD</strong> como opción, desactivada de forma predeterminada. La comprobación de PROD sobre lo que se pega se mantiene (<a href="https://github.com/adramelech/MyXterm/issues/467">#467</a>).</li>
-          <li><strong>Abrir una sesión o un espacio de trabajo desde la línea de comandos</strong>, espacios de trabajo en la página de inicio y un ajuste para el número de elementos recientes (<a href="https://github.com/adramelech/MyXterm/discussions/464">#464</a>).</li>
-          <li><strong>Panel de comandos</strong> bajo el árbol de sesiones, desactivado de forma predeterminada: el historial de comandos de la pestaña actual con filtro (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>).</li>
-          <li><strong>Correcciones:</strong> dos o más hosts de salto con el cliente SSH del sistema (<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>), los atajos Alt+Shift en nano en Windows (<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>) y el botón de cierre con cinco o más paneles (<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>).</li>
-          <li>Correcciones de VNC para TurboVNC (<a href="https://github.com/adramelech/MyXterm/issues/445">#445</a>, <a href="https://github.com/adramelech/MyXterm/issues/422">#422</a>) y correcciones menores reportadas en GitHub.</li>
-        </ol>
-        <p>Más adelante, en la 0.1.7: panel de Docker, sincronización cifrada con su propio WebDAV o S3, bloqueo de la aplicación, icono en la bandeja y notas por sesión. Para pedir algo o informar de un error, inicie una conversación en <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> o <a href="https://github.com/adramelech/MyXterm/issues">abra una incidencia</a>.</p>
-      </section>
-
-      <section data-i18n="fact" aria-labelledby="when">
-        <h2 id="when">Qué viene y cuándo</h2>
-        <p>Todo lo de esta tabla está previsto. Las fechas son objetivos, no promesas, y pueden cambiar.</p>
-        <div class="table-wrap" role="region" aria-label="Trabajo previsto por fecha" tabindex="0">
-          <table>
-            <thead><tr><th scope="col">Cuándo (aproximado)</th><th scope="col">Qué es</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">3 de diciembre de 2026 (hecho)</th><td>RC1 (v0.1.0, versión candidata 1) está publicada, con descargas para Mac firmadas y notarizadas y un cask de Homebrew para las versiones candidatas (<a href="/es/news/release-candidate-1">noticia</a>)</td></tr>
-              <tr><th scope="row">4 de diciembre de 2026 (hecho)</th><td>RC2, RC3, RC4 y RC5 están publicadas (<a href="/es/news/release-candidate-2">RC2</a>, <a href="/es/news/release-candidate-3">RC3</a>, <a href="/es/news/release-candidate-4">RC4</a>, <a href="/es/news/release-candidate-5">RC5</a>)</td></tr>
-              <tr><th scope="row">Diciembre de 2026 (hecho)</th><td>0.1.0, la primera versión estable: las versiones candidatas se actualizan a ella por sí solas, y Homebrew <code>adramelech/tap/myxterm</code> y Scoop <code>myxterm/myxterm</code> la instalan (<a href="/es/docs/changelog#v0.1.0">notas de la versión</a>)</td></tr>
-              <tr><th scope="row">7 de diciembre de 2026 (hecho)</th><td>0.1.1: una barra de desplazamiento y Shift+PgUp / Shift+PgDn para recorrer el historial de desplazamiento del terminal, sin historial en blanco en una pestaña nueva de Windows y un control deslizante que sigue un arrastre mantenido (<a href="/es/news/myxterm-0-1-1-terminal-scrollbar">noticia</a>, <a href="/es/docs/changelog#v0.1.1">notas de la versión</a>)</td></tr>
-              <tr><th scope="row">12 de diciembre de 2026 (hecho)</th><td>0.1.2: el ratón en mc, htop, vim y tmux, los hosts de salto de <code>~/.ssh/config</code>, Follow terminal folder sin OSC 7, la importación de sesiones RDP y VNC de MobaXterm, el tamaño y la posición de la ventana, y RDP a servidores con licencias de Escritorio remoto (<a href="/es/docs/changelog#v0.1.2">notas de la versión</a>)</td></tr>
-              <tr><th scope="row">14 de diciembre de 2026 (hecho)</th><td>0.1.3: la ventana en Windows 10 1809, la vista Hosts, el panel Files y la barra lateral recordados, un selector de fuente y tus propios colores del terminal, Ctrl+C / Ctrl+V opcionales, cerrar sin la pregunta, vista previa de pegado, orden manual de las sesiones, convertirse en root tras iniciar sesión, keep-alive de RDP y VNC en una pestaña de MyXterm (<a href="/es/docs/changelog#v0.1.3">notas de la versión</a>)</td></tr>
-              <tr><th scope="row">Diciembre de 2026</th><td>MyXterm está en <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> desde el 22 de diciembre (<a href="/es/news">noticia</a>)</td></tr>
-              <tr><th scope="row">Diciembre de 2026</th><td>Una prueba de los avisos de actualización firmados dentro de la aplicación: cada versión candidata lleva integradas las claves de firma de actualizaciones (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), así que se le puede avisar de una más reciente</td></tr>
-              <tr><th scope="row">Diciembre de 2026 (hecho)</th><td>Un paquete aparte para Mac con Intel (x86_64), añadido a la versión v0.1.0; por ahora solo se ha iniciado en CI, no se ha probado a mano</td></tr>
-              <tr><th scope="row">Finales de diciembre de 2026 – enero de 2027</th><td>Paquetes de Linux para ARM64 (aarch64): Raspberry Pi 4 y 5 y otros equipos Linux ARM de 64 bits, en deb, rpm, AppImage y tar.gz, compilados y arrancados en la CI con runners ARM antes de cada versión; después, Windows on ARM. Hoy los paquetes de Linux son solo para x86_64</td></tr>
-              <tr><th scope="row">2027</th><td>El sistema de plugins <span class="st st-planned">previsto</span> <span class="id">PLUG-001</span>, y con él la integración con Git; una pantalla para la bóveda cifrada</td></tr>
-              <tr><th scope="row">Después de 0.1.0 (sin fecha todavía)</th><td>Hacia la 1.0: paquetes de Windows con firma de código y paquetes de Linux firmados; una revisión de seguridad externa; resultados de rendimiento y de pruebas de resistencia de larga duración dentro del <a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/PERFORMANCE_BUDGET.md">presupuesto de rendimiento</a>; una actualización instalada desde dentro de la aplicación, probada en todos los sistemas; y unas cuatro semanas de uso público de una versión estable sin ningún error crítico o grave abierto</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section data-i18n="fact" aria-labelledby="next">
-        <h2 id="next">Próximo</h2>
-        <p>Lo que impide a la mayoría pasarse a MyXterm. Nada de esto ha empezado.</p>
-        <ul>
-          <li>Llaves de hardware FIDO2, certificados SSH y tarjetas inteligentes <span class="st st-planned">previsto</span> <span class="id">SSH-007</span> <span class="id">SSH-006</span> <span class="id">SSH-105</span></li>
-          <li>Edición masiva, importación y exportación CSV, copias de seguridad automáticas <span class="st st-planned">previsto</span> <span class="id">SESS-007</span> <span class="id">APP-104</span></li>
-          <li>Importación completa de MobaXterm: todos los tipos de sesión, y las contraseñas guardadas solo si usted lo acepta <span class="st st-planned">previsto</span> <span class="id">VAULT-103</span></li>
-          <li>Compatibilidad con lectores de pantalla <span class="st st-planned">previsto</span> <span class="id">TERM-013</span></li>
-          <li>Cifras de rendimiento que usted puede reproducir <span class="st st-planned">previsto</span> <span class="id">BENCH-001</span></li>
-        </ul>
-      </section>
-
-      <section data-i18n="fact" aria-labelledby="later">
-        <h2 id="later">Más adelante (sin fechas)</h2>
-        <p>Todo lo de aquí está previsto, sin fecha y sin promesas. Lo construimos poco a poco, en el orden en que lo pide la gente. Todo seguirá siendo gratuito, sin cuenta, sin nube obligatoria y sin telemetría; lo que use una red está desactivado hasta que lo active.</p>
-        <h3>Escritorio remoto</h3>
-        <ul>
-          <li>Un cliente VNC integrado en una pestaña <span class="st st-in_progress">en curso</span> <span class="id">PROTO-004</span>: se abre por defecto desde la 0.1.3; todavía no hay portapapeles, transferencia de archivos ni contraseña VNC recordada</li>
-          <li>Sesiones de Apple Remote Desktop (compartir pantalla) <span class="st st-planned">previsto</span> <span class="id">PROTO-109</span></li>
-          <li>Redirección de dispositivos en RDP: sonido del equipo remoto, micrófono, carpetas locales como unidades e impresoras; cada una desactivada por defecto, elegida por sesión y visible mientras está activa. Mientras tanto, si necesita sonido, elija la app RDP del sistema en Ajustes <span class="st st-planned">previsto</span> <span class="id">PROTO-107</span></li>
-        </ul>
-        <h3>Más protocolos y transferencia de archivos</h3>
-        <ul>
-          <li>SCP como opción normal, no solo como alternativa para dispositivos sin SFTP <span class="st st-partial">parcial</span> <span class="id">SFTP-002</span></li>
-          <li>FTP y FTPS en el panel de archivos (el motor existe, el panel aún no lo usa) <span class="st st-partial">parcial</span> <span class="id">PROTO-006</span></li>
-          <li>WebDAV <span class="st st-planned">previsto</span> <span class="id">PROTO-110</span></li>
-          <li>Almacenamiento compatible con S3 <span class="st st-planned">previsto</span> <span class="id">PROTO-007</span></li>
-          <li>WinRM (PowerShell remoto) <span class="st st-planned">previsto</span> <span class="id">PROTO-111</span></li>
-        </ul>
-        <h3>Contenedores y virtualización</h3>
-        <ul>
-          <li>Docker: contenedores, registros, exec y reenvío de puertos <span class="st st-planned">previsto</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span></li>
-          <li>Kubernetes: pods, registros, exec y reenvío de puertos <span class="st st-planned">previsto</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span></li>
-          <li>Proxmox, Hyper-V y VMware: inventario y consolas <span class="st st-planned">previsto</span> <span class="id">VIRT-001</span></li>
-        </ul>
-        <h3>Bases de datos</h3>
-        <ul>
-          <li>Un cliente de bases de datos para PostgreSQL, MySQL y MariaDB, SQL Server, Oracle, ClickHouse y MongoDB, a través de túneles SSH <span class="st st-planned">previsto</span> <span class="id">DB-001</span></li>
-        </ul>
-        <h3>Información del servidor y herramientas</h3>
-        <ul>
-          <li>Un monitor de recursos de un servidor conectado: CPU, memoria, red y los procesos principales <span class="st st-planned">previsto</span> <span class="id">MON-001</span></li>
-          <li>Más herramientas de red: MTR, inspección TLS, una calculadora de subredes y registros DNS (ping, traceroute, consulta DNS, comprobación de puertos y Wake-on-LAN ya existen) <span class="st st-partial">parcial</span> <span class="id">TOOL-001</span></li>
-          <li>Un escáner de red y de puertos <span class="st st-planned">previsto</span> <span class="id">TOOL-101</span></li>
-          <li>Un servidor TFTP <span class="st st-planned">previsto</span> <span class="id">SRV-001</span></li>
-          <li>Un editor integrado y una vista de diferencias <span class="st st-planned">previsto</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span></li>
-        </ul>
-        <h3>Extensibilidad</h3>
-        <ul>
-          <li>Plugins: aislados, en un entorno restringido y basados en capacidades (WebAssembly es el candidato principal), primero con Git <span class="st st-planned">previsto</span> <span class="id">PLUG-001</span></li>
-          <li>Un lanzador de línea de comandos, disparadores por salida y una interfaz de scripts <span class="st st-planned">previsto</span> <span class="id">API-101</span> <span class="id">AUTO-101</span></li>
-          <li>Un cliente REST y HTTP <span class="st st-planned">previsto</span> <span class="id">HTTP-001</span></li>
-          <li>Integración con editores: plugins para IDE <span class="st st-planned">previsto</span> <span class="id">IDE-001</span></li>
-        </ul>
-        <h3>Dispositivos y equipos</h3>
-        <ul>
-          <li>Apps móviles para iOS y Android <span class="st st-planned">previsto</span> <span class="id">MOB-001</span></li>
-          <li>Sincronización opcional con cifrado de extremo a extremo en el almacenamiento que elija, nunca una cuenta nuestra; también sincronización mediante archivos o git que usted controla <span class="st st-planned">previsto</span> <span class="id">SYNC-001</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span></li>
-          <li>Transferencia directa de dispositivo a dispositivo <span class="st st-planned">previsto</span> <span class="id">XFER-104</span></li>
-          <li>Compartir conexiones en equipo, sin compartir secretos <span class="st st-planned">previsto</span> <span class="id">TEAM-001</span></li>
-          <li>Inicio de sesión único (SAML y OIDC) con su propio proveedor de identidad <span class="st st-planned">previsto</span> <span class="id">ENT-103</span></li>
-          <li>Grabación de sesiones y auditoría del acceso privilegiado <span class="st st-planned">previsto</span> <span class="id">REC-001</span> <span class="id">ENT-104</span></li>
-          <li>La aplicación en los idiomas de este sitio <span class="st st-partial">parcial</span> <span class="id">APP-111</span></li>
-        </ul>
-      </section>
-
       <section data-i18n="fact" aria-labelledby="wont">
         <h2 id="wont">Lo que no haremos</h2>
         <ul>
@@ -420,7 +335,7 @@
       </section>
 
       <h2 id="matters">Cuéntenos qué le importa</h2>
-      <p>¿Le falta algo que usa a diario? Abra un hilo en <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> o <a href="https://github.com/adramelech/MyXterm/issues">abra una incidencia</a> y cuente para qué lo necesita. La <a href="/es/docs/roadmap">hoja de ruta por hitos</a> y la <a href="/es/docs/features">lista de funciones</a> tienen los detalles.</p>
+      <p>¿Falta algo que se usa a diario? Se puede abrir un hilo en <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> o <a href="https://github.com/adramelech/MyXterm/issues">abrir una incidencia</a> y contar para qué se necesita. La <a href="/es/docs/roadmap">hoja de ruta por hitos</a> y el <a href="/es/docs/features">Estado de las funciones por ID</a> tienen los detalles.</p>
     </div>
   </main>
   <footer class="site-footer">
@@ -431,12 +346,13 @@
           <h2 class="footer-h">Sitio</h2>
           <ul>
             <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/features">Funciones</a></li>
             <li><a href="/es/docs/">Documentación</a></li>
             <li><a href="/es/alternatives">Comparativa</a></li>
             <li><a href="/es/free">Gratuito para siempre</a></li>
             <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/articles/mobaxterm-for-mac">Alternativas a MobaXterm para Mac comparadas</a></li>
             <li><a href="/es/docs/guides/">Guías</a></li>
-            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
             <li><a href="/es/faq">Preguntas frecuentes</a></li>
             <li><a href="/es/news">Noticias</a></li>
             <li><a href="/es/docs/changelog">Notas de la versión</a></li>
@@ -467,7 +383,7 @@
       <p>© 2026 Pavel Stegnii y colaboradores de MyXterm · Licencia <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desarrollado por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated" data-content="9cb88fc9a5ba">Última actualización: <time datetime="2026-12-23">23/12/2026</time></p>
+      <p class="updated footer-updated" data-content="6c0f04b2359a">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

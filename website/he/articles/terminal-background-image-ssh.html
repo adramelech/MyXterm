@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>תמונת רקע במסוף SSH, לכל שרת | MyXterm</title>
+  <meta name="description" content="איך לשים תמונה מאחורי מסוף SSH ב־iTerm2, Windows Terminal, kitty ו־MyXterm, אחת לכל שרת, ולשמור על טקסט קריא.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/terminal-background-image-ssh">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/terminal-background-image-ssh">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/terminal-background-image-ssh">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="תמונת רקע במסוף SSH, לכל שרת | MyXterm">
+  <meta property="og:description" content="איך לשים תמונה מאחורי מסוף SSH ב־iTerm2, Windows Terminal, kitty ו־MyXterm, אחת לכל שרת, ולשמור על טקסט קריא.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/terminal-background-image-ssh">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="תמונת רקע במסוף SSH, לכל שרת | MyXterm">
+  <meta name="twitter:description" content="איך לשים תמונה מאחורי מסוף SSH ב־iTerm2, Windows Terminal, kitty ו־MyXterm, אחת לכל שרת, ולשמור על טקסט קריא.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "תמונת רקע לכל שרת", "item": "https://myxterm.org/he/articles/terminal-background-image-ssh"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "תמונת רקע במסוף ה־SSH שלכם, ותמונה אחרת לכל שרת", "description": "איך לשים תמונה מאחורי מסוף SSH ב־iTerm2, Windows Terminal, kitty ו־MyXterm, אחת לכל שרת, ולשמור על טקסט קריא.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/terminal-background-image-ssh", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "אפשר רקע אחר לכל שרת SSH?", "acceptedAnswer": {"@type": "Answer", "text": "כן. השתמשו בפרופיל אחד לכל שרת ב־iTerm2 או ב־Windows Terminal, הפעילו את kitty עם אפשרות background_image משלה לכל host, או בחרו Own image בהגדרות ה־session ב־MyXterm."}}, {"@type": "Question", "name": "האם תמונת רקע מאטה את המסוף?", "acceptedAnswer": {"@type": "Answer", "text": "היא מוסיפה תמונה אחת לציור מאחורי הטקסט, ואת הזיכרון שהיא תופסת. לא מדדנו את ההבדל ב־MyXterm. אם הגלילה מרגישה איטית יותר, נסו קובץ קטן יותר או כבו את התמונה."}}, {"@type": "Question", "name": "איך מחזירים לטקסט קריאות?", "acceptedAnswer": {"@type": "Answer", "text": "קודם הנמיכו את העוצמה: opacity ב־Windows Terminal, blending ב־iTerm2, tint גבוה יותר ב־kitty, Faint ב־MyXterm. אם זה לא מספיק, בחרו תמונה כהה יותר עם פחות פרטים."}}, {"@type": "Question", "name": "האם השרת יכול להחליף את תמונת הרקע שלי?", "acceptedAnswer": {"@type": "Answer", "text": "ב־MyXterm לא: רק אתם בוחרים את התמונה, ב־Settings או ב־session. ל־iTerm2 יש escape code שמגדיר את תמונת הרקע מתוך פלט של תוכנה, והוא מבקש מכם לאשר בפעם הראשונה."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/terminal-background-image-ssh" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/terminal-background-image-ssh" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/terminal-background-image-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/terminal-background-image-ssh" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/terminal-background-image-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/terminal-background-image-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/terminal-background-image-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/terminal-background-image-ssh" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/terminal-background-image-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואות</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 מתוכננת ל־27 בדצמבר 2026. הדפים כאן כבר מתארים אותה. עד אז אפשר להוריד את 0.1.5, שעדיין אין בה את כל מה שמוצג כאן.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / תמונת רקע לכל שרת</p>
+      <article class="doc guide">
+      <h1>תמונת רקע במסוף ה־<bdi dir="ltr">SSH</bdi> שלכם, ותמונה אחרת לכל שרת</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-26">26.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>בקצרה.</strong> <bdi dir="ltr">iTerm2</bdi>, <bdi dir="ltr">Windows Terminal</bdi>, <bdi dir="ltr">kitty</bdi> ו־<bdi dir="ltr">MyXterm</bdi> יכולים כולם להציג תמונה מאחורי הטקסט. כדי להבדיל בין שרתים, קשרו את התמונה לחיבור: פרופיל לכל <bdi dir="ltr">host</bdi> ב־<bdi dir="ltr">iTerm2</bdi> או ב־<bdi dir="ltr">Windows Terminal</bdi>, אפשרות בשורת הפקודה ב־<bdi dir="ltr">kitty</bdi>, או תמונה משלו ל־<bdi dir="ltr">session</bdi> ב־<bdi dir="ltr">MyXterm</bdi>. שמרו על עוצמה של 10 עד 20% והשאירו את <bdi dir="ltr">production</bdi> בלי תמונה.</p>
+      </div>
+
+      <p>תמונה במסוף היא בעיקר קישוט, עד שיש לכם שמונה לשוניות <bdi dir="ltr">SSH</bdi> שנראות אותו דבר. מפה שקטה, תמונה של מסד או לוגו לכל אתר אומרים לכם איפה אתם לפני שקראתם את ה־<bdi dir="ltr">prompt</bdi>. הדף הזה מראה את ההגדרה בכל מסוף, את הגרסה שלה לכל שרת, ואיך לשמור על טקסט קל לקריאה.</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-anime-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-anime-dark.webp"><img src="/assets/shots1120/v1-background-anime-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="מסוף SSH ב־MyXterm עם ציור אנימה עמום מאחורי הטקסט: מנהל מערכת עם ספל ליד חלון בלילה, לצד ארון שרתים וחתול ישן."></picture></a><figcaption>תמונה מאחורי <bdi dir="ltr">session</bdi> של <bdi dir="ltr">SSH</bdi> ב־<bdi dir="ltr">MyXterm</bdi>. הציור נוצר לדף הזה ואינו חלק מהתוכנה: אתם בוחרים קובץ תמונה משלכם. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#settings">ההגדרה בכל מסוף</a></li><li><a href="#per-server">תמונה אחת לכל שרת</a></li><li><a href="#readable">שמירה על טקסט קריא</a></li><li><a href="#myxterm">איך <bdi dir="ltr">MyXterm</bdi> עושה את זה</a></li><li><a href="#prod">למה ל־<bdi dir="ltr">PROD</bdi> אין תמונה</a></li><li><a href="#which">במה להשתמש</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="settings">איפה ההגדרה</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">מסוף</th><th scope="col">הגדרה</th><th scope="col">איך התמונה ממלאת את החלון</th><th scope="col">איך להחליש אותה</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">iTerm2</bdi> <a class="src" href="#s-iterm">[1]</a></th><td data-label="הגדרה"><bdi dir="ltr">Settings</bdi> › <bdi dir="ltr">Profiles</bdi> › <bdi dir="ltr">Window</bdi> › <bdi dir="ltr">Background Image</bdi></td><td data-label="איך התמונה ממלאת את החלון"><bdi dir="ltr">Stretch</bdi>, <bdi dir="ltr">Tile</bdi>, <bdi dir="ltr">Scale to Fill</bdi>, <bdi dir="ltr">Scale to Fit</bdi></td><td data-label="איך להחליש אותה">מחוון ה־<bdi dir="ltr">blending</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Windows Terminal</bdi> <a class="src" href="#s-wt">[2]</a></th><td data-label="הגדרה"><code>backgroundImage</code> בפרופיל</td><td data-label="איך התמונה ממלאת את החלון"><code>backgroundImageStretchMode</code>: <code>none</code>, <code>fill</code>, <code>uniform</code>, <code>uniformToFill</code></td><td data-label="איך להחליש אותה"><code>backgroundImageOpacity</code>, מ־0 עד 1</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">kitty</bdi> <a class="src" href="#s-kitty">[3]</a></th><td data-label="הגדרה"><code>background_image</code> ב־<code>kitty.conf</code></td><td data-label="איך התמונה ממלאת את החלון"><code>background_image_layout</code>: <code>tiled</code> (ברירת המחדל), <code>scaled</code>, <code>cscaled</code> ואחרים</td><td data-label="איך להחליש אותה"><code>background_tint</code></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">MyXterm</bdi> <a class="src" href="#s-mx">[11]</a></th><td data-label="הגדרה"><bdi dir="ltr">Settings</bdi> › <bdi dir="ltr">Terminal</bdi> › <bdi dir="ltr">Background image</bdi></td><td data-label="איך התמונה ממלאת את החלון"><bdi dir="ltr">Fill</bdi>, <bdi dir="ltr">Fit</bdi>, <bdi dir="ltr">Tile</bdi></td><td data-label="איך להחליש אותה">עוצמה: <bdi dir="ltr">faint</bdi>, <bdi dir="ltr">medium</bdi>, <bdi dir="ltr">strong</bdi></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="per-server">תמונה אחרת לכל שרת</h2>
+      <h3><bdi dir="ltr">Windows Terminal</bdi></h3>
+      <p>צרו פרופיל אחד לכל שרת. ההגדרה <code>commandline</code> יכולה להפעיל <code>ssh</code> ישירות <a class="src" href="#s-wtssh">[4]</a>, וכל פרופיל מקבל תמונה משלו:</p>
+      <pre data-i18n="skip"><code>{
+    "name": "web01 (staging)",
+    "commandline": "ssh admin@web01.example.com",
+    "backgroundImage": "C:\\Users\\me\\Pictures\\terminal\\staging.png",
+    "backgroundImageOpacity": 0.15,
+    "backgroundImageStretchMode": "uniformToFill"
+}</code></pre>
+      <h3><bdi dir="ltr">iTerm2</bdi></h3>
+      <p>צרו פרופיל לכל שרת או לכל אתר והגדירו לו תמונה. <bdi dir="ltr">Automatic Profile Switching</bdi> יכול אז להחליף את הפרופיל לפי שם ה־<bdi dir="ltr">host</bdi>, למשל <code>*.lab.example.com</code>. זה תלוי בכך שה־<bdi dir="ltr">shell integration</bdi> של <bdi dir="ltr">iTerm2</bdi> מותקן בכל מכונה ובכל חשבון שבהם משתמשים בזה; איפה שאי אפשר להתקין אותו, <bdi dir="ltr">trigger</bdi> על ה־<bdi dir="ltr">prompt</bdi> יכול לעשות אותו דבר <a class="src" href="#s-itermaps">[5]</a>.</p>
+      <h3><bdi dir="ltr">kitty</bdi></h3>
+      <p>כל הגדרה אפשר לתת בשורת הפקודה עם <code>-o</code> <a class="src" href="#s-kittyinv">[6]</a>, ולכן מספיק <bdi dir="ltr">alias</bdi> לכל שרת:</p>
+      <pre data-i18n="skip"><code>kitty -o background_image=$HOME/Pictures/staging.png \
+      -o background_image_layout=cscaled \
+      -o background_tint=0.9 ssh admin@web01.example.com</code></pre>
+      <p>כש־<bdi dir="ltr">remote control</bdi> פעיל, <code>kitten @ set-background-image</code> מחליף את התמונה בחלון פתוח, והערך המיוחד <code>none</code> מסיר אותה <a class="src" href="#s-kittyrc">[7]</a>. אם צבע מספיק, ה־<code>ssh</code> <bdi dir="ltr">kitten</bdi> של <bdi dir="ltr">kitty</bdi> מגדיר <code>color_scheme</code> לפי תבנית <code>hostname</code> <a class="src" href="#s-kittyssh">[8]</a>.</p>
+
+      <h2 id="readable">שמירה על טקסט קריא</h2>
+      <ul>
+      <li><strong>התחילו בעוצמה של 10 עד 15%</strong> והעלו רק אם לא רואים את התמונה בכלל. ב־<bdi dir="ltr">kitty</bdi>, יותר <bdi dir="ltr">tint</bdi> פירושו פחות תמונה: התחילו ב־0.9.</li>
+      <li><strong>בדקו עם פלט אמיתי.</strong> הריצו <code>ls --color</code>, פתחו <bdi dir="ltr">log</bdi> עם <code>less</code> והסתכלו על הצבעים העמומים. טקסט כחול כהה ואפור נעלם ראשון.</li>
+      <li><strong>העדיפו תמונות שקטות.</strong> צורות גדולות ומעט ניגודיות עובדות. תמונות עם פרטים עדינים מתחרות באותיות באותו גודל.</li>
+      <li><strong>הכירו אמת מידה.</strong> כללי הנגישות לאינטרנט דורשים יחס ניגודיות של 4.5 ל־1 לפחות לטקסט רגיל <a class="src" href="#s-wcag">[10]</a>. מדדו את הנקודה הבהירה ביותר בתמונה מול צבע הטקסט שלכם, לא את הממוצע.</li>
+      <li><strong>אל תסמכו על התמונה לבדה.</strong> היא לא אומרת כלום בצילום מסך של טקסט, ב־<bdi dir="ltr">log</bdi> או לעמית שמשתמש בלקוח אחר. השאירו את שם ה־<bdi dir="ltr">host</bdi> ב־<bdi dir="ltr">prompt</bdi>.</li>
+      </ul>
+
+      <h2 id="myxterm">תמונות רקע ב־<bdi dir="ltr">MyXterm</bdi></h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא לקוח <bdi dir="ltr">SSH</bdi> ומנהל חיבורים חינמי בקוד פתוח <bdi dir="ltr">(Apache-2.0)</bdi> ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">Linux</bdi>. כל מה שלמטה קיים בגרסה 1.0.0.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-split-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-split-dark.webp"><img src="/assets/shots1120/v1-background-split-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="שתי חלוניות SSH זו לצד זו ב־MyXterm, לכל אחת תמונה חלשה אחרת מאחורי הטקסט."></picture></a><figcaption>שני <bdi dir="ltr">sessions</bdi> בלשונית אחת, לכל אחד תמונה משלו. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <ul data-i18n="fact">
+      <li><strong>לכל ה־<bdi dir="ltr">sessions</bdi>:</strong> <bdi dir="ltr">Settings</bdi> › <bdi dir="ltr">Terminal</bdi> › <bdi dir="ltr">Background image</bdi> › <bdi dir="ltr">Choose</bdi>…</li>
+      <li><strong>ל־<bdi dir="ltr">session</bdi> אחד:</strong> <bdi dir="ltr">Edit session</bdi> › <bdi dir="ltr">Terminal</bdi> › <bdi dir="ltr">Background image</bdi>. <q><bdi dir="ltr">As in Settings</bdi></q> הוא המצב הרגיל, <q><bdi dir="ltr">None</bdi></q> משאיר את ה־<bdi dir="ltr">session</bdi> בלי תמונה, ו־<q><bdi dir="ltr">Own image</bdi></q> נותן לו תמונה משלו. היא הולכת עם ה־<bdi dir="ltr">session</bdi> לכל לשונית, חלונית מפוצלת וחלון, גם אחרי הפעלה מחדש.</li>
+      <li><strong>קריא לפי כלל.</strong> גם <q><bdi dir="ltr">Strong</bdi></q> מוחלש ככל שהטקסט דורש, על כל תמונה ובכל ערכת צבעים.</li>
+      <li><strong>קבצים:</strong> <bdi dir="ltr">PNG</bdi>, <bdi dir="ltr">JPEG</bdi>, <bdi dir="ltr">GIF</bdi> (התמונה הראשונה שבו), <bdi dir="ltr">WebP</bdi> ו־<bdi dir="ltr">BMP</bdi>, עד <bdi dir="ltr">16 MB</bdi> ו־40 מגה־פיקסל. תמונה משלו של <bdi dir="ltr">session</bdi> חייבת להיות במחשב הזה, לא בשיתוף רשת. <bdi dir="ltr">MyXterm</bdi> שומר רק את הנתיב, ולכן קובץ שמועבר או נמחק נעלם גם מהמסוף.</li>
+      <li><strong>לא עובר איתם.</strong> לא ייבוא ולא סנכרון מעבירים תמונה למחשב אחר. בלשוניות <bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi> אין תמונה.</li>
+      </ul>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-settings-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-settings-dark.webp"><img src="/assets/shots1120/v1-background-settings-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="השורה Background image בהגדרות המסוף של MyXterm, עם אפשרויות הגודל והעוצמה."></picture></a><figcaption>גודל ועוצמה ב־<bdi dir="ltr">Settings</bdi>. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <p data-i18n="fact">כללי הניגודיות ו־<bdi dir="ltr">production</bdi> מכוסים בבדיקות אוטומטיות. המחיר של תמונה גדולה במהירות הציור לא נמדד.</p>
+
+      <h2 id="prod">למה אין תמונה ב־<bdi dir="ltr">PROD</bdi></h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> אף פעם לא מצייר תמונה מאחורי <bdi dir="ltr">session</bdi> שמסומן <bdi dir="ltr">PROD</bdi>, מאחורי מסוף שנצבע לפי הסביבה שלו או בצבע משלו, או בערכת הניגודיות הגבוהה. מסוף של <bdi dir="ltr">production</bdi> צריך להיראות כמו שום דבר אחר על המסך. אם ל־<bdi dir="ltr">staging</bdi> יש הר ול־<bdi dir="ltr">production</bdi> יש הר קצת אחר, התמונה מגדילה את הסיכוי לטעות.</p>
+      <p>אותו כלל עובד בכל מסוף: תמונות ל־<bdi dir="ltr">lab</bdi> ול־<bdi dir="ltr">staging</bdi>, ורקע חלק בצבע חזק ל־<bdi dir="ltr">production</bdi>. עוד על כך ב<a href="/he/articles/wrong-production-server-ssh">איך להימנע מהרצת פקודה בשרת הלא נכון</a>.</p>
+
+      <h2 id="which">במה להשתמש</h2>
+      <p>אם אתם כבר חיים ב־<bdi dir="ltr">iTerm2</bdi>, ב־<bdi dir="ltr">kitty</bdi> או ב־<bdi dir="ltr">Windows Terminal</bdi>, הישארו שם: כל אחד מהם נותן שליטה עדינה יותר בתמונה משלוש העוצמות של <bdi dir="ltr">MyXterm</bdi>, ו־<bdi dir="ltr">iTerm2</bdi> אפילו יכול להחליף בסבב תמונות מתיקייה. <bdi dir="ltr">MyXterm</bdi> מתאים כשהתמונה צריכה להיות שייכת לחיבור שמור, לצד המפתחות, הקבצים וה־<bdi dir="ltr">tunnels</bdi> שלו. ההגדרה מתוארת עבור <a href="/he/articles/myxterm-on-macos"><bdi dir="ltr">Mac</bdi></a>, <a href="/he/articles/myxterm-on-windows"><bdi dir="ltr">Windows</bdi></a> ו־<a href="/he/articles/myxterm-on-linux"><bdi dir="ltr">Linux</bdi></a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/docs/features">יכולות וסטטוס</a></p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-1">
+        <h3 id="faq-tbis-1">אפשר רקע אחר לכל שרת <bdi dir="ltr">SSH</bdi>?</h3>
+        <p>כן. השתמשו בפרופיל אחד לכל שרת ב־<bdi dir="ltr">iTerm2</bdi> או ב־<bdi dir="ltr">Windows Terminal</bdi>, הפעילו את <bdi dir="ltr">kitty</bdi> עם אפשרות <bdi dir="ltr">background_image</bdi> משלה לכל <bdi dir="ltr">host</bdi>, או בחרו <bdi dir="ltr">Own image</bdi> בהגדרות ה־<bdi dir="ltr">session</bdi> ב־<bdi dir="ltr">MyXterm</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-2">
+        <h3 id="faq-tbis-2">האם תמונת רקע מאטה את המסוף?</h3>
+        <p>היא מוסיפה תמונה אחת לציור מאחורי הטקסט, ואת הזיכרון שהיא תופסת. לא מדדנו את ההבדל ב־<bdi dir="ltr">MyXterm</bdi>. אם הגלילה מרגישה איטית יותר, נסו קובץ קטן יותר או כבו את התמונה.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-3">
+        <h3 id="faq-tbis-3">איך מחזירים לטקסט קריאות?</h3>
+        <p>קודם הנמיכו את העוצמה: <bdi dir="ltr">opacity</bdi> ב־<bdi dir="ltr">Windows Terminal</bdi>, <bdi dir="ltr">blending</bdi> ב־<bdi dir="ltr">iTerm2</bdi>, <bdi dir="ltr">tint</bdi> גבוה יותר ב־<bdi dir="ltr">kitty</bdi>, <bdi dir="ltr">Faint</bdi> ב־<bdi dir="ltr">MyXterm</bdi>. אם זה לא מספיק, בחרו תמונה כהה יותר עם פחות פרטים.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tbis-4">
+        <h3 id="faq-tbis-4">האם השרת יכול להחליף את תמונת הרקע שלי?</h3>
+        <p>ב־<bdi dir="ltr">MyXterm</bdi> לא: רק אתם בוחרים את התמונה, ב־<bdi dir="ltr">Settings</bdi> או ב־<bdi dir="ltr">session</bdi>. ל־<bdi dir="ltr">iTerm2</bdi> יש <bdi dir="ltr">escape code</bdi> שמגדיר את תמונת הרקע מתוך פלט של תוכנה, והוא מבקש מכם לאשר בפעם הראשונה <a class="src" href="#s-itermesc">[9]</a>.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">הכול נקרא ב־26 בדצמבר 2026. ה־<bdi dir="ltr">hosts</bdi> והכתובות בדוגמאות הם כתובות תיעוד ו־<code>example.com</code>. העובדות על <bdi dir="ltr">MyXterm</bdi> לקוחות מה־<bdi dir="ltr">changelog</bdi>, מהמדריך למשתמש ומ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> של גרסה 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-iterm">התיעוד של <bdi dir="ltr">iTerm2</bdi>, הגדרות חלון בפרופיל: <a href="https://iterm2.com/documentation-preferences-profiles-window.html"><bdi dir="ltr">iterm2.com/documentation-preferences-profiles-window.html</bdi></a></li>
+        <li id="s-wt"><bdi dir="ltr">Microsoft Learn</bdi>, הגדרות המראה של <bdi dir="ltr">Windows Terminal</bdi>: <a href="https://learn.microsoft.com/en-us/windows/terminal/customize-settings/profile-appearance"><bdi dir="ltr">learn.microsoft.com/en-us/windows/terminal/customize-settings/profile-appearance</bdi></a></li>
+        <li id="s-kitty">הגדרות <bdi dir="ltr">kitty</bdi>, <code>background_image</code> ו־<code>background_tint</code>: <a href="https://sw.kovidgoyal.net/kitty/conf/"><bdi dir="ltr">sw.kovidgoyal.net/kitty/conf</bdi></a></li>
+        <li id="s-wtssh"><bdi dir="ltr">Microsoft Learn</bdi>, <bdi dir="ltr">SSH</bdi> ב־<bdi dir="ltr">Windows Terminal</bdi>: <a href="https://learn.microsoft.com/en-us/windows/terminal/tutorials/ssh"><bdi dir="ltr">learn.microsoft.com/en-us/windows/terminal/tutorials/ssh</bdi></a></li>
+        <li id="s-itermaps">התיעוד של <bdi dir="ltr">iTerm2</bdi>, <bdi dir="ltr">Automatic Profile Switching</bdi>: <a href="https://iterm2.com/documentation-automatic-profile-switching.html"><bdi dir="ltr">iterm2.com/documentation-automatic-profile-switching.html</bdi></a></li>
+        <li id="s-kittyinv"><bdi dir="ltr">kitty</bdi>, אפשרויות שורת הפקודה (<code>--override</code>): <a href="https://sw.kovidgoyal.net/kitty/invocation/"><bdi dir="ltr">sw.kovidgoyal.net/kitty/invocation</bdi></a></li>
+        <li id="s-kittyrc"><bdi dir="ltr">kitty</bdi>, <code>set-background-image</code>: <a href="https://sw.kovidgoyal.net/kitty/remote-control/"><bdi dir="ltr">sw.kovidgoyal.net/kitty/remote-control</bdi></a></li>
+        <li id="s-kittyssh"><bdi dir="ltr">kitty</bdi>, ה־<code>ssh</code> <bdi dir="ltr">kitten</bdi>: <a href="https://sw.kovidgoyal.net/kitty/kittens/ssh/"><bdi dir="ltr">sw.kovidgoyal.net/kitty/kittens/ssh</bdi></a></li>
+        <li id="s-itermesc">התיעוד של <bdi dir="ltr">iTerm2</bdi>, <bdi dir="ltr">escape codes</bdi>: <a href="https://iterm2.com/documentation-escape-codes.html"><bdi dir="ltr">iterm2.com/documentation-escape-codes.html</bdi></a></li>
+        <li id="s-wcag"><bdi dir="ltr">W3C</bdi>, להבין ניגודיות (מינימום): <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"><bdi dir="ltr">w3.org/WAI/WCAG22/Understanding/contrast-minimum.html</bdi></a></li>
+        <li id="s-mx">מדריך המשתמש של <bdi dir="ltr">MyXterm</bdi>, תמונת רקע: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/BACKGROUND_IMAGE.md"><bdi dir="ltr">docs/user/BACKGROUND_IMAGE.md</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-26">26.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/terminal-background-image-ssh" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/terminal-background-image-ssh" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/terminal-background-image-ssh" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/terminal-background-image-ssh" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/terminal-background-image-ssh" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/terminal-background-image-ssh" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/terminal-background-image-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/terminal-background-image-ssh" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/terminal-background-image-ssh" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/terminal-background-image-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין לא נבדק על ידי דובר עברית שפת אם. אפשר לעזור לשפר אותו ב־GitHub: <a href="/he/docs/contributing#translations">איך לעזור בתרגום</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-26">26.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

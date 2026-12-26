@@ -38,7 +38,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MyXterm sur Mac&nbsp;: une session SSH divisée en deux volets à côté du panneau Files (SFTP).">
+  <meta property="og:image:alt" content="MyXterm sur Mac&nbsp;: l’arborescence des sessions, un terminal SSH et le panneau Files (SFTP) dans une seule fenêtre.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Modèle de sécurité du client SSH | Doc MyXterm">
   <meta name="twitter:description" content="Principes de sécurité de MyXterm, règles de sécurité en production et marche à suivre pour signaler une vulnérabilité.">
@@ -55,6 +55,7 @@
       <a class="wordmark" href="/fr/">MyXterm</a>
       <nav class="site-nav" aria-label="Navigation principale">
         <ul>
+          <li><a href="/fr/features">Fonctions</a></li>
           <li><a href="/fr/docs/" aria-current="true">Docs</a></li>
           <li><a href="/fr/articles/">Articles</a></li>
           <li><a href="/fr/alternatives">Comparer</a></li>
@@ -67,23 +68,24 @@
       <button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Langue: Français FR"><span class="lang-name" lang="fr">Français</span><span class="lang-code" aria-hidden="true">FR</span></summary><nav aria-label="Langue"><a class="lang-link" href="/docs/security" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/docs/security" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/docs/security" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/security" hreflang="es" lang="es">Español</a><a class="lang-link" href="/he/docs/security" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/docs/security" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/security" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/security" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/docs/security" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/fr/download">Télécharger</a>
-      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation principale (mobile)"><a href="/fr/docs/">Docs</a><a href="/fr/articles/">Articles</a><a href="/fr/alternatives">Comparer</a><a href="/fr/faq">FAQ</a><a href="/fr/roadmap">Feuille de route</a><a href="/fr/news">Actualités</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation principale (mobile)"><a href="/fr/features">Fonctions</a><a href="/fr/docs/">Docs</a><a href="/fr/articles/">Articles</a><a href="/fr/alternatives">Comparer</a><a href="/fr/faq">FAQ</a><a href="/fr/roadmap">Feuille de route</a><a href="/fr/news">Actualités</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 est prévu pour le 27 décembre 2026. Ces pages le décrivent déjà. D’ici là, vous pouvez télécharger 0.1.5, qui n’a pas encore tout ce qui est présenté ici.</p><!-- coming:end -->
       <p class="i18n-note" role="note">Le suivi des tickets (issues) sur GitHub est en anglais. Les tickets sont lus en anglais (le russe est aussi accepté).</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/fr/docs/">Documentation</a> / Modèle de sécurité</p>
-      <details class="docs-mobile"><summary>Menu de la documentation</summary>      <nav class="docs-nav" aria-label="Pages de documentation (mobile)"><ul><li><a href="/fr/docs/">Vue d’ensemble</a></li><li><a href="/fr/docs/getting-started">Prise en main</a></li><li><a href="/fr/docs/guides/">Guides</a></li><li><a href="/fr/docs/features">Fonctions et état</a></li><li><a href="/fr/docs/roadmap">Feuille de route</a></li><li><a href="/fr/docs/security" aria-current="page">Modèle de sécurité</a></li><li><a href="/fr/docs/contributing">Contribuer</a></li><li><a href="/fr/docs/changelog">Notes de version</a></li></ul></nav></details>
+      <details class="docs-mobile"><summary>Menu de la documentation</summary>      <nav class="docs-nav" aria-label="Pages de documentation (mobile)"><ul><li><a href="/fr/docs/">Vue d’ensemble</a></li><li><a href="/fr/docs/getting-started">Prise en main</a></li><li><a href="/fr/docs/guides/">Guides</a></li><li><a href="/fr/docs/features">État des fonctions par ID</a></li><li><a href="/fr/docs/roadmap">Feuille de route</a></li><li><a href="/fr/docs/security" aria-current="page">Modèle de sécurité</a></li><li><a href="/fr/docs/contributing">Contribuer</a></li><li><a href="/fr/docs/changelog">Notes de version</a></li></ul></nav></details>
       <div data-i18n="fact" class="docs-layout">
-      <nav class="docs-nav" aria-label="Pages de documentation"><ul><li><a href="/fr/docs/">Vue d’ensemble</a></li><li><a href="/fr/docs/getting-started">Prise en main</a></li><li><a href="/fr/docs/guides/">Guides</a></li><li><a href="/fr/docs/features">Fonctions et état</a></li><li><a href="/fr/docs/roadmap">Feuille de route</a></li><li><a href="/fr/docs/security" aria-current="page">Modèle de sécurité</a></li><li><a href="/fr/docs/contributing">Contribuer</a></li><li><a href="/fr/docs/changelog">Notes de version</a></li></ul></nav>
+      <nav class="docs-nav" aria-label="Pages de documentation"><ul><li><a href="/fr/docs/">Vue d’ensemble</a></li><li><a href="/fr/docs/getting-started">Prise en main</a></li><li><a href="/fr/docs/guides/">Guides</a></li><li><a href="/fr/docs/features">État des fonctions par ID</a></li><li><a href="/fr/docs/roadmap">Feuille de route</a></li><li><a href="/fr/docs/security" aria-current="page">Modèle de sécurité</a></li><li><a href="/fr/docs/contributing">Contribuer</a></li><li><a href="/fr/docs/changelog">Notes de version</a></li></ul></nav>
       <article class="doc">
 <nav class="on-this-page" aria-label="Sur cette page"><strong>Sur cette page</strong><ul><li><a href="#priorities">Priorités</a></li><li><a href="#rules">Règles d’ingénierie</a></li><li><a href="#production">Sécurité en production (spécification)</a></li><li><a href="#today">Dans l’application aujourd’hui</a></li><li><a href="#process">Comment c’est vérifié</a></li><li><a href="#report">Signaler une vulnérabilité</a></li></ul></nav>
       <h1>Modèle de sécurité</h1>
       
-      <p data-i18n="fact" class="doc-meta">Sources&nbsp;: le guide d’ingénierie du projet (§&nbsp;2, §&nbsp;3, §&nbsp;5), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a> §&nbsp;3 et §&nbsp;5, <a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md">SECURITY.md</a> et le <a href="/fr/docs/changelog">journal des modifications</a>, générés au commit <code>d3c5c87</code>.</p>
-      <p data-i18n="fact" class="lede">MyXterm ne stocke les secrets que dans le trousseau du système, n’accepte jamais en silence une clé d’hôte modifiée, lie par défaut les écoutes à la boucle locale et désigne en toutes lettres les hôtes de production. Sa dernière version stable est la <data class="rel" value="v0.1.5">v0.1.5</data>, et il n’a fait l’objet d’aucun audit de sécurité, ni humain ni tiers.</p>
-      <p data-i18n="fact" class="callout" role="note">MyXterm n’a encore fait l’objet d’aucun audit de sécurité (prévu pour le jalon M13)&nbsp;; consultez les <a href="/fr/docs/changelog#v0.1.0-limitations">limites connues</a> dans les notes de version. Cette page distingue les <strong>règles</strong> que chaque fonction doit suivre de ce qui est <strong>dans l’application aujourd’hui</strong>. La sécurité en production est spécifiée comme une suite de tests qui conditionne la sortie&nbsp;; cette suite est prévue (<span class="id">SAFE-001</span>), les protections actuelles sont donc partielles.</p>
+      <p data-i18n="fact" class="doc-meta">Sources&nbsp;: le guide d’ingénierie du projet (§ 2, § 3, § 5), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a> § 3 et § 5, <a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md">SECURITY.md</a> et le <a href="/fr/docs/changelog">journal des modifications</a>.</p>
+      <p data-i18n="fact" class="lede">MyXterm ne stocke les secrets que dans le trousseau du système, n’accepte jamais en silence une clé d’hôte modifiée, lie par défaut les écoutes à la boucle locale et désigne en toutes lettres les hôtes de production. La version stable actuelle est la <data class="rel" value="v0.1.5">v0.1.5</data>, et elle n’a fait l’objet d’aucun audit de sécurité, ni humain ni tiers.</p>
+      <p data-i18n="fact" class="callout" role="note">MyXterm n’a pas encore fait l’objet d’un audit de sécurité (prévu pour le jalon M13)&nbsp;; consultez les <a href="/fr/docs/changelog#v1.0.0-limitations">limites connues</a> dans les notes de version. Cette page distingue les <strong>règles</strong> que chaque fonction doit suivre de ce qui est <strong>dans l’application aujourd’hui</strong>. La sécurité en production est spécifiée comme une suite de tests qui conditionne la sortie&nbsp;; cette suite n’est pas encore construite, et la liste ci-dessous indique ce qui est dans l’application aujourd’hui.</p>
 
       <h2 id="priorities">Priorités</h2>
       <p data-i18n="fact">Quand les objectifs entrent en conflit, <strong>la sécurité et l’intégrité des données passent en premier</strong>&nbsp;: ne jamais corrompre de fichiers, ne jamais divulguer de secrets, ne jamais agir sur le mauvais hôte. Viennent ensuite la vitesse, l’exactitude, l’ergonomie et l’étendue des fonctions, dans cet ordre.</p>
@@ -114,9 +116,9 @@
       <p data-i18n="fact">Il n’y a volontairement pas, par défaut, d’intercepteur de <q>commandes dangereuses</q> fondé sur des motifs, car il donne une fausse assurance. Tant qu’aucun fichier de politique n’existe, les réglages de sécurité par défaut sont propres à chaque utilisateur.</p>
 
       <h2 id="today">Dans l’application aujourd’hui</h2>
-      <p data-i18n="fact">D’après le journal des modifications&nbsp;; la plupart de ces éléments sont partiels par rapport à leur spécification complète.</p>
+      <p data-i18n="fact">Chacun de ces points est dans la version 1.0.0.</p>
       <ul data-i18n="fact">
-        <li>Fiche de clé d’hôte avec l’empreinte&nbsp;; une clé d’hôte modifiée, révoquée ou illisible bloque net la connexion, avec Disconnect pour seule option, et rien n’est envoyé.</li>
+        <li>Fiche de clé d’hôte avec l’empreinte&nbsp;; une clé d’hôte modifiée, révoquée ou illisible bloque net la connexion, et rien n’est envoyé. Une clé modifiée peut être remplacée depuis cette fiche, après que vous avez comparé l’ancienne et la nouvelle empreinte&nbsp;; cela ne fonctionne qu’avec le moteur SSH intégré, et le bouton attend au moins 5 secondes.</li>
         <li>Les questions de connexion (mot de passe, phrase secrète, keyboard-interactive) apparaissent sous forme de fiches dans le volet&nbsp;; une fiche dans un onglet en arrière-plan attend et ne prend jamais le focus.</li>
         <li>Les champs secrets utilisent un tampon fixe, remis à zéro, sans copie ni accès par la méthode de saisie&nbsp;; les mots de passe enregistrés sont envoyés au plus une fois par connexion, et seulement à l’invite de l’hôte cible lui-même.</li>
         <li>Protection du collage&nbsp;: un collage de plusieurs lignes ou contenant des caractères cachés attend Entrée&nbsp;; sur PROD, c’est aussi le cas de tout collage contenant un saut de ligne, même une seule commande qui se termine par un saut de ligne (corrigé dans RC2, <a href="https://github.com/adramelech/MyXterm/pull/102">#102</a>). Une seule ligne sans saut de ligne est collée immédiatement.</li>
@@ -126,6 +128,13 @@
         <li>Les transferts écrivent dans un fichier temporaire privé, vérifient, puis renomment&nbsp;; un fichier existant n’est jamais écrasé en silence.</li>
         <li>Les tunnels écoutent par défaut sur la boucle locale&nbsp;; une écoute sur le réseau local demande un consentement explicite.</li>
         <li>Les lancements RDP et VNC ne mettent jamais de mot de passe sur la ligne de commande.</li>
+        <li>Les dossiers partagés d’un onglet Remote Desktop sont désactivés par défaut, seuls les dossiers que vous choisissez sont montrés, et chacun est en lecture seule tant que vous n’autorisez pas les modifications. Le son est lui aussi désactivé par défaut, et votre microphone n’est jamais proposé.</li>
+        <li><strong>Watch only</strong> verrouille un volet&nbsp;: sa sortie continue, et rien de ce que vous tapez ou collez ne l’atteint.</li>
+        <li><strong>Offline mode</strong> (Settings &gt; Security, désactivé par défaut)&nbsp;: MyXterm ne se connecte à rien de lui-même, pas même pour les mises à jour.</li>
+        <li><strong>Where is my data?</strong> dans le menu Help liste tous les fichiers que MyXterm conserve, avec leur emplacement et leur taille.</li>
+        <li>Les sauvegardes, les exports et la synchronisation ne contiennent jamais de mot de passe. Les fichiers de synchronisation sont chiffrés avant d’arriver dans le dossier.</li>
+        <li>Le serveur X propre à MyXterm pour Windows (expérimental, désactivé par défaut) permet à un programme du serveur de voir votre écran. Il demande un choix pour chaque session et n’est destiné qu’aux serveurs de confiance.</li>
+        <li>Les agents IA via MCP (en préversion sur macOS et Linux, désactivés par défaut) ne peuvent pas recevoir l’accès à un hôte PROD, ne voient jamais de mot de passe et attendent votre accord pour chaque connexion et chaque commande.</li>
         <li>Les journaux de session sont privés (0600), jamais écrits à travers un lien, et seule la sortie reçue est journalisée.</li>
         <li>Un mot de passe que vous demandez à MyXterm de mémoriser n’est stocké dans le trousseau du système qu’après son acceptation par le serveur, pour cet hôte précis, et n’est jamais envoyé à un hôte de rebond&nbsp;; les sessions PROD ne reçoivent jamais un identifiant qui autorise n’importe quel hôte.</li>
         <li>Les écritures dans le fichier des hôtes connus passent tour à tour par un fichier de verrou séparé et ne verrouillent jamais le fichier lui-même, et la suppression d’un hôte met en place un nouveau fichier en une seule étape, de sorte qu’une connexion ouverte au même moment ne lit jamais un fichier à moitié écrit.</li>
@@ -158,12 +167,13 @@
           <h2 class="footer-h">Site</h2>
           <ul>
             <li><a href="/fr/download">Télécharger</a></li>
+            <li><a href="/fr/features">Fonctions</a></li>
             <li><a href="/fr/docs/">Docs</a></li>
             <li><a href="/fr/alternatives">Comparer</a></li>
             <li><a href="/fr/free">Gratuit pour toujours</a></li>
             <li><a href="/fr/mobaxterm-alternative">Alternative à MobaXterm</a></li>
+            <li><a href="/fr/articles/mobaxterm-for-mac">MobaXterm pour Mac&nbsp;: les alternatives comparées</a></li>
             <li><a href="/fr/docs/guides/">Guides</a></li>
-            <li><a href="/fr/termius-securecrt-alternative">Alternative à Termius et SecureCRT</a></li>
             <li><a href="/fr/faq">FAQ</a></li>
             <li><a href="/fr/news">Actualités</a></li>
             <li><a href="/fr/docs/changelog">Notes de version</a></li>
@@ -194,7 +204,7 @@
       <p>© 2026 Pavel Stegnii et les contributeurs de MyXterm · Sous licence <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Développé par Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm est un projet indépendant, sans lien avec Mobatek ni MobaXterm. MobaXterm est une marque de Mobatek. Ce site utilise Google Analytics, qui dépose des cookies, pour compter les visites (<a href="/fr/privacy#analytics">confidentialité et désactivation</a>)&nbsp;; les pages de téléchargement et des versions interrogent aussi l’API publique de GitHub pour obtenir la liste des versions.</p>
       <p>Apple et macOS sont des marques d’Apple Inc. Windows est une marque de Microsoft Corporation. Linux est une marque déposée de Linus Torvalds. Icônes Apple et Linux issues de <a href="https://simpleicons.org/">Simple Icons</a> (CC0)&nbsp;; l’icône Windows est une fenêtre générique dessinée pour ce site.</p>
-      <p class="updated footer-updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-16">16/12/2026</time></p>
+      <p class="updated footer-updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-26">26/12/2026</time></p>
     </div>
   </footer>
 </body>

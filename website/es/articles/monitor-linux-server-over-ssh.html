@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Monitorizar un servidor Linux por SSH sin agente | MyXterm</title>
+  <meta name="description" content="Revisar CPU, memoria, disco y red de un servidor Linux por SSH con top, free, df, ss y /proc, y verlos en vivo sin instalar nada.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/es/articles/monitor-linux-server-over-ssh">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/monitor-linux-server-over-ssh">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/monitor-linux-server-over-ssh">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Monitorizar un servidor Linux por SSH sin agente | MyXterm">
+  <meta property="og:description" content="Revisar CPU, memoria, disco y red de un servidor Linux por SSH con top, free, df, ss y /proc, y verlos en vivo sin instalar nada.">
+  <meta property="og:url" content="https://myxterm.org/es/articles/monitor-linux-server-over-ssh">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm en un Mac: el árbol de sesiones, un terminal SSH y el panel Files (SFTP) en una sola ventana.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Monitorizar un servidor Linux por SSH sin agente | MyXterm">
+  <meta name="twitter:description" content="Revisar CPU, memoria, disco y red de un servidor Linux por SSH con top, free, df, ss y /proc, y verlos en vivo sin instalar nada.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="Artículos de MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Artículos", "item": "https://myxterm.org/es/articles/"}, {"@type": "ListItem", "position": 3, "name": "Monitorizar un servidor por SSH", "item": "https://myxterm.org/es/articles/monitor-linux-server-over-ssh"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Monitorizar un servidor Linux por SSH sin instalar un agente", "description": "Revisar CPU, memoria, disco y red de un servidor Linux por SSH con top, free, df, ss y /proc, y verlos en vivo sin instalar nada.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/monitor-linux-server-over-ssh", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cómo compruebo el uso de CPU en un servidor Linux remoto?", "acceptedAnswer": {"@type": "Answer", "text": "Ejecutar ssh user@host 'top -b -n 1 | head -n 15' y leer la línea de CPU, o abrir la sesión y arrancar top. El valor id es el tiempo inactivo, así que 100 menos id es la parte en uso."}}, {"@type": "Question", "name": "¿Qué es lo correcto, la memoria free o la available?", "acceptedAnswer": {"@type": "Answer", "text": "La available. La memoria free no cuenta la caché de archivos, que Linux devuelve cuando los programas la necesitan. Si available se mantiene cerca de cero y el uso de swap crece, falta memoria."}}, {"@type": "Question", "name": "¿Necesito root para monitorizar un servidor por SSH?", "acceptedAnswer": {"@type": "Answer", "text": "Para los contadores de CPU, memoria, discos y red, no: cualquier cuenta puede leerlos. Se necesita root para ver qué programa de otro usuario ocupa un puerto o tiene un archivo abierto."}}, {"@type": "Question", "name": "¿Instala MyXterm algo en el servidor para monitorizarlo?", "acceptedAnswer": {"@type": "Answer", "text": "No. Ejecuta un comando de shell de solo lectura por la conexión SSH que ya está abierta, solo mientras las cifras están en pantalla, y se puede desactivar en cada sesión."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/es/">MyXterm</a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="/es/docs/">Documentación</a></li>
+          <li><a href="/es/articles/" aria-current="true">Artículos</a></li>
+          <li><a href="/es/alternatives">Comparativa</a></li>
+          <li><a href="/es/faq">Preguntas frecuentes</a></li>
+          <li><a href="/es/roadmap">Hoja de ruta</a></li>
+          <li><a href="/es/news">Noticias</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/monitor-linux-server-over-ssh" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/monitor-linux-server-over-ssh" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/monitor-linux-server-over-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/articles/monitor-linux-server-over-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/monitor-linux-server-over-ssh" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/monitor-linux-server-over-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/monitor-linux-server-over-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/monitor-linux-server-over-ssh" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/monitor-linux-server-over-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/es/download">Descargar</a>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparar</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <!-- coming:begin --><p class="i18n-note" role="note">MyXterm 1.0.0 está previsto para el 27 de diciembre de 2026. Estas páginas ya lo describen. Hasta entonces se puede descargar 0.1.5, que no tiene todo lo que se muestra aquí.</p><!-- coming:end -->
+      <p class="i18n-note" role="note">El gestor de incidencias (issues) de GitHub está en inglés. Las incidencias se leen en inglés (también se aceptan en ruso).</p>
+      <p class="breadcrumbs"><a href="/es/">Inicio</a> / <a href="/es/articles/">Artículos</a> / Monitorizar un servidor por SSH</p>
+      <article class="doc guide">
+      <h1>Monitorizar un servidor Linux por SSH sin instalar un agente</h1>
+      <p class="guide-meta">Por Pavel Stegnii · Publicado: <time datetime="2026-12-26">26/12/2026</time> · <a href="/es/articles/">Todos los artículos</a></p>
+      <div class="tldr">
+        <p><strong>Respuesta breve.</strong> Para un vistazo rápido no hace falta un agente: <code>top</code>, <code>free</code>, <code>df</code> y <code>ss</code> están en la mayoría de los servidores Linux, y todos leen <code>/proc</code>, que también se puede leer directamente. Se pueden ejecutar mediante <code>ssh</code> para obtener una respuesta puntual, o dejar que el cliente SSH muestre las cifras en vivo. Para historial y alertas sigue haciendo falta un sistema de monitorización.</p>
+      </div>
+
+      <p>Un servidor va lento y hay una shell abierta en él. Esta página enumera los comandos que responden a las primeras preguntas, lo que significan sus cifras y una comprobación de una línea para el terminal propio. Después muestra cómo MyXterm dibuja las mismas cifras junto a la sesión y dónde un agente es la mejor opción.</p>
+
+      <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#commands">Qué comando responde a qué</a></li><li><a href="#oneline">Una comprobación desde el equipo propio</a></li><li><a href="#proc">Uso de CPU desde /proc</a></li><li><a href="#repeat">Preguntar una y otra vez</a></li><li><a href="#myxterm">Cifras en vivo en MyXterm</a></li><li><a href="#more">Cuando hace falta más</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="#sources">Fuentes</a></li></ul></nav>
+
+      <h2 id="commands">Qué comando responde a qué pregunta</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Pregunta</th><th scope="col">Comando</th><th scope="col">En qué fijarse</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">¿Está ocupada la CPU?</th><td data-label="Comando"><code>top</code>, luego <kbd>P</kbd></td><td data-label="En qué fijarse">El valor <code>id</code> de la línea de CPU: cercano a 0 significa ocupada. <code>wa</code> es espera de disco, <code>st</code> es tiempo que se llevan otras máquinas virtuales</td></tr>
+            <tr><th scope="row">¿Está sobrecargado?</th><td data-label="Comando"><code>uptime</code> y <code>nproc</code></td><td data-label="En qué fijarse">Carga muy por encima del número de CPU durante mucho tiempo</td></tr>
+            <tr><th scope="row">¿Falta memoria?</th><td data-label="Comando"><code>free -h</code></td><td data-label="En qué fijarse"><code>available</code>, no <code>free</code> <a class="src" href="#s-free">[1]</a></td></tr>
+            <tr><th scope="row">¿Qué programa la usa?</th><td data-label="Comando"><code>top</code>, luego <kbd>M</kbd></td><td data-label="En qué fijarse">La columna <code>RES</code></td></tr>
+            <tr><th scope="row">¿Hay un disco lleno?</th><td data-label="Comando"><code>df -h</code> y <code>df -i</code></td><td data-label="En qué fijarse"><code>Use%</code>, e <code>IUse%</code> para el número de archivos <a class="src" href="#s-df">[2]</a></td></tr>
+            <tr><th scope="row">¿Qué está escuchando?</th><td data-label="Comando"><code>ss -tulpn</code></td><td data-label="En qué fijarse">Puertos y programas; los programas de otros usuarios requieren root <a class="src" href="#s-ss">[3]</a></td></tr>
+            <tr><th scope="row">¿Cuántas conexiones?</th><td data-label="Comando"><code>ss -s</code></td><td data-label="En qué fijarse">El resumen por estado</td></tr>
+            <tr><th scope="row">¿Cuánto tráfico?</th><td data-label="Comando"><code>cat /proc/net/dev</code> dos veces</td><td data-label="En qué fijarse">La diferencia entre dos lecturas <a class="src" href="#s-net">[4]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Linux usa la memoria sobrante como caché de archivos, así que <code>free</code> es pequeño en un servidor sano. La columna <code>available</code> estima cuánto pueden obtener aún los programas sin usar el intercambio (swap) <a class="src" href="#s-free">[1]</a>. La carga media cuenta las tareas que esperan al disco además de las que quieren CPU <a class="src" href="#s-load">[5]</a>, así que una carga alta con la CPU inactiva apunta al almacenamiento.</p>
+
+      <h2 id="oneline">Una comprobación desde el equipo propio</h2>
+      <p>Se pueden poner los comandos tras <code>ssh</code> y recibir la respuesta en el terminal local:</p>
+      <pre data-i18n="skip"><code>ssh admin@web01.example.com 'uptime; free -m; df -h -x tmpfs -x devtmpfs; ss -s'</code></pre>
+      <p><code>top</code> normalmente dibuja una pantalla. En modo por lotes imprime texto plano <a class="src" href="#s-top">[6]</a>, adecuado para un registro o un script:</p>
+      <pre data-i18n="skip"><code>ssh admin@web01.example.com 'top -b -n 1 | head -n 15'</code></pre>
+      <p>Para la pantalla en vivo, pedir un terminal con <code>-t</code>: <code>ssh -t admin@web01.example.com top</code>.</p>
+
+      <h2 id="proc">Uso de CPU desde /proc, en cualquier Linux</h2>
+      <p>Los sistemas pequeños y los contenedores pueden carecer de estas herramientas. Los contadores del propio kernel siempre están ahí. La primera línea de <code>/proc/stat</code> suma el tiempo que cada CPU ha pasado en cada estado desde el arranque <a class="src" href="#s-stat">[7]</a>, así que el uso de CPU es la diferencia entre dos lecturas:</p>
+      <pre data-i18n="skip"><code>(head -n 1 /proc/stat; sleep 1; head -n 1 /proc/stat) | awk '
+  { for (i = 2; i &lt;= 9; i++) all[NR] += $i; idle[NR] = $5 + $6 }
+  END { printf "CPU %.0f %%\n", 100 * (1 - (idle[2] - idle[1]) / (all[2] - all[1])) }'</code></pre>
+      <p><code>/proc/meminfo</code> tiene <code>MemAvailable</code> para la memoria, y <code>/proc/loadavg</code> las tres cifras de carga. Leerlos no requiere root.</p>
+
+      <h2 id="repeat">Preguntar una y otra vez sin un inicio de sesión nuevo cada vez</h2>
+      <p>Un bucle que abre una nueva conexión SSH cada pocos segundos llena el registro de accesos del servidor y consume más CPU que la propia comprobación. Conviene dejar que OpenSSH reutilice una sola conexión <a class="src" href="#s-sshcfg">[8]</a>:</p>
+      <pre data-i18n="skip"><code>Host web01
+    HostName web01.example.com
+    User admin
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%C
+    ControlPersist 10m</code></pre>
+      <p>El primer <code>ssh web01</code> inicia sesión; los de los diez minutos siguientes pasan por la misma conexión. En el propio servidor, <code>watch -n 2 'free -m; df -h /'</code> se encarga de repetir.</p>
+
+      <h2 id="myxterm">Cifras en vivo junto al terminal en MyXterm</h2>
+      <p data-i18n="fact">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto (Apache-2.0) para macOS, Windows y Linux. Todo lo que sigue está en la versión 1.0.0.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-monitor-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-monitor-dark.webp"><img src="/assets/shots1120/v1-monitor-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="El panel Monitor de MyXterm bajo el árbol de sesiones: CPU, carga, memoria, swap, red, tiempo de actividad y discos del host Linux de la pestaña activa."></picture></a><figcaption>El panel Monitor muestra el host de la pestaña activa. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+      <ul data-i18n="fact">
+      <li><strong>El panel.</strong> View › Commands, monitor, snippets, después Monitor: CPU, carga, memoria, swap, red, tiempo de actividad, discos y, si se abre la lista, los procesos más activos.</li>
+      <li><strong>Sin agente ni nuevo inicio de sesión.</strong> Una vez iniciada la sesión, un comando de shell que solo lee se ejecuta por la propia conexión SSH de la pestaña y responde cada dos segundos. No se instala nada en el host <a class="src" href="#s-mx">[10]</a>.</li>
+      <li><strong>En la barra de estado, todo el tiempo.</strong> CPU, memoria, el disco más lleno y el tráfico de red del host de la pestaña activa, también con el panel cerrado. Un clic en una cifra abre el panel. Al cambiar de pestaña se ven rayas hasta que ese host responde, nunca las cifras de otro host.</li>
+      <li><strong>Silencioso por defecto.</strong> Una pestaña en segundo plano o una ventana minimizada no preguntan nada. <q>Stop</q> o un interruptor de la sesión desactiva el monitor para ese host, y un solo ajuste lo desactiva para todos los hosts PROD.</li>
+      </ul>
+      <p data-i18n="fact"><strong>Límites.</strong> El host debe ser Linux con OpenSSH o Dropbear, y la sesión debe usar el motor SSH propio de MyXterm, no el <code>ssh</code> del sistema. En una pestaña de contenedor solo el panel muestra cifras, y son las del host. El comando se ejecutó contra Rocky Linux, Debian y Alpine; el panel y las cifras de la barra de estado se probaron en Windows 11 con un host Linux.</p>
+
+      <h2 id="more">Cuando una vista en vivo no basta</h2>
+      <p>Una vista en vivo muestra este minuto. No puede decir qué pasó anoche ni despierta a nadie. Para eso hace falta un sistema que registre: Prometheus con su Node Exporter <a class="src" href="#s-node">[9]</a>, Zabbix, Netdata o la monitorización del propio proveedor. Los comandos SSH de arriba sirven entonces para el momento en que salta una alerta y se quiere saber por qué.</p>
+      <p>Para ejecutar la misma comprobación en muchos hosts, véase <a href="/es/articles/run-command-on-multiple-servers">un comando en muchos servidores</a>; para una multitud de hosts guardados, <a href="/es/docs/guides/manage-many-ssh-sessions">gestionar muchas sesiones SSH</a>. Si los hosts están detrás de un bastión, conviene empezar por los <a href="/es/articles/ssh-jump-host-proxyjump">hosts de salto</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/es/download">Descargar MyXterm</a> <a class="btn" href="/es/docs/features">Funciones y estado</a></p>
+
+      <h2 id="faq">Preguntas frecuentes</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-1">
+        <h3 id="faq-mlso-1">¿Cómo compruebo el uso de CPU en un servidor Linux remoto?</h3>
+        <p>Ejecutar ssh user@host 'top -b -n 1 | head -n 15' y leer la línea de CPU, o abrir la sesión y arrancar top. El valor id es el tiempo inactivo, así que 100 menos id es la parte en uso.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-2">
+        <h3 id="faq-mlso-2">¿Qué es lo correcto, la memoria free o la available?</h3>
+        <p>La available. La memoria free no cuenta la caché de archivos, que Linux devuelve cuando los programas la necesitan. Si available se mantiene cerca de cero y el uso de swap crece, falta memoria.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-3">
+        <h3 id="faq-mlso-3">¿Necesito root para monitorizar un servidor por SSH?</h3>
+        <p>Para los contadores de CPU, memoria, discos y red, no: cualquier cuenta puede leerlos. Se necesita root para ver qué programa de otro usuario ocupa un puerto o tiene un archivo abierto.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mlso-4">
+        <h3 id="faq-mlso-4">¿Instala MyXterm algo en el servidor para monitorizarlo?</h3>
+        <p>No. Ejecuta un comando de shell de solo lectura por la conexión SSH que ya está abierta, solo mientras las cifras están en pantalla, y se puede desactivar en cada sesión.</p>
+      </section>
+
+      <h2 id="sources">Fuentes</h2>
+      <p data-i18n="fact" class="small muted">Todo consultado el 26 de diciembre de 2026. Los hosts y direcciones de los ejemplos son direcciones de documentación y <code>example.com</code>. Los datos de MyXterm proceden de su registro de cambios, la guía de usuario y <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> de la versión 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-free">Página de manual de <code>free</code>: <a href="https://man7.org/linux/man-pages/man1/free.1.html">man7.org/linux/man-pages/man1/free.1.html</a></li>
+        <li id="s-df">Página de manual de <code>df</code>: <a href="https://man7.org/linux/man-pages/man1/df.1.html">man7.org/linux/man-pages/man1/df.1.html</a></li>
+        <li id="s-ss">Página de manual de <code>ss</code>: <a href="https://man7.org/linux/man-pages/man8/ss.8.html">man7.org/linux/man-pages/man8/ss.8.html</a></li>
+        <li id="s-net"><code>/proc/net/dev</code>: <a href="https://man7.org/linux/man-pages/man5/proc_pid_net.5.html">man7.org/linux/man-pages/man5/proc_pid_net.5.html</a></li>
+        <li id="s-load"><code>/proc/loadavg</code>: <a href="https://man7.org/linux/man-pages/man5/proc_loadavg.5.html">man7.org/linux/man-pages/man5/proc_loadavg.5.html</a></li>
+        <li id="s-top">Página de manual de <code>top</code>: <a href="https://man7.org/linux/man-pages/man1/top.1.html">man7.org/linux/man-pages/man1/top.1.html</a></li>
+        <li id="s-stat"><code>/proc/stat</code>: <a href="https://man7.org/linux/man-pages/man5/proc_stat.5.html">man7.org/linux/man-pages/man5/proc_stat.5.html</a></li>
+        <li id="s-sshcfg">OpenSSH, página de manual de <code>ssh_config</code> (<code>ControlMaster</code>, <code>ControlPersist</code>): <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-node">Prometheus, monitorizar métricas de hosts Linux con el Node Exporter: <a href="https://prometheus.io/docs/guides/node-exporter/">prometheus.io/docs/guides/node-exporter</a></li>
+        <li id="s-mx">Guía de usuario de MyXterm, monitor de hosts: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/HOST_MONITOR.md">docs/user/HOST_MONITOR.md</a></li>
+      </ol>
+      <p class="updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Gratuito y de código abierto para siempre. Sin cuentas. Sin telemetría.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Sitio">
+          <h2 class="footer-h">Sitio</h2>
+          <ul>
+            <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/docs/">Documentación</a></li>
+            <li><a href="/es/alternatives">Comparativa</a></li>
+            <li><a href="/es/free">Gratuito para siempre</a></li>
+            <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/docs/guides/">Guías</a></li>
+            <li><a href="/es/articles/">Artículos</a></li>
+            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
+            <li><a href="/es/faq">Preguntas frecuentes</a></li>
+            <li><a href="/es/news">Noticias</a></li>
+            <li><a href="/es/docs/changelog">Notas de la versión</a></li>
+            <li><a href="/es/roadmap">Hoja de ruta</a></li>
+            <li><a href="/es/docs/security">Seguridad</a></li>
+            <li><a href="/es/privacy">Privacidad</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repositorio</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Incidencias (issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discusiones</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Versiones</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Política de seguridad</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Idioma">
+          <h2 class="footer-h">Idioma</h2>
+          <ul><li><a href="/articles/monitor-linux-server-over-ssh" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/monitor-linux-server-over-ssh" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/monitor-linux-server-over-ssh" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/monitor-linux-server-over-ssh" hreflang="es" lang="es" aria-current="true">Español</a></li><li><a href="/fr/articles/monitor-linux-server-over-ssh" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/monitor-linux-server-over-ssh" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/monitor-linux-server-over-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/monitor-linux-server-over-ssh" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/monitor-linux-server-over-ssh" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/monitor-linux-server-over-ssh" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Ningún hablante nativo ha revisado aún esta traducción. Ayude a mejorarla en GitHub: <a href="/es/docs/contributing#translations">cómo ayudar con la traducción</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii y colaboradores de MyXterm · Licencia <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desarrollado por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden y KeePassXC son marcas de sus respectivos propietarios; MyXterm no está afiliado a ninguno de ellos ni cuenta con su respaldo o patrocinio. Se nombran solo para describir la compatibilidad y las diferencias.</p>
+      <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-26">26/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>
