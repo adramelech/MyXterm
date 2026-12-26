@@ -100,5 +100,5 @@ The `banned` list in website/i18n/uk.toml enforces the first two groups; `keep` 
 - Quotes «…», inner „…“; a dash is « — » with a no-break space before it (`&nbsp;—`).
 - Apostrophe: ’ (U+2019) in words such as «з’єднання», «в’язка», «пам’ять».
 - Numbers: 10&nbsp;000, 9,9 МБ, 1,5 ГБ; dates 28.11.2026 or 28 листопада 2026 р.; prices as the vendor publishes
-  them ($10, €49).
+  them ($10, €65).
 - Formal «ви» throughout, lowercase (ви, ваш, вам).

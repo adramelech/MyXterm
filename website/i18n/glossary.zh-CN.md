@@ -109,7 +109,7 @@ The `banned` list in the language's toml (when it is created) enforces the first
 - Full-width punctuation `，。：；？！（）、` in Chinese sentences, no space between full-width punctuation and neighbours. Complete English sentences, product names, code and URLs keep half-width punctuation.
 - Quotes “…” with ‘…’ inside; not 「」. A `<q>` element gets quotes from `lang="zh-CN"`.
 - One space between Han characters and Latin letters or digits (“SSH 密钥”, “共 3 个会话”), none between a number and a calendar unit.
-- Numbers: 10,000 (comma thousands separator), 9.9 MB, with a space before the unit; dates 2026年12月4日 (or 2026-12-04 in tables); prices as the vendor publishes them ($10, €49). Percent without space (15%).
+- Numbers: 10,000 (comma thousands separator), 9.9 MB, with a space before the unit; dates 2026年12月4日 (or 2026-12-04 in tables); prices as the vendor publishes them ($10, €65). Percent without space (15%).
 - Ellipsis: "…". No em dash: use a comma, a colon or a new sentence. Ranges keep the en dash.
 - Lists and headings: no full stop after a heading or a single-word item.
 - Register: 你 (lowercase, no honorific 您).

@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://myxterm.org/pt-br/"}, {"@type": "ListItem", "position": 2, "name": "Alternativas", "item": "https://myxterm.org/pt-br/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Alternativa ao Royal TS", "item": "https://myxterm.org/pt-br/royal-ts-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "O MyXterm substitui o Royal TS?", "acceptedAnswer": {"@type": "Answer", "text": "Para terminais e arquivos, e para RDP e VNC em abas dentro dos limites acima. Ele não tem tipos de conexão para gerenciar o Windows nem compartilhamento em equipe. Para SSH, SFTP, Telnet e serial, é uma opção grátis."}}, {"@type": "Question", "name": "O MyXterm importa documentos do Royal TS?", "acceptedAnswer": {"@type": "Answer", "text": "Não. O formato dos documentos do Royal TS não é publicado. Uma tabela CSV das suas conexões funciona, assim como arquivos .rdp, RDCMan, PuTTY e ~/.ssh/config."}}, {"@type": "Question", "name": "Existe uma alternativa grátis ao Royal TSX no Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Para SSH e SFTP, e para RDP e VNC em abas, o MyXterm é grátis no macOS, sem limite de conexões. O Royal TSX tem um modo Lite grátis limitado a 10 conexões, 10 credenciais e 1 documento."}}, {"@type": "Question", "name": "O MyXterm roda no Linux?", "acceptedAnswer": {"@type": "Answer", "text": "Sim, em x64 e ARM de 64 bits, como .deb, .rpm, AppImage e .tar.gz. As versões são testadas à mão no Ubuntu; os pacotes para ARM só foram iniciados na CI. Os pacotes Linux ainda não têm assinatura de código."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "O MyXterm substitui o Royal TS?", "acceptedAnswer": {"@type": "Answer", "text": "Para terminais e arquivos, e para RDP e VNC em abas dentro dos limites acima. Ele não tem tipos de conexão para gerenciar o Windows nem compartilhamento em equipe. Para SSH, SFTP, Telnet e serial, é uma opção grátis."}}, {"@type": "Question", "name": "O MyXterm importa documentos do Royal TS?", "acceptedAnswer": {"@type": "Answer", "text": "Não. O formato dos documentos do Royal TS não é publicado. Uma tabela CSV das suas conexões funciona, assim como arquivos .rdp, RDCMan, PuTTY e ~/.ssh/config."}}, {"@type": "Question", "name": "Existe uma alternativa grátis ao Royal TSX no Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Para SSH e SFTP, e para RDP e VNC em abas, o MyXterm é grátis no macOS, sem limite de conexões. O Royal TSX tem uma edição grátis com 1 documento aberto e 2 conexões abertas."}}, {"@type": "Question", "name": "O MyXterm roda no Linux?", "acceptedAnswer": {"@type": "Answer", "text": "Sim, em x64 e ARM de 64 bits, como .deb, .rpm, AppImage e .tar.gz. As versões são testadas à mão no Ubuntu; os pacotes para ARM só foram iniciados na CI. Os pacotes Linux ainda não têm assinatura de código."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "O Google Analytics está ativado neste navegador.", "analytics_off": "Você desativou: o Google Analytics está desligado neste navegador.", "analytics_gpc": "O seu navegador envia o Global Privacy Control, então o Google Analytics está desligado.", "analytics_opt_out": "Desativar a análise", "analytics_opt_in": "Reativar a análise"}</script>
 </head>
 <body>
@@ -78,19 +78,19 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/pt-br/">Início</a> / <a href="/pt-br/alternatives">Alternativas</a> / Alternativa ao Royal TS</p>
       <h1>Uma alternativa ao Royal TS e ao Royal TSX para quem trabalha principalmente com SSH</h1>
 
-      <p data-i18n="fact" class="lede">O MyXterm 1.0 é um único programa grátis e de código aberto (Apache-2.0) para macOS, Windows e Linux: SSH, SFTP, FTP e S3, RDP e VNC, Telnet e serial, túneis, contêineres, tmux e um monitor de hosts, em abas de uma só janela. Não há edição paga nem conta. O Royal TS (Windows) e o Royal TSX (macOS) limitam a edição grátis a 10 conexões; o MyXterm não tem limite e também roda no Linux. <a class="src" href="#s-royal">[1]</a></p>
+      <p data-i18n="fact" class="lede">O MyXterm 1.0 é um único programa grátis e de código aberto (Apache-2.0) para macOS, Windows e Linux: SSH, SFTP, FTP e S3, RDP e VNC, Telnet e serial, túneis, contêineres, tmux e um monitor de hosts, em abas de uma só janela. Não há edição paga nem conta. O Royal TS (Windows) e o Royal TSX (macOS) abrem duas conexões por vez na edição grátis; o MyXterm não tem esse limite e também roda no Linux. <a class="src" href="#s-royal">[1]</a></p>
       <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Os releases são testados no macOS (Apple silicon), no Windows 11 e no Ubuntu Linux</span> <span><a href="/pt-br/docs/changelog#v1.0.0-limitations">Limitações conhecidas</a></span></p>
 
       <nav class="on-this-page" aria-label="Nesta página"><strong>Nesta página</strong><ul><li><a href="#glance">Visão geral</a></li><li><a href="#differs">O que o MyXterm oferece</a></li><li><a href="#move">Como trazer suas conexões</a></li><li><a href="#behind">O que o Royal TS tem e o MyXterm não</a></li><li><a href="#faq">Perguntas frequentes</a></li><li><a href="#sources">Fontes</a></li></ul></nav>
 
       <h2 id="glance">Royal TS e MyXterm: visão geral</h2>
-      <p data-i18n="fact">Coluna Royal TS: páginas de recursos da Royal Apps para Windows e macOS, lidas em 28 de novembro de 2026.</p>
+      <p data-i18n="fact">Coluna Royal TS: páginas de recursos da Royal Apps para Windows e macOS, lidas em 28 de novembro de 2026; a edição grátis e o preço em 26 de dezembro de 2026.</p>
       <div data-i18n="fact" class="table-wrap" role="region" aria-label="Royal TS e MyXterm comparados" tabindex="0">
         <table class="stack">
           <thead><tr><th scope="col">Área</th><th scope="col">Royal TS / TSX (segundo a Royal Apps)</th><th scope="col">MyXterm</th></tr></thead>
           <tbody>
             <tr><th scope="row">Apps</th><td data-label="Royal TS">Royal TS para Windows, Royal TSX para macOS, Royal TSi para iOS, Royal TSD para Android; documentos intercambiáveis entre eles <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">Um único aplicativo de desktop para macOS, Windows e Linux</td></tr>
-            <tr><th scope="row">Preço</th><td data-label="Royal TS">Modo Lite grátis: até 10 conexões, 10 credenciais, 1 documento. Single User €&nbsp;49, sem assinatura <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">Grátis, Apache-2.0, sem limite de conexões</td></tr>
+            <tr><th scope="row">Preço</th><td data-label="Royal TS">Edição grátis: itens salvos ilimitados, 1 documento aberto, 2 conexões abertas. Single User a partir de €&nbsp;65, como assinatura ou licença perpétua <a class="src" href="#s-royal">[1]</a>; a loja mostra €&nbsp;65 por ano por posto, sem IVA <a class="src" href="#s-royalshop">[3]</a></td><td data-label="MyXterm">Grátis, Apache-2.0, sem limite de conexões</td></tr>
             <tr><th scope="row">Tipos de conexão</th><td data-label="Royal TS">RDP, SSH e Telnet, VNC, web, FTP/SFTP/SCP, TeamViewer, VMware, Hyper-V, eventos, serviços e processos do Windows, Terminal Services, PowerShell <a class="src" href="#s-royal">[1]</a>; no macOS, Performance View e External Apps por enquanto são só do Windows <a class="src" href="#s-royalx">[2]</a></td><td data-label="MyXterm">SSH, SFTP, Telnet, serial, mosh, shells locais, FTP, FTPS e S3; páginas web em uma aba somente no macOS. RDP e VNC em uma aba ou no programa do seu sistema. O RDP tem área de transferência, e som e pastas compartilhadas quando você os ativa; o VNC ainda não tem área de transferência nem transferência de arquivos</td></tr>
             <tr><th scope="row">Motor de terminal</th><td data-label="Royal TS">Royal TSX: SSH e Telnet baseados no iTerm2; RDP baseado no FreeRDP <a class="src" href="#s-royalx">[2]</a></td><td data-label="MyXterm">Terminal, motor SSH e cliente SFTP próprios, os mesmos em todos os sistemas</td></tr>
             <tr><th scope="row">Credenciais</th><td data-label="Royal TS">Gerenciamento de credenciais integrado, herdado das pastas; integração com LastPass e KeePass <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">Logins nomeados no chaveiro do sistema, compartilhados por muitas sessões; as pastas não repassam um login às sessões delas</td></tr>
@@ -103,7 +103,7 @@
       <ul data-i18n="fact">
         <li><strong>Terminal em primeiro lugar.</strong> Abas e painéis divididos, um painel Files na própria conexão da aba SSH, um Commander de dois painéis, consoles seriais com presets de fabricantes, realce de palavras-chave e registro de sessões.</li>
         <li><strong>Linux incluído.</strong> O mesmo app em estações de trabalho Linux, para as quais a Royal Apps não lista app desktop.</li>
-        <li><strong>Sem limites e sem licença.</strong> Sem teto de 10 conexões, sem plano pago, nada para ativar. Todos os recursos estão na única edição.</li>
+        <li><strong>Sem limites e sem licença.</strong> Sem teto de duas conexões, sem plano pago, nada para ativar. Todos os recursos estão na única edição.</li>
         <li><strong>Segurança em produção.</strong> Uma faixa de identidade em todo painel remoto, PROD marcado por escrito, bloqueio da conexão quando a chave de host muda e uma segunda confirmação antes de abrir uma sessão RDP ou VNC com a tag PROD.</li>
         <li><strong>Segredos só no chaveiro do sistema.</strong> Nenhum arquivo de documento os guarda.</li>
       </ul>
@@ -138,7 +138,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-royal-3">
         <h3 id="faq-royal-3">Existe uma alternativa grátis ao Royal TSX no Mac?</h3>
-        <p>Para SSH e SFTP, e para RDP e VNC em abas, o MyXterm é grátis no macOS, sem limite de conexões. O Royal TSX tem um modo Lite grátis limitado a 10 conexões, 10 credenciais e 1 documento.</p>
+        <p>Para SSH e SFTP, e para RDP e VNC em abas, o MyXterm é grátis no macOS, sem limite de conexões. O Royal TSX tem uma edição grátis com 1 documento aberto e 2 conexões abertas.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-royal-4">
         <h3 id="faq-royal-4">O MyXterm roda no Linux?</h3>
@@ -146,10 +146,11 @@
       </section>
 
       <h2 id="sources">Fontes</h2>
-      <p data-i18n="fact" class="small muted">Tudo lido em 28 de novembro de 2026. Os fornecedores mudam páginas, preços e licenças; confira a fonte antes de decidir. A parte do MyXterm descreve a versão 1.0.0. <a href="/pt-br/docs/features">Status dos recursos por ID</a> mostra até onde vai cada função.</p>
+      <p data-i18n="fact" class="small muted">Tudo lido em 28 de novembro de 2026; a edição grátis e o preço da Royal Apps em 26 de dezembro de 2026. Os fornecedores mudam páginas, preços e licenças; confira a fonte antes de decidir. A parte do MyXterm descreve a versão 1.0.0. O <a href="/pt-br/docs/features">status dos recursos por ID</a> diz até onde vai cada função.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-royal">Royal TS para Windows, recursos e edições: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a></li>
         <li id="s-royalx">Royal TSX para macOS, recursos: <a href="https://www.royalapps.com/ts/mac/features">royalapps.com/ts/mac/features</a></li>
+        <li id="s-royalshop">Loja da Royal Apps, preços das licenças: <a href="https://my.royalapps.com/shop">my.royalapps.com/shop</a></li>
       </ol>
 
       <h2 id="more">Mais</h2>

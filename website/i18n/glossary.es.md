@@ -26,7 +26,7 @@ technical writer's sentence, facts exactly as in the English source.
 - Environment tags as the app shows them: PROD, STG, LAB (in running text «staging» and «lab» stay as in English).
 - Everything in `<code>`, `<kbd>`, `<pre>`: commands, paths, file names, keys, package names, feature IDs (APP-102).
 - Licence names: Apache-2.0, Apache License 2.0, MIT. Vendor edition names: Home, Professional, Starter, Pro, Team,
-  Business, Enterprise, Lite, Single User, Solo.
+  Business, Enterprise, Single User, Solo.
 - **The app's own UI labels**, because the app interface is in English: Hosts page, Sessions sidebar, Files dock,
   Commander, command palette items, menu commands (File → Import MobaXterm Sessions), "Connect to PROD", Run on N hosts.
   Name the place in Spanish around them: «la página Hosts», «el panel Files», «la barra lateral Sessions».
@@ -104,5 +104,5 @@ The `banned` list in website/i18n/es.toml enforces the first two groups; `keep` 
 
 - Opening «¿» and «¡»; quotes «comillas angulares», inner “inglesas”.
 - Numbers: 10&nbsp;000 (no-break space), decimal comma (9,9 MB); dates 28/11/2026 or «28 de noviembre de 2026»;
-  prices as the vendor publishes them ($10, €49).
+  prices as the vendor publishes them ($10, €65).
 - Lowercase for languages, months and weekdays (español, noviembre, lunes).

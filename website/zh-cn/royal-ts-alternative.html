@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "替代品", "item": "https://myxterm.org/zh-cn/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Royal TS 替代品", "item": "https://myxterm.org/zh-cn/royal-ts-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 能取代 Royal TS 吗？", "acceptedAnswer": {"@type": "Answer", "text": "对于终端和文件，以及在上述限制内的标签页 RDP 和 VNC，可以。它没有 Windows 管理类连接类型，也没有团队共享。对于 SSH、SFTP、Telnet 和串口，它是一个免费的选择。"}}, {"@type": "Question", "name": "MyXterm 能导入 Royal TS 文档吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。Royal TS 文档格式未公开。可以用连接的 CSV 表格，.rdp 文件、RDCMan、PuTTY 和 ~/.ssh/config 也可以。"}}, {"@type": "Question", "name": "Mac 上有 Royal TSX 的免费替代品吗？", "acceptedAnswer": {"@type": "Answer", "text": "对于 SSH 和 SFTP，以及标签页中的 RDP 和 VNC，MyXterm 在 macOS 上免费且不限连接数。Royal TSX 的免费 Lite 模式限制为 10 个连接、10 个凭据和 1 个文档。"}}, {"@type": "Question", "name": "MyXterm 能在 Linux 上运行吗？", "acceptedAnswer": {"@type": "Answer", "text": "有，x64 和 64 位 ARM，提供 .deb、.rpm、AppImage 和 .tar.gz。各版本在 Ubuntu 上手动试用；ARM 安装包只在 CI 中启动过。Linux 软件包尚未做代码签名。"}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 能取代 Royal TS 吗？", "acceptedAnswer": {"@type": "Answer", "text": "对于终端和文件，以及在上述限制内的标签页 RDP 和 VNC，可以。它没有 Windows 管理类连接类型，也没有团队共享。对于 SSH、SFTP、Telnet 和串口，它是一个免费的选择。"}}, {"@type": "Question", "name": "MyXterm 能导入 Royal TS 文档吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。Royal TS 文档格式未公开。可以用连接的 CSV 表格，.rdp 文件、RDCMan、PuTTY 和 ~/.ssh/config 也可以。"}}, {"@type": "Question", "name": "Mac 上有 Royal TSX 的免费替代品吗？", "acceptedAnswer": {"@type": "Answer", "text": "对于 SSH 和 SFTP，以及标签页中的 RDP 和 VNC，MyXterm 在 macOS 上免费且不限连接数。Royal TSX 的免费版可打开 1 个文档和 2 个连接。"}}, {"@type": "Question", "name": "MyXterm 能在 Linux 上运行吗？", "acceptedAnswer": {"@type": "Answer", "text": "有，x64 和 64 位 ARM，提供 .deb、.rpm、AppImage 和 .tar.gz。各版本在 Ubuntu 上手动试用；ARM 安装包只在 CI 中启动过。Linux 软件包尚未做代码签名。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -78,19 +78,19 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/alternatives">替代品</a> / Royal TS 替代品</p>
       <h1>以 SSH 为主的 Royal TS 和 Royal TSX 替代品</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm 1.0 是一个面向 macOS、Windows 和 Linux 的免费开源（Apache-2.0）程序：SSH、SFTP、FTP 和 S3、RDP 和 VNC、Telnet 和串口、隧道、容器、tmux 和主机监视器，都在一个窗口的标签页中。没有付费版，也不需要账户。Royal TS（Windows）和 Royal TSX（macOS）的免费版限制为 10 个连接；MyXterm 没有限制，并且也能在 Linux 上运行。<a class="src" href="#s-royal">[1]</a></p>
+      <p data-i18n="fact" class="lede">MyXterm 1.0 是一个面向 macOS、Windows 和 Linux 的免费开源（Apache-2.0）程序：SSH、SFTP、FTP 和 S3、RDP 和 VNC、Telnet 和串口、隧道、容器、tmux 和主机监视器，都在一个窗口的标签页中。没有付费版，也不需要账户。Royal TS（Windows）和 Royal TSX（macOS）的免费版同时只能打开两个连接；MyXterm 没有这种限制，并且也能在 Linux 上运行。<a class="src" href="#s-royal">[1]</a></p>
       <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前的稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未做代码签名。</strong></span> <span>各版本在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试</span> <span><a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a></span></p>
 
       <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#glance">概览</a></li><li><a href="#differs">MyXterm 能给你什么</a></li><li><a href="#move">迁移你的连接</a></li><li><a href="#behind">Royal TS 有而 MyXterm 没有的功能</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
 
       <h2 id="glance">Royal TS 与 MyXterm 一览</h2>
-      <p data-i18n="fact">Royal TS 一列：Royal Apps 的 Windows 和 macOS 功能页面，查阅于 2026年11月28日。</p>
+      <p data-i18n="fact">Royal TS 一列：Royal Apps 的 Windows 和 macOS 功能页面，查阅于 2026年11月28日；免费版和价格查阅于 2026年12月26日。</p>
       <div data-i18n="fact" class="table-wrap" role="region" aria-label="Royal TS 与 MyXterm 对比" tabindex="0">
         <table class="stack">
           <thead><tr><th scope="col">方面</th><th scope="col">Royal TS / TSX（据 Royal Apps）</th><th scope="col">MyXterm</th></tr></thead>
           <tbody>
             <tr><th scope="row">应用</th><td data-label="Royal TS">Windows 版 Royal TS、macOS 版 Royal TSX、iOS 版 Royal TSi、Android 版 Royal TSD；文档可在它们之间互换 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">一个适用于 macOS、Windows 和 Linux 的桌面应用</td></tr>
-            <tr><th scope="row">价格</th><td data-label="Royal TS">免费的 Lite 模式：最多 10 个连接、10 个凭据、1 个文档。单用户版 €49，无订阅 <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">免费，Apache-2.0，无连接数限制</td></tr>
+            <tr><th scope="row">价格</th><td data-label="Royal TS">免费版：保存的项目数量不限，可打开 1 个文档和 2 个连接。Single User 版 €65 起，可订阅或购买永久许可证 <a class="src" href="#s-royal">[1]</a>；商店标价为每席位每年 €65，不含增值税 <a class="src" href="#s-royalshop">[3]</a></td><td data-label="MyXterm">免费，Apache-2.0，无连接数限制</td></tr>
             <tr><th scope="row">连接类型</th><td data-label="Royal TS">RDP、SSH 和 Telnet、VNC、Web、FTP/SFTP/SCP、TeamViewer、VMware、Hyper-V、Windows 事件、服务和进程、终端服务、PowerShell <a class="src" href="#s-royal">[1]</a>；在 macOS 上，性能视图和外部应用目前仅限 Windows <a class="src" href="#s-royalx">[2]</a></td><td data-label="MyXterm">SSH、SFTP、Telnet、串口、mosh、本地 Shell、FTP、FTPS 和 S3；仅在 macOS 上可在标签页中打开网页。RDP 和 VNC 可在标签页中打开，或在系统的程序中打开。RDP 支持剪贴板，声音和共享文件夹在你打开后可用；VNC 目前还没有剪贴板和文件传输</td></tr>
             <tr><th scope="row">终端引擎</th><td data-label="Royal TS">Royal TSX：SSH 和 Telnet 基于 iTerm2；RDP 基于 FreeRDP <a class="src" href="#s-royalx">[2]</a></td><td data-label="MyXterm">自有的终端、SSH 引擎和 SFTP 客户端，在所有系统上都一样</td></tr>
             <tr><th scope="row">凭据</th><td data-label="Royal TS">内置凭据管理，可从文件夹继承；集成 LastPass 和 KeePass <a class="src" href="#s-royal">[1]</a></td><td data-label="MyXterm">系统钥匙串中可供多个会话共享的具名登录信息；文件夹不会把登录信息传给其中的会话</td></tr>
@@ -103,7 +103,7 @@
       <ul data-i18n="fact">
         <li><strong>终端优先。</strong>标签页和拆分窗格、绑定在 SSH 标签页自身连接上的文件面板、双面板 Commander、带厂商预设的串口控制台、关键字高亮和会话日志。</li>
         <li><strong>包含 Linux。</strong>同一个应用也能在 Linux 工作站上使用，而 Royal Apps 并未列出 Linux 桌面应用。</li>
-        <li><strong>没有限制，也没有许可证。</strong>没有 10 个连接的上限，没有付费档，无需激活。所有功能都在同一个版本里。</li>
+        <li><strong>没有限制，也没有许可证。</strong>没有两个连接的上限，没有付费档，无需激活。所有功能都在同一个版本里。</li>
         <li><strong>生产环境安全。</strong>每个远程窗格都有身份栏，用文字标明 PROD，主机密钥变更时会直接中止连接，并且在打开标记为 PROD 的 RDP 或 VNC 会话之前，会再次确认。</li>
         <li><strong>机密只保存在系统钥匙串中。</strong>任何文档文件都不会存放它们。</li>
       </ul>
@@ -138,7 +138,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-royal-3">
         <h3 id="faq-royal-3">Mac 上有 Royal TSX 的免费替代品吗？</h3>
-        <p>对于 SSH 和 SFTP，以及标签页中的 RDP 和 VNC，MyXterm 在 macOS 上免费且不限连接数。Royal TSX 的免费 Lite 模式限制为 10 个连接、10 个凭据和 1 个文档。</p>
+        <p>对于 SSH 和 SFTP，以及标签页中的 RDP 和 VNC，MyXterm 在 macOS 上免费且不限连接数。Royal TSX 的免费版可打开 1 个文档和 2 个连接。</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-royal-4">
         <h3 id="faq-royal-4">MyXterm 能在 Linux 上运行吗？</h3>
@@ -146,10 +146,11 @@
       </section>
 
       <h2 id="sources">来源</h2>
-      <p data-i18n="fact" class="small muted">全部查阅于 2026年11月28日。厂商会修改页面、价格和许可证，做决定前请核对来源。MyXterm 一侧描述的是 1.0.0 版。<a href="/zh-cn/docs/features">按 ID 查看功能状态</a>说明每项功能做到了什么程度。</p>
+      <p data-i18n="fact" class="small muted">均读取于 2026年11月28日；Royal Apps 的免费版和价格读取于 2026年12月26日。厂商会更改页面、价格和许可证；决定之前请核对来源。MyXterm 一侧描述的是 1.0.0 版。<a href="/zh-cn/docs/features">按 ID 查看功能状态</a>可了解每项功能的进展。</p>
       <ol data-i18n="fact" class="small">
         <li id="s-royal">Royal TS for Windows 的功能和版本：<a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a></li>
         <li id="s-royalx">macOS 版 Royal TSX 的功能：<a href="https://www.royalapps.com/ts/mac/features">royalapps.com/ts/mac/features</a></li>
+        <li id="s-royalshop">Royal Apps 商店，许可证价格：<a href="https://my.royalapps.com/shop">my.royalapps.com/shop</a></li>
       </ol>
 
       <h2 id="more">更多</h2>
