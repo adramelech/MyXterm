@@ -90,6 +90,25 @@ impl Line for Wire {
     }
 }
 
+/// The way to ssh. When ssh is gone, a write isn't what tells it: the read that follows says why it ended, a write could
+/// only say "broken pipe" (BUG-266).
+struct ToSsh<W>(W);
+
+impl<W: io::Write> io::Write for ToSsh<W> {
+    fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+        match self.0.write(data) {
+            Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(data.len()),
+            r => r,
+        }
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        match self.0.flush() {
+            Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(()),
+            r => r,
+        }
+    }
+}
+
 /// Starts ssh and speaks Telnet through it. Blocks for the sign-in: on the session's own thread only.
 pub fn connect(via: &Through, cfg: &Config) -> io::Result<myxterm_telnet::Connection> {
     let program = stdio::stdio_program().ok_or_else(|| {
@@ -124,7 +143,7 @@ fn start(
     } = carried;
     let transport = Transport {
         reader: Box::new(reader),
-        writer: Box::new(writer),
+        writer: Box::new(ToSsh(writer)),
         line: Box::new(Wire(line.clone())),
     };
     // The opening offers wait in the pipe until ssh is through; most servers answer them.
@@ -318,6 +337,11 @@ mod tests {
         assert_eq!(c.reader.read(&mut b).expect("end"), 0);
 
         let c = sh("echo 'Host key verification failed.' >&2; exit 255");
+        let e = start(c, &cfg, wait).err().expect("refused").to_string();
+        assert!(e.contains("Open that SSH session once"), "{e}");
+        // The same when ssh was gone before the opening offers were written.
+        let c = sh("echo 'Host key verification failed.' >&2; exit 255");
+        std::thread::sleep(Duration::from_millis(300));
         let e = start(c, &cfg, wait).err().expect("refused").to_string();
         assert!(e.contains("Open that SSH session once"), "{e}");
         // Quiet until a key is pressed: open after the wait.

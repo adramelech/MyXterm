@@ -6435,3 +6435,16 @@ severity = "medium"
 status = "fixed"
 # Root cause: the note's text could not shrink below its full width in its row, so it didn't wrap.
 notes = "Test: a_long_note_wraps_inside_the_card."
+
+[[bug]]
+id = "BUG-266"
+title = "Telnet through an SSH session: when the SSH server refused at once, the tab could say \"Broken pipe\" instead of the reason"
+source = "CI on Linux (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the opening Telnet offers were written to an ssh that had already ended, and the write's error hid the reason that
+# the read gives.
+notes = "Test: telnet_runs_over_the_carried_stream (ssh gone before the first write)."
