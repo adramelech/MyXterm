@@ -60,7 +60,8 @@ Your desktop session already has an X server (Xorg or XWayland).
 
 Instead of VcXsrv or X410, a session can use an X server that belongs to MyXterm. It is **off** until you switch it on
 for that session: Edit session > Advanced > **X11 forwarding**, then **MyXterm's own X server (experimental)**.
-The option is there only when the server program is beside MyXterm; a download without it doesn't show it.
+The option is there only when the server program is beside MyXterm: the `.zip` and the `.msi` carry it, the Microsoft Store
+version doesn't and shows no option.
 
 > A program on the remote server can see this computer's screen. It can also open a window without a title that covers
 > the whole screen and looks like the Windows sign-in, and it gets the password you type there. If the X server has a
@@ -90,7 +91,7 @@ shown.
 - An import never switches it on, and sync never carries it to another computer.
 - It needs MyXterm's SSH engine. With system OpenSSH it isn't offered: that ssh would need a port that every program on
   this computer could use.
-- Its program file is separate from MyXterm. Without it the session connects and the tab says so in one line; no other X
+- Its program file, `myxterm-xserver.exe`, is separate from MyXterm, which starts only the one it was packaged with. Without it the session connects and the tab says so in one line; no other X
   server is used instead.
 - If a flaw is found in it, the signed update data can switch this X server off. MyXterm reads that before every start and
   remembers it without a network, and ends one that is running. It needs update checks to learn of it; the option says so

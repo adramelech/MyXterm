@@ -149,11 +149,10 @@ mod tests {
     /// The program is there and the signed entry names its build: it must not start.
     #[test]
     fn a_build_that_the_update_data_stopped_refuses_to_start() {
-        use myxterm_x_launch::{FOLDER, PROGRAM};
+        use myxterm_x_launch::PROGRAM;
         use myxterm_x_server::Launcher;
         let dir = tempfile::tempdir().expect("dir");
-        std::fs::create_dir(dir.path().join(FOLDER)).expect("folder");
-        std::fs::write(dir.path().join(FOLDER).join(PROGRAM), b"").expect("program");
+        std::fs::write(dir.path().join(PROGRAM), b"").expect("program");
         let record = dir.path().join("x-server-stop");
         let r = record.clone();
         let cage = Cage::beside(
@@ -205,16 +204,16 @@ mod tests {
     /// A download without the server program shows no option for it.
     #[test]
     fn the_option_is_offered_only_with_the_program_beside_the_app() {
-        use myxterm_x_launch::{FOLDER, PROGRAM};
+        use myxterm_x_launch::PROGRAM;
         let dir = tempfile::tempdir().expect("dir");
         let exe = dir.path().join("myxterm.exe");
         let cage = Cage::beside(&exe, dir.path(), Box::new(may_start));
         assert!(!shown(false, &cage), "no program, no option");
         assert!(shown(true, &cage), "a session that has it on can lose it");
-        std::fs::create_dir_all(dir.path().join(FOLDER).join(PROGRAM)).expect("folder");
+        std::fs::create_dir_all(dir.path().join(PROGRAM)).expect("folder");
         assert!(!shown(false, &cage), "a folder of that name is no program");
-        std::fs::remove_dir(dir.path().join(FOLDER).join(PROGRAM)).expect("remove");
-        std::fs::write(dir.path().join(FOLDER).join(PROGRAM), b"x").expect("program");
+        std::fs::remove_dir(dir.path().join(PROGRAM)).expect("remove");
+        std::fs::write(dir.path().join(PROGRAM), b"x").expect("program");
         assert!(shown(false, &cage));
         assert!(!offered(false), "no program is beside a test");
         assert_eq!(offered(true), cfg!(windows));

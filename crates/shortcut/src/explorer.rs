@@ -83,6 +83,7 @@ pub fn same(found: &str, program: &Path) -> bool {
 /// Runs `reg` (its full path) once for each, without a window, and stops at the first that fails.
 #[cfg(windows)]
 pub fn run(reg: &Path, runs: &[Args]) -> std::io::Result<Vec<u8>> {
+    use myxterm_spawn_lock::SpawnAlone as _;
     use std::os::windows::process::CommandExt as _;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     let mut printed = Vec::new();
@@ -91,7 +92,10 @@ pub fn run(reg: &Path, runs: &[Args]) -> std::io::Result<Vec<u8>> {
             .args(args)
             .stdin(std::process::Stdio::null())
             .creation_flags(CREATE_NO_WINDOW)
-            .output()?;
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn_alone()?
+            .wait_with_output()?;
         if !out.status.success() {
             let why = String::from_utf8_lossy(&out.stderr).trim().to_owned();
             return Err(std::io::Error::other(why));

@@ -1,0 +1,32 @@
+MyXterm: 09-cookie-only
+Why: no local or host-list access; no usable cookie file means nobody gets in  
+For: xorg-server-26.1.0
+
+diff --git a/os/access.c b/os/access.c
+index 616a84b..8b7b21e 100644
+--- a/os/access.c
++++ b/os/access.c
+@@ -1478,6 +1478,10 @@ InvalidHost(register struct sockaddr *saddr, int len, ClientPtr client)
+     void *addr = NULL;
+     register HOST *selfhost, *host;
+ 
++    /* MyXterm: only a cookie lets a client in. No local access when the cookie
++       file is missing or empty, no X<n>.hosts, no xhost, no -ac. */
++    return 1;
++
+     if (!AccessEnabled)         /* just let them in */
+         return 0;
+     family = ConvertAddr(saddr, &len, (void **) &addr);
+diff --git a/os/auth.c b/os/auth.c
+index 8a4feae..a8feaa7 100644
+--- a/os/auth.c
++++ b/os/auth.c
+@@ -204,7 +204,7 @@ CheckAuthorization(unsigned int name_length,
+             loaded = TRUE;
+         }
+         else if (loadauth == 0 || !loaded)
+-            EnableLocalAccess();
++            ErrorF("No usable cookie file: nobody gets in\n");  /* MyXterm: was EnableLocalAccess() */
+     }
+     if (name_length) {
+         for (i = 0; i < NUM_AUTHORIZATION; i++) {

@@ -1,0 +1,152 @@
+MyXterm: 03-llp64-casts
+Why: long has 32 bits on 64-bit Windows; pointer casts need intptr_t  
+For: xorg-server-26.1.0
+
+diff --git a/dix/events.c b/dix/events.c
+index c7adbbc..0455c77 100644
+--- a/dix/events.c
++++ b/dix/events.c
+@@ -4908,7 +4908,7 @@ SetInputFocus(ClientPtr client,
+     keybd = GetMaster(dev, KEYBOARD_OR_FLOAT);
+ 
+     if ((focusID == None) || (focusID == PointerRoot))
+-        focusWin = (WindowPtr) (long) focusID;
++        focusWin = (WindowPtr) (uintptr_t) focusID;
+     else if ((focusID == FollowKeyboard) && followOK) {
+         focusWin = keybd->focus->win;
+     }
+diff --git a/dix/pixmap.c b/dix/pixmap.c
+index f17b6a5..f1d87aa 100644
+--- a/dix/pixmap.c
++++ b/dix/pixmap.c
+@@ -122,7 +122,7 @@ void PixmapUnshareSecondaryPixmap(PixmapPtr secondary_pixmap)
+ {
+      int ihandle = -1;
+      ScreenPtr pScreen = secondary_pixmap->drawable.pScreen;
+-     pScreen->SetSharedPixmapBacking(secondary_pixmap, ((void *)(long)ihandle));
++     pScreen->SetSharedPixmapBacking(secondary_pixmap, ((void *)(intptr_t)ihandle));
+ }
+ 
+ PixmapPtr PixmapShareToSecondary(PixmapPtr pixmap, ScreenPtr secondary)
+diff --git a/dix/resource.c b/dix/resource.c
+index 934f147..749c375 100644
+--- a/dix/resource.c
++++ b/dix/resource.c
+@@ -814,8 +814,8 @@ AddResource(XID id, RESTYPE type, void *value)
+     client = CLIENT_ID(id);
+     rrec = &clientTable[client];
+     if (!rrec->buckets) {
+-        ErrorF("[dix] AddResource(%lx, %x, %lx), client=%d \n",
+-               (unsigned long) id, type, (unsigned long) value, client);
++        ErrorF("[dix] AddResource(%lx, %x, %p), client=%d \n",
++               (unsigned long) id, type, (void *) value, client);
+         FatalError("client not in use\n");
+     }
+     if ((rrec->elements >= 4 * rrec->buckets) && (rrec->hashsize < MAXHASHSIZE))
+diff --git a/fb/fbgetsp.c b/fb/fbgetsp.c
+index 445a4e3..ce9717f 100644
+--- a/fb/fbgetsp.c
++++ b/fb/fbgetsp.c
+@@ -47,7 +47,7 @@ fbGetSpans(DrawablePtr pDrawable,
+     fbGetDrawable(pDrawable, src, srcStride, srcBpp, srcXoff, srcYoff);
+ 
+     while (nspans--) {
+-        xoff = (int) (((long) pchardstStart) & (FB_MASK >> 3));
++        xoff = (int) (((uintptr_t) pchardstStart) & (FB_MASK >> 3));
+         dst = (FbBits *) (pchardstStart - xoff);
+         xoff <<= 3;
+         fbBlt(src + (ppt->y + srcYoff) * srcStride, srcStride,
+diff --git a/fb/fboverlay.c b/fb/fboverlay.c
+index 4a5e899..fd5e3b2 100644
+--- a/fb/fboverlay.c
++++ b/fb/fboverlay.c
+@@ -222,7 +222,7 @@ fbOverlayCopyWindow(WindowPtr pWin, DDXPointRec ptOldOrg, RegionPtr prgnSrc)
+             miCopyRegion(&pPixmap->drawable, &pPixmap->drawable,
+                          0,
+                          &layerRgn[i], dx, dy, pScrPriv->CopyWindow, 0,
+-                         (void *) (long) i);
++                         (void *) (intptr_t) i);
+         }
+     }
+     /*
+diff --git a/fb/fbsetsp.c b/fb/fbsetsp.c
+index fe94e28..f5932c2 100644
+--- a/fb/fbsetsp.c
++++ b/fb/fbsetsp.c
+@@ -45,7 +45,7 @@ fbSetSpans(DrawablePtr pDrawable,
+     fbGetDrawable(pDrawable, dst, dstStride, dstBpp, dstXoff, dstYoff);
+     while (nspans--) {
+         d = dst + (ppt->y + dstYoff) * dstStride;
+-        xoff = (int) (((long) src) & (FB_MASK >> 3));
++        xoff = (int) (((uintptr_t) src) & (FB_MASK >> 3));
+         s = (FbBits *) (src - xoff);
+         xoff <<= 3;
+         n = RegionNumRects(pClip);
+diff --git a/mi/miline.h b/mi/miline.h
+index 7ef3b01..281e15d 100644
+--- a/mi/miline.h
++++ b/mi/miline.h
+@@ -104,7 +104,7 @@ extern _X_EXPORT void miSetZeroLineBias(ScreenPtr /* pScreen */ ,
+      if (y > ymax) outcode |= OUT_BELOW;\
+ }
+ 
+-#define miGetZeroLineBias(_pScreen) ((unsigned long) (unsigned long*)\
++#define miGetZeroLineBias(_pScreen) ((unsigned long) (uintptr_t)\
+     dixLookupPrivate(&(_pScreen)->devPrivates, miZeroLineScreenKey))
+ 
+ #define CalcLineDeltas(_x1,_y1,_x2,_y2,_adx,_ady,_sx,_sy,_SX,_SY,_octant) \
+diff --git a/mi/miscrinit.c b/mi/miscrinit.c
+index dc65367..883fb60 100644
+--- a/mi/miscrinit.c
++++ b/mi/miscrinit.c
+@@ -309,5 +309,5 @@ miSetZeroLineBias(ScreenPtr pScreen, unsigned int bias)
+         return;
+ 
+     dixSetPrivate(&pScreen->devPrivates, miZeroLineScreenKey,
+-                  (unsigned long *) (unsigned long) bias);
++                  (unsigned long *) (uintptr_t) bias);
+ }
+diff --git a/miext/shadow/sh3224.c b/miext/shadow/sh3224.c
+index 5d8f274..4875473 100644
+--- a/miext/shadow/sh3224.c
++++ b/miext/shadow/sh3224.c
+@@ -55,7 +55,7 @@ sh24_32BltLine(CARD8 *srcLine,
+     dst = dstLine;
+     w = width;
+ 
+-    while (((long)dst & 3) && w) {
++    while (((uintptr_t)dst & 3) && w) {
+ 	w--;
+ 	pixel = READ(src++);
+ 	Put24(dst, pixel);
+diff --git a/record/set.c b/record/set.c
+index 74e40d9..d61ea01 100644
+--- a/record/set.c
++++ b/record/set.c
+@@ -163,7 +163,7 @@ static RecordSetIteratePtr
+ BitVectorIterateSet(RecordSetPtr pSet, RecordSetIteratePtr pIter,
+                     RecordSetInterval * pInterval)
+ {
+-    int iterbit = (int) (long) pIter;
++    int iterbit = (int) (intptr_t) pIter;
+     int b;
+ 
+     b = BitVectorFindBit(pSet, iterbit, TRUE);
+@@ -173,7 +173,7 @@ BitVectorIterateSet(RecordSetPtr pSet, RecordSetIteratePtr pIter,
+ 
+     b = BitVectorFindBit(pSet, b, FALSE);
+     pInterval->last = (b < 0) ? ((BitVectorSetPtr) pSet)->maxMember : b - 1;
+-    return (RecordSetIteratePtr) (long) (pInterval->last + 1);
++    return (RecordSetIteratePtr) (intptr_t) (pInterval->last + 1);
+ }
+ 
+ static RecordSetOperations BitVectorSetOperations = {
+@@ -427,7 +427,7 @@ RecordCreateSet(RecordSetInterval * pIntervals, int nIntervals, void *pMem,
+     size = _RecordSetMemoryRequirements(pIntervals, nIntervals, &alignment,
+                                         &pCreateSet);
+     if (pMem) {
+-        if (((long) pMem & (alignment - 1)) || memsize < size)
++        if (((uintptr_t) pMem & (alignment - 1)) || memsize < size)
+             return NULL;
+     }
+     return (*pCreateSet) (pIntervals, nIntervals, pMem, size);

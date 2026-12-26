@@ -1,0 +1,30 @@
+MyXterm: 13-no-message-box
+Why: a fatal error hung on a message box; helper programs showed a console  
+For: xorg-server-26.1.0
+
+diff --git a/hw/xwin/winerror.c b/hw/xwin/winerror.c
+index 784772f..4d45258 100644
+--- a/hw/xwin/winerror.c
++++ b/hw/xwin/winerror.c
+@@ -91,6 +91,8 @@ OsVendorFatalError(const char *f, va_list args)
+         }
+     }
+ 
++    return;                     /* MyXterm: end at once, no box that keeps a dead server alive */
++
+     winMessageBoxF("A fatal error has occurred and " PROJECT_NAME " will now exit.\n\n"
+                    "%s\n\n"
+                    "Please open %s for more information.\n",
+diff --git a/os/utils.c b/os/utils.c
+index 370c6ce..c9313c1 100644
+--- a/os/utils.c
++++ b/os/utils.c
+@@ -1653,7 +1653,7 @@ System(const char *cmdline)
+     DWORD dwExitCode;
+     char *cmd = strdup(cmdline);
+ 
+-    if (!CreateProcess(NULL, cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
++    if (!CreateProcess(NULL, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) {
+         LPVOID buffer;
+ 
+         if (!FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER |

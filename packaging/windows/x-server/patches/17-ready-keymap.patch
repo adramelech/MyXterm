@@ -1,0 +1,74 @@
+MyXterm: 17-ready-keymap
+Why: the keymap comes compiled through the start pipe, so no child process, no path and no temp files  
+For: xorg-server-26.1.0
+
+diff --git a/xkb/ddxLoad.c b/xkb/ddxLoad.c
+index 644b687..9f264be 100644
+--- a/xkb/ddxLoad.c
++++ b/xkb/ddxLoad.c
+@@ -42,6 +42,7 @@ THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ #include "scrnintstr.h"
+ #include "windowstr.h"
+ #include <xkbsrv.h>
++#include "os/handed.h"
+ #include <X11/extensions/XI.h>
+ 
+ #define	PRE_ERROR_MSG "\"The XKEYBOARD keymap compiler (xkbcomp) reports:\""
+@@ -473,6 +474,21 @@ XkbCompileKeymapForDevice(DeviceIntPtr dev, XkbRMLVOSet * rmlvo, int need)
+     XkbComponentNamesRec kccgst = { 0 };
+     char name[PATH_MAX];
+ 
++    /* MyXterm: the keymap was compiled outside and came through the start pipe. No xkbcomp, no temp files, no rules.
++       A bad one is fatal, there is no fallback. */
++    {
++        FILE *f = HandedKeymap();
++        unsigned bad;
++
++        if (!f)
++            FatalError("The keymap can't be read\n");
++        bad = XkmReadFile(f, XkmAllIndicesMask & ~XkmGeometryMask, 0, &xkb);
++        fclose(f);
++        if (bad || !xkb)
++            FatalError("The keymap is not usable\n");
++        return xkb;
++    }
++
+     if (XkbRMLVOtoKcCGST(dev, rmlvo, &kccgst)) {
+         provided =
+             XkbDDXLoadKeymapByNames(dev, &kccgst, XkmAllIndicesMask, need, &xkb,
+diff --git a/xkb/xkmread.c b/xkb/xkmread.c
+index 809f08d..b8188e3 100644
+--- a/xkb/xkmread.c
++++ b/xkb/xkmread.c
+@@ -1229,7 +1229,7 @@ XkmReadFile(FILE * file, unsigned need, unsigned want, XkbDescPtr *xkb)
+     xkmSectionInfo toc[MAX_TOC], tmpTOC;
+     xkmFileInfo fileInfo;
+     ssize_t tmp, nRead = 0;
+-    unsigned which = need | want;
++    unsigned which = need | want, pos;
+ 
+     if (!XkmReadTOC(file, &fileInfo, MAX_TOC, toc))
+         return which;
+@@ -1240,8 +1240,13 @@ XkmReadFile(FILE * file, unsigned need, unsigned want, XkbDescPtr *xkb)
+     }
+     if (*xkb == NULL)
+         *xkb = XkbAllocKeyboard();
++    if (fileInfo.num_toc > MAX_TOC)
++        return which;
++    pos = 4 + SIZEOF(xkmFileInfo) + fileInfo.num_toc * SIZEOF(xkmSectionInfo);
+     for (i = 0; i < fileInfo.num_toc; i++) {
+-        fseek(file, toc[i].offset, SEEK_SET);
++        if (toc[i].offset != pos)       /* MyXterm: it comes through a pipe, so one part after the other */
++            return which;
++        pos += toc[i].size;
+         tmp = fread(&tmpTOC, SIZEOF(xkmSectionInfo), 1, file);
+         nRead = tmp * SIZEOF(xkmSectionInfo);
+         if ((tmpTOC.type != toc[i].type) || (tmpTOC.format != toc[i].format) ||
+@@ -1288,6 +1293,7 @@ XkmReadFile(FILE * file, unsigned need, unsigned want, XkbDescPtr *xkb)
+             _XkbLibError(_XkbErrBadLength,
+                          XkbConfigText(tmpTOC.type, XkbMessage),
+                          nRead - tmpTOC.size);
++            return which | (1 << toc[i].type);  /* MyXterm: the next part would be read at the wrong place */
+         }
+     }
+     return which;

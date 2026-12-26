@@ -100,6 +100,14 @@
       <Component Id="AdminShellExe" Guid="*" Win64="yes">
         <File Id="AdminShellExeFile" Source="$(var.BinDir)\myxterm-admin-shell.exe" KeyPath="yes" />
       </Component>
+      <!-- MyXterm's X server (SSH-018) and the notices of what is in it. The app carries the program's SHA-256 and starts no
+           other file, so it isn't signed: that would change it. -->
+      <Component Id="XServerExe" Guid="*" Win64="yes">
+        <File Id="XServerExeFile" Source="$(var.BinDir)\myxterm-xserver.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="XServerNotices" Guid="*" Win64="yes">
+        <File Id="XServerNoticesFile" Source="$(var.BinDir)\X-SERVER-NOTICES.txt" KeyPath="yes" />
+      </Component>
       <Component Id="License" Guid="*" Win64="yes">
         <File Id="LicenseFile" Source="$(var.RepoDir)\LICENSE" Name="LICENSE.txt" KeyPath="yes" />
       </Component>

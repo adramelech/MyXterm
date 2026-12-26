@@ -1,0 +1,58 @@
+MyXterm: xtrans-loopback-exclusive
+Why: listen on 127.0.0.1 only and let no other program share the port
+For: xtrans-1.6.0
+
+--- a/Xtranssock.c
++++ b/Xtranssock.c
+@@ -661,8 +661,18 @@
+     )
+     {
+ 	int one = 1;
++#ifdef WIN32
++	/* MyXterm: on Windows SO_REUSEADDR lets another program take the same port */
++	if (setsockopt (ciptr->fd, SOL_SOCKET, SO_EXCLUSIVEADDRUSE,
++		    (char *) &one, sizeof (int)) != 0) {
++	    prmsg (1,"SocketOpenCOTSServer: no exclusive use of the port\n");
++	    TRANS(SocketINETClose) (ciptr);
++	    return NULL;
++	}
++#else
+ 	setsockopt (ciptr->fd, SOL_SOCKET, SO_REUSEADDR,
+ 		    (char *) &one, sizeof (int));
++#endif
+     }
+ #endif
+ #ifdef IPV6_V6ONLY
+@@ -783,6 +793,14 @@
+ 
+     while (bind (fd, sockname, namelen) < 0)
+     {
++#ifdef WIN32
++	/* Winsock does not set errno; a port held exclusively gives WSAEACCES */
++	int err = WSAGetLastError();
++	if (err == WSAEADDRINUSE || err == WSAEACCES) {
++	    close (fd);
++	    return TRANS_ADDR_IN_USE;
++	}
++#endif
+ 	if (errno == EADDRINUSE) {
+ 	    if (flags & ADDR_IN_USE_ALLOWED)
+ 		break;
+@@ -921,7 +939,7 @@
+ #endif
+ 	((struct sockaddr_in *)&sockname)->sin_family = AF_INET;
+ 	((struct sockaddr_in *)&sockname)->sin_port = htons(sport);
+-	((struct sockaddr_in *)&sockname)->sin_addr.s_addr = htonl(INADDR_ANY);
++	((struct sockaddr_in *)&sockname)->sin_addr.s_addr = htonl(INADDR_LOOPBACK); /* MyXterm: loopback only, fixed */
+     } else {
+ #ifdef IPv6
+ 	namelen = sizeof (struct sockaddr_in6);
+@@ -930,7 +948,7 @@
+ #endif
+ 	((struct sockaddr_in6 *)&sockname)->sin6_family = AF_INET6;
+ 	((struct sockaddr_in6 *)&sockname)->sin6_port = htons(sport);
+-	((struct sockaddr_in6 *)&sockname)->sin6_addr = in6addr_any;
++	((struct sockaddr_in6 *)&sockname)->sin6_addr = in6addr_loopback; /* MyXterm: loopback only, fixed */
+ #else
+         prmsg (1,
+                "SocketINETCreateListener: unsupported address family %d\n",

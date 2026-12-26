@@ -244,7 +244,7 @@ impl ToolsSheet {
             if let Some(home) = crate::platform::home_dir() {
                 c.current_dir(home);
             }
-            match c.spawn() {
+            match myxterm_spawn_lock::SpawnAlone::spawn_alone(&mut c) {
                 Ok(mut child) => {
                     // Taken note of when it ends, so it doesn't stay as a zombie.
                     std::thread::spawn(move || child.wait());

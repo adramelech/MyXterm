@@ -7,5 +7,9 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+# Every start of a program takes the lock.
+[target.'cfg(windows)'.dependencies]
+myxterm-spawn-lock = { path = "../spawn-lock" }
+
 [dev-dependencies]
 tempfile = "3"

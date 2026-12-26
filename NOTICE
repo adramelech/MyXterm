@@ -17,6 +17,11 @@ This product includes a modified copy of gpui_windows, part of Zed
 licensed under the Apache License, Version 2.0. The modifications are described in
 third_party/gpui_windows/MYXTERM_PATCH.md.
 
+The Windows .zip and .msi carry myxterm-xserver.exe, a modified X server of the X.Org
+Foundation (https://www.x.org). The licences and copyright notices of everything in it
+are in X-SERVER-NOTICES.txt beside it; the modifications are in
+packaging/windows/x-server/patches.
+
 MyXterm is an independent project. It is not affiliated with, endorsed by, or
 derived from Mobatek or MobaXterm. "MobaXterm" is a trademark of its owner and is
 used here only to describe compatibility (for example, importing sessions).

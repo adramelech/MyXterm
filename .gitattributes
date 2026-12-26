@@ -3,6 +3,7 @@
 * text=auto eol=lf
 *.jpg binary
 *.png binary
+*.xkm binary
 # GitHub's language bar (Linguist): the website is documentation and marketing pages (hand-written English HTML plus
 # six generated translations of every page), not application code. Counted as code, its HTML outweighed the Rust.
 website/** linguist-documentation

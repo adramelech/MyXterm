@@ -4,7 +4,7 @@
 # unsigned programs, then the install/upgrade/repair tests) and `sign-windows` (the same package again around the
 # Authenticode-signed programs; that job holds the signing secrets and runs nothing it built).
 #
-#   windows-msi.sh <MSI version> <dir with myxterm.exe and myxterm-admin-shell.exe> <repo dir> <out.msi>
+#   windows-msi.sh <MSI version> <dir with myxterm.exe, myxterm-admin-shell.exe and myxterm-xserver.exe> <repo dir> <out.msi>
 #
 # The administrator shell (TERM-112, ADR-0015) is required: only the .msi carries it (never the zip or the .msix).
 #
@@ -19,6 +19,7 @@ wixbin="$(cygpath -u "${WIX:-C:\\Program Files (x86)\\WiX Toolset v3.14\\}")/bin
 ls -l "$wixbin/candle.exe" "$wixbin/light.exe" > /dev/null
 test -f "$bin/myxterm.exe" || { echo "::error::no myxterm.exe in $bin"; exit 1; }
 test -f "$bin/myxterm-admin-shell.exe" || { echo "::error::no myxterm-admin-shell.exe in $bin"; exit 1; }
+for f in myxterm-xserver.exe X-SERVER-NOTICES.txt; do test -f "$bin/$f" || { echo "::error::no $f in $bin"; exit 1; }; done
 rdp=no
 if [ -f "$bin/myxterm-rdp-engine.exe" ]; then rdp=yes; fi
 vnc=no

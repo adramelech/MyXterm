@@ -722,7 +722,10 @@ fn create(
 }
 
 pub(crate) fn launch(cage: &Cage, l: &Launch) -> Result<Launched, String> {
-    let keymap = keymap(cage).map_err(failed("keymap"))?;
+    let keymap: &[u8] = match &cage.keymap {
+        Some(k) => k,
+        None => keymap(),
+    };
     let profile = Profile::new(&cage.owners)?;
     let job = make_job().map_err(failed("job"))?;
     // The whole block has to fit into the pipe: the server looks for it at its first instruction and refuses to run
@@ -744,7 +747,7 @@ pub(crate) fn launch(cage: &Cage, l: &Launch) -> Result<Launched, String> {
     ]) {
         *r = p.duplicate(socket).map_err(failed("sockets"))?;
     }
-    let block = start_block(l.mode, &l.cookie, &l.mark, &records, &keymap)
+    let block = start_block(l.mode, &l.cookie, &l.mark, &records, keymap)
         .ok_or_else(|| failed("keymap")(io::ErrorKind::InvalidData.into()))?;
     hand_over(to_server, block, BLOCK_TIME).map_err(failed("start block"))?;
     let say = cage.log;
@@ -827,19 +830,11 @@ fn read_log(mut log: File, say: fn(&str)) {
 }
 
 /// The compiled keymap for the layout the person types with now.
-fn keymap(cage: &Cage) -> io::Result<Vec<u8>> {
+fn keymap() -> &'static [u8] {
     // SAFETY: no pointers; without a foreground window the thread is 0, which means this one.
     let hkl =
         unsafe { GetKeyboardLayout(GetWindowThreadProcessId(GetForegroundWindow(), null_mut())) };
-    let name = crate::keymap::for_layout(hkl as usize);
-    let mut b = Vec::new();
-    File::open(cage.folder.join("keymaps").join(name))?
-        .take(KEYMAP_MAX as u64 + 1)
-        .read_to_end(&mut b)?;
-    if b.is_empty() || b.len() > KEYMAP_MAX {
-        return Err(io::ErrorKind::InvalidData.into());
-    }
-    Ok(b)
+    crate::keymap::compiled(hkl as usize)
 }
 
 #[cfg(test)]
@@ -850,6 +845,9 @@ mod tests;
 #[cfg_attr(not(feature = "lab"), allow(dead_code))]
 pub(crate) mod lab {
     use super::*;
+    use windows_sys::Wdk::System::Threading::{
+        NtQueryInformationProcess, ProcessHandleInformation,
+    };
     use windows_sys::Win32::Security::Authorization::ConvertStringSecurityDescriptorToSecurityDescriptorW;
     use windows_sys::Win32::System::StationsAndDesktops::*;
 
@@ -1005,13 +1003,32 @@ pub(crate) mod lab {
         Ok(out)
     }
 
-    /// Pipes and sockets among this process's own handles.
+    /// Pipes and sockets among this process's own handles. Windows is asked for the list: trying the numbers one by one
+    /// ends a program in an app container on Windows Server 2025, with 0xC0000008 at the first one that is no handle.
     pub fn pipes_here() -> u32 {
-        (1..4096usize)
-            .filter(|h| {
-                // SAFETY: a number that is no handle only gives an error.
-                unsafe { GetFileType((h * 4) as HANDLE) == FILE_TYPE_PIPE }
-            })
+        // PROCESS_HANDLE_SNAPSHOT_INFORMATION: the count and a reserved word, then five words for each handle: its value,
+        // two counts, the access with the kind of object, and the attributes.
+        let mut b = vec![0usize; 64 * 1024];
+        let mut got = 0;
+        // SAFETY: the buffer is as large as said, and nothing is read from it when the call failed.
+        let status = unsafe {
+            NtQueryInformationProcess(
+                GetCurrentProcess(),
+                ProcessHandleInformation,
+                b.as_mut_ptr().cast(),
+                size_of_val(&b[..]) as u32,
+                &mut got,
+            )
+        };
+        assert!(status >= 0, "the list of handles: {status:#x}");
+        let kind = |h: &[usize; 5]| h[3] >> 32;
+        let all: Vec<&[usize; 5]> = b[2..].as_chunks().0.iter().take(b[0]).collect();
+        let out = io::stdout().as_raw_handle() as usize;
+        let files = all.iter().find(|h| h[0] == out).map(|h| kind(h));
+        all.iter()
+            .filter(|h| files == Some(kind(h)))
+            // SAFETY: a handle of this process, for a file, a pipe or a socket.
+            .filter(|h| unsafe { GetFileType(h[0] as HANDLE) == FILE_TYPE_PIPE })
             .count() as u32
     }
 }

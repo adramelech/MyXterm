@@ -1,0 +1,17 @@
+MyXterm: 11-no-keymap-compile-by-client
+Why: a client could start xkbcomp with its own names  
+For: xorg-server-26.1.0
+
+diff --git a/xkb/xkb.c b/xkb/xkb.c
+index f0fa89b..8175c13 100644
+--- a/xkb/xkb.c
++++ b/xkb/xkb.c
+@@ -6050,6 +6050,8 @@ ProcXkbGetKbdByName(ClientPtr client)
+     if (!(client->xkbClientFlags & _XkbClientInitialized))
+         return BadAccess;
+ 
++    return BadAccess;           /* MyXterm: a client must not make the server start xkbcomp */
++
+     CHK_KBD_DEVICE(dev, stuff->deviceSpec, client, access_mode);
+     master = GetMaster(dev, MASTER_KEYBOARD);
+ 

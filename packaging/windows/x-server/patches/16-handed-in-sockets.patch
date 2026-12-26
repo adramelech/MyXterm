@@ -1,0 +1,446 @@
+MyXterm: 16-handed-in-sockets
+Why: the server never listens, takes no arguments and reads no file: a start block from the parent, or it ends  
+For: xorg-server-26.1.0
+
+diff --git a/hw/xwin/InitOutput.c b/hw/xwin/InitOutput.c
+index 8dafdc5..51453e0 100644
+--- a/hw/xwin/InitOutput.c
++++ b/hw/xwin/InitOutput.c
+@@ -69,6 +69,7 @@ typedef WINAPI HRESULT(*SHGETFOLDERPATHPROC) (HWND hwndOwner,
+ #include "dri/windowsdri.h"
+ #endif
+ #include "winauth.h"
++#include "os/handed.h"
+ 
+ /*
+  * References to external symbols
+@@ -174,6 +175,16 @@ main(int argc, char *argv[], char *envp[])
+ {
+     int iReturn;
+ 
++    /* MyXterm: the command line is part of the program. The parent decides only what is in the start block. */
++    static char *fixed[] = {
++        "myxterm-xserver", ":0", "-multiwindow", "-noreset", "-maxclients", "64", "-fp", "built-ins", "-logfile", "",
++        "-noclipboard", "-notrayicon", "-nowinkill", "-nounixkill", "-extension", "RECORD", "-extension", "XTEST", NULL
++    };
++
++    HandedStartBlock(argc);
++    argv = fixed;
++    argc = ARRAY_SIZE(fixed) - 1;
++
+     /* Create & acquire the termination mutex */
+     iReturn = pthread_mutex_init(&g_pmTerminating, NULL);
+     if (iReturn != 0) {
+@@ -1023,7 +1034,7 @@ InitOutput(ScreenInfo * pScreenInfo, int argc, char *argv[])
+     xorgGlxCreateVendor();
+ 
+     /* Generate a cookie used by internal clients for authorization */
+-    if (g_fXdmcpEnabled || g_fAuthEnabled) {
++    {
+         if (!winGenerateAuthorization())
+             FatalError("InitOutput - no cookie for the internal clients\n");
+     }
+diff --git a/hw/xwin/winauth.c b/hw/xwin/winauth.c
+index 4e1b26d..5ddc967 100644
+--- a/hw/xwin/winauth.c
++++ b/hw/xwin/winauth.c
+@@ -40,6 +40,7 @@
+ #include "os/osdep.h"
+ 
+ #include <xcb/xcb.h>
++#include "os/handed.h"
+ 
+ /*
+  * Constants
+@@ -142,3 +143,19 @@ winGetXcbAuthInfo(void)
+ 
+     return NULL;
+ }
++
++/* MyXterm: "limited": the one cookie belongs to untrusted clients. Not before the SECURITY extension has made its
++   resource type: a cookie registered earlier is not found later, and then its clients count as trusted. */
++void
++HandedLimitedCookie(void)
++{
++    SecurityAuthorizationPtr p = calloc(1, sizeof(SecurityAuthorizationRec));
++
++    if (!p || !SecurityAuthorizationResType)
++        FatalError("handed: no SECURITY extension\n");
++    p->id = FakeClientID(0);    /* AddAuthorization() would not tell us the number */
++    p->trustLevel = XSecurityClientUntrusted;
++    p->refcnt = 1;              /* it must not expire */
++    if (!MitAddCookie(16, HandedCookie(), p->id) || !AddResource(p->id, SecurityAuthorizationResType, p))
++        FatalError("handed: no cookie for untrusted clients\n");
++}
+diff --git a/hw/xwin/winmultiwindowwm.c b/hw/xwin/winmultiwindowwm.c
+index 4745c75..4db20cd 100644
+--- a/hw/xwin/winmultiwindowwm.c
++++ b/hw/xwin/winmultiwindowwm.c
+@@ -64,6 +64,7 @@
+ #include "windisplay.h"
+ #include "winmultiwindowicons.h"
+ #include "winauth.h"
++#include "os/handed.h"
+ 
+ /* We need the native HWND atom for intWM, so for consistency use the
+    same name as extWM does */
+@@ -1094,8 +1095,7 @@ winMultiWindowXMsgProc(void *pArg)
+     /* Open the X display */
+     do {
+         /* Try to open the display */
+-        pProcArg->conn = xcb_connect_to_display_with_auth_info(pszDisplay,
+-                                                               auth_info, NULL);
++        pProcArg->conn = xcb_connect_to_fd(HandedInnerFd(1), auth_info);
+         if (xcb_connection_has_error(pProcArg->conn)) {
+             ErrorF("winMultiWindowXMsgProc - Could not open display, try: %d, "
+                    "sleeping: %d\n", iRetries + 1, WIN_CONNECT_DELAY);
+@@ -1507,8 +1507,7 @@ winInitMultiWindowWM(WMInfoPtr pWMInfo, WMProcArgPtr pProcArg)
+     /* Open the X display */
+     do {
+         /* Try to open the display */
+-        pWMInfo->conn = xcb_connect_to_display_with_auth_info(pszDisplay,
+-                                                              auth_info, NULL);
++        pWMInfo->conn = xcb_connect_to_fd(HandedInnerFd(0), auth_info);
+         if (xcb_connection_has_error(pWMInfo->conn)) {
+             ErrorF("winInitMultiWindowWM - Could not open display, try: %d, "
+                    "sleeping: %d\n", iRetries + 1, WIN_CONNECT_DELAY);
+diff --git a/os/auth.c b/os/auth.c
+index a8feaa7..dbc13c4 100644
+--- a/os/auth.c
++++ b/os/auth.c
+@@ -39,6 +39,7 @@ from The Open Group.
+ #include   <X11/Xauth.h>
+ #include   "misc.h"
+ #include   "osdep.h"
++#include   "os/handed.h"
+ #include   "dixstruct.h"
+ #include   <sys/types.h>
+ #include   <sys/stat.h>
+@@ -115,6 +116,11 @@ LoadAuthorization(void)
+     int count = 0;
+ 
+     ShouldLoadAuth = FALSE;
++    /* MyXterm: one cookie, from the start block, and no file. "limited" registers it in winauth.c */
++    if (HandedMode() == HANDED_FULL)
++        MitAddCookie(16, HandedCookie(), FakeClientID(0));
++    return 1;
++
+     if (!authorization_file)
+         return 0;
+ 
+diff --git a/os/connection.c b/os/connection.c
+index 23bdb21..8b38b93 100644
+--- a/os/connection.c
++++ b/os/connection.c
+@@ -99,6 +99,7 @@ SOFTWARE.
+ #endif                          /* WIN32 */
+ #include "misc.h"               /* for typedef of pointer */
+ #include "osdep.h"
++#include "os/handed.h"
+ #include "opaque.h"
+ #include "dixstruct.h"
+ #include "xace.h"
+@@ -237,6 +238,9 @@ CreateWellKnownSockets(void)
+     /* display is initialized to "0" by main(). It is then set to the display
+      * number if specified on the command line. */
+ 
++    HandedInit();               /* MyXterm: the parent hands every client in, there is no listener */
++    NoListenAll = TRUE;
++
+     if (NoListenAll) {
+         ListenTransCount = 0;
+     }
+@@ -1078,6 +1082,39 @@ AddClientOnOpenFD(int fd)
+     return TRUE;
+ }
+ 
++/* MyXterm: like AddClientOnOpenFD, but a normal remote client: it needs a cookie and is not "local" */
++Bool
++AddHandedClient(int fd)
++{
++    XtransConnInfo ciptr;
++    char port[20];
++    struct sockaddr_in *a;
++
++    snprintf(port, sizeof(port), ":%d", atoi(display));
++    ciptr = _XSERVTransReopenCOTSServer(6 /* inet */, fd, port);
++    if (ciptr == NULL)
++        return FALSE;
++    a = calloc(1, sizeof(*a));
++    if (a == NULL) {
++        _XSERVTransClose(ciptr);
++        return FALSE;
++    }
++    a->sin_family = AF_INET;
++    a->sin_addr.s_addr = htonl(INADDR_LOOPBACK);
++    free(ciptr->peeraddr);
++    ciptr->peeraddr = (char *) a;
++    ciptr->peeraddrlen = sizeof(*a);
++    ciptr->family = AF_INET;
++    ciptr->flags = 0;
++    _XSERVTransSetOption(ciptr, TRANS_NONBLOCKING, 1);
++    if (!AllocNewConnection(ciptr, fd, GetTimeInMillis())) {
++        ErrorConnMax(ciptr);
++        _XSERVTransClose(ciptr);
++        return FALSE;
++    }
++    return TRUE;
++}
++
+ Bool
+ listen_to_client(ClientPtr client)
+ {
+diff --git a/os/handed.c b/os/handed.c
+new file mode 100644
+index 0000000..0a35e57
+--- /dev/null
++++ b/os/handed.c
+@@ -0,0 +1,209 @@
++/* handed.c : MyXterm: this server takes its clients from the program that started it and never listens.
++   The parent writes one start block and the compiled keymap into our stdin, a pipe that only we inherited, before our
++   first instruction runs. Later sockets come as WSAPROTOCOL_INFOW over the control socket; each is answered with one
++   byte. The end of the control socket means that the parent is gone, and then we end too. */
++#ifdef HAVE_DIX_CONFIG_H
++#include <dix-config.h>
++#endif
++#include <X11/Xwinsock.h>
++#include <X11/Xwindows.h>
++#include <X11/X.h>
++#include <fcntl.h>
++#include <io.h>
++#include <stdio.h>
++#include "misc.h"
++#include "os.h"
++#include "opaque.h"
++#include "dix.h"
++#include "handed.h"
++
++#define HANDED_MAGIC 0x3358484d         /* "MHX3" */
++#define HANDED_KEYMAP_MAX 32768
++
++typedef struct {
++    unsigned int magic, size;
++    unsigned int mode;                  /* 1 limited, 2 full */
++    unsigned int keymapSize;            /* bytes that follow this block */
++    unsigned int build;                 /* the program file that MyXterm means to start */
++    char cookie[16];
++    WCHAR mark[HANDED_MARK];
++    WSAPROTOCOL_INFOW control;
++    WSAPROTOCOL_INFOW inner[2], outer[2];       /* our own two clients: their end, the server's end */
++} HandedStart;
++
++static HandedStart start;
++static HANDLE in;                       /* the start pipe; the keymap is still in it after the block was read */
++static int control = -1, innerFd[2] = { -1, -1 }, outerFd[2] = { -1, -1 };
++static char buf[sizeof(WSAPROTOCOL_INFOW)];
++static int have;
++
++/* before the log exists: say it on stderr and end */
++static void
++RefuseWith(const char *why, UINT code)
++{
++    fprintf(stderr, "myxterm-xserver: %s\n", why);
++    fflush(stderr);
++    TerminateProcess(GetCurrentProcess(), code);
++}
++
++static void
++Refuse(const char *why)
++{
++    RefuseWith(why, 2);
++}
++
++static void
++ReadAll(void *to, DWORD size)
++{
++    DWORD got = 0, n = 0;
++
++    while (got < size && ReadFile(in, (char *) to + got, size - got, &n, NULL) && n)
++        got += n;
++    if (got != size)
++        Refuse("the start block is cut");
++}
++
++/* The first thing main() does. No start block, a wrong one, or any argument: the process ends here. */
++void
++HandedStartBlock(int argc)
++{
++    DWORD there = 0;
++
++    in = GetStdHandle(STD_INPUT_HANDLE);
++    if (argc > 1)
++        Refuse("this program takes no arguments");
++    /* everything was written before we were resumed, so nothing is waited for */
++    if (in == NULL || in == INVALID_HANDLE_VALUE || GetFileType(in) != FILE_TYPE_PIPE ||
++        !PeekNamedPipe(in, NULL, 0, NULL, &there, NULL) || there < sizeof(start))
++        Refuse("this program is started by MyXterm only");
++    ReadAll(&start, sizeof(start));
++    if (start.magic != HANDED_MAGIC || start.size != sizeof(start) ||
++        (start.mode != HANDED_LIMITED && start.mode != HANDED_FULL) ||
++        start.keymapSize == 0 || start.keymapSize > HANDED_KEYMAP_MAX ||
++        start.mark[0] == 0 || start.mark[HANDED_MARK - 1] != 0 ||
++        there != sizeof(start) + start.keymapSize)
++        Refuse("no valid start block");
++    if (start.build != HANDED_BUILD)
++        RefuseWith("this program file belongs to another MyXterm", 3);
++    SetStdHandle(STD_INPUT_HANDLE, NULL);
++}
++
++static int
++Take(WSAPROTOCOL_INFOW *info)
++{
++    SOCKET s = WSASocketW(FROM_PROTOCOL_INFO, FROM_PROTOCOL_INFO, FROM_PROTOCOL_INFO,
++                          info, 0, WSA_FLAG_OVERLAPPED);
++
++    if (s == INVALID_SOCKET) {
++        ErrorF("handed: cannot take a socket: %d\n", WSAGetLastError());
++        return -1;
++    }
++    return (int) s;
++}
++
++static void
++ControlReady(int fd, int ready, void *data)
++{
++    int n;
++
++    while ((n = recv(fd, buf + have, sizeof(buf) - have, 0)) > 0) {
++        int s;
++        char ok;
++
++        have += n;
++        if (have < (int) sizeof(buf))
++            continue;
++        have = 0;
++        s = Take((WSAPROTOCOL_INFOW *) buf);
++        ok = (s >= 0 && AddHandedClient(s)) ? 1 : 0;
++        send(fd, &ok, 1, 0);
++    }
++    if (n == 0 || WSAGetLastError() != WSAEWOULDBLOCK) {
++        ErrorF("handed: the parent is gone\n");
++        RemoveNotifyFd(fd);
++        GiveUp(0);
++    }
++}
++
++/* runs in the first round of the dispatcher, when clients can be added */
++static Bool
++AddOwnClients(ClientPtr client, void *closure)
++{
++    if (start.mode == HANDED_LIMITED)
++        HandedLimitedCookie();
++    if (!AddHandedClient(outerFd[0]) || !AddHandedClient(outerFd[1]))
++        FatalError("handed: no connection for the window manager\n");
++    SetNotifyFd(control, ControlReady, X_NOTIFY_READ, NULL);
++    return TRUE;
++}
++
++void
++HandedInit(void)
++{
++    WSADATA w;
++    unsigned long on = 1;
++
++    if (WSAStartup(0x202, &w) != 0)
++        FatalError("handed: no Winsock\n");
++    control = Take(&start.control);
++    innerFd[0] = Take(&start.inner[0]);
++    innerFd[1] = Take(&start.inner[1]);
++    outerFd[0] = Take(&start.outer[0]);
++    outerFd[1] = Take(&start.outer[1]);
++    if (control < 0 || innerFd[0] < 0 || innerFd[1] < 0 || outerFd[0] < 0 || outerFd[1] < 0)
++        FatalError("handed: no control connection\n");
++    ioctlsocket(control, FIONBIO, &on);
++    if (!QueueWorkProc(AddOwnClients, NULL, NULL))
++        FatalError("handed: no memory\n");
++}
++
++int
++HandedInnerFd(int which)
++{
++    int fd = innerFd[which];
++
++    innerFd[which] = -1;
++    return fd;
++}
++
++Bool
++HandedIsOwnClient(int fd)
++{
++    return fd >= 0 && (fd == outerFd[0] || fd == outerFd[1]);
++}
++
++int
++HandedMode(void)
++{
++    return start.mode;
++}
++
++const wchar_t *
++HandedMark(void)
++{
++    return start.mark;
++}
++
++const char *
++HandedCookie(void)
++{
++    return start.cookie;
++}
++
++/* The rest of the start pipe, once. Its size was checked at the start and the parent has closed its end, so nothing
++   here can wait. The caller closes the file and with it the pipe. */
++FILE *
++HandedKeymap(void)
++{
++    int fd;
++    FILE *f;
++
++    if (in == NULL)
++        return NULL;
++    fd = _open_osfhandle((intptr_t) in, _O_RDONLY | _O_BINARY);
++    in = NULL;
++    f = fd < 0 ? NULL : _fdopen(fd, "rb");
++    if (f == NULL && fd >= 0)
++        _close(fd);
++    return f;
++}
+diff --git a/os/handed.h b/os/handed.h
+new file mode 100644
+index 0000000..63af755
+--- /dev/null
++++ b/os/handed.h
+@@ -0,0 +1,21 @@
++#ifndef MYXTERM_HANDED_H
++#define MYXTERM_HANDED_H
++#include <stdio.h>
++#define HANDED_LIMITED 1
++#define HANDED_FULL 2
++/* The number of this program file. Raise it with every one that is given to users, here and as SERVER_BUILD in MyXterm's
++   crates/x-server/src/start.rs: a start block for another number is refused, so that the off-switch in MyXterm's signed
++   update data can't be passed by an old program file under a new number. */
++#define HANDED_BUILD 1
++#define HANDED_MARK 64                  /* UTF-16 units, the final zero included */
++void HandedStartBlock(int argc);        /* first line of main(); ends the process when there is no valid block */
++void HandedInit(void);                  /* takes the sockets of the start block; there is no listener */
++int HandedInnerFd(int which);           /* our own two clients (0 window manager, 1 its messages) */
++Bool HandedIsOwnClient(int fd);         /* the server's end of one of them? */
++int HandedMode(void);
++const wchar_t *HandedMark(void);        /* every window title begins with it */
++const char *HandedCookie(void);         /* 16 bytes, the only cookie clients can use */
++void HandedLimitedCookie(void);         /* winauth.c */
++FILE *HandedKeymap(void);               /* once */
++Bool AddHandedClient(int fd);
++#endif
+diff --git a/os/meson.build b/os/meson.build
+index 95b3004..28c5fd2 100644
+--- a/os/meson.build
++++ b/os/meson.build
+@@ -12,6 +12,7 @@ srcs_os = [
+     'osinit.c',
+     'ospoll.c',
+     'utils.c',
++    'handed.c',
+     'xdmauth.c',
+     'xsha1.c',
+     'xstrans.c',

@@ -137,9 +137,11 @@ fn desktop() -> Option<String> {
 
 fn cage_in(dir: &Path) -> Cage {
     Cage {
-        folder: dir.join(crate::FOLDER),
+        folder: dir.into(),
         owners: dir.join("data"),
         may_start: Box::new(|_| Ok(())),
+        sum: None,
+        keymap: None,
         desktop: desktop(),
         log: |l| SAID.lock().unwrap().push(l.into()),
     }
@@ -148,13 +150,9 @@ fn cage_in(dir: &Path) -> Cage {
 /// A folder with the stand-in and `script`.
 fn bench(script: &str) -> (tempfile::TempDir, Cage) {
     let dir = tempfile::tempdir().unwrap();
-    let cage = cage_in(dir.path());
-    let keymaps = cage.folder.join("keymaps");
-    std::fs::create_dir_all(&keymaps).unwrap();
+    let mut cage = cage_in(dir.path());
     std::fs::copy(std::env::current_exe().unwrap(), cage.folder.join(PROGRAM)).unwrap();
-    for k in ["us.xkm", "gb.xkm", "de.xkm", "fr.xkm"] {
-        std::fs::write(keymaps.join(k), script).unwrap();
-    }
+    cage.keymap = Some(script.into());
     (dir, cage)
 }
 
@@ -408,6 +406,14 @@ fn count_pipes(start: impl FnOnce(&mut Command) -> io::Result<Child>) -> u32 {
     String::from_utf8_lossy(&out.stdout).trim().parse().unwrap()
 }
 
+struct Raise<'a>(&'a AtomicBool);
+
+impl Drop for Raise<'_> {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::SeqCst);
+    }
+}
+
 /// Gate R2, M1 and M8: a program that MyXterm starts meanwhile never gets the server's two handles.
 #[test]
 fn no_other_program_inherits_the_servers_handles() {
@@ -446,10 +452,13 @@ fn no_other_program_inherits_the_servers_handles() {
             }
             n
         });
-        for _ in 0..100 {
-            drop(suspended(&cage));
+        {
+            // Said also when a start fails, or this test would never end.
+            let _end = Raise(&done);
+            for _ in 0..100 {
+                drop(suspended(&cage));
+            }
         }
-        done.store(true, Ordering::SeqCst);
         others.join().unwrap()
     });
     assert!(counts.len() > 10, "{counts:?}");

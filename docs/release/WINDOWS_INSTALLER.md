@@ -10,6 +10,7 @@ tested by `.github/workflows/release-build.yml`. Feature: APP-102. UNSIGNED unti
 
 - **Per-machine** install (owner decision) into `C:\Program Files\MyXterm`: `myxterm.exe`, `LICENSE.txt`,
   `NOTICE.txt`, `THIRD_PARTY_LICENSES.md`, and `myxterm-rdp-engine.exe` once the build produces it (see below).
+  Also `myxterm-xserver.exe` with `X-SERVER-NOTICES.txt` (`X_SERVER.md`).
   Windows asks for administrator approval.
 - **Start menu** shortcut for all users (`%ProgramData%\Microsoft\Windows\Start Menu\Programs\MyXterm.lnk`), not
   advertised, so it shows the exe's icon and "Open file location" works.

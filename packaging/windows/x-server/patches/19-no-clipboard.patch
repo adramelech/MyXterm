@@ -1,0 +1,83 @@
+MyXterm: 19-no-clipboard
+Why: the clipboard code is not in the program, so no switch and no bug can turn it on  
+For: xorg-server-26.1.0
+
+diff --git a/hw/xwin/InitInput.c b/hw/xwin/InitInput.c
+index 1b7068d..c34018d 100644
+--- a/hw/xwin/InitInput.c
++++ b/hw/xwin/InitInput.c
+@@ -37,7 +37,6 @@
+  * Local function prototypes
+  */
+ 
+-int winProcEstablishConnection(ClientPtr /* client */ );
+ 
+ /*
+  * Local global declarations
+@@ -92,14 +91,6 @@ InitInput(int argc, char *argv[])
+     winDebug("InitInput\n");
+ #endif
+ 
+-    /*
+-     * Wrap some functions at every generation of the server.
+-     */
+-    if (InitialVector[2] != winProcEstablishConnection) {
+-        winProcEstablishConnectionOrig = InitialVector[2];
+-        InitialVector[2] = winProcEstablishConnection;
+-    }
+-
+     if (AllocDevicePair(serverClient, "Windows",
+                         &g_pwinPointer, &g_pwinKeyboard,
+                         winMouseProc, winKeybdProc,
+diff --git a/hw/xwin/InitOutput.c b/hw/xwin/InitOutput.c
+index 51453e0..50459db 100644
+--- a/hw/xwin/InitOutput.c
++++ b/hw/xwin/InitOutput.c
+@@ -156,8 +156,6 @@ void
+ ddxBeforeReset(void)
+ {
+     winDebug("ddxBeforeReset - Hello\n");
+-
+-    winClipboardShutdown();
+ }
+ #endif
+ 
+diff --git a/hw/xwin/meson.build b/hw/xwin/meson.build
+index c596089..ec7e4d5 100644
+--- a/hw/xwin/meson.build
++++ b/hw/xwin/meson.build
+@@ -18,11 +18,7 @@ xwin_c_args = []
+ xwin_c_args += '-DHAVE_XWIN_CONFIG_H'
+ xwin_c_args += '-Wno-bad-function-cast'
+ 
+-srcs_windows = [
+-    'winclipboardinit.c',
+-    'winclipboardwrappers.c',
+-]
+-subdir('winclipboard')
++srcs_windows = []
+ 
+ xwin_glx = []
+ xwin_windowsdri = []
+@@ -152,7 +148,6 @@ executable(
+     link_with: [
+         xwin_windowsdri,
+         xwin_glx,
+-        xwin_clipboard,
+         libxserver_fb,
+         libxserver,
+         libxserver_glx,
+diff --git a/hw/xwin/winglobals.c b/hw/xwin/winglobals.c
+index 29abe19..f99925c 100644
+--- a/hw/xwin/winglobals.c
++++ b/hw/xwin/winglobals.c
+@@ -90,7 +90,8 @@ winDispatchProcPtr winProcEstablishConnectionOrig = NULL;
+  * Clipboard variables
+  */
+ 
+-Bool g_fClipboard = TRUE;
++Bool g_fClipboard = FALSE;
++Bool fPrimarySelection = FALSE;         /* MyXterm: the clipboard code is not built */
+ Bool g_fClipboardStarted = FALSE;
+ 
+ /*
