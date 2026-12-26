@@ -838,7 +838,12 @@ fn keymap(cage: &Cage) -> io::Result<Vec<u8>> {
     Ok(b)
 }
 
-#[cfg(feature = "lab")]
+#[cfg(test)]
+#[path = "win_tests.rs"]
+mod tests;
+
+#[cfg(any(feature = "lab", test))]
+#[cfg_attr(not(feature = "lab"), allow(dead_code))]
 pub(crate) mod lab {
     use super::*;
     use windows_sys::Win32::Security::Authorization::ConvertStringSecurityDescriptorToSecurityDescriptorW;

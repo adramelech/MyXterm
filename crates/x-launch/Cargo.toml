@@ -44,3 +44,11 @@ tempfile = "3"
 zeroize = "1.7"
 tokio = { version = "1.47", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
 getrandom = "0.4"
+
+# The tests of src/win.rs: the stand-in desktop, and memory that the cage must refuse.
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Graphics_Gdi",
+    "Win32_System_Memory",
+    "Win32_System_StationsAndDesktops",
+] }
