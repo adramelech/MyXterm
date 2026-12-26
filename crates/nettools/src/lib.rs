@@ -16,8 +16,10 @@
 #![forbid(unsafe_code)]
 
 pub mod dns;
+pub mod own;
 pub mod ping;
 pub mod port;
+pub mod scan;
 pub mod sockets;
 pub mod trace;
 pub mod validate;
@@ -74,6 +76,18 @@ pub(crate) fn system32(exe: &str) -> String {
         .map_or_else(|| exe.to_string(), |p| p.to_string_lossy().into_owned())
 }
 
+/// Text from the network, to show: no control characters, nothing that turns the reading direction, at most `max`.
+pub(crate) fn shown(text: &str, max: usize) -> String {
+    let odd = |c: char| {
+        c.is_control()
+            || matches!(c as u32, 0x200B..=0x200F | 0x202A..=0x202E | 0x2060..=0x2069 | 0xFEFF | 0xFFFD)
+    };
+    text.chars()
+        .take(max)
+        .map(|c| if odd(c) { '\u{b7}' } else { c })
+        .collect()
+}
+
 /// How a run ended.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Outcome {
@@ -113,6 +127,8 @@ pub enum Event {
         list: Vec<Socket>,
         cut: bool,
     },
+    /// The network scanner's ([`scan::scan`]).
+    Scan(scan::Step),
     /// A hint, or tool output MyXterm didn't parse (bounded).
     Note(String),
     /// Always the last event.
@@ -138,6 +154,7 @@ impl Drop for Run {
     }
 }
 
+#[derive(Clone)]
 struct Ctx {
     notify: Notify,
     stop: watch::Receiver<bool>,
@@ -287,6 +304,11 @@ async fn run_process(
     run_process_up_to(MAX_LINES, ctx, inv, on_line).await
 }
 
+/// Until the run is stopped. (Nothing borrowed comes out, so that it can wait on any thread.)
+async fn stopped(stop: &mut watch::Receiver<bool>) {
+    let _ = stop.wait_for(|&v| v).await;
+}
+
 async fn run_process_up_to(
     max_lines: usize,
     ctx: &Ctx,
@@ -345,7 +367,7 @@ async fn run_process_up_to(
                 }
                 None => err_open = false,
             },
-            _ = stop.wait_for(|&v| v) => {
+            _ = stopped(&mut stop) => {
                 kill(&mut child).await;
                 return Err(Outcome::Stopped);
             }
@@ -357,7 +379,7 @@ async fn run_process_up_to(
     }
     let status = tokio::select! {
         s = child.wait() => s.map_err(|e| Outcome::Failed(e.to_string()))?,
-        _ = stop.wait_for(|&v| v) => {
+        _ = stopped(&mut stop) => {
             kill(&mut child).await;
             return Err(Outcome::Stopped);
         }

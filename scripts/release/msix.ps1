@@ -6,6 +6,8 @@
 # index the images with makepri (resources.pri) and pack with makeappx, which also validates the manifest against the
 # schema. Windows SDK tools only (preinstalled on GitHub's windows-latest); nothing is downloaded.
 # Usage: msix.ps1 -AppDir <folder> -Version <a.b.c.0> -Identity packaging/msix/store-identity.json -Out <file.msix>
+#   -WithoutAdminShell: leaves the administrator window's program out; MyXterm's menu row then says that it isn't in the
+#   Store version (for a Store certification that doesn't take it: no new build is needed).
 #   -WithoutXServer: leaves the X server out whatever the two files say (the release job, when its check failed).
 # Works in Windows PowerShell 5.1 and PowerShell 7.
 param(
@@ -14,6 +16,7 @@ param(
   [Parameter(Mandatory = $true)][string]$Identity,
   [Parameter(Mandatory = $true)][string]$Out,
   [switch]$WithoutXServer,
+  [switch]$WithoutAdminShell,
   [string]$Work = (Join-Path $env:RUNNER_TEMP 'msix-build')
 )
 $ErrorActionPreference = 'Stop'
@@ -77,6 +80,7 @@ foreach ($f in @('in-release', 'in-store')) {
 }
 Write-Output "with the X server: $withX"
 if ($withX) { foreach ($f in $xserver) { $files[$f] = $f } }
+if ($WithoutAdminShell) { $files.Remove('myxterm-admin-shell.exe') }
 foreach ($src in $files.Keys) {
   $from = Join-Path $AppDir $src
   if (-not (Test-Path $from)) { Fail "missing $from" }
@@ -119,9 +123,10 @@ try {
   $entries = @($zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
 } finally { $zip.Dispose() }
 $entries | Sort-Object | ForEach-Object { Write-Output "  $_" }
-foreach ($must in @('AppxManifest.xml', 'AppxBlockMap.xml', 'resources.pri', 'myxterm.exe', 'myxterm-rdp-engine.exe', 'myxterm-vnc-engine.exe', 'myxterm-admin-shell.exe', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_LICENSES.md', 'Assets/Square44x44Logo.scale-100.png')) {
+foreach ($must in @('AppxManifest.xml', 'AppxBlockMap.xml', 'resources.pri', 'myxterm.exe', 'myxterm-rdp-engine.exe', 'myxterm-vnc-engine.exe', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_LICENSES.md', 'Assets/Square44x44Logo.scale-100.png')) {
   if ($entries -notcontains $must) { Fail "$must is not in the package" }
 }
+if (($entries -contains 'myxterm-admin-shell.exe') -eq [bool]$WithoutAdminShell) { Fail 'the administrator shell is not as asked for (-WithoutAdminShell)' }
 if ($entries -contains 'AppxSignature.p7x') { Fail 'the Store upload must be unsigned' }
 if ($entries | Where-Object { $_ -match 'MyXterm\.portable' }) { Fail 'the package carries the portable marker' }
 # The X server is in the package exactly when it should be.

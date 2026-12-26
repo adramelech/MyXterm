@@ -1849,10 +1849,17 @@ id = "SRV-001"
 name = "Built-in servers (TFTP, HTTP; others only if justified), off by default"
 area = "servers"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M11 T11.4"
+acceptance = '''
+Built 2026-12-26 (crates/net-servers, apps/desktop/src/nettools_serve.rs): TFTP with RFC 2347, 2348, 2349 and 7440, and HTTP
+GET/HEAD with ranges, for one folder on one address. Tried: tftp-hpa, BusyBox, curl and wget against Linux, also between two
+computers and with 5 % packet loss; the tftp of macOS and curl against macOS on its own address.
+Open: no real switch yet, not tried by hand on Windows, macOS across the network not tried (Local Network permission), FTP and
+SSH servers not planned.
+'''
 
 [[feature]]
 id = "MON-001"
@@ -2273,7 +2280,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "GitHub issue #360; https://mobaxterm.mobatek.net/download-home-edition.html"
-notes = "MobaXterm Tools menu: CMD / PowerShell as admin (8.0, 21.0). Customizer can disable it (24.3). 2026-12-18 (Windows, ADR-0015 decision B, amendment 2; 0.1.4): \"Open as administrator\" (local tab menu) and \"New terminal as administrator\" (New-tab menus) start myxterm-admin-shell.exe with the runas verb on a user gesture only, off the UI thread, never retried. It is a separate elevated window with a terminal view and ConPTY only. The shells come from a fixed list resolved from System32 and Program Files (never PATH) and start without profile code (-NoProfile, cmd /D). It refuses unless elevated and unless its own folder and the shell's folder pass the folder ACL check (also run before the launch). The window shows the ADMIN plate, the account, a dash-dot frame and ADMIN in the title, and uses strict paste. It follows light, dark and high contrast. In the MSI and, since 1.0.0, in the Microsoft Store package (ADR-0015 amendment 4; CI starts it there): the zip never carries it, and portable, zip and Scoop installs get an explanation. tests/deps.rs bans sessions, vault, network and profile crates. Known limitations: English only; per-user fonts can supply fallback glyphs; PowerShell module auto-load from the user's module folder. macOS/Linux sudo-aware part not done (no menu entry there). Windows runtime NOT verified by hand (lab tests T14-T17 pending)."
+notes = "MobaXterm Tools menu: CMD / PowerShell as admin (8.0, 21.0). Customizer can disable it (24.3). 2026-12-18 (Windows, ADR-0015 decision B, amendment 2; 0.1.4): \"Open as administrator\" (local tab menu) and \"New terminal as administrator\" (New-tab menus) start myxterm-admin-shell.exe with the runas verb on a user gesture only, off the UI thread, never retried. It is a separate elevated window with a terminal view and ConPTY only. The shells come from a fixed list resolved from System32 and Program Files (never PATH) and start without profile code (-NoProfile, cmd /D). It refuses unless elevated and unless its own folder and the shell's folder pass the folder ACL check (also run before the launch). The window shows the ADMIN plate, the account, a dash-dot frame and ADMIN in the title, and uses strict paste. It follows light, dark and high contrast. In the MSI and, since 1.0.0, in the Microsoft Store package (ADR-0015 amendment 4; CI starts it there): the zip never carries it, and portable, zip and Scoop installs get an explanation. tests/deps.rs bans sessions, vault, network and profile crates. Known limitations: English only; per-user fonts can supply fallback glyphs; PowerShell module auto-load from the user's module folder. macOS/Linux sudo-aware part not done (no menu entry there). By hand on Windows 11: the Store package on 2026-12-26 (yes, no, standard user, real writes). Not tried: another account at the prompt, Administrator protection."
 acceptance = '''
 1. On an MSI install, both menu rows open the matching shell elevated in its own window after the consent prompt; No shows a calm note and nothing is retried. [windows; by hand]
 2. Portable, zip and Scoop copies grey the rows with the reason; the Store package says not yet; macOS and Linux show no row. [all]
@@ -2718,11 +2725,19 @@ id = "TOOL-101"
 name = "LAN host discovery and TCP port scanner (rate-limited, MAC-vendor lookup, policy-disableable)"
 area = "toolbox"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/download-home-edition.html"
 notes = "MobaXterm network scanner + ports scanner (7.0), MAC vendor lookup (26.0); Pro Customizer can disable both."
+acceptance = '''
+Built 2026-12-26: Network tools > Network scan (crates/nettools/src/scan.rs, crates/name-of,
+apps/desktop/src/nettools_scan.rs): up to 4096 IPv4 addresses and 32 TCP ports by whole TCP connections, ping and the ARP
+table; names by reverse DNS; hardware addresses with a list of ten makers; open as SSH, Telnet, RDP, VNC or web; CSV.
+Tried in the lab: from Linux on the same network (names, hardware addresses, five computers in 2.8 s) and from macOS
+through a routed connection.
+Open: not tried by hand on Windows; the full IEEE register of makers and IPv6 are left out; no policy switch yet.
+'''
 
 [[feature]]
 id = "TOOL-102"

@@ -210,6 +210,7 @@ fn info_plist(version: &str, commit: &str) -> String {
   <key>NSHighResolutionCapable</key><true/>
   <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
   <key>NSAppleEventsUsageDescription</key><string>A program you started in a MyXterm tab wants to control another app.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>MyXterm connects to servers and devices in your network: for your sessions and the programs in your tabs, for the network scan and for the file server.</string>
   <key>NSHumanReadableCopyright</key><string>© 2026 Pavel Stegnii and MyXterm contributors. Apache-2.0. Free and open source forever.</string>
 {ATS}</dict>
 </plist>
@@ -227,6 +228,18 @@ mod tests {
         assert!(plist.contains("<key>CFBundleIconFile</key><string>AppIcon</string>"));
         assert!(plist.contains("<key>CFBundleIconName</key><string>AppIcon</string>"));
         assert!(plist.contains("<key>CFBundleShortVersionString</key><string>1.2.3</string>"));
+    }
+
+    /// Without this text macOS asks about the local network without saying what for.
+    #[test]
+    fn the_plist_says_why_the_local_network() {
+        let plist = info_plist("1.2.3", "abc1234");
+        let why = plist
+            .split("<key>NSLocalNetworkUsageDescription</key><string>")
+            .nth(1)
+            .and_then(|r| r.split("</string>").next())
+            .expect("the text");
+        assert!(why.contains("your network") && why.ends_with('.'), "{why}");
     }
 
     #[test]

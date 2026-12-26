@@ -189,18 +189,40 @@ Until it passes, the release notes say "not verified on Windows" for this featur
 The Store package carries `myxterm-admin-shell.exe` too, and MyXterm offers the two menu rows there. The Decision above
 said "disabled in the Store package until tested there".
 
-What was measured on Windows Server 2025 (the CI runner), with a test-signed copy of the package:
+What was measured on Windows Server 2025 (the CI runner), with a test-signed copy of the package. The runner's processes
+are elevated already, so **no consent prompt was shown and no token changed there**. That path was tried by hand on
+Windows 11 on 2026-12-26 (test-signed package, results below); without it the row would not have stayed on:
 
 - `C:\Program Files\WindowsApps` and the package's folder belong to `TrustedInstaller` or `SYSTEM`, and `BUILTIN\Users` can only
   read and run. The folder check (M3) passes without a change to its rule.
 - `ShellExecuteExW` with the verb `runas` on the program's path works for a process **inside** the package: the window
   opens, elevated, with its shell.
-- The same call from **outside** the package fails with "Access is denied": Windows starts only the package's declared
-  application from outside. So, unlike with the MSI, another program can't start this one by its path.
+- The same call from **outside** the package fails with "Access is denied". That is no protection: a program of the same
+  user can start a process inside the package (`Invoke-CommandInDesktopPackage`) and cause the prompt from there, as it
+  can with the MSI copy. What protects is the same as there: the prompt itself, one argument out of a fixed list, no
+  profile code, and the folder check.
 
 What stays as it was: the same program file, the same checks in both processes, a user gesture for every launch, the
-consent prompt, the clean environment. The manifest has no new capability: `allowElevation` is for a package that
-elevates its own declared application, and MyXterm's never runs elevated by itself.
+consent prompt, the clean environment. The manifest has no new capability. Microsoft describes `allowElevation` as
+allowing "auto-elevation, either at launch or during runtime"; whether the Store asks for it in a case like ours is not
+known. If certification refuses the program, `msix.ps1 -WithoutAdminShell` makes the same package without it, and the
+menu row then says that it isn't in the Store version.
+
+**By hand on Windows 11 (build 26300, a preview build; consent prompt on the secure desktop), 1.0.0-rc.9 signed with a
+test certificate:**
+
+- An administrator's account with a non-elevated MyXterm: the row is offered; the prompt names `myxterm-admin-shell.exe`,
+  publisher unknown, and with details the path below `C:\Program Files\WindowsApps\PavelStegnii.MyXterm_…`. *Yes* opens
+  the ADMIN window at High integrity. *No* gives the calm note, nothing is retried, and MyXterm goes on working.
+- Writes of a shell in that window were real, checked from outside: `HKCU`, `HKLM`, roaming and local `AppData`,
+  `C:\Windows\Temp`, `C:\Program Files` and the profile folder. Nothing landed in the package's own copies, so the shell
+  needs no breakaway from the package.
+- A standard user is asked for an administrator's name and password; the refusal is as calm. Signing in with another
+  account there, and Administrator protection, were not tried.
+- `Start-Process -Verb RunAs` on the program's path from outside the package: "Access is denied".
+
+Still open: a user who is not an administrator can make Windows swap the package for another genuine version of it
+(an update, or a repair). The folder check runs again in the elevated program, on the files it was started from.
 
 - **Who can offer it is decided by the folder, not by the kind of installation.** A package moved to a drive whose
   folders others can change gets the explanation instead.

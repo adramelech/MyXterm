@@ -455,8 +455,13 @@ impl Workspace {
                     ..SavedTab::default()
                 }
             }
-            Tab::Rdp(v) => {
-                let id = self.rdp_ids.get(&v.entity_id())?;
+            // A VNC tab too, or a waiting one would be lost from its workspace once it is connected (BUG-301).
+            Tab::Rdp(_) | Tab::Vnc(_) => {
+                let id = match tab {
+                    Tab::Rdp(v) => self.rdp_ids.get(&v.entity_id()),
+                    Tab::Vnc(v) => self.vnc_ids.get(&v.entity_id()),
+                    _ => None,
+                }?;
                 let e = self.entry_by_id(id);
                 SavedTab {
                     title,
@@ -1510,8 +1515,14 @@ impl Workspace {
         let Some(e) = self.entry_by_id(id).cloned() else {
             return false;
         };
-        let view = match self.new_rdp_view(&e, window, cx) {
-            Ok(v) => v,
+        // Each in the view of its own protocol (BUG-301).
+        let made = if e.kind == Kind::Vnc {
+            self.new_vnc_view(&e, window, cx).map(Tab::Vnc)
+        } else {
+            self.new_rdp_view(&e, window, cx).map(Tab::Rdp)
+        };
+        let tab = match made {
+            Ok(t) => t,
             Err(m) => {
                 if let Some(Tab::Cold(t)) = self.tabs.get_mut(i) {
                     t.errors = vec![Some(m)];
@@ -1523,14 +1534,23 @@ impl Workspace {
         crate::app_settings::push_recent(&mut self.recent, &e.id);
         self.save_settings();
         let active = self.is_shown(i);
-        if !active {
-            // Hidden RDP tabs draw nothing and ask their server to stop sending (RDP_EMBED_R1 Q4, P-10).
-            view.update(cx, |v, cx| v.set_visible(false, window, cx));
-        }
-        let focus = view.focus_handle(cx);
-        let key = view.entity_id().as_u64();
+        // Hidden desktop tabs draw nothing and ask their server to stop sending (RDP_EMBED_R1 Q4, P-10).
+        let (focus, key) = match &tab {
+            Tab::Vnc(v) => {
+                // A VNC view starts hidden and dials when it is first shown, PROD aside.
+                v.update(cx, |v, cx| v.set_visible(active, window, cx));
+                (v.focus_handle(cx), v.entity_id().as_u64())
+            }
+            Tab::Rdp(v) => {
+                if !active {
+                    v.update(cx, |v, cx| v.set_visible(false, window, cx));
+                }
+                (v.focus_handle(cx), v.entity_id().as_u64())
+            }
+            _ => return false,
+        };
         self.forget_tab(uid);
-        self.tabs[i] = Tab::Rdp(view);
+        self.tabs[i] = tab;
         // The tab keeps its place in the most-recently-used order under its new key.
         for k in self.tab_mru.iter_mut().filter(|k| **k == uid) {
             *k = key;

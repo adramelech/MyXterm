@@ -171,7 +171,7 @@ fn search_words(id: &str) -> Option<&'static str> {
         "a-monitor-panel" => tr!(ctx = "palette search words", "cpu memory disk load top"),
         "a-nettools" => tr!(
             ctx = "palette search words",
-            "ping port scan traceroute dns"
+            "ping port scan traceroute dns tftp http file server firmware"
         ),
         "a-connect" => tr!(ctx = "palette search words", "quick connect ssh telnet"),
         "a-new" => tr!(

@@ -1,0 +1,28 @@
+[package]
+name = "myxterm-net-servers"
+version = "0.1.0"
+publish = false
+description = "MyXterm: a TFTP server and a read-only HTTP file server for one folder and one network address, started by hand (SRV-001). No UI here"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+# Handle-relative file access that follows no link, the rules for names and for places: written and reviewed for RDP
+# folders (PROTO-107).
+myxterm-rdp-folders = { path = "../rdp-folders" }
+myxterm-rdp = { path = "../rdp" }
+tokio = { version = "1", features = ["rt", "net", "time", "io-util", "sync", "macros"] }
+# The request head's parser; in the graph through hyper.
+httparse = "1.10"
+socket2 = { version = "0.6", features = ["all"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# A port below 1024 without administrator rights: see `bind.rs`.
+nix = { version = "0.31", default-features = false, features = ["net", "socket", "uio"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+nix = { version = "0.31", default-features = false, features = ["net"] }

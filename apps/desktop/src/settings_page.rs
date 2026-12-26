@@ -3190,13 +3190,14 @@ impl Workspace {
                         .child(crate::credentials_view::store_name_title())
                 })
                 .into_any_element(),
-            "updates" => {
-                div()
-                    .flex()
-                    .items_center()
-                    .gap_3()
-                    .child(div().text_color(c(color::TEXT_SECONDARY)).child(
-                        match self.upd.consent() {
+            "updates" => div()
+                .flex()
+                .items_center()
+                .gap_3()
+                .child(
+                    div()
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(match self.upd.consent() {
                             myxterm_update::schedule::Consent::Undecided => {
                                 tr!("Not chosen").to_string()
                             }
@@ -3206,25 +3207,29 @@ impl Workspace {
                             myxterm_update::schedule::Consent::On if self.upd.on_by_default() => {
                                 tr!(
                                     "{frequency} (default)",
-                                    frequency = self.upd.state.frequency.label()
+                                    frequency = crate::workspace::update_view::frequency_label(
+                                        self.upd.state.frequency
+                                    )
                                 )
                             }
                             myxterm_update::schedule::Consent::On => {
-                                self.upd.state.frequency.label().to_string()
+                                crate::workspace::update_view::frequency_label(
+                                    self.upd.state.frequency,
+                                )
+                                .to_string()
                             }
-                        },
-                    ))
-                    .child(
-                        Self::button_kind(
-                            "set-updates",
-                            "",
-                            tr!("Open Updates"),
-                            ButtonKind::Secondary,
-                        )
-                        .on_click(cx.listener(|ws, _, window, cx| ws.open_updates(window, cx))),
+                        }),
+                )
+                .child(
+                    Self::button_kind(
+                        "set-updates",
+                        "",
+                        tr!("Open Updates"),
+                        ButtonKind::Secondary,
                     )
-                    .into_any_element()
-            }
+                    .on_click(cx.listener(|ws, _, window, cx| ws.open_updates(window, cx))),
+                )
+                .into_any_element(),
             keys_page::SETTING => self.keys_control(cx),
             "environment_labels" => div()
                 .text_color(c(color::TEXT_SECONDARY))

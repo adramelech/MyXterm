@@ -20,10 +20,11 @@ for, choose No.**
 
 ## "Unknown publisher" in the consent prompt
 
-MyXterm's programs are not code-signed yet (0.1.4 included), so Windows shows **Unknown publisher** and a yellow
-banner. The program
-named in the prompt is **MyXterm administrator shell** (`myxterm-admin-shell.exe`) in
-`C:\Program Files\MyXterm`. If the prompt names any other program or folder, choose **No**.
+MyXterm's Windows programs are not code-signed yet, so Windows shows **Unknown publisher** and a yellow banner. The
+program named in the prompt is **MyXterm administrator shell** (`myxterm-admin-shell.exe`). With **Show more details** the
+prompt also names the folder: `C:\Program Files\MyXterm` with the MSI installer, or a folder in
+`C:\Program Files\WindowsApps` whose name has MyXterm in it with the Microsoft Store version. If the prompt names any
+other program or folder, choose **No**.
 
 ## Which shells
 
@@ -94,7 +95,7 @@ keystrokes to that window. Windows does not block this between programs of the s
 window is protected by Windows: programs without administrator rights can't send it input. Windows Terminal works the
 same way.
 
-## Known limitations (0.1.4)
+## Known limitations
 
 - The administrator window is in English only. Translating it would mean reading your MyXterm settings from your
   profile, which this window never does.
@@ -104,4 +105,7 @@ same way.
 - The program is not code-signed: the consent prompt says "Unknown publisher".
 - The window follows light, dark and Windows high-contrast mode. High contrast is read when the window opens. Switch
   it before opening the window.
-- Not yet checked by hand on Windows 10 or 11; covered by automated tests only.
+- Tried by hand on Windows 11, with the Microsoft Store version too. Not yet tried by hand: signing in to the prompt
+  with another account, and Windows' Administrator protection.
+- **Removing MyXterm ends an open administrator window, with everything that runs in it** (Microsoft Store version).
+  Close it before you remove MyXterm.
