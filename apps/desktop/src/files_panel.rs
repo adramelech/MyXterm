@@ -959,7 +959,7 @@ impl FilesPanel {
                 path,
                 entries,
                 not_shown: _,
-            } if generation == self.generation => {
+            } if generation == self.generation || self.others_listing_is_ours(&path) => {
                 let changed_dir = path != self.list.path;
                 if changed_dir {
                     self.rename = None;
@@ -1049,6 +1049,16 @@ impl FilesPanel {
             }
         }
         cx.notify();
+    }
+
+    /// A listing another view of this connection asked for (a Commander after a rename or a delete) that is news about
+    /// the folder shown here. One engine answers in order, so with nothing of our own on its way it is the newest.
+    fn others_listing_is_ours(&self, path: &str) -> bool {
+        self.conn == Conn::Ready
+            && !self.loading
+            && self.error.is_none()
+            && !path.is_empty()
+            && path == self.list.path
     }
 
     fn navigate(&mut self, path: String, pending: Pending, cx: &mut Context<Self>) {
@@ -7178,6 +7188,41 @@ mod edit_ui_tests {
             notice.is_some_and(|n| n.contains("nothing was deleted")),
             "the card says why it went"
         );
+    }
+
+    /// A Commander on the same connection renames and deletes: its fresh listing of the folder shown here is taken too,
+    /// one of another folder or beside a request of our own is not.
+    #[gpui::test]
+    fn a_change_made_in_the_commander_shows_in_the_dock(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        listed(o, &[("a", false), ("b", false), ("c", false)]);
+        o.panel.update(o.cx, |p, _| {
+            let row = p.list.position_of("c").expect("row");
+            p.list.select(row);
+        });
+        let told = |o: &mut Open<'_>, path: &str, names: &[&str]| {
+            let entries = names.iter().map(|n| entry(n, false, 1)).collect();
+            let path = path.to_string();
+            o.fc.update(o.cx, |c, cx| {
+                let generation = c.generation();
+                cx.emit(ConnEvent::Listing {
+                    generation,
+                    path,
+                    entries,
+                    not_shown: Default::default(),
+                });
+            });
+            o.cx.run_until_parked();
+            o.panel.read_with(o.cx, |p, _| {
+                let names: Vec<_> = p.list.entries.iter().map(|e| e.name.clone()).collect();
+                let on = p.list.selected_entry().map(|e| e.name.clone());
+                (names.join(" "), on.unwrap_or_default())
+            })
+        };
+        assert_eq!(told(o, "/srv", &["a2", "c"]), ("a2 c".into(), "c".into()));
+        assert_eq!(told(o, "/etc", &["x"]).0, "a2 c", "another folder");
+        o.panel.update(o.cx, |p, _| p.loading = true);
+        assert_eq!(told(o, "/srv", &["old"]).0, "a2 c", "our own is on its way");
     }
 
     /// The right-click menu acts on what was clicked: a row outside the selection is selected alone, one inside keeps

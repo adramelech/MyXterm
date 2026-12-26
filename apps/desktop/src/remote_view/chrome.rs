@@ -44,6 +44,26 @@ pub fn card_frame(prod: bool, title: String, body: gpui::Div) -> gpui::Div {
         .child(body)
 }
 
+/// `card` over the pane: in the middle, or, when it is higher than the pane, scrolled with a bar. Tab to a control out of
+/// sight scrolls to it.
+pub fn over_pane(scroll: &crate::page_scroll::PageScroll, card: gpui::Div) -> gpui::Div {
+    let page = div()
+        .id("remote-card-scroll")
+        .size_full()
+        .overflow_y_scroll()
+        .child(
+            div()
+                .w_full()
+                .min_h_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .p_4()
+                .child(card),
+        );
+    div().absolute().inset_0().child(scroll.wrap(page))
+}
+
 /// A line of secondary text in colour `col`.
 pub fn note(text: impl Into<gpui::SharedString>, col: u32) -> gpui::Div {
     div()
@@ -61,6 +81,7 @@ pub fn strip_button(
         .id(id)
         .h(px(18.0))
         .px_2()
+        .flex_none()
         .flex()
         .items_center()
         .rounded(px(size::R_SM))

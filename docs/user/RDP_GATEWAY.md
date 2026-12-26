@@ -4,9 +4,9 @@ An RDP tab can reach a computer through a Remote Desktop Gateway: a Windows serv
 on port 443 and passes them on to computers in its own network. Your computer never connects to the remote computer itself.
 
 **Tried with one real gateway**, Windows Server 2022 with its default settings, an account of the gateway's own and a
-self-signed certificate, from macOS. Not tried: accounts of a domain, other Windows versions, a gateway behind a proxy or a load
-balancer, a farm of servers behind it. If yours doesn't work, please open an issue with the text under **Details** on the tab's
-card and the gateway's Windows version.
+self-signed certificate, from macOS and Windows 11. Not tried: accounts of a domain, other Windows versions, a gateway
+behind a proxy or a load balancer, a farm of servers behind it. If yours doesn't work, please open an issue with the text
+under **Details** on the tab's card and the gateway's Windows version.
 
 ## Which gateways work
 
@@ -76,6 +76,9 @@ A gateway applies a changed policy to new connections only after a short while (
 - "The gateway closed the connection on the sign-in": try once more, it can be the network. If it happens every time:
   MyXterm ties the sign-in to the gateway's certificate, as Windows expects. A proxy in front of the gateway that opens TLS
   breaks that; the gateway's administrator can switch the check off (`EnforceChannelBinding`).
+- "The gateway let you in, but ended the connection when it was asked for this computer": usually its policy doesn't allow
+  the computer for your user, or it can't reach it. On Windows the gateway's own reason gets lost, because it cuts the
+  connection right behind its answer. The gateway's event log has it (TerminalServices-Gateway, Operational).
 - "The gateway takes no NTLM sign-in": probably only Kerberos, which MyXterm hasn't got.
 - "The gateway offers only an older kind of connection": MyXterm uses WebSocket. The gateway's administrator may be able
   to switch that on.

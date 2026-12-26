@@ -119,6 +119,12 @@ fn gateway_needs(detail: &str) -> (&'static str, &'static str) {
     }
 }
 
+/// The helper's sentences for a gateway that ended the connection instead of answering; the card knows them.
+pub const GATEWAY_LEFT_USER: &str =
+    "the gateway ended the connection when it was asked to let this user in";
+pub const GATEWAY_LEFT_COMPUTER: &str =
+    "the gateway ended the connection when it was asked for this computer";
+
 /// The card for a typed failure from the helper.
 pub fn failure_card(
     kind: FailKind,
@@ -162,6 +168,16 @@ pub fn failure_card(
         FailKind::GatewayIdle => (
             "the session ended because nothing was typed for the time the gateway allows".into(),
             "Reconnect to continue: the programs on the computer are usually still open.".into(),
+        ),
+        FailKind::GatewayEnded if detail.contains(GATEWAY_LEFT_USER) => (
+            "the gateway accepted the password, then ended the connection".into(),
+            "Usually its policy doesn't let this user in. Ask the gateway's administrator.".into(),
+        ),
+        FailKind::GatewayEnded if detail.contains(GATEWAY_LEFT_COMPUTER) => (
+            "the gateway let you in, but ended the connection when it was asked for this computer".into(),
+            "Usually its policy doesn't allow this computer for your user, or it can't reach it. Check the computer's \
+             name (the gateway may know only the full or only the short one), or ask the gateway's administrator."
+                .into(),
         ),
         FailKind::GatewayEnded => (
             "the gateway ended the connection (its reason is under Details)".into(),
@@ -428,6 +444,15 @@ mod tests {
             );
             assert!(c.summary.contains(want), "{detail}: {}", c.summary);
             assert!(c.details.contains(detail));
+        }
+        for (said, want) in [
+            (GATEWAY_LEFT_USER, "doesn't let this user in"),
+            (GATEWAY_LEFT_COMPUTER, "doesn't allow this computer"),
+        ] {
+            let detail = format!("{said} (reset)");
+            let c = failure_card(FailKind::GatewayEnded, FailPhase::Gateway, &detail, PREFER);
+            assert!(c.summary.contains(want), "{}", c.summary);
+            assert!(!c.summary.contains("under Details") && c.details.contains(&detail));
         }
     }
 

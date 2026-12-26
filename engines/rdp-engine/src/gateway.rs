@@ -303,7 +303,7 @@ pub async fn connect(
         parsed(&mut tunnel, kind::TUNNEL_RESPONSE, packet::tunnel_response).await
     })
     .await?
-    .map_err(ended_fail)?;
+    .map_err(|e| unanswered(e, myxterm_rdp::GATEWAY_LEFT_USER))?;
     if answer.status != 0 {
         return Err(refused(answer.status));
     }
@@ -324,7 +324,7 @@ pub async fn connect(
         .await
     })
     .await?
-    .map_err(ended_fail)?;
+    .map_err(|e| unanswered(e, myxterm_rdp::GATEWAY_LEFT_USER))?;
     if answer.error != 0 {
         return Err(refused(answer.error));
     }
@@ -356,7 +356,7 @@ async fn open_channel(tunnel: &mut Tunnel<GatewayTls>, host: &str, port: u16) ->
         parsed(tunnel, kind::CHANNEL_RESPONSE, packet::channel_response).await
     })
     .await?
-    .map_err(ended_fail)?;
+    .map_err(|e| unanswered(e, myxterm_rdp::GATEWAY_LEFT_COMPUTER))?;
     if error != 0 {
         return Err(refused(error));
     }
@@ -748,6 +748,16 @@ fn ended_fail(e: Ended) -> Fail {
         ),
         Ended::Closed(code) => refused(code),
         Ended::Broken(m) => fail(FailKind::Protocol, m),
+    }
+}
+
+/// The connection ended where the gateway owed an answer about the user or the computer. Windows Server 2022 resets it right
+/// behind a refusal, and Windows drops what it had received by then (seen each time with Windows 11 as the client): the
+/// reason is lost, the step isn't.
+fn unanswered(e: Ended, text: &str) -> Fail {
+    match e {
+        Ended::Lost(m) => fail(FailKind::GatewayEnded, format!("{text} ({m})")),
+        e => ended_fail(e),
     }
 }
 

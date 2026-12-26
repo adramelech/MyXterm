@@ -3,9 +3,11 @@
 An RDP tab can show one remote desktop on two or more of your monitors, full screen. Windows on the remote computer then
 sees them as real monitors: a maximized window fills one of them, and each has its own scale.
 
-Tried so far: a Windows Server 2022 accepted two and three monitors and drew each in its place, also above and to the
-left of the main one and at 150 %. That was done without MyXterm's window. **Nobody has yet used the windows
-on real monitors**, neither on macOS nor on Windows.
+Tried so far: MyXterm on Windows 11 with two monitors (those of a remote session, 1280 x 800, 100 %) and a Windows Server
+2022 behind a gateway. Seen there: both monitors with their strips, a click, typing and a menu on the second one, a window
+dragged from one to the other, closing one, **Back to one window**, a monitor taken away, **Disconnect**. The server alone
+also took three monitors, one above or to the left of the main one, and 150 %. **Not tried yet**: macOS, physical monitors,
+and monitors of different scales side by side.
 
 ## Switch it on
 

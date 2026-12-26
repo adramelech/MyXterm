@@ -1062,6 +1062,8 @@ pub struct RdpView {
     /// The sign-in card came back (an NLA server and nothing typed, or Reconnect): the next frame puts the cursor in
     /// the field to type next (the event that brings the card back has no window to focus with).
     focus_field: bool,
+    /// The card's place in a pane that is lower than the card.
+    card_scroll: crate::page_scroll::PageScroll,
     client: Option<Client>,
     nla: bool,
     /// Server handovers followed on this connection (GNOME remote login).
@@ -1401,6 +1403,7 @@ impl RdpView {
             phase: Phase::Card,
             card_error: None,
             focus_field: false,
+            card_scroll: crate::page_scroll::PageScroll::new(),
             client: None,
             nla: false,
             handovers: 0,
@@ -4138,6 +4141,7 @@ impl RdpView {
                     })
                     .child(
                         div()
+                            .flex_none()
                             .font_family(theme::MONO_FONT)
                             .text_color(c(if focused {
                                 color::TEXT
@@ -4216,8 +4220,12 @@ impl RdpView {
                     })
                     .child(div().flex_1())
                     .when_some(kb, |d, t| {
+                        // The hint gives way first: the buttons after it stay in the strip.
                         d.child(
                             div()
+                                .flex_shrink(1.0)
+                                .min_w_0()
+                                .truncate()
                                 .text_color(c(if self.captured {
                                     color::ACCENT
                                 } else {
@@ -4350,6 +4358,7 @@ impl RdpView {
                         )
                         .child(
                             strip_button("rdp-disconnect", tr!(ctx = "remote desktop", "Disconnect"))
+                                .debug_selector(|| "rdp-disconnect".into())
                                 .on_click(cx.listener(|this, _, _, cx| this.disconnect(cx))),
                         )
                     }),
@@ -4618,6 +4627,7 @@ impl RdpView {
                             true,
                         )
                         .track_focus(&self.card_focus.connect)
+                        .debug_selector(|| "rdp-connect".into())
                         .on_click(cx.listener(|this, _, window, cx| this.connect(window, cx))),
                     )
                 })
@@ -4738,7 +4748,12 @@ impl RdpView {
                             tr!(safety, "Trust for this host and port"),
                             false,
                         )
-                        .on_click(cx.listener(|this, _, _, cx| this.trust(cx))),
+                        .debug_selector(|| "rdp-trust".into())
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.trust(cx);
+                            // The button is gone. Enter connects from here on.
+                            window.focus(&this.focus, cx);
+                        })),
                     )
                     .child(
                         crate::workspace::Workspace::button("rdp-trust-cancel", "", tr!(button, ctx = "card button", "Cancel"), false)
@@ -5167,16 +5182,7 @@ impl Render for RdpView {
                 self.desktop(connected, cx)
                     .child(surface)
                     .when_some(overlay, |d, card| {
-                        d.child(
-                            div()
-                                .absolute()
-                                .inset_0()
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .p_4()
-                                .child(card),
-                        )
+                        d.child(chrome::over_pane(&self.card_scroll, card))
                     }),
             )
     }
