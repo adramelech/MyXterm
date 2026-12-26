@@ -1885,9 +1885,15 @@ id = "REC-001"
 name = "Session recording and replay"
 area = "terminal"
 tier = "P2"
-status = "in_progress"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "DES-001 R1 §7.5"
+acceptance = '''
+1. Start and stop per pane; REC on the strip and the tab as long as it runs; per session: Record every connection. [all; local shells: macOS, Linux]
+2. The file has output, times and sizes, never keys; private to the user; capped with a notice; a broken-off file plays. [all]
+3. Replay (speed, skip pauses, seek, copy) answers no query, opens no link, sets no clipboard; a foreign asciicast file is read in bounds. [all]
+4. A recording of MyXterm plays in asciinema, and one of asciinema in MyXterm (by hand). [all]
+'''
 notes = "2026-12-26: crates/recording (asciicast v2 written; v2 and v3 read as hostile input, bounded and streamed; player; the folder), crates/terminal replay.rs (a terminal without a session: no replies, nothing leaves it), the bounded queue, writer thread and private files of crates/sessionlog, apps/desktop/src/{pane_record,recordings_ws,recordings_view,replay_view}.rs, docs/user/RECORDINGS.md. Off by default; REC plate in the strip and on the tab; per session: Record every connection (never set by an import or by sync). 256 MB a file. No export to video. Not on Windows local shells. Not verified by hand on any system."
 
 [[feature]]
@@ -3180,10 +3186,15 @@ id = "APP-110"
 name = "App lock: lock the window after inactivity or on demand, unlock via OS authentication; sessions keep running, content hidden"
 area = "app"
 tier = "P2"
-status = "in_progress"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "none"
 source = "WindTerm lock screen (github.com/kingToolbox/WindTerm)"
+acceptance = '''
+1. Locked by hand, after the chosen time without input and at sleep: every window shows the card only, no key reaches a session, titles and notifications name nothing, connections go on. [all]
+2. Only the system's yes opens it; without a way to ask it can't be turned on. [all]
+3. Touch ID or password, Windows Hello and the account's password, polkit from the .deb and .rpm (by hand). [macOS, Windows, Linux]
+'''
 notes = "2026-12-26: crates/app-lock (when it is locked, only a yes to the last question opens it), crates/os-unlock (macOS LAContext, Windows Hello or the account's password, polkit with packaging/linux/org.myxterm.unlock.policy), apps/desktop/src/app_lock.rs (every window shows one card and nothing of its content, keys, titles, notifications, idle time, sleep), docs/user/APP_LOCK.md. Off by default; setting and policy id app_lock (forced: 15 minutes at most). No password of its own. Not in it: unlocking with a vault's master password and locking the vault, because the app has no vault with one yet (VAULT-003); the lock of the computer's screen, which the platform layer doesn't tell. Not verified by hand on any system: Touch ID, Windows Hello, polkit."
 
 [[feature]]
