@@ -42,14 +42,14 @@ pub struct Look {
     pub other: BTreeMap<String, Kept>,
 }
 
-/// Keys of a folder's look since 0.1.6 (issue #448), held in [`Look::other`]: 0.1.5 keeps them as read, so a file
+/// Keys of a folder's look since 1.0.0 (issue #448), held in [`Look::other`]: 0.1.5 keeps them as read, so a file
 /// arranged here loses nothing there.
 const ORDER: &str = "order";
 const HEADING: &str = "heading";
 /// Longest folder heading, in characters (so always within [`MAX_VALUE`]).
 pub const MAX_HEADING: usize = 64;
 
-/// Keys of a session's look since 0.1.6 (issue #442), held in [`Look::other`] for the same reason: `"#RRGGBB"`.
+/// Keys of a session's look since 1.0.0 (issue #442), held in [`Look::other`] for the same reason: `"#RRGGBB"`.
 const BACKGROUND: &str = "background";
 const CURSOR: &str = "cursor";
 

@@ -51,7 +51,7 @@ on:
     # The owner attaches the file by hand; the release's signed latest.json is never changed.
     inputs:
       as_version:
-        description: "Build as this released version (e.g. 0.1.0); empty = a normal dev build"
+        description: "Build as this version: a released one (e.g. 0.1.0), or with only=test a rehearsal of the next (e.g. 1.0.0-rc.1); empty = a normal dev build"
         required: false
         default: ""
       # Between releases: the Windows packages alone (about 20 minutes, no macOS or Linux runner), unsigned and built
@@ -346,8 +346,10 @@ jobs:
             echo "PKG_VER=${ver//-/\~}"                  # .deb/.rpm version: "~" sorts a pre-release before its release
           } >> "$GITHUB_ENV"
           # Windows Installer compares major.minor.build only (255.255.65535): docs/release/WINDOWS_INSTALLER.md.
-          # A tag vX.Y.Z[-pre] maps to X.Y.Z; any other run to 0.0.<run number>, so a later CI build upgrades an earlier one.
-          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" == v* ]]; then
+          # A tag vX.Y.Z[-pre] maps to X.Y.Z, and so does `as_version` (a rehearsal that must install over the last
+          # release); any other run to 0.0.<run number>, so a later CI build upgrades an earlier one.
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" == v* ]] ||
+            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && -n "${AS_VERSION:-}" ]]; then
             core=${ver%%[-+]*}
             IFS=. read -r maj min pat <<< "$core"
             if (( maj > 255 || min > 255 || pat > 65535 )); then

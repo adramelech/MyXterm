@@ -158,7 +158,7 @@ tier = "P0"
 status = "partial"
 test_status = "none"
 source = "DES-002 §9; PROJECT_INFO.md"
-notes = "v0.1: About tab with developer credit, links, copy version info. 0.1.6: licence viewer (help tab), the generated file of the release build inside the program"
+notes = "v0.1: About tab with developer credit, links, copy version info. 1.0.0: licence viewer (help tab), the generated file of the release build inside the program"
 acceptance = '''
 1. About opens as a tool tab (on macOS the app-menu "About" item opens the tab, not a sheet) and shows name, version, build commit and date, and update status; values equal docs/PROJECT_INFO.md and build metadata (generated-value test). [all]
 2. Credit "Developed by Pavel Stegnii", e-mail and https://myxterm.org are visible text with Copy; links open only on explicit click; the credit is still shown with a policy fixture that tries to hide it. [all]
