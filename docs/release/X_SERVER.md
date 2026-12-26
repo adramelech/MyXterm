@@ -9,7 +9,8 @@ app where it is switched on.
 Job `x-server` of `.github/workflows/release-build.yml` runs `packaging/windows/x-server/build.sh` in a Fedora container pinned by
 its digest. The container sees two folders of the repository and no secret.
 
-- `sources.txt`: every source archive by address and SHA-256. They come from x.org.
+- `sources.txt`: every source archive by SHA-256 and two addresses. They come from x.org; when it doesn't answer, the same
+  file comes from another archive (Gentoo's or Slackware's). The checksum decides for both.
 - `patches/`: our changes, one purpose per file, each with its reason. They must fit exactly (`--fuzz=0`).
 - `check-binary.sh`: fails the build when clipboard, keyboard hook, font file readers or unwanted DLLs are in the program.
 - `notices.py`: collects the licence texts of exactly the files that were linked, and fails when one has none. The result is

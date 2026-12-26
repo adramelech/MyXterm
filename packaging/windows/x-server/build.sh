@@ -25,9 +25,15 @@ rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE}.%{ARCH} %{SIGPGP:pgpsig}\n' | sort >
 grep -E '^(ucrt64-|xkbcomp )' "$OUT/BUILD-PACKAGES.txt" | cut -d' ' -f1,2
 
 echo "== sources"
-grep -v '^#' "$HERE/sources.txt" | while read -r sum url; do
+# x.org's own server is sometimes down for hours: the second address is another archive's copy. The checksum decides for both.
+get() {
+  curl -fsSL --proto '=https' --connect-timeout 20 --retry 2 --retry-all-errors --max-time 300 -o "$2" "$1"
+}
+grep -v '^#' "$HERE/sources.txt" | while read -r sum url other; do
   f=$W/tar/$(basename "$url")
-  [ -f "$f" ] || curl -fsSL --proto '=https' --retry 4 --retry-all-errors --max-time 300 -o "$f" "$url"
+  if [ ! -f "$f" ]; then
+    get "$url" "$f" || { echo "$url: no answer, trying $other"; get "$other" "$f"; }
+  fi
   echo "$sum  $f" | sha256sum --check --quiet
   tar -xJf "$f" -C "$W/src" --no-same-owner
 done
