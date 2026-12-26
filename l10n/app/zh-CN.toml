@@ -1032,6 +1032,12 @@ src = "It has other names (hard links): they keep the old content."
 tgt = "该文件还有其他名称（硬链接）：它们保留旧内容。"
 draft = "machine"
 
+[msg.0935e29c8eedc10c]
+ctx = "folder menu"
+src = "Close"
+tgt = "关闭"
+draft = "machine"
+
 [msg.093af99bf1ab1c81]
 src = "Couldn't start XQuartz: {e}"
 tgt = "无法启动 XQuartz：{e}"
@@ -1830,6 +1836,12 @@ src = "Copy version info"
 tgt = "复制版本信息"
 draft = "machine"
 
+[msg.11eaa5d45c79f14d]
+ctx = "host monitor on PROD"
+src = "Start"
+tgt = "开始"
+draft = "machine"
+
 [msg.11f1702580a6851e]
 src = "entry path in the database, e.g. Network/core-switch"
 tgt = "数据库中的条目路径，例如 Network/core-switch"
@@ -2406,6 +2418,12 @@ src = "Files as root isn't for a tab in a container: open a tab on the host itse
 tgt = "容器标签页中不能以 root 打开文件：请在主机本身上打开标签页。"
 draft = "machine"
 
+[msg.179773a928af60a8]
+ctx = "reset all shortcuts"
+src = "Reset all"
+tgt = "全部重置"
+draft = "machine"
+
 [msg.179f6b41b91d3b43]
 src = "no such folder"
 tgt = "文件夹不存在"
@@ -2858,6 +2876,12 @@ draft = "machine"
 [msg.1bc8ddb4b80efc9c]
 src = "MyXterm keeps copies of your settings on this computer. Inside are sessions, folders, tunnels, snippets, workspaces, environment labels and settings; never passwords or keys. A copy is made after the start, before an import, and after changes at most every 30 minutes. The newest 20 stay, and one a day for 30 more days."
 tgt = "MyXterm 在此计算机上保留设置的副本。其中包含会话、文件夹、隧道、命令片段、工作区、环境标签和设置；绝不包含密码或密钥。启动后、导入前会创建副本，更改后最多每 30 分钟创建一次。保留最新的 20 份，此外再保留 30 天，每天一份。"
+draft = "machine"
+
+[msg.1bc98631bb229646]
+ctx = "session editor question"
+src = "Cancel"
+tgt = "取消"
 draft = "machine"
 
 [msg.1bcf179332ce72bd]
@@ -5282,11 +5306,6 @@ src = "No new client id could be made. Try again."
 tgt = "无法生成新的客户端 ID。请重试。"
 draft = "machine"
 
-[msg.31665331155aa595]
-src = "Saving…"
-tgt = "正在保存…"
-draft = "machine"
-
 [msg.316c34e242715fe5]
 src = "Files are shown for SSH sessions. This tab is a local shell: use {manager} for local files."
 tgt = "文件仅对 SSH 会话显示。此标签页是本地 Shell：本地文件请使用 {manager}。"
@@ -6449,6 +6468,12 @@ draft = "machine"
 [msg.3cc272a77145159d]
 src = "terminal type: letters, digits and . _ + - only, up to 64, starting with a letter or digit"
 tgt = "终端类型：只能包含字母、数字和 . _ + -，最长 64 个字符，以字母或数字开头"
+draft = "machine"
+
+[msg.3cd3583f67a93f14]
+ctx = "sync question"
+src = "Cancel"
+tgt = "取消"
 draft = "machine"
 
 [msg.3cd90cf7eb045488]
@@ -7657,6 +7682,12 @@ src = "sign-in"
 tgt = "登录"
 draft = "machine"
 
+[msg.4753673564dbce97]
+ctx = "card button"
+src = "Disconnect"
+tgt = "断开连接"
+draft = "machine"
+
 [msg.47557e4591ba7184]
 src = "Files aren't available for this tab yet"
 tgt = "此标签页暂不支持文件"
@@ -8237,6 +8268,12 @@ src = "This tab uses the system's ssh. MyXterm sees only what ssh prints in the 
 tgt = "此标签页使用系统的 ssh。MyXterm 只能看到 ssh 在终端中输出的内容，看不到其步骤和用时。"
 draft = "machine"
 
+[msg.4bfed6e8412f5080]
+ctx = "web certificate"
+src = "Cancel"
+tgt = "取消"
+draft = "machine"
+
 [msg.4c00009cf3eb3215]
 src = "{engine}: it failed without a message."
 tgt = "{engine}：失败，且没有消息。"
@@ -8617,6 +8654,12 @@ src = "By this computer's clock the server's certificate is valid only from {dat
 tgt = "按本机时钟，服务器的证书从 {date} 起才有效。"
 draft = "machine"
 
+[msg.4f5f102199ea398b]
+ctx = "leaving HTTPS"
+src = "Stay"
+tgt = "留在此页"
+draft = "machine"
+
 [msg.4f705ae1ef8bb177]
 src = "Word or phrase, e.g. BGP or customer-7"
 tgt = "词或短语，例如 BGP 或 customer-7"
@@ -8784,6 +8827,12 @@ draft = "machine"
 ctx = "group of keyboard shortcuts"
 src = "Sessions sidebar"
 tgt = "会话侧边栏"
+draft = "machine"
+
+[msg.51749cb36b1725cf]
+ctx = "card button"
+src = "Edit session…"
+tgt = "编辑会话…"
 draft = "machine"
 
 [msg.5186a5f931becf27]
@@ -10332,6 +10381,12 @@ draft = "machine"
 ctx = "external tools"
 src = "Add"
 tgt = "添加"
+draft = "machine"
+
+[msg.5fd76841903d965a]
+ctx = "import question"
+src = "Cancel"
+tgt = "取消"
 draft = "machine"
 
 [msg.5fe90ab9dd73becb]
@@ -12037,6 +12092,12 @@ src = "Changed since you checked it at {time}: it had {bytes} bytes then."
 tgt = "自您在 {time} 检查后已更改：当时为 {bytes} 字节。"
 draft = "machine"
 
+[msg.70142b3d506283de]
+ctx = "remote desktop"
+src = "Open in system client"
+tgt = "在系统客户端中打开"
+draft = "machine"
+
 [msg.701e7819b754eb4e]
 src = "The joined panes don't receive multi-input until you include them."
 tgt = "加入的窗格在您将其纳入之前不会接收多路输入。"
@@ -12703,7 +12764,7 @@ draft = "machine"
 
 [msg.75e7b1ac0c39c52b]
 src = "Open parent"
-tgt = "打开上级"
+tgt = "打开上级文件夹"
 draft = "machine"
 
 [msg.75ea189da884856e]
@@ -12971,11 +13032,6 @@ draft = "machine"
 src_one = "{n} byte of it is not text. MyXterm shows it as a code."
 src_other = "{n} bytes of it are not text. MyXterm shows them as codes."
 tgt_other = "其中 {n} 个字节不是文本。MyXterm 以代码显示它们。"
-draft = "machine"
-
-[msg.77fefcedfebfa7a7]
-src = "Save new password"
-tgt = "保存新密码"
 draft = "machine"
 
 [msg.78007c52da4348ee]
@@ -13658,6 +13714,12 @@ src = "Enter runs the selected button · Tab or arrows choose · Esc cancels."
 tgt = "按 Enter 执行所选按钮 · 按 Tab 或方向键选择 · 按 Esc 取消。"
 draft = "machine"
 
+[msg.7e0716b718b2702d]
+ctx = "remote desktop"
+src = "Close"
+tgt = "关闭"
+draft = "machine"
+
 [msg.7e1f3c41fe35e19b]
 src = "{name}: skipped by the remote program (a file with that name exists there?)"
 tgt = "{name}：已被远程程序跳过（那里是否已存在同名文件？）"
@@ -14251,6 +14313,12 @@ src = "That terminal has ended."
 tgt = "该终端已结束。"
 draft = "machine"
 
+[msg.83fbc744e6fa5e35]
+ctx = "edit snippet"
+src = "Save"
+tgt = "保存"
+draft = "machine"
+
 [msg.8426d2f886c1481f]
 src = "New session “{name}”"
 tgt = "新建会话“{name}”"
@@ -14729,6 +14797,12 @@ draft = "machine"
 [msg.88fbae0b597ce776]
 src = "MyXterm also speaks this language. The translation is a draft that no native speaker has reviewed yet."
 tgt = "MyXterm 也提供简体中文。该翻译是草稿，尚未经母语者审校。"
+draft = "machine"
+
+[msg.890260ac59c442fe]
+ctx = "reset all shortcuts"
+src = "Cancel"
+tgt = "取消"
 draft = "machine"
 
 [msg.8908dfa609a7139d]
@@ -15288,6 +15362,12 @@ src = "Stop after the first failure"
 tgt = "首次失败后停止"
 draft = "machine"
 
+[msg.8eee0b5bb3c4c488]
+ctx = "replace workspace"
+src = "Cancel"
+tgt = "取消"
+draft = "machine"
+
 [msg.8efcdd252949f415]
 src = "{target} already has an active line with {fp} in ~/.ssh/authorized_keys; nothing was changed."
 tgt = "{target} 的 ~/.ssh/authorized_keys 中已有包含 {fp} 的有效行；未做任何更改。"
@@ -15416,6 +15496,12 @@ draft = "machine"
 [msg.906d1f7ebaa830dc]
 src = "Share folders with {host}?"
 tgt = "与 {host} 共享文件夹？"
+draft = "machine"
+
+[msg.906d851a694ef51f]
+ctx = "port lines"
+src = "Close"
+tgt = "关闭"
 draft = "machine"
 
 [msg.907a79486fa7a1ce]
@@ -16249,6 +16335,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "log, directory, path, location"
 tgt = "日志, 目录, 路径, 位置, log, directory, path, location"
+draft = "machine"
+
+[msg.98b726d5842280bc]
+ctx = "remote desktop"
+src = "Reconnect"
+tgt = "重新连接"
 draft = "machine"
 
 [msg.98b72ac415efe99d]
@@ -17159,12 +17251,18 @@ draft = "machine"
 
 [msg.a0c887c302986dee]
 src = "Duplicate"
-tgt = "复制会话"
+tgt = "创建副本"
 draft = "machine"
 
 [msg.a0ceea7326d0e096]
 src = "TLS if offered"
 tgt = "如提供则用 TLS"
+draft = "machine"
+
+[msg.a0e14fab41488257]
+ctx = "card button"
+src = "Open in system VNC app"
+tgt = "在系统 VNC 应用中打开"
 draft = "machine"
 
 [msg.a0eb668f741249d6]
@@ -19861,6 +19959,12 @@ src = "Sign-in for tunnel “{name}”"
 tgt = "隧道“{name}”的登录"
 draft = "machine"
 
+[msg.b99f40136fad4931]
+ctx = "connecting card"
+src = "Cancel"
+tgt = "取消"
+draft = "machine"
+
 [msg.b9b1f4e9daa62335]
 src = "No command of this host and no snippet starts like this"
 tgt = "没有以此开头的本机命令或命令片段"
@@ -19932,6 +20036,12 @@ draft = "machine"
 [msg.ba418fa8d16b9033]
 src = "Copied. Paste the lines at the end of ~/.tcshrc, then open a new tab."
 tgt = "已复制。请将这些行粘贴到 ~/.tcshrc 末尾，然后打开新标签页。"
+draft = "machine"
+
+[msg.ba41a76dea042e52]
+ctx = "edit snippet"
+src = "Cancel"
+tgt = "取消"
 draft = "machine"
 
 [msg.ba445c126a91e47a]
@@ -21389,6 +21499,12 @@ src = "Never only stops the automatic start: Pane › Start or stop logging stil
 tgt = "“从不”只停止自动开始：窗格 › 开始或停止记录日志 仍然可用，并使用下方的设置。"
 draft = "machine"
 
+[msg.c6d8de59e633fdeb]
+ctx = "generate key"
+src = "Cancel"
+tgt = "取消"
+draft = "machine"
+
 [msg.c6fee4293a37e8bf]
 src = "The process in this pane has exited."
 tgt = "此窗格中的进程已退出。"
@@ -21769,6 +21885,12 @@ draft = "machine"
 [msg.c9f4d158c80c9e01]
 src = "Remove unconfirmed"
 tgt = "移除未确认的"
+draft = "machine"
+
+[msg.ca034bb5cf0546f6]
+ctx = "cold tab question"
+src = "Connect"
+tgt = "连接"
 draft = "machine"
 
 [msg.ca05ba663830f35b]
@@ -27243,6 +27365,12 @@ draft = "machine"
 [msg.fa74d5cbc1e6f3b6]
 src = "Remote → local"
 tgt = "远程 → 本地"
+draft = "machine"
+
+[msg.fa881a9366b1208e]
+ctx = "one-time code"
+src = "Cancel"
+tgt = "取消"
 draft = "machine"
 
 [msg.fa92d8428b6f7d0d]

@@ -1047,6 +1047,12 @@ src = "It has other names (hard links): they keep the old content."
 tgt = "У файла есть другие имена (жёсткие ссылки): в них останется старое содержимое."
 draft = "machine"
 
+[msg.0935e29c8eedc10c]
+ctx = "folder menu"
+src = "Close"
+tgt = "Закрыть"
+draft = "machine"
+
 [msg.093af99bf1ab1c81]
 src = "Couldn't start XQuartz: {e}"
 tgt = "Не удалось запустить XQuartz: {e}"
@@ -1605,9 +1611,9 @@ draft = "machine"
 [msg.0efb404ec7588b82]
 src_one = "Open {n} session in one split tab?"
 src_other = "Open {n} sessions in one split tab?"
-tgt_one = "Открыть {n} сеанс в одной разделённой вкладке?"
-tgt_few = "Открыть {n} сеанса в одной разделённой вкладке?"
-tgt_many = "Открыть {n} сеансов в одной разделённой вкладке?"
+tgt_one = "Открыть {n} сессию в одной разделённой вкладке?"
+tgt_few = "Открыть {n} сессии в одной разделённой вкладке?"
+tgt_many = "Открыть {n} сессий в одной разделённой вкладке?"
 draft = "machine"
 
 [msg.0efcc65443fc18e3]
@@ -1865,7 +1871,13 @@ draft = "machine"
 
 [msg.11e12ef0540e8574]
 src = "Copy version info"
-tgt = "Скопировать сведения о версии"
+tgt = "Копировать сведения о версии"
+draft = "machine"
+
+[msg.11eaa5d45c79f14d]
+ctx = "host monitor on PROD"
+src = "Start"
+tgt = "Начать"
 draft = "machine"
 
 [msg.11f1702580a6851e]
@@ -2458,6 +2470,12 @@ src = "Files as root isn't for a tab in a container: open a tab on the host itse
 tgt = "«Файлы от root» не работает во вкладке контейнера: откройте вкладку на самом хосте."
 draft = "machine"
 
+[msg.179773a928af60a8]
+ctx = "reset all shortcuts"
+src = "Reset all"
+tgt = "Сбросить всё"
+draft = "machine"
+
 [msg.179f6b41b91d3b43]
 src = "no such folder"
 tgt = "нет такой папки"
@@ -2729,7 +2747,7 @@ draft = "machine"
 [msg.19fa8477e1192b06]
 ctx = "network tools"
 src = "Stop"
-tgt = "Стоп"
+tgt = "Остановить"
 draft = "machine"
 
 [msg.1a4b1d278b4fa1fc]
@@ -2916,6 +2934,12 @@ draft = "machine"
 [msg.1bc8ddb4b80efc9c]
 src = "MyXterm keeps copies of your settings on this computer. Inside are sessions, folders, tunnels, snippets, workspaces, environment labels and settings; never passwords or keys. A copy is made after the start, before an import, and after changes at most every 30 minutes. The newest 20 stay, and one a day for 30 more days."
 tgt = "MyXterm хранит копии ваших настроек на этом компьютере. В них сессии, папки, туннели, сниппеты, рабочие области, метки окружений и настройки; паролей и ключей там не бывает. Копия создаётся после запуска, перед импортом и после изменений не чаще раза в 30 минут. Хранятся 20 последних и ещё по одной в день за 30 дней."
+draft = "machine"
+
+[msg.1bc98631bb229646]
+ctx = "session editor question"
+src = "Cancel"
+tgt = "Отмена"
 draft = "machine"
 
 [msg.1bcf179332ce72bd]
@@ -5384,11 +5408,6 @@ src = "No new client id could be made. Try again."
 tgt = "Не удалось создать новый id клиента. Попробуйте ещё раз."
 draft = "machine"
 
-[msg.31665331155aa595]
-src = "Saving…"
-tgt = "Сохранение…"
-draft = "machine"
-
 [msg.316c34e242715fe5]
 src = "Files are shown for SSH sessions. This tab is a local shell: use {manager} for local files."
 tgt = "Файлы показываются для SSH-сессий. Эта вкладка — локальная оболочка: для локальных файлов используйте {manager}."
@@ -6238,7 +6257,7 @@ draft = "machine"
 
 [msg.39731759cab71650]
 src = "Multi-input sends it to the other panes too."
-tgt = "Мультиввод отправит это и в другие панели."
+tgt = "Групповой ввод отправит это и в другие панели."
 draft = "machine"
 
 [msg.397bcafc4512b24f]
@@ -6571,6 +6590,12 @@ src = "terminal type: letters, digits and . _ + - only, up to 64, starting with 
 tgt = "тип терминала: только буквы, цифры и . _ + -, до 64 символов, начинается с буквы или цифры"
 draft = "machine"
 
+[msg.3cd3583f67a93f14]
+ctx = "sync question"
+src = "Cancel"
+tgt = "Отмена"
+draft = "machine"
+
 [msg.3cd90cf7eb045488]
 ctx = "commander path bar"
 src = "Rename to"
@@ -6675,7 +6700,7 @@ draft = "machine"
 [msg.3db0e3bfc23ab6c7]
 ctx = "keys section"
 src = "Reload"
-tgt = "Перезагрузить"
+tgt = "Обновить"
 draft = "machine"
 
 [msg.3db19d6d668021e2]
@@ -7805,6 +7830,12 @@ src = "sign-in"
 tgt = "вход"
 draft = "machine"
 
+[msg.4753673564dbce97]
+ctx = "card button"
+src = "Disconnect"
+tgt = "Отключиться"
+draft = "machine"
+
 [msg.47557e4591ba7184]
 src = "Files aren't available for this tab yet"
 tgt = "Файлы для этой вкладки пока недоступны"
@@ -8393,6 +8424,12 @@ src = "This tab uses the system's ssh. MyXterm sees only what ssh prints in the 
 tgt = "Эта вкладка использует системный ssh. MyXterm видит только то, что ssh выводит в терминал, но не его шаги и их время."
 draft = "machine"
 
+[msg.4bfed6e8412f5080]
+ctx = "web certificate"
+src = "Cancel"
+tgt = "Отмена"
+draft = "machine"
+
 [msg.4c00009cf3eb3215]
 src = "{engine}: it failed without a message."
 tgt = "{engine}: сбой без сообщения."
@@ -8773,6 +8810,12 @@ src = "By this computer's clock the server's certificate is valid only from {dat
 tgt = "По часам этого компьютера сертификат сервера действует только с {date}."
 draft = "machine"
 
+[msg.4f5f102199ea398b]
+ctx = "leaving HTTPS"
+src = "Stay"
+tgt = "Остаться"
+draft = "machine"
+
 [msg.4f705ae1ef8bb177]
 src = "Word or phrase, e.g. BGP or customer-7"
 tgt = "Слово или фраза, например BGP или client-7"
@@ -8942,6 +8985,12 @@ draft = "machine"
 ctx = "group of keyboard shortcuts"
 src = "Sessions sidebar"
 tgt = "Боковая панель сессий"
+draft = "machine"
+
+[msg.51749cb36b1725cf]
+ctx = "card button"
+src = "Edit session…"
+tgt = "Изменить сессию…"
 draft = "machine"
 
 [msg.5186a5f931becf27]
@@ -10526,6 +10575,12 @@ src = "Add"
 tgt = "Добавить"
 draft = "machine"
 
+[msg.5fd76841903d965a]
+ctx = "import question"
+src = "Cancel"
+tgt = "Отмена"
+draft = "machine"
+
 [msg.5fe90ab9dd73becb]
 src = "Delete {what}, counting…"
 tgt = "Удалить {what}, подсчёт…"
@@ -10780,9 +10835,9 @@ draft = "machine"
 [msg.61f3a3d1bcda62df]
 src_one = "{n} selected session no longer exists and is skipped."
 src_other = "{n} selected sessions no longer exist and are skipped."
-tgt_one = "{n} выбранного сеанса больше нет, он пропущен."
-tgt_few = "{n} выбранных сеансов больше нет, они пропущены."
-tgt_many = "{n} выбранных сеансов больше нет, они пропущены."
+tgt_one = "{n} выбранной сессии больше нет, она пропущена."
+tgt_few = "{n} выбранных сессий больше нет, они пропущены."
+tgt_many = "{n} выбранных сессий больше нет, они пропущены."
 draft = "machine"
 
 [msg.61f734bb8189ed21]
@@ -12277,6 +12332,12 @@ src = "Changed since you checked it at {time}: it had {bytes} bytes then."
 tgt = "Изменился после вашей проверки в {time}: тогда в нём было {bytes} байт."
 draft = "machine"
 
+[msg.70142b3d506283de]
+ctx = "remote desktop"
+src = "Open in system client"
+tgt = "Открыть в системном клиенте"
+draft = "machine"
+
 [msg.701e7819b754eb4e]
 src = "The joined panes don't receive multi-input until you include them."
 tgt = "Присоединённые панели не получают общий ввод, пока вы их не включите."
@@ -12953,7 +13014,7 @@ draft = "machine"
 
 [msg.75e7b1ac0c39c52b]
 src = "Open parent"
-tgt = "Открыть родительскую"
+tgt = "На уровень выше"
 draft = "machine"
 
 [msg.75ea189da884856e]
@@ -13229,11 +13290,6 @@ tgt_few = "{n} байта в нём не текст. MyXterm показывае�
 tgt_many = "{n} байт в нём не текст. MyXterm показывает их кодами."
 draft = "machine"
 
-[msg.77fefcedfebfa7a7]
-src = "Save new password"
-tgt = "Сохранить новый пароль"
-draft = "machine"
-
 [msg.78007c52da4348ee]
 src = "root files"
 tgt = "файлы root"
@@ -13246,7 +13302,7 @@ draft = "machine"
 
 [msg.782b21d47a1442c2]
 src = "Try again"
-tgt = "Попробовать снова"
+tgt = "Повторить"
 draft = "machine"
 
 [msg.783a206bd75a6ae1]
@@ -13416,7 +13472,7 @@ draft = "machine"
 [msg.79740c1d4aa8bde4]
 ctx = "tunnels"
 src = "Stop"
-tgt = "Стоп"
+tgt = "Остановить"
 draft = "machine"
 
 [msg.7976b384bcbbb039]
@@ -13924,6 +13980,12 @@ draft = "machine"
 [msg.7e064096c95d047e]
 src = "Enter runs the selected button · Tab or arrows choose · Esc cancels."
 tgt = "Enter нажимает выбранную кнопку · Tab или стрелки: выбор · Esc: отмена."
+draft = "machine"
+
+[msg.7e0716b718b2702d]
+ctx = "remote desktop"
+src = "Close"
+tgt = "Закрыть"
 draft = "machine"
 
 [msg.7e1f3c41fe35e19b]
@@ -14525,6 +14587,12 @@ src = "That terminal has ended."
 tgt = "Этот терминал уже завершён."
 draft = "machine"
 
+[msg.83fbc744e6fa5e35]
+ctx = "edit snippet"
+src = "Save"
+tgt = "Сохранить"
+draft = "machine"
+
 [msg.8426d2f886c1481f]
 src = "New session “{name}”"
 tgt = "Новый сеанс «{name}»"
@@ -15011,6 +15079,12 @@ draft = "machine"
 [msg.88fbae0b597ce776]
 src = "MyXterm also speaks this language. The translation is a draft that no native speaker has reviewed yet."
 tgt = "MyXterm есть и на русском языке. Перевод черновой: носитель языка его ещё не проверял."
+draft = "machine"
+
+[msg.890260ac59c442fe]
+ctx = "reset all shortcuts"
+src = "Cancel"
+tgt = "Отмена"
 draft = "machine"
 
 [msg.8908dfa609a7139d]
@@ -15576,6 +15650,12 @@ src = "Stop after the first failure"
 tgt = "Остановиться после первого сбоя"
 draft = "machine"
 
+[msg.8eee0b5bb3c4c488]
+ctx = "replace workspace"
+src = "Cancel"
+tgt = "Отмена"
+draft = "machine"
+
 [msg.8efcdd252949f415]
 src = "{target} already has an active line with {fp} in ~/.ssh/authorized_keys; nothing was changed."
 tgt = "У {target} уже есть активная строка с {fp} в ~/.ssh/authorized_keys; ничего не изменено."
@@ -15706,10 +15786,16 @@ src = "Share folders with {host}?"
 tgt = "Открыть папки для {host}?"
 draft = "machine"
 
+[msg.906d851a694ef51f]
+ctx = "port lines"
+src = "Close"
+tgt = "Закрыть"
+draft = "machine"
+
 [msg.907a79486fa7a1ce]
 ctx = "host monitor"
 src = "Try again"
-tgt = "Ещё раз"
+tgt = "Повторить"
 draft = "machine"
 
 [msg.909281be9a32716a]
@@ -16557,6 +16643,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "log, directory, path, location"
 tgt = "журнал, каталог, путь, расположение"
+draft = "machine"
+
+[msg.98b726d5842280bc]
+ctx = "remote desktop"
+src = "Reconnect"
+tgt = "Переподключиться"
 draft = "machine"
 
 [msg.98b72ac415efe99d]
@@ -17493,6 +17585,12 @@ src = "TLS if offered"
 tgt = "TLS, если доступен"
 draft = "machine"
 
+[msg.a0e14fab41488257]
+ctx = "card button"
+src = "Open in system VNC app"
+tgt = "Открыть в системном приложении VNC"
+draft = "machine"
+
 [msg.a0eb668f741249d6]
 src = "Looking at the clipboard…"
 tgt = "Чтение буфера обмена…"
@@ -17742,9 +17840,9 @@ draft = "machine"
 [msg.a30351e866e8575c]
 src_one = "Open {n} session with shared input?"
 src_other = "Open {n} sessions with shared input?"
-tgt_one = "Открыть {n} сеанс с общим вводом?"
-tgt_few = "Открыть {n} сеанса с общим вводом?"
-tgt_many = "Открыть {n} сеансов с общим вводом?"
+tgt_one = "Открыть {n} сессию с общим вводом?"
+tgt_few = "Открыть {n} сессии с общим вводом?"
+tgt_many = "Открыть {n} сессий с общим вводом?"
 draft = "machine"
 
 [msg.a3066cde7d5488bb]
@@ -20249,6 +20347,12 @@ src = "Sign-in for tunnel “{name}”"
 tgt = "Вход для туннеля «{name}»"
 draft = "machine"
 
+[msg.b99f40136fad4931]
+ctx = "connecting card"
+src = "Cancel"
+tgt = "Отмена"
+draft = "machine"
+
 [msg.b9b1f4e9daa62335]
 src = "No command of this host and no snippet starts like this"
 tgt = "Ни команда этого хоста, ни сниппет так не начинаются"
@@ -20322,6 +20426,12 @@ draft = "machine"
 [msg.ba418fa8d16b9033]
 src = "Copied. Paste the lines at the end of ~/.tcshrc, then open a new tab."
 tgt = "Скопировано. Вставьте строки в конец ~/.tcshrc и откройте новую вкладку."
+draft = "machine"
+
+[msg.ba41a76dea042e52]
+ctx = "edit snippet"
+src = "Cancel"
+tgt = "Отмена"
 draft = "machine"
 
 [msg.ba445c126a91e47a]
@@ -21817,6 +21927,12 @@ src = "Never only stops the automatic start: Pane › Start or stop logging stil
 tgt = "«Никогда» лишь отключает автоматический запуск: «Панель» › «Начать или остановить журналирование» по-прежнему работает и использует настройки ниже."
 draft = "machine"
 
+[msg.c6d8de59e633fdeb]
+ctx = "generate key"
+src = "Cancel"
+tgt = "Отмена"
+draft = "machine"
+
 [msg.c6fee4293a37e8bf]
 src = "The process in this pane has exited."
 tgt = "Процесс в этой панели завершился."
@@ -22116,7 +22232,7 @@ draft = "machine"
 
 [msg.c97e2ed86d456c3c]
 src = "PROD: Tab to Connect, then ↩ connects without shared input. Tab twice, then ↩, connects with shared input ready. Nothing connects by itself."
-tgt = "PROD: Tab — к «Подключить», затем ↩ подключает без общего ввода. Дважды Tab, затем ↩ — подключить с готовым общим вводом. Ничего не подключается само."
+tgt = "PROD: Tab — к «Подключиться», затем ↩ подключает без общего ввода. Дважды Tab, затем ↩ — подключить с готовым общим вводом. Ничего не подключается само."
 draft = "machine"
 
 [msg.c97efe86a21f21a0]
@@ -22189,7 +22305,7 @@ draft = "machine"
 
 [msg.c9dcd225335d8550]
 src = "Open in split"
-tgt = "Открыть в разделе"
+tgt = "Открыть в разделённой вкладке"
 draft = "machine"
 
 [msg.c9f0fd69eb27c52f]
@@ -22201,6 +22317,12 @@ draft = "machine"
 [msg.c9f4d158c80c9e01]
 src = "Remove unconfirmed"
 tgt = "Удалить неподтверждённые"
+draft = "machine"
+
+[msg.ca034bb5cf0546f6]
+ctx = "cold tab question"
+src = "Connect"
+tgt = "Подключиться"
 draft = "machine"
 
 [msg.ca05ba663830f35b]
@@ -27098,7 +27220,7 @@ draft = "machine"
 
 [msg.f4b0e3b104a1d705]
 src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward pastes nothing. Text with a line break or a hidden character is shown first, and so is every mouse paste while multi-input is on: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
-tgt = "Выкл.: щелчок правой кнопкой никогда не вставляет текст в сессии PROD. Вкл.: и там он делает то, что задано в «Вставка мышью». Щелчок, который переводит на терминал, ничего не вставляет. Текст с переводом строки или скрытым символом сначала показывается, как и любая вставка мышью при включённом мультивводе: Enter вставляет, Esc отменяет. Щелчок средней кнопкой в PROD не вставляет никогда."
+tgt = "Выкл.: щелчок правой кнопкой никогда не вставляет текст в сессии PROD. Вкл.: и там он делает то, что задано в «Вставка мышью». Щелчок, который переводит на терминал, ничего не вставляет. Текст с переводом строки или скрытым символом сначала показывается, как и любая вставка мышью при включённом групповом вводе: Enter вставляет, Esc отменяет. Щелчок средней кнопкой в PROD не вставляет никогда."
 draft = "machine"
 
 [msg.f4b538359daf05ea]
@@ -27793,6 +27915,12 @@ draft = "machine"
 [msg.fa74d5cbc1e6f3b6]
 src = "Remote → local"
 tgt = "Удалённо → локально"
+draft = "machine"
+
+[msg.fa881a9366b1208e]
+ctx = "one-time code"
+src = "Cancel"
+tgt = "Отмена"
 draft = "machine"
 
 [msg.fa92d8428b6f7d0d]

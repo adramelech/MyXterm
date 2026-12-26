@@ -378,7 +378,7 @@ impl Render for AddMany {
                         Workspace::button(
                             "add-many-close",
                             "",
-                            tr!(button, ctx = "add many sessions", "Cancel"),
+                            tr!(ctx = "add many sessions", "Cancel"),
                             false,
                         )
                         .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed))),
@@ -387,7 +387,7 @@ impl Render for AddMany {
                         Workspace::button_kind(
                             "add-many-add",
                             "",
-                            tr!(button, ctx = "add many sessions", "Add {n}", n = n),
+                            tr!(ctx = "add many sessions", "Add {n}", n = n),
                             ButtonKind::Primary,
                         )
                         .debug_selector(|| "add-many-add".into())

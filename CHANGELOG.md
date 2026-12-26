@@ -109,6 +109,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **A plain click on "+" can open its menu (issue #356)**: Settings > Workspaces > "New tab button (+)" has a fifth choice, "Menu": local terminal, New session..., Connect... and the recent saved sessions. The arrow beside "+" is gone then, as it would open the same menu.
 
 ### Changed
+- **Buttons in your language**: *New session*, *Import*, *Save*, *Close* and most other buttons were English in every translated interface; they are translated now. Buttons that delete, overwrite, send, trust or run something, and the other buttons of the same question, stay English until a person has checked their translation (BUG-269).
 - **First start**: the empty Hosts page begins with the box to type `user@host` into, and one **Import sessions** tile lists all five programs MyXterm reads. The session editor has the **Folder** on its first page.
 - **Host key cards wait less outside PROD**: on a host that no PROD session uses, the 5 seconds before "Replace key and connect" count from the moment the warning appeared, not from the last step, so whoever read the warning doesn't wait again. And on the first connection to such a host, Enter is "Trust and save", once the card has been in front of you for a second and only if you pressed no key in that tab since it started to connect. PROD hosts, and all hosts with "Always type the fingerprint", stay as they were. Enter on a first connection was tried on Windows 11; the shorter wait before a key is replaced was not.
 - **Import says where the file is**: for MobaXterm, PuTTY, SecureCRT, Xshell and WindTerm a card first tells you where that program keeps its sessions or how to export them. On Windows an installed MobaXterm is found by itself: **Read this file**. Nothing is saved before you have seen the summary, as before.
@@ -138,6 +139,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- The questions before an import (*Choose file…*, *Import*) had a red button, as if something was about to be deleted. It is an ordinary blue one now, and in a low window the text of such a question scrolls instead of pushing the buttons out of the window (BUG-270).
+- The Monitor panel's scroll bar no longer lies over the figures in a low sidebar (BUG-271).
 - Long notes in sign-in cards wrap instead of being cut off at the edge. (BUG-265)
 - In a narrow window, long texts, tabs and buttons in the session form wrap instead of being cut off.
 - macOS and Linux: closing a tab in the moment its shell started could freeze the whole program, and a shell that ignores being closed was left running. The program no longer waits for it, and after 3 seconds such a shell is ended. (BUG-262)

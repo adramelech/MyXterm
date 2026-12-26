@@ -555,7 +555,7 @@ impl Workspace {
                     Self::button_kind(
                         "envl-add",
                         "plus",
-                        tr!(button, ctx = "label list", "Add"),
+                        tr!(ctx = "label list", "Add"),
                         ButtonKind::Primary,
                     )
                     .on_click(cx.listener(|ws, _, _, cx| ws.env_label_add(cx))),
@@ -571,7 +571,7 @@ impl Workspace {
                 Self::button_kind(
                     "envl-import",
                     "",
-                    tr!(button, ctx = "label list", "Import…"),
+                    tr!(ctx = "label list", "Import…"),
                     ButtonKind::Secondary,
                 )
                 .on_click(cx.listener(|ws, _, _, cx| ws.env_labels_import(cx))),
@@ -580,7 +580,7 @@ impl Workspace {
                 Self::button_kind(
                     "envl-export",
                     "",
-                    tr!(button, ctx = "label list", "Export…"),
+                    tr!(ctx = "label list", "Export…"),
                     ButtonKind::Secondary,
                 )
                 .on_click(cx.listener(|ws, _, _, cx| ws.env_labels_export(cx))),

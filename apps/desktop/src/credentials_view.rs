@@ -2270,7 +2270,7 @@ impl Render for CredentialsView {
                 self.form.is_none() && self.store.as_ref().is_ok_and(|st| !st.list().is_empty()),
                 |d| {
                 d.child(
-                    Workspace::button("cred-add", "plus", tr!(button, ctx = "credentials page", "New credential"), true)
+                    Workspace::button("cred-add", "plus", tr!(ctx = "credentials page", "New credential"), true)
                         .on_click(cx.listener(|this, _, window, cx| this.open_add(window, cx))),
                 )
             });
@@ -2357,7 +2357,7 @@ impl Render for CredentialsView {
                     "lock",
                     tr!("No saved credentials yet"),
                     tr!("Create one, then pick it in a session's Basic settings. One change updates every session that uses it."),
-                    Workspace::button("cred-add-empty", "plus", tr!(button, ctx = "credentials page", "New credential"), true)
+                    Workspace::button("cred-add-empty", "plus", tr!(ctx = "credentials page", "New credential"), true)
                                     .on_click(cx.listener(|this, _, window, cx| this.open_add(window, cx))),
                 ))
             }

@@ -475,7 +475,7 @@ impl Render for ToolsSheet {
                         Workspace::button(
                             "tools-close",
                             "",
-                            tr!(button, ctx = "external tools", "Close"),
+                            tr!(ctx = "external tools", "Close"),
                             false,
                         )
                         .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed))),
@@ -485,9 +485,9 @@ impl Render for ToolsSheet {
                             "tool-add",
                             "",
                             if self.editing.is_some() {
-                                tr!(button, ctx = "external tools", "Change")
+                                tr!(ctx = "external tools", "Change")
                             } else {
-                                tr!(button, ctx = "external tools", "Add")
+                                tr!(ctx = "external tools", "Add")
                             },
                             true,
                         )

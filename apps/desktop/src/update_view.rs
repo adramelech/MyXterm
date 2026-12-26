@@ -846,7 +846,7 @@ impl Workspace {
                             Self::button_kind(
                                 "upd-revert-cancel",
                                 "",
-                                tr!(button, "Don't revert"),
+                                tr!("Don't revert"),
                                 ButtonKind::Secondary,
                             )
                             .on_click(cx.listener(|ws, _, _, cx| {
@@ -858,7 +858,7 @@ impl Workspace {
                             Self::button_kind(
                                 "upd-revert",
                                 "",
-                                tr!(button, "Revert…"),
+                                tr!("Revert…"),
                                 ButtonKind::Secondary,
                             )
                             .on_click(cx.listener(
@@ -1188,7 +1188,7 @@ impl Workspace {
                     Self::button_kind(
                         "upd-retry",
                         "refresh",
-                        tr!(button, ctx = "updates page", "Try again"),
+                        tr!(ctx = "updates page", "Try again"),
                         ButtonKind::Secondary,
                     )
                     .on_click(cx.listener(move |ws, _, _, cx| {
@@ -1199,9 +1199,9 @@ impl Workspace {
                 .into_any_element();
         }
         let skip_label = if u.offer().is_some_and(|o| o.security_relevant()) {
-            tr!(button, "Mute for 7 days")
+            tr!("Mute for 7 days")
         } else {
-            tr!(button, "Skip this version")
+            tr!("Skip this version")
         };
         match &method {
             Method::SelfReplace | Method::MsiAfterQuit => {
@@ -1223,7 +1223,7 @@ impl Workspace {
                             Self::button_kind(
                                 "upd-restart",
                                 "",
-                                tr!(button, "Restart now…"),
+                                tr!("Restart now…"),
                                 ButtonKind::Secondary,
                             )
                             .on_click(cx.listener(|ws, _, _, cx| ws.updates_download(true, cx))),
@@ -1247,7 +1247,7 @@ impl Workspace {
                             Self::button_kind(
                                 "upd-copy-cmd",
                                 "copy",
-                                tr!(button, "Copy command"),
+                                tr!("Copy command"),
                                 ButtonKind::Primary,
                             )
                             .on_click(cx.listener(
@@ -1267,7 +1267,7 @@ impl Workspace {
                         Self::button_kind(
                             "upd-open-download",
                             "",
-                            tr!(button, "Download in the browser"),
+                            tr!("Download in the browser"),
                             ButtonKind::Secondary,
                         )
                         .tooltip(crate::files_panel::tip(
@@ -1295,7 +1295,7 @@ impl Workspace {
                 Self::button_kind(
                     "upd-later-day",
                     "clock",
-                    tr!(button, "Remind me tomorrow"),
+                    tr!("Remind me tomorrow"),
                     ButtonKind::Ghost,
                 )
                 .on_click(cx.listener(|ws, _, _, cx| {
@@ -1304,16 +1304,11 @@ impl Workspace {
                 })),
             )
             .child(
-                Self::button_kind(
-                    "upd-later-week",
-                    "",
-                    tr!(button, "In a week"),
-                    ButtonKind::Ghost,
-                )
-                .on_click(cx.listener(|ws, _, _, cx| {
-                    ws.upd.remind_later(Snooze::Week);
-                    cx.notify();
-                })),
+                Self::button_kind("upd-later-week", "", tr!("In a week"), ButtonKind::Ghost)
+                    .on_click(cx.listener(|ws, _, _, cx| {
+                        ws.upd.remind_later(Snooze::Week);
+                        cx.notify();
+                    })),
             )
             .into_any_element()
     }

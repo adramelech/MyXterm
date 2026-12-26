@@ -411,7 +411,7 @@ impl Render for Panel {
                     .child(
                         button(
                             "conn-copy",
-                            tr!(button, ctx = "connection details", "Copy"),
+                            tr!(ctx = "connection details", "Copy"),
                             &self.controls[1],
                         )
                         .on_click(cx.listener(|p, _, _, cx| p.copy(cx))),
@@ -419,7 +419,7 @@ impl Render for Panel {
                     .child(
                         button(
                             "conn-close",
-                            tr!(button, ctx = "reconnect bar", "Close"),
+                            tr!(ctx = "reconnect bar", "Close"),
                             &self.controls[2],
                         )
                         .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed))),

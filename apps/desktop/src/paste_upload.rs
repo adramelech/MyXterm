@@ -825,7 +825,7 @@ impl TerminalView {
         let mut hint = None;
         let mut field = None;
         let close = |cx: &mut Context<Self>| {
-            button("pu-close", tr!(button, ctx = "zmodem", "Close"), false)
+            button("pu-close", tr!(ctx = "zmodem", "Close"), false)
                 .on_click(cx.listener(|v, _, _, cx| v.close_upload(cx)))
         };
         let title: String = match &u.step {
@@ -1003,7 +1003,7 @@ impl TerminalView {
                 lines.push((why_not_typed(*why).into(), color::TEXT_SECONDARY));
                 let text = text.clone();
                 buttons.push(
-                    button("pu-copy", tr!(button, "Copy path"), true)
+                    button("pu-copy", tr!("Copy path"), true)
                         .debug_selector(|| "pu-copy".into())
                         .on_click(cx.listener(move |v, _, _, cx| {
                             cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));

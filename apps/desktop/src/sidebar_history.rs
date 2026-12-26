@@ -461,7 +461,7 @@ impl Workspace {
                         Self::button_kind(
                             "side-history-keep",
                             "",
-                            tr!(button, "Save as snippet\u{2026}"),
+                            tr!("Save as snippet\u{2026}"),
                             ButtonKind::Ghost,
                         )
                         .h(px(24.0))

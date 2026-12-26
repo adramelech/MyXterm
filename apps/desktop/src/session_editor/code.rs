@@ -308,7 +308,7 @@ impl SessionEditor {
                                 Workspace::button(
                                     "code-cancel",
                                     "close",
-                                    tr!(button, ctx = "session editor", "Cancel"),
+                                    tr!(button, ctx = "one-time code", "Cancel"),
                                     false,
                                 ),
                                 cx,
@@ -333,7 +333,7 @@ impl SessionEditor {
                                 if set {
                                     tr!(button, "Replace\u{2026}")
                                 } else {
-                                    tr!(button, "Set up one-time code\u{2026}")
+                                    tr!("Set up one-time code\u{2026}")
                                 },
                                 false,
                             ),

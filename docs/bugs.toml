@@ -6474,3 +6474,42 @@ status = "fixed"
 # Root cause: with the Files panel open the Disconnect asks first, and nobody remembered that a Reconnect had led to it. A PROD
 # pane still waits for its own press.
 notes = "Test: the_note_of_a_live_pane_reconnects_it."
+
+[[bug]]
+id = "BUG-269"
+title = "Almost all buttons stayed English in every translated interface"
+source = "Pictures of the release candidate in other languages (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the kind `button` is for buttons on a safety surface, which show English until their translation is reviewed;
+# it was used for every button by habit. Ordinary buttons are plain text now. Some questions had one plain and one safety
+# button and so would have shown two languages: both have the same kind now.
+notes = "Tests: ordinary_buttons_are_translated_and_questions_wait_for_review, import_questions_look_harmless_and_speak_one_language. The translations are machine drafts no native speaker has read."
+
+[[bug]]
+id = "BUG-270"
+title = "The question before an import had a red button, and in a low window its buttons left the window"
+source = "Pictures of the release candidate in other languages (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the sidebar's question sheet drew every answer in the danger look, made when all it asked about was deleting;
+# and it had no limit to its height. The look now comes from what the answer does (`ConfirmAction::ok_kind`).
+notes = "Tests: import_questions_look_harmless_and_speak_one_language, import_says_where_the_file_is_and_asks_about_the_mouse."
+
+[[bug]]
+id = "BUG-271"
+title = "In a low sidebar the Monitor panel's scroll bar covered the ends of the figures"
+source = "Pictures of the release candidate in other languages (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the panel had 4 px at its right edge where the bar needs page_scroll::ROOM.
+notes = "Test: the_scroll_bar_has_its_own_room_beside_the_figures."

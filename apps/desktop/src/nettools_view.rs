@@ -646,9 +646,9 @@ impl NettoolsView {
                         "nt-copy",
                         if self.copied { "check" } else { "copy" },
                         if self.copied {
-                            tr!(button, ctx = "network tools", "Copied")
+                            tr!(ctx = "network tools", "Copied")
                         } else {
-                            tr!(button, "Copy results")
+                            tr!("Copy results")
                         },
                         false,
                     )
@@ -665,7 +665,7 @@ impl NettoolsView {
                     Workspace::button(
                         "nt-stop",
                         "close",
-                        tr!(button, ctx = "network tools", "Stop"),
+                        tr!(ctx = "network tools", "Stop"),
                         false,
                     )
                     .on_click(cx.listener(|this, _, _, cx| this.stop(cx)))
@@ -674,9 +674,9 @@ impl NettoolsView {
                         "nt-run",
                         "chevron-right",
                         if self.tool == Tool::Wol {
-                            tr!(button, ctx = "network tools", "Send")
+                            tr!(ctx = "network tools", "Send")
                         } else {
-                            tr!(button, ctx = "network tools", "Run")
+                            tr!(ctx = "network tools", "Run")
                         },
                         true,
                     )

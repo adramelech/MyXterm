@@ -835,7 +835,7 @@ impl CommanderView {
                     ))
                     .child(row().child(no(
                         "login-stop",
-                        tr!(button, ctx = "card button", "Cancel"),
+                        tr!(ctx = "connecting card", "Cancel"),
                         cx,
                     ))),
             ),
@@ -850,7 +850,7 @@ impl CommanderView {
                     ))
                     .child(row().child(yes(
                         "cmd-reconnect",
-                        tr!(button, ctx = "commander", "Reconnect"),
+                        tr!(button, ctx = "card button", "Reconnect"),
                         ButtonKind::Secondary,
                         cx,
                     ))),

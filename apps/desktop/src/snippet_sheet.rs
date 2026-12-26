@@ -613,10 +613,16 @@ impl gpui::Render for SnippetSheet {
                 (snippet.name.clone(), target, self.fill_body(cx))
             }
         };
+        // Beside "Remove" of a saved snippet every button is English until reviewed: one sheet, one language.
+        let saved = matches!(&self.mode, Mode::Edit { id: Some(_), .. });
         let cancel = Workspace::button_kind(
             "snippet-cancel",
             "",
-            tr!(button, ctx = "snippet sheet", "Cancel"),
+            if saved {
+                tr!(button, ctx = "edit snippet", "Cancel")
+            } else {
+                tr!(ctx = "snippet sheet", "Cancel")
+            },
             ButtonKind::Secondary,
         )
         .on_click(cx.listener(|_, _, _, cx| cx.emit(SheetEvent::Close)));
@@ -646,7 +652,11 @@ impl gpui::Render for SnippetSheet {
                     Workspace::button_kind(
                         "snippet-save",
                         "",
-                        tr!(button, ctx = "snippet sheet", "Save"),
+                        if saved {
+                            tr!(button, ctx = "edit snippet", "Save")
+                        } else {
+                            tr!(ctx = "snippet sheet", "Save")
+                        },
                         ButtonKind::Primary,
                     )
                     .debug_selector(|| "snippet-save".into())
@@ -654,8 +664,8 @@ impl gpui::Render for SnippetSheet {
                 ),
             Mode::Fill { to, .. } => {
                 let label = match to {
-                    Use::Insert(_) => tr!(button, ctx = "snippet sheet", "Insert"),
-                    Use::RunOn => tr!(button, ctx = "snippet sheet", "Choose hosts…"),
+                    Use::Insert(_) => tr!(ctx = "snippet sheet", "Insert"),
+                    Use::RunOn => tr!(ctx = "snippet sheet", "Choose hosts…"),
                 };
                 buttons.child(div().flex_1()).child(cancel).child(
                     Workspace::button_kind("snippet-use", "", label, ButtonKind::Primary)

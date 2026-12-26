@@ -1291,7 +1291,7 @@ impl KeysView {
             )
             .when_some(deployable, |d, (name, info)| {
                 d.child(
-                    Workspace::button("key-deploy", "upload", tr!(button, "Deploy…"), false)
+                    Workspace::button("key-deploy", "upload", tr!("Deploy…"), false)
                         .id(("deploy", i))
                         .h(px(28.0))
                         .on_click(cx.listener(move |this, _, window, cx| {
@@ -1301,7 +1301,7 @@ impl KeysView {
             })
             .when_some(public, |d, text| {
                 d.child(
-                    Workspace::button("key-copy", "copy", tr!(button, "Copy public key"), false)
+                    Workspace::button("key-copy", "copy", tr!("Copy public key"), false)
                         .id(("copy", i))
                         .h(px(28.0))
                         .on_click(cx.listener(move |this, _, _, cx| {
@@ -1336,7 +1336,7 @@ impl KeysView {
                     Workspace::button(
                         "keys-reload",
                         "refresh",
-                        tr!(button, ctx = "keys section", "Reload"),
+                        tr!(ctx = "keys section", "Reload"),
                         false,
                     )
                     .on_click(cx.listener(|this, _, _, cx| this.reload_keys(cx))),
@@ -1377,8 +1377,8 @@ impl KeysView {
 
     fn agent_section(&self, cx: &mut Context<Self>) -> gpui::Div {
         let label = match self.agent {
-            AgentState::NotAsked => tr!(button, "Ask the agent"),
-            _ => tr!(button, "Ask again"),
+            AgentState::NotAsked => tr!("Ask the agent"),
+            _ => tr!("Ask again"),
         };
         let mut s = div().flex().flex_col().gap_2().child(
             div()
@@ -1604,7 +1604,7 @@ impl KeysView {
                     tr!(safety, "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use \u{201c}Replace key\u{2026}\u{201d} on that connection's card.", path = path),
                 )))
                 .child(
-                    Workspace::button("kh-reload", "refresh", tr!(button, ctx = "keys section", "Reload"), false)
+                    Workspace::button("kh-reload", "refresh", tr!(ctx = "keys section", "Reload"), false)
                         .on_click(cx.listener(|this, _, _, cx| this.reload_hosts(cx))),
                 ),
         );
@@ -1837,7 +1837,7 @@ impl KeysView {
                         Workspace::button(
                             "gen-cancel",
                             "",
-                            tr!(button, ctx = "key form", "Cancel"),
+                            tr!(ctx = "generate key", "Cancel"),
                             false,
                         )
                         .track_focus(&f.stop_handle(GenStop::Cancel, cx))
@@ -1845,10 +1845,10 @@ impl KeysView {
                     )
                 })
                 .child(if f.busy {
-                    Workspace::button("gen-busy", "clock", tr!(button, "Generating…"), true)
+                    Workspace::button("gen-busy", "clock", tr!("Generating…"), true)
                         .into_any_element()
                 } else {
-                    Workspace::button("gen-go", "key", tr!(button, "Generate"), true)
+                    Workspace::button("gen-go", "key", tr!("Generate"), true)
                         .track_focus(&f.stop_handle(GenStop::Generate, cx))
                         .on_click(cx.listener(|this, _, window, cx| this.submit_form(window, cx)))
                         .into_any_element()
@@ -2019,7 +2019,7 @@ impl Render for KeysView {
             )
             .when(self.form.is_none(), |d| {
                 d.child(
-                    Workspace::button("keys-gen", "plus", tr!(button, "Generate key"), true)
+                    Workspace::button("keys-gen", "plus", tr!("Generate key"), true)
                         .on_click(cx.listener(|this, _, window, cx| this.open_form(window, cx))),
                 )
             });

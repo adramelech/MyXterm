@@ -1342,7 +1342,7 @@ pub(crate) fn save_labels(confirm_pending: bool) -> (&'static str, &'static str)
             tr!(button, "Confirm & connect"),
         )
     } else {
-        (tr!(button, "Save"), tr!(button, "Save & connect"))
+        (tr!("Save"), tr!("Save & connect"))
     }
 }
 
@@ -4853,9 +4853,9 @@ impl SessionEditor {
                                     "pw-save",
                                     "lock",
                                     if busy {
-                                        tr!("Saving\u{2026}")
+                                        tr!(button, ctx = "password sheet", "Saving\u{2026}")
                                     } else {
-                                        tr!("Save new password")
+                                        tr!(button, ctx = "password sheet", "Save new password")
                                     },
                                     true,
                                 ),
@@ -4872,7 +4872,7 @@ impl SessionEditor {
                                 Workspace::button(
                                     "pw-cancel",
                                     "close",
-                                    tr!(button, ctx = "session editor", "Cancel"),
+                                    tr!(button, ctx = "session editor question", "Cancel"),
                                     false,
                                 ),
                                 cx,
@@ -7023,7 +7023,12 @@ impl Render for SessionEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.rendered.get_mut().clear();
         let fit = editor_fit(f32::from(window.viewport_size().width));
-        let cancel = tr!(button, ctx = "session editor", "Cancel");
+        // While a change to a PROD session waits for its second press, all three buttons are one question.
+        let cancel = if self.confirm.is_some() {
+            tr!(button, ctx = "session editor question", "Cancel")
+        } else {
+            tr!(ctx = "session editor", "Cancel")
+        };
         let title = if self.is_new {
             tr!("New session").to_string()
         } else {
@@ -7420,10 +7425,15 @@ impl Render for SessionEditor {
                                         div()
                                             .flex_1()
                                             .min_w_0()
+                                            // One line: a hint with no room left wraps out of sight as a whole.
+                                            .h(px(22.0))
                                             .overflow_hidden()
                                             .flex()
+                                            .flex_wrap()
                                             .items_center()
-                                            .gap_3()
+                                            .content_start()
+                                            .gap_x_3()
+                                            .gap_y_3()
                                             .text_size(px(size::UI_SECONDARY))
                                             .text_color(c(color::TEXT_TERTIARY))
                                             .when(fit.key_hints, |d| {
@@ -8612,6 +8622,20 @@ mod tests {
             body.matches(".child(\n").count(),
             body.matches(".flex_none()").count(),
             "{body}"
+        );
+    }
+
+    /// BUG-269: an ordinary button is translated; the same button of a safety question stays English until reviewed.
+    #[test]
+    fn ordinary_buttons_are_translated_and_questions_wait_for_review() {
+        use myxterm_l10n::{Lang, with_lang};
+        for lang in Lang::SHIPPED.into_iter().filter(|l| *l != Lang::En) {
+            let (save, connect) = with_lang(lang, || save_labels(false));
+            assert!(save != "Save" && connect != "Save & connect", "{lang:?}");
+        }
+        assert_eq!(
+            with_lang(Lang::Ru, || save_labels(false)),
+            ("Сохранить", "Сохранить и подключиться")
         );
     }
 

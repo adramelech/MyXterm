@@ -9690,7 +9690,7 @@ impl Workspace {
                         Self::button(
                             "nomatch-connect",
                             "bolt",
-                            tr!(button, "Connect to this address"),
+                            tr!("Connect to this address"),
                             false,
                         )
                         .on_click(cx.listener(|ws, _, window, cx| {
@@ -9843,7 +9843,7 @@ impl Workspace {
                         Self::button(
                             "home-cards-more",
                             "list",
-                            tr!(button, "Show as list"),
+                            tr!("Show as list"),
                             false,
                         ).on_click(
                             cx.listener(|ws, _, _, cx| {
@@ -10024,7 +10024,7 @@ impl Workspace {
                         Self::button_kind(
                             "home-import",
                             "import",
-                            tr!(button, ctx = "hosts page", "Import"),
+                            tr!(ctx = "hosts page", "Import"),
                             ButtonKind::Ghost,
                         )
                             .on_click(cx.listener(|ws, ev: &gpui::ClickEvent, _, cx| {
@@ -10037,7 +10037,7 @@ impl Workspace {
                         Self::button(
                             "home-new",
                             "plus",
-                            tr!(button, ctx = "hosts page", "New session"),
+                            tr!(ctx = "hosts page", "New session"),
                             true,
                         ).on_click(
                             cx.listener(|ws, _, window, cx| {
@@ -10444,14 +10444,9 @@ impl Workspace {
             .child(icon("info", 14.0, color::TEXT_SECONDARY))
             .child(div().flex_1().min_w_0().child(text))
             .child(
-                Self::button_kind(
-                    "crash-show",
-                    "",
-                    tr!(button, "Show report"),
-                    ButtonKind::Secondary,
-                )
-                .h(px(22.0))
-                .on_click(cx.listener(move |_, _, _, cx| cx.reveal_path(&report))),
+                Self::button_kind("crash-show", "", tr!("Show report"), ButtonKind::Secondary)
+                    .h(px(22.0))
+                    .on_click(cx.listener(move |_, _, _, cx| cx.reveal_path(&report))),
             )
             .child(
                 focusable_flat(div().id("crash-close"))
