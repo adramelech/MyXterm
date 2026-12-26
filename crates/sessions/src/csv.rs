@@ -365,7 +365,8 @@ pub fn drop_known(entries: &mut Vec<Entry>, saved: &[Entry]) -> usize {
 /// Characters that make a spreadsheet take a cell for a formula.
 const FORMULA: [char; 6] = ['=', '+', '-', '@', '\t', '\r'];
 
-fn cell(out: &mut String, s: &str) {
+/// One cell of a CSV file, quoted where needed; a text that a spreadsheet would run as a formula gets a `'` before it.
+pub fn cell(out: &mut String, s: &str) {
     let guard = if s.starts_with(FORMULA) { "'" } else { "" };
     if s.contains(['"', ',', ';', '\n', '\r', '\t']) || s.trim() != s {
         out.push('"');

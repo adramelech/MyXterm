@@ -71,6 +71,7 @@ mod monitor;
 mod multi_input;
 #[cfg(test)]
 mod multi_input_tests;
+mod nettools_scan;
 mod nettools_serve;
 mod nettools_view;
 mod offline;

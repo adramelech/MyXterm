@@ -8,6 +8,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+myxterm-name-of = { path = "../name-of" }
 myxterm-spawn-lock = { path = "../spawn-lock", features = ["tokio"] }
 tokio = { version = "1", features = ["rt", "net", "time", "process", "io-util", "sync", "macros"] }
 # This computer's addresses with their prefixes, on all three systems without unsafe code of ours.

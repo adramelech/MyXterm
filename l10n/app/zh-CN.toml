@@ -2162,6 +2162,11 @@ src = "That folder name can't be passed to a shell."
 tgt = "此文件夹名称无法传给 Shell。"
 draft = "machine"
 
+[msg.148f6fe5cb43e805]
+src = "empty: only look who is there"
+tgt = "留空：只查看有哪些设备"
+draft = "machine"
+
 [msg.149833e59e640843]
 src = "Type {expected} exactly as shown, capitals included."
 tgt = "请完全按所示输入 {expected}，包括大小写。"
@@ -2334,6 +2339,12 @@ draft = "machine"
 ctx = "sign-in card"
 src = "User name"
 tgt = "用户名"
+draft = "machine"
+
+[msg.15f990f2a7c4b992]
+ctx = "network tool"
+src = "Network scan"
+tgt = "网络扫描"
 draft = "machine"
 
 [msg.1601a58c2759479e]
@@ -3052,6 +3063,11 @@ src = "Sessions"
 tgt = "会话"
 draft = "machine"
 
+[msg.1c4f5bfa85ec83a1]
+src = "There are addresses of the internet among these, not of a private network. Scan only what you are allowed to scan. Go on?"
+tgt = "其中包含互联网地址，而非私有网络地址。请只扫描您有权扫描的目标。继续吗？"
+draft = "machine"
+
 [msg.1c515bb4696f0b32]
 src = "When a line with it arrives in a tab you aren't looking at, the tab gets a sign. With system notifications on, you also get one while MyXterm is in the background."
 tgt = "当您没有在看的标签页中出现包含它的行时，该标签页会显示标记。如果开启了系统通知，MyXterm 在后台时您还会收到一条通知。"
@@ -3617,6 +3633,11 @@ draft = "machine"
 [msg.214670426d49bd18]
 src = "Couldn't change the saved sessions: {why}"
 tgt = "无法更改已保存的会话：{why}"
+draft = "machine"
+
+[msg.214d6955ab6afa56]
+src = "Stopped: it took too long. What was found so far:"
+tgt = "已停止：耗时过长。目前已找到："
 draft = "machine"
 
 [msg.21562b6848f1ac4a]
@@ -5692,6 +5713,11 @@ src = "Open"
 tgt = "打开"
 draft = "machine"
 
+[msg.33ba975cc1432ac0]
+src = "Ask the name server for names"
+tgt = "向 DNS 服务器查询名称"
+draft = "machine"
+
 [msg.33bf203784a7ff42]
 src_one = "{n} pane"
 src_other = "{n} panes"
@@ -5859,6 +5885,11 @@ draft = "machine"
 [msg.3582f4d0d4704892]
 src = "MyXterm can't read its VNC TLS record or trusted certificates, so the tab won't connect until the file is repaired or removed."
 tgt = "MyXterm 无法读取其 VNC TLS 记录或受信任证书，因此在文件修复或删除前，此标签页不会连接。"
+draft = "machine"
+
+[msg.358650d3d52221f4]
+src = "Open {address} as a {kind} session"
+tgt = "将 {address} 作为 {kind} 会话打开"
 draft = "machine"
 
 [msg.35865579f96b5f43]
@@ -8723,6 +8754,11 @@ src = "It is PROD on the other computer and would not be PROD here."
 tgt = "它在另一台计算机上是 PROD，在此处则不会是 PROD。"
 draft = "machine"
 
+[msg.4e3472e72f1e7620]
+src = "Looking who is there: {done} of {all}"
+tgt = "正在查找设备：{done}/{all}"
+draft = "machine"
+
 [msg.4e3578c40a34cbda]
 src = "Starting sudo"
 tgt = "正在启动 sudo"
@@ -8879,12 +8915,6 @@ src = "Commands run on many hosts"
 tgt = "在多台主机上运行的命令"
 draft = "machine"
 
-[msg.4fec1e1d5745aa7e]
-ctx = "palette search words"
-src = "ping port scan traceroute dns"
-tgt = "ping 端口扫描 路由跟踪 dns"
-draft = "machine"
-
 [msg.4fff9e7ebb8a88de]
 src_one = "Changed the icon of {n} session"
 src_other = "Changed the icon of {n} sessions"
@@ -8961,6 +8991,11 @@ draft = "machine"
 ctx = "toast action"
 src = "Later"
 tgt = "稍后"
+draft = "machine"
+
+[msg.50d8d14bead27393]
+src = "For your own network. Whole TCP connections, ping and this computer's ARP table; at most 200 connections a second. Up to 4096 addresses and 32 ports."
+tgt = "用于您自己的网络。使用完整的 TCP 连接、ping 和本机 ARP 表；每秒最多 200 个连接。最多 4096 个地址和 32 个端口。"
 draft = "machine"
 
 [msg.50d904a76ff4db87]
@@ -12328,6 +12363,11 @@ src = "Slow paste, for consoles that lose pasted text"
 tgt = "慢速粘贴，用于会丢失粘贴文本的控制台"
 draft = "machine"
 
+[msg.6f70c7b9c9ae9526]
+src = "macOS keeps MyXterm from the local network. Allow it in System Settings > Privacy & Security > Local Network."
+tgt = "macOS 不允许 MyXterm 访问本地网络。请在“系统设置”>“隐私与安全性”>“本地网络”中允许。"
+draft = "machine"
+
 [msg.6f8bab9a4a67a383]
 src = "Storing the passwords in the {store}…"
 tgt = "正在保存密码（{store}）…"
@@ -12572,6 +12612,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Open as administrator"
 tgt = "以管理员身份打开"
+draft = "machine"
+
+[msg.71cd97047b07967e]
+src = "{n} addresses: that takes minutes and shows in the logs of firewalls. Scan them all?"
+tgt = "{n} 个地址：需要几分钟，并会出现在防火墙日志中。全部扫描吗？"
 draft = "machine"
 
 [msg.71db237bba27801f]
@@ -14080,6 +14125,11 @@ src = "host name or IP, e.g. 192.0.2.10 or switch01.lab.example"
 tgt = "主机名或 IP，例如 192.0.2.10 或 switch01.lab.example"
 draft = "machine"
 
+[msg.7eb692706801b727]
+src = "quiet; was in this network a short while ago"
+tgt = "无响应；不久前还在此网络中"
+draft = "machine"
+
 [msg.7ec62b75f5d5defe]
 src = "Couldn't save the password: {reason}"
 tgt = "无法保存密码：{reason}"
@@ -14216,6 +14266,12 @@ draft = "machine"
 [msg.800672b497013817]
 src = "The drop-down terminal is turned off by a policy"
 tgt = "下拉终端已被策略关闭"
+draft = "machine"
+
+[msg.80073ffdbbbdc8a2]
+ctx = "network tools form"
+src = "Network"
+tgt = "网络"
 draft = "machine"
 
 [msg.8015100ac86ee391]
@@ -14832,6 +14888,11 @@ draft = "machine"
 ctx = "network tools"
 src = "Send"
 tgt = "发送"
+draft = "machine"
+
+[msg.85f8d130c0e0935e]
+src = "Trying ports: {done} of {all}"
+tgt = "正在尝试端口：{done}/{all}"
 draft = "machine"
 
 [msg.85f90f08c515f29e]
@@ -16690,6 +16751,11 @@ src = "Windows and macOS may ask a certificate's issuer whether it is still vali
 tgt = "当您连接使用证书的服务器时，Windows 和 macOS 可能会向证书颁发者询问证书是否仍然有效。"
 draft = "machine"
 
+[msg.98699e8dc5fa387b]
+src = "(random)"
+tgt = "（随机地址）"
+draft = "machine"
+
 [msg.987c36b5b016339f]
 src = "EDITED FILES"
 tgt = "已编辑的文件"
@@ -18313,6 +18379,11 @@ src = "the trusted certificate couldn't be removed: {e}"
 tgt = "无法移除受信任的证书：{e}"
 draft = "machine"
 
+[msg.a62d7ce307411c6a]
+src = "Asking the quiet ones with ping: {done} of {all}"
+tgt = "正在 ping 无响应的地址：{done}/{all}"
+draft = "machine"
+
 [msg.a63a588283066e0e]
 src = "Connecting to {who}…"
 tgt = "正在连接 {who}…"
@@ -18845,6 +18916,11 @@ draft = "machine"
 [msg.ab6af5fe5ab3e3c5]
 src = "New session"
 tgt = "新建会话"
+draft = "machine"
+
+[msg.ab80d804069340eb]
+src = "The scan is starting…"
+tgt = "正在启动扫描…"
 draft = "machine"
 
 [msg.ab8a814ee28da52b]
@@ -19549,6 +19625,12 @@ src = "Several items are selected: select just one file to preview"
 tgt = "已选择多个项目：请只选择一个文件进行预览"
 draft = "machine"
 
+[msg.b100bfc92e6cb497]
+ctx = "network scan"
+src = "this computer"
+tgt = "此计算机"
+draft = "machine"
+
 [msg.b116b0a2790b2833]
 src = "the VNC viewer program in Settings can't be used: {why}. Change it in Settings › Remote desktop."
 tgt = "无法使用设置中的 VNC 查看器程序：{why}。请在“设置 › 远程桌面”中更改。"
@@ -20052,6 +20134,11 @@ draft = "machine"
 [msg.b54bdb90dab6c27b]
 src = "type a host, e.g. admin@10.0.0.1"
 tgt = "键入主机，例如 admin@10.0.0.1"
+draft = "machine"
+
+[msg.b5571e6b9f83d527]
+src = "This computer's name server doesn't answer: no names."
+tgt = "此计算机的 DNS 服务器没有响应：无法显示名称。"
 draft = "machine"
 
 [msg.b55d20f715b7bf16]
@@ -21171,6 +21258,11 @@ src = "The terminal it was opened from is closed."
 tgt = "打开它的终端已关闭。"
 draft = "machine"
 
+[msg.bfec5413c9882194]
+src = "Save as CSV…"
+tgt = "保存为 CSV…"
+draft = "machine"
+
 [msg.bff9d3ebcdc292bb]
 src = "e.g. *.lab.example, 192.0.2.*  (empty = any host)"
 tgt = "例如 *.lab.example, 192.0.2.*（留空 = 任意主机）"
@@ -21281,6 +21373,11 @@ draft = "machine"
 src_one = "{n} file differs in size only and is marked on both sides."
 src_other = "{n} files differ in size only and are marked on both sides."
 tgt_other = "{n} 个文件仅大小不同，两侧均已标记。"
+draft = "machine"
+
+[msg.c0b4b9222092e3c1]
+src = "The scan ended with an error: {m}"
+tgt = "扫描因错误结束：{m}"
 draft = "machine"
 
 [msg.c0b570f73c6948d9]
@@ -21888,6 +21985,12 @@ draft = "machine"
 ctx = "toast action"
 src = "Details"
 tgt = "详细信息"
+draft = "machine"
+
+[msg.c5a6a32984890174]
+src_one = "{n} computer found"
+src_other = "{n} computers found"
+tgt_other = "找到 {n} 台计算机"
 draft = "machine"
 
 [msg.c5a905cb77305760]
@@ -23095,6 +23198,11 @@ draft = "machine"
 [msg.d064ff45d9a86e7f]
 src = "Sent when the server asks for the terminal type. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
 tgt = "服务器询问终端类型时发送。旧网络设备打印出乱码时请选 vt100。MyXterm 的行为仍与 xterm 相同。下次打开会话时生效。"
+draft = "machine"
+
+[msg.d06fb18dccc07131]
+src = "Looking up names: {done} of {all}"
+tgt = "正在查询名称：{done}/{all}"
 draft = "machine"
 
 [msg.d0794b5552432256]
@@ -25213,6 +25321,11 @@ src = "option `{w}` isn't supported in quick connect (use a saved session)"
 tgt = "快速连接不支持选项 `{w}`（请使用已保存的会话）"
 draft = "machine"
 
+[msg.e2e64a82dd59d6fa]
+src = "Nothing is sent until you press Start."
+tgt = "在您点击“启动”之前，不会发送任何内容。"
+draft = "machine"
+
 [msg.e2f6729d7225decc]
 src = "There are no containers."
 tgt = "没有容器。"
@@ -27240,6 +27353,11 @@ src = "They connect a few at a time ({max} at once); a failed sign-in pauses the
 tgt = "它们会分批连接（每次 {max} 个）；某个登录失败时会暂停其余的连接。"
 draft = "machine"
 
+[msg.f3cc1f8cc8e84868]
+src = "The first {n} are shown. The CSV file has all of them."
+tgt = "仅显示前 {n} 个。CSV 文件包含全部。"
+draft = "machine"
+
 [msg.f3d197d32017e586]
 src = "Previous pane"
 tgt = "上一个窗格"
@@ -27419,6 +27537,11 @@ draft = "machine"
 [msg.f52b3c6ca45cf9af]
 src = "The code of this moment was used. Next stored code at {time}."
 tgt = "当前验证码已使用。下一个验证码将在 {time} 可用。"
+draft = "machine"
+
+[msg.f532a177d03b44a5]
+src = "Yes, scan"
+tgt = "是，扫描"
 draft = "machine"
 
 [msg.f53a2d68dbd9f423]

@@ -2210,6 +2210,11 @@ src = "That folder name can't be passed to a shell."
 tgt = "Это имя папки нельзя передать в оболочку."
 draft = "machine"
 
+[msg.148f6fe5cb43e805]
+src = "empty: only look who is there"
+tgt = "пусто: только посмотреть, кто есть"
+draft = "machine"
+
 [msg.149833e59e640843]
 src = "Type {expected} exactly as shown, capitals included."
 tgt = "Введите {expected} в точности как показано, с учётом заглавных букв."
@@ -2384,6 +2389,12 @@ draft = "machine"
 ctx = "sign-in card"
 src = "User name"
 tgt = "Имя пользователя"
+draft = "machine"
+
+[msg.15f990f2a7c4b992]
+ctx = "network tool"
+src = "Network scan"
+tgt = "Сканер сети"
 draft = "machine"
 
 [msg.1601a58c2759479e]
@@ -3109,6 +3120,11 @@ src = "Sessions"
 tgt = "Сессии"
 draft = "machine"
 
+[msg.1c4f5bfa85ec83a1]
+src = "There are addresses of the internet among these, not of a private network. Scan only what you are allowed to scan. Go on?"
+tgt = "Среди них есть адреса интернета, а не частной сети. Сканируйте только то, что вам разрешено. Продолжить?"
+draft = "machine"
+
 [msg.1c515bb4696f0b32]
 src = "When a line with it arrives in a tab you aren't looking at, the tab gets a sign. With system notifications on, you also get one while MyXterm is in the background."
 tgt = "Когда такая строка приходит во вкладку, на которую вы не смотрите, на вкладке появляется знак. Если включены системные уведомления, вы получите и уведомление, пока MyXterm в фоне."
@@ -3680,6 +3696,11 @@ draft = "machine"
 [msg.214670426d49bd18]
 src = "Couldn't change the saved sessions: {why}"
 tgt = "Не удалось изменить сохранённые сессии: {why}"
+draft = "machine"
+
+[msg.214d6955ab6afa56]
+src = "Stopped: it took too long. What was found so far:"
+tgt = "Остановлено: слишком долго. Что успели найти:"
 draft = "machine"
 
 [msg.21562b6848f1ac4a]
@@ -5796,6 +5817,11 @@ src = "Open"
 tgt = "Открыть"
 draft = "machine"
 
+[msg.33ba975cc1432ac0]
+src = "Ask the name server for names"
+tgt = "Спрашивать имена у DNS-сервера"
+draft = "machine"
+
 [msg.33bf203784a7ff42]
 src_one = "{n} pane"
 src_other = "{n} panes"
@@ -5965,6 +5991,11 @@ draft = "machine"
 [msg.3582f4d0d4704892]
 src = "MyXterm can't read its VNC TLS record or trusted certificates, so the tab won't connect until the file is repaired or removed."
 tgt = "MyXterm не может прочитать запись TLS для VNC или доверенные сертификаты, поэтому вкладка не подключится, пока файл не исправят или не удалят."
+draft = "machine"
+
+[msg.358650d3d52221f4]
+src = "Open {address} as a {kind} session"
+tgt = "Открыть {address} как сессию {kind}"
 draft = "machine"
 
 [msg.35865579f96b5f43]
@@ -8881,6 +8912,11 @@ src = "It is PROD on the other computer and would not be PROD here."
 tgt = "На другом компьютере это PROD, а здесь PROD бы не было."
 draft = "machine"
 
+[msg.4e3472e72f1e7620]
+src = "Looking who is there: {done} of {all}"
+tgt = "Смотрим, кто есть: {done} из {all}"
+draft = "machine"
+
 [msg.4e3578c40a34cbda]
 src = "Starting sudo"
 tgt = "Запускается sudo"
@@ -9037,12 +9073,6 @@ src = "Commands run on many hosts"
 tgt = "Команды, выполненные на многих хостах"
 draft = "machine"
 
-[msg.4fec1e1d5745aa7e]
-ctx = "palette search words"
-src = "ping port scan traceroute dns"
-tgt = "пинг сканер портов трассировка dns"
-draft = "machine"
-
 [msg.4fff9e7ebb8a88de]
 src_one = "Changed the icon of {n} session"
 src_other = "Changed the icon of {n} sessions"
@@ -9121,6 +9151,11 @@ draft = "machine"
 ctx = "toast action"
 src = "Later"
 tgt = "Позже"
+draft = "machine"
+
+[msg.50d8d14bead27393]
+src = "For your own network. Whole TCP connections, ping and this computer's ARP table; at most 200 connections a second. Up to 4096 addresses and 32 ports."
+tgt = "Для вашей собственной сети. Полные TCP-соединения, ping и таблица ARP этого компьютера; не больше 200 соединений в секунду. До 4096 адресов и 32 портов."
 draft = "machine"
 
 [msg.50d904a76ff4db87]
@@ -12566,6 +12601,11 @@ src = "Slow paste, for consoles that lose pasted text"
 tgt = "Медленная вставка, для консолей, которые теряют вставленный текст"
 draft = "machine"
 
+[msg.6f70c7b9c9ae9526]
+src = "macOS keeps MyXterm from the local network. Allow it in System Settings > Privacy & Security > Local Network."
+tgt = "macOS не пускает MyXterm в локальную сеть. Разрешите это в «Системные настройки» > «Конфиденциальность и безопасность» > «Локальная сеть»."
+draft = "machine"
+
 [msg.6f8bab9a4a67a383]
 src = "Storing the passwords in the {store}…"
 tgt = "Сохраняю пароли ({store})…"
@@ -12818,6 +12858,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Open as administrator"
 tgt = "Открыть от имени администратора"
+draft = "machine"
+
+[msg.71cd97047b07967e]
+src = "{n} addresses: that takes minutes and shows in the logs of firewalls. Scan them all?"
+tgt = "Адресов: {n}. Это займёт минуты и будет видно в журналах брандмауэров. Сканировать все?"
 draft = "machine"
 
 [msg.71db237bba27801f]
@@ -14350,6 +14395,11 @@ src = "host name or IP, e.g. 192.0.2.10 or switch01.lab.example"
 tgt = "имя хоста или IP, например 192.0.2.10 или switch01.lab.example"
 draft = "machine"
 
+[msg.7eb692706801b727]
+src = "quiet; was in this network a short while ago"
+tgt = "молчит; недавно был в этой сети"
+draft = "machine"
+
 [msg.7ec62b75f5d5defe]
 src = "Couldn't save the password: {reason}"
 tgt = "Не удалось сохранить пароль: {reason}"
@@ -14488,6 +14538,12 @@ draft = "machine"
 [msg.800672b497013817]
 src = "The drop-down terminal is turned off by a policy"
 tgt = "Выпадающий терминал отключён политикой"
+draft = "machine"
+
+[msg.80073ffdbbbdc8a2]
+ctx = "network tools form"
+src = "Network"
+tgt = "Сеть"
 draft = "machine"
 
 [msg.8015100ac86ee391]
@@ -15112,6 +15168,11 @@ draft = "machine"
 ctx = "network tools"
 src = "Send"
 tgt = "Отправить"
+draft = "machine"
+
+[msg.85f8d130c0e0935e]
+src = "Trying ports: {done} of {all}"
+tgt = "Пробуем порты: {done} из {all}"
 draft = "machine"
 
 [msg.85f90f08c515f29e]
@@ -17000,6 +17061,11 @@ src = "Windows and macOS may ask a certificate's issuer whether it is still vali
 tgt = "Windows и macOS могут спросить у издателя сертификата, действителен ли он, когда вы подключаетесь к серверу с сертификатом."
 draft = "machine"
 
+[msg.98699e8dc5fa387b]
+src = "(random)"
+tgt = "(случайный)"
+draft = "machine"
+
 [msg.987c36b5b016339f]
 src = "EDITED FILES"
 tgt = "ПРАВЛЕННЫЕ ФАЙЛЫ"
@@ -18653,6 +18719,11 @@ src = "the trusted certificate couldn't be removed: {e}"
 tgt = "не удалось удалить доверенный сертификат: {e}"
 draft = "machine"
 
+[msg.a62d7ce307411c6a]
+src = "Asking the quiet ones with ping: {done} of {all}"
+tgt = "Спрашиваем молчащие через ping: {done} из {all}"
+draft = "machine"
+
 [msg.a63a588283066e0e]
 src = "Connecting to {who}…"
 tgt = "Подключение к {who}…"
@@ -19199,6 +19270,11 @@ draft = "machine"
 [msg.ab6af5fe5ab3e3c5]
 src = "New session"
 tgt = "Новая сессия"
+draft = "machine"
+
+[msg.ab80d804069340eb]
+src = "The scan is starting…"
+tgt = "Сканирование запускается…"
 draft = "machine"
 
 [msg.ab8a814ee28da52b]
@@ -19925,6 +20001,12 @@ src = "Several items are selected: select just one file to preview"
 tgt = "Выбрано несколько объектов: для просмотра выберите один файл"
 draft = "machine"
 
+[msg.b100bfc92e6cb497]
+ctx = "network scan"
+src = "this computer"
+tgt = "этот компьютер"
+draft = "machine"
+
 [msg.b116b0a2790b2833]
 src = "the VNC viewer program in Settings can't be used: {why}. Change it in Settings › Remote desktop."
 tgt = "программу VNC-клиента из настроек использовать нельзя: {why}. Измените её в «Настройки» › «Удалённый рабочий стол»."
@@ -20436,6 +20518,11 @@ draft = "machine"
 [msg.b54bdb90dab6c27b]
 src = "type a host, e.g. admin@10.0.0.1"
 tgt = "введите хост, например admin@10.0.0.1"
+draft = "machine"
+
+[msg.b5571e6b9f83d527]
+src = "This computer's name server doesn't answer: no names."
+tgt = "DNS-сервер этого компьютера не отвечает: имён не будет."
 draft = "machine"
 
 [msg.b55d20f715b7bf16]
@@ -21579,6 +21666,11 @@ src = "The terminal it was opened from is closed."
 tgt = "Терминал, из которого это было открыто, закрыт."
 draft = "machine"
 
+[msg.bfec5413c9882194]
+src = "Save as CSV…"
+tgt = "Сохранить в CSV…"
+draft = "machine"
+
 [msg.bff9d3ebcdc292bb]
 src = "e.g. *.lab.example, 192.0.2.*  (empty = any host)"
 tgt = "например *.lab.example, 192.0.2.*  (пусто = любой хост)"
@@ -21695,6 +21787,11 @@ src_other = "{n} files differ in size only and are marked on both sides."
 tgt_one = "{n} файл отличается только размером и отмечен на обеих сторонах."
 tgt_few = "{n} файла отличаются только размером и отмечены на обеих сторонах."
 tgt_many = "{n} файлов отличаются только размером и отмечены на обеих сторонах."
+draft = "machine"
+
+[msg.c0b4b9222092e3c1]
+src = "The scan ended with an error: {m}"
+tgt = "Сканирование закончилось ошибкой: {m}"
 draft = "machine"
 
 [msg.c0b570f73c6948d9]
@@ -22316,6 +22413,14 @@ draft = "machine"
 ctx = "toast action"
 src = "Details"
 tgt = "Подробности"
+draft = "machine"
+
+[msg.c5a6a32984890174]
+src_one = "{n} computer found"
+src_other = "{n} computers found"
+tgt_one = "Найден {n} компьютер"
+tgt_few = "Найдено {n} компьютера"
+tgt_many = "Найдено {n} компьютеров"
 draft = "machine"
 
 [msg.c5a905cb77305760]
@@ -23539,6 +23644,11 @@ draft = "machine"
 [msg.d064ff45d9a86e7f]
 src = "Sent when the server asks for the terminal type. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
 tgt = "Отправляется, когда сервер запрашивает тип терминала. Выберите vt100 для старого сетевого оборудования, которое печатает лишние символы. MyXterm по-прежнему ведёт себя как xterm. Действует при следующем открытии сессии."
+draft = "machine"
+
+[msg.d06fb18dccc07131]
+src = "Looking up names: {done} of {all}"
+tgt = "Ищем имена: {done} из {all}"
 draft = "machine"
 
 [msg.d0794b5552432256]
@@ -25703,6 +25813,11 @@ src = "option `{w}` isn't supported in quick connect (use a saved session)"
 tgt = "параметр `{w}` не поддерживается при быстром подключении (используйте сохранённую сессию)"
 draft = "machine"
 
+[msg.e2e64a82dd59d6fa]
+src = "Nothing is sent until you press Start."
+tgt = "Пока вы не нажмёте «Запустить», ничего не отправляется."
+draft = "machine"
+
 [msg.e2f6729d7225decc]
 src = "There are no containers."
 tgt = "Контейнеров нет."
@@ -27770,6 +27885,11 @@ src = "They connect a few at a time ({max} at once); a failed sign-in pauses the
 tgt = "Они подключаются по несколько за раз (до {max} одновременно); неудачный вход приостанавливает остальные."
 draft = "machine"
 
+[msg.f3cc1f8cc8e84868]
+src = "The first {n} are shown. The CSV file has all of them."
+tgt = "Показаны первые {n}. В файле CSV есть все."
+draft = "machine"
+
 [msg.f3d197d32017e586]
 src = "Previous pane"
 tgt = "Предыдущая панель"
@@ -27955,6 +28075,11 @@ draft = "machine"
 [msg.f52b3c6ca45cf9af]
 src = "The code of this moment was used. Next stored code at {time}."
 tgt = "Текущий код уже использован. Следующий будет в {time}."
+draft = "machine"
+
+[msg.f532a177d03b44a5]
+src = "Yes, scan"
+tgt = "Да, сканировать"
 draft = "machine"
 
 [msg.f53a2d68dbd9f423]

@@ -48,6 +48,13 @@ const PICTURES: &[(&str, Prepare)] = &[
             v.update(cx, |v, cx| v.show_ports_for_test(cx));
         }
     }),
+    ("network-scan", |ws, w, cx| {
+        ws.open_nettools(w, cx);
+        if let Some(v) = ws.nettools_page() {
+            let scan = v.update(cx, |v, cx| v.scan_for_test(w, cx));
+            scan.update(cx, |v, cx| v.show_for_test(cx));
+        }
+    }),
     ("file-server", |ws, w, cx| {
         ws.open_nettools(w, cx);
         if let Some(v) = ws.nettools_page() {
