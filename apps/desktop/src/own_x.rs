@@ -13,10 +13,13 @@ use myxterm_x_server::SERVER_BUILD;
 use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 
+/// Whether this build has a launcher for the server at all.
+const HERE: bool = cfg!(any(windows, all(target_os = "macos", feature = "mac-x-server")));
+
 /// Whether the editor shows the option: on Windows, with the server program really beside this MyXterm. `on`: the
 /// session has it on already (switched on elsewhere, or the program is gone since), so it can still be switched off.
 pub fn offered(on: bool) -> bool {
-    cfg!(windows) && shown(on, &cage())
+    HERE && shown(on, &cage())
 }
 
 fn shown(on: bool, cage: &Cage) -> bool {
@@ -25,6 +28,10 @@ fn shown(on: bool, cage: &Cage) -> bool {
 
 /// The plain warning, wherever the server is switched on or started.
 pub fn warning() -> &'static str {
+    // Experimental and in no release build, so not translated yet.
+    if cfg!(target_os = "macos") {
+        return "The remote programs open in a tab of MyXterm. They can't see this computer's screen, keyboard or clipboard, but what you type in that tab goes to them. Use it only for servers you trust.";
+    }
     tr!(
         safety,
         "A program on the remote server can see this computer's screen. It can also open a window without a title that covers the whole screen and looks like the Windows sign-in, and it gets the password you type there. If the X server has a flaw, it could send keys to this computer. Use it only for servers you trust."
@@ -34,7 +41,7 @@ pub fn warning() -> &'static str {
 /// What a connection with these options uses: `None` = not our X server. `prod`: the session or its tab is PROD.
 pub fn chosen(o: &SshOptions, prod: bool) -> Option<(X11Mode, OwnX)> {
     // Not `offered`: with the program missing the tab says so, and another X server is never used in its place.
-    if !cfg!(windows) {
+    if !HERE {
         return None;
     }
     of(o, prod, cage)
@@ -57,7 +64,14 @@ fn cage() -> Arc<Cage> {
         let exe = std::env::current_exe().unwrap_or_default();
         let data = myxterm_paths::config_dir().unwrap_or_default();
         let cage = Cage::beside(&exe, &data, Box::new(may_start));
-        let cage = Arc::new(cage.copies_in(myxterm_paths::cache_dir()));
+        let cage = cage.copies_in(myxterm_paths::cache_dir());
+        #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+        let cage = Cage {
+            show: Some(Box::new(crate::x_view::show)),
+            max: myxterm_x_view::MAX,
+            ..cage
+        };
+        let cage = Arc::new(cage);
         if cage.owners.is_absolute() {
             let owners = cage.owners.clone();
             let _ = std::thread::Builder::new()
@@ -205,7 +219,7 @@ mod tests {
         assert_eq!(mode(&o), None, "X11 off is off");
         // No server program is beside a test: on Windows the session still uses ours and no other.
         o.x11 = true;
-        assert_eq!(chosen(&o, false).is_some(), cfg!(windows), "Windows only");
+        assert_eq!(chosen(&o, false).is_some(), HERE, "Windows only");
     }
 
     /// A download without the server program shows no option for it.
@@ -223,6 +237,6 @@ mod tests {
         std::fs::write(dir.path().join(PROGRAM), b"x").expect("program");
         assert!(shown(false, &cage));
         assert!(!offered(false), "no program is beside a test");
-        assert_eq!(offered(true), cfg!(windows));
+        assert_eq!(offered(true), HERE);
     }
 }
