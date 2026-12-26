@@ -282,3 +282,46 @@ fn in_front_is_what_the_window_was_told(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(cx.cx.update(|cx| in_front(home, cx)));
 }
+
+/// The monitor with the keyboard is unplugged while two stay: nothing is held on the remote any more, and the next
+/// click takes the keyboard as always.
+#[gpui::test]
+fn unplugging_the_monitor_with_the_keyboard_lets_go(cx: &mut TestAppContext) {
+    monitors_for_test(3, cx);
+    let (rdp, _, cx) = connected(cx);
+    with(&rdp, cx, |v, cx| v.use_monitors(cx));
+    settle(cx);
+    let size = with(&rdp, cx, |v, _| {
+        v.monitors.layout.as_ref().map(Layout::size)
+    });
+    let (width, height) = size.expect("asked for");
+    event(&rdp, Event::DesktopSize { width, height }, cx);
+    let all = windows(&rdp, cx);
+    let at = middle(&rdp, 2, cx);
+    let mut third = of(all[2], cx);
+    let press = |w: &mut VisualTestContext, at| {
+        w.update(|window, _| window.activate_window());
+        w.simulate_click(at, gpui::Modifiers::none());
+        w.run_until_parked();
+    };
+    press(&mut third, at);
+    assert!(with(&rdp, cx, |v, _| v.captured));
+    sent(&rdp, cx);
+    cx.simulate_display_removed(DisplayId::new(3));
+    settle(cx);
+    assert_eq!(windows(&rdp, cx), all[..2]);
+    with(&rdp, cx, |v, _| {
+        assert!(
+            !v.captured,
+            "the keyboard stayed with a window that is gone"
+        );
+        assert_eq!(v.monitors.keys, None);
+    });
+    let said = sent(&rdp, cx);
+    assert_eq!(
+        said.first().map(String::as_str),
+        Some("ReleaseAll"),
+        "{said:?}"
+    );
+    assert!(said.iter().any(|c| c.starts_with("Monitors")), "{said:?}");
+}

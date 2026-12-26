@@ -66,17 +66,24 @@ fn place(id: DisplayId) -> Option<Area> {
     PLACES.with(|p| p.borrow().get(&id.into()).copied())
 }
 
-/// Two monitors of 1920x1080, side by side.
+/// Two monitors of 1920x1080, side by side; [`monitors_for_test`] with more.
 #[cfg(test)]
 pub(crate) fn two_monitors_for_test(cx: &mut gpui::TestAppContext) {
-    let area = |x| Area {
-        x,
+    monitors_for_test(2, cx);
+}
+
+#[cfg(test)]
+fn monitors_for_test(n: u64, cx: &mut gpui::TestAppContext) {
+    let area = |i| Area {
+        x: i as f32 * 1920.0,
         y: 0.0,
         w: 1920.0,
         h: 1080.0,
     };
-    PLACES.with(|p| *p.borrow_mut() = [(1, area(0.0)), (2, area(1920.0))].into());
-    cx.simulate_display_added(DisplayId::new(2), None);
+    PLACES.with(|p| *p.borrow_mut() = (0..n).map(|i| (i + 1, area(i))).collect());
+    for id in 2..=n {
+        cx.simulate_display_added(DisplayId::new(id), None);
+    }
 }
 
 /// A monitor's window.
@@ -442,6 +449,11 @@ impl RdpView {
                 self.leave_monitors(Some(why.into()), cx);
             }
             return;
+        }
+        // A window that goes with its monitor doesn't say that it lost the keyboard, and no other one may let go.
+        if (self.monitors.keys).is_some_and(|k| gone.iter().any(|w| w.window_id() == k)) {
+            self.monitors.keys = None;
+            self.release_keyboard(cx);
         }
         close(gone, cx);
         self.schedule_resize(cx);
