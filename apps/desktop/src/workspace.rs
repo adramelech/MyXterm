@@ -8256,6 +8256,7 @@ impl Render for Workspace {
         if self.sidebar_drag && !cx.has_active_drag() {
             self.settle_sidebar_drag(cx);
         }
+        self.settle_name_field(window, cx);
         self.updates_after_first_frame(cx);
         self.sync_menu_checks(MAIN_STRIP, window, cx);
         // Checks decided elsewhere (Settings, the Updates page): the "checks are on" toast has nothing left to say.

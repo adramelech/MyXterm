@@ -2326,6 +2326,24 @@ impl Workspace {
             .position(|r| st::row_is(r, key, ix, entries, imported))
     }
 
+    /// BUG-263: on Windows a click into a running terminal took the keyboard, but the field wasn't told and stayed open,
+    /// its name not saved. A field without the keyboard is left, however it came about. (In a window that isn't active it
+    /// stays: coming back goes on typing.)
+    pub(super) fn settle_name_field(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let left = |ws: &Self, window: &Window, cx: &App| {
+            window.is_window_active()
+                && (ws.tree.edit.as_ref())
+                    .is_some_and(|e| !e.input.focus_handle(cx).is_focused(window))
+        };
+        if left(self, window, cx) {
+            cx.defer_in(window, move |ws, window, cx| {
+                if left(ws, window, cx) {
+                    ws.commit_edit(true, window, cx);
+                }
+            });
+        }
+    }
+
     fn end_edit(&mut self, from_blur: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.tree.edit = None;
         if !from_blur {
@@ -5326,6 +5344,10 @@ mod local_group_ui_tests {
         cx.run_until_parked();
         cx.simulate_keystrokes("f2");
         cx.simulate_input("clicked");
+        // As on Windows, where the field isn't told that it lost the keyboard (BUG-263).
+        ws.update(cx, |ws, _| {
+            ws.tree.edit.as_mut().expect("the field")._blur = gpui::Subscription::new(|| {});
+        });
         cx.run_until_parked();
         assert!(ws.read_with(cx, |ws, _| ws.tree.edit.is_some()));
         cx.simulate_click(gpui::point(px(700.0), px(450.0)), Modifiers::none());

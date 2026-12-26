@@ -6397,3 +6397,16 @@ status = "fixed"
 # UI thread dropped the PTY; alacritty's drop hangs the child up once and waits for it without end, with the terminal still open.
 # Fix: nobody keeps the handle, so the thread itself drops it; and a child still running 3 s after the hang-up is killed.
 notes = "Tests: a_child_that_ignores_the_hang_up_is_killed, a_child_that_ends_is_not_waited_for_longer (crates/pty-tap)."
+
+[[bug]]
+id = "BUG-263"
+title = "Windows: a name being typed in the session list wasn't saved by a click into the terminal"
+source = "Windows tests of the builds f6a3e2f2 and 96610af7 (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "low"
+status = "open"
+# The terminal had the keyboard, but the field's "lost the keyboard" event didn't come. Why it doesn't come on Windows isn't known.
+# Fix: the window looks at each redraw whether the field still has the keyboard, and saves the name when it hasn't.
+notes = "Test: the rename part of the local-group test in sidebar_tree.rs, with the event taken away. To be seen on Windows."
