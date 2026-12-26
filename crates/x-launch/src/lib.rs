@@ -65,16 +65,21 @@ impl Cage {
 
     /// Whether the program file is there. Nothing is started.
     pub fn installed(&self) -> bool {
-        self.folder.join(PROGRAM).is_file()
+        // A relative folder would be looked for in whatever folder MyXterm was started from.
+        self.folder.is_absolute() && self.folder.join(PROGRAM).is_file()
     }
 }
 
 impl Launcher for Cage {
-    fn launch(&self, l: &Launch) -> Result<Launched, String> {
+    fn ready(&self) -> Result<(), String> {
         if !self.installed() {
             return Err(MISSING.into());
         }
-        (self.may_start)(myxterm_x_server::SERVER_BUILD)?;
+        (self.may_start)(myxterm_x_server::SERVER_BUILD)
+    }
+
+    fn launch(&self, l: &Launch) -> Result<Launched, String> {
+        self.ready()?;
         #[cfg(windows)]
         return win::launch(self, l);
         #[cfg(not(windows))]

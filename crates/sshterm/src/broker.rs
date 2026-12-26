@@ -306,6 +306,13 @@ pub enum Ask {
         hop: HopLabel,
         question: myxterm_files::root::SudoQuestion,
     },
+    /// PROD: "a program on `hop` wants to open a window: start MyXterm's X server?" (SSH-018). Answered with
+    /// [`Reply::Confirm`]; asked at most once per connection.
+    StartXServer {
+        hop: HopLabel,
+        /// Full instead of Limited.
+        full: bool,
+    },
     /// "Send the stored password of `credential` to the proxy?" (SSH-010; credentials that require presence). The
     /// proxy sign-in (SOCKS5 user/password, HTTP Basic) is not encrypted.
     ConfirmProxyRelease {
@@ -1059,7 +1066,7 @@ impl UiBroker {
         // Sudo's question says nothing about the sign-in: that is over.
         let credential = match &ask {
             Ask::Ssh(p) => p.kind.tag() != PromptKindTag::HostKey,
-            Ask::Sudo { .. } => false,
+            Ask::Sudo { .. } | Ask::StartXServer { .. } => false,
             _ => true,
         };
         // The hop the answer goes to. A key file's passphrase stays on this machine: it says nothing about the host
@@ -2000,6 +2007,15 @@ pub(crate) fn rejected_text(label: &str) -> String {
     )
 }
 
+/// Dropped when a question asked in the open tab has ended, however it did.
+struct Gone(mpsc::Sender<Request>);
+
+impl Drop for Gone {
+    fn drop(&mut self) {
+        let _ = self.0.try_send(Request::CardGone);
+    }
+}
+
 impl UiBroker {
     /// A person is at the pane and may be asked.
     pub(crate) fn somebody_is_here(&self) -> bool {
@@ -2011,6 +2027,19 @@ impl UiBroker {
         self.came.store(true, std::sync::atomic::Ordering::Release);
     }
 
+    /// Asks the pane's person whether MyXterm's X server may start. Nobody there: no.
+    pub(crate) async fn ask_x_server(&self, hop: HopLabel, full: bool) -> bool {
+        if !self.somebody_is_here() {
+            return false;
+        }
+        let _gone = Gone(self.tx.clone());
+        let ask = Ask::StartXServer { hop, full };
+        matches!(
+            self.ask(ask, None, RememberOffer::None).await,
+            Reply::Confirm(true)
+        )
+    }
+
     /// Asks the pane's person sudo's question. An answer that wasn't typed for it is none.
     pub(crate) async fn ask_sudo(
         &self,
@@ -2019,13 +2048,6 @@ impl UiBroker {
     ) -> Option<zeroize::Zeroizing<String>> {
         if !self.somebody_is_here() {
             return None;
-        }
-        /// The question ended, however it did.
-        struct Gone(mpsc::Sender<Request>);
-        impl Drop for Gone {
-            fn drop(&mut self) {
-                let _ = self.0.try_send(Request::CardGone);
-            }
         }
         let _gone = Gone(self.tx.clone());
         let ask = Ask::Sudo { hop, question };

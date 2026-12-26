@@ -76,6 +76,7 @@ mod offline;
 mod one_time_codes;
 mod open_split;
 mod openssh_changed;
+mod own_x;
 mod page_scroll;
 mod palette;
 mod password_change;

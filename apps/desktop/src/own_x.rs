@@ -1,0 +1,103 @@
+//! MyXterm's own X server (SSH-018, experimental, Windows only): which connections use it, and what is said about it.
+//!
+//! Off unless the user switched it on for that saved session. Then the session uses this one and no other: a missing
+//! program file is said in the tab, an X server found on this computer is not used instead.
+
+use myxterm_l10n::tr;
+use myxterm_sessions::{OwnXServer, SshOptions};
+use myxterm_ssh::X11Mode;
+use myxterm_sshterm::own_x::OwnX;
+use myxterm_x_launch::Cage;
+use std::path::Path;
+use std::sync::{Arc, OnceLock};
+
+/// Whether this system has it at all.
+pub fn offered() -> bool {
+    cfg!(windows)
+}
+
+/// The plain warning, wherever the server is switched on or started.
+pub fn warning() -> &'static str {
+    tr!(
+        safety,
+        "A program on the remote server can see this computer's screen, and could send keys to it if the X server has a flaw. Use it only for servers you trust."
+    )
+}
+
+/// What a connection with these options uses: `None` = not our X server. `prod`: the session or its tab is PROD.
+pub fn chosen(o: &SshOptions, prod: bool) -> Option<(X11Mode, OwnX)> {
+    if !offered() {
+        return None;
+    }
+    of(o, prod, cage)
+}
+
+fn of(o: &SshOptions, prod: bool, cage: impl FnOnce() -> Arc<Cage>) -> Option<(X11Mode, OwnX)> {
+    let mode = match o.x11_own.filter(|_| o.x11)? {
+        OwnXServer::Limited => X11Mode::Untrusted,
+        OwnXServer::Full => X11Mode::Trusted,
+    };
+    let launcher = cage();
+    Some((mode, OwnX { prod, launcher }))
+}
+
+/// The one launcher of this process. Making it removes what a killed MyXterm left behind, once and in the background.
+fn cage() -> Arc<Cage> {
+    static CAGE: OnceLock<Arc<Cage>> = OnceLock::new();
+    CAGE.get_or_init(|| {
+        // Without them the paths are not absolute, and the launcher answers that the program isn't there.
+        let exe = std::env::current_exe().unwrap_or_default();
+        let data = myxterm_paths::config_dir().unwrap_or_default();
+        let cage = Arc::new(Cage::beside(&exe, &data, Box::new(may_start)));
+        if cage.owners.is_absolute() {
+            let owners = cage.owners.clone();
+            let _ = std::thread::Builder::new()
+                .name("x-sweep".into())
+                .spawn(move || sweep(&owners));
+        }
+        cage
+    })
+    .clone()
+}
+
+fn sweep(owners: &Path) {
+    myxterm_x_launch::sweep(owners);
+}
+
+fn may_start(_build: u32) -> Result<(), String> {
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_session_with_x11_and_our_server_on_uses_it() {
+        let cage = || {
+            let exe = Path::new("/nowhere/myxterm");
+            Arc::new(Cage::beside(
+                exe,
+                Path::new("/nowhere/data"),
+                Box::new(may_start),
+            ))
+        };
+        let mode = |o: &SshOptions| of(o, false, cage).map(|(m, _)| m);
+        let mut o = SshOptions::default();
+        assert_eq!(mode(&o), None, "off by default");
+        o.x11 = true;
+        o.x11_trusted = true;
+        assert_eq!(mode(&o), None, "X11 alone is another X server, as before");
+        o.x11_own = Some(OwnXServer::Limited);
+        assert_eq!(mode(&o), Some(X11Mode::Untrusted), "Trusted is for others");
+        o.x11_own = Some(OwnXServer::Full);
+        assert_eq!(mode(&o), Some(X11Mode::Trusted));
+        assert!(of(&o, true, cage).is_some_and(|(_, x)| x.prod));
+        o.x11 = false;
+        assert_eq!(mode(&o), None, "X11 off is off");
+        if !cfg!(windows) {
+            o.x11 = true;
+            assert!(chosen(&o, false).is_none(), "Windows only");
+        }
+    }
+}

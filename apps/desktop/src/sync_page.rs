@@ -318,6 +318,7 @@ fn add_text(a: &Add) -> String {
         Add::KeyFile => tr!(ctx = "sync: this computer adds", "a key file").into(),
         Add::AgentForwarding => tr!(ctx = "sync: this computer adds", "agent forwarding").into(),
         Add::TrustedX11 => tr!(ctx = "sync: this computer adds", "trusted X11").into(),
+        Add::OwnXServer => tr!(ctx = "sync: this computer adds", "MyXterm's own X server").into(),
         Add::Forwards(n) => trn!(
             ctx = "sync: this computer adds",
             n = *n,

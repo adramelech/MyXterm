@@ -567,8 +567,15 @@ pub fn launch(
         Relaunch::Engine { target } => {
             // A fresh connection seat; the workspace hands it to the pane's Files connection.
             let link = myxterm_sshterm::EngineLink::default();
-            let (target, spec, requests) =
-                crate::ssh_tab::prepare(&target, entry, sessions, size, link.clone(), unattended)?;
+            let (target, spec, requests) = crate::ssh_tab::prepare(
+                &target,
+                entry,
+                sessions,
+                prod,
+                size,
+                link.clone(),
+                unattended,
+            )?;
             (
                 Launch::Engine {
                     spec,

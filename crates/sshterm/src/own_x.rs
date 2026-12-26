@@ -1,0 +1,95 @@
+//! MyXterm's own X server for one built-in SSH connection (SSH-018): between the engine's X11 grant and
+//! `myxterm-x-server`. One server per connection, started at the first remote program that shows the grant's cookie,
+//! ended with the grant.
+
+use crate::broker::{NoteLevel, UiBroker};
+use myxterm_ssh::x11::{Duplex, OwnXServer};
+use myxterm_ssh::{HopLabel, X11Forwarding, X11Mode};
+use myxterm_x_server::{Answer, Launcher, Mark, Mode, Own, Pane};
+use std::fmt;
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::Arc;
+use zeroize::Zeroizing;
+
+/// The user chose MyXterm's own X server for this connection.
+#[derive(Clone)]
+pub struct OwnX {
+    /// The session or its tab is PROD: asks in the tab before the start, and every window title says so.
+    pub prod: bool,
+    /// Starts the caged server program. The platform's part, from the desktop crate.
+    pub launcher: Arc<dyn Launcher>,
+}
+
+impl fmt::Debug for OwnX {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "OwnX(prod: {})", self.prod)
+    }
+}
+
+impl PartialEq for OwnX {
+    fn eq(&self, o: &OwnX) -> bool {
+        self.prod == o.prod && Arc::ptr_eq(&self.launcher, &o.launcher)
+    }
+}
+
+impl Eq for OwnX {}
+
+struct Served(Arc<Own>);
+
+impl OwnXServer for Served {
+    fn serve(
+        &self,
+        channel: Box<dyn Duplex>,
+        cookie: Zeroizing<[u8; 16]>,
+        checked: Box<dyn Fn() + Send + Sync>,
+    ) -> Pin<Box<dyn Future<Output = ()> + Send>> {
+        let own = self.0.clone();
+        Box::pin(async move {
+            own.serve(channel, &cookie, checked).await;
+        })
+    }
+
+    fn end(&self) {
+        self.0.end();
+    }
+}
+
+/// What the engine forwards to. Limited is the engine's untrusted mode (its time limit included), Full the trusted one.
+/// `Err`: why there is no X server, for the tab; another one is never used instead.
+pub(crate) fn forwarding(
+    x: &OwnX,
+    mode: X11Mode,
+    hop: HopLabel,
+    broker: &Arc<UiBroker>,
+) -> Result<X11Forwarding, String> {
+    x.launcher.ready()?;
+    let served = match mode {
+        X11Mode::Untrusted => Mode::Limited,
+        X11Mode::Trusted => Mode::Full,
+    };
+    let mark = Mark::new(&hop.host, x.prod);
+    let (asks, says) = (Arc::downgrade(broker), Arc::downgrade(broker));
+    let pane = Pane {
+        ask: x.prod.then(|| {
+            Box::new(move || {
+                let (b, hop) = (asks.upgrade(), hop.clone());
+                Box::pin(async move {
+                    match b {
+                        Some(b) => b.ask_x_server(hop, served == Mode::Full).await,
+                        None => false,
+                    }
+                }) as Answer
+            }) as Box<dyn Fn() -> Answer + Send + Sync>
+        }),
+        say: Box::new(move |line| {
+            if let Some(b) = says.upgrade() {
+                b.note(NoteLevel::Warn, line);
+            }
+        }),
+    };
+    // Its own cookie, not the grant's: the remote side never gets this one.
+    let cookie = myxterm_ssh::x11::random_cookie()?;
+    let own = Own::new(served, mark, cookie, x.launcher.clone(), pane);
+    Ok(X11Forwarding::to_own(mode, Arc::new(Served(own))))
+}

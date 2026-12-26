@@ -65,6 +65,11 @@ pub struct Launched {
 
 /// Starts server processes, caged. `Err` is one plain line for the tab. Blocks; called on a blocking thread.
 pub trait Launcher: Send + Sync {
+    /// Whether [`Self::launch`] has a chance. Asked when the connection is made, so that a missing program is said then
+    /// and not at the first window. Starts nothing.
+    fn ready(&self) -> Result<(), String> {
+        Ok(())
+    }
     fn launch(&self, l: &Launch) -> Result<Launched, String>;
 }
 

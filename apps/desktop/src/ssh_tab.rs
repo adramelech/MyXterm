@@ -533,8 +533,15 @@ pub fn open(
     cx: &mut App,
 ) -> Result<(Entity<TerminalView>, EngineLink), String> {
     let link = EngineLink::default();
-    let (target, spec, requests) =
-        prepare(target, entry, sessions, (100, 30), link.clone(), false)?;
+    let (target, spec, requests) = prepare(
+        target,
+        entry,
+        sessions,
+        prod,
+        (100, 30),
+        link.clone(),
+        false,
+    )?;
     let view = TerminalView::open_engine(spec, Identity::Ssh(target), requests, prod, cx)
         .map_err(|e| e.to_string())?;
     Ok((view, link))
@@ -549,6 +556,7 @@ pub fn prepare(
     target: &SshTarget,
     entry: Option<&Entry>,
     sessions: &[Entry],
+    prod: bool,
     size: (u16, u16),
     link: EngineLink,
     unattended: bool,
@@ -560,7 +568,7 @@ pub fn prepare(
     ),
     String,
 > {
-    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, unattended)?;
+    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, prod, unattended)?;
     let spec = myxterm_sshterm::stream_spec_linked(&t, broker, size, link);
     Ok((target, spec, requests))
 }
@@ -578,7 +586,7 @@ pub fn open_duplicate(
 ) -> Result<(Entity<TerminalView>, EngineLink), String> {
     let link = EngineLink::default();
     let size = (100, 30);
-    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, false)?;
+    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, prod, false)?;
     let fallback = myxterm_sshterm::stream_spec_linked(&t, broker.clone(), size, link.clone());
     let spec =
         myxterm_sshterm::stream_spec_shared(shared, &t, broker, size, link.clone(), fallback);
@@ -588,12 +596,14 @@ pub fn open_duplicate(
 }
 
 /// The engine target, broker and sign-in request queue for a new connection to `target` (see [`prepare`]).
-/// `unattended`: nobody is there to answer (a tunnel's automatic attempt): the broker asks no question.
+/// `prod`: the tab is PROD, whatever the session says now. `unattended`: nobody is there to answer (a tunnel's automatic
+/// attempt): the broker asks no question.
 #[allow(clippy::type_complexity)]
 fn sign_in_parts(
     target: &SshTarget,
     entry: Option<&Entry>,
     sessions: &[Entry],
+    prod: bool,
     unattended: bool,
 ) -> Result<
     (
@@ -612,6 +622,9 @@ fn sign_in_parts(
     }
     let mut t = target.builtin(connect::local_user().as_deref())?;
     add_jump_keys(&mut t, sessions);
+    if let Some((mode, own)) = crate::own_x::chosen(&target.options, prod || is_prod(entry)) {
+        (t.x11, t.x11_own) = (Some(mode), Some(own));
+    }
     // Issue #327 (Fable M4, M5): an automatic reconnect signs in with keys and the agent only, asks nothing and
     // releases no stored secret; the broker reads this from the target.
     t.unattended = unattended;
@@ -733,6 +746,7 @@ fn tunnel_ssh_target(
             e.ssh.agent_forwarding = false;
             e.ssh.x11 = false;
             e.ssh.x11_trusted = false;
+            e.ssh.x11_own = None;
             e.ssh.remote_command = None;
             e.ssh.forwards.clear();
             if e.user.is_none()
@@ -840,9 +854,10 @@ pub fn tunnel_plan(t: &myxterm_tunnels::Tunnel, sessions: &[Entry]) -> Result<Tu
         // Built now, after the credentials' details were read: the login name may come from one (C1).
         let target = tunnel_ssh_target(&tunnel, entry.as_ref())?;
         let (_, mut engine, broker, requests) =
-            sign_in_parts(&target, entry.as_ref(), &jumps, unattended)?;
+            sign_in_parts(&target, entry.as_ref(), &jumps, prod, unattended)?;
         engine.forwards.clear();
         engine.x11 = None;
+        engine.x11_own = None;
         engine.command = None;
         Ok(TunnelAttempt {
             attempt: myxterm_sshterm::tunnel::Attempt {
@@ -944,7 +959,7 @@ mod tests {
         let target = connect::from_entry(&end).expect("target");
         for unattended in [false, true] {
             let (_, t, _, _) =
-                sign_in_parts(&target, Some(&end), &sessions, unattended).expect("parts");
+                sign_in_parts(&target, Some(&end), &sessions, false, unattended).expect("parts");
             assert_eq!(files(&t), want);
         }
         let tunnel = myxterm_tunnels::Tunnel::new(
@@ -959,7 +974,7 @@ mod tests {
         // Two saved sessions match the first hop: neither key is used.
         let mut twice = sessions.clone();
         twice.push(key(ssh("a2", "bastion.lab", Some("ops"), None), "/keys/a2"));
-        let (_, t, _, _) = sign_in_parts(&target, Some(&end), &twice, false).expect("parts");
+        let (_, t, _, _) = sign_in_parts(&target, Some(&end), &twice, false, false).expect("parts");
         assert!(t.jumps[0].identity_files.is_empty());
     }
 
@@ -1021,8 +1036,8 @@ mod tests {
         let sessions = [direct.clone(), via.clone()];
         let replaced = |e: &Entry, unattended| {
             let target = connect::from_entry(e).expect("target");
-            let (_, t, _, _) =
-                sign_in_parts(&target, Some(e), &sessions, unattended).expect("sign-in parts");
+            let (_, t, _, _) = sign_in_parts(&target, Some(e), &sessions, false, unattended)
+                .expect("sign-in parts");
             t.replaced
         };
         let tunnel = |e: &Entry, unattended| {

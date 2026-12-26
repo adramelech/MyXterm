@@ -263,7 +263,9 @@ struct Active {
 fn decides_trust(ask: &Ask) -> bool {
     match ask {
         Ask::Ssh(p) => matches!(p.kind, PromptKind::HostKey { .. }),
-        Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } => true,
+        Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } | Ask::StartXServer { .. } => {
+            true
+        }
         Ask::SystemPassword { .. } | Ask::Sudo { .. } => false,
     }
 }
@@ -273,7 +275,10 @@ fn card_hop(card: &Card) -> Option<&HopLabel> {
     match &card.ask {
         Ask::Ssh(p) => Some(&p.hop),
         Ask::SystemPassword { hop } => Some(hop),
-        Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } | Ask::Sudo { .. } => None,
+        Ask::ConfirmRelease { .. }
+        | Ask::ConfirmProxyRelease { .. }
+        | Ask::StartXServer { .. }
+        | Ask::Sudo { .. } => None,
     }
 }
 
@@ -599,7 +604,9 @@ impl AuthPane {
                 };
                 fields.push(Field::Secret(cx.new(|cx| SecureInput::new(name, cx))))
             }
-            Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } => {}
+            Ask::ConfirmRelease { .. }
+            | Ask::ConfirmProxyRelease { .. }
+            | Ask::StartXServer { .. } => {}
         }
         let remember = self.choices.start(card_hop(&card));
         let (remember, shared) = match &card.remember {
@@ -998,7 +1005,9 @@ impl AuthPane {
                 Some(f) => Reply::Answer(Answer::Secret(f.take(cx))),
                 None => return,
             },
-            Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } => Reply::Confirm(true),
+            Ask::ConfirmRelease { .. }
+            | Ask::ConfirmProxyRelease { .. }
+            | Ask::StartXServer { .. } => Reply::Confirm(true),
         };
         self.finish(reply, window, cx);
     }
@@ -1006,7 +1015,9 @@ impl AuthPane {
     fn cancel(&mut self, window: Option<&mut Window>, cx: &mut Context<Self>) {
         let Some(a) = &self.active else { return };
         let reply = match &a.card.ask {
-            Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } => Reply::Confirm(false),
+            Ask::ConfirmRelease { .. }
+            | Ask::ConfirmProxyRelease { .. }
+            | Ask::StartXServer { .. } => Reply::Confirm(false),
             Ask::Ssh(_) | Ask::SystemPassword { .. } | Ask::Sudo { .. } => {
                 for f in &a.fields {
                     drop(f.take(cx)); // wipe whatever was typed
@@ -1379,7 +1390,8 @@ fn button_count(ask: &Ask) -> usize {
         Ask::SystemPassword { .. }
         | Ask::Sudo { .. }
         | Ask::ConfirmRelease { .. }
-        | Ask::ConfirmProxyRelease { .. } => 2,
+        | Ask::ConfirmProxyRelease { .. }
+        | Ask::StartXServer { .. } => 2,
     }
 }
 
@@ -1587,6 +1599,20 @@ impl AuthPane {
                 )
                 .child(
                     btn("cr-type", "close", tr!(button, "Type it instead"), false)
+                        .on_click(Self::press(cx, |p, w, cx| p.cancel(Some(w), cx))),
+                ),
+            Ask::StartXServer { .. } => row
+                .child(
+                    btn(
+                        "xs-start",
+                        "check",
+                        tr!(button, "Start the X server"),
+                        false,
+                    )
+                    .on_click(Self::press(cx, |p, w, cx| p.submit(Some(w), cx))),
+                )
+                .child(
+                    btn("xs-no", "close", tr!(button, "Don't start it"), false)
                         .on_click(Self::press(cx, |p, w, cx| p.cancel(Some(w), cx))),
                 ),
             Ask::ConfirmProxyRelease { .. } => row
@@ -1802,6 +1828,26 @@ impl AuthPane {
                 .footer(self.buttons(cx))
                 .footer(hint(
                     tr!(safety, "No default: click Send, or Tab to it and press Enter · Esc: type the password instead")
+                        .into(),
+                )),
+            Ask::StartXServer { hop, full } => CardParts::new(header("info", tr!(safety, "Start MyXterm's X server?").into(), Some(hop), prod))
+                .body(div().text_color(c(color::TEXT_SECONDARY)).child(if *full {
+                    tr!(
+                        safety,
+                        "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Full mode.",
+                        host = hop.host
+                    )
+                } else {
+                    tr!(
+                        safety,
+                        "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Limited mode.",
+                        host = hop.host
+                    )
+                }))
+                .body(note_line(crate::own_x::warning()))
+                .footer(self.buttons(cx))
+                .footer(hint(
+                    tr!(safety, "No default: click Start, or Tab to it and press Enter · Esc: don't start it")
                         .into(),
                 )),
             Ask::ConfirmProxyRelease {
@@ -2299,9 +2345,13 @@ mod tests {
             .nth(1)
             .and_then(|b| b.split("\n    fn ").next())
             .expect("fn buttons");
-        // Host key 3, passphrase 3, password 2, system password 2, sudo 2, confirm release 2, proxy release 2.
+        // Host key 3, passphrase 3, password 2, system password 2, sudo 2, confirm release 2, proxy release 2,
+        // X server 2.
         // (`btn(` then the id on the next line: the labels are `tr!` calls, so rustfmt breaks the call.)
-        assert_eq!(buttons.matches("btn(").count(), 3 + 3 + 2 + 2 + 2 + 2 + 2);
+        assert_eq!(
+            buttons.matches("btn(").count(),
+            3 + 3 + 2 + 2 + 2 + 2 + 2 + 2
+        );
         assert!(buttons.contains(".track_focus(&focus["));
         assert!(code.contains("v.extend(\n            self.button_focus"));
         assert!(code.contains("\"enter\" | \"space\" if on_button => return,"));
@@ -2892,6 +2942,39 @@ mod ui_tests {
             _ => panic!("the password as typed"),
         }
         assert!(!pane.read_with(cx, |p, _| p.blocks_input()));
+    }
+
+    /// SSH-018: a remote program can bring this card up while the user types in a PROD tab. Nothing typed answers it,
+    /// a click on Start does, and Esc is a no.
+    #[gpui::test]
+    fn typing_never_starts_the_x_server(cx: &mut TestAppContext) {
+        let ask = || Ask::StartXServer {
+            hop: hop(),
+            full: false,
+        };
+        let (pane, mut reply, cx) = open(cx, true, ask());
+        cx.simulate_input("yes, start it\n");
+        press(cx, "enter");
+        wait(cx, 1_000);
+        press(cx, "enter");
+        press(cx, "space");
+        unanswered(&pane, &mut reply, cx);
+        wait(cx, 1_000);
+        click(cx, "xs-start");
+        assert!(matches!(reply.try_recv(), Ok(Reply::Confirm(true))));
+    }
+
+    #[gpui::test]
+    fn esc_doesnt_start_the_x_server(cx: &mut TestAppContext) {
+        let ask = Ask::StartXServer {
+            hop: hop(),
+            full: true,
+        };
+        let (_, mut reply, cx) = open(cx, true, ask);
+        wait(cx, 1_000);
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        assert!(matches!(reply.try_recv(), Ok(Reply::Confirm(false))));
     }
 
     /// Esc cancels: sudo gets nothing.
