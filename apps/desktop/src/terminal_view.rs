@@ -29,6 +29,9 @@ use myxterm_terminal::{
 };
 use unicode_width::UnicodeWidthChar;
 
+#[path = "paste_kept.rs"]
+mod paste_kept;
+pub(crate) use paste_kept::Kept;
 #[path = "long_lines.rs"]
 pub(crate) mod long_lines;
 #[path = "pane_bell.rs"]
@@ -335,6 +338,8 @@ pub enum Identity {
     Telnet {
         host: String,
         port: u16,
+        /// Carried by this SSH session as far as its server (TUN-101).
+        via: Option<Box<crate::telnet_via::Through>>,
     },
     /// Mosh through the external client (PROTO-002): `user@host[:port]` and the command, reused by splits.
     Mosh {
@@ -352,7 +357,7 @@ impl Identity {
             Identity::Serial { port, .. } => {
                 port.rsplit(['/', '\\']).next().unwrap_or(port).to_string()
             }
-            Identity::Telnet { host, port } => format!("telnet {host}:{port}"),
+            Identity::Telnet { host, port, .. } => format!("telnet {host}:{port}"),
             Identity::Mosh { label, .. } => label.clone(),
         }
     }
@@ -3115,6 +3120,7 @@ impl TerminalView {
             return;
         }
         self.settle_type_ahead(cx);
+        self.keep_paste(text, cx);
         #[cfg(test)]
         self.written.extend_from_slice(text.as_bytes());
         self.inputs += 1;
@@ -4357,10 +4363,20 @@ impl TerminalView {
             },
             Identity::Mosh { label, .. } => label.clone(),
             Identity::Serial { port, settings, .. } => format!("{port}  {settings}"),
-            Identity::Telnet { host, port } if *port == myxterm_sessions::TELNET_PORT => {
-                host.clone()
+            Identity::Telnet { host, port, via } => {
+                let at = if *port == myxterm_sessions::TELNET_PORT {
+                    host.clone()
+                } else {
+                    format!("{host}:{port}")
+                };
+                match via {
+                    Some(v) => format!(
+                        "{at}  ·  {}",
+                        myxterm_l10n::tr!(ctx = "identity strip", "via {jump}", jump = v.name)
+                    ),
+                    None => at,
+                }
             }
-            Identity::Telnet { host, port } => format!("{host}:{port}"),
         }
     }
 
@@ -5679,6 +5695,12 @@ impl TerminalView {
         // there means "host key verified" (TAB_LOOK_R1 M1, `strip_trust`).
         let trust = self.trust(cx);
         // B45 review M1: who and where in parts, so "via jump" and "user@" give way before the host is cut.
+        let via_words = |jump: &str| {
+            format!(
+                "  ·  {}",
+                myxterm_l10n::tr!(ctx = "identity strip", "via {jump}", jump = jump)
+            )
+        };
         let mut via_text = String::new();
         let (kind, text) = match &self.identity {
             Identity::Local { shell } => (
@@ -5686,16 +5708,7 @@ impl TerminalView {
                 format!("{shell} on {}", crate::platform::local_label()),
             ),
             Identity::Ssh(t) => {
-                let via = t
-                    .jump
-                    .as_ref()
-                    .map(|j| {
-                        format!(
-                            "  ·  {}",
-                            myxterm_l10n::tr!(ctx = "identity strip", "via {jump}", jump = j)
-                        )
-                    })
-                    .unwrap_or_default();
+                let via = t.jump.as_deref().map(via_words).unwrap_or_default();
                 let used = self.auth.as_ref().and_then(|a| {
                     a.read(cx)
                         .connected()
@@ -5709,7 +5722,8 @@ impl TerminalView {
             }
             Identity::Mosh { label, .. } => ("", label.clone()),
             Identity::Serial { port, settings, .. } => ("SERIAL", format!("{port}  {settings}")),
-            Identity::Telnet { host, port } => {
+            Identity::Telnet { host, port, via } => {
+                via_text = via.as_ref().map(|v| via_words(&v.name)).unwrap_or_default();
                 const { assert!(myxterm_telnet::CLEARTEXT) };
                 warn_text = Some(crate::strip_fit::words::unencrypted());
                 (
@@ -8006,10 +8020,11 @@ impl TerminalView {
             .flatten();
         let own = self.colours.background.filter(|_| allowed);
         self.tint_pct = crate::env_tint::apply_for(&mut self.palette, role, own);
-        // Whatever the tint settings say: a production pane never has a picture behind its text.
+        // Whatever the tint settings say: a production pane never has a picture behind its text, a local one that is
+        // marked so (a saved shell, BUG-252) neither.
         let prod = crate::env_tint::pane_role(
             crate::env_tint::TintScope::Production,
-            matches!(self.identity, Identity::Local { .. }),
+            false,
             self.environment.as_deref(),
             false,
         );
@@ -9699,6 +9714,7 @@ mod tests {
         let telnet = Identity::Telnet {
             host: "192.0.2.11".into(),
             port: 23,
+            via: None,
         };
         assert_eq!(
             strip_spec(&telnet, None).band,
@@ -11554,6 +11570,7 @@ mod scrollbar_tests {
                 Identity::Telnet {
                     host: "127.0.0.1".into(),
                     port: 23,
+                    via: None,
                 },
                 output,
                 cx,
@@ -12508,6 +12525,7 @@ mod mouse_report_tests {
         let id = || Identity::Telnet {
             host: "127.0.0.1".into(),
             port: 23,
+            via: None,
         };
         let (host, cx) = cx.add_window_view(|window, cx| {
             let a = TerminalView::open_stream_seeded(spec_a, id(), out_a, cx).expect("a");
@@ -13071,6 +13089,7 @@ mod ctrl_page_tests {
                 Identity::Telnet {
                     host: "127.0.0.1".into(),
                     port: 23,
+                    via: None,
                 },
                 b"",
                 cx,
@@ -13470,6 +13489,7 @@ mod ctrl_clip_tests {
                 Identity::Telnet {
                     host: "127.0.0.1".into(),
                     port: 23,
+                    via: None,
                 },
                 b"hello world\r\n",
                 cx,
@@ -14071,6 +14091,14 @@ mod tint_tests {
         };
         bind("prod", cx);
         assert!(!shown(cx), "production, with the tint off");
+        bind("lab", cx);
+        assert!(shown(cx));
+        // BUG-252: a saved local shell marked so, too.
+        let shell = crate::terminal_view::Identity::Local { shell: "sh".into() };
+        let was = term.update(cx, |t, _| std::mem::replace(&mut t.identity, shell));
+        bind("prod", cx);
+        assert!(!shown(cx), "a local session marked production");
+        term.update(cx, |t, _| t.identity = was);
         bind("lab", cx);
         assert!(shown(cx));
         set_scope(cx, TintScope::All);

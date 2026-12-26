@@ -524,7 +524,13 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
     let mut o: Vec<Stop> = vec![B::Close.into(), G::Kind.into()];
     match s.kind {
         Kind::Ssh | Kind::Mosh => o.extend([Stop::from(F::Host), F::User.into(), F::Port.into()]),
-        Kind::Telnet => o.extend([Stop::from(F::Host), F::TelnetPort.into()]),
+        Kind::Telnet => {
+            o.extend([Stop::from(F::Host), F::TelnetPort.into()]);
+            if s.via_search {
+                o.push(F::ViaQuery.into());
+            }
+            o.push(G::Via.into());
+        }
         Kind::Rdp | Kind::Vnc => {
             let rdp = s.kind == Kind::Rdp;
             o.push(F::Host.into());
@@ -2211,6 +2217,7 @@ impl SessionEditor {
             Kind::Telnet => crate::terminal_view::Identity::Telnet {
                 host: e.host.clone(),
                 port: e.port.unwrap_or(myxterm_sessions::TELNET_PORT),
+                via: None,
             },
             Kind::Ssh | Kind::Mosh => crate::terminal_view::Identity::Ssh(connect::from_entry(&e)?),
             // No terminal, so no log (the Logging page isn't offered for these).
@@ -2589,6 +2596,10 @@ impl SessionEditor {
                     &self.text(&self.telnet_port, cx),
                 )?
                 .filter(|p| *p != myxterm_sessions::TELNET_PORT);
+                e.desktop = myxterm_sessions::DesktopOptions {
+                    tunnel_via: self.tunnel_via.clone(),
+                    ..Default::default()
+                };
                 if e.port == Some(0) {
                     return Err(tr!("port must be 1–65535").into());
                 }
@@ -2914,10 +2925,14 @@ impl SessionEditor {
         self.kind == Kind::Vnc && self.vnc_tab_possible && self.embed != Some(false)
     }
 
-    /// A tunnel in the VNC tab: what the via picker says about a session (review VNC-TUNNEL-R1 §6, VNC-TUNNEL-R2
+    /// A tunnel in the VNC tab or of a Telnet session: what the via picker says about a session (review VNC-TUNNEL-R1 §6, VNC-TUNNEL-R2
     /// S4), or nothing.
     fn via_mark(&self, h: &TunnelHost) -> Option<&'static str> {
-        if self.kind != Kind::Vnc {
+        if self.kind == Kind::Telnet && !h.proxied {
+            return Self::telnet_jump_refused(h)
+                .then(|| tr!("uses a jump host: not possible here yet"));
+        }
+        if !matches!(self.kind, Kind::Vnc | Kind::Telnet) {
             return None;
         }
         if h.proxied {
@@ -5763,34 +5778,36 @@ impl SessionEditor {
             )
     }
 
-    /// RDP / VNC basic settings: host, user (RDP), port, display options and the optional SSH tunnel (SESS-111).
-    fn desktop_basic(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let rdp = self.kind == Kind::Rdp;
-        let mut fields = div().flex().gap_3().child(
-            div()
-                .flex_1()
-                .min_w_0()
-                .child(self.field(tr!("Remote host *"), Field::Host)),
-        );
-        if rdp {
-            fields = fields.child(
-                div()
-                    .w(px(180.0))
-                    .flex_none()
-                    .child(self.field(tr!(ctx = "session editor", "Username"), Field::User)),
-            );
+    /// Whether SSH session `h` can't carry this session: shown with the reason, never picked.
+    fn via_refused(&self, h: &TunnelHost) -> bool {
+        match self.kind {
+            Kind::Vnc => h.proxied,
+            Kind::Telnet => h.proxied || Self::telnet_jump_refused(h),
+            Kind::Ssh
+            | Kind::Mosh
+            | Kind::Serial
+            | Kind::Local
+            | Kind::Rdp
+            | Kind::Web
+            | Kind::Ftp
+            | Kind::S3 => false,
         }
-        fields = fields.child(div().w(px(76.0)).flex_none().child(self.field(
-            tr!(ctx = "session editor", "Port"),
-            if rdp { Field::RdpPort } else { Field::VncPort },
-        )));
+    }
 
+    /// Telnet through a session with a jump host of its own: the same limit as the VNC tab ([`crate::telnet_via`]).
+    fn telnet_jump_refused(h: &TunnelHost) -> bool {
+        let portable = myxterm_paths::is_portable();
+        myxterm_vnc::policy::jump_refused(cfg!(windows), portable, h.jump).is_some()
+    }
+
+    /// "Connect": directly, or through a saved SSH session (SESS-111; Telnet: TUN-101).
+    fn via_row(&self, cx: &mut Context<Self>) -> gpui::Div {
         let chip = |id: Option<String>, label: String, on: bool, cx: &mut Context<Self>| {
             // A session with a proxy can't carry the tab's tunnel: shown, never picked (review VNC-TUNNEL-R1 M9).
             let refused = id.as_deref().is_some_and(|id| {
                 self.tunnel_hosts
                     .iter()
-                    .any(|h| h.id == id && self.kind == Kind::Vnc && h.proxied)
+                    .any(|h| h.id == id && self.via_refused(h))
             });
             (
                 Self::chip(
@@ -5867,8 +5884,8 @@ impl SessionEditor {
             tr!("This session's tunnel host no longer exists. Pick another or Direct.")
         } else if self.tunnel_hosts.is_empty() {
             tr!("Save an SSH session first to tunnel through it.")
-        } else if self.vnc_security_shown() {
-            // The VNC tab runs `ssh -W` itself (review VNC-TUNNEL-R1 §6.4).
+        } else if self.vnc_security_shown() || self.kind == Kind::Telnet {
+            // The VNC tab and a Telnet session run `ssh -W` themselves (review VNC-TUNNEL-R1 §6.4).
             tr!(
                 "The tunnel signs in with SSH keys or the agent and needs that session's host key to be saved already (open it once)."
             )
@@ -5877,6 +5894,46 @@ impl SessionEditor {
                 "Through SSH: a local forward to this host's port, then the client connects to 127.0.0.1. Keys or agent only."
             )
         };
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(4.0))
+            .child(Self::label(tr!("Connect")))
+            .child(vias)
+            .child(
+                div()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(if missing {
+                        color::WARN
+                    } else {
+                        color::TEXT_TERTIARY
+                    }))
+                    .child(via_hint),
+            )
+    }
+
+    /// RDP / VNC basic settings: host, user (RDP), port, display options and the optional SSH tunnel (SESS-111).
+    fn desktop_basic(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let rdp = self.kind == Kind::Rdp;
+        let mut fields = div().flex().gap_3().child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .child(self.field(tr!("Remote host *"), Field::Host)),
+        );
+        if rdp {
+            fields = fields.child(
+                div()
+                    .w(px(180.0))
+                    .flex_none()
+                    .child(self.field(tr!(ctx = "session editor", "Username"), Field::User)),
+            );
+        }
+        fields = fields.child(div().w(px(76.0)).flex_none().child(self.field(
+            tr!(ctx = "session editor", "Port"),
+            if rdp { Field::RdpPort } else { Field::VncPort },
+        )));
+
         let host_note = self.vnc_host_note(cx);
 
         let mut checks = div().flex().flex_wrap().gap_x_6();
@@ -6023,24 +6080,7 @@ impl SessionEditor {
                         .child(n),
                 )
             })
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap(px(4.0))
-                    .child(Self::label(tr!("Connect")))
-                    .child(vias)
-                    .child(
-                        div()
-                            .text_size(px(size::UI_SECONDARY))
-                            .text_color(c(if missing {
-                                color::WARN
-                            } else {
-                                color::TEXT_TERTIARY
-                            }))
-                            .child(via_hint),
-                    ),
-            )
+            .child(self.via_row(cx))
             .when(rdp, |d| d.child(checks))
             .child(open_in)
             .child(
@@ -6850,6 +6890,7 @@ impl Render for SessionEditor {
                                 .child(self.field(tr!(ctx = "session editor", "Port"), Field::TelnetPort)),
                         ),
                 )
+                .child(self.via_row(cx))
                 .child(
                     // The icon stays with the first line; the text takes the rest of the width and wraps.
                     div()
@@ -7662,6 +7703,8 @@ mod tests {
                 stops(&[
                     f(F::Host),
                     f(F::TelnetPort),
+                    f(F::ViaQuery),
+                    g(G::Via),
                     g(G::SignIn),
                     f(F::Name),
                     g(G::Env),
@@ -8869,7 +8912,12 @@ mod env_custom_ui_tests {
     fn a_session_picks_its_own_bell(cx: &mut TestAppContext) {
         let mut e = myxterm_sessions::entry("console", "", None, None);
         e.kind = Kind::Serial;
-        e.serial.port = "/dev/ttyUSB0".into();
+        e.serial.port = if cfg!(windows) {
+            "COM3"
+        } else {
+            "/dev/ttyUSB0"
+        }
+        .into();
         let (ed, cx) = cx.add_window_view(|window, cx| {
             SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
         });
@@ -9337,6 +9385,31 @@ mod env_custom_ui_tests {
         });
         cx.run_until_parked();
         (ed, cx)
+    }
+
+    /// TUN-101: the way in is saved with a Telnet session, and one ssh can't use is shown but never picked.
+    #[gpui::test]
+    fn a_telnet_session_keeps_the_ssh_session_it_goes_through(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("sw", "192.0.2.7", None, None);
+        e.kind = Kind::Telnet;
+        e.desktop.tunnel_via = Some("gate".into());
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        let mut proxied = tunnel_host("far", "192.0.2.3", 22);
+        proxied.proxied = true;
+        ed.update(cx, |ed, cx| {
+            ed.set_tunnel_hosts(
+                vec![tunnel_host("gate", "192.0.2.1", 22), proxied.clone()],
+                cx,
+            );
+            let saved = ed.build(cx).expect("valid");
+            assert_eq!(saved.desktop.tunnel_via.as_deref(), Some("gate"));
+            assert!(ed.via_refused(&proxied) && ed.via_mark(&proxied).is_some());
+            assert!(!ed.via_refused(&ed.tunnel_hosts[0]));
+            ed.tunnel_via = None;
+            assert_eq!(ed.build(cx).expect("valid").desktop.tunnel_via, None);
+        });
     }
 
     fn tunnel_host(id: &str, host: &str, port: u16) -> TunnelHost {

@@ -8,6 +8,9 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Desktop shortcut…** (command box): a file on your desktop that opens one saved session by a double-click, on Windows, macOS and Linux.
+- **Paste history** (command box): the last texts you pasted into terminals, to paste one again. In memory only, gone when you quit, and nothing typed at a password prompt.
+- **Telnet through an SSH server**: a Telnet session can go through one of your saved SSH sessions, for equipment behind a jump server. No tunnel to set up and no port opened on your computer; it signs in there with a key, and never connects around that server.
 - **Tell me when it appears (AUTO-101)**: a word or pattern of your own highlighting can also watch every session. When a line with it arrives in a tab you aren't looking at, the tab gets a sign, and a system notification if those are on. Settings > Terminal > Your own words.
 - **External tools (SESS-115)**: start your own programs for a session (Wireshark, WinSCP, `ping`, a script) with its host, port and user filled in, in their own window or in a terminal tab. The exact command is shown first; no shell and no passwords are involved. See docs/user/EXTERNAL_TOOLS.md.
 - **Add many sessions at once (SESS-117)**: paste a list of hosts, or write ranges such as `10.0.0.1-20`, `10.0.0.0/28` and `sw-[01-24]`, see every session it makes, and save them into a folder. They can take the settings and sign-in of the session you stand on.

@@ -123,14 +123,22 @@ pub(crate) fn path_of(e: &Entry) -> String {
     parts.join("/")
 }
 
-/// The saved sessions `wanted` means: those at exactly that path, else those with exactly that name. Letter case
-/// counts, and nothing similar is ever taken instead.
+/// Before a session's id, in a shortcut MyXterm made (SESS-103).
+pub(crate) const BY_ID: &str = "id:"; // l10n: not-ui command line
+
+/// The saved sessions `wanted` means: those at exactly that path, else those with exactly that name, else the one with
+/// that id ([`BY_ID`]). Letter case counts, and nothing similar is ever taken instead.
 pub(crate) fn sessions<'a>(entries: &'a [Entry], wanted: &str) -> Vec<&'a Entry> {
     let at: Vec<&Entry> = entries.iter().filter(|e| path_of(e) == wanted).collect();
-    if at.is_empty() {
-        entries.iter().filter(|e| e.name == wanted).collect()
-    } else {
-        at
+    if !at.is_empty() {
+        return at;
+    }
+    let named: Vec<&Entry> = entries.iter().filter(|e| e.name == wanted).collect();
+    match wanted.strip_prefix(BY_ID) {
+        Some(id) if named.is_empty() && !id.is_empty() => {
+            entries.iter().filter(|e| e.id == id).collect()
+        }
+        _ => named,
     }
 }
 

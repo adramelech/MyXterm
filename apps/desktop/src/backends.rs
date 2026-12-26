@@ -2,6 +2,7 @@
 //! [`StreamSpec`] a serial or telnet tab runs on. Connecting happens on the terminal session's own I/O thread,
 //! never on the UI thread.
 
+use myxterm_l10n::tr;
 use myxterm_sessions::{Flow, Parity, SerialOptions};
 use myxterm_terminal::{Size, Stream, StreamControl, StreamSpec};
 use std::sync::Arc;
@@ -105,13 +106,28 @@ impl StreamControl for TelnetCtl {
 }
 
 /// `term` is the TTYPE answer (TERM-126): a saved session's terminal type, already checked, or the default.
-pub fn telnet_spec(host: &str, port: u16, term: &str, size: (u16, u16)) -> StreamSpec {
+/// `via`: the SSH session that carries it (TUN-101), never left out silently.
+pub fn telnet_spec(
+    host: &str,
+    port: u16,
+    term: &str,
+    size: (u16, u16),
+    via: Option<Box<crate::telnet_via::Through>>,
+) -> StreamSpec {
     let mut cfg = myxterm_telnet::Config::new(host.trim(), port);
     (cfg.cols, cfg.rows) = size;
     if myxterm_sessions::valid_term(term) {
         cfg.term_type = term.to_string();
     }
-    let connecting = Some(format!("Connecting to {}:{port} (telnet)…", cfg.host));
+    let connecting = Some(match &via {
+        Some(v) => tr!(
+            "Connecting to {host}:{port} (Telnet) through {via}…",
+            host = cfg.host,
+            port = port,
+            via = v.name
+        ),
+        None => format!("Connecting to {}:{port} (telnet)…", cfg.host),
+    });
     // UI tests open saved Telnet sessions on the documentation range 192.0.2.0/24 (RFC 5737). A real dial there ends
     // whenever the CI network decides (no route at once, or a SYN timeout tens of seconds later), and that thread
     // waking the GPUI test scheduler made `reopen_dropped_ui_tests` and `middle_click_ui_tests` fail as "not
@@ -132,12 +148,29 @@ pub fn telnet_spec(host: &str, port: u16, term: &str, size: (u16, u16)) -> Strea
     StreamSpec {
         connecting,
         connect: Box::new(move || {
-            let conn = myxterm_telnet::connect(&cfg)?;
+            let (conn, banner) = match &via {
+                Some(v) => (
+                    crate::telnet_via::connect(v, &cfg)?,
+                    tr!(
+                        safety,
+                        "Connected through {via}. SSH protects the way to it; from there to {host} Telnet is unencrypted, passwords included.",
+                        via = v.name,
+                        host = cfg.host
+                    ),
+                ),
+                None => {
+                    let c = myxterm_telnet::connect(&cfg)?;
+                    let to = c.peer.map_or_else(|| cfg.host.clone(), |p| p.to_string());
+                    (
+                        c,
+                        format!(
+                            "Connected to {to}. Telnet is unencrypted: everything you type, passwords included, is sent in clear text."
+                        ),
+                    )
+                }
+            };
             Ok(Stream {
-                banner: Some(format!(
-                    "Connected to {}. Telnet is unencrypted: everything you type, passwords included, is sent in clear text.",
-                    conn.peer
-                )),
+                banner: Some(banner),
                 reader: Box::new(conn.reader),
                 writer: Box::new(conn.writer),
                 control: Arc::new(TelnetCtl(conn.control)),

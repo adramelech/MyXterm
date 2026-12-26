@@ -1123,6 +1123,11 @@ ctx = "preview"
 src = "Find"
 files = ["apps/desktop/src/preview_view.rs"]
 
+[msg.0a91272d45198cad]
+kind = "plain"
+src = """"{via}" accepted none of your SSH keys. This way signs in only with a key from the SSH agent or the session's key file, never with a password"""
+files = ["apps/desktop/src/telnet_via.rs"]
+
 [msg.0a9eab5c0a33bb24]
 kind = "safety"
 src = "The key can't be replaced here: {path} line {line} also records this host, and MyXterm doesn't write that file."
@@ -2335,6 +2340,11 @@ kind = "plain"
 src = "Find in scrollback"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.175fb553af3a8419]
+kind = "plain"
+src = "{target} closed the connection at once"
+files = ["apps/desktop/src/telnet_via.rs"]
+
 [msg.1779860e2242797c]
 kind = "plain"
 src = "Files as root isn't for a tab in a container: open a tab on the host itself."
@@ -2586,6 +2596,11 @@ kind = "plain"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on macOS yet."
 files = ["apps/desktop/src/drag_out.rs"]
+
+[msg.19c56c49ead8e03d]
+kind = "plain"
+src = 'ssh to "{via}" ended without a connection: {why}'
+files = ["apps/desktop/src/telnet_via.rs"]
 
 [msg.19ca7a243ab50ee2]
 kind = "plain"
@@ -3189,6 +3204,11 @@ ctx = "text field menu name"
 src = "Edit"
 files = ["apps/desktop/src/text_input.rs"]
 
+[msg.1f29ca629b1ef45b]
+kind = "plain"
+src = "Forget these texts"
+files = ["apps/desktop/src/paste_history.rs"]
+
 [msg.1f366434d4af1552]
 kind = "plain"
 src = '"{name}": {m}; opened {dname} instead.'
@@ -3337,6 +3357,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Testing… {manager} may ask you to confirm."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.208d99da36aacfa4]
+kind = "plain"
+src = "Windows doesn't offer the command “myxterm” (Settings > Apps > App execution aliases)."
+files = ["apps/desktop/src/desktop_shortcut.rs"]
 
 [msg.2091db6c1ad93000]
 kind = "plain"
@@ -4411,6 +4436,11 @@ kind = "plain"
 src = "Not reconnected because of a startup command: {n}."
 files = ["apps/desktop/src/cold.rs"]
 
+[msg.2a09fcceced89c24]
+kind = "plain"
+src = "Nothing yet. What you paste into terminals appears here, except passwords."
+files = ["apps/desktop/src/paste_history.rs"]
+
 [msg.2a1276e67eb1acf1]
 kind = "plain"
 ctx = "why a backup was made"
@@ -5456,6 +5486,11 @@ ctx = "highlight colour"
 src = "Red"
 files = ["apps/desktop/src/own_rules.rs"]
 
+[msg.341e6a9cac8f2216]
+kind = "plain"
+src = "MyXterm can't tell where its own program is."
+files = ["apps/desktop/src/desktop_shortcut.rs"]
+
 [msg.343a3443cc8f39e0]
 kind = "safety"
 src = "MyXterm can't read which VNC hosts used TLS before ({file}): {e}. Without it MyXterm can't tell whether {address} may connect without TLS, so nothing was sent. Repair the file, or remove it to start over: MyXterm then forgets which hosts used TLS, so every VNC host may connect without TLS again until it uses TLS once more."
@@ -5470,6 +5505,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "{target} via {jump}"
 files = ["apps/desktop/src/command_bar.rs", "apps/desktop/src/containers_view.rs"]
+
+[msg.347dc6eaefb2d161]
+kind = "plain"
+src = '"{via}" did not answer'
+files = ["apps/desktop/src/telnet_via.rs"]
 
 [msg.34c19b4255b3a58b]
 kind = "safety"
@@ -6212,6 +6252,11 @@ files = ["apps/desktop/src/type_text.rs"]
 kind = "plain"
 src = "ZMODEM: Sending {file}"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.3bf3984b8a89fe6f]
+kind = "plain"
+src = """"{name}", which it goes through, uses a jump host. That doesn't work yet on Windows and in a portable install."""
+files = ["apps/desktop/src/telnet_via.rs"]
 
 [msg.3bfaaeb0edabe230]
 kind = "plain"
@@ -7435,6 +7480,11 @@ kind = "plain"
 src = "Folders not accepted"
 files = ["apps/desktop/src/rdp_shares.rs"]
 
+[msg.472082c95412c4e4]
+kind = "plain"
+src = "Paste history…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.4724feb7a284feed]
 kind = "plain"
 src = "{what}: downloading, installs when you quit."
@@ -7641,7 +7691,7 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "plain"
 ctx = "identity strip"
 src = "via {jump}"
-files = ["apps/desktop/src/agent_tab_view.rs", "apps/desktop/src/agents_ws.rs", "apps/desktop/src/terminal_view.rs"]
+files = ["apps/desktop/src/agent_tab_view.rs", "apps/desktop/src/agents_ws.rs", "apps/desktop/src/reconnect.rs", "apps/desktop/src/terminal_view.rs"]
 
 [msg.485b5ae1aef71e34]
 kind = "plain"
@@ -8077,6 +8127,11 @@ files = ["apps/desktop/src/containers_view.rs"]
 kind = "plain"
 src = "Reads the file from the server again"
 files = ["apps/desktop/src/preview_view.rs"]
+
+[msg.4c23731178d95df0]
+kind = "plain"
+src = '"{name}", which it goes through, uses a proxy. Pick another SSH session.'
+files = ["apps/desktop/src/telnet_via.rs"]
 
 [msg.4c26767f9cf553f8]
 kind = "plain"
@@ -8635,6 +8690,11 @@ ctx = "sync: this computer adds"
 src = "a saved password or key"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.51f89a009d0bc78b]
+kind = "plain"
+src = "Shortcut saved: {path}"
+files = ["apps/desktop/src/desktop_shortcut.rs"]
+
 [msg.52095f0eef153671]
 kind = "plain"
 src = "This page can't be shown here: the web engine didn't start ({why})."
@@ -8907,6 +8967,11 @@ files = ["apps/desktop/src/run_on.rs"]
 kind = "plain"
 src = "the address can't contain spaces, tabs or line breaks (write a space as %20)"
 files = ["apps/desktop/src/web_session.rs"]
+
+[msg.5410023f1d8fda76]
+kind = "plain"
+src = "uses a jump host: not possible here yet"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.5425b470d3e974ab]
 kind = "plain"
@@ -10085,6 +10150,11 @@ src_one = "{n} of {total} marked · {size}"
 src_other = "{n} of {total} marked · {size}"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.5fb03d0d2e5a952a]
+kind = "plain"
+src = '"{via}" stopped answering'
+files = ["apps/desktop/src/telnet_via.rs"]
+
 [msg.5fb7ccf53e4a11a3]
 kind = "plain"
 src = "Can't move a folder into itself or one of its sub-folders."
@@ -10631,6 +10701,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "Type name"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.647b7791c40efae3]
+kind = "plain"
+src = """"{via}" can't be reached"""
+files = ["apps/desktop/src/telnet_via.rs"]
 
 [msg.648b642b02b8bd70]
 kind = "plain"
@@ -11276,6 +11351,12 @@ kind = "plain"
 src = "line {line}: {hosts} · {alg} {fp}"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.6a90eefa6f4f3b4e]
+kind = "plain"
+src_one = "{n} more line"
+src_other = "{n} more lines"
+files = ["apps/desktop/src/paste_history.rs"]
+
 [msg.6aab96da65140dee]
 kind = "plain"
 src = "Find   {c} case   {r} regex"
@@ -11344,6 +11425,11 @@ files = ["apps/desktop/src/edit_copy.rs"]
 kind = "plain"
 src = "Inside TLS (certificate {fingerprint}…, {how})."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.6b6034c858bde16e]
+kind = "plain"
+src = """"{via}" is connected, but it can't reach {target} or doesn't allow forwarding to it"""
+files = ["apps/desktop/src/telnet_via.rs"]
 
 [msg.6b6169a3a92b4eca]
 kind = "plain"
@@ -11518,6 +11604,11 @@ kind = "plain"
 src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.6d83bd87cd836fc6]
+kind = "plain"
+src = 'the SSH connection to "{via}" was lost'
+files = ["apps/desktop/src/telnet_via.rs"]
+
 [msg.6d8c350ff7213e95]
 kind = "plain"
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
@@ -11650,6 +11741,11 @@ files = ["apps/desktop/src/notices.rs"]
 kind = "safety"
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.6ebb3e4a62c1a776]
+kind = "plain"
+src = "Paste history opens on a terminal tab."
+files = ["apps/desktop/src/paste_history.rs"]
 
 [msg.6ecb102e5e546b9d]
 kind = "plain"
@@ -13007,11 +13103,21 @@ ctx = "snippet sheet"
 src = "Really remove"
 files = ["apps/desktop/src/snippet_sheet.rs"]
 
+[msg.7b218ed9ded8db6d]
+kind = "plain"
+src = "Move MyXterm to the Applications folder first."
+files = ["apps/desktop/src/desktop_shortcut.rs"]
+
 [msg.7b218f5b42931529]
 kind = "button"
 ctx = "keyboard shortcuts"
 src = "Cancel"
 files = ["apps/desktop/src/keys_page.rs"]
+
+[msg.7b256df6c71cd3d1]
+kind = "plain"
+src = "Not possible from a Flatpak."
+files = ["apps/desktop/src/desktop_shortcut.rs"]
 
 [msg.7b2ab46c79fb8d4f]
 kind = "plain"
@@ -13553,6 +13659,11 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "plain"
 src = "Connect to PROD"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.801c310af059f10f]
+kind = "plain"
+src = "this needs the system's OpenSSH client, which is not installed"
+files = ["apps/desktop/src/telnet_via.rs"]
 
 [msg.8021b02af74d5353]
 kind = "plain"
@@ -14566,6 +14677,11 @@ kind = "plain"
 ctx = "host monitor"
 src = "Paused"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.8af7ff8ae6b4e5f8]
+kind = "plain"
+src = 'the address of "{via}" could not be found'
+files = ["apps/desktop/src/telnet_via.rs"]
 
 [msg.8b13abe1fef4851a]
 kind = "plain"
@@ -16574,6 +16690,11 @@ kind = "safety"
 src = "First connection to {host}:{port} from this computer: its identity can't be checked yet. Compare the fingerprint with one from the host's owner before trusting it."
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.9f113aaa36d2fe17]
+kind = "safety"
+src = '"{via}" showed a different host key than the saved one. This can mean an attack. Nothing was sent to {target}'
+files = ["apps/desktop/src/telnet_via.rs"]
+
 [msg.9f169c5ac8d6e6f5]
 kind = "plain"
 ctx = "form hint"
@@ -17325,6 +17446,12 @@ kind = "plain"
 src = "That forward is gone: the connection changed."
 files = ["apps/desktop/src/tab_menu_view.rs"]
 
+[msg.a5bf456adee4b77b]
+kind = "plain"
+ctx = "list name"
+src = "Paste history"
+files = ["apps/desktop/src/paste_history.rs"]
+
 [msg.a5c0cdb3053f3106]
 kind = "plain"
 ctx = "drag chip"
@@ -17648,6 +17775,11 @@ kind = "plain"
 src_one = "Contains {n} character outside ASCII"
 src_other = "Contains {n} characters outside ASCII"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.a84a10b8cd87b9c9]
+kind = "plain"
+src = "Desktop shortcut…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.a85e1d4c0f922342]
 kind = "safety"
@@ -19107,6 +19239,11 @@ src_one = "{n} AI agent request waiting for you (withdrawn)"
 src_other = "{n} AI agent requests waiting for you (withdrawn)"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.b5beab83aa205f81]
+kind = "plain"
+src = "Connecting to {host}:{port} (Telnet) through {via}…"
+files = ["apps/desktop/src/backends.rs"]
+
 [msg.b5ccadaf13de36b4]
 kind = "plain"
 src = "Suggested on Windows"
@@ -19733,7 +19870,7 @@ files = ["apps/desktop/src/keys_page.rs"]
 [msg.bc17041650b00c95]
 kind = "plain"
 src = "Select a session in the list, or open one, first."
-files = ["apps/desktop/src/external_tools.rs"]
+files = ["apps/desktop/src/desktop_shortcut.rs", "apps/desktop/src/external_tools.rs"]
 
 [msg.bc2130693a0cf8a1]
 kind = "button"
@@ -21213,6 +21350,11 @@ kind = "plain"
 src = "type the address, starting with http:// or https://"
 files = ["apps/desktop/src/web_session.rs"]
 
+[msg.c9206a0dbf9576ce]
+kind = "plain"
+src = "The session's name has characters a shortcut can't hold."
+files = ["apps/desktop/src/desktop_shortcut.rs"]
+
 [msg.c92ec96e9e96c61f]
 kind = "safety"
 src = "PROD: MyXterm connects only with TLS, and the desktop opens view-only."
@@ -21850,6 +21992,11 @@ kind = "plain"
 src = "click or press Enter to control"
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 
+[msg.cfae75518614de73]
+kind = "plain"
+src = "Kept until you quit MyXterm, never on disk."
+files = ["apps/desktop/src/paste_history.rs"]
+
 [msg.cfaeb00e5e32e695]
 kind = "plain"
 ctx = "sign-in card title"
@@ -21867,6 +22014,11 @@ kind = "plain"
 ctx = "session field"
 src = "Network Level Authentication"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.cfd4f819a16b2204]
+kind = "plain"
+src = "The saved session of this shortcut no longer exists."
+files = ["apps/desktop/src/workspaces_view.rs"]
 
 [msg.cfd7caf199676a9e]
 kind = "button"
@@ -23447,6 +23599,11 @@ kind = "button"
 src = "Open files as root"
 files = ["apps/desktop/src/root_panel.rs"]
 
+[msg.dd9d2a9134e106d1]
+kind = "plain"
+src = """the host key of "{via}" isn't saved yet. Open that SSH session once and check it, then connect again here"""
+files = ["apps/desktop/src/telnet_via.rs"]
+
 [msg.dd9f111b61203ed1]
 kind = "plain"
 src = "The picture can't be saved on this computer: {why}"
@@ -24539,6 +24696,11 @@ kind = "plain"
 src = "The text editor that F4 (Edit) in the Files panel opens remote files in: a command, with {file} where the file goes (else it is added at the end), run without a shell. Empty: the default text editor (open -t) on macOS, Notepad on Windows, the plain-text editor on Linux. Programs that open files by type (open, xdg-open, start) are refused."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.e7a2765c2f6f31af]
+kind = "plain"
+src = "the SSH session it goes through no longer exists. Edit the session."
+files = ["apps/desktop/src/telnet_via.rs"]
+
 [msg.e7ad653f3b15e6c7]
 kind = "button"
 ctx = "network tools"
@@ -24644,6 +24806,11 @@ kind = "plain"
 ctx = "background image"
 src = "Tile"
 files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.e86cafcb683f78c4]
+kind = "safety"
+src = "Connected through {via}. SSH protects the way to it; from there to {host} Telnet is unencrypted, passwords included."
+files = ["apps/desktop/src/backends.rs"]
 
 [msg.e8746039139f2ece]
 kind = "plain"
@@ -24789,6 +24956,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Help pages"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.e9082ae4afa5e8a3]
+kind = "plain"
+src = "Can't make a shortcut: {why}"
+files = ["apps/desktop/src/desktop_shortcut.rs"]
 
 [msg.e92267b7e319ff78]
 kind = "plain"
@@ -26103,6 +26275,11 @@ kind = "plain"
 src = "Link {n} of {total}   ·   Tab: next   ·   Enter: open   ·   C: copy   ·   Esc: done"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.f53e5f9c46ae5eda]
+kind = "plain"
+src = '"{via}" refused the connection'
+files = ["apps/desktop/src/telnet_via.rs"]
+
 [msg.f54d2e4b327c8d8c]
 kind = "plain"
 src_one = "{n} session is back."
@@ -26607,6 +26784,11 @@ kind = "plain"
 src = "Connected, but MyXterm couldn't note that {address} uses TLS: {e}"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.f9c2c22719238653]
+kind = "plain"
+src = "The path of the MyXterm program doesn't fit into a shortcut."
+files = ["apps/desktop/src/desktop_shortcut.rs"]
+
 [msg.f9ca5d620f07840e]
 kind = "plain"
 src = "AI agents are not available in demo mode."
@@ -26680,6 +26862,11 @@ kind = "button"
 ctx = "workspace row"
 src = "Open"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.fa7011a5c3c40681]
+kind = "plain"
+src = """"{name}", which it goes through, isn't an SSH session."""
+files = ["apps/desktop/src/telnet_via.rs"]
 
 [msg.fa74d5cbc1e6f3b6]
 kind = "plain"

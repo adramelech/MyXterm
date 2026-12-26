@@ -194,6 +194,9 @@ impl Workspace {
             self.tmux_pick
                 .as_ref()
                 .map(|p| (p.win, p.picker.entity_id())),
+            self.paste_pick
+                .as_ref()
+                .map(|p| (p.win, p.picker.entity_id())),
             self.conn_details
                 .as_ref()
                 .map(|p| (p.win, p.panel.entity_id())),
@@ -690,6 +693,7 @@ impl Workspace {
                 d.children(self.palette_box(window, cx))
             })
             .children(self.tmux_picker_box(win, window))
+            .children(self.paste_picker_box(win, window))
             .children(self.containers_box(win, window))
             .children(self.conn_details_box(win, window))
             .children(self.scheme_float_box(win, window))

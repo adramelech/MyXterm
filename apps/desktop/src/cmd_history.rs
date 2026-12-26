@@ -444,6 +444,7 @@ impl HistorySheet {
                 Some(
                     div()
                         .id(("history-row", row))
+                        .w_full()
                         .debug_selector(move || format!("history-row-{row}"))
                         .role(gpui::Role::ListItem)
                         .aria_label(aria)

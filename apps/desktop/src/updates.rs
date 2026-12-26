@@ -39,7 +39,7 @@ pub fn layout() -> Option<Layout> {
 
 /// `$APPIMAGE`, only when this executable runs from that image's mount (`$APPDIR`); see
 /// [`target::trusted_appimage`].
-fn own_appimage(exe: &Path) -> Option<PathBuf> {
+pub(crate) fn own_appimage(exe: &Path) -> Option<PathBuf> {
     let image = std::env::var_os("APPIMAGE").map(PathBuf::from)?;
     let appdir = std::env::var_os("APPDIR").and_then(|d| std::fs::canonicalize(d).ok());
     let exe = std::fs::canonicalize(exe).ok()?;

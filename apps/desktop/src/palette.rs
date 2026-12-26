@@ -354,6 +354,13 @@ pub fn commands() -> Vec<Cmd> {
             ExternalTools
         ),
         p!(
+            "a-desktop-shortcut",
+            SESSION,
+            "link",
+            tr!("Desktop shortcut…"),
+            DesktopShortcut
+        ),
+        p!(
             "a-add-many",
             SESSION,
             "plus",
@@ -581,6 +588,14 @@ pub fn commands() -> Vec<Cmd> {
             "refresh",
             tr!("Clear scrollback"),
             ClearScrollback
+        ),
+        // TERM-118: palette only, the Edit menu is full.
+        p!(
+            "a-paste-history",
+            EDIT,
+            "list",
+            tr!("Paste history\u{2026}"),
+            PasteHistory
         ),
         c!(
             "a-palette",

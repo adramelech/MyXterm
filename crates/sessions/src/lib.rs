@@ -1430,7 +1430,16 @@ impl Entry {
                 return format!("{port} · {}", self.serial.summary());
             }
             Kind::Telnet => {
-                return format!("telnet {}:{}", self.host, self.port.unwrap_or(TELNET_PORT));
+                let via = if self.desktop.tunnel_via.is_some() {
+                    " · via SSH"
+                } else {
+                    ""
+                };
+                return format!(
+                    "telnet {}:{}{via}",
+                    self.host,
+                    self.port.unwrap_or(TELNET_PORT)
+                );
             }
             // The parsed address without its query (review M7: the parser's host; a query may hold a token).
             Kind::Web => {

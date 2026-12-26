@@ -1415,6 +1415,23 @@ impl Session {
         marks::input_line(&*t, max_cells)
     }
 
+    /// The visible screen's text without any spaces or line ends, in one piece: to look whether something is shown,
+    /// wherever it wraps (TERM-118).
+    pub fn screen_squeezed(&self) -> String {
+        let t = self.term.lock();
+        let (grid, columns) = (t.grid(), t.columns());
+        let mut out = String::new();
+        for line in 0..t.screen_lines() {
+            let row = &grid[Line(line as i32)];
+            let cells = (0..columns).map(|c| &row[Column(c)]);
+            for cell in cells.filter(|c| !c.c.is_whitespace() && !marks::is_sentinel(c.c)) {
+                out.push(cell.c);
+                out.extend(cell.zerowidth().into_iter().flatten());
+            }
+        }
+        out
+    }
+
     /// TERM-125: the text before the cursor on its line, soft-wrapped rows above it joined, with each character's
     /// cell, at most the last `max_chars` characters. Wide-character spacers and command-mark sentinels are left
     /// out; trailing cells after the cursor (right prompts, suggestions) are never read. `None` on the alternate

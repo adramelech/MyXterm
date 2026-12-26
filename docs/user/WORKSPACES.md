@@ -31,6 +31,9 @@ myxterm --workspace "Night shift"
 
 - A session is named with its folders, `Folder/Sub/Name`. The name alone is enough if only one session has it. Letter
   case counts. If the name fits several sessions, or none, MyXterm says so and opens nothing for it.
+- **Desktop shortcut…** in the search box makes a file that opens the session in front, or the one selected in the list, by a
+  double-click. It goes on working when you rename the session, holds no address and no password, and is for this
+  computer only. On Linux some desktops ask once whether it may be started.
 - Both options can be repeated: `myxterm --session a --session b`.
 - **When MyXterm is running**, it gets the names and adds tabs behind the one in front. They all wait for Connect,
   whatever the settings say: nothing connects because another program asked for it. The window doesn't come to the

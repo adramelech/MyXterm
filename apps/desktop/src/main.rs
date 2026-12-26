@@ -111,6 +111,7 @@ mod tab_fit;
 mod tab_look;
 mod tab_menu;
 mod tab_overflow;
+mod telnet_via;
 mod term_fonts;
 mod term_picture;
 mod terminal_view;
@@ -180,6 +181,7 @@ actions!(
         ImportCsv,
         AddMany,
         ExternalTools,
+        DesktopShortcut,
         ImportOther,
         ExportCsv,
         RecentlyDeleted,
@@ -231,6 +233,7 @@ actions!(
         DuplicateTab,
         DuplicateTabNewSignIn,
         TmuxSessions,
+        PasteHistory,
         HostContainers,
         ConnectionDetails,
         TerminalColours,

@@ -54,7 +54,7 @@ impl Config {
 struct Shared {
     /// Write side. Every protocol message and every data chunk is written whole under this lock, so replies from
     /// the reader thread never interleave with typed data.
-    sock: Mutex<TcpStream>,
+    out: Mutex<Box<dyn Write + Send>>,
     proto: Mutex<Telnet>,
 }
 
@@ -66,7 +66,7 @@ impl Shared {
     fn flush_replies(&self, scratch: &mut Vec<u8>) -> io::Result<()> {
         lock(&self.proto).take_output(scratch);
         if !scratch.is_empty() {
-            lock(&self.sock).write_all(scratch)?;
+            lock(&self.out).write_all(scratch)?;
             scratch.clear();
         }
         Ok(())
@@ -78,7 +78,32 @@ pub struct Connection {
     pub reader: Reader,
     pub writer: Writer,
     pub control: Control,
-    pub peer: SocketAddr,
+    /// The address on the other end; `None` where somebody else connects ([`over`]).
+    pub peer: Option<SocketAddr>,
+}
+
+/// What a [`Transport`] can do besides reading and writing. Shared between threads.
+pub trait Line: Send + Sync {
+    /// Bounds blocking reads (`None` = block); a read that ran out of time ends with `TimedOut` or `WouldBlock`.
+    fn set_read_timeout(&self, timeout: Option<Duration>) -> io::Result<()>;
+    /// Ends the connection; a blocked read returns. Never blocks.
+    fn close(&self);
+}
+
+/// An open byte stream to a telnet server that is not a socket of ours, e.g. a channel of an SSH connection.
+pub struct Transport {
+    pub reader: Box<dyn Read + Send>,
+    pub writer: Box<dyn Write + Send>,
+    pub line: Box<dyn Line>,
+}
+
+impl Line for TcpStream {
+    fn set_read_timeout(&self, timeout: Option<Duration>) -> io::Result<()> {
+        TcpStream::set_read_timeout(self, timeout)
+    }
+    fn close(&self) {
+        let _ = self.shutdown(Shutdown::Both);
+    }
 }
 
 /// Resolves `host`, connects to the first address that answers within the timeout, and sends the opening
@@ -103,19 +128,31 @@ pub fn connect(cfg: &Config) -> io::Result<Connection> {
 pub fn from_stream(sock: TcpStream, cfg: &Config) -> io::Result<Connection> {
     sock.set_nodelay(true)?;
     let peer = sock.peer_addr()?;
+    let transport = Transport {
+        reader: Box::new(sock.try_clone()?),
+        writer: Box::new(sock.try_clone()?),
+        line: Box::new(sock),
+    };
+    let mut c = over(transport, cfg)?;
+    c.peer = Some(peer);
+    Ok(c)
+}
+
+/// Runs the telnet client over any open stream; sends the opening negotiation (unless `passive`).
+pub fn over(t: Transport, cfg: &Config) -> io::Result<Connection> {
     let mut proto = Telnet::new(&cfg.term_type, cfg.cols, cfg.rows);
     if !cfg.passive {
         proto.start();
     }
     let shared = Arc::new(Shared {
-        sock: Mutex::new(sock.try_clone()?),
+        out: Mutex::new(t.writer),
         proto: Mutex::new(proto),
     });
     let mut scratch = Vec::with_capacity(256);
     shared.flush_replies(&mut scratch)?;
     Ok(Connection {
         reader: Reader {
-            sock: sock.try_clone()?,
+            from: t.reader,
             shared: shared.clone(),
             scratch,
         },
@@ -124,17 +161,17 @@ pub fn from_stream(sock: TcpStream, cfg: &Config) -> io::Result<Connection> {
             buf: Vec::with_capacity(1024),
         },
         control: Control {
-            sock,
+            line: t.line,
             shared,
             scratch: Mutex::new(Vec::new()),
         },
-        peer,
+        peer: None,
     })
 }
 
 /// The display stream: socket bytes with all telnet protocol removed. Negotiation replies are sent from here.
 pub struct Reader {
-    sock: TcpStream,
+    from: Box<dyn Read + Send>,
     shared: Arc<Shared>,
     scratch: Vec<u8>,
 }
@@ -142,7 +179,7 @@ pub struct Reader {
 impl Read for Reader {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         loop {
-            let n = self.sock.read(buf)?;
+            let n = self.from.read(buf)?;
             if n == 0 {
                 return Ok(0);
             }
@@ -166,18 +203,18 @@ impl Write for Writer {
     fn write(&mut self, data: &[u8]) -> io::Result<usize> {
         self.buf.clear();
         lock(&self.shared.proto).encode(data, &mut self.buf);
-        lock(&self.shared.sock).write_all(&self.buf)?;
+        lock(&self.shared.out).write_all(&self.buf)?;
         Ok(data.len())
     }
 
     fn flush(&mut self) -> io::Result<()> {
-        lock(&self.shared.sock).flush()
+        lock(&self.shared.out).flush()
     }
 }
 
 /// Window size, read timeout and shutdown. Safe to share between threads.
 pub struct Control {
-    sock: TcpStream,
+    line: Box<dyn Line>,
     shared: Arc<Shared>,
     scratch: Mutex<Vec<u8>>,
 }
@@ -193,12 +230,12 @@ impl Control {
     pub fn set_read_timeout(&self, timeout: Option<Duration>) -> io::Result<()> {
         // A zero duration is an error for std; the caller's intent is "return as soon as possible".
         let t = timeout.map(|d| d.max(Duration::from_millis(1)));
-        self.sock.set_read_timeout(t)
+        self.line.set_read_timeout(t)
     }
 
     /// Ends the connection; a blocked read returns. Never blocks.
     pub fn close(&self) {
-        let _ = self.sock.shutdown(Shutdown::Both);
+        self.line.close();
     }
 
     /// Whether the server echoes what we type (it agreed to ECHO). Diagnostics; the terminal never echoes locally.
@@ -317,7 +354,7 @@ mod tests {
             control,
             peer,
         } = connect(&cfg).expect("connect");
-        assert_eq!(peer.port(), port);
+        assert_eq!(peer.map(|p| p.port()), Some(port));
 
         let mut shown = Vec::new();
         let mut buf = [0u8; 256];

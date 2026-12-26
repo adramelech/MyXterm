@@ -5,6 +5,7 @@
 //! Nothing here reads or writes anything, and nothing here can press Enter: a text with a line break, a control or an
 //! invisible character is refused rather than cleaned, because a cleaned command is another command.
 
+pub mod pastes;
 pub mod place;
 pub mod secret;
 

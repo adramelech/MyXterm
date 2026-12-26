@@ -839,6 +839,7 @@ mod hit_tests {
         let identity = Identity::Telnet {
             host: "lab-sw".into(),
             port: 23,
+            via: None,
         };
         TerminalView::open_stream(spec, identity, cx).expect("stream view")
     }
