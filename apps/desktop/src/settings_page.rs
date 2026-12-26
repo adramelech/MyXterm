@@ -266,7 +266,7 @@ pub(crate) const SETTINGS: [SettingDef; 81] = [
         synonyms: Syns(|| tr!(ctx = "setting search words", "font, typeface, text")),
         needs: Needs::Restart,
     },
-    // MON-001: off, so that a host is asked only while the Monitor panel is open, unless somebody wants more.
+    // MON-001: on, and still nothing is asked of a host before Start was pressed for it.
     SettingDef {
         id: status_monitor::SETTING,
         section: "Appearance", // l10n: not-ui section key; shown through section_title()

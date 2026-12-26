@@ -31,6 +31,9 @@ pub(super) struct Offer {
     pub tip: Option<SharedString>,
     /// The button isn't quiet: there is a host to watch.
     pub ready: bool,
+    /// The button's name stands beside it: Start wasn't pressed yet, and who hasn't met the monitor wouldn't look for
+    /// it behind an icon.
+    pub invite: bool,
     /// Room is kept for figures.
     pub figures: bool,
     /// The pane and the monitor whose answers may be shown now.
@@ -72,7 +75,7 @@ impl MonitorBar {
     }
 
     /// The draw that is going on names the host of `pane` (M10): figures of any other are dropped here, whatever was
-    /// offered. Whether there are figures to make room for.
+    /// offered. Whether there is more than the button to make room for.
     pub fn beside(&mut self, pane: EntityId) -> bool {
         if self.readout.at().is_some_and(|(p, _)| *p != pane) {
             self.readout.point_at(None);
@@ -83,7 +86,7 @@ impl MonitorBar {
             let shown = (self.offer.figures).then(|| values(self.readout.brief()).join(" "));
             self.frames.push((pane, shown));
         }
-        self.offer.figures
+        self.offer.figures || self.offer.invite
     }
 
     /// Monitor `m` has news: an answer, or `None` when it doesn't run (now). True when this changes nothing on screen
@@ -171,6 +174,25 @@ impl Render for MonitorBar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.undrawn = 0;
         let button = self.button(cx);
+        if self.offer.invite {
+            // As the figures below: whole or, without room, not at all.
+            return row(button)
+                .child(
+                    div()
+                        .id("status-monitor-name")
+                        .debug_selector(|| "status-monitor-name".into())
+                        .flex_none()
+                        .h(px(HEIGHT))
+                        .pl(px(LABEL_GAP))
+                        .flex()
+                        .items_center()
+                        .whitespace_nowrap()
+                        .cursor_pointer()
+                        .on_click(cx.listener(|bar, _, window, cx| bar.open(window, cx)))
+                        .child(name()),
+                )
+                .into_any_element();
+        }
         if !self.offer.figures {
             return button.into_any_element();
         }
@@ -209,21 +231,25 @@ impl Render for MonitorBar {
                         .child(value),
                 )
         });
-        // What the text to its left leaves over. A figure without room wraps into a second row, which isn't shown:
-        // so each is there whole or not at all, and the last ones go first.
-        div()
+        row(button)
             .debug_selector(|| "status-figures".into())
-            .flex_1()
-            .min_w(px(BUTTON))
-            .h(px(HEIGHT))
-            .overflow_hidden()
-            .flex()
-            .flex_wrap()
-            .content_start()
-            .child(button)
             .children(figures)
             .into_any_element()
     }
+}
+
+/// `button` and what follows it, in the room the text to its left leaves over. What has none wraps into a second row,
+/// which isn't shown: so each is there whole or not at all, and the last ones go first.
+fn row(button: impl IntoElement) -> gpui::Div {
+    div()
+        .flex_1()
+        .min_w(px(BUTTON))
+        .h(px(HEIGHT))
+        .overflow_hidden()
+        .flex()
+        .flex_wrap()
+        .content_start()
+        .child(button)
 }
 
 fn name() -> &'static str {

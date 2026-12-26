@@ -338,7 +338,7 @@ pub struct Settings {
     #[serde(default = "yes")]
     pub monitor_prod: bool,
     /// The status bar shows the figures of the host in front, once Start was pressed for it (MON-001).
-    #[serde(default)]
+    #[serde(default = "yes")]
     pub monitor_bar: bool,
     /// The Sessions sidebar is on the right of the window (issue #448).
     #[serde(default)]
@@ -841,7 +841,7 @@ impl Default for Settings {
             side_panel: String::new(),
             monitor_hosts: Vec::new(),
             monitor_prod: true,
-            monitor_bar: false,
+            monitor_bar: true,
             sidebar_right: false,
             highlight_output: true,
             highlight_rich: false,

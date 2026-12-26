@@ -275,9 +275,12 @@ impl Workspace {
                 "Watching PROD hosts is turned off (Settings > Security)."
             )),
             None if host.prod => ready(Some(tr!("PROD: not watched in this tab"))),
-            None if self.monitor_in_bar(host) => ready(Some(tr!(
-                "Press Start in the panel to see this host's load here."
-            ))),
+            None if self.monitor_in_bar(host) => Offer {
+                invite: true,
+                ..ready(Some(tr!(
+                    "Press Start in the panel to see this host's load here."
+                )))
+            },
             None => ready(None),
             Some(Watched {
                 stopped: Some(why), ..

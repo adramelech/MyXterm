@@ -14,14 +14,14 @@ use std::sync::atomic::Ordering;
 
 const CHILD: &str = "workspace::status_monitor::tests::";
 
-/// A workspace with the setting on and the panel closed.
+/// A workspace as it is after the first start: the setting on, the panel closed.
 fn bar(cx: &mut TestAppContext) -> (Entity<Workspace>, &mut VisualTestContext) {
     let (ws, cx) = open(cx, 2);
     cx.simulate_resize(gpui::size(px(1600.0), px(900.0)));
-    ws.update(cx, |ws, cx| {
+    ws.update(cx, |ws, _| {
         // The launch update check draws whenever it likes.
         ws.upd_timer = None;
-        ws.toggle_monitor_bar(cx);
+        assert!(ws.monitor_bar, "on by default");
         assert!(!ws.side_shown(Side::Monitor));
     });
     cx.run_until_parked();
@@ -503,6 +503,7 @@ fn cost_of_the_figures() {
 #[ignore = "runs in a throw-away profile, started by cost_of_the_figures"]
 fn cost_child(cx: &mut TestAppContext) {
     let (ws, cx) = open(cx, 2_000);
+    ws.update(cx, |ws, cx| ws.toggle_monitor_bar(cx));
     cx.simulate_resize(gpui::size(px(1400.0), px(900.0)));
     let (_, _host) = watched(&ws, "one", 5, cx);
     let mut median = |of: &mut dyn FnMut(usize, &mut VisualTestContext)| {

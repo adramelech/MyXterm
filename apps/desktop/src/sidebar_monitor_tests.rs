@@ -83,6 +83,8 @@ fn a_host_is_asked_only_after_start() {
 #[ignore = "runs in a throw-away profile, started by a_host_is_asked_only_after_start"]
 fn start_child(cx: &mut TestAppContext) {
     let (ws, cx) = open(cx, 2);
+    // With the figures in the status bar it is asked without the panel too: status_monitor_tests.
+    ws.update(cx, |ws, cx| ws.toggle_monitor_bar(cx));
     let (a, one) = tab(&ws, "one", None, cx);
     ws.update(cx, |ws, cx| ws.toggle_side_panel(Side::Monitor, cx));
     cx.simulate_resize(gpui::size(px(1024.0), px(900.0)));
@@ -389,6 +391,11 @@ fn door_child(cx: &mut TestAppContext) {
             cx.notify()
         });
         cx.run_until_parked();
+        // Its name says what the icon is for; on PROD the icon alone.
+        assert_eq!(
+            cx.debug_bounds("status-monitor-name").is_some(),
+            *key == hosts[0].0
+        );
         for _ in 0..2 {
             click("status-monitor", cx);
             assert!(ws.read_with(cx, |ws, _| ws.side_shown(Side::Monitor)));

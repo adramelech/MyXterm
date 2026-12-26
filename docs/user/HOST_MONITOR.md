@@ -5,8 +5,8 @@ the session tree, and in short at the bottom of the window.
 
 ## The panel
 
-View > **Commands, monitor, snippets**, then the **Monitor** side; or "Host monitor" in the command palette; or the small
-pulse button in the status bar of an SSH tab. It shows the host whose tab is in front.
+View > **Commands, monitor, snippets**, then the **Monitor** side; or "Host monitor" in the command palette; or **Host monitor**
+in the status bar of an SSH tab, beside the pulse. It shows the host whose tab is in front.
 
 Nothing is sent to a host before you press **Start** for it. Then one shell command that only reads runs over the
 tab's own connection and answers a question every two seconds. Nothing is installed. For a saved session Start is
@@ -14,8 +14,7 @@ remembered until you press Stop.
 
 ## In the status bar
 
-Off at first. Turn it on with **Show in the status bar** in the panel, or in Settings > Appearance > **Host load in the status
-bar**. Beside the host's name you then see:
+After you pressed Start for a host you see beside its name, at the bottom of the window:
 
 | | |
 |---|---|
@@ -30,7 +29,10 @@ bar**. Beside the host's name you then see:
   tab before, and never old ones. When the connection ends the figures go.
 - In a narrow window they give way one by one, the network first, the CPU last, and all of them before the host's name.
 
-With this setting a host you pressed Start for is asked **also while the panel is closed**, as long as its tab is in front and
+To take the figures away, press **Hide from the status bar** in the panel, or switch off Settings > Appearance > **Host load
+in the status bar**.
+
+While it is on, a host you pressed Start for is asked **also while the panel is closed**, as long as its tab is in front and
 the window can be seen. A tab in the background or a minimized window asks nothing. On Windows, and on Linux depending on
 the desktop, a window that is only covered by others counts as seen.
 
