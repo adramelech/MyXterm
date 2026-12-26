@@ -112,7 +112,7 @@ fn resolve_inner(
     if e.kind != Kind::Ssh {
         return Err(Exclusion::NotSsh(e.kind.name().to_string()));
     }
-    if e.ssh.engine != Engine::Builtin {
+    if e.ssh.engine.here() != Engine::Builtin {
         return Err(Exclusion::SystemEngine);
     }
     connect::asks_each_time(e).map_err(Exclusion::NeedsSignIn)?;

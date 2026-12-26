@@ -6569,6 +6569,19 @@ status = "fixed"
 notes = "Test: figures_of_a_real_host (crates/monitor)."
 
 [[bug]]
+id = "BUG-300"
+title = "The app overrides or names private AppKit classes and selectors (App Store rule 2.5.1)"
+source = "Study for the Mac App Store edition (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: GPUI's macOS code overrides two private window methods, calls a third and names private cursors and a layer
+# class; our own web view named a private gesture recognizer. Harmless outside the store, a reason for refusal in it.
+notes = "Only in builds with the feature mac-app-store: a copy of gpui_macos with a switch (third_party/gpui_macos), and the web view asks what the recognizer is not. Test: scripts/release/macos-private-api.sh on the finished app, in the workflow."
+
+[[bug]]
 id = "BUG-301"
 title = "A VNC session that connects as a waiting tab opens in the RDP view and asks for a password there"
 source = "Sandbox trial of the Mac App Store build (2026-12-26)"

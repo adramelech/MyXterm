@@ -9,6 +9,8 @@ license.workspace = true
 
 [features]
 tokio = ["dep:tokio"]
+# The Mac App Store edition: no program but MyXterm's own helpers and ping is started at all.
+mac-app-store = []
 
 [dependencies]
 tokio = { version = "1.47", features = ["process"], optional = true }

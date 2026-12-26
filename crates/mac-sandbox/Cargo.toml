@@ -1,0 +1,33 @@
+[package]
+name = "myxterm-mac-sandbox"
+version = "0.1.0"
+publish = false
+description = "MyXterm in macOS's app sandbox (the Mac App Store edition): the few system calls that take the place of command-line tools there, and the folders the user gives the app; its only unsafe is these calls"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# Used by the desktop app only with its `mac-app-store` feature. Everything is already in the graph through GPUI's macOS
+# backend and myxterm-drag-out.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "NSArray",
+    "NSData",
+    "NSError",
+    "NSFileManager",
+    "NSString",
+    "NSURL",
+] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "block2",
+    "objc2-uniform-type-identifiers",
+    "NSPasteboard",
+    "NSPasteboardItem",
+    "NSRunningApplication",
+    "NSWorkspace",
+] }
+objc2-uniform-type-identifiers = { version = "0.3", default-features = false, features = ["std", "UTCoreTypes", "UTType"] }
+block2 = "0.6"

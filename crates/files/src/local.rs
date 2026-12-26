@@ -11,6 +11,7 @@
 //! exact count instead ([`delete_permanently`], bounded, never following links).
 
 use crate::{FileEntry, MAX_DELETE_ENTRIES, sort_entries};
+#[cfg(not(all(feature = "mac-app-store", target_os = "macos")))]
 use myxterm_spawn_lock::SpawnAlone as _;
 use std::path::{Path, PathBuf};
 
@@ -292,8 +293,33 @@ pub enum TrashError {
     Failed(String),
 }
 
+/// Can this build move something to the OS trash here?
+pub fn has_trash() -> bool {
+    cfg!(all(feature = "mac-app-store", target_os = "macos")) || trash_program().is_some()
+}
+
+/// The Mac App Store edition: one item after the other through macOS's own call.
+#[cfg(all(feature = "mac-app-store", target_os = "macos"))]
+pub fn trash(dir: &Path, names: &[String]) -> Result<(), TrashError> {
+    let dir = std::fs::canonicalize(dir).map_err(|e| TrashError::Failed(e.to_string()))?;
+    // Every name first: nothing moves when one of them is wrong.
+    let paths: Vec<PathBuf> = names
+        .iter()
+        .map(|n| {
+            join_name(&dir, n)
+                .ok_or_else(|| TrashError::Failed(format!("“{n}” isn't a valid name")))
+        })
+        .collect::<Result<_, _>>()?;
+    for p in &paths {
+        myxterm_mac_sandbox::trash(p)
+            .map_err(|e| TrashError::Failed(format!("couldn't move to the Trash: {e}")))?;
+    }
+    Ok(())
+}
+
 /// Moves `names` in `dir` to the OS trash. Names are single names; paths are absolute, so no argument can be read
 /// as an option.
+#[cfg(not(all(feature = "mac-app-store", target_os = "macos")))]
 pub fn trash(dir: &Path, names: &[String]) -> Result<(), TrashError> {
     let Some((program, args)) = trash_program() else {
         return Err(TrashError::Unavailable(if cfg!(windows) {

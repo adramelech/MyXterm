@@ -562,6 +562,13 @@ impl Session {
         prelude: &[u8],
         notify: impl Fn(Notice) + Send + Sync + 'static,
     ) -> std::io::Result<Session> {
+        // Nothing in the App Store edition asks for this; a way that was missed ends in words, not in a sandbox error.
+        if cfg!(feature = "mac-app-store") {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::Unsupported,
+                "the App Store edition has no terminal for programs on this Mac",
+            ));
+        }
         let notify: Notify = Arc::new(notify);
         let sender_cell = Arc::new(OnceLock::new());
         let pending = Arc::new(Pending::default());

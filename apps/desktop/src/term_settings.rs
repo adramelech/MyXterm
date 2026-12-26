@@ -365,12 +365,15 @@ impl Workspace {
     }
 
     fn choose_term_picture(&mut self, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: false,
-            prompt: Some(tr!(ctx = "file dialog", "Use this image").into()),
-        });
+        let rx = crate::grants::pick(
+            gpui::PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: false,
+                prompt: Some(tr!(ctx = "file dialog", "Use this image").into()),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             if let Ok(Ok(Some(mut paths))) = rx.await
                 && !paths.is_empty()

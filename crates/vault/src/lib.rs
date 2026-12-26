@@ -43,7 +43,7 @@ pub use external::{
     TestReport, TrustProblem, Untrusted, Version,
 };
 #[cfg(target_os = "macos")]
-pub use keychain::KeychainStore;
+pub use keychain::{KeychainStore, is_protected as keychain_is_protected};
 #[cfg(target_os = "linux")]
 pub use secret_service::SecretServiceStore;
 #[cfg(windows)]
@@ -54,7 +54,12 @@ pub use wincred::CredentialManagerStore;
 pub const UNAVAILABLE_HINT: &str = "no keyring service; install gnome-keyring or KeePassXC Secret Service, or use the encrypted vault when available. MyXterm never writes passwords to a plain file";
 
 /// Service name (macOS keychain service, Windows target prefix, Linux `application` attribute) of release builds.
-pub const SERVICE: &str = "org.myxterm.MyXterm";
+/// The Mac App Store edition keeps its own items: the two editions never read or delete each other's.
+pub const SERVICE: &str = if myxterm_paths::MAC_APP_STORE {
+    "org.myxterm.MyXterm.mas"
+} else {
+    "org.myxterm.MyXterm"
+};
 /// Service name of debug builds and of any build run with `MYXTERM_DEV_KEYCHAIN=1`, so development never touches
 /// real items.
 pub const DEV_SERVICE: &str = "org.myxterm.MyXterm.dev";

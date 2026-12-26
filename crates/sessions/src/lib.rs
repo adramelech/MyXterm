@@ -838,12 +838,23 @@ pub enum Engine {
 }
 
 impl Engine {
-    /// System OpenSSH on macOS and Linux; the built-in engine on Windows, whose OpenSSH has no ControlMaster.
+    /// System OpenSSH on macOS and Linux; the built-in engine on Windows, whose OpenSSH has no ControlMaster, and in
+    /// the Mac App Store edition, which starts no other programs.
     pub const fn platform_default() -> Engine {
-        if cfg!(windows) {
+        if cfg!(windows) || myxterm_paths::MAC_APP_STORE {
             Engine::Builtin
         } else {
             Engine::System
+        }
+    }
+
+    /// The engine a session that asks for `self` gets here: the Mac App Store edition has the built-in one only. The
+    /// saved choice stays as it is, for the same file read by another edition.
+    pub const fn here(self) -> Engine {
+        if myxterm_paths::MAC_APP_STORE {
+            Engine::Builtin
+        } else {
+            self
         }
     }
 
@@ -4087,7 +4098,7 @@ folder = "2026/december"
         assert_eq!(SshOptions::default().engine, Engine::platform_default());
         assert_eq!(
             Engine::platform_default(),
-            if cfg!(windows) {
+            if cfg!(windows) || myxterm_paths::MAC_APP_STORE {
                 Engine::Builtin
             } else {
                 Engine::System
@@ -4101,7 +4112,7 @@ folder = "2026/december"
                 .unwrap()
                 .contains("engine")
         );
-        let other = if cfg!(windows) {
+        let other = if cfg!(windows) || myxterm_paths::MAC_APP_STORE {
             Engine::System
         } else {
             Engine::Builtin

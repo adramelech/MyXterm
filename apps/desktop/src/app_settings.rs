@@ -562,6 +562,9 @@ pub struct Settings {
     /// The one-time note "MyXterm is running as administrator" was shown (issue #360 M6): once per install.
     #[serde(default, skip_serializing_if = "is_default")]
     pub elevated_note_shown: bool,
+    /// The App Store edition's window about itself was shown (MAS-001): once per install.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub edition_note_shown: bool,
     /// "Allow AI agents to use MyXterm" (MCP-001): the master switch, off by default. Kept in every build so a build
     /// without the `agents` feature does not drop it; only a build with the feature acts on it.
     #[serde(default, skip_serializing_if = "is_default")]
@@ -903,12 +906,17 @@ impl Default for Settings {
             terminal_image: String::new(),
             terminal_image_fit: Default::default(),
             terminal_image_strength: Default::default(),
-            plus_opens: PlusOpens::Local,
+            plus_opens: if crate::edition::STORE {
+                PlusOpens::Connect
+            } else {
+                PlusOpens::Local
+            },
             plus_session: None,
             vnc_viewer: String::new(),
             tab_width: TabWidth::Normal,
             tab_title: Default::default(),
             elevated_note_shown: false,
+            edition_note_shown: false,
             agents_enabled: false,
             ui_scale: default_ui_scale(),
             ui_language: String::new(),

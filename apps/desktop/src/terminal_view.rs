@@ -1103,6 +1103,18 @@ fn initial_notes(identity: &Identity) -> Vec<Note> {
         Identity::Ssh(t) if !t.is_builtin() && t.system_x11().start_xquartz => vec![xquartz_note()],
         _ => Vec::new(),
     };
+    if let Identity::Ssh(t) = identity
+        && let Some(text) = crate::edition::left_out(
+            crate::edition::STORE,
+            t.options.x11_mode() != myxterm_sessions::X11Forward::Off,
+        )
+    {
+        notes.push(Note {
+            level: NoteLevel::Info,
+            text: crate::edition::see_more(text.into()),
+            action: None,
+        });
+    }
     notes.extend(command_note(identity, false));
     notes
 }

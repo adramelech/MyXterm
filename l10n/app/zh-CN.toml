@@ -408,6 +408,11 @@ src = "Edit selected session…"
 tgt = "编辑所选会话…"
 draft = "machine"
 
+[msg.03a2f90286094857]
+src = "Choose a folder…"
+tgt = "选择文件夹…"
+draft = "machine"
+
 [msg.03a96013ea43d7b9]
 src = """"{word}": the command was sent but the result never came back. Closing the channel usually doesn't stop the remote process; check those hosts."""
 tgt = "“{word}”：命令已发送，但结果始终没有返回。关闭通道通常不会停止远程进程，请检查这些主机。"
@@ -1195,6 +1200,11 @@ src = "Copy this text"
 tgt = "复制此文本"
 draft = "machine"
 
+[msg.0ab1bb44609136b4]
+src = "“{name}” uses Mosh, a separate program that the App Store edition can't start. An SSH session to the same host works."
+tgt = "“{name}”使用 Mosh，这是一个独立程序，App Store 版本无法启动它。连接同一主机的 SSH 会话可以使用。"
+draft = "machine"
+
 [msg.0abf4a99bad88cc8]
 ctx = "sync: this computer adds"
 src_one = "{n} shared folder"
@@ -1324,6 +1334,11 @@ draft = "machine"
 src_one = "{n} approved in the last 5 minutes"
 src_other = "{n} approved in the last 5 minutes"
 tgt_other = "过去 5 分钟内已批准 {n} 条"
+draft = "machine"
+
+[msg.0c32627a7f010b68]
+src = "Hide Others"
+tgt = "隐藏其他"
 draft = "machine"
 
 [msg.0c3e56dd93a63ee8]
@@ -2097,6 +2112,11 @@ src = "→ {path} (appended to if it exists)"
 tgt = "→ {path}（若已存在则追加）"
 draft = "machine"
 
+[msg.1430156684daba23]
+src = "This folder isn't open to MyXterm"
+tgt = "MyXterm 无法访问此文件夹"
+draft = "machine"
+
 [msg.1430564d0b013161]
 src = "Show in the file manager"
 tgt = "在文件管理器中显示"
@@ -2720,6 +2740,11 @@ draft = "machine"
 ctx = "network tools"
 src = "Stop"
 tgt = "停止"
+draft = "machine"
+
+[msg.1a2466d9342bfd1e]
+src = "Updates come from the App Store."
+tgt = "更新来自 App Store。"
 draft = "machine"
 
 [msg.1a4b1d278b4fa1fc]
@@ -4439,6 +4464,12 @@ draft = "machine"
 [msg.28b6d94f6a5cff83]
 src = "Your typing is not sent until it ends; Esc stops it."
 tgt = "结束前您的输入不会发送；按 Esc 停止。"
+draft = "machine"
+
+[msg.28b91581079fb51d]
+src_one = "{n} was left out, because another key may be recorded here for the same server."
+src_other = "{n} were left out, because another key may be recorded here for the same server."
+tgt_other = "跳过了 {n} 个，因为此处可能已为同一服务器记录了其他密钥。"
 draft = "machine"
 
 [msg.28bb523c2de3f222]
@@ -7460,6 +7491,11 @@ src = "“{name}” on {host} was stopped."
 tgt = "{host} 上的“{name}”已停止。"
 draft = "machine"
 
+[msg.44e539ba4a190307]
+src = "This session connects through another program (ProxyCommand), and the App Store edition can't start programs. A jump host, or a SOCKS or HTTP proxy, works instead."
+tgt = "此会话通过另一个程序（ProxyCommand）连接，而 App Store 版本无法启动程序。可以改用跳板主机，或者 SOCKS 或 HTTP 代理。"
+draft = "machine"
+
 [msg.44f1e6950d39538b]
 src = "Encrypted only"
 tgt = "仅加密"
@@ -8281,6 +8317,12 @@ src = "PROD: the remote stays signed in while you are away. Lock your own comput
 tgt = "PROD：你离开时，远程仍保持登录状态。离开时请锁定你自己的计算机。"
 draft = "machine"
 
+[msg.4b803bc08e6a5c09]
+ctx = "app menu"
+src = "Show All"
+tgt = "全部显示"
+draft = "machine"
+
 [msg.4b92fddcb955f25d]
 src = "↑↓ choose · ↩ open · F2 rename · Delete deletes."
 tgt = "↑↓ 选择 · ↩ 打开 · F2 重命名 · Delete 删除。"
@@ -9033,6 +9075,11 @@ src = "Compression"
 tgt = "压缩"
 draft = "machine"
 
+[msg.5259939e59252b99]
+src = "The App Store edition doesn't hand sessions to another app. To reach this desktop through an SSH server, start a tunnel and connect to its local port."
+tgt = "App Store 版本不会将会话交给其他应用。要通过 SSH 服务器访问此桌面，请启动隧道并连接到其本地端口。"
+draft = "machine"
+
 [msg.5275915c59260f68]
 src_one = "You're about to paste {n} line."
 src_other = "You're about to paste {n} lines."
@@ -9654,6 +9701,11 @@ src = "Each local tab keeps its own commands for the arrow-up key, and a workspa
 tgt = "每个本地标签页为上箭头键保留自己的命令，工作区或恢复的上次会话会将其带回。仅对新标签页生效。bash 可直接使用，除非您的 .bashrc 设置了 HISTFILE；zsh 和 tcsh 需要在启动文件中加入几行配置，可在此复制。其他 shell 仍使用同一份历史。命令以明文保存在数据文件夹中，可能包含您输入过的密码。在标签页中通过 su、sudo -E、tmux 或 screen 启动的 shell 可能写入同一文件。"
 draft = "machine"
 
+[msg.5748c2780681c1f4]
+src = "About this edition"
+tgt = "关于此版本"
+draft = "machine"
+
 [msg.574da7b071a9b688]
 src = "{source} import: {sessions}, {dup} already present, {skipped} skipped (session types not imported yet), {unsupported}."
 tgt = "{source} 导入：{sessions}，已有 {dup} 个，跳过 {skipped} 个（暂不导入的会话类型），{unsupported}。"
@@ -9839,6 +9891,12 @@ draft = "machine"
 [msg.58f30a833218d714]
 src = "Open with shared input"
 tgt = "以共享输入打开"
+draft = "machine"
+
+[msg.58f5e1051d65472d]
+ctx = "folders the user chose"
+src = "Forget them"
+tgt = "清除记录"
 draft = "machine"
 
 [msg.58f91a48db4304ce]
@@ -10204,6 +10262,11 @@ draft = "machine"
 [msg.5c570a314684289f]
 src = "user@bastion:22, user@inner   (in order)"
 tgt = "user@bastion:22, user@inner（按顺序）"
+draft = "machine"
+
+[msg.5c5afbdbb3720513]
+src = "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, Mosh, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
+tgt = "SSH、文件、RDP、VNC 和隧道都在这里。App Store 应用在 Apple 的沙盒中运行，因此此版本没有少数需要整台 Mac 的功能：本地终端、Mosh、X11 窗口以及您自己的外部程序。我们网站上的 MyXterm 也包含这些功能。两者都免费。"
 draft = "machine"
 
 [msg.5c5ba2bd4c473bf8]
@@ -10648,6 +10711,11 @@ src = 'Copied the address of "{name}".'
 tgt = "已复制“{name}”的地址。"
 draft = "machine"
 
+[msg.60caedececa7d0ed]
+src = "An app from the App Store sees only the folders you choose. Choose this one or another; MyXterm remembers it."
+tgt = "来自 App Store 的应用只能看到您选择的文件夹。请选择此文件夹或其他文件夹，MyXterm 会记住它。"
+draft = "machine"
+
 [msg.60ce23e9d74e90be]
 src_one = "Close “{name}” and {n} other host?"
 src_other = "Close “{name}” and {n} other hosts?"
@@ -10874,6 +10942,12 @@ draft = "machine"
 ctx = "status bar hint"
 src = "Sessions"
 tgt = "会话"
+draft = "machine"
+
+[msg.62e7d7a78c014c8f]
+ctx = "install kind"
+src = "Mac App Store"
+tgt = "Mac App Store"
 draft = "machine"
 
 [msg.62e867fa6d2ee1bc]
@@ -11105,6 +11179,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "colours of all terminals, colour, color, colors, scheme, palette, background, foreground, ansi, light, dark, theme"
 tgt = "所有终端的颜色, 颜色, 配色, 配色方案, 调色板, 背景, 前景, ansi, 浅色, 深色, 主题, colour, color, colors, scheme, palette, background, foreground, light, dark, theme"
+draft = "machine"
+
+[msg.64a2c4aed9070e7f]
+src = "MyXterm from the Mac App Store"
+tgt = "来自 Mac App Store 的 MyXterm"
 draft = "machine"
 
 [msg.64a75672b4d233f1]
@@ -12865,6 +12944,11 @@ src = "Save and insert the path"
 tgt = "保存并插入路径"
 draft = "machine"
 
+[msg.75840f96b6d04f07]
+src = "“{name}” is a terminal on this Mac, and the App Store edition doesn't have that."
+tgt = "“{name}”是这台 Mac 上的终端，App Store 版本没有此功能。"
+draft = "machine"
+
 [msg.75a4bf350c575a29]
 src = "Local shells can't be logged on Windows yet: their output isn't tapped."
 tgt = "Windows 上暂不支持记录本地 Shell 的日志：其输出尚未被截取。"
@@ -12947,6 +13031,11 @@ draft = "machine"
 [msg.7601d66f9040bb14]
 src = "For example:"
 tgt = "例如："
+draft = "machine"
+
+[msg.7606957b4a65a41a]
+src = "This session forwards your SSH agent, and the App Store edition can't do that. Turn agent forwarding off in the session; to reach a host behind this one, use a jump host."
+tgt = "此会话会转发您的 SSH 代理，而 App Store 版本无法做到这一点。请在会话中关闭代理转发；要访问此主机后面的主机，请使用跳板主机。"
 draft = "machine"
 
 [msg.76092a7b5f8ae83c]
@@ -13281,6 +13370,12 @@ src = "Waiting for the terminal to sign in"
 tgt = "正在等待终端登录"
 draft = "machine"
 
+[msg.78a3060b3d31a6e1]
+ctx = "app store edition"
+src = "Compare editions"
+tgt = "比较版本"
+draft = "machine"
+
 [msg.78cbeb4cb4b0821f]
 src = "Confirm closing live sessions"
 tgt = "关闭活动会话时确认"
@@ -13488,6 +13583,11 @@ draft = "machine"
 [msg.7ac860a4673608aa]
 src = "Enter: sign in · Esc: type it in the terminal instead"
 tgt = "Enter：登录 · Esc：改为在终端中输入"
+draft = "machine"
+
+[msg.7acc3eb685fb056c]
+src = "This folder wasn't taken: it holds the data of all your other apps. Choose a folder inside it, for example Documents or a project folder."
+tgt = "未采用此文件夹：其中包含您所有其他应用的数据。请选择其中的某个文件夹，例如“文稿”或某个项目文件夹。"
 draft = "machine"
 
 [msg.7ad043c6e9e58d8a]
@@ -13819,6 +13919,12 @@ src = "DNS"
 tgt = "DNS"
 draft = "machine"
 
+[msg.7db54b491a27fccf]
+ctx = "edition sheet"
+src = "Continue"
+tgt = "继续"
+draft = "machine"
+
 [msg.7db84bb728cd0a74]
 src = "Save & connect"
 tgt = "保存并连接"
@@ -13856,6 +13962,12 @@ draft = "machine"
 ctx = "host key card"
 src = "Fingerprint"
 tgt = "指纹"
+draft = "machine"
+
+[msg.7df8a62a47a4a17e]
+src_one = "{n} line can't be used."
+src_other = "{n} lines can't be used."
+tgt_other = "{n} 行无法使用。"
 draft = "machine"
 
 [msg.7e020eb02ee0f88c]
@@ -15100,6 +15212,12 @@ src = "Fonts you added"
 tgt = "您添加的字体"
 draft = "machine"
 
+[msg.8a677edebb7c6da8]
+src_one = "{n} SSH server key added."
+src_other = "{n} SSH server keys added."
+tgt_other = "已添加 {n} 个 SSH 服务器密钥。"
+draft = "machine"
+
 [msg.8a8a99bff66b39d4]
 ctx = "setting search words"
 src = "plus, +, new tab, tab strip, button, default, open, saved session, menu, drop-down"
@@ -16263,6 +16381,11 @@ src = "Reconnect this tab"
 tgt = "重新连接此标签页"
 draft = "machine"
 
+[msg.958bbe9293835d99]
+src = "The file wasn't read: {e}"
+tgt = "未能读取文件：{e}"
+draft = "machine"
+
 [msg.95966bdc7ae5782d]
 src = "User name"
 tgt = "用户名"
@@ -16903,6 +17026,11 @@ src = "Forget password"
 tgt = "忘记密码"
 draft = "machine"
 
+[msg.9ba2fade4da06cfb]
+src = "Coming from the MyXterm of our website? Save a backup there and restore it here, under Backups. The keys of SSH servers you agreed to are a file of their own, usually ~/.ssh/known_hosts. To reach that folder in the file window, press Cmd+Shift+G and type the path."
+tgt = "从我们网站的 MyXterm 迁移过来？请在那边保存一份备份，然后在此处的“备份”中恢复。您已同意的 SSH 服务器密钥保存在单独的文件中，通常是 ~/.ssh/known_hosts。要在文件窗口中打开该文件夹，请按 Cmd+Shift+G 并输入路径。"
+draft = "machine"
+
 [msg.9bbcfa0c1d885840]
 src = "Network, all interfaces: {down} received, {up} sent"
 tgt = "网络（所有接口）：接收 {down}，发送 {up}"
@@ -17007,6 +17135,12 @@ draft = "machine"
 ctx = "run plate"
 src = "canary"
 tgt = "金丝雀"
+draft = "machine"
+
+[msg.9cac6a9966ab2dce]
+ctx = "file dialog"
+src = "Use this file"
+tgt = "使用此文件"
 draft = "machine"
 
 [msg.9cb2556474362d04]
@@ -20883,6 +21017,11 @@ src = "Runs instead of the login shell, so leaving root ends the session. su ask
 tgt = "代替登录 Shell 运行，因此退出 root 即结束会话。su 询问 root 密码，sudo 询问你自己的密码，均在标签页中：请在那里输入。MyXterm 不会保存或发送该密码。两种 SSH 引擎均适用。"
 draft = "machine"
 
+[msg.bfabf305c0367a14]
+src = "Add SSH server keys from a file…"
+tgt = "从文件添加 SSH 服务器密钥…"
+draft = "machine"
+
 [msg.bfae3c600326fe7d]
 src = "Couldn't wait for the previous SSH tunnel to end."
 tgt = "无法等待上一个 SSH 隧道结束。"
@@ -21033,6 +21172,12 @@ draft = "machine"
 [msg.c0b570f73c6948d9]
 src = "Copied."
 tgt = "已复制。"
+draft = "machine"
+
+[msg.c0b6448eedfd327f]
+ctx = "tab menu"
+src = "Where is the local terminal?"
+tgt = "本地终端在哪里？"
 draft = "machine"
 
 [msg.c0c9f26af782608d]
@@ -21587,6 +21732,11 @@ draft = "machine"
 [msg.c53212c0b797196d]
 src = "Save reference"
 tgt = "保存引用"
+draft = "machine"
+
+[msg.c54a8133e9a16fc7]
+src = "This credential is read by a password manager's program, and the App Store edition can't start programs. Choose the system keychain and type the password once."
+tgt = "此凭据由密码管理器的程序读取，而 App Store 版本无法启动程序。请选择系统钥匙串并输入一次密码。"
 draft = "machine"
 
 [msg.c5519ea16349742c]
@@ -22608,6 +22758,12 @@ draft = "machine"
 ctx = "connection step"
 src = "shell"
 tgt = "shell"
+draft = "machine"
+
+[msg.cec0c77ad970dcd9]
+src_one = "{n} was here already."
+src_other = "{n} were here already."
+tgt_other = "{n} 个已存在。"
 draft = "machine"
 
 [msg.cec34c844881f0ea]
@@ -23824,6 +23980,11 @@ src = "Vendor values follow each vendor's console documentation."
 tgt = "厂商数值请参考各厂商的控制台文档。"
 draft = "machine"
 
+[msg.d8d8402ae0043435]
+src = "Hide MyXterm"
+tgt = "隐藏 MyXterm"
+draft = "machine"
+
 [msg.d911681673bffefd]
 src = "Keepalive (s)"
 tgt = "保活间隔（秒）"
@@ -24320,6 +24481,12 @@ draft = "machine"
 [msg.dd7e60ce586cfad8]
 src = "Can't start logging: {e}"
 tgt = "无法开始记录日志：{e}"
+draft = "machine"
+
+[msg.dd889156393ccada]
+src_one = "{n} file or folder you chose is remembered. If you forget it, MyXterm asks again after the next start."
+src_other = "{n} files and folders you chose are remembered. If you forget them, MyXterm asks again after the next start."
+tgt_other = "已记住您选择的 {n} 个文件和文件夹。清除记录后，MyXterm 会在下次启动后重新询问。"
 draft = "machine"
 
 [msg.dd8d4fc08a37406a]
@@ -25326,6 +25493,11 @@ src = "uploaded · {check}"
 tgt = "已上传 · {check}"
 draft = "machine"
 
+[msg.e63a1ff02443c42c]
+src = "X11 forwarding is not in the App Store edition, so this connection has no X11."
+tgt = "App Store 版本没有 X11 转发，因此此连接没有 X11。"
+draft = "machine"
+
 [msg.e63a84232838901b]
 src = "There's no private control-socket directory, so Files can't share the terminal's sign-in. The terminal works as usual."
 tgt = "没有私有的控制套接字目录，因此文件功能无法共享终端的登录。终端照常工作。"
@@ -26238,6 +26410,11 @@ draft = "machine"
 [msg.ed414d61d871ab37]
 src = "The help pages are in English for now."
 tgt = "帮助页面目前仅提供英文版。"
+draft = "machine"
+
+[msg.ed4185c4f88064de]
+src = "{why} Help > About this edition says more."
+tgt = "{why} 详情请参阅“帮助”>“关于此版本”。"
 draft = "machine"
 
 [msg.ed722721e901acc8]

@@ -323,12 +323,12 @@ impl TunnelsView {
         let builtin: Vec<Tunnel> = store
             .tunnels()
             .iter()
-            .filter(|t| t.autostart && t.engine == Engine::Builtin && !self.is_prod(&t.id))
+            .filter(|t| t.autostart && t.engine.here() == Engine::Builtin && !self.is_prod(&t.id))
             .cloned()
             .collect();
         for (id, carrier) in plan {
             if let (Ok(carrier), Some(t)) = (carrier, store.get(&id).cloned())
-                && t.engine == Engine::System
+                && t.engine.here() == Engine::System
                 && !self.is_prod(&id)
             {
                 let policy = self.reconnect(&id);
@@ -446,7 +446,7 @@ impl TunnelsView {
         }
         self.notice = None;
         self.refused = None;
-        let result = match t.engine {
+        let result = match t.engine.here() {
             Engine::System => match t.via.resolve(&self.sessions) {
                 Ok(carrier) => {
                     let policy = self.reconnect(id);
@@ -476,7 +476,7 @@ impl TunnelsView {
         let Some(t) = self.store.as_ref().ok().and_then(|s| s.get(id).cloned()) else {
             return;
         };
-        if t.engine != Engine::Builtin || self.builtin.is_running(id) {
+        if t.engine.here() != Engine::Builtin || self.builtin.is_running(id) {
             return;
         }
         if self.is_prod(id) && t.allow_lan && !self.prod_network_allowed {
@@ -684,7 +684,7 @@ impl TunnelsView {
             autostart: t.autostart,
             // An edit keeps the tunnel's engine (Fable M7); a new one follows the carrier until the user picks.
             engine: if editing_engine {
-                t.engine
+                t.engine.here()
             } else {
                 Engine::Builtin
             },
@@ -917,14 +917,12 @@ impl TunnelsView {
                     .cursor_pointer()
                     .hover(|s| s.bg(c(color::HOVER)))
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        let engine =
-                            this.sessions
-                                .iter()
-                                .find(|e| e.id == id)
-                                .map(|e| match e.ssh.engine {
-                                    myxterm_sessions::Engine::Builtin => Engine::Builtin,
-                                    myxterm_sessions::Engine::System => Engine::System,
-                                });
+                        let engine = this.sessions.iter().find(|e| e.id == id).map(|e| {
+                            match e.ssh.engine.here() {
+                                myxterm_sessions::Engine::Builtin => Engine::Builtin,
+                                myxterm_sessions::Engine::System => Engine::System,
+                            }
+                        });
                         if let Some(f) = this.form.as_mut() {
                             f.session = Some(id.clone());
                             f.other = false;
@@ -1099,15 +1097,17 @@ impl TunnelsView {
                 },
             )));
         }
-        d = d.child(row(
-            tr!(ctx = "tunnel form", "Sign in with"),
-            engines.into_any_element(),
-        ));
+        if !crate::edition::STORE {
+            d = d.child(row(
+                tr!(ctx = "tunnel form", "Sign in with"),
+                engines.into_any_element(),
+            ));
+        }
         let system_session = f
             .session
             .as_deref()
             .and_then(|id| self.sessions.iter().find(|e| e.id == id))
-            .is_some_and(|e| e.ssh.engine == myxterm_sessions::Engine::System);
+            .is_some_and(|e| e.ssh.engine.here() == myxterm_sessions::Engine::System);
         if f.engine == Engine::Builtin && system_session {
             d = d.child(row(
                 "",

@@ -7,6 +7,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+# The Mac App Store edition: macOS marks what a sandboxed app writes by itself.
+mac-app-store = []
+
 [dependencies]
 myxterm-terminal = { path = "../terminal" }
 # The ZMODEM state machines (sans-IO, heapless; MIT OR Apache-2.0). Pinned exactly: every bump is a reviewed diff

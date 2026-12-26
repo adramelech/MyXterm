@@ -1197,12 +1197,15 @@ impl FilesPanel {
         remember: bool,
         cx: &mut Context<Self>,
     ) {
-        let rx = cx.prompt_for_paths(PathPromptOptions {
-            files: false,
-            directories: true,
-            multiple: false,
-            prompt: Some(tr!(ctx = "file dialog", "Download here").into()),
-        });
+        let rx = crate::grants::pick(
+            PathPromptOptions {
+                files: false,
+                directories: true,
+                multiple: false,
+                prompt: Some(tr!(ctx = "file dialog", "Download here").into()),
+            },
+            cx,
+        );
         let fc = self.fc.clone();
         cx.spawn(async move |this, cx| {
             let picked = rx.await;

@@ -263,6 +263,7 @@ impl Render for AddMany {
         if !self.like_model {
             let kinds: Vec<_> = KINDS
                 .into_iter()
+                .filter(|k| crate::edition::has_kind(crate::edition::STORE, *k))
                 .map(|k| {
                     self.choice(
                         k.name(),

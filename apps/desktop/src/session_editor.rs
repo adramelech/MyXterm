@@ -1010,8 +1010,9 @@ fn kind_name(k: Kind) -> &'static str {
 }
 
 /// The type tiles, in display order.
-const KINDS: [Kind; 10] = [
+const KINDS: [Kind; KIND_COUNT] = [
     Kind::Ssh,
+    #[cfg(not(feature = "mac-app-store"))]
     Kind::Mosh,
     Kind::Telnet,
     Kind::Serial,
@@ -1020,8 +1021,12 @@ const KINDS: [Kind; 10] = [
     Kind::Ftp,
     Kind::S3,
     Kind::Web,
+    #[cfg(not(feature = "mac-app-store"))]
     Kind::Local,
 ];
+
+/// The App Store edition offers neither Mosh nor a local shell (`edition::has_kind`).
+const KIND_COUNT: usize = if crate::edition::STORE { 8 } else { 10 };
 
 const ENVIRONMENTS: [Option<&str>; 4] = [None, Some("prod"), Some("staging"), Some("lab")];
 
@@ -2084,7 +2089,7 @@ impl SessionEditor {
             no_auto_reconnect: base.ssh.no_auto_reconnect,
             ask_sign_in: base.ssh.ask_sign_in,
             no_monitor: base.ssh.no_monitor,
-            engine: base.ssh.engine,
+            engine: base.ssh.engine.here(),
             legacy: base.ssh.legacy,
             files_auto: base.files_auto,
             favorite: base.favorite,
@@ -2353,12 +2358,15 @@ impl SessionEditor {
 
     /// "Choose…" for the log folder: a folder inside the app log folder is kept relative.
     fn pick_log_folder(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: false,
-            directories: true,
-            multiple: false,
-            prompt: Some(tr!("Use folder").into()),
-        });
+        let rx = crate::grants::pick(
+            gpui::PathPromptOptions {
+                files: false,
+                directories: true,
+                multiple: false,
+                prompt: Some(tr!("Use folder").into()),
+            },
+            cx,
+        );
         let base = self.app_log.base_root().ok();
         cx.spawn_in(window, async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
@@ -3902,12 +3910,15 @@ impl SessionEditor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: false,
-            prompt: Some(prompt.into()),
-        });
+        let rx = crate::grants::pick(
+            gpui::PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: false,
+                prompt: Some(prompt.into()),
+            },
+            cx,
+        );
         cx.spawn_in(window, async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;
@@ -4071,15 +4082,18 @@ impl SessionEditor {
                         .gap_x_6()
                         .pl(px(162.0))
                         .child(self.checkbox(Check::Compress, self.compression, tr!("Compression"), None, |t| t.compression = !t.compression, cx))
-                        .child(self.checkbox(Check::X11, self.x11, tr!("X11 forwarding"), None, |t| t.x11 = !t.x11, cx))
-                        .child(self.checkbox(
+                        // In the App Store edition both can only be turned off (an imported session has them on).
+                        .when(!crate::edition::STORE || self.x11, |d| {
+                            d.child(self.checkbox(Check::X11, self.x11, tr!("X11 forwarding"), None, |t| t.x11 = !t.x11, cx))
+                        })
+                        .when(!crate::edition::STORE || self.agent, |d| d.child(self.checkbox(
                             Check::Agent,
                             self.agent,
                             tr!("Agent forwarding"),
                             Some(tr!("the remote host can use your keys while connected")),
                             |t| t.agent = !t.agent,
                             cx,
-                        ))
+                        )))
                         .child(self.checkbox(
                             Check::NoAutoReconnect,
                             self.no_auto_reconnect,
@@ -4090,7 +4104,7 @@ impl SessionEditor {
                         )),
                 )
                 .when(self.x11, |d| d.child(self.x11_group(cx)))
-                .child(
+                .when(!crate::edition::STORE, |d| d.child(
                     div()
                         .pl(px(162.0))
                         .pt_2()
@@ -4115,7 +4129,7 @@ impl SessionEditor {
                                 .text_color(c(color::TEXT_TERTIARY))
                                 .child(engine_hint(self.engine)),
                         ),
-                )
+                ))
                 .child(self.files_auto_choices(cx))
                 .child(Self::row(tr!("Forwards"), self.input(Field::Forwards), Some(forwards_hint())))
                 .child(self.legacy_group(cx)))
@@ -5267,7 +5281,7 @@ impl SessionEditor {
                 (ProxyMode::Socks5, "SOCKS5"),
                 (ProxyMode::Http, "HTTP CONNECT"),
                 (ProxyMode::Command, tr!("Command")),
-            ],
+            ][..if crate::edition::STORE { 3 } else { 4 }],
             self.proxy_mode,
             |t, m| t.proxy_mode = m,
             cx,
@@ -5632,12 +5646,15 @@ impl SessionEditor {
     }
 
     fn choose_picture(&mut self, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: false,
-            prompt: Some(tr!(ctx = "file dialog", "Use this image").into()),
-        });
+        let rx = crate::grants::pick(
+            gpui::PathPromptOptions {
+                files: true,
+                directories: false,
+                multiple: false,
+                prompt: Some(tr!(ctx = "file dialog", "Use this image").into()),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;

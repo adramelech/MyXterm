@@ -664,12 +664,15 @@ impl Workspace {
 
     /// "Choose…": the system folder picker fills the field (and so the setting).
     fn choose_download_folder(&mut self, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: false,
-            directories: true,
-            multiple: false,
-            prompt: Some(tr!(ctx = "file dialog", "Use this folder").into()),
-        });
+        let rx = crate::grants::pick(
+            gpui::PathPromptOptions {
+                files: false,
+                directories: true,
+                multiple: false,
+                prompt: Some(tr!(ctx = "file dialog", "Use this folder").into()),
+            },
+            cx,
+        );
         cx.spawn(async move |this, cx| {
             if let Ok(Ok(Some(mut paths))) = rx.await
                 && !paths.is_empty()

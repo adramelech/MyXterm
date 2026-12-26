@@ -726,6 +726,17 @@ fn linux_text_app() -> Option<String> {
 /// Opens `file` in a text editor ([`editor_argv`]) and returns once it started (the editor runs on its own; a thread
 /// reaps it). Blocks briefly (Linux asks `xdg-mime`): call it off the UI thread.
 pub fn open_in_editor(setting: &str, file: &std::path::Path) -> Result<(), String> {
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    {
+        let _ = setting; // a program's name: the sandbox starts none
+        myxterm_mac_sandbox::open_as_text(file)
+    }
+    #[cfg(not(all(target_os = "macos", feature = "mac-app-store")))]
+    open_in_program(setting, file)
+}
+
+#[cfg_attr(feature = "mac-app-store", allow(dead_code))]
+fn open_in_program(setting: &str, file: &std::path::Path) -> Result<(), String> {
     let os = EditorOs::current();
     let text_app = if os == EditorOs::Linux && setting.trim().is_empty() {
         linux_text_app()

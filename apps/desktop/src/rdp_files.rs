@@ -127,6 +127,10 @@ pub fn finish_part(part: &Path, dir: &Path, name: &str) -> std::io::Result<PathB
 /// Marks a saved file as downloaded content, as a browser would (R1 B10): the macOS quarantine attribute, the
 /// Windows Zone.Identifier stream. Linux has no equivalent. Best effort: a failure doesn't fail the save.
 pub fn mark_downloaded(path: &Path) {
+    // macOS marks every file a sandboxed app writes by itself, and refuses the app's own mark.
+    if crate::edition::STORE {
+        return;
+    }
     #[cfg(target_os = "macos")]
     {
         let secs = SystemTime::now()
@@ -263,7 +267,9 @@ pub fn put_files_on_clipboard(paths: &[PathBuf]) -> Result<(), String> {
     if paths.is_empty() {
         return Err(tr!("no files").into());
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    return myxterm_mac_sandbox::files_to_clipboard(paths);
+    #[cfg(all(target_os = "macos", not(feature = "mac-app-store")))]
     {
         // A JS array bridged with `$()`: an NSMutableArray built in JXA put only its first URL on the pasteboard
         // (seen live with two files, 2026-11-29). The item count is checked so a short write is an error.

@@ -69,7 +69,7 @@ const MENU_GROUPS: &[&[&str]] = &[
     // Help
     &["a-help", "a-shortcuts", "a-change-keys", "a-my-data"],
     &["a-notices", "a-updates", "a-check-updates"],
-    &["a-about"],
+    &["a-edition", "a-about"],
 ];
 
 /// The group of a menu row; `None` for a command [`MENU_GROUPS`] doesn't know.
@@ -1181,6 +1181,20 @@ pub fn commands() -> Vec<Cmd> {
     if !crate::platform::IS_MAC {
         v.retain(|c| c.id != "a-xquartz");
     }
+    v.retain(|c| crate::edition::has_command(crate::edition::STORE, c.id));
+    if crate::edition::STORE {
+        let about = v.iter().position(|c| c.id == "a-about").unwrap_or(v.len());
+        v.insert(
+            about,
+            c!(
+                "a-edition",
+                HELP,
+                "info",
+                tr!("About this edition"),
+                AboutEdition
+            ),
+        );
+    }
     v
 }
 
@@ -1305,7 +1319,11 @@ pub struct WorkspaceRow {
 /// The curated commands of the empty state (design review R3 P1), in this order.
 pub const EMPTY_COMMANDS: [&str; 6] = [
     "a-new",
-    "a-local",
+    if crate::edition::STORE {
+        "a-connect"
+    } else {
+        "a-local"
+    },
     "a-split-r",
     "a-files",
     "a-find",
@@ -2462,7 +2480,7 @@ mod tests {
         for id in MENU_GROUPS.iter().copied().flatten() {
             assert!(seen.insert(id), "{id} twice");
             assert!(
-                rows.contains(id) || ["a-xquartz", "a-settings"].contains(id),
+                rows.contains(id) || ["a-xquartz", "a-settings", "a-edition"].contains(id),
                 "{id} is no menu row"
             );
         }

@@ -63,6 +63,11 @@ const TOOLS: [(Tool, ToolName, &str); 6] = [
 ];
 
 impl Tool {
+    /// The App Store edition has no traceroute (a program the sandbox refuses) and doesn't list other programs' ports.
+    fn here(self) -> bool {
+        !(crate::edition::STORE && matches!(self, Tool::Trace | Tool::Sockets))
+    }
+
     fn index(self) -> usize {
         self as usize
     }
@@ -1155,6 +1160,9 @@ impl Render for NettoolsView {
                 color::APP
             }));
         for (i, (tool, label, icon_name)) in TOOLS.iter().copied().enumerate() {
+            if !tool.here() {
+                continue;
+            }
             let on = self.tool == tool;
             let busy = self.states[i].run.is_some();
             segments = segments.child(

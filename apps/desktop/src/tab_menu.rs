@@ -142,6 +142,8 @@ pub(crate) enum Section {
 /// A row's action.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Action {
+    /// The App Store edition only: why there is no local terminal.
+    WhereIsLocal,
     /// A cold tab: connect it (its own deliberate act; PROD included).
     ConnectTab,
     Reconnect,
@@ -951,6 +953,9 @@ pub(crate) fn strip_rows(closed: usize, admin: Option<Result<(), &'static str>>)
             1,
         )
     }];
+    if crate::edition::STORE {
+        out.clear();
+    }
     if let Some(admin) = admin {
         out.push(Row {
             enabled: admin,
@@ -1009,6 +1014,15 @@ pub(crate) fn plus_rows(
 ) -> Vec<Row> {
     let mut out = strip_rows(0, admin);
     out.retain(|r| r.action != Action::ReopenClosed);
+    if crate::edition::STORE {
+        // Where a user of another terminal looks first; it leads to the sentence in About.
+        out.push(row(
+            Action::WhereIsLocal,
+            tr!(ctx = "tab menu", "Where is the local terminal?"),
+            "w",
+            1,
+        ));
+    }
     for (i, (name, k)) in sessions.iter().zip(PLUS_KEYS).enumerate() {
         let n = u8::try_from(i).unwrap_or(u8::MAX);
         out.push(match name {

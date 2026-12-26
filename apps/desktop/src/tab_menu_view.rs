@@ -838,6 +838,10 @@ impl Workspace {
                 let set = self.in_strip_of(i, |n, j, h| tab_menu::right_of(n, j, h));
                 self.request_close(set, window, cx);
             }
+            (Action::WhereIsLocal, _) => {
+                self.give_focus_back(window, cx);
+                self.open_edition(None, window, cx);
+            }
             (Action::NewLocal, _) => {
                 self.menu_return = None;
                 self.open_local(window, cx);

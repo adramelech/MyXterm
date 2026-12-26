@@ -379,6 +379,10 @@ pub struct VncView {
     /// The saved SSH session the entry tunnels through, as the workspace has it now (its environment counts:
     /// review VNC-TUNNEL-R1 M8).
     via_entry: Option<Entry>,
+    /// The saved sessions of its jump hosts (their key files; only where the built-in engine carries the tunnel).
+    via_jumps: Vec<Entry>,
+    /// How the built-in engine carries this attempt; `None`: the system's ssh does.
+    way: Option<crate::ssh_inside::Way>,
     /// This attempt's SSH carrier (checked after the PROD arm) and the names its cards use; `None` on a direct
     /// route. Kept for retries like `via`.
     carrier: Option<SshVia>,
@@ -491,6 +495,14 @@ pub struct VncView {
 }
 
 impl EventEmitter<VncEvent> for VncView {}
+
+fn cant_start_tunnel(e: &std::io::Error) -> Card {
+    ended_card(
+        tr!("SSH tunnel failed"),
+        tr!("Couldn't start the tunnel: {e}", e = e),
+        &[Button::Reconnect, Button::Close],
+    )
+}
 
 /// Closing the tab: the helper is asked to disconnect first (it releases held keys), then ssh gets the clean end on
 /// its own thread (review VNC-TUNNEL-R1 M6), so the key releases reach the server as on a direct route.
@@ -613,6 +625,8 @@ impl VncView {
             via: None,
             path: policy::Path::Direct,
             via_entry: None,
+            via_jumps: Vec::new(),
+            way: None,
             carrier: None,
             names: None,
             tunnel: None,
@@ -1012,6 +1026,11 @@ impl VncView {
     }
 
     /// The system OpenSSH client (tests: their fake, never the real one).
+    /// The saved sessions of the tunnel session's jump hosts.
+    pub(crate) fn set_jumps(&mut self, jumps: Vec<Entry>) {
+        self.via_jumps = jumps;
+    }
+
     fn ssh_program(&self) -> Option<PathBuf> {
         #[cfg(test)]
         if let Dial::Fake(_) = self.dial {
@@ -1080,32 +1099,11 @@ impl VncView {
         if matches!(self.dial, Dial::Engine) && myxterm_vnc::engine_path().is_none() {
             return Err(engine_missing_card());
         }
-        let program = self
-            .ssh_program()
-            .ok_or_else(|| policy::tunnel_card(TunnelEnd::SshMissing, &names))?;
-        let cant = |m: String| {
-            ended_card(
-                tr!(ctx = "card title", "Can't connect"),
-                tr!("{m}. Edit the session.", m = m),
-                &[Button::EditSession, Button::Close],
-            )
+        let child = match &self.way {
+            Some(way) => crate::ssh_inside::open(way, &self.host, self.port)
+                .map_err(|e| cant_start_tunnel(&e))?,
+            None => self.start_ssh(carrier, &names)?,
         };
-        let known =
-            myxterm_tunnels::stdio::known_hosts_option().map_err(|e| cant(e.to_string()))?;
-        let args =
-            myxterm_tunnels::stdio::stdio_args(carrier, &self.host, self.port, known.as_deref())
-                .map_err(|e| cant(e.to_string()))?;
-        let child = myxterm_tunnels::stdio::spawn_stdio(&program, &args).map_err(|e| {
-            if e.kind() == std::io::ErrorKind::NotFound {
-                policy::tunnel_card(TunnelEnd::SshMissing, &names)
-            } else {
-                ended_card(
-                    tr!("SSH tunnel failed"),
-                    tr!("Couldn't start ssh: {e}", e = e),
-                    &[Button::Reconnect, Button::Close],
-                )
-            }
-        })?;
         let (pipe, relay) = match self.spawn_relayed(request) {
             Ok(p) => p,
             Err(card) => {
@@ -1123,14 +1121,42 @@ impl VncView {
                 let _ = wake.unbounded_send(());
             }),
         )
-        .map_err(|e| {
-            ended_card(
-                tr!("SSH tunnel failed"),
-                tr!("Couldn't start the tunnel: {e}", e = e),
-                &[Button::Reconnect, Button::Close],
-            )
-        })?;
+        .map_err(|e| cant_start_tunnel(&e))?;
         Ok((pipe, tunnel))
+    }
+
+    /// The system's `ssh -W` to this tab's address.
+    fn start_ssh(
+        &self,
+        carrier: &SshVia,
+        names: &TunnelNames,
+    ) -> Result<myxterm_tunnels::stdio::StdioChild, Card> {
+        let program = self
+            .ssh_program()
+            .ok_or_else(|| policy::tunnel_card(TunnelEnd::SshMissing, names))?;
+        let cant = |m: String| {
+            ended_card(
+                tr!(ctx = "card title", "Can't connect"),
+                tr!("{m}. Edit the session.", m = m),
+                &[Button::EditSession, Button::Close],
+            )
+        };
+        let known =
+            myxterm_tunnels::stdio::known_hosts_option().map_err(|e| cant(e.to_string()))?;
+        let args =
+            myxterm_tunnels::stdio::stdio_args(carrier, &self.host, self.port, known.as_deref())
+                .map_err(|e| cant(e.to_string()))?;
+        myxterm_tunnels::stdio::spawn_stdio(&program, &args).map_err(|e| {
+            if e.kind() == std::io::ErrorKind::NotFound {
+                policy::tunnel_card(TunnelEnd::SshMissing, names)
+            } else {
+                ended_card(
+                    tr!("SSH tunnel failed"),
+                    tr!("Couldn't start ssh: {e}", e = e),
+                    &[Button::Reconnect, Button::Close],
+                )
+            }
+        })
     }
 
     /// Starts a tunnelled attempt now.
@@ -1286,6 +1312,7 @@ impl VncView {
             // retries. Whether that session may carry the tunnel is checked after the PROD arm (M4).
             self.via = None;
             self.carrier = None;
+            self.way = None;
             self.names = None;
             if let Some(v) = self.via_now() {
                 let ssh = via_addr(&v.host, v.port.unwrap_or(22));
@@ -1360,6 +1387,20 @@ impl VncView {
                 Ok(carrier) => self.carrier = Some(carrier),
                 Err(end) => {
                     self.end_tunnel(end, &[], cx);
+                    cx.notify();
+                    return;
+                }
+            }
+            let way = (self.via_now()).map(|v| crate::ssh_inside::way(v, &self.via_jumps));
+            match way.transpose() {
+                Ok(way) => self.way = way.flatten(),
+                Err(m) => {
+                    let card = ended_card(
+                        tr!(ctx = "card title", "Can't connect"),
+                        tr!("{m}. Edit the session.", m = m),
+                        &[Button::EditSession, Button::Close],
+                    );
+                    self.end(card, None, cx);
                     cx.notify();
                     return;
                 }

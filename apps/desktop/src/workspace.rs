@@ -98,7 +98,7 @@ use crate::help_view::HelpAt;
 pub(crate) use sidebar_tree::folders_n;
 #[path = "status_monitor.rs"]
 mod status_monitor;
-pub(crate) use drop_terminal::SWITCH as DROP_SWITCH;
+pub(crate) use drop_terminal::{SETTING as DROP_SETTING, SWITCH as DROP_SWITCH};
 #[path = "strips.rs"]
 pub(crate) mod strips;
 #[path = "sync_page.rs"]
@@ -128,6 +128,8 @@ mod conn_details_view;
 mod containers_view;
 #[path = "desktop_shortcut.rs"]
 mod desktop_shortcut;
+#[path = "edition_sheet.rs"]
+mod edition_sheet;
 #[path = "external_tools.rs"]
 mod external_tools;
 #[path = "folder_menu.rs"]
@@ -1163,6 +1165,8 @@ pub struct Workspace {
     title_from: myxterm_sessions::terminal::TabTitle,
     /// The one-time "running as administrator" note was shown (issue #360 M6).
     elevated_note_shown: bool,
+    /// The App Store edition's window was shown at a first start (MAS-001).
+    edition_note_shown: bool,
     /// The AI agents master switch (MCP-001); acted on only with the `agents` feature.
     agents_enabled: bool,
     /// Agent tabs and the requests waiting in them (MCP-001 step 3c).
@@ -1682,6 +1686,7 @@ impl Workspace {
             tab_width: settings.tab_width,
             title_from: settings.tab_title,
             elevated_note_shown: settings.elevated_note_shown,
+            edition_note_shown: settings.edition_note_shown,
             agents_enabled: settings.agents_enabled,
             #[cfg(feature = "agents")]
             agents: Default::default(),
@@ -1949,6 +1954,9 @@ impl Workspace {
             // administrator note above goes first; this waits for the next start then.
             ws.offer_language(cx);
         }
+        if !demo {
+            ws.offer_edition(window, cx);
+        }
         // Layout checks (like MYXTERM_WINDOW): MYXTERM_OPEN=updates opens the Updates tab at start, and
         // MYXTERM_OPEN=updates-sheet also its restart sheet. UI only: nothing is checked, downloaded or installed.
         match std::env::var("MYXTERM_OPEN").as_deref() {
@@ -1957,6 +1965,7 @@ impl Workspace {
             Ok("run-on") => ws.open_run_on(window, cx),
             // The About page (its app icon is checked in dark, light and high contrast).
             Ok("about") => ws.open_about(window, cx),
+            Ok("edition") => ws.open_edition(None, window, cx),
             Ok("help") => ws.open_help(HelpAt::Pages, window, cx),
             Ok("licences") => ws.open_help(HelpAt::Licences, window, cx),
             // Settings (B45: its rows at every interface size, with MYXTERM_UI_SCALE and MYXTERM_WINDOW);
@@ -1989,6 +1998,10 @@ impl Workspace {
     }
 
     fn open_local(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if crate::edition::STORE {
+            // A new tab there is a new connection.
+            return self.open_palette_with(connect_placeholder(), "", window, cx);
+        }
         // Login shell on Unix (profile and PATH load), PowerShell on Windows: see platform::local_shell.
         let cmd = local_command(None);
         self.open_terminal(
@@ -2009,6 +2022,10 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if let Some(why) = crate::edition::refusal(crate::edition::STORE, entry) {
+            self.open_edition(Some(why), window, cx);
+            return;
+        }
         if !entry.id.is_empty() {
             crate::app_settings::push_recent(&mut self.recent, &entry.id);
             self.save_settings();
@@ -2845,6 +2862,9 @@ impl Workspace {
         if entry.kind != Kind::Rdp {
             return RdpOpen::SystemClient;
         }
+        if crate::edition::STORE {
+            return RdpOpen::Tab;
+        }
         rdp_opens_in_tab(
             entry.desktop.embed,
             self.rdp_client,
@@ -2886,6 +2906,9 @@ impl Workspace {
     /// outcome (or the PROD confirmation request) as a banner notice. A system client that turns out not to exist
     /// hands an RDP session back to a tab (`on_no_system_client`).
     fn open_remote_desktop(&mut self, entry: &Entry, window: &mut Window, cx: &mut Context<Self>) {
+        if entry.kind == Kind::Vnc && crate::edition::STORE {
+            return self.open_vnc_tab(entry, window, cx);
+        }
         if entry.kind == Kind::Vnc {
             match vnc_opens_in_tab(
                 entry.desktop.embed,
@@ -2972,7 +2995,12 @@ impl Workspace {
         }
         // The tunnel session, looked up now and again at every edit (its environment counts: review VNC-TUNNEL-R1 M8).
         let via = self.vnc_via(entry).cloned();
-        let view = cx.new(|cx| crate::vnc_view::VncView::new(entry, via.as_ref(), window, cx));
+        let jumps = (via.as_ref()).map_or_else(Vec::new, |v| self.jump_sessions_of(v));
+        let view = cx.new(|cx| {
+            let mut v = crate::vnc_view::VncView::new(entry, via.as_ref(), window, cx);
+            v.set_jumps(jumps);
+            v
+        });
         let last = self.watch_last(&view, &entry.id, crate::vnc_view::VncView::link_now, cx);
         self._subs.push(last);
         let sub = self.hub_subscribe(
@@ -3087,6 +3115,10 @@ impl Workspace {
     /// counts as leaving the app even where none turns out to be installed. The background queue never opens such
     /// a session (see [`crate::cold::Exclusion::SystemClient`]).
     pub(crate) fn desktop_leaves_app(&self, entry: &Entry) -> bool {
+        // The App Store edition has no other client: only what its own tab can't carry stays behind.
+        if crate::edition::STORE {
+            return entry.kind == Kind::Rdp && crate::rdp_view::tab_supported(entry).is_err();
+        }
         if entry.kind == Kind::Vnc {
             return vnc_opens_in_tab(
                 entry.desktop.embed,
@@ -3107,6 +3139,13 @@ impl Workspace {
     /// The system client launcher (SESS-111), also the "Open in system client" fallback of an RDP tab.
     /// `tab_fallback`: an RDP session no system client can open comes back as a MyXterm tab.
     fn open_in_system_client(&mut self, entry: &Entry, tab_fallback: bool, cx: &mut Context<Self>) {
+        if crate::edition::STORE {
+            self.info = Some(crate::edition::see_more(
+                crate::edition::no_other_app().into(),
+            ));
+            cx.notify();
+            return;
+        }
         let via = entry
             .desktop
             .tunnel_via
@@ -6300,12 +6339,38 @@ impl Workspace {
         crate::telnet_via::of(e, &self.via_session_of(e))
     }
 
-    /// The saved session `e` names as its way in.
+    /// The saved session `e` names as its way in, and those of its jump hosts (for their key files).
     fn via_session_of(&self, e: &Entry) -> Vec<Entry> {
-        (e.desktop.tunnel_via.as_deref())
-            .and_then(|id| self.entry_by_id(id))
+        let Some(v) = (e.desktop.tunnel_via.as_deref()).and_then(|id| self.entry_by_id(id)) else {
+            return Vec::new();
+        };
+        let mut all = vec![v.clone()];
+        all.extend(self.jump_sessions_of(v));
+        all
+    }
+
+    /// The saved SSH sessions at the addresses of `v`'s jump hosts.
+    fn jump_sessions_of(&self, v: &Entry) -> Vec<Entry> {
+        let Some(jump) = v.jump.as_deref().filter(|j| !j.trim().is_empty()) else {
+            return Vec::new();
+        };
+        let hosts: Vec<&str> = (jump.split(','))
+            .map(|h| h.rsplit_once('@').map_or(h, |(_, h)| h).trim())
+            .collect();
+        let at = |e: &Entry| {
+            let host = e.host.trim();
+            !host.is_empty()
+                && hosts.iter().any(|h| {
+                    h.strip_prefix('[')
+                        .unwrap_or(h)
+                        .get(..host.len())
+                        .is_some_and(|s| s.eq_ignore_ascii_case(host))
+                })
+        };
+        (self.store.iter().flat_map(|s| s.entries()))
+            .chain(&self.imported)
+            .filter(|e| e.kind == Kind::Ssh && e.id != v.id && at(e))
             .cloned()
-            .into_iter()
             .collect()
     }
 
@@ -7794,6 +7859,9 @@ impl Workspace {
                 cx.stop_propagation();
             }))
             .on_action(cx.listener(|ws, _: &NewTab, window, cx| ws.open_local(window, cx)))
+            .on_action(
+                cx.listener(|ws, _: &AboutEdition, window, cx| ws.open_edition(None, window, cx)),
+            )
             .on_action(cx.listener(|ws, _: &CloseTab, window, cx| {
                 // Split tab: close the focused pane; otherwise the tab.
                 let ti = ws.active_in(window);
@@ -8489,6 +8557,16 @@ fn quit_app(cx: &mut App) {
 struct HubGlobal(gpui::WeakEntity<Workspace>);
 
 impl gpui::Global for HubGlobal {}
+
+/// The Mac App Store edition: why a picked folder was not taken (review M4).
+#[cfg(feature = "mac-app-store")]
+pub(crate) fn say_too_wide(cx: &mut App) {
+    if let Some(hub) = cx.try_global::<HubGlobal>().and_then(|h| h.0.upgrade()) {
+        hub.update(cx, |ws, cx| {
+            ws.push_lasting_toast(crate::edition::too_wide().to_owned(), cx)
+        });
+    }
+}
 
 /// Issue #342 (Fable M-2): Quit that no workspace element handled. GPUI sends an action to the window's root when the
 /// focused element isn't drawn, and the root of a detached window isn't the workspace's element, so the app-level
@@ -9546,16 +9624,18 @@ impl Workspace {
                             ws.open_editor(None, Vec::new(), window, cx)
                         })),
                     )
-                    .child(
-                        Self::action_tile(
-                            "first-local",
-                            "terminal",
-                            tr!(ctx = "hosts first run tile", "Local terminal"),
-                            shell_name(),
-                            true,
+                    .when(!crate::edition::STORE, |d| {
+                        d.child(
+                            Self::action_tile(
+                                "first-local",
+                                "terminal",
+                                tr!(ctx = "hosts first run tile", "Local terminal"),
+                                shell_name(),
+                                true,
+                            )
+                            .on_click(cx.listener(|ws, _, window, cx| ws.open_local(window, cx))),
                         )
-                        .on_click(cx.listener(|ws, _, window, cx| ws.open_local(window, cx))),
-                    ),
+                    }),
             )
             .into_any_element()
     }
@@ -10852,6 +10932,7 @@ impl Workspace {
             tab_width: self.tab_width,
             tab_title: self.title_from,
             elevated_note_shown: self.elevated_note_shown,
+            edition_note_shown: self.edition_note_shown,
             agents_enabled: self.agents_enabled,
             ui_scale: self.ui_scale,
             ui_language: self.ui_language.clone(),
@@ -13703,7 +13784,11 @@ impl Workspace {
         }
         // The whole edited session: Reconnect in an open VNC tab dials the new host, port and Require TLS.
         for (view, entry, via) in vnc_desktops {
-            view.update(cx, |v, cx| v.set_entry(&entry, via.as_ref(), cx));
+            let jumps = (via.as_ref()).map_or_else(Vec::new, |v| self.jump_sessions_of(v));
+            view.update(cx, |v, cx| {
+                v.set_jumps(jumps);
+                v.set_entry(&entry, via.as_ref(), cx)
+            });
         }
         // A web tab's name, class and user follow the session; its address only while no page is loaded.
         for (view, entry) in webs {

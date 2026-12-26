@@ -59,6 +59,16 @@ pub fn control_dir_candidates(
     }
     v.push(data_dir.join("run"));
     v.push(temp.join(format!("myxterm-{uid}")));
+    // The Mac App Store edition: both folders above lie deep in the app's container, where a path is too long for a
+    // socket. `<container>/Data/s` is the shortest place the app may write to.
+    if cfg!(target_os = "macos")
+        && let Some(data) = data_dir.ancestors().find(|a| {
+            a.ends_with("Data")
+                && (a.ancestors().nth(2)).is_some_and(|c| c.ends_with("Library/Containers"))
+        })
+    {
+        v.push(data.join("s"));
+    }
     v
 }
 

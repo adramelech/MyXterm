@@ -139,6 +139,9 @@ fn table() -> Vec<Proc> {
 
 #[cfg(all(unix, not(target_os = "linux")))]
 fn table() -> Vec<Proc> {
+    if crate::edition::STORE {
+        return Vec::new(); // no shell of ours to ask about
+    }
     let Ok(out) = std::process::Command::new("/bin/ps")
         .args(["-A", "-o", "pid=,pgid=,tpgid=,comm="])
         .stdin(std::process::Stdio::null())

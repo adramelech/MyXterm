@@ -7,6 +7,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+# The Mac App Store edition: a terminal of a program on this computer is refused with a sentence, never tried.
+mac-app-store = []
+
 [dependencies]
 # SIMD byte search for the OSC 7 fast path on the PTY hot path (already in the lockfile).
 memchr = "2"

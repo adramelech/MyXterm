@@ -336,8 +336,18 @@ fn dirs_home() -> Option<PathBuf> {
     crate::platform::home_dir()
 }
 
+/// The App Store edition reads no password from another program: an imported credential of that kind says so.
+fn password_program() -> &'static str {
+    tr!(
+        "This credential is read by a password manager's program, and the App Store edition can't start programs. Choose the system keychain and type the password once."
+    )
+}
+
 /// One line about how each provider unlocks, shown under the source chips.
 fn provider_note(kind: ProviderKind) -> String {
+    if crate::edition::STORE {
+        return password_program().into();
+    }
     if !external::SUPPORTED {
         return tr!(
             "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
@@ -948,9 +958,11 @@ impl CredentialsView {
         }
         form.show_cli = false;
         if !external::SUPPORTED {
-            form.test = TestState::Done(Err(TestError::plain(tr!(
-                "Password managers are not available on Windows yet."
-            ))));
+            form.test = TestState::Done(Err(TestError::plain(if crate::edition::STORE {
+                password_program()
+            } else {
+                tr!("Password managers are not available on Windows yet.")
+            })));
             cx.notify();
             return;
         }
@@ -1860,24 +1872,26 @@ impl CredentialsView {
                             tr!("Stored in system keychain"),
                             cx,
                         ))
-                        .child(source_chip(
-                            Some(ProviderKind::OnePassword),
-                            "1Password",
-                            "1Password", // l10n: not-ui product name
-                            cx,
-                        ))
-                        .child(source_chip(
-                            Some(ProviderKind::Bitwarden),
-                            "Bitwarden", // l10n: not-ui element id
-                            "Bitwarden", // l10n: not-ui product name
-                            cx,
-                        ))
-                        .child(source_chip(
-                            Some(ProviderKind::KeePassXc),
-                            "KeePassXC",
-                            "KeePassXC", // l10n: not-ui product name
-                            cx,
-                        ))
+                        .when(!crate::edition::STORE, |d| {
+                            d.child(source_chip(
+                                Some(ProviderKind::OnePassword),
+                                "1Password",
+                                "1Password", // l10n: not-ui product name
+                                cx,
+                            ))
+                            .child(source_chip(
+                                Some(ProviderKind::Bitwarden),
+                                "Bitwarden", // l10n: not-ui element id
+                                "Bitwarden", // l10n: not-ui product name
+                                cx,
+                            ))
+                            .child(source_chip(
+                                Some(ProviderKind::KeePassXc),
+                                "KeePassXC",
+                                "KeePassXC", // l10n: not-ui product name
+                                cx,
+                            ))
+                        })
                         .into_any_element(),
                 ))
                 .when_some(form.source, |d, k| {

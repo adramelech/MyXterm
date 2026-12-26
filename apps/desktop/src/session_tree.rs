@@ -377,9 +377,11 @@ pub fn rows(ix: &Index, o: &ViewOpts<'_>) -> Vec<Row> {
     // local shell is looked for.
     let locals = ix.local.iter().copied().filter(|e| is_hit(*e));
     let local_count = locals.clone().count() as u32;
-    if o.local || local_count > 0 {
-        out.push(Row::Group(Group::Local, local_count + u32::from(o.local)));
-        if o.local {
+    // The App Store edition has no shell of its own to offer; saved ones stay listed and say why they don't open.
+    let shell = o.local && !crate::edition::STORE;
+    if shell || local_count > 0 {
+        out.push(Row::Group(Group::Local, local_count + u32::from(shell)));
+        if shell {
             out.push(Row::Local);
         }
         out.extend(locals.map(|entry| Row::LocalSaved { entry }));

@@ -3160,6 +3160,58 @@ impl Workspace {
                         .text_color(c(color::TEXT_SECONDARY))
                         .child(crate::about::data_location()),
                 )
+                .when(crate::edition::STORE, |d| {
+                    d.child(
+                        div()
+                            .text_size(px(size::UI_SECONDARY))
+                            .text_color(c(color::TEXT_SECONDARY))
+                            .child(crate::edition::about()),
+                    )
+                    .child(
+                        Self::button("set-edition", "", tr!("About this edition"), false).on_click(
+                            cx.listener(|ws, _, window, cx| ws.open_edition(None, window, cx)),
+                        ),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(size::UI_SECONDARY))
+                            .text_color(c(color::TEXT_SECONDARY))
+                            .child(crate::edition::moving()),
+                    )
+                    .child(
+                        Self::button(
+                            "set-bring-hosts",
+                            "",
+                            tr!(button, "Add SSH server keys from a file…"),
+                            false,
+                        )
+                        .on_click(cx.listener(|ws, _, _, cx| ws.bring_known_hosts(cx))),
+                    )
+                    .when(crate::grants::count() > 0, |d| {
+                        d.child(
+                            div()
+                                .text_size(px(size::UI_SECONDARY))
+                                .text_color(c(color::TEXT_SECONDARY))
+                                .child(trn!(
+                                    n = crate::grants::count(),
+                                    one = "{n} file or folder you chose is remembered. If you forget it, MyXterm asks again after the next start.",
+                                    other = "{n} files and folders you chose are remembered. If you forget them, MyXterm asks again after the next start."
+                                )),
+                        )
+                        .child(
+                            Self::button(
+                                "set-forget-folders",
+                                "",
+                                tr!(button, ctx = "folders the user chose", "Forget them"),
+                                false,
+                            )
+                            .on_click(cx.listener(|_, _, _, cx| {
+                                crate::grants::forget_all();
+                                cx.notify();
+                            })),
+                        )
+                    })
+                })
                 .when_some(myxterm_paths::layout().read_only(), |d, why| {
                     d.child(
                         div()
@@ -3578,8 +3630,9 @@ impl Workspace {
     /// recent saved sessions, plus the chosen one if it isn't among them).
     fn plus_opens_control(&self, enabled: bool, cx: &mut Context<Self>) -> impl IntoElement {
         use crate::app_settings::PlusOpens;
-        let choice = PlusOpens::ALL
-            .iter()
+        // The App Store edition has no local terminal to open: its first choice is left out.
+        let from = usize::from(crate::edition::STORE);
+        let choice = (PlusOpens::ALL[from..].iter())
             .position(|c| *c == self.plus_opens)
             .unwrap_or(0);
         let mut col = div()
@@ -3589,11 +3642,12 @@ impl Workspace {
             .gap(px(6.0))
             .child(self.segments(
                 "set-plus",
-                &plus_opens_labels(),
+                &plus_opens_labels()[from..],
                 choice,
                 enabled,
                 cx,
                 |ws, i| {
+                    let i = i + usize::from(crate::edition::STORE);
                     ws.plus_opens = PlusOpens::ALL.get(i).copied().unwrap_or_default();
                     // Choosing "Saved session" takes the newest recent one until another is picked.
                     if ws.plus_opens == PlusOpens::Saved && ws.plus_session.is_none() {
@@ -3815,6 +3869,9 @@ impl Workspace {
 /// Rows that mean nothing on this platform stay out of the page: on macOS Ctrl+PgUp / Ctrl+PgDn switch no tabs, and
 /// ⌘C / ⌘V copy and paste while Ctrl+C / Ctrl+V always reach the program (TERM-127).
 fn shown_here(d: &SettingDef) -> bool {
+    if !crate::edition::has_setting(crate::edition::STORE, d.id) {
+        return false;
+    }
     if d.id == "agents_enabled" {
         return cfg!(feature = "agents");
     }

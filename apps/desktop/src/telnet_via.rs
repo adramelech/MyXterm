@@ -17,11 +17,22 @@ use std::time::Duration;
 const FIRST_BYTES: Duration = Duration::from_secs(8);
 
 /// The SSH session a Telnet session goes through.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
 pub struct Through {
     pub name: String,
     ssh: SshVia,
+    /// The Mac App Store edition: the built-in engine carries it.
+    inside: Option<crate::ssh_inside::Way>,
 }
+
+/// The same way when it is the same session at the same place.
+impl PartialEq for Through {
+    fn eq(&self, o: &Through) -> bool {
+        self.name == o.name && self.ssh == o.ssh
+    }
+}
+
+impl Eq for Through {}
 
 impl Through {
     /// For the identity strip: the session's name and, unless the name says it, where it goes. A name is free text, and
@@ -70,6 +81,7 @@ pub fn of(e: &Entry, sessions: &[Entry]) -> Result<Option<Box<Through>>, String>
     Ok(Some(Box::new(Through {
         name: name.to_owned(),
         ssh: SshVia::from_entry(v),
+        inside: crate::ssh_inside::way(v, sessions)?,
     })))
 }
 
@@ -111,6 +123,9 @@ impl<W: io::Write> io::Write for ToSsh<W> {
 
 /// Starts ssh and speaks Telnet through it. Blocks for the sign-in: on the session's own thread only.
 pub fn connect(via: &Through, cfg: &Config) -> io::Result<myxterm_telnet::Connection> {
+    if let Some(way) = &via.inside {
+        return over(crate::ssh_inside::open(way, &cfg.host, cfg.port)?, via, cfg);
+    }
     let program = stdio::stdio_program().ok_or_else(|| {
         io::Error::new(
             io::ErrorKind::NotFound,
@@ -122,7 +137,14 @@ pub fn connect(via: &Through, cfg: &Config) -> io::Result<myxterm_telnet::Connec
     };
     let known = stdio::known_hosts_option().map_err(bad)?;
     let args = stdio::stdio_args(&via.ssh, &cfg.host, cfg.port, known.as_deref()).map_err(bad)?;
-    let child = stdio::spawn_stdio(&program, &args)?;
+    over(stdio::spawn_stdio(&program, &args)?, via, cfg)
+}
+
+fn over(
+    child: stdio::StdioChild,
+    via: &Through,
+    cfg: &Config,
+) -> io::Result<myxterm_telnet::Connection> {
     let names = (via.name.clone(), format!("{}:{}", cfg.host, cfg.port));
     start(
         carry(child, Box::new(move |f| said(f, &names.0, &names.1)))?,
@@ -288,6 +310,7 @@ mod tests {
                 destination: ssh,
                 ..SshVia::default()
             },
+            inside: None,
         };
         let cfg = Config::new(host, port.parse().expect("port"));
         let mut c = connect(&via, &cfg).expect("connected");

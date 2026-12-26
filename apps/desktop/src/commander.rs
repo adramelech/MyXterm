@@ -571,6 +571,8 @@ pub(crate) struct CommanderView {
     /// What the last frame was drawn as.
     #[cfg(test)]
     drawn_narrow: Cell<bool>,
+    /// The Mac App Store edition, where this Mac's folders are closed until the user chooses one (tests set it).
+    store: bool,
     _subs: Vec<Subscription>,
 }
 
@@ -701,10 +703,16 @@ impl CommanderView {
             width: Rc::new(Cell::new(1000.0)),
             #[cfg(test)]
             drawn_narrow: Cell::new(false),
+            store: crate::edition::STORE,
             _subs: subs,
         };
         v.set_drives(Drives::system());
-        let start = local::home().unwrap_or_else(|| PathBuf::from("/"));
+        // The App Store edition's "home" is its own folder; Downloads is the one folder it always sees.
+        let start = if crate::edition::STORE {
+            crate::platform::downloads_dir()
+        } else {
+            local::home().unwrap_or_else(|| PathBuf::from("/"))
+        };
         v.list_local(start.display().to_string(), None, cx);
         v.sync_state(cx);
         v
@@ -713,6 +721,29 @@ impl CommanderView {
     fn set_drives(&mut self, drives: Option<Drives>) {
         self.local.list.roots_lead_up = drives.is_some();
         self.drives = drives;
+    }
+
+    /// The App Store edition: the user gives the app a folder of this Mac, and the panel opens it.
+    fn choose_local_folder(&mut self, cx: &mut Context<Self>) {
+        let rx = crate::grants::pick(
+            gpui::PathPromptOptions {
+                files: false,
+                directories: true,
+                multiple: false,
+                prompt: Some(tr!(ctx = "file dialog", "Use this folder").into()),
+            },
+            cx,
+        );
+        cx.spawn(async move |this, cx| {
+            if let Ok(Ok(Some(paths))) = rx.await
+                && let Some(dir) = paths.into_iter().next()
+            {
+                let _ = this.update(cx, |v, cx| {
+                    v.list_local(dir.display().to_string(), None, cx);
+                });
+            }
+        })
+        .detach();
     }
 
     /// The local panel shows the drives: a place, not a folder. Nothing is read from it or written into it.
@@ -1475,7 +1506,7 @@ impl CommanderView {
             self.notice = Some(why.into());
             return;
         }
-        let kind = if side == Side::Local && local::trash_program().is_some() {
+        let kind = if side == Side::Local && local::has_trash() {
             OpKind::Trash
         } else {
             OpKind::Delete
@@ -3019,6 +3050,37 @@ impl CommanderView {
                     };
                 }
             }
+        }
+        if let Some((path, _)) = p
+            .error
+            .as_ref()
+            .filter(|_| self.store && side == Side::Local)
+        {
+            return div()
+                .w_full()
+                .flex()
+                .flex_col()
+                .items_center()
+                .gap_3()
+                .child(message(
+                    "folder",
+                    tr!("This folder isn't open to MyXterm").into(),
+                    vec![
+                        display_name(path).into_owned(),
+                        crate::edition::closed_folder().into(),
+                    ],
+                ))
+                .child(
+                    super::Workspace::button(
+                        "cmd-choose-local",
+                        "folder",
+                        tr!(button, "Choose a folder…"),
+                        true,
+                    )
+                    .debug_selector(|| "cmd-choose-local".into())
+                    .on_click(cx.listener(|v, _, _, cx| v.choose_local_folder(cx))),
+                )
+                .into_any_element();
         }
         if let Some((path, msg)) = &p.error {
             let denied = msg.to_lowercase().contains("permission");

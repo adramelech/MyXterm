@@ -272,3 +272,46 @@ fn comparing_marks_what_the_other_side_lacks_and_copies_nothing(cx: &mut TestApp
         assert!(said.contains("can't be compared"), "{said}");
     });
 }
+
+/// REG-304: in the Mac App Store edition a folder macOS doesn't open is an offer to choose one, not a bare error; the
+/// other editions show the error as before.
+#[gpui::test]
+fn a_closed_local_folder_offers_the_panel_in_the_store_edition(cx: &mut TestAppContext) {
+    let mut o = open(cx);
+    // As on a Mac: no drives to lead back to. A folder that isn't there can't be read, on every system.
+    o.v.update(o.cx, |v, _| v.drives = None);
+    let gone = std::env::temp_dir().join("myxterm-no-such-folder/inside");
+    o.go(&gone.display().to_string());
+    assert!(o.v.read_with(o.cx, |v, _| v.local.error.is_some()));
+    let drawn = |o: &mut Open| {
+        o.cx.update(|window, _| window.refresh());
+        o.cx.run_until_parked();
+        o.cx.debug_bounds("cmd-choose-local").is_some()
+    };
+    o.v.update(o.cx, |v, cx| {
+        v.store = false;
+        cx.notify();
+    });
+    assert!(!drawn(&mut o), "only the store edition");
+    o.v.update(o.cx, |v, cx| {
+        v.store = true;
+        cx.notify();
+    });
+    assert!(drawn(&mut o));
+    let at = o.cx.debug_bounds("cmd-choose-local").unwrap().center();
+    o.cx.simulate_click(at, gpui::Modifiers::none());
+    o.cx.run_until_parked();
+    assert!(
+        o.cx.did_prompt_for_paths(),
+        "the button opens the system's panel"
+    );
+    let picked = tempfile::tempdir().expect("folder");
+    let given = picked.path().to_path_buf();
+    o.cx.simulate_path_prompt_response(move |asked| {
+        assert!(asked.directories && !asked.files && !asked.multiple);
+        Some(vec![given.clone()])
+    });
+    o.cx.run_until_parked();
+    assert_eq!(Path::new(&o.path()), picked.path());
+    assert!(!drawn(&mut o));
+}

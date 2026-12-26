@@ -174,8 +174,10 @@ impl Drop for Download {
 
 /// Marks a received file as coming from elsewhere, like a browser download: macOS quarantine, the Windows Mark of
 /// the Web. Best effort.
+#[cfg_attr(feature = "mac-app-store", allow(unused_variables))]
 fn mark_downloaded(path: &Path) {
-    #[cfg(target_os = "macos")]
+    // In the App Store edition macOS marks what the sandboxed app writes by itself.
+    #[cfg(all(target_os = "macos", not(feature = "mac-app-store")))]
     {
         let secs = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

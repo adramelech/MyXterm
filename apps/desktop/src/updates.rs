@@ -160,7 +160,7 @@ pub fn clean_exit() {
 pub fn early_start() -> Early {
     // The Store package is updated by the Store (ADR-0012): it keeps no swap journal and no probation record, and
     // it must not act on one left in the shared data folder by an MSI or zip copy of MyXterm.
-    if myxterm_paths::is_store_build() {
+    if myxterm_paths::is_store_build() || crate::edition::STORE {
         return Early::Continue(None);
     }
     let Some(l) = layout() else {
@@ -741,7 +741,7 @@ impl Updater {
 
     /// Saves the key record first (so a crash between the two never loses a key rotation), then the state.
     pub fn save(&self) {
-        if let Some(l) = &self.layout {
+        if let Some(l) = self.layout.as_ref().filter(|_| !crate::edition::STORE) {
             if let KeyRecord::Known(k) = &self.state.keys
                 && state::load_keys(&l.keys()) != KeyRecord::Known(k.clone())
             {

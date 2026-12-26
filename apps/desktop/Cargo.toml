@@ -21,6 +21,21 @@ update-checker = ["myxterm-update/checker"]
 # The built-in MCP server for AI agents (MCP-001, ADR-0016): the `myxterm mcp` bridge, the agent service and the AI
 # agents page. Off by default; release builds turn it on for Linux and macOS as a preview from 0.1.5 (and the user
 # still turns it on in Settings). Windows waits for prototype 5 on a lab VM (review R2-M11, W2). CI checks it on.
+# The Mac App Store edition (MAS-001, docs/release/MAC_APP_STORE.md): macOS's sandbox, the built-in SSH engine only, no
+# program started but MyXterm's own helpers, no private AppKit methods. macOS only, built with --no-default-features (the
+# App Store brings the updates). Without the feature nothing in the binary changes.
+mac-app-store = [
+    "dep:gpui_macos",
+    "gpui_macos/public-api-only",
+    "dep:myxterm-mac-sandbox",
+    "myxterm-paths/mac-app-store",
+    "myxterm-spawn-lock/mac-app-store",
+    "myxterm-terminal/mac-app-store",
+    "myxterm-zmodem/mac-app-store",
+    "myxterm-files/mac-app-store",
+    "myxterm-vault/mac-app-store",
+    "myxterm-webview/public-api-only",
+]
 agents = ["dep:myxterm-mcp", "dep:myxterm-agent-policy", "dep:myxterm-agent-service"]
 
 [dependencies]
@@ -149,6 +164,10 @@ raw-window-handle = "0.6"
 # live in myxterm-drag-out; the window's NSView comes from GPUI through raw-window-handle.
 [target.'cfg(target_os = "macos")'.dependencies]
 myxterm-drag-out = { path = "../../crates/drag-out" }
+# Only with `mac-app-store`: files, clipboard and Trash through the system's own calls (no programs in the sandbox), and
+# GPUI's macOS backend by name, to turn on the switch of our copy (third_party/gpui_macos/MYXTERM_PATCH.md).
+myxterm-mac-sandbox = { path = "../../crates/mac-sandbox", optional = true }
+gpui_macos = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", optional = true }
 
 # Linux needs a display backend: without these GPUI's Linux platform is headless-only (Zed itself enables both).
 [dev-dependencies]

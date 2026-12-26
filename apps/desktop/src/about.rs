@@ -41,6 +41,7 @@ pub fn install_kind() -> &'static str {
     let l = myxterm_paths::layout();
     match (l.is_portable(), l.read_only().is_some()) {
         (false, _) if l.is_store_build() => "Microsoft Store", // l10n: not-ui clipboard text
+        (false, _) if crate::edition::STORE => "Mac App Store", // l10n: not-ui clipboard text
         (false, _) => "Installed",                             // l10n: not-ui clipboard text
         (true, false) => "Portable",                           // l10n: not-ui clipboard text
         (true, true) => "Portable (read-only)",                // l10n: not-ui clipboard text
@@ -52,6 +53,7 @@ pub fn install_kind_label() -> &'static str {
     let l = myxterm_paths::layout();
     match (l.is_portable(), l.read_only().is_some()) {
         (false, _) if l.is_store_build() => tr!(ctx = "install kind", "Microsoft Store"),
+        (false, _) if crate::edition::STORE => tr!(ctx = "install kind", "Mac App Store"),
         (false, _) => tr!(ctx = "install kind", "Installed"),
         (true, false) => tr!(ctx = "install kind", "Portable"),
         (true, true) => tr!(ctx = "install kind", "Portable (read-only)"),
@@ -62,6 +64,8 @@ pub fn install_kind_label() -> &'static str {
 pub fn updates_line() -> &'static str {
     if myxterm_paths::is_store_build() {
         myxterm_update::target::STORE_UPDATES
+    } else if crate::edition::STORE {
+        tr!("Updates come from the App Store.")
     } else if crate::offline::on() {
         tr!("Offline mode is on: MyXterm doesn't look for updates.")
     } else {
@@ -126,6 +130,20 @@ pub fn version_info() -> String {
     )
 }
 
+/// macOS's own file about itself, without starting a program (the App Store edition starts none).
+#[cfg(feature = "mac-app-store")]
+fn macos_version() -> String {
+    std::fs::read_to_string("/System/Library/CoreServices/SystemVersion.plist")
+        .ok()
+        .and_then(|t| {
+            let after = t.split_once("<key>ProductVersion</key>")?.1;
+            let v = after.split_once("<string>")?.1.split_once("</string>")?.0;
+            Some(v.trim().to_owned())
+        })
+        .unwrap_or_default()
+}
+
+#[cfg(not(feature = "mac-app-store"))]
 fn macos_version() -> String {
     std::process::Command::new("sw_vers")
         .arg("-productVersion")
@@ -274,6 +292,22 @@ impl Render for AboutView {
                             .child(crate::assets::icon("check", 16.0, color::OK))
                             .child(statement()),
                     )
+                    // The App Store edition: what it is, and the page that compares the two.
+                    .when(crate::edition::STORE, |d| {
+                        d.child(
+                            div()
+                                .id("about-edition")
+                                .flex()
+                                .flex_col()
+                                .items_start()
+                                .gap_2()
+                                .text_color(c(color::TEXT_SECONDARY))
+                                .child(crate::edition::about())
+                                .children(crate::edition::COMPARE.map(|url| {
+                                    link("about-compare", crate::edition::compare(), url)
+                                })),
+                        )
+                    })
                     // Details card.
                     .child(
                         div()

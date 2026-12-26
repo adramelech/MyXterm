@@ -245,6 +245,10 @@ pub(crate) fn prepare_root(root: &Path) -> io::Result<()> {
 /// macOS: `tmutil addexclusion` (the sticky attribute, no admin needed). Windows: `attrib +I` (not content indexed;
 /// new files inherit it). Off the UI thread; a failure only leaves the folder in backups, so it is ignored.
 fn exclude_from_backups(root: &Path) {
+    if crate::edition::STORE {
+        let _ = root;
+        return;
+    }
     #[cfg(any(target_os = "macos", windows))]
     {
         let root = root.to_path_buf();

@@ -1163,6 +1163,9 @@ pub fn mosh_command(
 
 /// The mosh tab of a saved session on this machine: the command and the identity label, or why it can't run.
 pub fn mosh_session(e: &Entry) -> Result<(Command, String), String> {
+    if let Some(why) = crate::edition::refusal(crate::edition::STORE, e) {
+        return Err(why);
+    }
     let mosh =
         crate::platform::find_program("mosh").ok_or_else(|| mosh_install_hint().to_string())?;
     let path = std::env::var("PATH").ok();
@@ -1250,6 +1253,11 @@ pub fn legacy_algorithms(l: &myxterm_sessions::SshLegacy) -> myxterm_ssh::Legacy
 
 /// Options of a saved session the built-in engine can't honour yet (refused, never silently dropped).
 pub fn builtin_unsupported(o: &SshOptions) -> Option<String> {
+    if crate::edition::STORE && o.agent_forwarding {
+        return Some(crate::edition::see_more(
+            crate::edition::agent_forwarding().into(),
+        ));
+    }
     o.agent_forwarding.then(|| {
         tr!(
             "the built-in SSH engine doesn't support agent forwarding yet: turn it off or untick \"Built-in SSH engine\""
@@ -1275,6 +1283,11 @@ impl SshTarget {
         let o = &self.options;
         o.validate_proxy()?;
         if !o.proxy_command.is_empty() {
+            if crate::edition::STORE {
+                return Err(crate::edition::see_more(
+                    crate::edition::proxy_command().into(),
+                ));
+            }
             return Ok(Some(myxterm_ssh::Proxy::Command(o.proxy_command.clone())));
         }
         let Some(p) = &o.proxy else { return Ok(None) };
@@ -1309,7 +1322,7 @@ impl SshTarget {
     }
 
     pub fn is_builtin(&self) -> bool {
-        self.options.engine == myxterm_sessions::Engine::Builtin
+        self.options.engine.here() == myxterm_sessions::Engine::Builtin
     }
 
     /// The built-in engine's view of this target: explicit hops, keys and known_hosts; no `~/.ssh/config`.
@@ -1368,6 +1381,8 @@ impl SshTarget {
         t.proxy = self.builtin_proxy()?;
         let secs = |v: Option<u32>| v.map(|s| std::time::Duration::from_secs(u64::from(s)));
         t.x11 = match self.options.x11_mode() {
+            // The user's X server listens outside the sandbox; the pane says so (`edition::left_out`).
+            _ if crate::edition::STORE => None,
             X11Forward::Off => None,
             X11Forward::Untrusted => Some(myxterm_ssh::X11Mode::Untrusted),
             X11Forward::Trusted => Some(myxterm_ssh::X11Mode::Trusted),

@@ -290,6 +290,12 @@ fn table(mac: bool) -> Vec<Def> {
         v.push(def!("start-xquartz", "a-xquartz", [], [], StartXQuartz));
         v.push(def!("minimize", "", ["cmd-m"], [], Minimize));
     }
+    if crate::edition::STORE {
+        // No local terminal here: the chord for a new tab asks where to connect.
+        v.retain(|d| d.id != "connect" && crate::edition::has_command(true, d.cmd));
+        v.push(def!("about-edition", "a-edition", [], [], AboutEdition));
+        v.insert(1, def!("connect", "a-connect", ["cmd-t"], ["ctrl-shift-t"], QuickConnect));
+    }
     #[cfg(feature = "agents")]
     {
         v.push(def!("stop-all-agents", "a-agents-stop", [], [], StopAllAgents));

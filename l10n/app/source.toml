@@ -399,6 +399,11 @@ kind = "plain"
 src = "Edit selected session…"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.03a2f90286094857]
+kind = "button"
+src = "Choose a folder…"
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.03a96013ea43d7b9]
 kind = "safety"
 src = """"{word}": the command was sent but the result never came back. Closing the channel usually doesn't stop the remote process; check those hosts."""
@@ -1186,6 +1191,11 @@ kind = "plain"
 src = "Copy this text"
 files = ["apps/desktop/src/help_view.rs", "apps/desktop/src/notices.rs"]
 
+[msg.0ab1bb44609136b4]
+kind = "plain"
+src = "“{name}” uses Mosh, a separate program that the App Store edition can't start. An SSH session to the same host works."
+files = ["apps/desktop/src/edition.rs"]
+
 [msg.0abf4a99bad88cc8]
 kind = "plain"
 ctx = "sync: this computer adds"
@@ -1316,6 +1326,11 @@ kind = "plain"
 src_one = "{n} approved in the last 5 minutes"
 src_other = "{n} approved in the last 5 minutes"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.0c32627a7f010b68]
+kind = "plain"
+src = "Hide Others"
+files = ["apps/desktop/src/main.rs"]
 
 [msg.0c3e56dd93a63ee8]
 kind = "plain"
@@ -2088,6 +2103,11 @@ kind = "plain"
 src = "→ {path} (appended to if it exists)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.1430156684daba23]
+kind = "plain"
+src = "This folder isn't open to MyXterm"
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.1430564d0b013161]
 kind = "plain"
 src = "Show in the file manager"
@@ -2712,6 +2732,11 @@ kind = "plain"
 ctx = "network tools"
 src = "Stop"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.1a2466d9342bfd1e]
+kind = "plain"
+src = "Updates come from the App Store."
+files = ["apps/desktop/src/about.rs"]
 
 [msg.1a4b1d278b4fa1fc]
 kind = "plain"
@@ -4433,6 +4458,12 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "Your typing is not sent until it ends; Esc stops it."
 files = ["apps/desktop/src/slow_paste.rs"]
+
+[msg.28b91581079fb51d]
+kind = "plain"
+src_one = "{n} was left out, because another key may be recorded here for the same server."
+src_other = "{n} were left out, because another key may be recorded here for the same server."
+files = ["apps/desktop/src/edition.rs"]
 
 [msg.28bb523c2de3f222]
 kind = "plain"
@@ -7454,6 +7485,11 @@ kind = "plain"
 src = "“{name}” on {host} was stopped."
 files = ["apps/desktop/src/containers_view.rs"]
 
+[msg.44e539ba4a190307]
+kind = "plain"
+src = "This session connects through another program (ProxyCommand), and the App Store edition can't start programs. A jump host, or a SOCKS or HTTP proxy, works instead."
+files = ["apps/desktop/src/edition.rs"]
+
 [msg.44f1e6950d39538b]
 kind = "button"
 src = "Encrypted only"
@@ -8275,6 +8311,12 @@ kind = "safety"
 src = "PROD: the remote stays signed in while you are away. Lock your own computer when you leave it."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.4b803bc08e6a5c09]
+kind = "plain"
+ctx = "app menu"
+src = "Show All"
+files = ["apps/desktop/src/main.rs"]
+
 [msg.4b92fddcb955f25d]
 kind = "plain"
 src = "↑↓ choose · ↩ open · F2 rename · Delete deletes."
@@ -9027,6 +9069,11 @@ ctx = "session field"
 src = "Compression"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.5259939e59252b99]
+kind = "plain"
+src = "The App Store edition doesn't hand sessions to another app. To reach this desktop through an SSH server, start a tunnel and connect to its local port."
+files = ["apps/desktop/src/edition.rs"]
+
 [msg.5275915c59260f68]
 kind = "safety"
 src_one = "You're about to paste {n} line."
@@ -9648,6 +9695,11 @@ kind = "plain"
 src = "Each local tab keeps its own commands for the arrow-up key, and a workspace or the restored last session brings them back. New tabs only. bash works at once, unless your .bashrc sets HISTFILE; zsh and tcsh need a few lines in their start file, copied here. Other shells keep one history. The commands are plain text in the data folder and may contain passwords you typed. Shells started from the tab with su, sudo -E, tmux or screen can write to the same file."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.5748c2780681c1f4]
+kind = "plain"
+src = "About this edition"
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/settings_page.rs"]
+
 [msg.574da7b071a9b688]
 kind = "plain"
 src = "{source} import: {sessions}, {dup} already present, {skipped} skipped (session types not imported yet), {unsupported}."
@@ -9834,6 +9886,12 @@ files = ["apps/desktop/src/close_sheet.rs"]
 kind = "button"
 src = "Open with shared input"
 files = ["apps/desktop/src/open_split.rs"]
+
+[msg.58f5e1051d65472d]
+kind = "button"
+ctx = "folders the user chose"
+src = "Forget them"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.58f91a48db4304ce]
 kind = "plain"
@@ -10199,6 +10257,11 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "plain"
 src = "user@bastion:22, user@inner   (in order)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.5c5afbdbb3720513]
+kind = "plain"
+src = "SSH, files, RDP, VNC and tunnels are all here. App Store apps run in Apple's sandbox, so a few functions that need the whole Mac are not in this edition: the local terminal, Mosh, X11 windows and your own external programs. MyXterm from our website has them too. Both are free."
+files = ["apps/desktop/src/edition.rs"]
 
 [msg.5c5ba2bd4c473bf8]
 kind = "plain"
@@ -10643,6 +10706,11 @@ kind = "plain"
 src = 'Copied the address of "{name}".'
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.60caedececa7d0ed]
+kind = "plain"
+src = "An app from the App Store sees only the folders you choose. Choose this one or another; MyXterm remembers it."
+files = ["apps/desktop/src/edition.rs"]
+
 [msg.60ce23e9d74e90be]
 kind = "safety"
 src_one = "Close “{name}” and {n} other host?"
@@ -10870,6 +10938,12 @@ kind = "plain"
 ctx = "status bar hint"
 src = "Sessions"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.62e7d7a78c014c8f]
+kind = "plain"
+ctx = "install kind"
+src = "Mac App Store"
+files = ["apps/desktop/src/about.rs"]
 
 [msg.62e867fa6d2ee1bc]
 kind = "plain"
@@ -11101,6 +11175,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "colours of all terminals, colour, color, colors, scheme, palette, background, foreground, ansi, light, dark, theme"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.64a2c4aed9070e7f]
+kind = "plain"
+src = "MyXterm from the Mac App Store"
+files = ["apps/desktop/src/edition.rs"]
 
 [msg.64a75672b4d233f1]
 kind = "plain"
@@ -12861,6 +12940,11 @@ kind = "button"
 src = "Save and insert the path"
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.75840f96b6d04f07]
+kind = "plain"
+src = "“{name}” is a terminal on this Mac, and the App Store edition doesn't have that."
+files = ["apps/desktop/src/edition.rs"]
+
 [msg.75a4bf350c575a29]
 kind = "plain"
 src = "Local shells can't be logged on Windows yet: their output isn't tapped."
@@ -12944,6 +13028,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "For example:"
 files = ["apps/desktop/src/external_tools.rs"]
+
+[msg.7606957b4a65a41a]
+kind = "plain"
+src = "This session forwards your SSH agent, and the App Store edition can't do that. Turn agent forwarding off in the session; to reach a host behind this one, use a jump host."
+files = ["apps/desktop/src/edition.rs"]
 
 [msg.76092a7b5f8ae83c]
 kind = "plain"
@@ -13278,6 +13367,12 @@ kind = "plain"
 src = "Waiting for the terminal to sign in"
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
 
+[msg.78a3060b3d31a6e1]
+kind = "button"
+ctx = "app store edition"
+src = "Compare editions"
+files = ["apps/desktop/src/edition.rs"]
+
 [msg.78cbeb4cb4b0821f]
 kind = "plain"
 src = "Confirm closing live sessions"
@@ -13486,6 +13581,11 @@ files = ["apps/desktop/src/file_list.rs"]
 kind = "plain"
 src = "Enter: sign in · Esc: type it in the terminal instead"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.7acc3eb685fb056c]
+kind = "plain"
+src = "This folder wasn't taken: it holds the data of all your other apps. Choose a folder inside it, for example Documents or a project folder."
+files = ["apps/desktop/src/edition.rs"]
 
 [msg.7ad043c6e9e58d8a]
 kind = "plain"
@@ -13816,6 +13916,12 @@ ctx = "network tool"
 src = "DNS"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.7db54b491a27fccf]
+kind = "button"
+ctx = "edition sheet"
+src = "Continue"
+files = ["apps/desktop/src/edition_sheet.rs"]
+
 [msg.7db84bb728cd0a74]
 kind = "plain"
 src = "Save & connect"
@@ -13854,6 +13960,12 @@ kind = "plain"
 ctx = "host key card"
 src = "Fingerprint"
 files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/auth_card/authority.rs"]
+
+[msg.7df8a62a47a4a17e]
+kind = "plain"
+src_one = "{n} line can't be used."
+src_other = "{n} lines can't be used."
+files = ["apps/desktop/src/edition.rs"]
 
 [msg.7e020eb02ee0f88c]
 kind = "plain"
@@ -15100,6 +15212,12 @@ kind = "plain"
 src = "Fonts you added"
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.8a677edebb7c6da8]
+kind = "plain"
+src_one = "{n} SSH server key added."
+src_other = "{n} SSH server keys added."
+files = ["apps/desktop/src/edition.rs"]
+
 [msg.8a8a99bff66b39d4]
 kind = "plain"
 ctx = "setting search words"
@@ -16263,6 +16381,11 @@ kind = "plain"
 src = "Reconnect this tab"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.958bbe9293835d99]
+kind = "plain"
+src = "The file wasn't read: {e}"
+files = ["apps/desktop/src/edition.rs"]
+
 [msg.95966bdc7ae5782d]
 kind = "plain"
 src = "User name"
@@ -16903,6 +17026,11 @@ kind = "plain"
 src = "Forget password"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.9ba2fade4da06cfb]
+kind = "plain"
+src = "Coming from the MyXterm of our website? Save a backup there and restore it here, under Backups. The keys of SSH servers you agreed to are a file of their own, usually ~/.ssh/known_hosts. To reach that folder in the file window, press Cmd+Shift+G and type the path."
+files = ["apps/desktop/src/edition.rs"]
+
 [msg.9bbcfa0c1d885840]
 kind = "plain"
 src = "Network, all interfaces: {down} received, {up} sent"
@@ -17008,6 +17136,12 @@ kind = "plain"
 ctx = "run plate"
 src = "canary"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.9cac6a9966ab2dce]
+kind = "plain"
+ctx = "file dialog"
+src = "Use this file"
+files = ["apps/desktop/src/edition_sheet.rs"]
 
 [msg.9cb2556474362d04]
 kind = "plain"
@@ -20884,6 +21018,11 @@ kind = "plain"
 src = "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. MyXterm doesn't store or send that password. Works with both SSH engines."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.bfabf305c0367a14]
+kind = "button"
+src = "Add SSH server keys from a file…"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.bfae3c600326fe7d]
 kind = "plain"
 src = "Couldn't wait for the previous SSH tunnel to end."
@@ -21035,6 +21174,12 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "Copied."
 files = ["apps/desktop/src/cmd_history.rs"]
+
+[msg.c0b6448eedfd327f]
+kind = "plain"
+ctx = "tab menu"
+src = "Where is the local terminal?"
+files = ["apps/desktop/src/tab_menu.rs"]
 
 [msg.c0c9f26af782608d]
 kind = "plain"
@@ -21588,6 +21733,11 @@ files = ["apps/desktop/src/paste_upload.rs"]
 [msg.c53212c0b797196d]
 kind = "button"
 src = "Save reference"
+files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.c54a8133e9a16fc7]
+kind = "plain"
+src = "This credential is read by a password manager's program, and the App Store edition can't start programs. Choose the system keychain and type the password once."
 files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.c5519ea16349742c]
@@ -22610,6 +22760,12 @@ kind = "plain"
 ctx = "connection step"
 src = "shell"
 files = ["apps/desktop/src/conn_details.rs"]
+
+[msg.cec0c77ad970dcd9]
+kind = "plain"
+src_one = "{n} was here already."
+src_other = "{n} were here already."
+files = ["apps/desktop/src/edition.rs"]
 
 [msg.cec34c844881f0ea]
 kind = "plain"
@@ -23825,6 +23981,11 @@ kind = "plain"
 src = "Vendor values follow each vendor's console documentation."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.d8d8402ae0043435]
+kind = "plain"
+src = "Hide MyXterm"
+files = ["apps/desktop/src/main.rs"]
+
 [msg.d911681673bffefd]
 kind = "plain"
 src = "Keepalive (s)"
@@ -24322,6 +24483,12 @@ files = ["apps/desktop/src/reach_view.rs"]
 kind = "plain"
 src = "Can't start logging: {e}"
 files = ["apps/desktop/src/app_settings.rs", "apps/desktop/src/terminal_view.rs"]
+
+[msg.dd889156393ccada]
+kind = "plain"
+src_one = "{n} file or folder you chose is remembered. If you forget it, MyXterm asks again after the next start."
+src_other = "{n} files and folders you chose are remembered. If you forget them, MyXterm asks again after the next start."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.dd8d4fc08a37406a]
 kind = "plain"
@@ -25327,6 +25494,11 @@ kind = "plain"
 src = "uploaded · {check}"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.e63a1ff02443c42c]
+kind = "plain"
+src = "X11 forwarding is not in the App Store edition, so this connection has no X11."
+files = ["apps/desktop/src/edition.rs"]
+
 [msg.e63a84232838901b]
 kind = "plain"
 src = "There's no private control-socket directory, so Files can't share the terminal's sign-in. The terminal works as usual."
@@ -26241,6 +26413,11 @@ files = ["apps/desktop/src/reconnect.rs"]
 kind = "plain"
 src = "The help pages are in English for now."
 files = ["apps/desktop/src/help_view.rs"]
+
+[msg.ed4185c4f88064de]
+kind = "plain"
+src = "{why} Help > About this edition says more."
+files = ["apps/desktop/src/edition.rs"]
 
 [msg.ed722721e901acc8]
 kind = "plain"
@@ -27261,7 +27438,7 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 ctx = "file dialog"
 src = "Use this folder"
-files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/sync_page.rs"]
+files = ["apps/desktop/src/commander.rs", "apps/desktop/src/edit_guard.rs", "apps/desktop/src/sync_page.rs"]
 
 [msg.f727c4bcf1e8704b]
 kind = "plain"

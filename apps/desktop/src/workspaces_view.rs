@@ -1093,6 +1093,9 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Result<Pane, String> {
+        if let Some(why) = crate::edition::refusal(crate::edition::STORE, e) {
+            return Err(crate::edition::see_more(why));
+        }
         let session = Some(e.id.clone());
         match e.kind {
             Kind::Local => {
@@ -1897,7 +1900,7 @@ impl Workspace {
                 prod: e.is_prod(),
                 // The login happens in the terminal: Telnet, serial, Mosh and system OpenSSH (Fable MI-B M1).
                 typed_login: match e.kind {
-                    Kind::Ssh => e.ssh.engine == myxterm_sessions::Engine::System,
+                    Kind::Ssh => e.ssh.engine.here() == myxterm_sessions::Engine::System,
                     Kind::Local | Kind::Rdp | Kind::Vnc | Kind::Ftp | Kind::S3 => false,
                     Kind::Serial | Kind::Telnet | Kind::Mosh | Kind::Web => true,
                 },

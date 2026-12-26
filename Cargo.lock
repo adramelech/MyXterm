@@ -2720,7 +2720,6 @@ dependencies = [
 [[package]]
 name = "gpui_macos"
 version = "0.1.0"
-source = "git+https://github.com/zed-industries/zed?rev=46375fbf64574f01dc08fd2d2998aa7bbb7f0377#46375fbf64574f01dc08fd2d2998aa7bbb7f0377"
 dependencies = [
  "accesskit",
  "accesskit_macos",
@@ -4154,6 +4153,7 @@ dependencies = [
  "getrandom 0.3.4",
  "gpui",
  "gpui_apple",
+ "gpui_macos",
  "gpui_platform",
  "image",
  "jiff",
@@ -4175,6 +4175,7 @@ dependencies = [
  "myxterm-keymap",
  "myxterm-l10n",
  "myxterm-local-endpoint",
+ "myxterm-mac-sandbox",
  "myxterm-mcp",
  "myxterm-moba-secrets",
  "myxterm-monitor",
@@ -4298,6 +4299,7 @@ dependencies = [
  "md-5",
  "myxterm-drives",
  "myxterm-ftp",
+ "myxterm-mac-sandbox",
  "myxterm-paths",
  "myxterm-s3",
  "myxterm-spawn-lock",
@@ -4386,6 +4388,17 @@ name = "myxterm-local-volume"
 version = "0.1.0"
 dependencies = [
  "tempfile",
+]
+
+[[package]]
+name = "myxterm-mac-sandbox"
+version = "0.1.0"
+dependencies = [
+ "block2 0.6.2",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "objc2-uniform-type-identifiers",
 ]
 
 [[package]]

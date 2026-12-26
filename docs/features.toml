@@ -4267,3 +4267,20 @@ acceptance = '''
 2. With "Paste with the mouse" Off or Middle, a right click opens the menu at the pointer; its rows act on that pane. [all]
 3. With a right-click paste or copy setting, or a program that has the mouse, a right click does what it did before. [all]
 '''
+
+[[feature]]
+id = "MAS-001"
+name = "An edition for the Mac App Store"
+area = "release"
+tier = "P1"
+status = "partial"
+test_status = "partial"
+mobaxterm = "none"
+source = "Owner, 2026-12-26"
+notes = "Cargo feature mac-app-store, off in every other build: the app in macOS's sandbox with MyXterm's own SSH engine and without the functions that start other programs (local terminal, OpenSSH, ProxyCommand, Mosh, X11, external tools, updates, portable mode). Every such place says why and leads to Help > About this edition, shown once at the first start. Picked folders are remembered as security-scoped bookmarks; a pick that would open the scripts folder is refused. Own build and workflow: scripts/release/macos-mas.sh, .github/workflows/mac-app-store.yml. The truth about what works: docs/release/MAC_APP_STORE.md. Design: ADR-0020, THREAT_MODEL 5.11. Not verified: a build signed with real certificates, TestFlight, App Review, macOS 27, Intel."
+acceptance = '''
+1. The finished app has no name of a private Apple class or selector (scripts/release/macos-private-api.sh). [mac]
+2. The app starts in the sandbox, its self-check passes, and SSH, files, tunnels, RDP and VNC work there. [mac]
+3. A function that is not in this edition is not offered, or says why it is missing; no dead button. [mac]
+4. The website edition is unchanged. [all]
+'''

@@ -53,8 +53,36 @@ impl KeychainStore {
     fn options(&self, id: &str) -> PasswordOptions {
         let mut o = PasswordOptions::new_generic_password(&self.service, id);
         o.set_access_synchronized(Some(false));
+        #[cfg(feature = "mac-app-store")]
+        if has_protected_keychain() {
+            o.use_protected_keychain();
+        }
         o
     }
+}
+
+/// The Mac App Store edition (MAS-001) keeps its items in the data protection keychain: only programs with this app's own
+/// signature reach them there, and there is no "allow access" question. macOS gives it to signed programs with an
+/// application identifier. A build signed ad hoc for tests has none and uses the login keychain. That is a property of the
+/// signature, asked once per run with a name that is never stored; an error on a real item never changes the place.
+#[cfg(feature = "mac-app-store")]
+fn has_protected_keychain() -> bool {
+    /// `errSecMissingEntitlement`.
+    const MISSING_ENTITLEMENT: i32 = -34018;
+    static HAS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *HAS.get_or_init(|| {
+        let mut o = PasswordOptions::new_generic_password(crate::SERVICE, "myxterm-keychain-probe");
+        o.use_protected_keychain();
+        !matches!(generic_password(o), Err(e) if e.code() == MISSING_ENTITLEMENT)
+    })
+}
+
+/// Whether this program keeps its items in the data protection keychain (the self-check says so).
+pub fn is_protected() -> bool {
+    #[cfg(feature = "mac-app-store")]
+    return has_protected_keychain();
+    #[cfg(not(feature = "mac-app-store"))]
+    false
 }
 
 fn backend(what: &str, e: security_framework::base::Error) -> Error {

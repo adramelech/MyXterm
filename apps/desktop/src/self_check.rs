@@ -148,13 +148,32 @@ pub fn main(args: &[String]) -> i32 {
     }
     println!("data: {}", myxterm_paths::layout().summary());
 
-    // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
-    r.check("ProxyCommand program", crate::connect::quote_program(&exe));
-    // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
-    r.check("relaunch (--version)", own_version(&exe, &[]));
-    // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
-    r.check("relaunch through --proxy-exec", proxy_exec(&exe));
-    r.check("RDP helper", rdp_engine());
+    if crate::edition::STORE {
+        // The Mac App Store edition: nothing here starts itself or another program for a connection.
+        r.check("sandbox", sandbox());
+        // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
+        r.check("other programs", no_other_program());
+        r.check("VNC helper", engine(myxterm_vnc::engine_path()));
+        // Asked only: nothing is written to a keychain.
+        #[cfg(target_os = "macos")]
+        r.check(
+            "keychain",
+            Ok(if myxterm_vault::keychain_is_protected() {
+                "the app's own" // l10n: not-ui command-line diagnostic output
+            } else {
+                "the login keychain: this build has no certificate" // l10n: not-ui command-line diagnostic output
+            }
+            .into()),
+        );
+    } else {
+        // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
+        r.check("ProxyCommand program", crate::connect::quote_program(&exe));
+        // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
+        r.check("relaunch (--version)", own_version(&exe, &[]));
+        // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
+        r.check("relaunch through --proxy-exec", proxy_exec(&exe));
+    }
+    r.check("RDP helper", engine(myxterm_rdp::engine_path()));
     if x_server {
         // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
         const NONE: &str = "there is none beside this MyXterm";
@@ -248,12 +267,42 @@ fn proxy_exec(exe: &Path) -> Result<String, String> {
     }
 }
 
+/// macOS put this process into the app sandbox, and the user's own folders are closed (MAS-001). Reads names only, and
+/// only to be refused.
+fn sandbox() -> Result<String, String> {
+    let id = std::env::var("APP_SANDBOX_CONTAINER_ID")
+        // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
+        .map_err(|_| "this process is not in the sandbox: wrong signature?")?;
+    // …/Library/Containers/<id>/Data: four up is the real home folder.
+    let home = std::env::var_os("HOME").unwrap_or_default();
+    let home = Path::new(&home);
+    let real = home.ancestors().nth(4).unwrap_or(home);
+    for closed in [real.to_path_buf(), real.join("Library/Application Support")] {
+        // l10n: not-ui a path
+        if std::fs::read_dir(&closed).is_ok() {
+            // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
+            return Err(format!("{} can be read", closed.display()));
+        }
+    }
+    // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
+    Ok(format!("on ({id}), data in {}", home.display()))
+}
+
+/// This edition's own rule holds: only the app's own engines and `ping` start.
+fn no_other_program() -> Result<String, String> {
+    use myxterm_spawn_lock::SpawnAlone;
+    match Command::new("/usr/bin/true").spawn_alone() {
+        Err(e) => Ok(format!("refused ({e})")),
+        // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
+        Ok(_) => Err("/usr/bin/true was started".into()),
+    }
+}
+
 /// The helper refuses to run without `--engine` (exit 2, a one-line message): reaching that refusal proves it was
 /// found and started. It is never given `--engine` here, so it never waits for a connection request.
-fn rdp_engine() -> Result<String, String> {
-    let engine = myxterm_rdp::engine_path()
-        // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
-        .ok_or_else(|| format!("{} is not next to the executable", myxterm_rdp::ENGINE_NAME))?;
+fn engine(path: Option<std::path::PathBuf>) -> Result<String, String> {
+    // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
+    let engine = path.ok_or("it is not next to the executable")?;
     let mut cmd = Command::new(&engine);
     cmd.stdin(Stdio::null());
     // CREATE_NO_WINDOW: a console helper started from the GUI app would otherwise flash a console window (#324).

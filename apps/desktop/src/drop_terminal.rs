@@ -26,7 +26,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 /// The setting's id (settings_page.rs): a policy that locks it turns it off, never on.
-pub(super) const SETTING: &str = "drop_terminal";
+pub(crate) const SETTING: &str = "drop_terminal";
 /// The switch that does what the key does, for desktops that keep keys to themselves (cli.rs).
 pub(crate) const SWITCH: &str = "--drop-terminal";
 /// The least size, in points at an interface size of 100 %.
