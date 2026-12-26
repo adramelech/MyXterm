@@ -240,6 +240,8 @@ try {
   if ($title -notlike 'Administrator: ADMIN*Command Prompt*') { Fail "the administrator window did not open ('$title')" }
   $shell = @(Get-CimInstance Win32_Process -Filter "ParentProcessId = $($adm.Id)" | Where-Object { $_.Name -eq 'cmd.exe' })
   if ($shell.Count -ne 1) { Fail 'the administrator window has no Command Prompt' }
+  # Which of them Windows still counts as part of the package (then its writes could go to the package's own copies).
+  & tasklist.exe /apps /fo csv | Select-String 'admin-shell|cmd.exe|MyXterm' | ForEach-Object { Write-Output "package: $_" }
   & taskkill.exe /T /F /PID $adm.Id | Out-Null
   if (-not $adm.WaitForExit(10000)) { Fail 'the administrator window did not end' }
 

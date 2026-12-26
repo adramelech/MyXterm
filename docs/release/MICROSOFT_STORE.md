@@ -71,6 +71,9 @@ Everything below is the owner's (an account in your name, a submission under you
 > ConPTY (PowerShell, cmd, WSL), starts the Windows OpenSSH client, opens serial (COM) ports, and runs its own
 > helper processes (RDP, VNC, and an X server, of which it starts a checked copy in an app container of its own). None of this is possible in an app container, so the app needs full trust.
 > It installs no services, drivers or scheduled tasks and writes nothing to the registry.
+> MyXterm itself never needs or asks for administrator rights. One optional menu entry, "Open as administrator", opens
+> the user's own Command Prompt or PowerShell in a separate window (`myxterm-admin-shell.exe`), only after that click
+> and only after Windows' own consent prompt. Everything else works without it.
 
 **unvirtualizedResources** (resubmission after the 2026-12-10 report, policy 10.6.3; answers its four questions)
 

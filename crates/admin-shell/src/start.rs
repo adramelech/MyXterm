@@ -58,7 +58,7 @@ impl Stop {
                 "This program runs only as administrator, started from MyXterm with Open as administrator. Nothing was started.".into()
             }
             Stop::OwnFolder(why) => format!(
-                "MyXterm's folder can be changed by users who are not administrators, so a file planted there could run as administrator. Install MyXterm with the MSI installer to use administrator shells. Nothing was started. ({why})"
+                "MyXterm's folder can be changed by users who are not administrators, so a file planted there could run as administrator. To use administrator shells, install MyXterm on the Windows drive, with the MSI installer or from the Microsoft Store. Nothing was started. ({why})"
             ),
             Stop::NoShell(s) => format!("{} is not installed on this computer.", s.name()),
             Stop::ShellUnknown(s, why) => format!("Can't find {}: {why}", s.name()),

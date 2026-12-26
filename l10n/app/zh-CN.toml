@@ -8991,6 +8991,11 @@ src = "Shortcut saved: {path}"
 tgt = "快捷方式已保存：{path}"
 draft = "machine"
 
+[msg.51fda55ce4ec5fcb]
+src = "Administrator shells need a MyXterm that is installed on the Windows drive, with the MSI installer or from the Microsoft Store. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
+tgt = "管理员 Shell 需要将 MyXterm 安装在 Windows 所在的驱动器上（使用 MSI 安装程序或通过 Microsoft Store 安装）。此副本所在的文件夹无需管理员权限即可修改，放入其中的文件可能会以管理员身份运行。"
+draft = "machine"
+
 [msg.52095f0eef153671]
 src = "This page can't be shown here: the web engine didn't start ({why})."
 tgt = "无法在此显示该页面：网页引擎未启动（{why}）。"
@@ -10050,11 +10055,6 @@ draft = "machine"
 [msg.5afb6c0ad434b976]
 src = "XQuartz isn't running, so this connection has no X11: start XQuartz, then reconnect the tab."
 tgt = "XQuartz 未运行，因此此连接没有 X11：请启动 XQuartz，然后重新连接此标签页。"
-draft = "machine"
-
-[msg.5b0ac9a6c82ece21]
-src = "Administrator shells need MyXterm installed with the MSI installer. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
-tgt = "管理员 Shell 需要使用 MSI 安装程序安装 MyXterm。此副本所在的文件夹无需管理员权限即可修改，放入其中的文件可能会以管理员身份运行。"
 draft = "machine"
 
 [msg.5b0fc3f16bd6318c]
@@ -26966,6 +26966,11 @@ draft = "machine"
 [msg.f450cc5297bf2859]
 src = "Commands that took less say nothing when they end."
 tgt = "用时更短的命令结束时不会提醒。"
+draft = "machine"
+
+[msg.f452dc3d396c6866]
+src = "Administrator shells are not available in the Microsoft Store version yet."
+tgt = "Microsoft Store 版本暂不提供管理员 Shell。"
 draft = "machine"
 
 [msg.f46e2ac82b5e40af]

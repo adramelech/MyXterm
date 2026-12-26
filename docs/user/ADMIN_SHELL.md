@@ -22,8 +22,10 @@ for, choose No.**
 
 MyXterm's programs are not code-signed yet (0.1.4 included), so Windows shows **Unknown publisher** and a yellow
 banner. The program
-named in the prompt is **MyXterm administrator shell** (`myxterm-admin-shell.exe`) in
-`C:\Program Files\MyXterm`. If the prompt names any other program or folder, choose **No**.
+named in the prompt is **MyXterm administrator shell** (`myxterm-admin-shell.exe`). With **Show more details** the
+prompt also names the folder: `C:\Program Files\MyXterm` with the MSI installer, or a folder in
+`C:\Program Files\WindowsApps` whose name has MyXterm in it with the Microsoft Store version. If the prompt names any
+other program or folder, choose **No**.
 
 ## Which shells
 

@@ -8985,6 +8985,11 @@ kind = "plain"
 src = "Shortcut saved: {path}"
 files = ["apps/desktop/src/desktop_shortcut.rs"]
 
+[msg.51fda55ce4ec5fcb]
+kind = "safety"
+src = "Administrator shells need a MyXterm that is installed on the Windows drive, with the MSI installer or from the Microsoft Store. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
+files = ["apps/desktop/src/admin_launch.rs"]
+
 [msg.52095f0eef153671]
 kind = "plain"
 src = "This page can't be shown here: the web engine didn't start ({why})."
@@ -10045,11 +10050,6 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "XQuartz isn't running, so this connection has no X11: start XQuartz, then reconnect the tab."
 files = ["apps/desktop/src/terminal_view.rs"]
-
-[msg.5b0ac9a6c82ece21]
-kind = "safety"
-src = "Administrator shells need MyXterm installed with the MSI installer. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
-files = ["apps/desktop/src/admin_launch.rs"]
 
 [msg.5b0fc3f16bd6318c]
 kind = "plain"
@@ -26969,6 +26969,11 @@ files = ["apps/desktop/src/strip_trust.rs"]
 kind = "plain"
 src = "Commands that took less say nothing when they end."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.f452dc3d396c6866]
+kind = "plain"
+src = "Administrator shells are not available in the Microsoft Store version yet."
+files = ["apps/desktop/src/admin_launch.rs"]
 
 [msg.f46e2ac82b5e40af]
 kind = "plain"

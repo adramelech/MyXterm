@@ -9153,6 +9153,11 @@ src = "Shortcut saved: {path}"
 tgt = "Ярлык сохранён: {path}"
 draft = "machine"
 
+[msg.51fda55ce4ec5fcb]
+src = "Administrator shells need a MyXterm that is installed on the Windows drive, with the MSI installer or from the Microsoft Store. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
+tgt = "Для оболочек администратора MyXterm нужно установить на диск с Windows: через установщик MSI или из Microsoft Store. Папку этой копии можно изменить без прав администратора, поэтому подброшенный туда файл мог бы запуститься от имени администратора."
+draft = "machine"
+
 [msg.52095f0eef153671]
 src = "This page can't be shown here: the web engine didn't start ({why})."
 tgt = "Эту страницу нельзя показать здесь: веб-движок не запустился ({why})."
@@ -10238,11 +10243,6 @@ draft = "machine"
 [msg.5afb6c0ad434b976]
 src = "XQuartz isn't running, so this connection has no X11: start XQuartz, then reconnect the tab."
 tgt = "XQuartz не запущен, поэтому в этом подключении нет X11: запустите XQuartz и переподключите вкладку."
-draft = "machine"
-
-[msg.5b0ac9a6c82ece21]
-src = "Administrator shells need MyXterm installed with the MSI installer. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
-tgt = "Для оболочек администратора MyXterm нужно установить через установщик MSI. Папку этой копии можно изменить без прав администратора, поэтому подброшенный туда файл мог бы запуститься от имени администратора."
 draft = "machine"
 
 [msg.5b0fc3f16bd6318c]
@@ -27496,6 +27496,11 @@ draft = "machine"
 [msg.f450cc5297bf2859]
 src = "Commands that took less say nothing when they end."
 tgt = "Команды короче этого о своём завершении не сообщают."
+draft = "machine"
+
+[msg.f452dc3d396c6866]
+src = "Administrator shells are not available in the Microsoft Store version yet."
+tgt = "В версии из Microsoft Store оболочки администратора пока недоступны."
 draft = "machine"
 
 [msg.f46e2ac82b5e40af]

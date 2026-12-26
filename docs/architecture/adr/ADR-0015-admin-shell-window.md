@@ -189,18 +189,27 @@ Until it passes, the release notes say "not verified on Windows" for this featur
 The Store package carries `myxterm-admin-shell.exe` too, and MyXterm offers the two menu rows there. The Decision above
 said "disabled in the Store package until tested there".
 
-What was measured on Windows Server 2025 (the CI runner), with a test-signed copy of the package:
+What was measured on Windows Server 2025 (the CI runner), with a test-signed copy of the package. The runner's processes
+are elevated already, so **no consent prompt was shown and no token changed there**; that path is a test by hand on
+Windows 11 (non-elevated user, real prompt), and the row stays on in a release only if it passed:
 
 - `C:\Program Files\WindowsApps` and the package's folder belong to `TrustedInstaller` or `SYSTEM`, and `BUILTIN\Users` can only
   read and run. The folder check (M3) passes without a change to its rule.
 - `ShellExecuteExW` with the verb `runas` on the program's path works for a process **inside** the package: the window
   opens, elevated, with its shell.
-- The same call from **outside** the package fails with "Access is denied": Windows starts only the package's declared
-  application from outside. So, unlike with the MSI, another program can't start this one by its path.
+- The same call from **outside** the package fails with "Access is denied". That is no protection: a program of the same
+  user can start a process inside the package (`Invoke-CommandInDesktopPackage`) and cause the prompt from there, as it
+  can with the MSI copy. What protects is the same as there: the prompt itself, one argument out of a fixed list, no
+  profile code, and the folder check.
 
 What stays as it was: the same program file, the same checks in both processes, a user gesture for every launch, the
-consent prompt, the clean environment. The manifest has no new capability: `allowElevation` is for a package that
-elevates its own declared application, and MyXterm's never runs elevated by itself.
+consent prompt, the clean environment. The manifest has no new capability. Microsoft describes `allowElevation` as
+allowing "auto-elevation, either at launch or during runtime"; whether the Store asks for it in a case like ours is not
+known. If certification refuses the program, `msix.ps1 -WithoutAdminShell` makes the same package without it, and the
+menu row then says that it isn't in the Store version.
+
+Still open: a user who is not an administrator can make Windows swap the package for another genuine version of it
+(an update, or a repair). The folder check runs again in the elevated program, on the files it was started from.
 
 - **Who can offer it is decided by the folder, not by the kind of installation.** A package moved to a drive whose
   folders others can change gets the explanation instead.
