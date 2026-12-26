@@ -8407,11 +8407,6 @@ src = "PROD: the remote stays signed in while you are away. Lock your own comput
 tgt = "PROD: o remoto continua conectado enquanto você está fora. Bloqueie o seu computador quando se afastar dele."
 draft = "machine"
 
-[msg.4b84ffc75af1a740]
-src = "If you trust it, the password for the gateway will be sent there. Compare the fingerprint with the one the gateway's administrator sees."
-tgt = "Se você confiar nele, a senha do gateway será enviada para lá. Compare a impressão digital com a que o administrador do gateway vê."
-draft = "machine"
-
 [msg.4b92fddcb955f25d]
 src = "↑↓ choose · ↩ open · F2 rename · Delete deletes."
 tgt = "↑↓ escolher · ↩ abrir · F2 renomear · Delete exclui."
@@ -19312,6 +19307,11 @@ src = "Reading known_hosts…"
 tgt = "Lendo known_hosts…"
 draft = "machine"
 
+[msg.aeeae4763e1b0c66]
+src = "The gateway refused this user, so the saved credential “{label}” isn't ticked now. It is unchanged. The gateway may need its own user name: Edit session, under Remote Desktop Gateway."
+tgt = "O gateway recusou este usuário, por isso a credencial salva “{label}” não está marcada agora. Ela não mudou. Talvez o gateway precise de um nome de usuário próprio: Editar sessão, em Gateway de Área de Trabalho Remota."
+draft = "machine"
+
 [msg.af0014d1b9e3e922]
 src = "Connecting to {address}…"
 tgt = "Conectando a {address}…"
@@ -19405,6 +19405,11 @@ draft = "machine"
 [msg.af5ec0b1b7269ddc]
 src = "Not accepted: repeating is not allowed for this host."
 tgt = "Não aceito: repetir não é permitido para este host."
+draft = "machine"
+
+[msg.af7326140d55bc80]
+src = "If you trust it, your sign-in goes there, and whoever runs it can try to guess the password from it. A gateway normally has a public certificate, so doubt an unknown one more than a computer's. Compare the fingerprint with the one the gateway's administrator sees."
+tgt = "Se você confiar nele, seu login vai para lá, e quem o opera pode tentar adivinhar a senha a partir dele. Um gateway normalmente tem um certificado público, então desconfie mais de um desconhecido do que do de um computador. Compare a impressão digital com a que o administrador do gateway vê."
 draft = "machine"
 
 [msg.af78f4b7ecf8358a]
@@ -21514,6 +21519,11 @@ draft = "machine"
 [msg.c1f92a4ff5bc4038]
 src = "Show folder"
 tgt = "Mostrar pasta"
+draft = "machine"
+
+[msg.c22813fae2a7f00e]
+src = "The message is longer than MyXterm shows, so it can't be accepted here. Open the session in the system app instead."
+tgt = "A mensagem é mais longa do que o MyXterm mostra, por isso não pode ser aceita aqui. Abra a sessão no aplicativo do sistema."
 draft = "machine"
 
 [msg.c22f514a94355208]

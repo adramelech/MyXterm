@@ -8235,11 +8235,6 @@ src = "PROD: the remote stays signed in while you are away. Lock your own comput
 tgt = "PROD：你离开时，远程仍保持登录状态。离开时请锁定你自己的计算机。"
 draft = "machine"
 
-[msg.4b84ffc75af1a740]
-src = "If you trust it, the password for the gateway will be sent there. Compare the fingerprint with the one the gateway's administrator sees."
-tgt = "如果你信任它，网关密码将发送到那里。请将指纹与网关管理员看到的指纹进行比对。"
-draft = "machine"
-
 [msg.4b92fddcb955f25d]
 src = "↑↓ choose · ↩ open · F2 rename · Delete deletes."
 tgt = "↑↓ 选择 · ↩ 打开 · F2 重命名 · Delete 删除。"
@@ -18930,6 +18925,11 @@ src = "Reading known_hosts…"
 tgt = "正在读取 known_hosts…"
 draft = "machine"
 
+[msg.aeeae4763e1b0c66]
+src = "The gateway refused this user, so the saved credential “{label}” isn't ticked now. It is unchanged. The gateway may need its own user name: Edit session, under Remote Desktop Gateway."
+tgt = "网关拒绝了此用户，因此已保存的凭据“{label}”现在未勾选。凭据本身没有改变。网关可能需要单独的用户名：编辑会话，远程桌面网关部分。"
+draft = "machine"
+
 [msg.af0014d1b9e3e922]
 src = "Connecting to {address}…"
 tgt = "正在连接 {address}…"
@@ -19017,6 +19017,11 @@ draft = "machine"
 [msg.af5ec0b1b7269ddc]
 src = "Not accepted: repeating is not allowed for this host."
 tgt = "未接受：此主机不允许重复。"
+draft = "machine"
+
+[msg.af7326140d55bc80]
+src = "If you trust it, your sign-in goes there, and whoever runs it can try to guess the password from it. A gateway normally has a public certificate, so doubt an unknown one more than a computer's. Compare the fingerprint with the one the gateway's administrator sees."
+tgt = "如果您信任它，您的登录信息会发送到那里，其运营者可能会尝试据此猜出密码。网关通常使用公共证书，因此对未知证书应比对计算机的证书更加警惕。请将指纹与网关管理员看到的指纹进行比较。"
 draft = "machine"
 
 [msg.af78f4b7ecf8358a]
@@ -21082,6 +21087,11 @@ draft = "machine"
 [msg.c1f92a4ff5bc4038]
 src = "Show folder"
 tgt = "显示文件夹"
+draft = "machine"
+
+[msg.c22813fae2a7f00e]
+src = "The message is longer than MyXterm shows, so it can't be accepted here. Open the session in the system app instead."
+tgt = "该消息超出 MyXterm 的显示长度，因此无法在此接受。请改用系统应用打开该会话。"
 draft = "machine"
 
 [msg.c22f514a94355208]

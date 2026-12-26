@@ -8321,11 +8321,6 @@ src = "PROD: the remote stays signed in while you are away. Lock your own comput
 tgt = "PROD: Die Gegenstelle bleibt angemeldet, während Sie weg sind. Sperren Sie Ihren eigenen Computer, wenn Sie ihn verlassen."
 draft = "machine"
 
-[msg.4b84ffc75af1a740]
-src = "If you trust it, the password for the gateway will be sent there. Compare the fingerprint with the one the gateway's administrator sees."
-tgt = "Wenn Sie ihm vertrauen, wird das Passwort für das Gateway dorthin gesendet. Vergleichen Sie den Fingerabdruck mit dem, den der Administrator des Gateways sieht."
-draft = "machine"
-
 [msg.4b92fddcb955f25d]
 src = "↑↓ choose · ↩ open · F2 rename · Delete deletes."
 tgt = "↑↓ wählen · ↩ öffnen · F2 umbenennen · Delete löscht."
@@ -19121,6 +19116,11 @@ src = "Reading known_hosts…"
 tgt = "known_hosts wird gelesen…"
 draft = "machine"
 
+[msg.aeeae4763e1b0c66]
+src = "The gateway refused this user, so the saved credential “{label}” isn't ticked now. It is unchanged. The gateway may need its own user name: Edit session, under Remote Desktop Gateway."
+tgt = "Das Gateway hat diesen Benutzer abgelehnt, deshalb sind die gespeicherten Zugangsdaten „{label}“ jetzt nicht angehakt. Sie sind unverändert. Vielleicht braucht das Gateway einen eigenen Benutzernamen: Sitzung bearbeiten, unter Remotedesktopgateway."
+draft = "machine"
+
 [msg.af0014d1b9e3e922]
 src = "Connecting to {address}…"
 tgt = "Verbindung zu {address} wird hergestellt…"
@@ -19211,6 +19211,11 @@ draft = "machine"
 [msg.af5ec0b1b7269ddc]
 src = "Not accepted: repeating is not allowed for this host."
 tgt = "Nicht angenommen: Wiederholen ist für diesen Host nicht erlaubt."
+draft = "machine"
+
+[msg.af7326140d55bc80]
+src = "If you trust it, your sign-in goes there, and whoever runs it can try to guess the password from it. A gateway normally has a public certificate, so doubt an unknown one more than a computer's. Compare the fingerprint with the one the gateway's administrator sees."
+tgt = "Wenn Sie ihm vertrauen, geht Ihre Anmeldung dorthin, und wer es betreibt, kann versuchen, das Kennwort daraus zu erraten. Ein Gateway hat normalerweise ein öffentliches Zertifikat; misstrauen Sie einem unbekannten deshalb mehr als dem eines Computers. Vergleichen Sie den Fingerabdruck mit dem, den der Administrator des Gateways sieht."
 draft = "machine"
 
 [msg.af78f4b7ecf8358a]
@@ -21298,6 +21303,11 @@ draft = "machine"
 [msg.c1f92a4ff5bc4038]
 src = "Show folder"
 tgt = "Ordner anzeigen"
+draft = "machine"
+
+[msg.c22813fae2a7f00e]
+src = "The message is longer than MyXterm shows, so it can't be accepted here. Open the session in the system app instead."
+tgt = "Die Nachricht ist länger, als MyXterm anzeigt, und kann deshalb hier nicht angenommen werden. Öffnen Sie die Sitzung stattdessen in der System-App."
 draft = "machine"
 
 [msg.c22f514a94355208]

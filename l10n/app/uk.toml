@@ -8407,11 +8407,6 @@ src = "PROD: the remote stays signed in while you are away. Lock your own comput
 tgt = "PROD: віддалений бік залишається в системі, поки вас немає. Блокуйте власний комп’ютер, коли відходите від нього."
 draft = "machine"
 
-[msg.4b84ffc75af1a740]
-src = "If you trust it, the password for the gateway will be sent there. Compare the fingerprint with the one the gateway's administrator sees."
-tgt = "Якщо ви йому довіряєте, туди буде надіслано пароль для шлюзу. Порівняйте відбиток із тим, який бачить адміністратор шлюзу."
-draft = "machine"
-
 [msg.4b92fddcb955f25d]
 src = "↑↓ choose · ↩ open · F2 rename · Delete deletes."
 tgt = "↑↓ вибір · ↩ відкрити · F2 перейменувати · Delete видаляє."
@@ -19312,6 +19307,11 @@ src = "Reading known_hosts…"
 tgt = "Читання known_hosts…"
 draft = "machine"
 
+[msg.aeeae4763e1b0c66]
+src = "The gateway refused this user, so the saved credential “{label}” isn't ticked now. It is unchanged. The gateway may need its own user name: Edit session, under Remote Desktop Gateway."
+tgt = "Шлюз відхилив цього користувача, тому зі збережених облікових даних «{label}» знято позначку. Самі вони не змінилися. Можливо, шлюзу потрібне власне ім’я користувача: «Редагувати сеанс», розділ «Шлюз віддалених робочих столів»."
+draft = "machine"
+
 [msg.af0014d1b9e3e922]
 src = "Connecting to {address}…"
 tgt = "Підключення до {address}…"
@@ -19405,6 +19405,11 @@ draft = "machine"
 [msg.af5ec0b1b7269ddc]
 src = "Not accepted: repeating is not allowed for this host."
 tgt = "Не прийнято: повтор для цього хоста не дозволено."
+draft = "machine"
+
+[msg.af7326140d55bc80]
+src = "If you trust it, your sign-in goes there, and whoever runs it can try to guess the password from it. A gateway normally has a public certificate, so doubt an unknown one more than a computer's. Compare the fingerprint with the one the gateway's administrator sees."
+tgt = "Якщо ви йому довіритеся, дані входу підуть туди, і власник цього шлюзу зможе спробувати підібрати за ними пароль. Шлюз зазвичай має публічний сертифікат, тому невідомий має викликати більше сумнівів, ніж у комп’ютера. Порівняйте відбиток із тим, який бачить адміністратор шлюзу."
 draft = "machine"
 
 [msg.af78f4b7ecf8358a]
@@ -21514,6 +21519,11 @@ draft = "machine"
 [msg.c1f92a4ff5bc4038]
 src = "Show folder"
 tgt = "Показати папку"
+draft = "machine"
+
+[msg.c22813fae2a7f00e]
+src = "The message is longer than MyXterm shows, so it can't be accepted here. Open the session in the system app instead."
+tgt = "Повідомлення довше, ніж показує MyXterm, тому прийняти його тут не можна. Відкрийте сеанс у системній програмі."
 draft = "machine"
 
 [msg.c22f514a94355208]

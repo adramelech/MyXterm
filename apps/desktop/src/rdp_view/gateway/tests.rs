@@ -371,7 +371,10 @@ fn a_message_is_accepted_by_a_click_only(cx: &mut TestAppContext) {
     };
     ask(cx);
     view(&tab, cx, |v, _| match &v.phase {
-        Phase::GatewayConsent { text, .. } => assert_eq!(text, "Staff only.\n[31mLogged in"),
+        Phase::GatewayConsent { message, .. } => {
+            assert_eq!(message.text, "Staff only.\n[31mLogged in");
+            assert!(!message.cut);
+        }
         _ => panic!("the message isn't shown"),
     });
     assert!(cx.debug_bounds("rdp-gateway-message").is_some());
@@ -390,6 +393,93 @@ fn a_message_is_accepted_by_a_click_only(cx: &mut TestAppContext) {
     click("rdp-gateway-decline", cx);
     assert!(handed(&tab, cx).is_empty(), "nothing is accepted");
     view(&tab, cx, |v, _| assert!(matches!(v.phase, Phase::Card)));
+    assert!(!typed(&tab, cx).0);
+}
+
+/// A message longer than the card shows is never accepted, and however many lines it has, few are drawn.
+#[gpui::test]
+fn a_message_that_is_cut_cannot_be_accepted(cx: &mut TestAppContext) {
+    let whole = "я".repeat(MAX_MESSAGE_CHARS);
+    let shown = message_text(&whole);
+    assert_eq!((shown.text.as_str(), shown.cut), (whole.as_str(), false));
+    let shown = message_text(&format!("{whole}\r\n\r\n"));
+    assert_eq!((shown.text.as_str(), shown.cut), (whole.as_str(), false));
+    let shown = message_text(&format!("{whole}!"));
+    assert_eq!((shown.text.as_str(), shown.cut), (whole.as_str(), true));
+    assert!(message_text(&format!("{whole}\nmore")).cut);
+    let shown = message_text(&format!("a{}b", "\r\n \r\n".repeat(8000)));
+    assert_eq!((shown.text.as_str(), shown.cut), ("a\n\nb", false));
+    let shown = message_text(&"x\n".repeat(MAX_MESSAGE_LINES));
+    assert_eq!((shown.text.lines().count(), shown.cut), (500, false));
+    let shown = message_text(&"x\n".repeat(MAX_MESSAGE_LINES + 1));
+    assert_eq!((shown.text.lines().count(), shown.cut), (500, true));
+
+    let (tab, cx) = card(gateway("gw.lab.example", false), cx);
+    type_in(&tab, "for-gw", "for-pc", cx);
+    start(&tab, cx).expect("ready");
+    let text = "x\n".repeat(8000);
+    let message = Event::GatewayConsent { nonce: 7, text };
+    events(&tab, vec![AT_GATEWAY, ASK, message], cx);
+    handed(&tab, cx);
+    assert!(cx.debug_bounds("rdp-gateway-decline").is_some());
+    assert!(cx.debug_bounds("rdp-gateway-accept").is_none());
+    view(&tab, cx, |v, cx| v.answer_gateway(true, cx));
+    assert!(handed(&tab, cx).is_empty(), "nothing is accepted");
+    view(&tab, cx, |v, _| assert!(matches!(v.phase, Phase::Card)));
+}
+
+/// "Same user": a gateway's refusal says nothing about the computer's password. The saved one stays usable everywhere;
+/// only this tab doesn't send it again by itself. The gateway's own credential is the gateway's to refuse.
+#[gpui::test]
+fn a_gateway_does_not_reject_the_computers_credential(cx: &mut TestAppContext) {
+    let refused = || Event::Failed {
+        kind: FailKind::Authentication,
+        phase: FailPhase::Gateway,
+        message: "401".into(),
+    };
+    let (tab, cx) = card(gateway("gw.lab.example", true), cx);
+    view(&tab, cx, |v, _| {
+        v.credential = Some(("rdg-same".into(), "Computer".into(), None));
+        v.use_credential = true;
+    });
+    start(&tab, cx).expect("ready");
+    events(&tab, vec![AT_GATEWAY, refused()], cx);
+    assert!(!crate::ssh_tab::is_rejected("rdg-same"));
+    view(&tab, cx, |v, _| {
+        assert!(!v.use_credential && !v.update_saved);
+        assert!(v.refused_credential().is_none());
+        assert!(
+            matches!(&v.phase, Phase::Ended { summary: Some(s), .. } if s.contains("Computer"))
+        );
+    });
+
+    let mut e = view(&tab, cx, |v, _| v.entry.clone());
+    e.desktop.gateway = Some(gateway("gw.lab.example", false));
+    edit(&tab, &e, cx);
+    view(&tab, cx, |v, _| {
+        v.use_credential = false;
+        v.gateway.credential = Some(("rdg-own".into(), "Gateway".into(), None));
+        v.gateway.use_credential = true;
+    });
+    type_in(&tab, "", "for-pc", cx);
+    start(&tab, cx).expect("ready");
+    events(&tab, vec![AT_GATEWAY, refused()], cx);
+    assert!(crate::ssh_tab::is_rejected("rdg-own"));
+    view(&tab, cx, |v, _| assert!(!v.gateway.use_credential));
+}
+
+/// An attempt that ends before the gateway asks leaves nothing in the hidden field.
+#[gpui::test]
+fn a_password_nobody_asked_for_is_wiped(cx: &mut TestAppContext) {
+    let (tab, cx) = card(gateway("gw.lab.example", false), cx);
+    type_in(&tab, "for-gw", "for-pc", cx);
+    start(&tab, cx).expect("ready");
+    let lost = Event::Failed {
+        kind: FailKind::Network,
+        phase: FailPhase::Gateway,
+        message: "closed".into(),
+    };
+    events(&tab, vec![AT_GATEWAY, lost], cx);
     assert!(!typed(&tab, cx).0);
 }
 

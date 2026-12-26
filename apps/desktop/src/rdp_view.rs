@@ -941,7 +941,7 @@ enum Phase {
     /// The gateway's message, to be accepted before it lets anybody through. No default button.
     GatewayConsent {
         nonce: u64,
-        text: String,
+        message: gateway::Message,
     },
     /// First use: the certificate isn't trusted by the OS. No default button.
     Trust(Box<CertInfo>, Whose),
@@ -3001,9 +3001,15 @@ impl RdpView {
             return self.supply_password(source, nonce, true, cx);
         }
         // The Sequence refused `nla: false` already if the session requires NLA.
-        let seen = host_security()
-            .map(|h| h.get(&self.record_host(), self.port))
-            .unwrap_or(myxterm_rdp::host_security::Seen::None);
+        use myxterm_rdp::host_security::Seen;
+        let seen = host_security().map_or(Seen::None, |h| {
+            match h.get(&self.record_host(), self.port) {
+                // Through a gateway for the first time: a computer of this name that used NLA without one is a reason
+                // for the stronger question.
+                Seen::None if h.get(&self.host, self.port) == Seen::Nla => Seen::Nla,
+                seen => seen,
+            }
+        });
         match myxterm_rdp::host_security::tls_gate(
             seen,
             self.credential.is_some() && !self.credential_new_place,
@@ -4616,7 +4622,7 @@ impl RdpView {
                     ),
                     Whose::Gateway => tr!(
                         safety,
-                        "If you trust it, the password for the gateway will be sent there. Compare the fingerprint with the one the gateway's administrator sees."
+                        "If you trust it, your sign-in goes there, and whoever runs it can try to guess the password from it. A gateway normally has a public certificate, so doubt an unknown one more than a computer's. Compare the fingerprint with the one the gateway's administrator sees."
                     ),
                 },
                 color::WARN,
@@ -5040,7 +5046,7 @@ impl Render for RdpView {
             Phase::Connecting(s) => Some(self.connecting_card(*s, cx)),
             Phase::Share(dial) => Some(self.share_card(dial, cx)),
             Phase::Trust(info, whose) => Some(self.trust_card(info, *whose, cx)),
-            Phase::GatewayConsent { text, .. } => Some(self.gateway_message_card(text, cx)),
+            Phase::GatewayConsent { message, .. } => Some(self.gateway_message_card(message, cx)),
             Phase::TlsConsent {
                 source, downgrade, ..
             } => Some(self.tls_consent_card(*source, *downgrade, cx)),

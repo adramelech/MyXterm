@@ -8229,11 +8229,6 @@ kind = "safety"
 src = "PROD: the remote stays signed in while you are away. Lock your own computer when you leave it."
 files = ["apps/desktop/src/session_editor.rs"]
 
-[msg.4b84ffc75af1a740]
-kind = "safety"
-src = "If you trust it, the password for the gateway will be sent there. Compare the fingerprint with the one the gateway's administrator sees."
-files = ["apps/desktop/src/rdp_view.rs"]
-
 [msg.4b92fddcb955f25d]
 kind = "plain"
 src = "↑↓ choose · ↩ open · F2 rename · Delete deletes."
@@ -18930,6 +18925,11 @@ ctx = "host key stop"
 src = "Reading known_hosts…"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.aeeae4763e1b0c66]
+kind = "plain"
+src = "The gateway refused this user, so the saved credential “{label}” isn't ticked now. It is unchanged. The gateway may need its own user name: Edit session, under Remote Desktop Gateway."
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
+
 [msg.af0014d1b9e3e922]
 kind = "plain"
 src = "Connecting to {address}…"
@@ -19018,6 +19018,11 @@ files = ["apps/desktop/src/auth_card/authority.rs"]
 kind = "plain"
 src = "Not accepted: repeating is not allowed for this host."
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.af7326140d55bc80]
+kind = "safety"
+src = "If you trust it, your sign-in goes there, and whoever runs it can try to guess the password from it. A gateway normally has a public certificate, so doubt an unknown one more than a computer's. Compare the fingerprint with the one the gateway's administrator sees."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.af78f4b7ecf8358a]
 kind = "plain"
@@ -21084,6 +21089,11 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "plain"
 src = "Show folder"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.c22813fae2a7f00e]
+kind = "plain"
+src = "The message is longer than MyXterm shows, so it can't be accepted here. Open the session in the system app instead."
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.c22f514a94355208]
 kind = "plain"

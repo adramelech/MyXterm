@@ -15,8 +15,17 @@ use myxterm_sessions::RdpGateway;
 /// Gateways' certificates are pinned apart from computers'.
 const GATEWAY_PINS: &str = "rdg";
 
-/// Longest message shown.
-const MAX_MESSAGE_CHARS: usize = 16 * 1024;
+/// Longest message shown (Windows Server takes 32,000 characters). One that is longer can't be accepted: nobody says yes to what they weren't shown.
+const MAX_MESSAGE_CHARS: usize = 32 * 1024;
+const MAX_MESSAGE_LINES: usize = 500;
+
+/// A gateway's message as the card shows it.
+#[derive(Debug, PartialEq, Eq)]
+pub(super) struct Message {
+    pub(super) text: String,
+    /// Longer than the card shows.
+    pub(super) cut: bool,
+}
 
 /// Whose certificate a card is about.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -92,17 +101,45 @@ fn named(g: Option<&RdpGateway>) -> Named {
     })
 }
 
-/// The gateway's message as shown: lines and plain characters.
-fn message_text(text: &str) -> String {
-    text.chars()
-        .take(MAX_MESSAGE_CHARS)
-        .filter_map(|c| match c {
-            '\n' => Some('\n'),
-            '\t' => Some(' '),
-            c if c.is_control() || crate::remote_desktop::invisible(c) => None,
-            c => Some(c),
-        })
-        .collect()
+/// The gateway's message as shown: lines and plain characters, one empty line at most between two others.
+fn message_text(text: &str) -> Message {
+    let (mut out, mut chars, mut lines, mut cut) = (String::new(), 0, 0, false);
+    let mut gap = false;
+    for line in text.split('\n') {
+        let line: String = (line.chars())
+            .filter_map(|c| match c {
+                '\t' => Some(' '),
+                c if c.is_control() || crate::remote_desktop::invisible(c) => None,
+                c => Some(c),
+            })
+            .collect();
+        let line = line.trim_end();
+        if line.is_empty() {
+            gap = lines > 0;
+            continue;
+        }
+        let room = MAX_MESSAGE_CHARS - chars;
+        if lines + usize::from(gap) >= MAX_MESSAGE_LINES || room == 0 {
+            cut = true;
+            break;
+        }
+        if lines > 0 {
+            out.push('\n');
+        }
+        if std::mem::take(&mut gap) {
+            out.push('\n');
+            lines += 1;
+        }
+        lines += 1;
+        let end = line.char_indices().nth(room).map(|(at, _)| at);
+        out.push_str(&line[..end.unwrap_or(line.len())]);
+        chars += line.chars().count().min(room);
+        cut = end.is_some();
+        if cut {
+            break;
+        }
+    }
+    Message { text: out, cut }
 }
 
 fn destination(host: &str, prod: bool) -> myxterm_vault::Destination<'_> {
@@ -388,7 +425,14 @@ impl RdpView {
                 | Phase::Trust(..)
                 | Phase::Changed { .. }
         );
-        if !self.gateway.typed_sent || keep && !now {
+        if keep && !now {
+            return;
+        }
+        if !self.gateway.typed_sent {
+            // An attempt that ended before the gateway asked: nothing is left in a hidden field.
+            if self.gateway.asks() && matches!(self.phase, Phase::Ended { .. }) {
+                self.gateway.password.update(cx, |p, cx| p.clear(cx));
+            }
             return;
         }
         self.gateway.typed_sent = false;
@@ -464,13 +508,17 @@ impl RdpView {
             (self.gateway.credential.as_ref()).filter(|_| self.gateway.sends_saved)
         };
         let (id, label, _) = saved.cloned()?;
-        crate::ssh_tab::mark_rejected(&id);
         if same {
+            // The computer hasn't judged its password: a gateway that doesn't know this user, or a hostile one, must not
+            // switch the credential off for other sessions, nor lead anybody to overwrite it. Only this tab asks again.
             self.use_credential = false;
-            self.offer_update();
-        } else {
-            self.gateway.use_credential = false;
+            return Some(tr!(
+                "The gateway refused this user, so the saved credential “{label}” isn't ticked now. It is unchanged. The gateway may need its own user name: Edit session, under Remote Desktop Gateway.",
+                label = label
+            ));
         }
+        crate::ssh_tab::mark_rejected(&id);
+        self.gateway.use_credential = false;
         Some(tr!(
             "The gateway rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password.",
             label = label
@@ -479,10 +527,11 @@ impl RdpView {
 
     /// The answer to the gateway's message.
     pub(super) fn answer_gateway(&mut self, accept: bool, cx: &mut Context<Self>) {
-        let Phase::GatewayConsent { nonce, .. } = self.phase else {
+        let Phase::GatewayConsent { nonce, message } = &self.phase else {
             return;
         };
-        if !accept {
+        let nonce = *nonce;
+        if !accept || message.cut {
             return self.cancel(cx);
         }
         self.phase = Phase::Connecting(Stage::Gateway);
@@ -495,15 +544,20 @@ impl RdpView {
     }
 
     /// The message a gateway shows before it lets anybody through. No default button: Enter accepts nothing.
-    pub(super) fn gateway_message_card(&self, text: &str, cx: &mut Context<Self>) -> gpui::Div {
-        let mut lines = div().flex().flex_col().gap_1();
-        for l in text.lines() {
-            // An empty line keeps its height.
-            let l = if l.trim().is_empty() { " " } else { l };
-            lines = lines.child(Self::note(l.to_string(), color::TEXT));
-        }
+    pub(super) fn gateway_message_card(&self, m: &Message, cx: &mut Context<Self>) -> gpui::Div {
         let button =
             |id, text: &'static str| crate::workspace::Workspace::button(id, "", text, false);
+        let accept = (!m.cut).then(|| {
+            button("rdp-gateway-accept", tr!("Accept and continue"))
+                .debug_selector(|| "rdp-gateway-accept".into())
+                .on_click(cx.listener(|this, _, _, cx| this.answer_gateway(true, cx)))
+        });
+        let cut = m.cut.then(|| {
+            Self::note(
+                tr!("The message is longer than MyXterm shows, so it can't be accepted here. Open the session in the system app instead."),
+                color::WARN,
+            )
+        });
         let body = div()
             .flex()
             .flex_col()
@@ -523,26 +577,19 @@ impl RdpView {
                     .debug_selector(|| "rdp-gateway-message".into())
                     .max_h(px(280.0))
                     .overflow_y_scroll()
-                    .child(lines),
+                    // One block of text, however many lines the gateway sent.
+                    .child(Self::note(m.text.clone(), color::TEXT)),
             ))
+            .children(cut)
             .child(
-                div()
-                    .flex()
-                    .flex_wrap()
-                    .gap_2()
-                    .child(
-                        button("rdp-gateway-accept", tr!("Accept and continue"))
-                            .debug_selector(|| "rdp-gateway-accept".into())
-                            .on_click(cx.listener(|this, _, _, cx| this.answer_gateway(true, cx))),
+                div().flex().flex_wrap().gap_2().children(accept).child(
+                    button(
+                        "rdp-gateway-decline",
+                        tr!(button, ctx = "card button", "Cancel"),
                     )
-                    .child(
-                        button(
-                            "rdp-gateway-decline",
-                            tr!(button, ctx = "card button", "Cancel"),
-                        )
-                        .debug_selector(|| "rdp-gateway-decline".into())
-                        .on_click(cx.listener(|this, _, _, cx| this.answer_gateway(false, cx))),
-                    ),
+                    .debug_selector(|| "rdp-gateway-decline".into())
+                    .on_click(cx.listener(|this, _, _, cx| this.answer_gateway(false, cx))),
+                ),
             );
         self.card_frame(tr!("Message from the gateway").into(), body)
     }
@@ -550,7 +597,7 @@ impl RdpView {
     pub(super) fn show_gateway_message(&mut self, nonce: u64, text: &str) {
         self.phase = Phase::GatewayConsent {
             nonce,
-            text: message_text(text),
+            message: message_text(text),
         };
     }
 
