@@ -26968,11 +26968,6 @@ src = "Commands that took less say nothing when they end."
 tgt = "用时更短的命令结束时不会提醒。"
 draft = "machine"
 
-[msg.f452dc3d396c6866]
-src = "Administrator shells are not available in the Microsoft Store version yet."
-tgt = "Microsoft Store 版本暂不提供管理员 Shell。"
-draft = "machine"
-
 [msg.f46e2ac82b5e40af]
 src = "It stopped unexpectedly."
 tgt = "它意外停止了。"

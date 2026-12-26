@@ -26970,11 +26970,6 @@ kind = "plain"
 src = "Commands that took less say nothing when they end."
 files = ["apps/desktop/src/settings_page.rs"]
 
-[msg.f452dc3d396c6866]
-kind = "plain"
-src = "Administrator shells are not available in the Microsoft Store version yet."
-files = ["apps/desktop/src/admin_launch.rs"]
-
 [msg.f46e2ac82b5e40af]
 kind = "plain"
 src = "It stopped unexpectedly."

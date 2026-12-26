@@ -27516,11 +27516,6 @@ src = "Commands that took less say nothing when they end."
 tgt = "Коротші команди про своє завершення не повідомляють."
 draft = "machine"
 
-[msg.f452dc3d396c6866]
-src = "Administrator shells are not available in the Microsoft Store version yet."
-tgt = "У версії з Microsoft Store оболонки адміністратора поки недоступні."
-draft = "machine"
-
 [msg.f46e2ac82b5e40af]
 src = "It stopped unexpectedly."
 tgt = "Він несподівано зупинився."

@@ -27516,11 +27516,6 @@ src = "Commands that took less say nothing when they end."
 tgt = "Comandos que levaram menos tempo não avisam ao terminar."
 draft = "machine"
 
-[msg.f452dc3d396c6866]
-src = "Administrator shells are not available in the Microsoft Store version yet."
-tgt = "Shells de administrador ainda não estão disponíveis na versão da Microsoft Store."
-draft = "machine"
-
 [msg.f46e2ac82b5e40af]
 src = "It stopped unexpectedly."
 tgt = "Ele parou inesperadamente."
