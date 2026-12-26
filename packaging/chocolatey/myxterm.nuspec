@@ -27,6 +27,7 @@
 ## Features
 
 - SSH, RDP, VNC, Telnet, serial and local shells in tabs and split panes, with saved sessions in folders
+- RDP through a Remote Desktop Gateway and on several monitors, sound and shared folders once you allow them
 - An SFTP panel bound to the host you are connected to, a two-panel commander, FTP, FTPS and S3
 - Jump hosts and tunnels, SSH certificates, one-time codes, a Linux host monitor and command snippets
 - Imports sessions from MobaXterm, PuTTY, SecureCRT, Xshell, mRemoteNG and other programs

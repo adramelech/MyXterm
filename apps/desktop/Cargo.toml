@@ -2,7 +2,7 @@
 name = "myxterm-desktop"
 version = "0.1.0"
 publish = false
-description = "Remote infrastructure workstation: terminals, SSH, SFTP and tunnels"
+description = "SSH, SFTP, RDP, VNC and serial workstation with saved sessions"
 homepage = "https://myxterm.org"
 repository = "https://github.com/adramelech/MyXterm"
 edition.workspace = true
@@ -197,10 +197,10 @@ section = "net"
 priority = "optional"
 revision = ""
 extended-description = """\
-Free, open-source remote-infrastructure workstation: terminals, SSH, SFTP, tunnels, serial consoles, \
-Telnet, RDP/VNC launchers and a network toolbox in one fast, keyboard-first app. \
+Free, open-source SSH client and connection manager: SSH, SFTP, RDP, VNC, Telnet, serial consoles, FTP and S3 in \
+tabs and split panes, with saved sessions, jump hosts, tunnels, a host monitor and command snippets. \
 Free and open source forever. No accounts. No telemetry. \
-This pre-release package is UNSIGNED: check it against the SHA256SUMS file of its release."""
+The package is not signed: check it against the SHA256SUMS file of its release."""
 # $auto = what dpkg-shlibdeps finds linked into the binary (libc, libxcb, libxkbcommon, libxkbcommon-x11, checked in
 # CI). The Vulkan loader, fontconfig and freetype are opened at run time, which shlibdeps cannot see, so they are
 # listed by hand. A Vulkan driver is recommended.
@@ -226,7 +226,7 @@ assets = [
 
 [package.metadata.generate-rpm]
 name = "myxterm"
-summary = "Remote infrastructure workstation: terminals, SSH, SFTP and tunnels (unsigned pre-release)"
+summary = "SSH, SFTP, RDP, VNC and serial workstation with saved sessions"
 license = "Apache-2.0"
 url = "https://myxterm.org"
 vendor = "Pavel Stegnii and MyXterm contributors"

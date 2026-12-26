@@ -47,5 +47,13 @@
   <provides>
     <binary>myxterm</binary>
   </provides>
+  <releases>
+    <release version="1.0.0" date="2026-12-27" type="stable">
+      <url>https://github.com/adramelech/MyXterm/releases/tag/v1.0.0</url>
+      <description>
+        <p>Remote Desktop through a gateway and on several monitors, a host monitor, FTP and S3, snippets, one-time codes, SSH certificates, and imports from many more programs.</p>
+      </description>
+    </release>
+  </releases>
   <content_rating type="oars-1.1"/>
 </component>

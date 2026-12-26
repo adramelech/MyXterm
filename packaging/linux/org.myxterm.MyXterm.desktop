@@ -2,7 +2,7 @@
 Type=Application
 Version=1.4
 Name=MyXterm
-GenericName=Remote Infrastructure Workstation
+GenericName=SSH and Remote Desktop Client
 Comment=SSH, SFTP, RDP, VNC and serial consoles in one keyboard-first app
 Exec=myxterm
 # The app icon (docs/design/APP_ICON.md), installed as usr/share/icons/hicolor/<n>x<n>/apps/org.myxterm.MyXterm.png

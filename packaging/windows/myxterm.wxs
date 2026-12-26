@@ -61,7 +61,7 @@
     <Property Id="ARPHELPLINK" Value="https://github.com/adramelech/MyXterm/issues" />
     <Property Id="ARPURLUPDATEINFO" Value="https://myxterm.org/download-windows.html" />
     <Property Id="ARPCONTACT" Value="Pavel Stegnii" />
-    <Property Id="ARPCOMMENTS" Value="Remote infrastructure workstation. Uninstalling keeps your sessions, settings and saved passwords." />
+    <Property Id="ARPCOMMENTS" Value="SSH, SFTP, RDP, VNC and serial workstation. Uninstalling keeps your sessions, settings and saved passwords." />
     <Property Id="ARPNOMODIFY" Value="1" />
 
     <!-- "1": put a shortcut on the desktop. What the last install did comes back from the registry. -->
@@ -128,7 +128,7 @@
       <Component Id="StartMenuShortcut" Guid="0B6C1F7A-7E35-4C59-9A1E-5D0B3C2A9E41">
         <Shortcut Id="StartMenuShortcut"
                   Name="MyXterm"
-                  Description="Remote infrastructure workstation"
+                  Description="SSH, SFTP, RDP, VNC and serial workstation"
                   Target="[INSTALLFOLDER]myxterm.exe"
                   WorkingDirectory="INSTALLFOLDER" />
         <RegistryValue Root="HKCU" Key="Software\MyXterm\Installer" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
@@ -142,7 +142,7 @@
         <Condition>DESKTOPSHORTCUT = "1"</Condition>
         <Shortcut Id="DesktopShortcut"
                   Name="MyXterm"
-                  Description="Remote infrastructure workstation"
+                  Description="SSH, SFTP, RDP, VNC and serial workstation"
                   Target="[INSTALLFOLDER]myxterm.exe"
                   WorkingDirectory="INSTALLFOLDER" />
         <RegistryValue Root="HKCU" Key="Software\MyXterm\Installer" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
