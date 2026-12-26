@@ -6,6 +6,7 @@
 //! xlab stop <n>
 //! xlab sweep -data <dir>
 //! xlab leaks <count> -data <dir>           starts servers while another thread starts programs
+//! xlab starts -data <dir>                  what `myxterm --self-check --x-server` does, the copy of a package in <dir>\cache
 //! xlab marks limited|full -data <dir>      opens windows that try to hide where they come from
 //! ```
 
@@ -94,6 +95,13 @@ mod lab {
             Some("sweep") => println!("{:?}", sweep(&data)),
             Some("count") => println!("{}", pipes_here()),
             Some("leaks") => leaks(&rt, a[1].parse().unwrap(), &data, &here),
+            Some("starts") => {
+                let mut cage = Cage::beside(&here.join("myxterm.exe"), &data, Box::new(|_| Ok(())))
+                    .copies_in(Some(data.join("cache")));
+                cage.desktop = stand_in_desktop().unwrap();
+                println!("packaged: {}", myxterm_package_identity::is_packaged());
+                println!("starts: {:?}", myxterm_x_launch::starts(Arc::new(cage)));
+            }
             Some("marks") => rt.block_on(marks(&data, &here, mode(1))),
             Some("run") => {
                 let n: u16 = a[2].parse().unwrap();

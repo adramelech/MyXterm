@@ -160,7 +160,7 @@ impl Launcher for Cage {
         }
         // Open until the server runs.
         let (_program, folder) = match &self.copies {
-            None => (self.checked(&self.folder)?, self.folder.clone()),
+            None => (vec![self.checked(&self.folder)?], self.folder.clone()),
             Some(copies) => self.outside(copies)?,
         };
         #[cfg(windows)]
