@@ -2938,7 +2938,7 @@ impl Workspace {
     /// session is shown instead).
     fn open_vnc_tab(&mut self, entry: &Entry, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(i) = self.tabs.iter().position(|t| {
-            matches!(t, Tab::Vnc(v) if self.vnc_ids.get(&v.entity_id()) == Some(&entry.id) && v.read(cx).is_live())
+            matches!(t, Tab::Vnc(v) if crate::vnc_view::same_session(self.vnc_ids.get(&v.entity_id()), &entry.id) && v.read(cx).is_live())
         }) {
             self.activate(i, window, cx);
             return;

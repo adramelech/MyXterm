@@ -509,6 +509,12 @@ impl Focusable for VncView {
     }
 }
 
+/// Whether an open tab's session is the one to open. Addresses that aren't saved have no id: two of them are two hosts,
+/// and showing one in place of the other would lead to the wrong computer (BUG-285).
+pub fn same_session(open: Option<&String>, id: &str) -> bool {
+    !id.is_empty() && open.is_some_and(|o| o == id)
+}
+
 impl VncView {
     /// `via`: the saved session `entry` tunnels through (the workspace looks it up), if any.
     pub fn new(
@@ -3845,6 +3851,14 @@ impl EntityInputHandler for VncView {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bug_285_unsaved_addresses_are_told_apart() {
+        let open = |id: &str| Some(id.to_string());
+        assert!(!same_session(open("").as_ref(), ""));
+        assert!(same_session(open("a").as_ref(), "a"));
+        assert!(!same_session(open("b").as_ref(), "a") && !same_session(None, "a"));
+    }
     use gpui::{Entity, TestAppContext, VisualTestContext};
     use myxterm_remote_display::supervisor::{Frame, TrySend};
     use myxterm_vnc::proto::{Command, FailPhase, Offered, allowed, connected_frame, failed_frame};

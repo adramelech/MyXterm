@@ -143,6 +143,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 ### Fixed
 - **A VNC session opened together with others, by *Connect all*, in a restored window or with `--session` showed the Remote Desktop sign-in and couldn't connect (BUG-301)**: it opens as VNC now, as it always did from a click on the session. Open VNC tabs are also kept in saved workspaces and in the last session, like the others.
 - **Host monitoring no longer reports a full disk while an AppImage runs on the host (BUG-275)**: a running AppImage mounts itself as a read-only image that is always 100 % full; such images are left out now, like snaps were already.
+- **A second VNC address without a saved session showed the first one's tab (BUG-285)**: while one was connected, opening another `vnc://` address led to the wrong computer. Each address now gets a tab of its own.
 - **Files beside a Commander**: after a rename or a delete in the Commander, the Files dock of the same host kept showing the old names until you went to another pane. It now shows the change at once when both are in the same folder.
 - **VNC sign-in in a low pane**: a card higher than its pane was cut off at both ends; it scrolls now.
 - The questions before an import (*Choose file…*, *Import*) had a red button, as if something was about to be deleted. It is an ordinary blue one now, and in a low window the text of such a question scrolls instead of pushing the buttons out of the window (BUG-270).
