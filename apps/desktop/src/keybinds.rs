@@ -239,6 +239,7 @@ fn table(mac: bool) -> Vec<Def> {
         // region" key; ⌘L / Ctrl+L is the browsers' "to the address bar". Both are reserved before the page.
         def!("web-tab-controls", "", ["f6", "cmd-l"], ["f6", "ctrl-l"], FocusWebControls, WEB),
         // Tools menu.
+        def!("own-highlighting", "a-own-highlighting", [], [], OwnHighlighting),
         def!("type-clipboard", "a-type-clipboard", [], [], TypeClipboard),
         def!("notifications", "a-notices", [], [], ShowNotices),
         def!("command-history", "a-history", [], [], CommandHistory),

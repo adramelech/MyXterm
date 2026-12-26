@@ -253,6 +253,17 @@ fn is_default_terminal_font_size(v: &u8) -> bool {
     *v == default_terminal_font_size()
 }
 
+/// One rule of the user's own highlighting. `colour` is a `myxterm_highlight::Role` by name.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HighlightRule {
+    pub text: String,
+    pub colour: String,
+    /// `text` is a regular expression.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub pattern: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Settings {
     #[serde(default)]
@@ -324,6 +335,9 @@ pub struct Settings {
     /// The Rich profile (ENV_COLOUR_R1 §4.2): also addresses, interface names, URLs and generic success words.
     #[serde(default)]
     pub highlight_rich: bool,
+    /// The user's own highlighting (HL-001).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub highlight_rules: Vec<HighlightRule>,
     /// Session logging (TERM-014), the `[logging]` table.
     #[serde(default)]
     pub logging: LogSettings,
@@ -814,6 +828,7 @@ impl Default for Settings {
             sidebar_right: false,
             highlight_output: true,
             highlight_rich: false,
+            highlight_rules: Vec::new(),
             recent: Vec::new(),
             home_recent: home_recent(),
             logging: LogSettings::default(),

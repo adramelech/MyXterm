@@ -404,6 +404,13 @@ pub fn commands() -> Vec<Cmd> {
         ),
         c!("a-copy", EDIT, "copy", tr!("Copy"), Copy),
         c!("a-paste", EDIT, "file", tr!("Paste"), Paste),
+        p!(
+            "a-own-highlighting",
+            EDIT,
+            "pencil",
+            tr!("Your own highlighting…"),
+            OwnHighlighting
+        ),
         // TERM-121: for a remote desktop's sign-in screen and consoles, where no paste arrives.
         c!(
             "a-type-clipboard",
@@ -474,7 +481,7 @@ pub fn commands() -> Vec<Cmd> {
         p!(
             "a-line-times",
             EDIT,
-            "history",
+            "clock",
             tr!("Line times in this pane"),
             ToggleLineTimes
         ),
@@ -505,7 +512,7 @@ pub fn commands() -> Vec<Cmd> {
         p!(
             "a-suggest",
             EDIT,
-            "history",
+            "clock",
             tr!("Suggest a command"),
             SuggestCommand
         ),

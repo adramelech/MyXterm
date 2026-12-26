@@ -125,6 +125,8 @@ mod containers_view;
 mod ftp_open;
 #[path = "notices.rs"]
 pub(crate) mod notices;
+#[path = "own_rules.rs"]
+mod own_rules;
 #[path = "saved_search.rs"]
 mod saved_search;
 #[path = "tmux_view.rs"]
@@ -1113,6 +1115,7 @@ pub struct Workspace {
     highlight: bool,
     /// The Rich highlighting profile (ENV_COLOUR_R1 §4.2), app-wide.
     highlight_rich: bool,
+    highlight_rules: Vec<crate::app_settings::HighlightRule>,
     /// "Copy on select" and "Paste with the mouse" (TERM-124), app-wide, both off by default.
     copy_on_select: bool,
     /// Issue #391: the I-beam pointer over terminal text.
@@ -1615,6 +1618,10 @@ impl Workspace {
             highlight: {
                 crate::terminal_view::set_highlight(settings.highlight_output);
                 settings.highlight_output
+            },
+            highlight_rules: {
+                crate::terminal_view::set_own_rules(own_rules::compiled(&settings.highlight_rules));
+                settings.highlight_rules.clone()
             },
             highlight_rich: {
                 crate::terminal_view::set_highlight_rich(settings.highlight_rich);
@@ -8035,6 +8042,9 @@ impl Workspace {
                 cx.listener(|ws, _: &ChangeShortcuts, window, cx| ws.open_keys_page(window, cx)),
             )
             .on_action(
+                cx.listener(|ws, _: &OwnHighlighting, window, cx| ws.open_own_rules(window, cx)),
+            )
+            .on_action(
                 cx.listener(|ws, _: &TypeClipboard, window, cx| ws.type_clipboard(window, cx)),
             )
             .on_action(cx.listener(|ws, _: &ShowNotices, window, cx| ws.open_notices(window, cx)))
@@ -10646,6 +10656,7 @@ impl Workspace {
             home_list: self.home_list,
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
+            highlight_rules: self.highlight_rules.clone(),
             copy_on_select: self.copy_on_select,
             text_pointer: self.text_pointer,
             long_lines: self.long_lines,

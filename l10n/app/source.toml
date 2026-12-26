@@ -1347,6 +1347,11 @@ kind = "plain"
 src = "{keys} does nothing here: this keyboard has no such key. Choose another one."
 files = ["apps/desktop/src/drop_terminal.rs"]
 
+[msg.0cb656318cdcde9a]
+kind = "plain"
+src = "Pattern (regular expression)"
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.0cc5819ad2527908]
 kind = "plain"
 ctx = "folder icon"
@@ -2274,6 +2279,11 @@ kind = "plain"
 src = "Deleted, says the file of {computer}."
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.16bea63d7ca8196b]
+kind = "plain"
+src = "Paste a line of output here to try the rules"
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.16c772fc0b66670e]
 kind = "plain"
 src = "demo memory store (discarded on quit)"
@@ -2460,6 +2470,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "button"
 src = "Choose the file…"
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.18d41234ef5fc778]
+kind = "plain"
+src = "This pattern doesn't work: {why}"
+files = ["apps/desktop/src/own_rules.rs"]
 
 [msg.18de690e7adc3591]
 kind = "plain"
@@ -3835,6 +3850,12 @@ ctx = "web"
 src = "Retry"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.251d826cfc51af06]
+kind = "plain"
+ctx = "highlight colour"
+src = "Grey"
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.25284f75f03f5ac0]
 kind = "plain"
 src = "Network shares are left out."
@@ -4758,6 +4779,11 @@ kind = "plain"
 src = "queued"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.2dc941f106afde18]
+kind = "plain"
+src = "“Highlight output” is off in Settings > Terminal, so nothing is coloured now."
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.2ded4190b2f07659]
 kind = "button"
 src = "Replace in place"
@@ -4925,6 +4951,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "button"
 src = "Copy command"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.3007767ccbc05b61]
+kind = "button"
+src = "Your own words…"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.300aeca0481e9fa0]
 kind = "plain"
@@ -5350,6 +5381,12 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "plain"
 src = "Use folder"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.34120d6675f898fc]
+kind = "plain"
+ctx = "highlight colour"
+src = "Red"
+files = ["apps/desktop/src/own_rules.rs"]
 
 [msg.343a3443cc8f39e0]
 kind = "safety"
@@ -6235,6 +6272,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "Type {expected} (the end of the fingerprint) to confirm:"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.3d86322c9e5eaac3]
+kind = "plain"
+src = "There are {n} rules, the most there can be."
+files = ["apps/desktop/src/own_rules.rs"]
 
 [msg.3da24e70c44fd1d2]
 kind = "plain"
@@ -8288,6 +8330,11 @@ kind = "safety"
 src = "By this computer's clock the server's certificate is valid only from {date}."
 files = ["apps/desktop/src/auth_card/authority.rs"]
 
+[msg.4f705ae1ef8bb177]
+kind = "plain"
+src = "Word or phrase, e.g. BGP or customer-7"
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.4f7c15a8ae8a096e]
 kind = "plain"
 ctx = "tab menu"
@@ -10308,6 +10355,12 @@ ctx = "tab menu"
 src = "{label} · listening on {at}"
 files = ["apps/desktop/src/session_forwards.rs"]
 
+[msg.63332730bf1dd89c]
+kind = "plain"
+ctx = "highlight colour"
+src = "Green"
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.6339edfc9b8a236f]
 kind = "plain"
 src = "The key will be added for {a} (read from that tab's connection)."
@@ -10977,6 +11030,11 @@ ctx = "tunnels"
 src = "Delete"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.6979368c4b916f6a]
+kind = "plain"
+src = "Your own highlighting"
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.697ac39b3c97834c]
 kind = "plain"
 ctx = "label list"
@@ -11501,6 +11559,11 @@ ctx = "view menu"
 src = "Full screen"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.6f579be4d43309ef]
+kind = "plain"
+src = "Edit “{text}”"
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.6f6b3858d87a642e]
 kind = "plain"
 src = "Slow paste, for consoles that lose pasted text"
@@ -12020,6 +12083,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Choose a folder on the drive, not the whole drive."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.749e444a7600ad91]
+kind = "button"
+ctx = "highlight rule"
+src = "Close"
+files = ["apps/desktop/src/own_rules.rs"]
 
 [msg.74a978546b77fb5f]
 kind = "plain"
@@ -13220,6 +13289,12 @@ files = ["apps/desktop/src/session_editor/code.rs"]
 kind = "plain"
 src = "It is stored in the keychain only if the sign-in succeeds, never in the sessions file."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.7f3b730102333c0f]
+kind = "button"
+ctx = "highlight rule"
+src = "Change"
+files = ["apps/desktop/src/own_rules.rs"]
 
 [msg.7f440bda49ec8dc2]
 kind = "plain"
@@ -14956,6 +15031,11 @@ kind = "plain"
 src = "{port} is already open in this tab; a serial port can't be shared"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.9170c381c5aea72e]
+kind = "plain"
+src = "doesn't work"
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.91711d880084344c]
 kind = "plain"
 src = "System ssh hands it to MyXterm's helper, which starts it directly: your shell never sees the words. Jump hosts need the built-in engine."
@@ -15862,6 +15942,12 @@ kind = "plain"
 src = "contains characters that aren't allowed in file names"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.9a6a0e8b7a2696da]
+kind = "plain"
+ctx = "highlight colour"
+src = "Cyan"
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.9a6a3c0c44db3e5a]
 kind = "plain"
 src = "Updated “{name}”."
@@ -15974,6 +16060,11 @@ files = ["apps/desktop/src/cmd_history.rs", "apps/desktop/src/sidebar_history.rs
 kind = "plain"
 src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.9b607b10710793fb]
+kind = "plain"
+src = "These words get a colour in every terminal, whatever their capital letters. They win over the built-in ones. Copied text and logs stay as they are."
+files = ["apps/desktop/src/own_rules.rs"]
 
 [msg.9b8494c62f7d5673]
 kind = "plain"
@@ -19879,6 +19970,12 @@ src_one = "ZMODEM: received {n} file"
 src_other = "ZMODEM: received {n} files"
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.c044f51977c4fbe8]
+kind = "plain"
+ctx = "highlight colour"
+src = "Magenta"
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.c0522ec8d988791b]
 kind = "plain"
 src = "Choose the file user.sessions in WindTerm's folder, under .wind/profiles."
@@ -20500,6 +20597,12 @@ kind = "plain"
 src = "{keys}: between the page and this card · Esc: cancel"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.c5c646f53fb6b009]
+kind = "plain"
+ctx = "highlight colour"
+src = "Yellow"
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.c5cddea614eb7755]
 kind = "button"
 ctx = "keyboard shortcuts"
@@ -20931,6 +21034,11 @@ kind = "plain"
 ctx = "cold tab pane"
 src = "Local terminal"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.c9b33f85a10dc373]
+kind = "plain"
+src = "Remove “{text}”"
+files = ["apps/desktop/src/own_rules.rs"]
 
 [msg.c9b9a8749541471c]
 kind = "safety"
@@ -23564,6 +23672,11 @@ kind = "button"
 src = "Keep it deleted everywhere"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.e242cdf422c1ea71]
+kind = "plain"
+src = "pattern"
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.e247571fefae5c47]
 kind = "plain"
 src = "Filter this tree"
@@ -23828,6 +23941,11 @@ kind = "plain"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the server ended the connection. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
+
+[msg.e4ef16aa8bf91e6a]
+kind = "plain"
+src = "Your own highlighting…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.e4f2045f0ada99b9]
 kind = "plain"
@@ -24745,6 +24863,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Cursor colour"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.ec21b29678627ead]
+kind = "plain"
+ctx = "highlight colour"
+src = "Blue"
+files = ["apps/desktop/src/own_rules.rs"]
 
 [msg.ec2d858bcb4bf09b]
 kind = "plain"
@@ -26673,6 +26797,12 @@ kind = "plain"
 ctx = "updates page"
 src = "Check now"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.fe26190f5cec3ede]
+kind = "button"
+ctx = "highlight rule"
+src = "Add"
+files = ["apps/desktop/src/own_rules.rs"]
 
 [msg.fe3ef5247d8b3a28]
 kind = "plain"

@@ -1398,6 +1398,11 @@ src = "{keys} does nothing here: this keyboard has no such key. Choose another o
 tgt = "{keys} тут не діє: на цій клавіатурі такої клавіші немає. Виберіть іншу."
 draft = "machine"
 
+[msg.0cb656318cdcde9a]
+src = "Pattern (regular expression)"
+tgt = "Шаблон (регулярний вираз)"
+draft = "machine"
+
 [msg.0cc5819ad2527908]
 ctx = "folder icon"
 src = "Security"
@@ -2349,6 +2354,11 @@ src = "Deleted, says the file of {computer}."
 tgt = "Видалено, згідно з файлом комп’ютера {computer}."
 draft = "machine"
 
+[msg.16bea63d7ca8196b]
+src = "Paste a line of output here to try the rules"
+tgt = "Вставте сюди рядок виводу, щоб перевірити правила"
+draft = "machine"
+
 [msg.16c772fc0b66670e]
 src = "demo memory store (discarded on quit)"
 tgt = "демонстраційне сховище в пам’яті (видаляється під час виходу)"
@@ -2538,6 +2548,11 @@ draft = "machine"
 [msg.18d3e64bea4ab139]
 src = "Choose the file…"
 tgt = "Вибрати файл…"
+draft = "machine"
+
+[msg.18d41234ef5fc778]
+src = "This pattern doesn't work: {why}"
+tgt = "Цей шаблон не працює: {why}"
 draft = "machine"
 
 [msg.18de690e7adc3591]
@@ -3938,6 +3953,12 @@ src = "Retry"
 tgt = "Повторити"
 draft = "machine"
 
+[msg.251d826cfc51af06]
+ctx = "highlight colour"
+src = "Grey"
+tgt = "Сірий"
+draft = "machine"
+
 [msg.25284f75f03f5ac0]
 src = "Network shares are left out."
 tgt = "Мережеві папки не показано."
@@ -4883,6 +4904,11 @@ src = "queued"
 tgt = "у черзі"
 draft = "machine"
 
+[msg.2dc941f106afde18]
+src = "“Highlight output” is off in Settings > Terminal, so nothing is coloured now."
+tgt = "«Підсвічувати вивід» вимкнено в Налаштування > Термінал, тому зараз нічого не фарбується."
+draft = "machine"
+
 [msg.2ded4190b2f07659]
 src = "Replace in place"
 tgt = "Замінити на місці"
@@ -5049,6 +5075,11 @@ draft = "machine"
 [msg.2ffd42284df682ed]
 src = "Copy command"
 tgt = "Копіювати команду"
+draft = "machine"
+
+[msg.3007767ccbc05b61]
+src = "Your own words…"
+tgt = "Власні слова…"
 draft = "machine"
 
 [msg.300aeca0481e9fa0]
@@ -5479,6 +5510,12 @@ draft = "machine"
 [msg.33ee5ea16ba1d7b0]
 src = "Use folder"
 tgt = "Використати папку"
+draft = "machine"
+
+[msg.34120d6675f898fc]
+ctx = "highlight colour"
+src = "Red"
+tgt = "Червоний"
 draft = "machine"
 
 [msg.343a3443cc8f39e0]
@@ -6380,6 +6417,11 @@ draft = "machine"
 [msg.3d6abb570b762c83]
 src = "Type {expected} (the end of the fingerprint) to confirm:"
 tgt = "Введіть {expected} (кінець відбитка), щоб підтвердити:"
+draft = "machine"
+
+[msg.3d86322c9e5eaac3]
+src = "There are {n} rules, the most there can be."
+tgt = "Правил уже {n}, більше не можна."
 draft = "machine"
 
 [msg.3da24e70c44fd1d2]
@@ -8468,6 +8510,11 @@ src = "By this computer's clock the server's certificate is valid only from {dat
 tgt = "За годинником цього комп’ютера сертифікат сервера дійсний лише з {date}."
 draft = "machine"
 
+[msg.4f705ae1ef8bb177]
+src = "Word or phrase, e.g. BGP or customer-7"
+tgt = "Слово або фраза, наприклад BGP або client-7"
+draft = "machine"
+
 [msg.4f7c15a8ae8a096e]
 ctx = "tab menu"
 src = "SOCKS proxy (this tab)"
@@ -10535,6 +10582,12 @@ src = "{label} · listening on {at}"
 tgt = "{label} · слухає на {at}"
 draft = "machine"
 
+[msg.63332730bf1dd89c]
+ctx = "highlight colour"
+src = "Green"
+tgt = "Зелений"
+draft = "machine"
+
 [msg.6339edfc9b8a236f]
 src = "The key will be added for {a} (read from that tab's connection)."
 tgt = "Ключ буде додано для {a} (визначено за підключенням цієї вкладки)."
@@ -11216,6 +11269,11 @@ src = "Delete"
 tgt = "Видалити"
 draft = "machine"
 
+[msg.6979368c4b916f6a]
+src = "Your own highlighting"
+tgt = "Власне підсвічування"
+draft = "machine"
+
 [msg.697ac39b3c97834c]
 ctx = "label list"
 src = "Production-like"
@@ -11755,6 +11813,11 @@ src = "Full screen"
 tgt = "Повноекранний режим"
 draft = "machine"
 
+[msg.6f579be4d43309ef]
+src = "Edit “{text}”"
+tgt = "Змінити «{text}»"
+draft = "machine"
+
 [msg.6f6b3858d87a642e]
 src = "Slow paste, for consoles that lose pasted text"
 tgt = "Повільне вставлення, для консолей, що гублять вставлений текст"
@@ -12287,6 +12350,12 @@ draft = "machine"
 [msg.748dea9af233a95c]
 src = "Choose a folder on the drive, not the whole drive."
 tgt = "Виберіть папку на диску, а не весь диск."
+draft = "machine"
+
+[msg.749e444a7600ad91]
+ctx = "highlight rule"
+src = "Close"
+tgt = "Закрити"
 draft = "machine"
 
 [msg.74a978546b77fb5f]
@@ -13504,6 +13573,12 @@ draft = "machine"
 [msg.7f26468bbad22b16]
 src = "It is stored in the keychain only if the sign-in succeeds, never in the sessions file."
 tgt = "Він зберігається в в’язці ключів, лише якщо вхід успішний, і ніколи — у файлі сеансів."
+draft = "machine"
+
+[msg.7f3b730102333c0f]
+ctx = "highlight rule"
+src = "Change"
+tgt = "Змінити"
 draft = "machine"
 
 [msg.7f440bda49ec8dc2]
@@ -15264,6 +15339,11 @@ src = "{port} is already open in this tab; a serial port can't be shared"
 tgt = "{port} уже відкрито в цій вкладці; послідовний порт не можна використовувати спільно"
 draft = "machine"
 
+[msg.9170c381c5aea72e]
+src = "doesn't work"
+tgt = "не працює"
+draft = "machine"
+
 [msg.91711d880084344c]
 src = "System ssh hands it to MyXterm's helper, which starts it directly: your shell never sees the words. Jump hosts need the built-in engine."
 tgt = "Системний ssh передає його допоміжному процесу MyXterm, який запускає його безпосередньо: ваша оболонка ніколи не бачить цих слів. Jump-хостам потрібен вбудований рушій."
@@ -16188,6 +16268,12 @@ src = "contains characters that aren't allowed in file names"
 tgt = "містить символи, недопустимі в іменах файлів"
 draft = "machine"
 
+[msg.9a6a0e8b7a2696da]
+ctx = "highlight colour"
+src = "Cyan"
+tgt = "Блакитний"
+draft = "machine"
+
 [msg.9a6a3c0c44db3e5a]
 src = "Updated “{name}”."
 tgt = "Оновлено «{name}»."
@@ -16299,6 +16385,11 @@ draft = "machine"
 [msg.9b4a02228dab283b]
 src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
 tgt = "MyXterm надіслав порожній пароль, бо позначено «Цей обліковий запис не має пароля». Зазвичай Windows не приймає його мережею, якщо не вимкнено політику «Limit local account use of blank passwords to console logon only»."
+draft = "machine"
+
+[msg.9b607b10710793fb]
+src = "These words get a colour in every terminal, whatever their capital letters. They win over the built-in ones. Copied text and logs stay as they are."
+tgt = "Ці слова отримують колір у всіх терміналах, великими літерами чи малими. Вони важливіші за вбудовані. Скопійований текст і журнали не змінюються."
 draft = "machine"
 
 [msg.9b8494c62f7d5673]
@@ -20296,6 +20387,12 @@ tgt_few = "ZMODEM: отримано {n} файли"
 tgt_many = "ZMODEM: отримано {n} файлів"
 draft = "machine"
 
+[msg.c044f51977c4fbe8]
+ctx = "highlight colour"
+src = "Magenta"
+tgt = "Пурпуровий"
+draft = "machine"
+
 [msg.c0522ec8d988791b]
 src = "Choose the file user.sessions in WindTerm's folder, under .wind/profiles."
 tgt = "Виберіть файл user.sessions у папці WindTerm, всередині .wind/profiles."
@@ -20935,6 +21032,12 @@ src = "{keys}: between the page and this card · Esc: cancel"
 tgt = "{keys}: між сторінкою та цією карткою · Esc: скасувати"
 draft = "machine"
 
+[msg.c5c646f53fb6b009]
+ctx = "highlight colour"
+src = "Yellow"
+tgt = "Жовтий"
+draft = "machine"
+
 [msg.c5cddea614eb7755]
 ctx = "keyboard shortcuts"
 src = "Change…"
@@ -21371,6 +21474,11 @@ draft = "machine"
 ctx = "cold tab pane"
 src = "Local terminal"
 tgt = "Локальний термінал"
+draft = "machine"
+
+[msg.c9b33f85a10dc373]
+src = "Remove “{text}”"
+tgt = "Прибрати «{text}»"
 draft = "machine"
 
 [msg.c9b9a8749541471c]
@@ -24059,6 +24167,11 @@ src = "Keep it deleted everywhere"
 tgt = "Залишити видаленим скрізь"
 draft = "machine"
 
+[msg.e242cdf422c1ea71]
+src = "pattern"
+tgt = "шаблон"
+draft = "machine"
+
 [msg.e247571fefae5c47]
 src = "Filter this tree"
 tgt = "Фільтрувати це дерево"
@@ -24332,6 +24445,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the server ended the connection. Press R."
 tgt = "Автопідключення зупинено: сервер завершив з'єднання. Натисніть R."
+draft = "machine"
+
+[msg.e4ef16aa8bf91e6a]
+src = "Your own highlighting…"
+tgt = "Власне підсвічування…"
 draft = "machine"
 
 [msg.e4f2045f0ada99b9]
@@ -25268,6 +25386,12 @@ draft = "machine"
 [msg.ec1c574e98958efd]
 src = "Cursor colour"
 tgt = "Колір курсора"
+draft = "machine"
+
+[msg.ec21b29678627ead]
+ctx = "highlight colour"
+src = "Blue"
+tgt = "Синій"
 draft = "machine"
 
 [msg.ec2d858bcb4bf09b]
@@ -27234,6 +27358,12 @@ draft = "machine"
 ctx = "updates page"
 src = "Check now"
 tgt = "Перевірити зараз"
+draft = "machine"
+
+[msg.fe26190f5cec3ede]
+ctx = "highlight rule"
+src = "Add"
+tgt = "Додати"
 draft = "machine"
 
 [msg.fe3ef5247d8b3a28]

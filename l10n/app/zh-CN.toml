@@ -1356,6 +1356,11 @@ src = "{keys} does nothing here: this keyboard has no such key. Choose another o
 tgt = "{keys} 在此不起作用：此键盘没有该按键。请选择其他按键。"
 draft = "machine"
 
+[msg.0cb656318cdcde9a]
+src = "Pattern (regular expression)"
+tgt = "模式（正则表达式）"
+draft = "machine"
+
 [msg.0cc5819ad2527908]
 ctx = "folder icon"
 src = "Security"
@@ -2283,6 +2288,11 @@ src = "Deleted, says the file of {computer}."
 tgt = "根据 {computer} 的文件，此项已删除。"
 draft = "machine"
 
+[msg.16bea63d7ca8196b]
+src = "Paste a line of output here to try the rules"
+tgt = "在此粘贴一行输出以试用规则"
+draft = "machine"
+
 [msg.16c772fc0b66670e]
 src = "demo memory store (discarded on quit)"
 tgt = "演示用内存存储（退出时丢弃）"
@@ -2468,6 +2478,11 @@ draft = "machine"
 [msg.18d3e64bea4ab139]
 src = "Choose the file…"
 tgt = "选择文件…"
+draft = "machine"
+
+[msg.18d41234ef5fc778]
+src = "This pattern doesn't work: {why}"
+tgt = "此模式无效：{why}"
 draft = "machine"
 
 [msg.18de690e7adc3591]
@@ -3842,6 +3857,12 @@ src = "Retry"
 tgt = "重试"
 draft = "machine"
 
+[msg.251d826cfc51af06]
+ctx = "highlight colour"
+src = "Grey"
+tgt = "灰色"
+draft = "machine"
+
 [msg.25284f75f03f5ac0]
 src = "Network shares are left out."
 tgt = "不包括网络共享。"
@@ -4765,6 +4786,11 @@ src = "queued"
 tgt = "排队中"
 draft = "machine"
 
+[msg.2dc941f106afde18]
+src = "“Highlight output” is off in Settings > Terminal, so nothing is coloured now."
+tgt = "“高亮输出”已在 设置 > 终端 中关闭，因此目前不会着色。"
+draft = "machine"
+
 [msg.2ded4190b2f07659]
 src = "Replace in place"
 tgt = "原地替换"
@@ -4931,6 +4957,11 @@ draft = "machine"
 [msg.2ffd42284df682ed]
 src = "Copy command"
 tgt = "复制命令"
+draft = "machine"
+
+[msg.3007767ccbc05b61]
+src = "Your own words…"
+tgt = "自定义词语…"
 draft = "machine"
 
 [msg.300aeca0481e9fa0]
@@ -5355,6 +5386,12 @@ draft = "machine"
 [msg.33ee5ea16ba1d7b0]
 src = "Use folder"
 tgt = "使用文件夹"
+draft = "machine"
+
+[msg.34120d6675f898fc]
+ctx = "highlight colour"
+src = "Red"
+tgt = "红色"
 draft = "machine"
 
 [msg.343a3443cc8f39e0]
@@ -6240,6 +6277,11 @@ draft = "machine"
 [msg.3d6abb570b762c83]
 src = "Type {expected} (the end of the fingerprint) to confirm:"
 tgt = "输入 {expected}（指纹的末尾部分）以确认："
+draft = "machine"
+
+[msg.3d86322c9e5eaac3]
+src = "There are {n} rules, the most there can be."
+tgt = "已有 {n} 条规则，已达上限。"
 draft = "machine"
 
 [msg.3da24e70c44fd1d2]
@@ -8294,6 +8336,11 @@ src = "By this computer's clock the server's certificate is valid only from {dat
 tgt = "按本机时钟，服务器的证书从 {date} 起才有效。"
 draft = "machine"
 
+[msg.4f705ae1ef8bb177]
+src = "Word or phrase, e.g. BGP or customer-7"
+tgt = "词或短语，例如 BGP 或 customer-7"
+draft = "machine"
+
 [msg.4f7c15a8ae8a096e]
 ctx = "tab menu"
 src = "SOCKS proxy (this tab)"
@@ -10313,6 +10360,12 @@ src = "{label} · listening on {at}"
 tgt = "{label} · 正在 {at} 上监听"
 draft = "machine"
 
+[msg.63332730bf1dd89c]
+ctx = "highlight colour"
+src = "Green"
+tgt = "绿色"
+draft = "machine"
+
 [msg.6339edfc9b8a236f]
 src = "The key will be added for {a} (read from that tab's connection)."
 tgt = "将为 {a} 添加该密钥（读取自该标签页的连接）。"
@@ -10982,6 +11035,11 @@ src = "Delete"
 tgt = "删除"
 draft = "machine"
 
+[msg.6979368c4b916f6a]
+src = "Your own highlighting"
+tgt = "自定义高亮"
+draft = "machine"
+
 [msg.697ac39b3c97834c]
 ctx = "label list"
 src = "Production-like"
@@ -11505,6 +11563,11 @@ src = "Full screen"
 tgt = "全屏"
 draft = "machine"
 
+[msg.6f579be4d43309ef]
+src = "Edit “{text}”"
+tgt = "编辑“{text}”"
+draft = "machine"
+
 [msg.6f6b3858d87a642e]
 src = "Slow paste, for consoles that lose pasted text"
 tgt = "慢速粘贴，用于会丢失粘贴文本的控制台"
@@ -12023,6 +12086,12 @@ draft = "machine"
 [msg.748dea9af233a95c]
 src = "Choose a folder on the drive, not the whole drive."
 tgt = "请选择驱动器上的文件夹，而不是整个驱动器。"
+draft = "machine"
+
+[msg.749e444a7600ad91]
+ctx = "highlight rule"
+src = "Close"
+tgt = "关闭"
 draft = "machine"
 
 [msg.74a978546b77fb5f]
@@ -13222,6 +13291,12 @@ draft = "machine"
 [msg.7f26468bbad22b16]
 src = "It is stored in the keychain only if the sign-in succeeds, never in the sessions file."
 tgt = "仅当登录成功时才会存入钥匙串，绝不会写入会话文件。"
+draft = "machine"
+
+[msg.7f3b730102333c0f]
+ctx = "highlight rule"
+src = "Change"
+tgt = "更改"
 draft = "machine"
 
 [msg.7f440bda49ec8dc2]
@@ -14956,6 +15031,11 @@ src = "{port} is already open in this tab; a serial port can't be shared"
 tgt = "{port} 已在此标签页中打开；串口不能共享"
 draft = "machine"
 
+[msg.9170c381c5aea72e]
+src = "doesn't work"
+tgt = "无效"
+draft = "machine"
+
 [msg.91711d880084344c]
 src = "System ssh hands it to MyXterm's helper, which starts it directly: your shell never sees the words. Jump hosts need the built-in engine."
 tgt = "系统 ssh 会将其交给 MyXterm 的辅助程序，由它直接启动：你的 Shell 永远看不到这些字词。跳板机需要内置引擎。"
@@ -15862,6 +15942,12 @@ src = "contains characters that aren't allowed in file names"
 tgt = "包含文件名中不允许的字符"
 draft = "machine"
 
+[msg.9a6a0e8b7a2696da]
+ctx = "highlight colour"
+src = "Cyan"
+tgt = "青色"
+draft = "machine"
+
 [msg.9a6a3c0c44db3e5a]
 src = "Updated “{name}”."
 tgt = "已更新“{name}”。"
@@ -15973,6 +16059,11 @@ draft = "machine"
 [msg.9b4a02228dab283b]
 src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
 tgt = "MyXterm 发送了空密码，因为已勾选“此账户没有密码”。除非关闭策略“Limit local account use of blank passwords to console logon only”，否则 Windows 通常会拒绝通过网络使用空密码。"
+draft = "machine"
+
+[msg.9b607b10710793fb]
+src = "These words get a colour in every terminal, whatever their capital letters. They win over the built-in ones. Copied text and logs stay as they are."
+tgt = "这些词在所有终端中都会着色，不区分大小写，并优先于内置规则。复制的文本和日志保持不变。"
 draft = "machine"
 
 [msg.9b8494c62f7d5673]
@@ -19878,6 +19969,12 @@ src_other = "ZMODEM: received {n} files"
 tgt_other = "ZMODEM：已接收 {n} 个文件"
 draft = "machine"
 
+[msg.c044f51977c4fbe8]
+ctx = "highlight colour"
+src = "Magenta"
+tgt = "洋红色"
+draft = "machine"
+
 [msg.c0522ec8d988791b]
 src = "Choose the file user.sessions in WindTerm's folder, under .wind/profiles."
 tgt = "请选择 WindTerm 文件夹中 .wind/profiles 下的 user.sessions 文件。"
@@ -20499,6 +20596,12 @@ src = "{keys}: between the page and this card · Esc: cancel"
 tgt = "{keys}：在页面与此卡片之间切换 · Esc：取消"
 draft = "machine"
 
+[msg.c5c646f53fb6b009]
+ctx = "highlight colour"
+src = "Yellow"
+tgt = "黄色"
+draft = "machine"
+
 [msg.c5cddea614eb7755]
 ctx = "keyboard shortcuts"
 src = "Change…"
@@ -20929,6 +21032,11 @@ draft = "machine"
 ctx = "cold tab pane"
 src = "Local terminal"
 tgt = "本地终端"
+draft = "machine"
+
+[msg.c9b33f85a10dc373]
+src = "Remove “{text}”"
+tgt = "移除“{text}”"
 draft = "machine"
 
 [msg.c9b9a8749541471c]
@@ -23563,6 +23671,11 @@ src = "Keep it deleted everywhere"
 tgt = "在所有计算机上保持删除"
 draft = "machine"
 
+[msg.e242cdf422c1ea71]
+src = "pattern"
+tgt = "模式"
+draft = "machine"
+
 [msg.e247571fefae5c47]
 src = "Filter this tree"
 tgt = "筛选此树"
@@ -23826,6 +23939,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the server ended the connection. Press R."
 tgt = "自动重连已停止：服务器已结束连接。按 R 键重连。"
+draft = "machine"
+
+[msg.e4ef16aa8bf91e6a]
+src = "Your own highlighting…"
+tgt = "自定义高亮…"
 draft = "machine"
 
 [msg.e4f2045f0ada99b9]
@@ -24742,6 +24860,12 @@ draft = "machine"
 [msg.ec1c574e98958efd]
 src = "Cursor colour"
 tgt = "光标颜色"
+draft = "machine"
+
+[msg.ec21b29678627ead]
+ctx = "highlight colour"
+src = "Blue"
+tgt = "蓝色"
 draft = "machine"
 
 [msg.ec2d858bcb4bf09b]
@@ -26670,6 +26794,12 @@ draft = "machine"
 ctx = "updates page"
 src = "Check now"
 tgt = "立即检查"
+draft = "machine"
+
+[msg.fe26190f5cec3ede]
+ctx = "highlight rule"
+src = "Add"
+tgt = "添加"
 draft = "machine"
 
 [msg.fe3ef5247d8b3a28]

@@ -147,6 +147,7 @@ actions!(
         OpenMyData,
         ShowNotices,
         TypeClipboard,
+        OwnHighlighting,
         ShowShortcuts,
         ChangeShortcuts,
         QuickConnect,
