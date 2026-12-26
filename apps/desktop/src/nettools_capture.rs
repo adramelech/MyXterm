@@ -41,6 +41,7 @@ enum State {
         packets: u64,
         bytes: u64,
         why: Why,
+        problem: Option<String>,
     },
     Trouble(Trouble),
 }
@@ -52,6 +53,8 @@ enum Act {
 }
 
 pub struct CaptureView {
+    /// "This computer" is offered ([`crate::platform::CAPTURE_HERE`]).
+    here: bool,
     hosts: TargetSource,
     /// Hosts with an SSH tab, when the page was shown.
     list: Vec<DeployTarget>,
@@ -67,6 +70,10 @@ pub struct CaptureView {
     megabytes: u64,
     state: State,
     file: Option<PathBuf>,
+    /// Delete was pressed: its question is open.
+    drop_asked: bool,
+    /// The program was asked to end and nobody saw it end.
+    left: bool,
     run: Option<Run>,
     listing: Option<Run>,
     /// The first press on a PROD host: when, and which button.
@@ -101,6 +108,7 @@ impl CaptureView {
             })
         };
         CaptureView {
+            here: crate::platform::CAPTURE_HERE,
             hosts,
             list: Vec::new(),
             place: None,
@@ -117,6 +125,8 @@ impl CaptureView {
             megabytes: 100,
             state: State::Idle,
             file: None,
+            drop_asked: false,
+            left: false,
             run: None,
             listing: None,
             armed: None,
@@ -134,7 +144,7 @@ impl CaptureView {
 
     /// The page came up: which hosts could be asked, and whether Wireshark is there. Nothing is started.
     pub fn shown(&mut self, cx: &mut Context<Self>) {
-        let empty = self.card.read(cx).text().is_empty();
+        let empty = self.here && self.card.read(cx).text().is_empty();
         let look = cx.background_executor().spawn(async move {
             let card = empty.then(own_card).flatten();
             (card, crate::platform::wireshark())
@@ -164,6 +174,9 @@ impl CaptureView {
         {
             *place = now.clone();
         }
+        // Routers, switches and Windows servers have no shell for it (review S5).
+        self.list
+            .retain(|t| !no_shell(t.link.server_software().as_deref()));
         self.list.truncate(MAX_HOSTS);
         cx.notify();
     }
@@ -171,7 +184,8 @@ impl CaptureView {
     /// Where the engine listens. `Err`: the chosen host's tab is gone.
     fn at(&self) -> Result<At, String> {
         match &self.place {
-            None => Ok(At::Here),
+            None if self.here => Ok(At::Here),
+            None => Err(tr!("Choose a host with an open SSH tab first.").into()),
             Some(t) if t.link.is_up() => Ok(At::Host(over(t.link.clone()))),
             Some(_) => Err(tr!("The connection of this tab has ended. Connect it again and choose the host once more.").into()),
         }
@@ -190,7 +204,8 @@ impl CaptureView {
         }
         self.place = place;
         self.cards.clear();
-        self.listing = None;
+        // With what is still on its way: the cards of another host (review S3).
+        (self.listing, self._list) = (None, None);
         (self.armed, self.error) = (None, None);
         // Allowed for one host, not for the next.
         self.sudo = false;
@@ -348,6 +363,7 @@ impl CaptureView {
         match run {
             Ok(run) => {
                 (self.run, self.file, self.state) = (Some(run), Some(path), State::Starting);
+                (self.left, self.drop_asked) = (false, false);
                 true
             }
             Err(e) => {
@@ -372,13 +388,16 @@ impl CaptureView {
                 packets,
                 bytes,
                 why,
+                problem,
             }) => {
                 self.state = State::Saved {
                     packets,
                     bytes,
                     why,
+                    problem,
                 };
             }
+            Event::Capture(Step::Left) => self.left = true,
             Event::Capture(Step::Trouble(t)) => self.state = State::Trouble(t),
             Event::Finished(o) => {
                 self.run = None;
@@ -406,7 +425,8 @@ impl CaptureView {
             Trouble::NoRights if cfg!(target_os = "macos") => tr!("macOS lets only administrators capture packets. Wireshark's installer has \u{201c}ChmodBPF\u{201d}, which allows it for your user. MyXterm doesn't ask for more rights by itself.").into(),
             Trouble::NoRights if cfg!(windows) => tr!("Windows doesn't let your user capture packets: Npcap was installed for administrators only. Install it again without that choice.").into(),
             Trouble::NoRights => tr!("Your user may not capture packets. Add it to the group \u{201c}wireshark\u{201d} and sign in again (Debian: first dpkg-reconfigure wireshark-common). MyXterm doesn't ask for more rights by itself.").into(),
-            Trouble::Sudo => tr!("sudo on this host wants a password or doesn't allow tcpdump. MyXterm uses it here only without a password.").into(),
+            Trouble::Sudo => tr!("sudo on this host wants a password, doesn't allow tcpdump, or wouldn't let MyXterm end it again. Nothing was started. An administrator can allow tcpdump there without a password, and kill if that isn't enough.").into(),
+            Trouble::Own => tr!("This host doesn't say which connection is MyXterm's own, so it can't be left out. Enter a filter, such as: not port 22").into(),
             Trouble::NoCard => tr!("There is no network card with this name. \u{201c}List cards\u{201d} shows them.").into(),
             Trouble::Filter(said) => tr!("The filter wasn't understood: {text}", text = said),
             Trouble::Other(said) if said.is_empty() => tr!("The capture ended without saying why.").into(),
@@ -415,10 +435,13 @@ impl CaptureView {
     }
 
     fn form(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let mut places = div().flex().flex_wrap().gap_2().child(
-            chip("cap-here", self.place.is_none(), this_computer())
-                .on_click(cx.listener(|v, _, _, cx| v.choose(None, cx))),
-        );
+        let mut places = div().flex().flex_wrap().gap_2().when(self.here, |d| {
+            d.child(
+                chip("cap-here", self.place.is_none(), this_computer())
+                    .debug_selector(|| "cap-here".into())
+                    .on_click(cx.listener(|v, _, _, cx| v.choose(None, cx))),
+            )
+        });
         for (i, t) in self.list.iter().enumerate() {
             let to = t.clone();
             places = places.child(
@@ -490,7 +513,7 @@ impl CaptureView {
                     .gap_1()
                     .child(places)
                     .child(caption(tr!(
-                        "A host is offered while an SSH tab to it is open."
+                        "A host is offered while an SSH tab to it is open. Routers, switches and Windows servers are left out: they have no shell that could run tcpdump."
                     )))
                     .into_any_element(),
             ))
@@ -552,7 +575,11 @@ impl CaptureView {
             ))
             .child(form_row(
                 "",
-                caption(tr!("The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it. Capture only where you are allowed to."))
+                caption(if cfg!(windows) {
+                    tr!("The file holds everything that goes over the wire, passwords of unencrypted logins too. Save it where only you can read it, not in a folder that is synced to a cloud. Capture only where you are allowed to.")
+                } else {
+                    tr!("The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it; don't save it in a folder that is synced to a cloud. Capture only where you are allowed to.")
+                })
                     .into_any_element(),
             ))
             .children(self.message())
@@ -643,7 +670,35 @@ impl CaptureView {
             )
     }
 
-    fn saved(&self, packets: u64, bytes: u64, why: Why, cx: &mut Context<Self>) -> gpui::Div {
+    /// Asks first; the answer is a button of its own.
+    fn delete(&mut self, yes: bool, cx: &mut Context<Self>) {
+        if !yes {
+            self.drop_asked = true;
+        } else if let Some(file) = self.file.take().filter(|_| self.drop_asked) {
+            self.drop_asked = false;
+            match std::fs::remove_file(&file) {
+                Ok(()) => (self.state, self.error) = (State::Idle, None),
+                Err(e) => {
+                    self.error = Some(tr!(
+                        "Couldn't delete {path}: {e}",
+                        path = file.display(),
+                        e = e
+                    ));
+                    self.file = Some(file);
+                }
+            }
+        }
+        cx.notify();
+    }
+
+    fn saved(
+        &self,
+        packets: u64,
+        bytes: u64,
+        why: Why,
+        problem: Option<&str>,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
         let file = self.file.clone().unwrap_or_default();
         let shown = file.clone();
         let why = match why {
@@ -661,7 +716,13 @@ impl CaptureView {
                     .text_color(c(color::TEXT))
                     .child(counted(packets, bytes)),
             )
-            .child(div().text_color(c(color::TEXT_SECONDARY)).child(why))
+            .child(match problem {
+                Some(m) => div().text_color(c(color::ERROR)).child(tr!(
+                    "The capture broke off: {m}. The file has the packets up to then.",
+                    m = m
+                )),
+                None => div().text_color(c(color::TEXT_SECONDARY)).child(why),
+            })
             .child(mono(file.display().to_string()))
             .child(
                 div()
@@ -691,9 +752,43 @@ impl CaptureView {
                     .child(
                         Workspace::button("cap-folder", "folder", tr!("Show the file"), false)
                             .on_click(cx.listener(move |_, _, _, cx| cx.reveal_path(&shown))),
+                    )
+                    .child(
+                        Workspace::button("cap-delete", "trash", tr!("Delete the file"), false)
+                            .debug_selector(|| "cap-delete".into())
+                            .on_click(cx.listener(|v, _, _, cx| v.delete(false, cx))),
                     ),
             )
+            .when(self.drop_asked, |d| {
+                d.child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .items_start()
+                        .gap_2()
+                        .text_color(c(color::WARN))
+                        .child(tr!(
+                            "Delete this file for good? It doesn't go to the trash."
+                        ))
+                        .child(
+                            Workspace::button_kind(
+                                "cap-delete-yes",
+                                "trash",
+                                tr!("Yes, delete"),
+                                crate::workspace::ButtonKind::Danger,
+                            )
+                            .debug_selector(|| "cap-delete-yes".into())
+                            .on_click(cx.listener(|v, _, _, cx| v.delete(true, cx))),
+                        ),
+                )
+            })
     }
+}
+
+/// The server's identification says that there is no Unix shell. Before the sign-in nothing is known; then no host is
+/// offered anyway.
+fn no_shell(software: Option<&str>) -> bool {
+    software.is_some_and(|s| !crate::monitor::may_ask(Some(s)))
 }
 
 fn this_computer() -> &'static str {
@@ -731,17 +826,25 @@ fn own_card() -> Option<String> {
 
 impl Render for CaptureView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut d = div().flex().flex_col().gap_4();
-        match self.state {
+        let mut d = div().flex().flex_col().gap_4().when(self.left, |d| {
+            d.child(
+                div()
+                    .debug_selector(|| "cap-left".into())
+                    .text_color(c(color::WARN))
+                    .child(tr!("MyXterm didn't see the program end. It may still be listening; where it ran, this shows it: pgrep -l tcpdump")),
+            )
+        });
+        match &self.state {
             State::Starting => return d.child(self.progress(None, cx)),
             State::Recording { packets, bytes } => {
-                return d.child(self.progress(Some((packets, bytes)), cx));
+                return d.child(self.progress(Some((*packets, *bytes)), cx));
             }
             State::Saved {
                 packets,
                 bytes,
                 why,
-            } => d = d.child(self.saved(packets, bytes, why, cx)),
+                problem,
+            } => d = d.child(self.saved(*packets, *bytes, *why, problem.as_deref(), cx)),
             State::Idle | State::Trouble(_) => {}
         }
         let idle = matches!(self.state, State::Idle);
@@ -787,6 +890,7 @@ impl CaptureView {
                 packets: 1204,
                 bytes: 1_400_000,
                 why: Why::Time,
+                problem: None,
             };
         }
         cx.notify();
@@ -826,6 +930,15 @@ mod tests {
             v.hosts_again(cx);
             let second = v.list[1].clone();
             v.sudo = true;
+            // The list of the place before is still on its way.
+            v._list = Some(cx.spawn(async move |this, cx| {
+                let _ = this.update(cx, |v, _| {
+                    v.cards = vec![Card {
+                        name: "of-another-host".into(),
+                        about: None,
+                    }];
+                });
+            }));
             v.choose(Some(second), cx);
             assert!(!v.sudo, "sudo is switched on for each host");
             assert!(!v.is_at(&v.list[0]) && v.is_at(&v.list[1]));
@@ -845,6 +958,8 @@ mod tests {
             assert!(v.sure(Act::Start, cx));
             assert!(!v.sure(Act::Start, cx), "only once");
         });
+        cx.run_until_parked();
+        v.read_with(cx, |v, _| assert!(v.cards.is_empty(), "review S3"));
     }
 
     #[gpui::test]
@@ -896,12 +1011,92 @@ mod tests {
             let saved = Step::Saved {
                 packets: 3,
                 bytes: 300,
-                why: Why::Size,
+                why: Why::Ended,
+                problem: Some("No space left on device".into()),
             };
+            v.handle(Event::Capture(Step::Left), cx);
             v.handle(Event::Capture(saved), cx);
             v.handle(Event::Finished(Outcome::Done), cx);
             assert!(matches!(v.state, State::Saved { .. }));
         });
         cx.run_until_parked();
+        assert!(cx.debug_bounds("cap-left").is_some(), "it may still run");
+    }
+
+    /// Review S1: a file with everybody's traffic can be deleted where it is named, with a question that a double click
+    /// doesn't answer.
+    #[gpui::test]
+    fn a_capture_can_be_deleted(cx: &mut TestAppContext) {
+        let dir = tempfile::tempdir().expect("folder");
+        let file = dir.path().join("a.pcap");
+        std::fs::write(&file, "x").expect("write");
+        let (v, cx) = view(cx);
+        cx.simulate_resize(gpui::size(px(1000.0), px(1000.0)));
+        v.update(cx, |v, cx| {
+            v.file = Some(file.clone());
+            let saved = Step::Saved {
+                packets: 1,
+                bytes: 1,
+                why: Why::Ended,
+                problem: Some("No space left on device".into()),
+            };
+            v.handle(Event::Capture(saved), cx);
+        });
+        cx.run_until_parked();
+        let press = |what: &'static str, cx: &mut gpui::VisualTestContext| {
+            let at = cx.debug_bounds(what).expect("the button").center();
+            cx.simulate_click(at, gpui::Modifiers::none());
+            cx.simulate_click(at, gpui::Modifiers::none());
+            cx.run_until_parked();
+        };
+        press("cap-delete", cx);
+        assert!(file.exists(), "a double click is no answer");
+        press("cap-delete-yes", cx);
+        assert!(!file.exists());
+        v.read_with(cx, |v, _| {
+            assert!(matches!(v.state, State::Idle) && v.file.is_none());
+        });
+    }
+
+    /// The App Store edition: hosts only (review M2).
+    #[gpui::test]
+    fn without_this_computer(cx: &mut TestAppContext) {
+        let (v, cx) = view(cx);
+        cx.simulate_resize(gpui::size(px(1000.0), px(1000.0)));
+        v.update(cx, |v, cx| {
+            v.here = true;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("cap-here").is_some());
+        v.update(cx, |v, cx| {
+            v.here = false;
+            v.card.update(cx, |t, cx| t.set_text("en0", cx));
+            v.start(cx);
+            assert!(v.error.is_some() && !v.running());
+            v.error = None;
+            v.list_cards(cx);
+            assert!(v.error.is_some() && v.listing.is_none());
+        });
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("cap-here").is_none());
+    }
+
+    #[test]
+    fn network_devices_are_left_out() {
+        for no in [
+            "SSH-2.0-Cisco-1.25",
+            "SSH-2.0-ROSSSH",
+            "SSH-2.0-OpenSSH_for_Windows_9.5",
+        ] {
+            assert!(no_shell(Some(no)), "{no}");
+        }
+        for yes in [
+            None,
+            Some("SSH-2.0-OpenSSH_9.9"),
+            Some("SSH-2.0-dropbear_2024.86"),
+        ] {
+            assert!(!no_shell(yes), "{yes:?}");
+        }
     }
 }

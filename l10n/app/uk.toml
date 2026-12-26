@@ -1168,6 +1168,11 @@ src = "sudo on {host} didn't take the password."
 tgt = "sudo на {host} не прийняв пароль."
 draft = "machine"
 
+[msg.09f08845bde9df75]
+src = "MyXterm didn't see the program end. It may still be listening; where it ran, this shows it: pgrep -l tcpdump"
+tgt = "MyXterm не побачив, що програма завершилася. Можливо, вона ще слухає; там, де вона працювала, це покаже: pgrep -l tcpdump"
+draft = "machine"
+
 [msg.09f13e1c1396eeeb]
 src = "Show the file"
 tgt = "Показати файл"
@@ -2604,6 +2609,11 @@ draft = "machine"
 [msg.179f6b41b91d3b43]
 src = "no such folder"
 tgt = "немає такої теки"
+draft = "machine"
+
+[msg.17ad6f0ab7a4e687]
+src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Save it where only you can read it, not in a folder that is synced to a cloud. Capture only where you are allowed to."
+tgt = "У файлі все, що йде мережею, разом із паролями незашифрованих входів. Збережіть його там, де прочитати його можете лише ви, а не в теці, яка синхронізується з хмарою. Захоплюйте лише там, де вам дозволено."
 draft = "machine"
 
 [msg.17ae156f0ad5f8f4]
@@ -8824,11 +8834,6 @@ src = "A program on {host} wants to open a window on this computer. For it, MyXt
 tgt = "Програма на {host} хоче відкрити вікно на цьому комп’ютері. Для цього запуститься власний X-сервер MyXterm (експериментальний) у режимі «Обмежений»."
 draft = "machine"
 
-[msg.4cc494fd60fd1cf8]
-src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it. Capture only where you are allowed to."
-tgt = "У файлі все, що йде мережею, разом із паролями незашифрованих входів. Прочитати його може лише ваш користувач. Захоплюйте лише там, де вам дозволено."
-draft = "machine"
-
 [msg.4cca47de1e1b496c]
 src = "{size}/s"
 tgt = "{size}/с"
@@ -8847,6 +8852,11 @@ draft = "machine"
 [msg.4cd136d688ce8938]
 src = "keyboard and Windows key captured · {chord} releases"
 tgt = "клавіатуру та клавішу Windows захоплено · {chord} — відпустити"
+draft = "machine"
+
+[msg.4cd720897559f911]
+src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it; don't save it in a folder that is synced to a cloud. Capture only where you are allowed to."
+tgt = "У файлі все, що йде мережею, разом із паролями незашифрованих входів. Прочитати його може лише ваш користувач; не зберігайте його в теці, яка синхронізується з хмарою. Захоплюйте лише там, де вам дозволено."
 draft = "machine"
 
 [msg.4cd972539f9b5d4b]
@@ -10464,6 +10474,11 @@ src = "Odd"
 tgt = "Непарна"
 draft = "machine"
 
+[msg.5a9db283425ba1db]
+src = "Choose a host with an open SSH tab first."
+tgt = "Спочатку виберіть хост із відкритою вкладкою SSH."
+draft = "machine"
+
 [msg.5ab775b68139d0c6]
 src = "e.g. DC-East/Firewalls   (empty = top level)"
 tgt = "наприклад, DC-East/Firewalls   (порожньо = верхній рівень)"
@@ -10838,6 +10853,11 @@ draft = "machine"
 [msg.5e862a4463583bed]
 src = "until {until}"
 tgt = "до {until}"
+draft = "machine"
+
+[msg.5e92f2d9c5116df8]
+src = "Delete this file for good? It doesn't go to the trash."
+tgt = "Видалити цей файл назавжди? До кошика він не потрапить."
 draft = "machine"
 
 [msg.5e9e0730d2167b8c]
@@ -11883,6 +11903,11 @@ draft = "machine"
 ctx = "tunnels"
 src = "Sign in"
 tgt = "Увійти"
+draft = "machine"
+
+[msg.67776447b41062a9]
+src = "Delete the file"
+tgt = "Видалити файл"
 draft = "machine"
 
 [msg.67863c350b736bc5]
@@ -14364,6 +14389,11 @@ tgt_few = "{n} сеанси додано"
 tgt_many = "{n} сеансів додано"
 draft = "machine"
 
+[msg.7d4e913fedc3acff]
+src = "Yes, delete"
+tgt = "Так, видалити"
+draft = "machine"
+
 [msg.7d4f971803af9542]
 src = '"{name}" asks who signs in on every connect, so it can only be opened by hand'
 tgt = "«{name}» під час кожного підключення запитує, хто входить, тому відкрити його можна лише вручну"
@@ -15286,6 +15316,11 @@ draft = "machine"
 ctx = "why a backup was made"
 src = "Before an import"
 tgt = "Перед імпортом"
+draft = "machine"
+
+[msg.85daac0b99602bb9]
+src = "The capture broke off: {m}. The file has the packets up to then."
+tgt = "Захоплення перервалося: {m}. У файлі пакети до цього моменту."
 draft = "machine"
 
 [msg.85dd5f00f8c080d3]
@@ -17077,6 +17112,11 @@ src = "“{program}” is a batch file. Windows reads the arguments of a batch f
 tgt = "«{program}» — пакетний файл. Windows читає аргументи пакетного файлу як команди, і ім’я хоста могло б щось запустити. Вкажіть програму або скрипт разом з його інтерпретатором: powershell -File script.ps1"
 draft = "machine"
 
+[msg.967ede9c9e84c294]
+src = "Couldn't delete {path}: {e}"
+tgt = "Не вдалося видалити {path}: {e}"
+draft = "machine"
+
 [msg.968a0d969e5888d0]
 src = "{name}  {keys}"
 tgt = "{name}  {keys}"
@@ -18221,11 +18261,6 @@ src = "TLS if offered"
 tgt = "TLS, якщо доступний"
 draft = "machine"
 
-[msg.a0d79778a12b2194]
-src = "sudo on this host wants a password or doesn't allow tcpdump. MyXterm uses it here only without a password."
-tgt = "sudo на цьому хості просить пароль або не дозволяє tcpdump. MyXterm використовує його тут лише без пароля."
-draft = "machine"
-
 [msg.a0e14fab41488257]
 ctx = "card button"
 src = "Open in system VNC app"
@@ -18626,6 +18661,11 @@ draft = "machine"
 [msg.a498073c9358e844]
 src = "MyXterm checks GitHub for new versions at launch and once a day."
 tgt = "MyXterm перевіряє GitHub на наявність нових версій під час запуску й раз на добу."
+draft = "machine"
+
+[msg.a4bcabf0f72dbb87]
+src = "This host doesn't say which connection is MyXterm's own, so it can't be left out. Enter a filter, such as: not port 22"
+tgt = "Цей хост не повідомляє, який сеанс належить MyXterm, тому виключити його не можна. Введіть фільтр, наприклад: not port 22"
 draft = "machine"
 
 [msg.a4c00396a4deb15b]
@@ -20286,11 +20326,6 @@ draft = "machine"
 [msg.b254017df3cf6c22]
 src = "“{name}” from {host} already exists on your computer"
 tgt = "«{name}» з {host} уже є на вашому комп’ютері"
-draft = "machine"
-
-[msg.b254e88b841f1496]
-src = "A host is offered while an SSH tab to it is open."
-tgt = "Хост пропонується, поки до нього відкрито вкладку SSH."
 draft = "machine"
 
 [msg.b25afbc6fe0cd13f]
@@ -27426,6 +27461,11 @@ src = "AI agents are off. Turn them on in Settings › AI agents."
 tgt = "ШІ-агенти вимкнені. Увімкніть їх у Налаштування › ШІ-агенти."
 draft = "machine"
 
+[msg.edf0dbd4aca548a1]
+src = "sudo on this host wants a password, doesn't allow tcpdump, or wouldn't let MyXterm end it again. Nothing was started. An administrator can allow tcpdump there without a password, and kill if that isn't enough."
+tgt = "sudo на цьому хості вимагає пароль, не дозволяє tcpdump або не дав би MyXterm його завершити. Нічого не запущено. Адміністратор може дозволити там tcpdump без пароля, а якщо цього замало, то й kill."
+draft = "machine"
+
 [msg.edfddc3a7c5f1e4f]
 src = "defaults to user@host"
 tgt = "типово user@host"
@@ -28439,6 +28479,11 @@ draft = "machine"
 [msg.f641eeb0182e26d8]
 src = "the proxy signs in with a stored password"
 tgt = "проксі входить за збереженим паролем"
+draft = "machine"
+
+[msg.f664097ba060ae9e]
+src = "A host is offered while an SSH tab to it is open. Routers, switches and Windows servers are left out: they have no shell that could run tcpdump."
+tgt = "Хост пропонується, доки відкрита вкладка SSH із ним. Маршрутизаторів, комутаторів і серверів Windows тут немає: у них немає оболонки, яка запустила б tcpdump."
 draft = "machine"
 
 [msg.f66b56e5d407a0be]

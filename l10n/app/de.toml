@@ -1153,6 +1153,11 @@ src = "sudo on {host} didn't take the password."
 tgt = "sudo auf {host} hat das Passwort nicht angenommen."
 draft = "machine"
 
+[msg.09f08845bde9df75]
+src = "MyXterm didn't see the program end. It may still be listening; where it ran, this shows it: pgrep -l tcpdump"
+tgt = "MyXterm hat nicht gesehen, dass das Programm endet. Vielleicht hört es noch mit; dort, wo es lief, zeigt das: pgrep -l tcpdump"
+draft = "machine"
+
 [msg.09f13e1c1396eeeb]
 src = "Show the file"
 tgt = "Datei zeigen"
@@ -2571,6 +2576,11 @@ draft = "machine"
 [msg.179f6b41b91d3b43]
 src = "no such folder"
 tgt = "Ordner nicht vorhanden"
+draft = "machine"
+
+[msg.17ad6f0ab7a4e687]
+src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Save it where only you can read it, not in a folder that is synced to a cloud. Capture only where you are allowed to."
+tgt = "Die Datei enthält alles, was über die Leitung geht, auch Passwörter unverschlüsselter Anmeldungen. Speichern Sie sie dort, wo nur Sie sie lesen können, nicht in einem Ordner, der mit einer Cloud synchronisiert wird. Schneiden Sie nur mit, wo Sie es dürfen."
 draft = "machine"
 
 [msg.17ae156f0ad5f8f4]
@@ -8736,11 +8746,6 @@ src = "A program on {host} wants to open a window on this computer. For it, MyXt
 tgt = "Ein Programm auf {host} möchte auf diesem Computer ein Fenster öffnen. Dafür würde der eigene X-Server von MyXterm (experimentell) im Modus „Eingeschränkt“ starten."
 draft = "machine"
 
-[msg.4cc494fd60fd1cf8]
-src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it. Capture only where you are allowed to."
-tgt = "Die Datei enthält alles, was über die Leitung geht, auch Passwörter unverschlüsselter Anmeldungen. Nur Ihr Benutzer kann sie lesen. Schneiden Sie nur mit, wo Sie es dürfen."
-draft = "machine"
-
 [msg.4cca47de1e1b496c]
 src = "{size}/s"
 tgt = "{size}/s"
@@ -8759,6 +8764,11 @@ draft = "machine"
 [msg.4cd136d688ce8938]
 src = "keyboard and Windows key captured · {chord} releases"
 tgt = "Tastatur und Windows-Taste erfasst · {chord} gibt frei"
+draft = "machine"
+
+[msg.4cd720897559f911]
+src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it; don't save it in a folder that is synced to a cloud. Capture only where you are allowed to."
+tgt = "Die Datei enthält alles, was über die Leitung geht, auch Passwörter unverschlüsselter Anmeldungen. Nur Ihr Benutzer kann sie lesen; speichern Sie sie nicht in einem Ordner, der mit einer Cloud synchronisiert wird. Schneiden Sie nur mit, wo Sie es dürfen."
 draft = "machine"
 
 [msg.4cd972539f9b5d4b]
@@ -10361,6 +10371,11 @@ src = "Odd"
 tgt = "Ungerade"
 draft = "machine"
 
+[msg.5a9db283425ba1db]
+src = "Choose a host with an open SSH tab first."
+tgt = "Wählen Sie zuerst einen Host mit offenem SSH-Tab."
+draft = "machine"
+
 [msg.5ab775b68139d0c6]
 src = "e.g. DC-East/Firewalls   (empty = top level)"
 tgt = "z. B. DC-East/Firewalls   (leer = oberste Ebene)"
@@ -10733,6 +10748,11 @@ draft = "machine"
 [msg.5e862a4463583bed]
 src = "until {until}"
 tgt = "bis {until}"
+draft = "machine"
+
+[msg.5e92f2d9c5116df8]
+src = "Delete this file for good? It doesn't go to the trash."
+tgt = "Diese Datei endgültig löschen? Sie kommt nicht in den Papierkorb."
 draft = "machine"
 
 [msg.5e9e0730d2167b8c]
@@ -11765,6 +11785,11 @@ draft = "machine"
 ctx = "tunnels"
 src = "Sign in"
 tgt = "Anmelden"
+draft = "machine"
+
+[msg.67776447b41062a9]
+src = "Delete the file"
+tgt = "Datei löschen"
 draft = "machine"
 
 [msg.67863c350b736bc5]
@@ -14220,6 +14245,11 @@ tgt_one = "{n} Sitzung hinzugefügt"
 tgt_other = "{n} Sitzungen hinzugefügt"
 draft = "machine"
 
+[msg.7d4e913fedc3acff]
+src = "Yes, delete"
+tgt = "Ja, löschen"
+draft = "machine"
+
 [msg.7d4f971803af9542]
 src = '"{name}" asks who signs in on every connect, so it can only be opened by hand'
 tgt = "„{name}“ fragt bei jeder Verbindung, wer sich anmeldet, und kann deshalb nur von Hand geöffnet werden"
@@ -15137,6 +15167,11 @@ draft = "machine"
 ctx = "why a backup was made"
 src = "Before an import"
 tgt = "Vor einem Import"
+draft = "machine"
+
+[msg.85daac0b99602bb9]
+src = "The capture broke off: {m}. The file has the packets up to then."
+tgt = "Der Mitschnitt brach ab: {m}. Die Datei enthält die Pakete bis dahin."
 draft = "machine"
 
 [msg.85dd5f00f8c080d3]
@@ -16915,6 +16950,11 @@ src = "“{program}” is a batch file. Windows reads the arguments of a batch f
 tgt = "„{program}“ ist eine Batchdatei. Windows liest die Argumente einer Batchdatei als Befehle, ein Hostname könnte dann etwas ausführen. Nehmen Sie ein Programm oder ein Skript mit seinem Interpreter: powershell -File script.ps1"
 draft = "machine"
 
+[msg.967ede9c9e84c294]
+src = "Couldn't delete {path}: {e}"
+tgt = "{path} konnte nicht gelöscht werden: {e}"
+draft = "machine"
+
 [msg.968a0d969e5888d0]
 src = "{name}  {keys}"
 tgt = "{name}  {keys}"
@@ -18048,11 +18088,6 @@ src = "TLS if offered"
 tgt = "TLS, wenn angeboten"
 draft = "machine"
 
-[msg.a0d79778a12b2194]
-src = "sudo on this host wants a password or doesn't allow tcpdump. MyXterm uses it here only without a password."
-tgt = "sudo auf diesem Host verlangt ein Passwort oder erlaubt tcpdump nicht. MyXterm benutzt es hier nur ohne Passwort."
-draft = "machine"
-
 [msg.a0e14fab41488257]
 ctx = "card button"
 src = "Open in system VNC app"
@@ -18452,6 +18487,11 @@ draft = "machine"
 [msg.a498073c9358e844]
 src = "MyXterm checks GitHub for new versions at launch and once a day."
 tgt = "MyXterm prüft GitHub beim Start und einmal täglich auf neue Versionen."
+draft = "machine"
+
+[msg.a4bcabf0f72dbb87]
+src = "This host doesn't say which connection is MyXterm's own, so it can't be left out. Enter a filter, such as: not port 22"
+tgt = "Dieser Host sagt nicht, welche Verbindung die von MyXterm ist, also lässt sie sich nicht auslassen. Geben Sie einen Filter ein, zum Beispiel: not port 22"
 draft = "machine"
 
 [msg.a4c00396a4deb15b]
@@ -20088,11 +20128,6 @@ draft = "machine"
 [msg.b254017df3cf6c22]
 src = "“{name}” from {host} already exists on your computer"
 tgt = "„{name}“ von {host} existiert auf Ihrem Computer bereits"
-draft = "machine"
-
-[msg.b254e88b841f1496]
-src = "A host is offered while an SSH tab to it is open."
-tgt = "Ein Host wird angeboten, solange ein SSH-Tab zu ihm offen ist."
 draft = "machine"
 
 [msg.b25afbc6fe0cd13f]
@@ -27154,6 +27189,11 @@ src = "AI agents are off. Turn them on in Settings › AI agents."
 tgt = "KI-Agenten sind aus. Schalten Sie sie unter Einstellungen › KI-Agenten ein."
 draft = "machine"
 
+[msg.edf0dbd4aca548a1]
+src = "sudo on this host wants a password, doesn't allow tcpdump, or wouldn't let MyXterm end it again. Nothing was started. An administrator can allow tcpdump there without a password, and kill if that isn't enough."
+tgt = "sudo auf diesem Host verlangt ein Passwort, erlaubt tcpdump nicht oder ließe MyXterm es nicht wieder beenden. Es wurde nichts gestartet. Ein Administrator kann dort tcpdump ohne Passwort erlauben, und kill, falls das nicht reicht."
+draft = "machine"
+
 [msg.edfddc3a7c5f1e4f]
 src = "defaults to user@host"
 tgt = "Standard ist user@host"
@@ -28158,6 +28198,11 @@ draft = "machine"
 [msg.f641eeb0182e26d8]
 src = "the proxy signs in with a stored password"
 tgt = "der Proxy meldet sich mit einem gespeicherten Passwort an"
+draft = "machine"
+
+[msg.f664097ba060ae9e]
+src = "A host is offered while an SSH tab to it is open. Routers, switches and Windows servers are left out: they have no shell that could run tcpdump."
+tgt = "Ein Host wird angeboten, solange ein SSH-Tab zu ihm offen ist. Router, Switches und Windows-Server fehlen: Sie haben keine Shell, die tcpdump ausführen könnte."
 draft = "machine"
 
 [msg.f66b56e5d407a0be]

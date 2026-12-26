@@ -25,7 +25,9 @@ const WHOLE: u32 = 262_144;
 const HEADERS: u32 = 128;
 pub const MAX_BYTES: u64 = 1 << 30;
 pub const MAX_TIME: Duration = Duration::from_secs(60 * 60);
-/// Asked to end, a program gets so long to hand over what it still has.
+/// A host ends its program by itself so long after the chosen time, whatever became of MyXterm and the connection.
+const HOST_AFTER: Duration = Duration::from_secs(10);
+/// Asked to end, a program gets so long to hand over what it still has and to be gone.
 const LAST_WORDS: Duration = Duration::from_secs(2);
 const MAX_CARDS: usize = 64;
 
@@ -58,10 +60,14 @@ impl Options {
     }
 }
 
-/// A card's name. Windows has `\Device\NPF_{…}`.
+/// A card's name. Windows has `\Device\NPF_{…}`. Not what Wireshark's dumpcap takes besides: other computers
+/// (`TCP@host`, `rpcap://…`) and pipes.
 pub fn card(input: &str) -> Result<String, String> {
     let t = input.trim();
-    let ok = |c: char| c.is_ascii_alphanumeric() || "_.:@-\\{}/".contains(c);
+    let windows = t.strip_prefix(r"\Device\NPF_");
+    let ok = |c: char| {
+        c.is_ascii_alphanumeric() || "_.:-".contains(c) || windows.is_some() && "\\{}".contains(c)
+    };
     if t.is_empty() {
         return Err("Enter a network card, such as eth0.".into());
     }
@@ -97,8 +103,10 @@ pub enum Trouble {
     NoProgram,
     /// The system doesn't let this user listen.
     NoRights,
-    /// `sudo` wants a password, or doesn't allow it.
+    /// `sudo` wants a password, doesn't allow it, or wouldn't let us end tcpdump again.
     Sudo,
+    /// The host doesn't say which connection is MyXterm's, and there is no filter: it would record its own recording.
+    Own,
     NoCard,
     /// The program didn't understand the filter; its words.
     Filter(String),
@@ -129,12 +137,15 @@ pub enum Step {
         packets: u64,
         bytes: u64,
     },
-    /// The file is complete.
+    /// The file is complete, or with a `problem` has the packets up to then.
     Saved {
         packets: u64,
         bytes: u64,
         why: Why,
+        problem: Option<String>,
     },
+    /// The program was asked to end and didn't say that it has.
+    Left,
     Trouble(Trouble),
     Cards(Vec<Card>),
 }
@@ -239,27 +250,47 @@ fn here_args(dumpcap: bool, o: &Options) -> Vec<String> {
     a
 }
 
-/// What a host runs for a capture. The two values from the user are arguments of the script, never part of it.
+/// What a host runs for a capture. The values from the user are arguments of the script, never part of it.
 ///
-/// The script ends tcpdump when its own input closes, that is when MyXterm stops or the connection is gone: without
-/// that tcpdump would listen on until the next packet it can't deliver.
+/// Two watchers end tcpdump, each alone enough: one when the script's own input closes, that is when MyXterm stops or the
+/// connection is gone, one when the time is over. Without them it would listen on until the next packet it can't deliver.
+///
+/// With sudo tcpdump is somebody else's process. So first a harmless one, which reads an empty input and ends by itself,
+/// shows whether we may end it; if not, nothing is started. (sudo 1.9.16 and 1.9.17 pass a plain `kill` on, also where
+/// only tcpdump is allowed; asking for `sudo kill` first would be refused there, and reported to the administrator.)
 const SCRIPT: &str = r#"LC_ALL=C; export LC_ALL
 PATH="$PATH:/usr/sbin:/sbin:/usr/local/sbin"; export PATH
 command -v tcpdump >/dev/null 2>&1 || { echo "tcpdump: not found" >&2; exit 127; }
-f=$1 i=$2 n=$3 s=$4
+f=$1 i=$2 n=$3 s=$4 t=$5
 set -- $SSH_CONNECTION
 if [ $# -eq 4 ]; then
   own="not (host ${1%%\%*} and tcp port $2)"
   if [ -n "$f" ]; then f="($f) and $own"; else f=$own; fi
+elif [ -z "$f" ]; then
+  echo "myxterm: own connection unknown" >&2; exit 125
 fi
+if [ -n "$s" ]; then
+  sleep 2 2>/dev/null | sudo -n tcpdump -n -r - >/dev/null 2>&1 &
+  p=$!
+  sleep 1
+  kill -0 "$p" 2>/dev/null || sudo -n kill -0 "$$" 2>/dev/null ||
+    { echo "sudo: tcpdump could not be ended again" >&2; exit 126; }
+fi
+end() {
+  kill "$p" || ${s:+sudo -n} kill "$p"
+  sleep 1
+  kill -0 "$p" && ${s:+sudo -n} kill "$p"
+}
 exec 3<&0
 ${s:+sudo -n} tcpdump -n -U -s "$n" -i "$i" -w - -- "$f" </dev/null 3<&- &
 p=$!
-( cat <&3 >/dev/null; kill "$p" || ${s:+sudo -n} kill "$p" ) >/dev/null 2>&1 &
+( cat <&3; end ) >/dev/null 2>&1 &
 k=$!
 exec 3<&-
+( trap 'kill "$z"; exit' TERM; sleep "$t" & z=$!; wait "$z"; end ) >/dev/null 2>&1 &
+g=$!
 wait "$p"; r=$?
-kill "$k" 2>/dev/null
+kill "$k" "$g" 2>/dev/null
 exit $r"#;
 
 const CARDS: &str = r#"LC_ALL=C; export LC_ALL
@@ -280,17 +311,19 @@ fn command(script: &str, args: &[&str]) -> String {
 
 fn host_command(o: &Options) -> String {
     let sudo = if o.sudo { "1" } else { "" };
-    command(SCRIPT, &[&o.filter, &o.card, &o.snap(), sudo])
+    let time = (o.max_time + HOST_AFTER).as_secs().to_string();
+    command(SCRIPT, &[&o.filter, &o.card, &o.snap(), sudo, &time])
 }
 
-/// Splits a program's output into packets and writes them.
+/// Splits a program's output into packets and writes them. The file never ends inside a packet, also when MyXterm is
+/// killed: what is whole goes to the system in one piece.
 struct Pcap {
     path: PathBuf,
     max: u64,
-    /// Whether the numbers are little-endian, once the first bytes said so.
+    /// Whether the numbers are little-endian, once the first bytes said so. From then on there is a file.
     little: Option<bool>,
     left: Vec<u8>,
-    file: Option<std::io::BufWriter<std::fs::File>>,
+    file: Option<std::fs::File>,
     packets: u64,
     bytes: u64,
 }
@@ -313,15 +346,8 @@ impl Pcap {
         }
     }
 
-    fn write(&mut self, from: usize, to: usize) -> Result<(), String> {
-        let f = self.file.as_mut().ok_or("no file")?;
-        f.write_all(&self.left[from..to])
-            .map_err(|e| e.to_string())?;
-        self.bytes += (to - from) as u64;
-        Ok(())
-    }
-
     fn feed(&mut self, data: &[u8]) -> Result<Fed, String> {
+        const NOT: &str = "the program's output isn't a packet capture";
         self.left.extend_from_slice(data);
         let mut at = 0;
         let little = match self.little {
@@ -331,17 +357,16 @@ impl Pcap {
                 let l = match self.left[..4] {
                     [0xD4, 0xC3, 0xB2, 0xA1] | [0x4D, 0x3C, 0xB2, 0xA1] => true,
                     [0xA1, 0xB2, 0xC3, 0xD4] | [0xA1, 0xB2, 0x3C, 0x4D] => false,
-                    _ => return Err("the program's output isn't a packet capture".into()),
+                    _ => return Err(NOT.into()),
                 };
                 // Only now: a capture that never starts leaves the user's old file alone.
-                self.file = Some(std::io::BufWriter::new(create(&self.path)?));
-                self.write(0, 24)?;
+                self.file = Some(create(&self.path)?);
                 self.little = Some(l);
                 at = 24;
                 l
             }
         };
-        let mut full = false;
+        let (mut packets, mut result) = (0, Ok(Fed::More));
         while let Some(head) = self.left.get(at..at + 16) {
             let n: [u8; 4] = [head[8], head[9], head[10], head[11]];
             let len = if little {
@@ -350,29 +375,32 @@ impl Pcap {
                 u32::from_be_bytes(n)
             };
             if len > WHOLE {
-                return Err("the program's output isn't a packet capture".into());
+                result = Err(NOT.into());
+                break;
             }
             let end = at + 16 + len as usize;
             if self.left.len() < end {
                 break;
             }
-            if self.bytes + (end - at) as u64 > self.max {
-                full = true;
+            if self.bytes + end as u64 > self.max {
+                result = Ok(Fed::Full);
                 break;
             }
-            self.write(at, end)?;
-            self.packets += 1;
+            packets += 1;
             at = end;
         }
-        self.left.drain(..at);
-        Ok(if full { Fed::Full } else { Fed::More })
-    }
-
-    fn flush(&mut self) -> Result<(), String> {
-        match &mut self.file {
-            Some(f) => f.flush().map_err(|e| e.to_string()),
-            None => Ok(()),
+        if at > 0 {
+            let f = self.file.as_mut().ok_or("no file")?;
+            if let Err(e) = f.write_all(&self.left[..at]) {
+                // A full disk: away with the piece of a packet.
+                let _ = f.set_len(self.bytes);
+                return Err(e.to_string());
+            }
+            self.bytes += at as u64;
+            self.packets += packets;
+            self.left.drain(..at);
         }
+        result
     }
 }
 
@@ -410,7 +438,9 @@ fn trouble(said: &str) -> Trouble {
         "invalid capture filter",
         "illegal token",
     ];
-    if any(&["sudo:"]) {
+    if any(&["myxterm: own connection unknown"]) {
+        Trouble::Own
+    } else if any(&["sudo:"]) {
         Trouble::Sudo
     } else if any(&["not found\n", "tcpdump: not found", "command not found"])
         || low.ends_with("not found")
@@ -551,7 +581,8 @@ async fn record(
     file: PathBuf,
 ) -> Result<Why, Trouble> {
     let mut pcap = Pcap::new(file, o.max_bytes);
-    let other = |e: String| Trouble::Other(crate::shown(&e, 300));
+    // What went wrong with the file or the output. Never a reason to leave without ending the program.
+    let mut problem: Option<String> = None;
     let mut stop = ctx.stop.clone();
     let end = tokio::time::Instant::now() + o.max_time;
     let mut said = String::new();
@@ -577,8 +608,13 @@ async fn record(
                 Ok(0) | Err(_) => break Why::Ended,
                 Ok(n) => {
                     let first = pcap.little.is_none();
-                    if let Fed::Full = pcap.feed(&buf[..n]).map_err(other)? {
-                        break Why::Size;
+                    match pcap.feed(&buf[..n]) {
+                        Ok(Fed::More) => {}
+                        Ok(Fed::Full) => break Why::Size,
+                        Err(e) => {
+                            problem = Some(e);
+                            break Why::Ended;
+                        }
                     }
                     if first && pcap.little.is_some() {
                         ctx.emit(Event::Capture(Step::Recording));
@@ -588,12 +624,13 @@ async fn record(
             // Only while something changes: a quiet network wakes nobody but this timer.
             _ = tick.tick(), if told != pcap.packets => {
                 told = pcap.packets;
-                pcap.flush().map_err(other)?;
                 ctx.emit(Event::Capture(Step::Count { packets: pcap.packets, bytes: pcap.bytes }));
             }
         }
     };
-    // Ask it to end, and take what it still has.
+    // Ask it to end, take what it still has, and see its output close: then it is gone.
+    let mut gone = why == Why::Ended && problem.is_none();
+    let mut take = matches!(why, Why::Stopped | Why::Time);
     let _ = tokio::time::timeout(LAST_WORDS, async {
         let _ = pipe.shutdown().await;
         if let Some(c) = child
@@ -601,11 +638,15 @@ async fn record(
         {
             let _ = c.child.start_kill();
         }
-        if why != Why::Size && why != Why::Ended {
-            while let Ok(n @ 1..) = pipe.read(&mut buf).await {
-                if !matches!(pcap.feed(&buf[..n]), Ok(Fed::More)) {
-                    break;
-                }
+        while !gone {
+            match pipe.read(&mut buf).await {
+                Ok(n @ 1..) if take => match pcap.feed(&buf[..n]) {
+                    Ok(Fed::More) => {}
+                    Ok(Fed::Full) => take = false,
+                    Err(e) => (problem, take) = (Some(e), false),
+                },
+                Ok(1..) => {}
+                _ => gone = true,
             }
         }
         while talking && pcap.little.is_none() {
@@ -616,10 +657,14 @@ async fn record(
         }
     })
     .await;
-    pcap.flush().map_err(other)?;
+    if !gone {
+        ctx.emit(Event::Capture(Step::Left));
+    }
+    let problem = problem.map(|e| crate::shown(&e, 300));
     if pcap.little.is_none() {
-        return match why {
-            Why::Stopped => Ok(why),
+        return match (problem, why) {
+            (Some(e), _) => Err(Trouble::Other(e)),
+            (None, Why::Stopped) => Ok(why),
             _ => Err(trouble(&said)),
         };
     }
@@ -627,6 +672,7 @@ async fn record(
         packets: pcap.packets,
         bytes: pcap.bytes,
         why,
+        problem,
     }));
     Ok(why)
 }
@@ -654,64 +700,56 @@ pub fn cards(at: At, notify: impl Fn(Event) + Send + Sync + 'static) -> Result<R
         Duration::from_secs(20),
         notify,
         move |ctx| async move {
-            let mut child_ = None;
+            let mut child = None;
             let opened = match at {
-                At::Here => match program(Os::current()) {
-                    None => Err(Trouble::NoProgram),
-                    Some((p, _)) => match child(&p, &["-D".to_string()]) {
-                        Err(e) => Err(Trouble::Other(e.to_string())),
-                        Ok(mut c) => {
-                            let out = c.stdout.take();
-                            child_ = Some(c);
-                            let (_, rx) = mpsc::channel(1);
-                            out.map(|o| -> Opened {
-                                (Box::new(tokio::io::join(o, tokio::io::sink())), rx)
-                            })
-                            .ok_or(Trouble::Other("no output pipe".into()))
-                        }
-                    },
-                },
+                At::Here => program(Os::current())
+                    .ok_or(Trouble::NoProgram)
+                    .and_then(|(p, _)| start_program(&p, &["-D".to_string()]))
+                    .map(|(c, opened)| {
+                        child = Some(c);
+                        opened
+                    }),
                 At::Host(open) => match ctx.guard(open(command(CARDS, &[]))).await {
                     Err(o) => return o,
                     Ok(r) => r.map_err(|e| Trouble::Other(crate::shown(&e, 300))),
                 },
             };
-            let (pipe, mut errors) = match opened {
-                Ok(o) => o,
-                Err(t) => {
-                    ctx.emit(Event::Capture(Step::Trouble(t)));
-                    return Outcome::Done;
-                }
+            let found = match opened {
+                Ok(opened) => ctx.guard(read_cards(opened)).await,
+                Err(t) => Ok(Err(t)),
             };
-            let mut lines = LineReader::new(pipe);
-            let mut found = Vec::new();
-            let read = async {
-                while let Some(l) = lines.next_line().await {
-                    if found.len() < MAX_CARDS {
-                        found.extend(card_line(&l));
-                    }
-                }
-            };
-            if let Err(o) = ctx.guard(read).await {
-                return o;
+            if let Some(mut c) = child {
+                drop(c.input.take());
+                kill(&mut c.child).await;
             }
-            if let Some(mut c) = child_ {
-                kill(&mut c).await;
-            }
-            if found.is_empty() {
-                let mut said = String::new();
-                while let Ok(Some(m)) =
-                    tokio::time::timeout(Duration::from_millis(300), errors.recv()).await
-                {
-                    said.push_str(&String::from_utf8_lossy(&m[..m.len().min(1024)]));
-                }
-                ctx.emit(Event::Capture(Step::Trouble(trouble(&said))));
-            } else {
-                ctx.emit(Event::Capture(Step::Cards(found)));
+            match found {
+                Err(o) => return o,
+                Ok(Ok(cards)) => ctx.emit(Event::Capture(Step::Cards(cards))),
+                Ok(Err(t)) => ctx.emit(Event::Capture(Step::Trouble(t))),
             }
             Outcome::Done
         },
     )
+}
+
+async fn read_cards((pipe, mut errors): Opened) -> Result<Vec<Card>, Trouble> {
+    let mut lines = LineReader::new(pipe);
+    let mut found = Vec::new();
+    while let Some(l) = lines.next_line().await {
+        if found.len() < MAX_CARDS {
+            found.extend(card_line(&l));
+        }
+    }
+    if !found.is_empty() {
+        return Ok(found);
+    }
+    let mut said = String::new();
+    while let Ok(Some(m)) = tokio::time::timeout(Duration::from_millis(300), errors.recv()).await {
+        if said.len() < 4096 {
+            said.push_str(&String::from_utf8_lossy(&m[..m.len().min(1024)]));
+        }
+    }
+    Err(trouble(&said))
 }
 
 /// A name for the file: the place and the time, letters every system takes.
@@ -780,7 +818,20 @@ mod tests {
         for ok in ["eth0", "any", "br-1a2b", "eth0.100", "\\Device\\NPF_{0A-1}"] {
             assert!(card(ok).is_ok(), "{ok}");
         }
-        for bad in ["", "-i", "eth0;id", "a b", "$x", "é"] {
+        // Also what dumpcap takes for another computer or a pipe (review S3).
+        for bad in [
+            "",
+            "-i",
+            "eth0;id",
+            "a b",
+            "$x",
+            "é",
+            "TCP@192.0.2.1:19000",
+            "rpcap://192.0.2.1/eth0",
+            "/tmp/pipe",
+            r"\\.\pipe\x",
+            r"\Device\x",
+        ] {
             assert!(card(bad).is_err(), "{bad}");
         }
     }
@@ -814,6 +865,7 @@ mod tests {
             ),
             ("tcpdump: not found\n", Trouble::NoProgram),
             ("sudo: a password is required\n", Trouble::Sudo),
+            ("myxterm: own connection unknown\n", Trouble::Own),
             (
                 "tcpdump: eth9: No such device exists\n(SIOCGIFHWADDR: No such device)\n",
                 Trouble::NoCard,
@@ -893,7 +945,6 @@ mod tests {
                 assert!(matches!(p.feed(c), Ok(Fed::More)));
             }
             p.feed(&packet(500)[..100]).expect("the start of another");
-            p.flush().expect("flush");
             assert_eq!(p.packets, 4);
             assert_eq!(std::fs::read(&path).expect("file"), all);
         }
@@ -908,7 +959,6 @@ mod tests {
         p.feed(&head()).expect("head");
         assert!(matches!(p.feed(&packet(100)), Ok(Fed::More)));
         assert!(matches!(p.feed(&packet(0)), Ok(Fed::Full)));
-        p.flush().expect("flush");
         assert_eq!(std::fs::metadata(&path).expect("file").len(), 140);
         // Not a capture, and a packet of an impossible size.
         std::fs::write(&path, "mine").expect("write");
@@ -1021,7 +1071,8 @@ mod tests {
             Some(&Step::Saved {
                 packets: 2,
                 bytes,
-                why: Why::Stopped
+                why: Why::Stopped,
+                problem: None
             })
         );
         assert!(at("gone").exists(), "it was ended, not left behind");
@@ -1069,6 +1120,172 @@ mod tests {
         });
         let said = std::fs::read_to_string(gone).expect("it was asked to end");
         assert_eq!(said, "a b; $(id)\n");
+    }
+
+    /// A host in a folder: programs of its own first in the path. `ssh`: what its sshd says about the connection.
+    #[cfg(unix)]
+    fn host(dir: &Path, ssh: &str, programs: &[(&str, &str)]) -> impl Fn() -> At + use<> {
+        use std::os::unix::fs::PermissionsExt as _;
+        for (name, body) in programs {
+            let body = body.replace("DIR", &dir.display().to_string());
+            std::fs::write(dir.join(name), format!("#!/bin/sh\n{body}")).expect("write");
+            std::fs::set_permissions(dir.join(name), std::fs::Permissions::from_mode(0o755))
+                .expect("rights");
+        }
+        let (path, ssh) = (format!("{}:/usr/bin:/bin", dir.display()), ssh.to_string());
+        move || {
+            let (path, ssh) = (path.clone(), ssh.clone());
+            At::Host(Box::new(move |c| {
+                Box::pin(async move {
+                    let mut child = tokio::process::Command::new("/bin/sh")
+                        .args(["-c", &c])
+                        .env("PATH", path)
+                        .env("SSH_CONNECTION", ssh)
+                        .stdin(std::process::Stdio::piped())
+                        .stdout(std::process::Stdio::piped())
+                        .stderr(std::process::Stdio::piped())
+                        .spawn_alone()
+                        .map_err(|e| e.to_string())?;
+                    let io = tokio::io::join(
+                        child.stdout.take().expect("out"),
+                        Input(child.stdin.take()),
+                    );
+                    let mut err = child.stderr.take().expect("err");
+                    let (tx, rx) = mpsc::channel(4);
+                    tokio::spawn(async move {
+                        let mut b = vec![0; 512];
+                        while let Ok(n @ 1..) = err.read(&mut b).await {
+                            let _ = tx.send(b[..n].to_vec()).await;
+                        }
+                    });
+                    tokio::spawn(async move { child.wait().await });
+                    let pipe: Box<dyn Pipe> = Box::new(io);
+                    Ok((pipe, rx))
+                })
+            }))
+        }
+    }
+
+    #[cfg(unix)]
+    const HERE: &str = "192.0.2.9 50123 192.0.2.1 22";
+    /// Gives the start of a capture and waits; notes that it ran and that it ended.
+    #[cfg(unix)]
+    const LISTENS: &str = "echo ran >> DIR/ran\ntrap 'echo gone > DIR/gone; exit 0' TERM\ncat DIR/head\nwhile :; do sleep 0.05; done\n";
+
+    /// Review M1: a tcpdump that sudo wouldn't let us end is never started. Where it can be ended, it is.
+    #[cfg(unix)]
+    #[test]
+    fn with_sudo_only_what_can_be_ended_is_started() {
+        let mut o = options();
+        o.sudo = true;
+        for (sudo, may) in [
+            // Starts tcpdump, but nothing of it stays long enough to be ended by us, and it refuses kill.
+            (
+                "[ \"$2\" = tcpdump ] && [ \"$4\" != -r ] || { echo 'sudo: a password is required' >&2; exit 1; }\nshift; exec \"$@\"\n",
+                false,
+            ),
+            // Only tcpdump, whatever its arguments; a signal reaches it.
+            (
+                "[ \"$2\" = tcpdump ] || { echo 'sudo: a password is required' >&2; exit 1; }\nshift\n[ \"$3\" = -r ] && exec cat\nexec \"$@\"\n",
+                true,
+            ),
+        ] {
+            let dir = tempfile::tempdir().expect("folder");
+            std::fs::write(dir.path().join("head"), head()).expect("write");
+            let at = host(dir.path(), HERE, &[("sudo", sudo), ("tcpdump", LISTENS)]);
+            let file = dir.path().join("out.pcap");
+            let (steps, _) = collect(at(), o.clone(), file.clone(), true);
+            if may {
+                assert!(
+                    matches!(steps.last(), Some(Step::Saved { .. })),
+                    "{steps:?}"
+                );
+                assert!(!steps.contains(&Step::Left), "{steps:?}");
+                assert!(dir.path().join("gone").exists());
+            } else {
+                assert_eq!(steps, [Step::Trouble(Trouble::Sudo)]);
+                assert!(!dir.path().join("ran").exists() && !file.exists());
+            }
+        }
+    }
+
+    /// Review S4: when neither the end of the connection nor a Stop arrives, the host's own clock ends it.
+    #[cfg(unix)]
+    #[test]
+    fn the_host_ends_it_after_the_time() {
+        let dir = tempfile::tempdir().expect("folder");
+        std::fs::write(dir.path().join("head"), head()).expect("write");
+        let _ = host(dir.path(), HERE, &[("tcpdump", LISTENS)]);
+        let mut child = std::process::Command::new("/bin/sh")
+            .args(["-c", &command(SCRIPT, &["", "eth0", "128", "", "1"])])
+            .env("PATH", format!("{}:/usr/bin:/bin", dir.path().display()))
+            .env("SSH_CONNECTION", HERE)
+            // Stays open all the time.
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::null())
+            .spawn_alone()
+            .expect("sh");
+        let input = child.stdin.take();
+        let begun = std::time::Instant::now();
+        while child.try_wait().expect("wait").is_none() {
+            assert!(begun.elapsed() < Duration::from_secs(15), "it listens on");
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        assert!(dir.path().join("gone").exists());
+        drop(input);
+    }
+
+    /// A program that doesn't care is said to be left; one that broke the file off is ended all the same, and the file is
+    /// named (review M1, S1).
+    #[cfg(unix)]
+    #[test]
+    fn what_goes_wrong_in_the_middle_is_said() {
+        let dir = tempfile::tempdir().expect("folder");
+        let at = |n: &str| dir.path().join(n);
+        std::fs::write(at("head"), head()).expect("write");
+        // Deaf for three seconds: longer than we wait.
+        let deaf = "trap '' TERM\ncat DIR/head\nn=0; while [ $n -lt 60 ]; do n=$((n+1)); sleep 0.05; done\n";
+        let to = host(dir.path(), HERE, &[("tcpdump", deaf)]);
+        let (steps, _) = collect(to(), options(), at("a.pcap"), true);
+        assert!(steps.contains(&Step::Left), "{steps:?}");
+
+        let mut one = head();
+        one.extend(packet(60));
+        let good = one.len() as u64;
+        one.extend(packet(WHOLE + 1)[..16].iter());
+        std::fs::write(at("head"), one).expect("write");
+        let to = host(dir.path(), HERE, &[("tcpdump", LISTENS)]);
+        let (steps, _) = collect(to(), options(), at("b.pcap"), false);
+        let Some(Step::Saved {
+            packets: 1,
+            bytes,
+            problem: Some(why),
+            ..
+        }) = steps.last()
+        else {
+            panic!("the file must be named: {steps:?}");
+        };
+        assert!(why.contains("isn't a packet capture"), "{why}");
+        assert_eq!(*bytes, good);
+        assert_eq!(std::fs::metadata(at("b.pcap")).expect("file").len(), good);
+        assert!(at("gone").exists() && !steps.contains(&Step::Left));
+    }
+
+    /// Without a filter and without knowing its own connection it would record its own recording.
+    #[cfg(unix)]
+    #[test]
+    fn a_host_that_hides_the_connection_needs_a_filter() {
+        let dir = tempfile::tempdir().expect("folder");
+        std::fs::write(dir.path().join("head"), head()).expect("write");
+        let to = host(dir.path(), "", &[("tcpdump", LISTENS)]);
+        let mut o = options();
+        let (steps, _) = collect(to(), o.clone(), dir.path().join("a"), true);
+        assert!(matches!(steps.last(), Some(Step::Saved { .. })));
+        std::fs::remove_file(dir.path().join("ran")).expect("ran");
+        o.filter.clear();
+        let (steps, _) = collect(to(), o, dir.path().join("b"), true);
+        assert_eq!(steps, [Step::Trouble(Trouble::Own)]);
+        assert!(!dir.path().join("ran").exists());
     }
 
     #[test]

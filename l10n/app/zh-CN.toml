@@ -1138,6 +1138,11 @@ src = "sudo on {host} didn't take the password."
 tgt = "{host} 上的 sudo 未接受该密码。"
 draft = "machine"
 
+[msg.09f08845bde9df75]
+src = "MyXterm didn't see the program end. It may still be listening; where it ran, this shows it: pgrep -l tcpdump"
+tgt = "MyXterm 没有看到程序结束。它可能仍在监听；在它运行的机器上可用此命令查看：pgrep -l tcpdump"
+draft = "machine"
+
 [msg.09f13e1c1396eeeb]
 src = "Show the file"
 tgt = "显示文件"
@@ -2538,6 +2543,11 @@ draft = "machine"
 [msg.179f6b41b91d3b43]
 src = "no such folder"
 tgt = "文件夹不存在"
+draft = "machine"
+
+[msg.17ad6f0ab7a4e687]
+src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Save it where only you can read it, not in a folder that is synced to a cloud. Capture only where you are allowed to."
+tgt = "文件包含网络上传输的所有内容，包括未加密登录的密码。请保存在只有您能读取的位置，不要放在与云端同步的文件夹中。请仅在获得许可的地方抓包。"
 draft = "machine"
 
 [msg.17ae156f0ad5f8f4]
@@ -8648,11 +8658,6 @@ src = "A program on {host} wants to open a window on this computer. For it, MyXt
 tgt = "{host} 上的程序想在此计算机上打开窗口。为此，MyXterm 自带的 X 服务器（实验性）将以受限模式启动。"
 draft = "machine"
 
-[msg.4cc494fd60fd1cf8]
-src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it. Capture only where you are allowed to."
-tgt = "文件包含网络上传输的所有内容，包括未加密登录的密码。只有您的用户可以读取。请仅在获得许可的地方抓包。"
-draft = "machine"
-
 [msg.4cca47de1e1b496c]
 src = "{size}/s"
 tgt = "{size}/s"
@@ -8671,6 +8676,11 @@ draft = "machine"
 [msg.4cd136d688ce8938]
 src = "keyboard and Windows key captured · {chord} releases"
 tgt = "键盘和 Windows 键已捕获 · {chord} 释放"
+draft = "machine"
+
+[msg.4cd720897559f911]
+src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it; don't save it in a folder that is synced to a cloud. Capture only where you are allowed to."
+tgt = "文件包含网络上传输的所有内容，包括未加密登录的密码。只有您的用户可以读取；请不要保存在与云端同步的文件夹中。请仅在获得许可的地方抓包。"
 draft = "machine"
 
 [msg.4cd972539f9b5d4b]
@@ -10258,6 +10268,11 @@ src = "Odd"
 tgt = "奇"
 draft = "machine"
 
+[msg.5a9db283425ba1db]
+src = "Choose a host with an open SSH tab first."
+tgt = "请先选择一个已打开 SSH 标签页的主机。"
+draft = "machine"
+
 [msg.5ab775b68139d0c6]
 src = "e.g. DC-East/Firewalls   (empty = top level)"
 tgt = "例如 DC-East/Firewalls（留空 = 顶层）"
@@ -10628,6 +10643,11 @@ draft = "machine"
 [msg.5e862a4463583bed]
 src = "until {until}"
 tgt = "截至 {until}"
+draft = "machine"
+
+[msg.5e92f2d9c5116df8]
+src = "Delete this file for good? It doesn't go to the trash."
+tgt = "永久删除此文件？它不会进入回收站。"
 draft = "machine"
 
 [msg.5e9e0730d2167b8c]
@@ -11647,6 +11667,11 @@ draft = "machine"
 ctx = "tunnels"
 src = "Sign in"
 tgt = "登录"
+draft = "machine"
+
+[msg.67776447b41062a9]
+src = "Delete the file"
+tgt = "删除文件"
 draft = "machine"
 
 [msg.67863c350b736bc5]
@@ -14076,6 +14101,11 @@ src_other = "{n} sessions added"
 tgt_other = "已添加 {n} 个会话"
 draft = "machine"
 
+[msg.7d4e913fedc3acff]
+src = "Yes, delete"
+tgt = "是，删除"
+draft = "machine"
+
 [msg.7d4f971803af9542]
 src = '"{name}" asks who signs in on every connect, so it can only be opened by hand'
 tgt = "“{name}”每次连接都会询问登录用户，因此只能手动打开"
@@ -14988,6 +15018,11 @@ draft = "machine"
 ctx = "why a backup was made"
 src = "Before an import"
 tgt = "导入前"
+draft = "machine"
+
+[msg.85daac0b99602bb9]
+src = "The capture broke off: {m}. The file has the packets up to then."
+tgt = "抓包中断：{m}。文件包含此前的数据包。"
 draft = "machine"
 
 [msg.85dd5f00f8c080d3]
@@ -16753,6 +16788,11 @@ src = "“{program}” is a batch file. Windows reads the arguments of a batch f
 tgt = "“{program}”是批处理文件。Windows 会把批处理文件的参数当作命令读取，主机名因此可能执行某些内容。请使用程序，或使用脚本及其解释器：powershell -File script.ps1"
 draft = "machine"
 
+[msg.967ede9c9e84c294]
+src = "Couldn't delete {path}: {e}"
+tgt = "无法删除 {path}：{e}"
+draft = "machine"
+
 [msg.968a0d969e5888d0]
 src = "{name}  {keys}"
 tgt = "{name}  {keys}"
@@ -17875,11 +17915,6 @@ src = "TLS if offered"
 tgt = "如提供则用 TLS"
 draft = "machine"
 
-[msg.a0d79778a12b2194]
-src = "sudo on this host wants a password or doesn't allow tcpdump. MyXterm uses it here only without a password."
-tgt = "此主机上的 sudo 需要密码或不允许运行 tcpdump。MyXterm 在此仅使用无需密码的 sudo。"
-draft = "machine"
-
 [msg.a0e14fab41488257]
 ctx = "card button"
 src = "Open in system VNC app"
@@ -18278,6 +18313,11 @@ draft = "machine"
 [msg.a498073c9358e844]
 src = "MyXterm checks GitHub for new versions at launch and once a day."
 tgt = "MyXterm 在启动时以及每天一次检查 GitHub 上的新版本。"
+draft = "machine"
+
+[msg.a4bcabf0f72dbb87]
+src = "This host doesn't say which connection is MyXterm's own, so it can't be left out. Enter a filter, such as: not port 22"
+tgt = "此主机没有说明哪个连接是 MyXterm 自己的，因此无法将其排除。请输入过滤器，例如：not port 22"
 draft = "machine"
 
 [msg.a4c00396a4deb15b]
@@ -19890,11 +19930,6 @@ draft = "machine"
 [msg.b254017df3cf6c22]
 src = "“{name}” from {host} already exists on your computer"
 tgt = "来自 {host} 的“{name}”在你的计算机上已存在"
-draft = "machine"
-
-[msg.b254e88b841f1496]
-src = "A host is offered while an SSH tab to it is open."
-tgt = "主机的 SSH 标签页打开时，才会在此处列出。"
 draft = "machine"
 
 [msg.b25afbc6fe0cd13f]
@@ -26882,6 +26917,11 @@ src = "AI agents are off. Turn them on in Settings › AI agents."
 tgt = "AI 代理已关闭。请在“设置 › AI 代理”中开启。"
 draft = "machine"
 
+[msg.edf0dbd4aca548a1]
+src = "sudo on this host wants a password, doesn't allow tcpdump, or wouldn't let MyXterm end it again. Nothing was started. An administrator can allow tcpdump there without a password, and kill if that isn't enough."
+tgt = "此主机上的 sudo 需要密码、不允许 tcpdump，或不允许 MyXterm 再结束它。未启动任何程序。管理员可以在该主机上允许免密码运行 tcpdump；如果还不够，再允许 kill。"
+draft = "machine"
+
 [msg.edfddc3a7c5f1e4f]
 src = "defaults to user@host"
 tgt = "默认为 user@host"
@@ -27877,6 +27917,11 @@ draft = "machine"
 [msg.f641eeb0182e26d8]
 src = "the proxy signs in with a stored password"
 tgt = "代理使用已保存的密码登录"
+draft = "machine"
+
+[msg.f664097ba060ae9e]
+src = "A host is offered while an SSH tab to it is open. Routers, switches and Windows servers are left out: they have no shell that could run tcpdump."
+tgt = "主机的 SSH 标签页打开时才会列出。路由器、交换机和 Windows 服务器不会列出：它们没有可运行 tcpdump 的 shell。"
 draft = "machine"
 
 [msg.f66b56e5d407a0be]

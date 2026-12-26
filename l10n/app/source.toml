@@ -1129,6 +1129,11 @@ kind = "plain"
 src = "sudo on {host} didn't take the password."
 files = ["apps/desktop/src/root_conn.rs"]
 
+[msg.09f08845bde9df75]
+kind = "plain"
+src = "MyXterm didn't see the program end. It may still be listening; where it ran, this shows it: pgrep -l tcpdump"
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.09f13e1c1396eeeb]
 kind = "plain"
 src = "Show the file"
@@ -2530,6 +2535,11 @@ files = ["apps/desktop/src/keys_page.rs"]
 kind = "plain"
 src = "no such folder"
 files = ["apps/desktop/src/downloads.rs"]
+
+[msg.17ad6f0ab7a4e687]
+kind = "plain"
+src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Save it where only you can read it, not in a folder that is synced to a cloud. Capture only where you are allowed to."
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.17ae156f0ad5f8f4]
 kind = "plain"
@@ -8642,11 +8652,6 @@ kind = "safety"
 src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Limited mode."
 files = ["apps/desktop/src/auth_card.rs"]
 
-[msg.4cc494fd60fd1cf8]
-kind = "plain"
-src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it. Capture only where you are allowed to."
-files = ["apps/desktop/src/nettools_capture.rs"]
-
 [msg.4cca47de1e1b496c]
 kind = "plain"
 src = "{size}/s"
@@ -8666,6 +8671,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "keyboard and Windows key captured · {chord} releases"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.4cd720897559f911]
+kind = "plain"
+src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it; don't save it in a folder that is synced to a cloud. Capture only where you are allowed to."
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.4cd972539f9b5d4b]
 kind = "plain"
@@ -10252,6 +10262,11 @@ kind = "plain"
 src = "Odd"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.5a9db283425ba1db]
+kind = "plain"
+src = "Choose a host with an open SSH tab first."
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.5ab775b68139d0c6]
 kind = "plain"
 src = "e.g. DC-East/Firewalls   (empty = top level)"
@@ -10624,6 +10639,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "until {until}"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.5e92f2d9c5116df8]
+kind = "plain"
+src = "Delete this file for good? It doesn't go to the trash."
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.5e9e0730d2167b8c]
 kind = "plain"
@@ -11643,6 +11663,11 @@ kind = "plain"
 ctx = "tunnels"
 src = "Sign in"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.67776447b41062a9]
+kind = "plain"
+src = "Delete the file"
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.67863c350b736bc5]
 kind = "plain"
@@ -14073,6 +14098,11 @@ src_one = "{n} session added"
 src_other = "{n} sessions added"
 files = ["apps/desktop/src/add_many.rs", "apps/desktop/src/import_view.rs"]
 
+[msg.7d4e913fedc3acff]
+kind = "plain"
+src = "Yes, delete"
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.7d4f971803af9542]
 kind = "plain"
 src = '"{name}" asks who signs in on every connect, so it can only be opened by hand'
@@ -14987,6 +15017,11 @@ kind = "plain"
 ctx = "why a backup was made"
 src = "Before an import"
 files = ["apps/desktop/src/backup_page.rs"]
+
+[msg.85daac0b99602bb9]
+kind = "plain"
+src = "The capture broke off: {m}. The file has the packets up to then."
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.85dd5f00f8c080d3]
 kind = "plain"
@@ -16753,6 +16788,11 @@ kind = "plain"
 src = "“{program}” is a batch file. Windows reads the arguments of a batch file as commands, and a host name could then run something. Use a program, or a script with its interpreter: powershell -File script.ps1"
 files = ["apps/desktop/src/external_tools.rs"]
 
+[msg.967ede9c9e84c294]
+kind = "plain"
+src = "Couldn't delete {path}: {e}"
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.968a0d969e5888d0]
 kind = "plain"
 src = "{name}  {keys}"
@@ -17875,11 +17915,6 @@ kind = "plain"
 src = "TLS if offered"
 files = ["apps/desktop/src/vnc_view.rs"]
 
-[msg.a0d79778a12b2194]
-kind = "plain"
-src = "sudo on this host wants a password or doesn't allow tcpdump. MyXterm uses it here only without a password."
-files = ["apps/desktop/src/nettools_capture.rs"]
-
 [msg.a0e14fab41488257]
 kind = "button"
 ctx = "card button"
@@ -18279,6 +18314,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "MyXterm checks GitHub for new versions at launch and once a day."
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.a4bcabf0f72dbb87]
+kind = "plain"
+src = "This host doesn't say which connection is MyXterm's own, so it can't be left out. Enter a filter, such as: not port 22"
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.a4c00396a4deb15b]
 kind = "plain"
@@ -19891,11 +19931,6 @@ files = ["apps/desktop/src/cold.rs"]
 kind = "safety"
 src = "“{name}” from {host} already exists on your computer"
 files = ["apps/desktop/src/files_panel.rs"]
-
-[msg.b254e88b841f1496]
-kind = "plain"
-src = "A host is offered while an SSH tab to it is open."
-files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.b25afbc6fe0cd13f]
 kind = "plain"
@@ -26884,6 +26919,11 @@ kind = "plain"
 src = "AI agents are off. Turn them on in Settings › AI agents."
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.edf0dbd4aca548a1]
+kind = "plain"
+src = "sudo on this host wants a password, doesn't allow tcpdump, or wouldn't let MyXterm end it again. Nothing was started. An administrator can allow tcpdump there without a password, and kill if that isn't enough."
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.edfddc3a7c5f1e4f]
 kind = "plain"
 src = "defaults to user@host"
@@ -27880,6 +27920,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "the proxy signs in with a stored password"
 files = ["apps/desktop/src/ssh_tab.rs"]
+
+[msg.f664097ba060ae9e]
+kind = "plain"
+src = "A host is offered while an SSH tab to it is open. Routers, switches and Windows servers are left out: they have no shell that could run tcpdump."
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.f66b56e5d407a0be]
 kind = "safety"

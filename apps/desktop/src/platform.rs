@@ -444,6 +444,10 @@ pub fn find_program(name: &str) -> Option<std::path::PathBuf> {
     find_in(&program_dirs(), name, IS_WINDOWS, &is_executable)
 }
 
+/// Whether packets may be captured on this computer itself, or only on hosts over SSH. The Mac App Store edition sets it
+/// to `false`: the sandbox gives neither the network cards nor other programs.
+pub const CAPTURE_HERE: bool = true;
+
 /// Wireshark, if it is installed.
 pub fn wireshark() -> Option<std::path::PathBuf> {
     let own = match () {
@@ -467,6 +471,8 @@ pub fn open_in_wireshark(program: &std::path::Path, file: &std::path::Path) -> s
     let mut child = std::process::Command::new(program)
         .arg("-r")
         .arg(file)
+        // As for every other program (VAULT-102 F10).
+        .env_remove("BW_SESSION")
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
