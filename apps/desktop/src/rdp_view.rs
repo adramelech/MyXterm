@@ -3505,7 +3505,6 @@ impl RdpView {
                     .map_err(|e| e.to_string())
             });
         self.phase = Phase::Card;
-        self.focus_field = true;
         match saved {
             Ok(false) => {
                 self.card_error = Some(tr!(

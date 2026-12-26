@@ -572,6 +572,18 @@ fn a_card_higher_than_its_pane_scrolls(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(room(cx) > px(0.0));
     assert!(connect(cx).top() > px(420.0), "below the window's edge");
+    let wheel = |by: f32, cx: &mut VisualTestContext| {
+        cx.simulate_event(gpui::ScrollEvent {
+            position: gpui::point(px(350.0), px(200.0)),
+            delta: gpui::ScrollDelta::Pixels(gpui::point(px(0.0), px(by))),
+            ..Default::default()
+        });
+        cx.run_until_parked();
+    };
+    wheel(-2000.0, cx);
+    assert!(connect(cx).bottom() <= px(420.0), "the wheel gets there");
+    wheel(2000.0, cx);
+    assert!(connect(cx).top() > px(420.0));
     for _ in 0..20 {
         cx.simulate_keystrokes("tab");
         cx.run_until_parked();
