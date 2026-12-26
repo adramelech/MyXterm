@@ -4,9 +4,9 @@ An RDP tab can reach a computer through a Remote Desktop Gateway: a Windows serv
 on port 443 and passes them on to computers in its own network. Your computer never connects to the remote computer itself.
 
 **Tried with one real gateway**, Windows Server 2022 with its default settings, an account of the gateway's own and a
-self-signed certificate, from macOS and Windows 11. Not tried: accounts of a domain, other Windows versions, a gateway behind a proxy or a load
-balancer, a farm of servers behind it. If yours doesn't work, please open an issue with the text under **Details** on the tab's
-card and the gateway's Windows version.
+self-signed certificate, from macOS and Windows 11. Not tried: accounts of a domain, other Windows versions, a gateway
+behind a proxy or a load balancer, a farm of servers behind it. If yours doesn't work, please open an issue with the text
+under **Details** on the tab's card and the gateway's Windows version.
 
 ## Which gateways work
 
