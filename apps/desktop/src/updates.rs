@@ -2550,6 +2550,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     fn a_portable_copy_resolves_its_own_updates_folder_and_an_installed_one_the_profile() {
         let m = Machine::new("resolve");
         let p = m.updates_of(&m.portable_exe).expect("portable");
@@ -2570,6 +2571,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     fn a_portable_update_is_installed_by_its_helper() {
         let m = Machine::new("portable");
         let u = m.portable_updates();
@@ -2683,6 +2685,7 @@ mod tests {
     /// M2: a helper started as administrator acts on nothing, even on a job that is this install's own: the job is
     /// consumed, the refusal is reported (notice + log) and nothing is relaunched.
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     fn a_helper_started_as_administrator_refuses_every_job() {
         let m = Machine::new("elevated");
         for (exe, u) in [
@@ -2723,6 +2726,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     fn a_check_with_a_stop_ends_running_x_servers() {
         crate::workspace::hosts_ui_tests::in_profile("updates::tests::x_server_stop_child");
     }
@@ -2975,6 +2979,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     fn going_back_through_the_helper_restores_this_install_and_nothing_else() {
         let m = Machine::new("goback");
         let pu = m.portable_updates();
@@ -3033,6 +3038,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     fn after_a_failed_install_the_old_copy_is_restarted_but_never_after_a_refusal() {
         let m = Machine::new("relaunch");
         let pu = m.portable_updates();
@@ -3161,6 +3167,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     fn the_msi_helper_follows_the_same_folder_rule() {
         let m = Machine::new("msi");
         let iu = m.installed_updates();

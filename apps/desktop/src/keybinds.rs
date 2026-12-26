@@ -663,9 +663,16 @@ pub(crate) fn how_with(key: &str, id: &str) -> String {
 }
 
 fn known(id: &str) -> bool {
-    // The App Store edition's own command: its list is walked in tests of the other builds, too.
+    // Of either edition: the lists are made whole and then cut to the edition's.
+    static ALL: LazyLock<Vec<Def>> = LazyLock::new(|| {
+        [table_of(false, true), table_of(false, false)]
+            .into_iter()
+            .flatten()
+            .collect()
+    });
     id == "a-edition"
-        || (defs(true).iter().chain(defs(false)))
+        || ALL
+            .iter()
             .any(|d| d.id == id || (!d.cmd.is_empty() && d.cmd == id))
 }
 

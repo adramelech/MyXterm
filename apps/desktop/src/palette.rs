@@ -1863,7 +1863,13 @@ mod tests {
             let pick = preselect(&rows, q, None, &|_| false);
             (ids(&rows, &cmds), pick)
         };
-        assert_eq!(find("histfile", &[]).0, ["set:tab_history"]);
+        // Local tabs have it, so not in the App Store edition.
+        let history: &[&str] = if crate::edition::STORE {
+            &[]
+        } else {
+            &["set:tab_history"]
+        };
+        assert_eq!(find("histfile", &[]).0, history);
         assert_eq!(
             find("wallpaper", &[]),
             (vec!["set:terminal_image".into()], Some(0))
@@ -1916,6 +1922,10 @@ mod tests {
             ("detach", "a-tab-new-window"),
             ("quake", "a-drop-terminal"),
         ] {
+            if !crate::edition::has_command(crate::edition::STORE, id) {
+                assert!(find(q).is_empty(), "{q}");
+                continue;
+            }
             assert!(find(q).contains(&id.to_string()), "{q}: {:?}", find(q));
         }
         assert_eq!(find("credentials")[0], "a-creds", "a label comes first");
@@ -2087,6 +2097,12 @@ mod tests {
         assert_eq!(preselect(&hit, "x", None, &|_| false), Some(0));
     }
 
+    /// Those of `want` that this edition has.
+    fn here(want: &[&'static str]) -> Vec<&'static str> {
+        let has = |id: &&str| crate::edition::has_command(crate::edition::STORE, id);
+        want.iter().copied().filter(has).collect()
+    }
+
     #[test]
     fn empty_query_lists_tabs_by_recency_then_recent_hosts_then_six_commands() {
         let cmds = commands();
@@ -2115,7 +2131,7 @@ mod tests {
         assert_eq!(total, got.len());
         assert_eq!(
             ids(&got, &cmds),
-            [
+            here(&[
                 "tab:7",
                 "tab:6",
                 "tab:5",
@@ -2132,7 +2148,7 @@ mod tests {
                 "a-files",
                 "a-find",
                 "a-settings",
-            ]
+            ])
         );
         assert!(!ids(&got, &cmds).iter().any(|i| i.starts_with("a-imp")));
         // RC1 S5.07: an empty box selects nothing, not even the tab listed first, so Enter right after ⌘K does
@@ -2175,7 +2191,7 @@ mod tests {
         let (got, _) = items("", &src);
         assert_eq!(
             ids(&got, &cmds),
-            ["host:b", "a-new", "a-local", "a-files", "a-settings"]
+            here(&["host:b", "a-new", "a-local", "a-files", "a-settings"])
         );
         // A host first: nothing is preselected, Enter does nothing until the user chooses.
         assert_eq!(preselect(&got, "", None, &|_| false), None);
@@ -2565,7 +2581,9 @@ mod tests {
         for id in MENU_GROUPS.iter().copied().flatten() {
             assert!(seen.insert(id), "{id} twice");
             assert!(
-                rows.contains(id) || ["a-xquartz", "a-settings", "a-edition"].contains(id),
+                rows.contains(id)
+                    || ["a-xquartz", "a-settings", "a-edition"].contains(id)
+                    || !crate::edition::has_command(crate::edition::STORE, id),
                 "{id} is no menu row"
             );
         }

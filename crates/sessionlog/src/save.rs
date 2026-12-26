@@ -139,7 +139,7 @@ mod tests {
         let dir = tempfile::tempdir().expect("tmp");
         let p = dir.path().join("out.txt");
         std::fs::write(&p, b"something longer than the new text").expect("old");
-        let rights = |m| std::fs::set_permissions(dir.path(), PermissionsExt::from_mode(m));
+        let rights = |m| std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(m));
         rights(0o500).expect("close it");
         let other = save(&p, |w| w.write_all(b"new"), false);
         let failed = save(&p, |_| Err::<(), _>(io::Error::other("full")), true);

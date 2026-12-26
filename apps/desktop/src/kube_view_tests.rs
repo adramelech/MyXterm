@@ -550,6 +550,10 @@ fn prod_child(cx: &mut TestAppContext) {
 /// REG-267: this computer's own kubectl; another pod of the same name gets no tab. A made-up `kubectl`.
 #[cfg(unix)]
 #[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "that edition starts no program of this computer"
+)]
 fn this_computers_kubectl_opens_only_the_pod_that_was_picked() {
     use std::os::unix::fs::PermissionsExt as _;
     let dir = tempfile::tempdir().expect("dir");

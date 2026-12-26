@@ -233,7 +233,7 @@ mod tests {
     /// The names in the two lists exist: a renamed command or setting would silently come back.
     #[test]
     fn the_lists_name_real_commands_and_settings() {
-        let commands = crate::palette::commands();
+        let commands = crate::palette::commands_of(false);
         for id in NOT_IN_STORE {
             // Not in the table of the other systems.
             let here = id != "a-xquartz" || crate::platform::IS_MAC;

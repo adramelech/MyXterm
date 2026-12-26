@@ -59,6 +59,18 @@ fn tabs(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> usize {
     ws.read_with(cx, |ws, _| ws.tabs.len())
 }
 
+/// The command with the chord for a new tab, its Reset button and its name. The App Store edition has no local terminal: there
+/// the chord asks where to connect.
+const NEW_TAB: (&str, &str, &str) = if crate::edition::STORE {
+    ("a-connect", "keys-reset-connect", "Connect\u{2026}")
+} else {
+    (
+        "a-local",
+        "keys-reset-new-local-terminal",
+        "New local terminal",
+    )
+};
+
 fn k(mac: &'static str, other: &'static str) -> &'static str {
     crate::platform::key(mac, other)
 }
@@ -99,7 +111,7 @@ fn record_child(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("keys-question").is_some());
     press("escape", cx);
     assert!(cx.debug_bounds("keys-question").is_none());
-    assert_eq!(keybinds::label("a-local"), k("⌘T", "Ctrl+Shift+T"));
+    assert_eq!(keybinds::label(NEW_TAB.0), k("⌘T", "Ctrl+Shift+T"));
 
     // A free one: added, saved, and it runs the command from here on.
     click("keys-add-tunnels", cx);
@@ -121,17 +133,13 @@ fn record_child(cx: &mut TestAppContext) {
     click("keys-add-credentials", cx);
     press(new_tab, cx);
     enter(cx);
-    assert!(
-        said(&ws, cx).contains("New local terminal"),
-        "{}",
-        said(&ws, cx)
-    );
-    assert_eq!(keybinds::label("a-local"), "");
+    assert!(said(&ws, cx).contains(NEW_TAB.2), "{}", said(&ws, cx));
+    assert_eq!(keybinds::label(NEW_TAB.0), "");
     assert_eq!(keybinds::label("credentials"), k("⌘T", "Ctrl+Shift+T"));
 
     // Remove, then the row's own Reset: its key is gone meanwhile, and that is said.
-    filter("new local terminal", &ws, cx);
-    click("keys-reset-new-local-terminal", cx);
+    filter(NEW_TAB.2, &ws, cx);
+    click(NEW_TAB.1, cx);
     assert!(said(&ws, cx).contains("stays with"), "{}", said(&ws, cx));
     filter("credentials", &ws, cx);
     click("keys-remove-credentials", cx);
@@ -190,7 +198,11 @@ fn end_child(cx: &mut TestAppContext) {
     });
     press(new_tab, cx);
     assert!(!on(cx));
-    assert_eq!(tabs(&ws, cx), before + 1);
+    if crate::edition::STORE {
+        assert!(ws.read_with(cx, |ws, _| ws.palette.is_some()));
+    } else {
+        assert_eq!(tabs(&ws, cx), before + 1);
+    }
     assert_eq!(keybinds::label("tunnels"), "");
 }
 
