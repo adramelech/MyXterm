@@ -52,7 +52,9 @@ Secondary rows (new tab ≤ 30 ms, SSH connect overhead ≤ 30 ms CPU, resize wi
 a large file over 2 Mbit/s: ≤ 50 ms. Measured on the socket code alone (`engines/rdp-engine/src/socket.rs`, test
 `key_latency`, 200 keys, loopback with a reader that takes 2 Mbit/s, 2026-12-25, M1 Pro, release build): p50 33.0 ms, p99 34.5 ms; without
 the bound p99 2421 ms; without folder data p99 1.6 ms. Not measured: a real
-session with TLS on a real line, Windows (a 64 KiB send buffer there: up to 260 ms by calculation at 2 Mbit/s).
+session with TLS on a real line. **Windows misses the target** (2026-12-26, the same measurement on two virtual machines, Windows 11
+and Windows 10 1809, debug build, 6 runs of 40 keys each): p50 0.39 s, slowest 0.53 s; without the bound p50 0.65 s, slowest 0.79 s.
+Windows keeps between one and two send buffers (64 KiB each) unsent; a smaller buffer would slow down copying on long lines.
 
 **Web tabs (PROTO-008), proposed, not gated.** Hidden web pages add ≤ 0.1 % core to idle and make no periodic frame of
 ours; ≤ 80 MB RSS of engine processes per live page; at most 8 live pages (the cap is code). Cold start unchanged (WebKit
