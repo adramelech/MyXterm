@@ -408,7 +408,7 @@ async fn nothing_secret_is_in_the_text() {
         ServerOpts {
             methods: vec![MethodKind::KeyboardInteractive, MethodKind::Password],
             password: Some("another".into()),
-            kbd_rounds: vec![(SECRETS[2].into(), "000000".into())],
+            kbd_rounds: vec![(SECRETS[2].into(), "not-the-code".into())],
             banner: Some(format!("welcome {}", SECRETS[0])),
             ..Default::default()
         },
@@ -489,7 +489,7 @@ async fn nothing_secret_is_in_the_text() {
     for t in &texts {
         for s in SECRETS
             .iter()
-            .chain(&["another", "000000", "the-right-one", "welcome"])
+            .chain(&["another", "not-the-code", "the-right-one", "welcome"])
         {
             assert!(!t.contains(s), "{s} is in: {t}");
         }

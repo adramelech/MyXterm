@@ -7269,8 +7269,9 @@ mod tests {
             return;
         };
         let mut want = Vec::new();
+        // Large enough that the first is still being copied when the second starts, on a busy computer too.
         for i in 0..6u8 {
-            let data: Vec<u8> = (0..3usize << 20).map(|n| (n as u8) ^ i).collect();
+            let data: Vec<u8> = (0..12usize << 20).map(|n| (n as u8) ^ i).collect();
             std::fs::write(h.dir.join(format!("p{i}.bin")), &data).expect("write");
             want.push(data);
         }
