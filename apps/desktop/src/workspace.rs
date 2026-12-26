@@ -15183,9 +15183,14 @@ pub(crate) mod hosts_ui_tests {
 
     /// [`in_profile`], with more variables for the child.
     pub(crate) fn in_profile_with(name: &str, vars: &[(&str, &str)]) {
+        // Two tests of the same last name run side by side: each has a folder of its own.
+        static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let leaf = name.rsplit("::").next().unwrap_or(name);
-        let dir =
-            std::env::temp_dir().join(format!("myxterm-hosts-ui-{}-{leaf}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "myxterm-hosts-ui-{}-{n}-{leaf}",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temp profile");
         // To a file: a pipe would also wait for every program the test started and left behind.
