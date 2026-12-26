@@ -164,6 +164,20 @@ pub fn open_all(dir: &Path) -> (usize, usize) {
     (ok, not)
 }
 
+/// The folder picked last, among those that can be used now ([`open_all`] ran at the start).
+pub fn last_folder(dir: &Path) -> Option<PathBuf> {
+    folder_of(dir, &|b| {
+        let o = crate::mac::open_bookmark(b).ok()?;
+        (!too_wide(&o.path)).then_some(o.path)
+    })
+}
+
+fn folder_of(dir: &Path, path: &dyn Fn(&[u8]) -> Option<PathBuf>) -> Option<PathBuf> {
+    (list(dir).iter())
+        .filter_map(|f| path(&std::fs::read(f).ok()?))
+        .find(|p| p.is_dir())
+}
+
 /// How many picks are remembered.
 pub fn count(dir: &Path) -> usize {
     list(dir).len()
@@ -260,6 +274,31 @@ mod tests {
                 .all(|e| { !e.file_name().to_string_lossy().ends_with(".new") })
         );
         std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn the_last_folder_is_the_newest_that_is_a_folder_and_there() {
+        use std::time::{Duration, SystemTime};
+        let root = temp("last");
+        let dir = root.join("grants");
+        let mark = |p: &Path| Ok(p.to_string_lossy().as_bytes().to_vec());
+        let path = |b: &[u8]| Some(PathBuf::from(String::from_utf8_lossy(b).into_owned()));
+        assert_eq!(folder_of(&dir, &path), None);
+        for d in ["old", "new"] {
+            std::fs::create_dir(root.join(d)).unwrap();
+        }
+        std::fs::write(root.join("key"), "x").unwrap();
+        for (i, n) in ["old", "new", "key", "gone"].iter().enumerate() {
+            keep(&dir, &root.join(n), &mark).unwrap();
+            let f = std::fs::File::options()
+                .write(true)
+                .open(file_for(&dir, &root.join(n)));
+            f.unwrap()
+                .set_modified(SystemTime::now() - Duration::from_secs(100 - i as u64))
+                .unwrap();
+        }
+        assert_eq!(folder_of(&dir, &path), Some(root.join("new")));
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

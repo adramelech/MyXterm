@@ -738,6 +738,11 @@ src = "SSH agent (off)"
 tgt = "SSH-агент (выключен)"
 draft = "machine"
 
+[msg.067e99d77b4dbaab]
+src = "Choose a folder on this Mac first."
+tgt = "Сначала выберите папку на этом Mac."
+draft = "machine"
+
 [msg.06877c35dcb23582]
 src = "No snippets yet. Save a command you use often; a double-click then puts it into the terminal in front, without running it."
 tgt = "Сниппетов пока нет. Сохраните команду, которой часто пользуетесь: двойной щелчок вставит её в терминал на переднем плане, не запуская."
@@ -4900,6 +4905,11 @@ src = "Type in terminal"
 tgt = "Ввести в терминале"
 draft = "machine"
 
+[msg.2ba8cb4f24bc0810]
+src = "An app from the App Store sees only the folders you choose. MyXterm remembers them."
+tgt = "Приложение из App Store видит только те папки, которые вы выбрали. MyXterm их запоминает."
+draft = "machine"
+
 [msg.2bb326a58fd9e3bc]
 src = "Can't add a heading: {why}."
 tgt = "Нельзя добавить заголовок: {why}."
@@ -5271,6 +5281,11 @@ draft = "machine"
 ctx = "palette command"
 src = "Stop all agents"
 tgt = "Остановить всех агентов"
+draft = "machine"
+
+[msg.2eecd702d47de6b8]
+src = "No folder of this Mac is open yet"
+tgt = "Папка на этом Mac ещё не открыта"
 draft = "machine"
 
 [msg.2effebc8d6d9278c]
@@ -17564,6 +17579,11 @@ src = "Show hosts from ~/.ssh/config"
 tgt = "Показывать хосты из ~/.ssh/config"
 draft = "machine"
 
+[msg.9d772039904aafcc]
+src = "Open Downloads"
+tgt = "Открыть «Загрузки»"
+draft = "machine"
+
 [msg.9d80f1958823fb1d]
 src = "the clipboard tool failed"
 tgt = "сбой средства работы с буфером обмена"
@@ -29031,6 +29051,11 @@ draft = "machine"
 [msg.ff855792c20017fa]
 src = "BREAK failed: {e}"
 tgt = "Сбой BREAK: {e}"
+draft = "machine"
+
+[msg.ff86b7a7914512c4]
+src = "macOS may be asking whether MyXterm may open this folder. Answer there, or choose a folder here."
+tgt = "Возможно, macOS спрашивает, можно ли MyXterm открыть эту папку. Ответьте там или выберите папку здесь."
 draft = "machine"
 
 [msg.ff91561574a57db5]

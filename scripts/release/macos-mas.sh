@@ -109,7 +109,7 @@ case "$cmd" in
   check)
     app=${2:?} info="$2/Contents/Info.plist"
     for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion LSMinimumSystemVersion LSApplicationCategoryType \
-      NSLocalNetworkUsageDescription NSHumanReadableCopyright; do
+      NSLocalNetworkUsageDescription NSDownloadsFolderUsageDescription NSHumanReadableCopyright; do
       [[ -n "$(key "$info" "$k")" ]] || fail "Info.plist: no $k"
     done
     [[ "$(key "$info" CFBundleVersion)" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]] || fail "Info.plist: the build number must be digits and dots"

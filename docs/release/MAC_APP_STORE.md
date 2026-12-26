@@ -227,8 +227,8 @@ picture was gone after the restart.
 | Private key and certificate of a session | Kept | Not open: choose the file once in the session editor |
 | Background picture, for all terminals and for one session | Kept | There is no text field |
 | Log folder of a session | Kept | Not open outside the app's own log folder |
-| Download folder (also for web tabs) | Kept; Downloads is always open | Not open |
-| Local side of two panels | Every folder that was opened by the panel is kept; it starts in Downloads | Says that the folder is closed, with a button to choose it |
+| Download folder (also for web tabs) | Kept. Without one it is Downloads; macOS may ask once before the app reads what lies there | Not open |
+| Local side of two panels | Every folder that was opened by the panel is kept; it starts in the one chosen last, and before the first choice it offers to choose one | Says that the folder is closed, with a button to choose it |
 | Sync folder | Kept | There is no text field |
 | Shared folders of an RDP session | Kept | Not open |
 | Folder for files received by ZMODEM or from RDP | Kept | There is no text field |

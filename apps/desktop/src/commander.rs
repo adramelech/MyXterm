@@ -707,13 +707,12 @@ impl CommanderView {
             _subs: subs,
         };
         v.set_drives(Drives::system());
-        // The App Store edition's "home" is its own folder; Downloads is the one folder it always sees.
-        let start = if crate::edition::STORE {
-            crate::platform::downloads_dir()
+        if crate::edition::STORE {
+            v.start_in_last_folder(crate::grants::last_folder, cx);
         } else {
-            local::home().unwrap_or_else(|| PathBuf::from("/"))
-        };
-        v.list_local(start.display().to_string(), None, cx);
+            let start = local::home().unwrap_or_else(|| PathBuf::from("/"));
+            v.list_local(start.display().to_string(), None, cx);
+        }
         v.sync_state(cx);
         v
     }
@@ -721,6 +720,29 @@ impl CommanderView {
     fn set_drives(&mut self, drives: Option<Drives>) {
         self.local.list.roots_lead_up = drives.is_some();
         self.drives = drives;
+    }
+
+    /// The App Store edition starts in the folder the user chose last, else with the offer to choose one. No other folder
+    /// is opened unasked, not even Downloads: macOS asks the user first, and until that is answered the read hangs
+    /// (BUG-302).
+    fn start_in_last_folder(
+        &mut self,
+        last: impl FnOnce() -> Option<PathBuf> + Send + 'static,
+        cx: &mut Context<Self>,
+    ) {
+        self.local.generation += 1;
+        let generation = self.local.generation;
+        cx.spawn(async move |this, cx| {
+            let Some(dir) = cx.background_spawn(async move { last() }).await else {
+                return;
+            };
+            let _ = this.update(cx, |v, cx| {
+                if v.local.generation == generation {
+                    v.list_local(dir.display().to_string(), None, cx);
+                }
+            });
+        })
+        .detach();
     }
 
     /// The App Store edition: the user gives the app a folder of this Mac, and the panel opens it.
@@ -751,20 +773,30 @@ impl CommanderView {
         self.local.list.path == drives::PLACE
     }
 
-    /// Says why, if the local panel shows the drives.
-    fn refused_on_drives(&mut self, side: Side) -> bool {
-        let refused = side == Side::Local && self.on_drives();
-        if refused {
-            self.notice = Some(drives_refusal().into());
+    /// Why nothing can be done in the local panel: it shows the drives, or (App Store edition) no folder yet.
+    fn no_local_folder(&self) -> Option<&'static str> {
+        if self.on_drives() {
+            Some(drives_refusal())
+        } else if self.store && self.local.list.path.is_empty() {
+            Some(tr!("Choose a folder on this Mac first."))
+        } else {
+            None
         }
-        refused
+    }
+
+    /// Says why, if the local panel shows no folder.
+    fn refused_on_drives(&mut self, side: Side) -> bool {
+        let why = self.no_local_folder().filter(|_| side == Side::Local);
+        if let Some(why) = why {
+            self.notice = Some(why.into());
+        }
+        why.is_some()
     }
 
     /// Marks in both panels what the other one lacks or has older, and says what wasn't compared (SFTP-103).
     /// Only visible items are marked, as everywhere; nothing is copied.
     fn compare(&mut self, cx: &App) {
-        if self.on_drives() {
-            self.notice = Some(drives_refusal().into());
+        if self.refused_on_drives(Side::Local) {
             return;
         }
         let sides = [&self.local, &self.remote];
@@ -1370,14 +1402,14 @@ impl CommanderView {
     /// Why a button of the function bar does nothing in the folders that are open now.
     fn bar_refusal(&self, cmd: Cmd, cx: &App) -> Option<&'static str> {
         let on_it = self.active == Side::Local;
-        if self.on_drives()
+        if let Some(why) = self.no_local_folder()
             && match cmd {
                 Cmd::Copy | Cmd::Move | Cmd::Compare => true,
                 Cmd::MakeDir | Cmd::Delete | Cmd::Mark => on_it,
                 _ => false,
             }
         {
-            return Some(drives_refusal());
+            return Some(why);
         }
         let act = match (cmd, self.active) {
             (Cmd::MakeDir, Side::Remote) => Act::MakeDir,
@@ -1846,6 +1878,12 @@ impl CommanderView {
                         self.notice = Some(drives_refusal().into());
                         return;
                     }
+                }
+                if side == Side::Local
+                    && !Path::new(&typed).is_absolute()
+                    && self.refused_on_drives(side)
+                {
+                    return;
                 }
                 let target = match side {
                     Side::Remote if typed.starts_with('/') => typed,
@@ -3051,25 +3089,33 @@ impl CommanderView {
                 }
             }
         }
-        if let Some((path, _)) = p
-            .error
-            .as_ref()
-            .filter(|_| self.store && side == Side::Local)
-        {
+        // The App Store edition: a folder macOS doesn't open, or none chosen yet, also while macOS is asking the user.
+        if self.store && side == Side::Local && (p.error.is_some() || p.list.path.is_empty()) {
+            let none = p.error.is_none();
+            let (title, lines) = match &p.error {
+                Some((path, _)) => (
+                    tr!("This folder isn't open to MyXterm"),
+                    vec![
+                        display_name(path).into_owned(),
+                        crate::edition::closed_folder().into(),
+                    ],
+                ),
+                None => (
+                    tr!("No folder of this Mac is open yet"),
+                    vec![if p.loading {
+                        tr!("macOS may be asking whether MyXterm may open this folder. Answer there, or choose a folder here.").into()
+                    } else {
+                        crate::edition::no_folder_yet().into()
+                    }],
+                ),
+            };
             return div()
                 .w_full()
                 .flex()
                 .flex_col()
                 .items_center()
                 .gap_3()
-                .child(message(
-                    "folder",
-                    tr!("This folder isn't open to MyXterm").into(),
-                    vec![
-                        display_name(path).into_owned(),
-                        crate::edition::closed_folder().into(),
-                    ],
-                ))
+                .child(message("folder", title.into(), lines))
                 .child(
                     super::Workspace::button(
                         "cmd-choose-local",
@@ -3080,6 +3126,22 @@ impl CommanderView {
                     .debug_selector(|| "cmd-choose-local".into())
                     .on_click(cx.listener(|v, _, _, cx| v.choose_local_folder(cx))),
                 )
+                .when(none && !p.loading, |d| {
+                    d.child(
+                        super::Workspace::button(
+                            "cmd-open-downloads",
+                            "folder",
+                            tr!(button, "Open Downloads"),
+                            false,
+                        )
+                        .debug_selector(|| "cmd-open-downloads".into())
+                        .on_click(cx.listener(|v, _, _, cx| {
+                            let dir = crate::platform::downloads_dir();
+                            v.list_local(dir.display().to_string(), None, cx);
+                            cx.notify();
+                        })),
+                    )
+                })
                 .into_any_element();
         }
         if let Some((path, msg)) = &p.error {

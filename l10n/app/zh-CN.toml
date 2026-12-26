@@ -721,6 +721,11 @@ src = "SSH agent (off)"
 tgt = "SSH 代理（已关闭）"
 draft = "machine"
 
+[msg.067e99d77b4dbaab]
+src = "Choose a folder on this Mac first."
+tgt = "请先选择此 Mac 上的文件夹。"
+draft = "machine"
+
 [msg.06877c35dcb23582]
 src = "No snippets yet. Save a command you use often; a double-click then puts it into the terminal in front, without running it."
 tgt = "还没有命令片段。保存一条常用命令；之后双击即可将其放入前台终端，但不会运行。"
@@ -4806,6 +4811,11 @@ src = "Type in terminal"
 tgt = "在终端中输入"
 draft = "machine"
 
+[msg.2ba8cb4f24bc0810]
+src = "An app from the App Store sees only the folders you choose. MyXterm remembers them."
+tgt = "来自 App Store 的应用只能看到您选择的文件夹。MyXterm 会记住它们。"
+draft = "machine"
+
 [msg.2bb326a58fd9e3bc]
 src = "Can't add a heading: {why}."
 tgt = "无法添加标题：{why}。"
@@ -5169,6 +5179,11 @@ draft = "machine"
 ctx = "palette command"
 src = "Stop all agents"
 tgt = "停止所有代理"
+draft = "machine"
+
+[msg.2eecd702d47de6b8]
+src = "No folder of this Mac is open yet"
+tgt = "尚未打开此 Mac 上的文件夹"
 draft = "machine"
 
 [msg.2effebc8d6d9278c]
@@ -17240,6 +17255,11 @@ src = "Show hosts from ~/.ssh/config"
 tgt = "显示 ~/.ssh/config 中的主机"
 draft = "machine"
 
+[msg.9d772039904aafcc]
+src = "Open Downloads"
+tgt = "打开“下载”"
+draft = "machine"
+
 [msg.9d80f1958823fb1d]
 src = "the clipboard tool failed"
 tgt = "剪贴板工具失败"
@@ -28461,6 +28481,11 @@ draft = "machine"
 [msg.ff855792c20017fa]
 src = "BREAK failed: {e}"
 tgt = "BREAK 失败：{e}"
+draft = "machine"
+
+[msg.ff86b7a7914512c4]
+src = "macOS may be asking whether MyXterm may open this folder. Answer there, or choose a folder here."
+tgt = "macOS 可能正在询问是否允许 MyXterm 打开此文件夹。请在那里回答，或在此处选择文件夹。"
 draft = "machine"
 
 [msg.ff91561574a57db5]

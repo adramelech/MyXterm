@@ -181,6 +181,10 @@ pub(crate) fn brought_over(done: Result<myxterm_ssh::BroughtOver, String>) -> St
 }
 
 /// The local side of two panels stands in a folder the user hasn't given the app.
+pub(crate) fn no_folder_yet() -> &'static str {
+    tr!("An app from the App Store sees only the folders you choose. MyXterm remembers them.")
+}
+
 pub(crate) fn closed_folder() -> &'static str {
     tr!(
         "An app from the App Store sees only the folders you choose. Choose this one or another; MyXterm remembers it."

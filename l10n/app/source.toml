@@ -712,6 +712,11 @@ kind = "plain"
 src = "SSH agent (off)"
 files = ["apps/desktop/src/agents_grant.rs"]
 
+[msg.067e99d77b4dbaab]
+kind = "plain"
+src = "Choose a folder on this Mac first."
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.06877c35dcb23582]
 kind = "plain"
 src = "No snippets yet. Save a command you use often; a double-click then puts it into the terminal in front, without running it."
@@ -4799,6 +4804,11 @@ kind = "button"
 src = "Type in terminal"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.2ba8cb4f24bc0810]
+kind = "plain"
+src = "An app from the App Store sees only the folders you choose. MyXterm remembers them."
+files = ["apps/desktop/src/edition.rs"]
+
 [msg.2bb326a58fd9e3bc]
 kind = "plain"
 src = "Can't add a heading: {why}."
@@ -5163,6 +5173,11 @@ kind = "plain"
 ctx = "palette command"
 src = "Stop all agents"
 files = ["apps/desktop/src/agents_page.rs", "apps/desktop/src/palette.rs"]
+
+[msg.2eecd702d47de6b8]
+kind = "plain"
+src = "No folder of this Mac is open yet"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.2effebc8d6d9278c]
 kind = "plain"
@@ -17240,6 +17255,11 @@ kind = "plain"
 src = "Show hosts from ~/.ssh/config"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.9d772039904aafcc]
+kind = "button"
+src = "Open Downloads"
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.9d80f1958823fb1d]
 kind = "plain"
 src = "the clipboard tool failed"
@@ -28464,6 +28484,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "BREAK failed: {e}"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.ff86b7a7914512c4]
+kind = "plain"
+src = "macOS may be asking whether MyXterm may open this folder. Answer there, or choose a folder here."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.ff91561574a57db5]
 kind = "plain"

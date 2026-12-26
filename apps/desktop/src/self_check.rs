@@ -277,8 +277,8 @@ fn sandbox() -> Result<String, String> {
     let home = std::env::var_os("HOME").unwrap_or_default();
     let home = Path::new(&home);
     let real = home.ancestors().nth(4).unwrap_or(home);
-    for closed in [real.to_path_buf(), real.join("Library/Application Support")] {
-        // l10n: not-ui a path
+    let support = real.join("Library/Application Support"); // l10n: not-ui a path
+    for closed in [real.to_path_buf(), support] {
         if std::fs::read_dir(&closed).is_ok() {
             // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
             return Err(format!("{} can be read", closed.display()));

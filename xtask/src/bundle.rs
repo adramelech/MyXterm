@@ -370,6 +370,7 @@ mod tests {
         assert!(p.contains("<key>CFBundleVersion</key><string>57.1</string>"));
         assert!(p.contains("<key>CFBundleShortVersionString</key><string>1.2.3</string>"));
         assert!(p.contains("<key>NSLocalNetworkUsageDescription</key>"));
+        assert!(p.contains("<key>NSDownloadsFolderUsageDescription</key>"));
         assert!(!p.contains("NSAppleEventsUsageDescription"));
         assert!(p.trim_end().ends_with("</dict>\n</plist>"));
         // The website edition's stays as it was.

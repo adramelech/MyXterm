@@ -25,8 +25,14 @@ pub(crate) fn count() -> usize {
 #[cfg(not(all(feature = "mac-app-store", target_os = "macos")))]
 pub(crate) fn forget_all() {}
 
+/// The folder picked last that opens now. May wait for a disk: not on the UI thread.
+#[cfg(not(all(feature = "mac-app-store", target_os = "macos")))]
+pub(crate) fn last_folder() -> Option<PathBuf> {
+    None
+}
+
 #[cfg(all(feature = "mac-app-store", target_os = "macos"))]
-pub(crate) use store::{count, forget_all, open_at_start, pick};
+pub(crate) use store::{count, forget_all, last_folder, open_at_start, pick};
 
 #[cfg(all(feature = "mac-app-store", target_os = "macos"))]
 mod store {
@@ -88,6 +94,10 @@ mod store {
                 eprintln!("myxterm: {not} remembered paths don't open now"); // l10n: not-ui log text
             }
         }
+    }
+
+    pub(crate) fn last_folder() -> Option<PathBuf> {
+        grants::last_folder(&dir()?)
     }
 
     pub(crate) fn count() -> usize {

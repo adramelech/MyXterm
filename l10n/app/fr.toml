@@ -745,6 +745,11 @@ src = "SSH agent (off)"
 tgt = "agent SSH (désactivé)"
 draft = "machine"
 
+[msg.067e99d77b4dbaab]
+src = "Choose a folder on this Mac first."
+tgt = "Choisissez d'abord un dossier de ce Mac."
+draft = "machine"
+
 [msg.06877c35dcb23582]
 src = "No snippets yet. Save a command you use often; a double-click then puts it into the terminal in front, without running it."
 tgt = "Pas encore de snippets. Enregistrez une commande que vous utilisez souvent ; un double-clic la place ensuite dans le terminal au premier plan, sans l'exécuter."
@@ -4918,6 +4923,11 @@ src = "Type in terminal"
 tgt = "Saisir dans le terminal"
 draft = "machine"
 
+[msg.2ba8cb4f24bc0810]
+src = "An app from the App Store sees only the folders you choose. MyXterm remembers them."
+tgt = "Une app de l'App Store ne voit que les dossiers que vous choisissez. MyXterm s'en souvient."
+draft = "machine"
+
 [msg.2bb326a58fd9e3bc]
 src = "Can't add a heading: {why}."
 tgt = "Impossible d’ajouter un titre : {why}."
@@ -5289,6 +5299,11 @@ draft = "machine"
 ctx = "palette command"
 src = "Stop all agents"
 tgt = "Arrêter tous les agents"
+draft = "machine"
+
+[msg.2eecd702d47de6b8]
+src = "No folder of this Mac is open yet"
+tgt = "Aucun dossier de ce Mac n'est encore ouvert"
 draft = "machine"
 
 [msg.2effebc8d6d9278c]
@@ -17582,6 +17597,11 @@ src = "Show hosts from ~/.ssh/config"
 tgt = "Afficher les hôtes de ~/.ssh/config"
 draft = "machine"
 
+[msg.9d772039904aafcc]
+src = "Open Downloads"
+tgt = "Ouvrir Téléchargements"
+draft = "machine"
+
 [msg.9d80f1958823fb1d]
 src = "the clipboard tool failed"
 tgt = "l’outil du presse-papiers a échoué"
@@ -29049,6 +29069,11 @@ draft = "machine"
 [msg.ff855792c20017fa]
 src = "BREAK failed: {e}"
 tgt = "BREAK a échoué : {e}"
+draft = "machine"
+
+[msg.ff86b7a7914512c4]
+src = "macOS may be asking whether MyXterm may open this folder. Answer there, or choose a folder here."
+tgt = "macOS demande peut-être si MyXterm peut ouvrir ce dossier. Répondez-y ou choisissez un dossier ici."
 draft = "machine"
 
 [msg.ff91561574a57db5]
