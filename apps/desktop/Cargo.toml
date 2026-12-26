@@ -75,6 +75,8 @@ myxterm-runon = { path = "../../crates/runon" }
 # Sync of sessions through a folder (SYNC-001): merge, waiting list, files.
 myxterm-sync = { path = "../../crates/sync" }
 myxterm-sessionlog = { path = "../../crates/sessionlog" }
+# Session recordings (REC-001): asciicast files, written and played.
+myxterm-recording = { path = "../../crates/recording" }
 # A file on the desktop that opens a session (SESS-103).
 myxterm-shortcut = { path = "../../crates/shortcut" }
 myxterm-highlight = { path = "../../crates/highlight" }

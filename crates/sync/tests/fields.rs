@@ -124,6 +124,7 @@ fn full() -> Entry {
             if_exists: Some(LogIfExists::Append),
             format: Some(LogFormat::Raw),
             timestamps: Some(LogStamps::Utc),
+            record: true,
         },
         terminal: terminal::TerminalOptions {
             bell: Some(terminal::BellMode::Flash),

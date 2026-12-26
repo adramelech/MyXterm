@@ -42,6 +42,7 @@ fn what(id: &str) -> &'static str {
         "agent-log" => tr!("What AI agents did"),
         "run-on-log" => tr!("Commands run on many hosts"),
         "crash-reports" => tr!("Reports of crashes; they are never sent"),
+        "recordings" => tr!("Session recordings you made or imported"),
         "rdp-clipboard" => tr!("Files copied in a remote desktop, until MyXterm quits"),
         "temporary" => tr!("Temporary files of connections"),
         other => {

@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Record a terminal and play it again (REC-001)**: *Start or stop recording* in the right-click menu and the command box writes what a terminal shows, with the times, into an asciicast file. The tab and the line above the terminal say REC all the time. Your keys are never recorded, but a password that a program shows is, and the files are not encrypted. *Record every connection* does it for one session each time. **Recordings** in the command box lists them, plays them in a tab (speed, skip pauses, a bar to jump, copying text) and imports recordings made with asciinema. Local shells on Windows can't be recorded yet. See `docs/user/RECORDINGS.md`.
 - **Focus events (TERM-114)**: vim, tmux and other programs that ask for it are told when their terminal gets or loses the keyboard, so vim reloads a changed file when you come back to it.
 - **“Open in MyXterm” for a folder (APP-109)**: on Windows, *Open folders in MyXterm…* in the command box adds it to Explorer's right-click menu of folders and drives, and takes it away again. On every system `myxterm --folder <path>` opens a local terminal there.
 - **Import from Remote Desktop Connection Manager (SESS-120)**: Hosts > Import > *Other programs…* takes an `.rdg` file. Groups become folders; port, user and domain set on a group reach its servers. Saved passwords are only counted.

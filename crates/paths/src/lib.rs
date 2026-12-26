@@ -539,6 +539,14 @@ pub fn logs_dir() -> Option<PathBuf> {
     layout().logs_dir().map(Path::to_path_buf)
 }
 
+/// The folder of session recordings (REC-001) inside the logs folder.
+pub(crate) const RECORDINGS: &str = "recordings";
+
+/// Where session recordings go (`<logs>/recordings`).
+pub fn recordings_dir() -> Option<PathBuf> {
+    logs_dir().map(|l| l.join(RECORDINGS))
+}
+
 /// [`Layout::cache_dir`] of this process.
 pub fn cache_dir() -> Option<PathBuf> {
     layout().cache_dir().map(Path::to_path_buf)

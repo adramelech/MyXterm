@@ -87,6 +87,7 @@ mod rdp_files;
 mod rdp_shares;
 mod rdp_view;
 mod reconnect;
+mod recordings_view;
 mod remote_desktop;
 mod remote_view;
 mod reveal;
@@ -254,6 +255,8 @@ actions!(
         ReconnectDropped,
         ReconnectAllDropped,
         ToggleLogging,
+        ToggleRecording,
+        OpenRecordings,
         SaveOutput,
         SaveOutputHtml,
         SaveScreen,

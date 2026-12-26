@@ -259,7 +259,69 @@ const PICTURES: &[(&str, Prepare)] = &[
     ("monitor", |ws, _, cx| {
         ws.toggle_side_panel(super::sidebar_history::Side::Monitor, cx)
     }),
+    ("recording", |ws, w, cx| {
+        ws.toggle_side_panel(super::sidebar_history::Side::Monitor, cx);
+        let v =
+            super::pane_menu_ui_tests::parked(b"sw-1> show clock\r\n10:14:07 UTC\r\nsw-1> ", cx);
+        // Demo mode records nothing by the command: the mark is drawn for a recording in the test's own folder.
+        let to = crate::terminal_view::RecordTo {
+            folder: std::env::temp_dir().join(format!("myxterm-picture-{}", std::process::id())),
+            names: crate::session_log::names_for(v.read(cx).identity(), None, "sw-1"),
+        };
+        v.update(cx, |v, cx| v.start_recording(to, cx))
+            .expect("records");
+        let pane = ws.wire_pane(v, None, w, cx);
+        let tab = TermTab::new(next_tab_uid(cx), vec![pane], 0, Layout::Columns);
+        let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
+        ws.activate(i, w, cx);
+    }),
+    ("recordings-empty", |ws, w, cx| ws.open_recordings(w, cx)),
+    ("recordings", |ws, w, cx| {
+        let folder = myxterm_paths::recordings_dir().expect("a folder");
+        std::fs::create_dir_all(&folder).expect("made");
+        for (name, title, at) in [
+            ("sw-core-1_2026-12-24_101407", "sw-core-1", 1_798_107_247),
+            (
+                "db-01_2026-12-25_220101",
+                "db-01: a very long title that says what was done that night in the data centre, step by step",
+                1_798_236_061,
+            ),
+            ("demo", "", 1_798_300_000),
+        ] {
+            let body = format!(
+                "{{\"version\":2,\"width\":100,\"height\":24,\"timestamp\":{at},\"title\":\"{title}\"}}\n{REPLAYED}"
+            );
+            std::fs::write(folder.join(format!("{name}.cast")), body).expect("written");
+        }
+        std::fs::write(folder.join("broken.cast"), "nothing\n").expect("written");
+        ws.open_recordings(w, cx);
+    }),
+    ("replay", |ws, w, cx| {
+        let folder = myxterm_paths::recordings_dir().expect("a folder");
+        ws.play_recording(folder.join("sw-core-1_2026-12-24_101407.cast"), w, cx);
+        // The player is a real thread.
+        std::thread::sleep(std::time::Duration::from_millis(600));
+    }),
+    ("replay-broken", |ws, w, cx| {
+        let folder = myxterm_paths::recordings_dir().expect("a folder");
+        ws.play_recording(folder.join("broken.cast"), w, cx);
+        std::thread::sleep(std::time::Duration::from_millis(300));
+    }),
+    ("editor-logging", |ws, w, cx| {
+        ws.open_editor(None, Vec::new(), w, cx);
+        if let Some(ed) = &ws.editor {
+            ed.update(cx, |ed, cx| ed.show_logging_for_picture(cx));
+        }
+    }),
 ];
+
+/// What the recordings of the pictures play.
+const REPLAYED: &str = concat!(
+    "[0.0,\"o\",\"\\u001b[32mops@sw-core-1\\u001b[0m:~$ ls -l\\r\\n\"]\n",
+    "[0.1,\"o\",\"total 2\\r\\n-rw-r--r-- 1 ops ops 120 notes.txt\\r\\ndrwxr-xr-x 2 ops ops  64 \\u001b[1;34mbackup\\u001b[0m\\r\\n\"]\n",
+    "[0.2,\"o\",\"\\u001b[32mops@sw-core-1\\u001b[0m:~$ \"]\n",
+    "[754.0,\"o\",\"exit\\r\\n\"]\n",
+);
 
 /// Starts itself again with a throw-away profile, so the user's sessions are never drawn.
 #[test]

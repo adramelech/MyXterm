@@ -55,6 +55,8 @@ pub(crate) struct Parts {
     pub admin: bool,
     /// A pane is watch only (SAFE-002).
     pub locked: bool,
+    /// A pane is recorded (REC-001).
+    pub recording: bool,
     /// Files as root is on in a pane (SFTP-101).
     pub root: bool,
     pub exited: bool,
@@ -73,6 +75,7 @@ impl Parts {
             prod,
             admin,
             locked,
+            recording,
             root,
             exited,
             cold,
@@ -81,7 +84,7 @@ impl Parts {
         } = *self;
         panes <= 1
             && matches!(prod, Prod::No)
-            && !(admin || locked || root || exited || cold || waiting)
+            && !(admin || locked || recording || root || exited || cold || waiting)
             && multi.is_none()
     }
 }
@@ -89,7 +92,7 @@ impl Parts {
 /// The least width a pill with `p` is drawn in: padding, border, icon, the title's floor, every badge whole and the
 /// close button, with their gaps.
 pub(crate) fn floor(m: &mut impl Measure, p: &Parts) -> f32 {
-    let mut items: [f32; 12] = [0.0; 12];
+    let mut items: [f32; 13] = [0.0; 13];
     let mut n = 0;
     let mut push = |w: f32| {
         items[n] = w;
@@ -115,6 +118,11 @@ pub(crate) fn floor(m: &mut impl Measure, p: &Parts) -> f32 {
     if p.locked {
         let border = if theme::tints() { 0.0 } else { PLATE_BORDER };
         let tag = crate::terminal_view::LOCKED_TAG;
+        push(m.width(tag, Face::Semibold, size::TAG) + PLATE_PAD + border + SLACK);
+    }
+    if p.recording {
+        let border = if theme::tints() { 0.0 } else { PLATE_BORDER };
+        let tag = crate::strip_fit::words::recording();
         push(m.width(tag, Face::Semibold, size::TAG) + PLATE_PAD + border + SLACK);
     }
     if p.root {
@@ -154,6 +162,7 @@ mod tests {
         prod: Prod::No,
         admin: false,
         locked: false,
+        recording: false,
         root: false,
         exited: false,
         cold: false,
@@ -202,6 +211,7 @@ mod tests {
             prod: Prod::Plate,
             admin: true,
             locked: true,
+            recording: true,
             root: true,
             exited: true,
             cold: true,
@@ -239,6 +249,15 @@ mod tests {
                 prod: Prod::Plate,
                 admin: true,
                 locked: true,
+                multi: Some(2),
+                ..PLAIN
+            },
+            Parts {
+                panes: 2,
+                prod: Prod::Plate,
+                admin: true,
+                locked: true,
+                recording: true,
                 multi: Some(2),
                 ..PLAIN
             },

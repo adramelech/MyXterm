@@ -1885,9 +1885,10 @@ id = "REC-001"
 name = "Session recording and replay"
 area = "terminal"
 tier = "P2"
-status = "planned"
+status = "in_progress"
 test_status = "none"
 source = "DES-001 R1 §7.5"
+notes = "2026-12-26: crates/recording (asciicast v2 written; v2 and v3 read as hostile input, bounded and streamed; player; the folder), crates/terminal replay.rs (a terminal without a session: no replies, nothing leaves it), the bounded queue, writer thread and private files of crates/sessionlog, apps/desktop/src/{pane_record,recordings_ws,recordings_view,replay_view}.rs, docs/user/RECORDINGS.md. Off by default; REC plate in the strip and on the tab; per session: Record every connection (never set by an import or by sync). 256 MB a file. No export to video. Not on Windows local shells. Not verified by hand on any system."
 
 [[feature]]
 id = "API-001"

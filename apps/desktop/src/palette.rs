@@ -185,6 +185,10 @@ fn search_words(id: &str) -> Option<&'static str> {
             ctx = "palette search words",
             "record session output to a file"
         ),
+        "a-record" | "a-recordings" => tr!(
+            ctx = "palette search words",
+            "capture play replay asciinema asciicast video of the terminal"
+        ),
         "a-tab-dup" => tr!(
             ctx = "palette search words",
             "clone second session same host"
@@ -888,6 +892,14 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Start or stop logging"),
             ToggleLogging
         ),
+        // REC-001: per pane; the strip and the tab show REC while it runs. (The Pane and Tools menus are full.)
+        p!(
+            "a-record",
+            PANE,
+            "record",
+            tr!("Start or stop recording"),
+            ToggleRecording
+        ),
         c!(
             "a-next-tab",
             PANE,
@@ -981,6 +993,13 @@ pub fn commands() -> Vec<Cmd> {
             "globe",
             tr!("Network tools"),
             OpenNetTools
+        ),
+        p!(
+            "a-recordings",
+            TOOLS,
+            "play",
+            tr!("Recordings"),
+            OpenRecordings
         ),
         c!(
             "a-containers",

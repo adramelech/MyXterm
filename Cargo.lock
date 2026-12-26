@@ -4187,6 +4187,7 @@ dependencies = [
  "myxterm-quick-terminal",
  "myxterm-rdp",
  "myxterm-rdp-folders",
+ "myxterm-recording",
  "myxterm-remote-display",
  "myxterm-runon",
  "myxterm-s3",
