@@ -4914,6 +4914,12 @@ src = "“Highlight output” is off in Settings > Terminal, so nothing is colou
 tgt = "“高亮输出”已在 设置 > 终端 中关闭，因此目前不会着色。"
 draft = "machine"
 
+[msg.2dd9b14e63568f1c]
+ctx = "card"
+src = "Compose text"
+tgt = "撰写文本"
+draft = "machine"
+
 [msg.2ded4190b2f07659]
 src = "Replace in place"
 tgt = "原地替换"
@@ -5761,6 +5767,11 @@ draft = "machine"
 ctx = "file dialog"
 src = "Send"
 tgt = "发送"
+draft = "machine"
+
+[msg.3707c1dad604d69e]
+src = "The last line waits at the prompt for your Enter. With an empty line after it, it runs too."
+tgt = "最后一行会停在提示符处，等您按 Enter。如果其后有一个空行，它也会执行。"
 draft = "machine"
 
 [msg.371e4160e7bc817c]
@@ -10742,6 +10753,11 @@ src = "This container is gone. Look at the list again."
 tgt = "此容器已不存在。请重新查看列表。"
 draft = "machine"
 
+[msg.6420237b21d31332]
+src = "The box holds {max} lines."
+tgt = "此框最多容纳 {max} 行。"
+draft = "machine"
+
 [msg.6443ed87d12b9376]
 src = "Files panel"
 tgt = "文件面板"
@@ -14105,6 +14121,11 @@ draft = "machine"
 ctx = "rename on the server"
 src = "Stop"
 tgt = "停止"
+draft = "machine"
+
+[msg.83fba9d8b5b3d1a2]
+src = "That terminal has ended."
+tgt = "该终端已结束。"
 draft = "machine"
 
 [msg.8426d2f886c1481f]
@@ -19762,6 +19783,11 @@ src = "A faint wash of this colour. It isn't used where it would make text hard 
 tgt = "以此颜色淡淡着色。如果会使文字难以阅读（多数浅色方案）、看起来像生产环境，或处于高对比度模式，则不使用。"
 draft = "machine"
 
+[msg.ba6db83051d9b94f]
+src = "{send}: send   ·   {next}: new line   ·   {esc}: close, the text stays"
+tgt = "{send}：发送   ·   {next}：新行   ·   {esc}：关闭，文本保留"
+draft = "machine"
+
 [msg.ba78d7804e6bc1e9]
 ctx = "palette group"
 src = "Snippets"
@@ -25308,6 +25334,11 @@ src = "terminal request"
 tgt = "终端请求"
 draft = "machine"
 
+[msg.eb7489cd56d5abc2]
+src = "Compose text…"
+tgt = "撰写文本…"
+draft = "machine"
+
 [msg.eba7de8534121fd8]
 src = "AI agents are on. Every command needs your approval on its card."
 tgt = "AI 代理已开启。每条命令都需要你在其卡片上批准。"
@@ -25906,6 +25937,11 @@ draft = "machine"
 [msg.f0fae238808d094a]
 src = "The agents endpoint could not be opened: {e}"
 tgt = "无法打开代理端点：{e}"
+draft = "machine"
+
+[msg.f0fb2200c992d388]
+src = "Compose text opens on a terminal tab."
+tgt = "“撰写文本”在终端标签页中打开。"
 draft = "machine"
 
 [msg.f109338cfee0a649]
@@ -27429,6 +27465,11 @@ draft = "machine"
 [msg.fe74ff862299ea10]
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 tgt = "发送的代理备注比会话中的旧；如需更改，请撤销后重新授权"
+draft = "machine"
+
+[msg.fe776decbfe3aaa0]
+src = "That terminal can't take input right now."
+tgt = "该终端目前无法接受输入。"
 draft = "machine"
 
 [msg.fea129e1b871b9bd]

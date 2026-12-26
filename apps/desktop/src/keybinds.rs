@@ -159,6 +159,7 @@ fn table(mac: bool) -> Vec<Def> {
         def!("tmux-sessions", "a-tmux", [], [], TmuxSessions),
         def!("serial-lines", "a-serial-lines", [], [], SerialLines),
         def!("paste-history", "a-paste-history", [], [], PasteHistory),
+        def!("compose-text", "a-compose", [], [], ComposeText),
         def!("containers", "a-containers", [], [], HostContainers),
         def!("connection-details", "a-conn-details", [], [], ConnectionDetails),
         def!("terminal-colours", "a-term-scheme", [], [], TerminalColours),

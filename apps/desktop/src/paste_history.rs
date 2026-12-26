@@ -46,6 +46,24 @@ fn rows(texts: &[Arc<str>]) -> Vec<PickItem> {
 }
 
 impl Workspace {
+    /// AUTO-102, "Compose text…": in the focused terminal (compose.rs).
+    pub(super) fn open_compose(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.menu = None;
+        self.palette = None;
+        let view = match self.tabs.get(self.active_in(window)) {
+            Some(Tab::Terminal(t)) => t.panes.get(t.focused).map(|p| p.view.clone()),
+            _ => None,
+        };
+        let why = match view {
+            Some(v) => v.update(cx, |v, cx| v.compose(window, cx)).err(),
+            None => Some(tr!("Compose text opens on a terminal tab.")),
+        };
+        if let Some(why) = why {
+            self.info = Some(why.to_owned());
+        }
+        cx.notify();
+    }
+
     pub(super) fn open_paste_history(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.menu = None;
         self.palette = None;

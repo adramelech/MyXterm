@@ -2840,9 +2840,15 @@ id = "AUTO-102"
 name = "Compose box: explicitly opened tool for drafting multi-line input, sent via paste guard or Run-on-N; never in the keystroke path"
 area = "automation"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
+acceptance = '''
+1. Opened only by its command, in the focused terminal; typing in a terminal never goes through it. [all]
+2. Nothing is sent before Ctrl+Enter (Cmd+Enter); the lines go through the paste guard, with its PROD, ADMIN, multi-input and hidden-character rules. [all]
+3. The last line is sent without Enter unless an empty line follows it; Esc keeps the text for the next time, in memory only. [all]
+'''
+notes = "2026-12-26: compose.rs, the paste card with its lines open for editing, started empty; up to 100 lines of 2000 characters. Test several_lines_are_written_first_and_sent_together. Not done: sending it to Run on N; not tried by hand"
 
 [[feature]]
 id = "API-102"

@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Compose text…** (command box, AUTO-102): write several lines first, then send them together with Ctrl+Enter (⌘Enter on macOS). They go the way of a paste, so PROD, ADMIN and multi-input say so on the card; the last line waits at the prompt for your Enter. A clipboard with several lines becomes several rows here and when you edit a paste. Esc closes the box and keeps the text in memory for the next time in that tab.
 - **Drag a tab out of its window (issue #342, APP-001)**: let go of a terminal tab outside the window and it opens in a window of its own there; let go over another MyXterm window and it moves to that one. While you drag, **New window** at the end of the tab strip does the same inside a maximized window (on Wayland it is the only way: a program doesn't learn there where its windows are). Nothing reconnects. Escape cancels, and a slip of less than 24 px over the edge does nothing. Covered by automated tests; not yet tried by hand.
 - **Serial port lines** (command box, in a serial tab): switch DTR and RTS by hand and see CTS, DSR, DCD and RI. On a PROD session a switch takes two presses.
 - **Desktop shortcut…** (command box): a file on your desktop that opens one saved session by a double-click, on Windows, macOS and Linux.
@@ -132,6 +133,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- The paste card stays inside its pane in a narrow split.
+- The command box and the shortcut list scroll with the wheel and have a scroll bar. Neither changes the selected row.
 - External tools: a batch file is refused with the reason, not with "wasn't found".
 - ZMODEM: no line of protocol text shows in the terminal any more when you accept a file.
 - Network tools can be read and used in a very small window or at a large interface size.

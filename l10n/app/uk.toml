@@ -5032,6 +5032,12 @@ src = "“Highlight output” is off in Settings > Terminal, so nothing is colou
 tgt = "«Підсвічувати вивід» вимкнено в Налаштування > Термінал, тому зараз нічого не фарбується."
 draft = "machine"
 
+[msg.2dd9b14e63568f1c]
+ctx = "card"
+src = "Compose text"
+tgt = "Набрати текст"
+draft = "machine"
+
 [msg.2ded4190b2f07659]
 src = "Replace in place"
 tgt = "Замінити на місці"
@@ -5887,6 +5893,11 @@ draft = "machine"
 ctx = "file dialog"
 src = "Send"
 tgt = "Надіслати"
+draft = "machine"
+
+[msg.3707c1dad604d69e]
+src = "The last line waits at the prompt for your Enter. With an empty line after it, it runs too."
+tgt = "Останній рядок чекає на ваш Enter у командному рядку. Якщо після нього є порожній рядок, виконається і він."
 draft = "machine"
 
 [msg.371e4160e7bc817c]
@@ -10964,6 +10975,11 @@ src = "This container is gone. Look at the list again."
 tgt = "Цього контейнера більше немає. Перегляньте список ще раз."
 draft = "machine"
 
+[msg.6420237b21d31332]
+src = "The box holds {max} lines."
+tgt = "Вікно вміщує не більше {max} рядків."
+draft = "machine"
+
 [msg.6443ed87d12b9376]
 src = "Files panel"
 tgt = "Панель «Файли»"
@@ -14395,6 +14411,11 @@ draft = "machine"
 ctx = "rename on the server"
 src = "Stop"
 tgt = "Зупинити"
+draft = "machine"
+
+[msg.83fba9d8b5b3d1a2]
+src = "That terminal has ended."
+tgt = "Цей термінал уже завершено."
 draft = "machine"
 
 [msg.8426d2f886c1481f]
@@ -20168,6 +20189,11 @@ src = "A faint wash of this colour. It isn't used where it would make text hard 
 tgt = "Легкий відтінок цього кольору. Не застосовується там, де текст стало б важко читати (більшість світлих схем), де він був би схожий на продакшен, і в режимі високого контрасту."
 draft = "machine"
 
+[msg.ba6db83051d9b94f]
+src = "{send}: send   ·   {next}: new line   ·   {esc}: close, the text stays"
+tgt = "{send}: надіслати   ·   {next}: новий рядок   ·   {esc}: закрити, текст залишиться"
+draft = "machine"
+
 [msg.ba78d7804e6bc1e9]
 ctx = "palette group"
 src = "Snippets"
@@ -25838,6 +25864,11 @@ src = "terminal request"
 tgt = "запит термінала"
 draft = "machine"
 
+[msg.eb7489cd56d5abc2]
+src = "Compose text…"
+tgt = "Набрати текст…"
+draft = "machine"
+
 [msg.eba7de8534121fd8]
 src = "AI agents are on. Every command needs your approval on its card."
 tgt = "ШІ-агенти ввімкнені. Кожна команда потребує вашого підтвердження на її картці."
@@ -26438,6 +26469,11 @@ draft = "machine"
 [msg.f0fae238808d094a]
 src = "The agents endpoint could not be opened: {e}"
 tgt = "Не вдалося відкрити точку під’єднання агентів: {e}"
+draft = "machine"
+
+[msg.f0fb2200c992d388]
+src = "Compose text opens on a terminal tab."
+tgt = "«Набрати текст» відкривається на вкладці термінала."
 draft = "machine"
 
 [msg.f109338cfee0a649]
@@ -27999,6 +28035,11 @@ draft = "machine"
 [msg.fe74ff862299ea10]
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 tgt = "надсилає старіші нотатки для агентів, ніж у сеансі; щоб змінити, відкличте й надайте знову"
+draft = "machine"
+
+[msg.fe776decbfe3aaa0]
+src = "That terminal can't take input right now."
+tgt = "Цей термінал зараз не приймає введення."
 draft = "machine"
 
 [msg.fea129e1b871b9bd]

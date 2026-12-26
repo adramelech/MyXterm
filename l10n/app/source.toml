@@ -4907,6 +4907,12 @@ kind = "plain"
 src = "“Highlight output” is off in Settings > Terminal, so nothing is coloured now."
 files = ["apps/desktop/src/own_rules.rs"]
 
+[msg.2dd9b14e63568f1c]
+kind = "plain"
+ctx = "card"
+src = "Compose text"
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.2ded4190b2f07659]
 kind = "button"
 src = "Replace in place"
@@ -5756,6 +5762,11 @@ kind = "plain"
 ctx = "file dialog"
 src = "Send"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.3707c1dad604d69e]
+kind = "plain"
+src = "The last line waits at the prompt for your Enter. With an empty line after it, it runs too."
+files = ["apps/desktop/src/compose.rs"]
 
 [msg.371e4160e7bc817c]
 kind = "plain"
@@ -10737,6 +10748,11 @@ kind = "plain"
 src = "This container is gone. Look at the list again."
 files = ["apps/desktop/src/containers_view.rs"]
 
+[msg.6420237b21d31332]
+kind = "plain"
+src = "The box holds {max} lines."
+files = ["apps/desktop/src/compose.rs"]
+
 [msg.6443ed87d12b9376]
 kind = "plain"
 src = "Files panel"
@@ -14104,6 +14120,11 @@ kind = "plain"
 ctx = "rename on the server"
 src = "Stop"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.83fba9d8b5b3d1a2]
+kind = "plain"
+src = "That terminal has ended."
+files = ["apps/desktop/src/compose.rs"]
 
 [msg.8426d2f886c1481f]
 kind = "plain"
@@ -19772,6 +19793,11 @@ kind = "plain"
 src = "A faint wash of this colour. It isn't used where it would make text hard to read (most light schemes), where it would look like production, or in high contrast."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.ba6db83051d9b94f]
+kind = "plain"
+src = "{send}: send   ·   {next}: new line   ·   {esc}: close, the text stays"
+files = ["apps/desktop/src/compose.rs"]
+
 [msg.ba78d7804e6bc1e9]
 kind = "plain"
 ctx = "palette group"
@@ -25325,6 +25351,11 @@ ctx = "connection step"
 src = "terminal request"
 files = ["apps/desktop/src/conn_details.rs"]
 
+[msg.eb7489cd56d5abc2]
+kind = "plain"
+src = "Compose text…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.eba7de8534121fd8]
 kind = "plain"
 src = "AI agents are on. Every command needs your approval on its card."
@@ -25924,6 +25955,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "The agents endpoint could not be opened: {e}"
 files = ["apps/desktop/src/agents_ws.rs"]
+
+[msg.f0fb2200c992d388]
+kind = "plain"
+src = "Compose text opens on a terminal tab."
+files = ["apps/desktop/src/paste_history.rs"]
 
 [msg.f109338cfee0a649]
 kind = "plain"
@@ -26653,6 +26689,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "Close"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.f775bc6ec5775c8b]
+kind = "safety"
+src = "That terminal is watch only."
+files = ["apps/desktop/src/compose.rs"]
 
 [msg.f7797227b96b2aac]
 kind = "safety"
@@ -27447,6 +27488,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.fe776decbfe3aaa0]
+kind = "plain"
+src = "That terminal can't take input right now."
+files = ["apps/desktop/src/compose.rs"]
 
 [msg.fea129e1b871b9bd]
 kind = "plain"
