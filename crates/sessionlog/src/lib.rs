@@ -41,6 +41,7 @@ mod save;
 mod template;
 mod writer;
 
+pub use file::{create_private, private_folder};
 pub use plain::{MAX_LINE, PlainText};
 pub use save::{SAVE_TEMP_PREFIX, save_atomic};
 pub use template::{
@@ -50,7 +51,7 @@ pub use template::{
 
 use std::fmt;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, Weak};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime};
@@ -218,7 +219,25 @@ pub enum Event {
     Stopped { bytes: u64 },
     /// Something the user should know once that isn't a failure (an appended file other users can read).
     Note(String),
+    /// The file reached the size cap given to [`start_encoded`]: it was finished and nothing more is written.
+    /// [`Event::Stopped`] follows.
+    Full { path: PathBuf, bytes: u64 },
 }
+
+/// A file format that another crate writes with this one's queue, writer thread and private files (session recording,
+/// REC-001). Runs on the writer thread; what it puts into `out` goes to the file as it is.
+pub trait Encoder: Send {
+    /// The start of the file.
+    fn begin(&mut self, out: &mut Vec<u8>);
+    /// Received bytes, at most [`ENCODE_PIECE`] of them, with the time they arrived and the pane's size then (0: not
+    /// known).
+    fn chunk(&mut self, bytes: &[u8], at: SystemTime, size: (u16, u16), out: &mut Vec<u8>);
+    /// Recording ends: whatever was held back.
+    fn finish(&mut self, out: &mut Vec<u8>);
+}
+
+/// The most bytes an [`Encoder`] gets at once.
+pub const ENCODE_PIECE: usize = 16 * 1024;
 
 type OnEvent = Arc<dyn Fn(Event) + Send + Sync>;
 
@@ -226,8 +245,8 @@ type OnEvent = Arc<dyn Fn(Event) + Send + Sync>;
 #[derive(Default)]
 pub(crate) struct Queue {
     pub(crate) data: Vec<u8>,
-    /// (offset into `data`, arrival time, the pane's column count then); the first mark is always at 0.
-    pub(crate) marks: Vec<(usize, SystemTime, u16)>,
+    /// (offset into `data`, arrival time, the pane's columns and rows then); the first mark is always at 0.
+    pub(crate) marks: Vec<(usize, SystemTime, (u16, u16))>,
 }
 
 impl Queue {
@@ -254,9 +273,9 @@ pub(crate) struct Shared {
     /// The writer thread ended (normally or by a panic).
     gone: AtomicBool,
     unlogged: AtomicU64,
-    /// The pane's width in columns (0: not known), set by the UI on every resize; each chunk carries the value it
-    /// was received with, so the plain format wraps lines where the screen did.
-    cols: AtomicU16,
+    /// The pane's columns (low half) and rows (0: not known), set by the UI on every resize; each chunk carries the
+    /// value it was received with, so the plain format wraps lines where the screen did.
+    size: AtomicU32,
     input_lock: Option<Arc<AtomicBool>>,
     on_event: OnEvent,
 }
@@ -321,7 +340,7 @@ impl Shared {
 
     /// Stops logging: the writer drains what was received, writes the footer and ends. Stopping resolves a
     /// failure: input flows again.
-    fn request_stop(&self) {
+    pub(crate) fn request_stop(&self) {
         self.stop.store(true, Ordering::Release);
         if let Some(l) = &self.input_lock {
             l.store(false, Ordering::Release);
@@ -373,7 +392,40 @@ pub fn start(
     let opener = file::RealOpener::new(&config.root, &config.template, names)
         .map_err(StartError::Template)?
         .with(config.if_exists, config.resume.clone());
-    start_with(Box::new(opener), &config, Arc::new(on_event), label).map_err(StartError::Spawn)
+    let config = &config;
+    start_with(Box::new(opener), config, None, Arc::new(on_event), label).map_err(StartError::Spawn)
+}
+
+/// [`start`] with a format of the caller's own. The file gets exactly what `encoder` writes: no header line, no line
+/// stamps, no rotation; its name ends in `extension` (in place of the template's). Once it would grow past `max_bytes` it is finished and [`Event::Full`] is reported.
+pub fn start_encoded(
+    config: Config,
+    names: Names,
+    extension: &'static str,
+    encoder: Box<dyn Encoder>,
+    max_bytes: u64,
+    on_event: impl Fn(Event) + Send + Sync + 'static,
+) -> Result<Logger, StartError> {
+    let config = Config {
+        format: Format::Raw,
+        rotate_bytes: None,
+        if_exists: IfExists::New,
+        resume: None,
+        ..config
+    };
+    let opener = file::RealOpener::new(&config.root, &config.template, names)
+        .map_err(StartError::Template)?
+        .ending(extension);
+    let encoder = Some((encoder, max_bytes));
+    let label = String::new();
+    start_with(
+        Box::new(opener),
+        &config,
+        encoder,
+        Arc::new(on_event),
+        label,
+    )
+    .map_err(StartError::Spawn)
 }
 
 /// Longest session label in a header line, in characters.
@@ -420,6 +472,7 @@ pub fn is_unsafe_char(c: char) -> bool {
 pub(crate) fn start_with(
     opener: Box<dyn writer::Opener>,
     config: &Config,
+    encoder: Option<(Box<dyn Encoder>, u64)>,
     on_event: OnEvent,
     label: String,
 ) -> std::io::Result<Logger> {
@@ -431,11 +484,11 @@ pub(crate) fn start_with(
         retry: AtomicBool::new(false),
         gone: AtomicBool::new(false),
         unlogged: AtomicU64::new(0),
-        cols: AtomicU16::new(0),
+        size: AtomicU32::new(0),
         input_lock: config.input_lock.clone(),
         on_event,
     });
-    let w = writer::Writer::new(opener, config, shared.clone(), label);
+    let w = writer::Writer::new(opener, config, encoder, shared.clone(), label);
     let handle = std::thread::Builder::new()
         .name("myxterm-log-write".into())
         .spawn(move || w.run())?;
@@ -521,7 +574,13 @@ impl Logger {
     /// return or cursor move after a wrap to the row the screen applied it to (a shell redrawing a long command
     /// line). Output received after the call uses the new width. 0 means unknown: lines are never wrapped.
     pub fn set_columns(&self, cols: u16) {
-        self.shared.cols.store(cols, Ordering::Relaxed);
+        self.set_size(cols, 0);
+    }
+
+    /// [`Logger::set_columns`] with the rows, which an [`Encoder`] may want to know.
+    pub fn set_size(&self, cols: u16, rows: u16) {
+        let packed = u32::from(rows) << 16 | u32::from(cols);
+        self.shared.size.store(packed, Ordering::Relaxed);
     }
 
     /// Stops logging (same as dropping it).
@@ -567,6 +626,11 @@ impl Tap {
     /// Queues one received chunk for the writer. Never waits for the disk; allocates only while the queue buffers
     /// grow to the size of the largest burst (bounded by [`QUEUE_CAP`]).
     pub fn observe(&mut self, bytes: &[u8]) {
+        self.observe_at(bytes, SystemTime::now());
+    }
+
+    /// [`Tap::observe`] of bytes that belong to another moment than now (a recording's first screen).
+    pub fn observe_at(&mut self, bytes: &[u8], at: SystemTime) {
         let s = &*self.shared;
         if bytes.is_empty() || s.stopping() {
             return;
@@ -583,7 +647,6 @@ impl Tap {
             );
             return;
         }
-        let at = SystemTime::now();
         let mut q = s.queue.lock().unwrap_or_else(|e| e.into_inner());
         if q.data.len() + bytes.len() > QUEUE_CAP {
             drop(q);
@@ -595,10 +658,10 @@ impl Tap {
             return;
         }
         let was_empty = q.data.is_empty();
-        let cols = s.cols.load(Ordering::Relaxed);
+        let size = s.size.load(Ordering::Relaxed);
         if q.marks.len() < MAX_MARKS {
             let off = q.data.len();
-            q.marks.push((off, at, cols));
+            q.marks.push((off, at, (size as u16, (size >> 16) as u16)));
         }
         q.data.extend_from_slice(bytes);
         drop(q);

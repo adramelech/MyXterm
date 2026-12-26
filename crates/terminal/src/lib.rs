@@ -29,6 +29,7 @@ mod osc7;
 pub mod osc_filter;
 pub mod paced;
 mod palette;
+mod replay;
 mod search;
 mod stream;
 mod tee;
@@ -47,6 +48,7 @@ pub use osc7::{
 pub use palette::{
     CLASSIC_COLORS, ColorOverrides, Palette, Scheme, contrast_ratio, relative_luminance,
 };
+pub use replay::{ReplayScreen, ScreenSource};
 pub use search::{
     FindStatus, GridPoint, MAX_MATCHES, MAX_QUERY_LEN, SearchError, SearchMatch, SearchOptions,
     SearchResults, build_pattern,
@@ -1018,6 +1020,26 @@ impl Session {
     /// state alive, not the session.
     pub fn capture_source(&self) -> CaptureSource {
         CaptureSource(self.term.clone(), self.long.clone())
+    }
+
+    /// Draws this terminal's screen for a recording that begins (REC-001).
+    pub fn screen_source(&self) -> ScreenSource {
+        ScreenSource(self.term.clone())
+    }
+
+    /// Installs (or with `None` removes) the recorder of received output (REC-001), beside the session log's sink and
+    /// under the same rules ([`Session::set_output_sink`]).
+    pub fn set_recorder(&self, sink: Option<OutputSink>) -> std::io::Result<()> {
+        match &self.tee {
+            Some(t) => {
+                t.set(tee::For::Record, sink);
+                Ok(())
+            }
+            None => Err(std::io::Error::new(
+                std::io::ErrorKind::Unsupported,
+                "output of local shells can't be recorded on this platform yet",
+            )),
+        }
     }
 
     /// Bytes of input dropped because a stalled stream let the input queue fill (always 0 for PTY sessions).

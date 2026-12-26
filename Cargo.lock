@@ -4527,6 +4527,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-recording"
+version = "0.1.0"
+dependencies = [
+ "myxterm-sessionlog",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "myxterm-remote-display"
 version = "0.1.0"
 dependencies = [
