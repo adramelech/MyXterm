@@ -350,6 +350,10 @@ pub enum Identity {
         label: String,
         launch: Command,
     },
+    /// A container of a pod, or its log, through this computer's own `kubectl` (CONT-001).
+    Pod {
+        place: Box<myxterm_containers::Place>,
+    },
 }
 
 impl Identity {
@@ -363,6 +367,7 @@ impl Identity {
             }
             Identity::Telnet { host, port, .. } => format!("telnet {host}:{port}"),
             Identity::Mosh { label, .. } => label.clone(),
+            Identity::Pod { place } => crate::connect::container_words(place),
         }
     }
 
@@ -370,6 +375,7 @@ impl Identity {
     pub fn container(&self) -> Option<&myxterm_containers::Place> {
         match self {
             Identity::Ssh(t) => t.container.as_deref(),
+            Identity::Pod { place } => Some(place),
             _ => None,
         }
     }
@@ -1122,16 +1128,39 @@ fn command_note(identity: &Identity, prod: bool) -> Option<Note> {
 
 /// A pane in a container says so, and never whose shell it is as the host sees it: the user inside is the container's.
 fn container_note(identity: &Identity, prod: bool) -> Option<Note> {
+    let p = identity.container()?;
+    let level = if prod {
+        NoteLevel::Warn
+    } else {
+        NoteLevel::Info
+    };
+    if let Some(pod) = p.pod() {
+        let (container, context) = (pod.container.as_str(), pod.context.as_str());
+        let name = format!("{}/{}", pod.namespace.as_str(), pod.pod.as_str());
+        return Some(Note {
+            level,
+            text: match p.what {
+                myxterm_containers::What::Shell => myxterm_l10n::tr!(
+                    "This tab is inside the container \u{201c}{container}\u{201d} of the pod {name}, in the cluster of the context \u{201c}{context}\u{201d}. Commands run as the container's own user, often root.",
+                    container = container,
+                    name = name,
+                    context = context
+                ),
+                myxterm_containers::What::Logs => myxterm_l10n::tr!(
+                    "This tab shows the log of the container \u{201c}{container}\u{201d} of the pod {name}, in the cluster of the context \u{201c}{context}\u{201d}, as it grows. Ctrl+C ends it.",
+                    container = container,
+                    name = name,
+                    context = context
+                ),
+            },
+            action: None,
+        });
+    }
     let Identity::Ssh(t) = identity else {
         return None;
     };
-    let p = t.container.as_deref()?;
     Some(Note {
-        level: if prod {
-            NoteLevel::Warn
-        } else {
-            NoteLevel::Info
-        },
+        level,
         text: match p.what {
             myxterm_containers::What::Shell => myxterm_l10n::tr!(
                 "This tab is inside the container \u{201c}{name}\u{201d} on {host}, not on the host itself. Commands run as the container's own user, often root.",
@@ -4408,6 +4437,11 @@ impl TerminalView {
                 None => t.place(),
             },
             Identity::Mosh { label, .. } => label.clone(),
+            Identity::Pod { place } => format!(
+                "{}  ·  kubectl, {}",
+                crate::connect::container_words(place),
+                crate::platform::local_label()
+            ),
             Identity::Serial { port, settings, .. } => format!("{port}  {settings}"),
             Identity::Telnet { host, port, via } => {
                 let at = if *port == myxterm_sessions::TELNET_PORT {
@@ -4445,9 +4479,13 @@ impl TerminalView {
             }
             Identity::Ssh(t) => {
                 if let Some(p) = &t.container {
-                    plate(p.engine.plate());
+                    plate(p.plate());
                 }
                 Some("SSH")
+            }
+            Identity::Pod { place } => {
+                plate(place.plate());
+                None
             }
             Identity::Mosh { .. } => Some("MOSH"),
             Identity::Serial { .. } => Some("SERIAL"),
@@ -5820,6 +5858,8 @@ impl TerminalView {
                 ("", t.label())
             }
             Identity::Mosh { label, .. } => ("", label.clone()),
+            // The plate and the pod come from the container the pane is in.
+            Identity::Pod { .. } => ("", format!("kubectl · {}", crate::platform::local_label())),
             Identity::Serial { port, settings, .. } => ("SERIAL", format!("{port}  {settings}")),
             Identity::Telnet { host, port, via } => {
                 via_text = via
@@ -5923,7 +5963,7 @@ impl TerminalView {
                 env: env_text.as_deref(),
                 local: kind == "LOCAL",
                 admin,
-                container: container.map(|p| p.engine.plate()),
+                container: container.map(|p| p.plate()),
                 locked: watch.as_deref(),
                 text: &text,
                 user: Some(user_text.as_str()).filter(|u| !u.is_empty()),
@@ -6070,15 +6110,14 @@ impl TerminalView {
                                 .flex_none()
                                 .tooltip(crate::files_panel::tip(
                                     format!(
-                                        "{}\n{} {}",
+                                        "{}\n{}",
                                         self.identity.default_title(),
-                                        p.engine.program(),
-                                        p.id.as_str()
+                                        p.whole_id()
                                     ),
                                     &[],
                                 ))
                                 .child(crate::workspace::plate(
-                                    p.engine.plate().into(),
+                                    p.plate().into(),
                                     color::ACCENT,
                                     false,
                                 )),
@@ -10259,8 +10298,10 @@ mod strip_ui_tests {
         let mut target = crate::connect::parse(who).expect("target");
         target.container = (!container.is_empty()).then(|| {
             Box::new(myxterm_containers::Place {
-                engine: myxterm_containers::Engine::Podman,
-                id: myxterm_containers::Id::new(&"3f".repeat(32)).expect("an ID"),
+                inside: myxterm_containers::Inside::Engine(
+                    myxterm_containers::Engine::Podman,
+                    myxterm_containers::Id::new(&"3f".repeat(32)).expect("an ID"),
+                ),
                 name: container.into(),
                 what: myxterm_containers::What::Shell,
             })
@@ -11767,8 +11808,10 @@ mod scrollbar_tests {
             let mut target = crate::connect::parse("ops@web-1").expect("target");
             target.container = inside.then(|| {
                 Box::new(myxterm_containers::Place {
-                    engine: myxterm_containers::Engine::Docker,
-                    id: myxterm_containers::Id::new(&"3f".repeat(32)).expect("an ID"),
+                    inside: myxterm_containers::Inside::Engine(
+                        myxterm_containers::Engine::Docker,
+                        myxterm_containers::Id::new(&"3f".repeat(32)).expect("an ID"),
+                    ),
                     name: "nginx".into(),
                     what: myxterm_containers::What::Shell,
                 })

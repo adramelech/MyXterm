@@ -257,6 +257,13 @@ const PICTURES: &[(&str, Prepare)] = &[
         ws.files_open = true;
         ws.activate(i, w, cx)
     }),
+    ("kube-clusters", |ws, w, cx| {
+        ws.kube_for_picture("clusters", w, cx)
+    }),
+    ("kube-pods", |ws, w, cx| ws.kube_for_picture("pods", w, cx)),
+    ("kube-delete", |ws, w, cx| {
+        ws.kube_for_picture("delete", w, cx)
+    }),
     ("proxmox-servers", |ws, w, cx| {
         ws.virt_for_picture("servers", w, cx)
     }),

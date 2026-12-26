@@ -299,6 +299,13 @@ src = "It is sent in clear text. It is not written to the sessions file."
 tgt = "它以明文发送。不会写入会话文件。"
 draft = "machine"
 
+[msg.02d51292a0775fe1]
+ctx = "a container of a pod"
+src_one = "{n} restart"
+src_other = "{n} restarts"
+tgt_other = "重启 {n} 次"
+draft = "machine"
+
 [msg.02e5433519f7a3b8]
 src = "Already gone."
 tgt = "已不存在。"
@@ -385,6 +392,11 @@ draft = "machine"
 [msg.03730555a1340aba]
 src = "PROD {host}: press Receive again to accept files from this host."
 tgt = "PROD {host}：请再按一次“接收”以接受来自此主机的文件。"
+draft = "machine"
+
+[msg.0374f18d3b4ffa10]
+src = "kubectl couldn't be started: {e}"
+tgt = "无法启动 kubectl：{e}"
 draft = "machine"
 
 [msg.03762da912c4f5ff]
@@ -681,6 +693,11 @@ draft = "machine"
 [msg.05a7538f06e84b62]
 src = "tunnel: pick a saved SSH session"
 tgt = "隧道：请选择已保存的 SSH 会话"
+draft = "machine"
+
+[msg.05bd3352dd6a673e]
+src = "Deleting {name}…"
+tgt = "正在删除 {name}…"
 draft = "machine"
 
 [msg.05c8938c23fcf19b]
@@ -1148,6 +1165,11 @@ src = "Other programs…"
 tgt = "其他程序…"
 draft = "machine"
 
+[msg.09e75ebae4543f37]
+src = "Open the pod again from the list of pods."
+tgt = "请从 Pod 列表中重新打开该 Pod。"
+draft = "machine"
+
 [msg.09e94b2219f4e846]
 src_one = "{n} file from the remote is ready, but your clipboard changed meanwhile, so it was left alone."
 src_other = "{n} files from the remote are ready, but your clipboard changed meanwhile, so it was left alone."
@@ -1162,6 +1184,11 @@ draft = "machine"
 [msg.0a080bd571b3112e]
 src = "connect timeout must be 1–3600 seconds"
 tgt = "连接超时必须为 1–3600 秒"
+draft = "machine"
+
+[msg.0a1e42c140ca583d]
+src = "kubectl's answer can't be read."
+tgt = "无法读取 kubectl 的回答。"
 draft = "machine"
 
 [msg.0a3c568b5ac47e7f]
@@ -1199,6 +1226,12 @@ draft = "machine"
 ctx = "preview"
 src = "Find"
 tgt = "查找"
+draft = "machine"
+
+[msg.0a80997e3f4738c9]
+src_one = "{n} context isn't listed: its name has characters that MyXterm doesn't put into a command."
+src_other = "{n} contexts aren't listed: their names have characters that MyXterm doesn't put into a command."
+tgt_other = "有 {n} 个上下文未列出：其名称包含 MyXterm 不会放入命令的字符。"
 draft = "machine"
 
 [msg.0a91272d45198cad]
@@ -1652,6 +1685,11 @@ src = "Take them as one"
 tgt = "视为同一个"
 draft = "machine"
 
+[msg.0f2fd8a3c04980c5]
+src = "through kubectl on {host}"
+tgt = "通过 {host} 上的 kubectl"
+draft = "machine"
+
 [msg.0f352c33250c3caa]
 src = "Paste line {n}"
 tgt = "粘贴第 {n} 行"
@@ -1915,6 +1953,12 @@ src = "Files and folders"
 tgt = "文件和文件夹"
 draft = "machine"
 
+[msg.12367f123bd49785]
+ctx = "palette search words"
+src = "k8s kubectl cluster containers"
+tgt = "k8s kubectl 集群 容器"
+draft = "machine"
+
 [msg.12528f1e07234cce]
 src_one = "Couldn't start the session: the system's open-file limit ({limit} open files) was reached with {n} terminal open. Close some tabs and try again."
 src_other = "Couldn't start the session: the system's open-file limit ({limit} open files) was reached with {n} terminals open. Close some tabs and try again."
@@ -2041,6 +2085,11 @@ draft = "machine"
 [msg.132e23b545821180]
 src = "Restarting stops what is running"
 tgt = "重启会停止正在运行的内容"
+draft = "machine"
+
+[msg.133ae247d89927e4]
+src = "Namespace…"
+tgt = "命名空间…"
 draft = "machine"
 
 [msg.1348ca77399de935]
@@ -2367,6 +2416,11 @@ ctx = "commander"
 src_one = "{n} item"
 src_other = "{n} items"
 tgt_other = "{n} 项"
+draft = "machine"
+
+[msg.1619658cbdc2757a]
+src = "{name} in “{context}” is ending; a new pod takes its place."
+tgt = "“{context}”中的 {name} 正在结束；新的 Pod 将取代它。"
 draft = "machine"
 
 [msg.161eab4ac8983312]
@@ -3498,6 +3552,11 @@ draft = "machine"
 src_one = "in {n} folder: {names}."
 src_other = "in {n} folders: {names}."
 tgt_other = "在 {n} 个文件夹中：{names}。"
+draft = "machine"
+
+[msg.2000695bec554687]
+src = "Restarting {name}…"
+tgt = "正在重启 {name}…"
 draft = "machine"
 
 [msg.20027408465b6395]
@@ -5934,6 +5993,11 @@ src = "Restore the backup of {date}?"
 tgt = "还原 {date} 的备份？"
 draft = "machine"
 
+[msg.3647229429d77aac]
+src = "Another pod has this name by now. Nothing was deleted; look at the list again."
+tgt = "现在另一个 Pod 使用了此名称。未删除任何内容，请重新查看列表。"
+draft = "machine"
+
 [msg.364f2a22bc7363a0]
 ctx = "setting search words"
 src = "putty, copy, select, selection, clipboard, mouse, auto copy, highlight to copy"
@@ -6041,6 +6105,11 @@ src = "Use the selected session's host: {host}"
 tgt = "使用所选会话的主机：{host}"
 draft = "machine"
 
+[msg.375a158c47ad26b1]
+src = "{name} in “{context}” was deleted."
+tgt = "已删除“{context}”中的 {name}。"
+draft = "machine"
+
 [msg.3772389bb5cc3f30]
 src = "there are more names than hosts, or fewer"
 tgt = "名称数量与主机数量不一致"
@@ -6054,6 +6123,12 @@ draft = "machine"
 [msg.377fdcfcdb9575e6]
 src = "Tab or arrows to choose, Enter or Space to press, Esc is the safe choice."
 tgt = "按 Tab 或方向键选择，按 Enter 或 Space 确认，Esc 是安全的选择。"
+draft = "machine"
+
+[msg.3789945dd5402d66]
+ctx = "a cluster"
+src = "Mark as PROD"
+tgt = "标记为 PROD"
 draft = "machine"
 
 [msg.378e3e2e65b82be1]
@@ -6200,6 +6275,11 @@ draft = "machine"
 [msg.3887dc661ca167e1]
 src = "Filter the sessions"
 tgt = "筛选会话"
+draft = "machine"
+
+[msg.38a045592e291a52]
+src = "MyXterm can't put files into a pod, so nothing was uploaded."
+tgt = "MyXterm 无法将文件放入 Pod，因此未上传任何内容。"
 draft = "machine"
 
 [msg.38aa1fd4a8c13193]
@@ -6673,6 +6753,11 @@ draft = "machine"
 [msg.3ce30e2c32bcf749]
 src = "{expected}  (known_hosts line {line})"
 tgt = "{expected}（known_hosts 第 {line} 行）"
+draft = "machine"
+
+[msg.3cf0607ce62b3620]
+src = "kubectl failed."
+tgt = "kubectl 执行失败。"
 draft = "machine"
 
 [msg.3d0670d9fba3778a]
@@ -7168,6 +7253,11 @@ draft = "machine"
 [msg.40a4e090639fa1e9]
 src = "Nothing matches. Type user@host to connect."
 tgt = "没有匹配项。输入 user@host 即可连接。"
+draft = "machine"
+
+[msg.40a88817f7be2641]
+src = "Restart the pod “{name}”?"
+tgt = "重启 Pod“{name}”？"
 draft = "machine"
 
 [msg.40b002abaac7e566]
@@ -7789,6 +7879,12 @@ src = "Your copy is not written through a changed path; it stays on this compute
 tgt = "你的副本不会通过已更改的路径写入，仍保留在此计算机上。"
 draft = "machine"
 
+[msg.468a4ac7e73bc001]
+ctx = "button: delete a pod, asks first"
+src = "Delete…"
+tgt = "删除…"
+draft = "machine"
+
 [msg.4691a75f4a9cccc9]
 src = "The session has ended: reconnect first"
 tgt = "会话已结束：请先重新连接"
@@ -7803,6 +7899,11 @@ draft = "machine"
 [msg.469f2845a31183bd]
 src = "Right"
 tgt = "右键"
+draft = "machine"
+
+[msg.46a1160b7fff309f]
+src = "Kubernetes pods"
+tgt = "Kubernetes Pod"
 draft = "machine"
 
 [msg.46a51f9cdf069025]
@@ -7824,6 +7925,11 @@ draft = "machine"
 [msg.46b38c8b3cc68d51]
 src = "Type the secret access key first."
 tgt = "请先输入秘密访问密钥。"
+draft = "machine"
+
+[msg.46bfb445ed4ec4a4]
+src = "Show pods"
+tgt = "显示 Pod"
 draft = "machine"
 
 [msg.46c79e85af4e19f9]
@@ -9633,6 +9739,11 @@ src = "Status"
 tgt = "状态"
 draft = "machine"
 
+[msg.55c2fe1c77664e51]
+src = "A namespace that isn't listed: type its name."
+tgt = "未列出的命名空间：请输入其名称。"
+draft = "machine"
+
 [msg.55c5ee0818b97fe0]
 src = "Send BREAK in the tab; 250 ms default"
 tgt = "在标签页中发送 BREAK；默认 250 毫秒"
@@ -9778,6 +9889,12 @@ draft = "machine"
 [msg.56bda47bd0687521]
 src = "This client was added without a program: no configuration to show."
 tgt = "此客户端添加时未选择程序：没有可显示的配置。"
+draft = "machine"
+
+[msg.56c120302b49f86b]
+ctx = "button: restart a pod, asks first"
+src = "Restart…"
+tgt = "重启…"
 draft = "machine"
 
 [msg.56cda2cdf772ace0]
@@ -11973,6 +12090,12 @@ src = "Settings"
 tgt = "设置"
 draft = "machine"
 
+[msg.6b2fc123a636c1c6]
+ctx = "a container of a pod"
+src = "not ready"
+tgt = "未就绪"
+draft = "machine"
+
 [msg.6b3f9ac23f21aef5]
 ctx = "setting search words"
 src = "alt, number, digit, tabs, go to tab, nano, emacs, shortcut, keyboard"
@@ -12093,6 +12216,11 @@ src = "Not automatic: it never signed in here."
 tgt = "不会自动重连：从未在此登录过。"
 draft = "machine"
 
+[msg.6c9bd04de7d320c6]
+src = "Use kubectl on this computer"
+tgt = "使用此电脑上的 kubectl"
+draft = "machine"
+
 [msg.6c9ff9956a382a35]
 src = "Edit session"
 tgt = "编辑会话"
@@ -12143,6 +12271,11 @@ draft = "machine"
 [msg.6cfda415df509318]
 src = "Agent's description (unverified)"
 tgt = "代理的说明（未经验证）"
+draft = "machine"
+
+[msg.6d04efdda40992d8]
+src = "All namespaces"
+tgt = "所有命名空间"
 draft = "machine"
 
 [msg.6d0af63f2a7bd2b4]
@@ -12628,6 +12761,11 @@ src = "Codes go only to {who}, only to a host with this key, and only when you p
 tgt = "验证码只会发送到 {who}、只发送给持有此密钥的主机，并且只在您按下“发送验证码”时发送："
 draft = "machine"
 
+[msg.716f3cdbd91d416f]
+src = "Kubernetes: choose a cluster"
+tgt = "Kubernetes：选择集群"
+draft = "machine"
+
 [msg.7171e68082296747]
 src = "This terminal reconnected by itself. Take it back first: press Enter in it."
 tgt = "此终端是自动重新连接的。请先接管它：在其中按 Enter。"
@@ -12842,6 +12980,11 @@ src = "Enter: close this tab"
 tgt = "Enter：关闭此标签页"
 draft = "machine"
 
+[msg.73ba5901194ff9eb]
+src = "The cluster wants a new sign-in."
+tgt = "集群要求重新登录。"
+draft = "machine"
+
 [msg.73bb131acffff552]
 src = "Open in Commander"
 tgt = "在 Commander 中打开"
@@ -13024,6 +13167,11 @@ draft = "machine"
 [msg.75174a2f6b32bdad]
 src = "It would be protected less: {what}."
 tgt = "其保护会减弱：{what}。"
+draft = "machine"
+
+[msg.7519c151a5e6c1b8]
+src = "This tab shows the log of the container “{container}” of the pod {name}, in the cluster of the context “{context}”, as it grows. Ctrl+C ends it."
+tgt = "此标签页持续显示 Pod {name} 的容器“{container}”的日志，所属集群的上下文为“{context}”。按 Ctrl+C 结束。"
 draft = "machine"
 
 [msg.7521bbff4a1f5d3e]
@@ -14724,6 +14872,12 @@ src = "Continue although the canary failed"
 tgt = "尽管金丝雀失败仍继续"
 draft = "machine"
 
+[msg.83efb91b496083b0]
+ctx = "a cluster"
+src = "Not PROD"
+tgt = "不是 PROD"
+draft = "machine"
+
 [msg.83f41e5cd7223022]
 src = "answers on port {port} ({ms} ms)"
 tgt = "端口 {port} 有响应（{ms} ms）"
@@ -14816,6 +14970,11 @@ draft = "machine"
 [msg.848b8a8fd0fc2256]
 src = "environment variable {name}: with the system OpenSSH the value can't contain a double quote, a backslash, % or {variable}; turn on the built-in SSH engine in Advanced SSH"
 tgt = "环境变量 {name}：使用系统 OpenSSH 时，值不能包含双引号、反斜杠、% 或 {variable}；请在高级 SSH 中启用内置 SSH 引擎"
+draft = "machine"
+
+[msg.8498aaaea249713d]
+src = "kubectl's current context"
+tgt = "kubectl 的当前上下文"
 draft = "machine"
 
 [msg.84a59eec31b98f50]
@@ -14930,6 +15089,11 @@ draft = "machine"
 ctx = "why a backup was made"
 src = "Before an import"
 tgt = "导入前"
+draft = "machine"
+
+[msg.85dc7f9c970f603b]
+src = "It belongs to {owner}, which decides whether a new one is started. Its logs go with it."
+tgt = "它属于 {owner}，由其决定是否启动新的 Pod。它的日志会一并消失。"
 draft = "machine"
 
 [msg.85dd5f00f8c080d3]
@@ -15375,6 +15539,11 @@ draft = "machine"
 [msg.8a44a72ba18817ec]
 src = "Fonts you added"
 tgt = "您添加的字体"
+draft = "machine"
+
+[msg.8a7abe82374e6e42]
+src = "This account may not do that."
+tgt = "此账户无权执行该操作。"
 draft = "machine"
 
 [msg.8a8a99bff66b39d4]
@@ -16217,6 +16386,11 @@ src = "Proxy port"
 tgt = "代理端口"
 draft = "machine"
 
+[msg.922f9ccff1956d40]
+src = "This host has no kubectl."
+tgt = "此主机上没有 kubectl。"
+draft = "machine"
+
 [msg.923fbc2c28b4d5d2]
 src = "Requests from this agent on this host appear here."
 tgt = "此代理在此主机上的请求显示在这里。"
@@ -16315,6 +16489,11 @@ draft = "machine"
 [msg.93c387725a1a8d02]
 src = "Continue without NLA anyway"
 tgt = "仍不使用 NLA 继续"
+draft = "machine"
+
+[msg.93c3e469387dbbd8]
+src = "There are no pods."
+tgt = "没有 Pod。"
 draft = "machine"
 
 [msg.93d8b6f034f92b0f]
@@ -16543,6 +16722,11 @@ draft = "machine"
 [msg.9556b2f6ba1b5fae]
 src = "Opens in vncviewer (TigerVNC) or Remmina if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
 tgt = "若已安装，将在 vncviewer（TigerVNC）或 Remmina 中打开，除非“打开方式”或“设置 > VNC 客户端”指定为 MyXterm 标签页。查看器会询问密码。"
+draft = "machine"
+
+[msg.956beb62f01056e2]
+src = "Kubernetes: choose a namespace"
+tgt = "Kubernetes：选择命名空间"
 draft = "machine"
 
 [msg.9571ebad0c9f7931]
@@ -17318,6 +17502,11 @@ src = "Review…"
 tgt = "检查…"
 draft = "machine"
 
+[msg.9c5d4bb467cd5779]
+src = "Kubernetes pods…"
+tgt = "Kubernetes Pod…"
+draft = "machine"
+
 [msg.9c662f2e60b1d3aa]
 src = "{shown}; and {more} more"
 tgt = "{shown}；以及另外 {more} 项"
@@ -18067,6 +18256,11 @@ draft = "machine"
 [msg.a31cb2ca61543a11]
 src = "it isn't a files session"
 tgt = "它不是文件会话"
+draft = "machine"
+
+[msg.a3270a01932581f7]
+src = "Delete the pod “{name}”?"
+tgt = "删除 Pod“{name}”？"
 draft = "machine"
 
 [msg.a32d19f474527b4a]
@@ -19447,6 +19641,12 @@ src = "{version} is ready and installs when you quit."
 tgt = "{version} 已就绪，将在退出时安装。"
 draft = "machine"
 
+[msg.af316a05936feaf2]
+ctx = "button: {name} is a pod"
+src = "Restart {name}"
+tgt = "重启 {name}"
+draft = "machine"
+
 [msg.af36e4149d9dfdfe]
 src = "Files isn't connected"
 tgt = "文件功能未连接"
@@ -19950,6 +20150,11 @@ src_other = "{n} of {total} selected"
 tgt_other = "已选择 {n}/{total}"
 draft = "machine"
 
+[msg.b3ca3d26b7706409]
+src = "kubectl didn't answer."
+tgt = "kubectl 没有响应。"
+draft = "machine"
+
 [msg.b3d2bca9ac405df2]
 src = "The server says: {realm}"
 tgt = "服务器提示：{realm}"
@@ -20283,6 +20488,11 @@ src_other = "{n} unsupported settings not applied"
 tgt_other = "{n} 项不支持的设置未应用"
 draft = "machine"
 
+[msg.b62fce700d765afc]
+src = "through kubectl on this computer"
+tgt = "通过此电脑上的 kubectl"
+draft = "machine"
+
 [msg.b6414e108ad72f03]
 src = "PROD tabs don't paste with a right click. Ctrl with a right click still opens the menu. Settings > Terminal changes this at any time."
 tgt = "PROD 标签页不会通过右键粘贴。按住 Ctrl 再右键单击仍会打开菜单。可随时在“设置 > 终端”中更改。"
@@ -20400,6 +20610,11 @@ draft = "machine"
 ctx = "conflict card"
 src = "Newer only"
 tgt = "仅较新的"
+draft = "machine"
+
+[msg.b7b7ba0af54e64b8]
+src = "Kubernetes restarts a pod by deleting it: {owner} starts a new one in its place, with empty temporary files. Programs that use it lose their connection."
+tgt = "Kubernetes 通过删除来重启 Pod：{owner} 会启动一个新的来代替它，临时文件为空。使用它的程序会断开连接。"
 draft = "machine"
 
 [msg.b7be7438c13bc5f1]
@@ -20536,6 +20751,11 @@ draft = "machine"
 [msg.b8fc73e8e7201d81]
 src = "As in Settings"
 tgt = "与设置中相同"
+draft = "machine"
+
+[msg.b90376c0f3b80b8f]
+src = "Nothing starts it again: it is gone for good, its logs too."
+tgt = "不会有任何东西再次启动它：它和它的日志将永久消失。"
 draft = "machine"
 
 [msg.b91b5ee1e9f4d90a]
@@ -20854,6 +21074,12 @@ src = "Not everything in these folders is shown, so they can't be compared."
 tgt = "这些文件夹的内容没有全部显示，因此无法比较。"
 draft = "machine"
 
+[msg.bbbe31a21d47a24a]
+ctx = "button: {name} is a pod"
+src = "Delete {name}"
+tgt = "删除 {name}"
+draft = "machine"
+
 [msg.bbc3afed5d915704]
 src = "Couldn't save the trusted certificate: {e}"
 tgt = "无法保存受信任的证书：{e}"
@@ -20991,6 +21217,11 @@ src = "Pane"
 tgt = "窗格"
 draft = "machine"
 
+[msg.bce6232f8715f8d0]
+src = "a pod is opened from the list of pods"
+tgt = "Pod 需要从 Pod 列表中打开"
+draft = "machine"
+
 [msg.bce6aa2f7f71088d]
 ctx = "edit state"
 src = "not changed"
@@ -21116,6 +21347,11 @@ draft = "machine"
 [msg.bde3b10aac1daf07]
 src = "Couldn't read {dir}: {e}"
 tgt = "无法读取 {dir}：{e}"
+draft = "machine"
+
+[msg.bdf71a6010bfb89b]
+src = "kubectl has no contexts: its settings (~/.kube/config) name no cluster."
+tgt = "kubectl 没有上下文：其设置（~/.kube/config）中没有任何集群。"
 draft = "machine"
 
 [msg.be01f1169bdb5079]
@@ -21363,6 +21599,11 @@ draft = "machine"
 ctx = "strip plate"
 src = "Bell"
 tgt = "响铃"
+draft = "machine"
+
+[msg.c03277ac1a125f4b]
+src = "This tab is inside the container “{container}” of the pod {name}, in the cluster of the context “{context}”. Commands run as the container's own user, often root."
+tgt = "此标签页位于 Pod {name} 的容器“{container}”中，所属集群的上下文为“{context}”。命令以容器自己的用户身份运行，通常是 root。"
 draft = "machine"
 
 [msg.c033d90d8e7334b3]
@@ -22319,6 +22560,11 @@ src = "To remember it for plain FTP, tick that it may be sent unencrypted, or un
 tgt = "要为普通 FTP 记住它，请勾选允许未加密发送，或取消勾选“记住”。"
 draft = "machine"
 
+[msg.c8432cd2c41888e8]
+src = "Asking kubectl…"
+tgt = "正在询问 kubectl…"
+draft = "machine"
+
 [msg.c85074698bad9d68]
 src = "{path} has no labels."
 tgt = "{path} 中没有标签。"
@@ -22746,6 +22992,11 @@ draft = "machine"
 src_one = "Saved template “{name}”. Left out: {n} unsaved host (save it as a session to keep it)."
 src_other = "Saved template “{name}”. Left out: {n} unsaved hosts (save it as a session to keep it)."
 tgt_other = "已保存模板“{name}”。已排除 {n} 个未保存的主机（将其保存为会话即可保留）。"
+draft = "machine"
+
+[msg.cbdfeb8682e1c5c0]
+src = "open it again from the list of pods"
+tgt = "请从 Pod 列表中重新打开"
 draft = "machine"
 
 [msg.cbfb49a82c216753]
@@ -23855,6 +24106,11 @@ src = "Message from the program: “{text}”"
 tgt = "来自程序的消息：“{text}”"
 draft = "machine"
 
+[msg.d4d827b86f64fddc]
+src = "This pod is gone. Look at the list again."
+tgt = "该 Pod 已不存在，请重新查看列表。"
+draft = "machine"
+
 [msg.d4dccb484039cdbe]
 src = "Nothing was trusted: the characters don't match the end of the fingerprint."
 tgt = "未信任任何内容：输入的字符与指纹末尾不符。"
@@ -24497,6 +24753,11 @@ draft = "machine"
 [msg.daf58a2d33161c28]
 src = "telnet host is required"
 tgt = "必须填写 telnet 主机"
+draft = "machine"
+
+[msg.dafa04865b9028ef]
+src = "An account that sees one namespace only: choose it with “Namespace…”."
+tgt = "如果账户只能看到一个命名空间，请用“命名空间…”选择它。"
 draft = "machine"
 
 [msg.db102e8aed2ef287]
@@ -25204,6 +25465,11 @@ src = "Target"
 tgt = "目标"
 draft = "machine"
 
+[msg.e18016946879fdb7]
+src = "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
+tgt = "此电脑上没有 kubectl，或不在 MyXterm 查找的位置：PATH 中的文件夹和常用位置。"
+draft = "machine"
+
 [msg.e195dd6e8570d94f]
 src = "Where MyXterm keeps its files"
 tgt = "MyXterm 保存文件的位置"
@@ -25490,6 +25756,11 @@ draft = "machine"
 src_one = "Removed {n} line; the previous file is kept next to it with .old added to its name. A host with no other entry left is offered as a first use on its next connection."
 src_other = "Removed {n} lines; the previous file is kept next to it with .old added to its name. A host with no other entry left is offered as a first use on its next connection."
 tgt_other = "已移除 {n} 行；之前的文件保留在原文件旁，文件名末尾加有 .old。若某主机没有其他条目，则下次连接时会被视为首次使用。"
+draft = "machine"
+
+[msg.e3f39b753c20278e]
+src = "{name} in “{context}” wasn't deleted. {why}"
+tgt = "未删除“{context}”中的 {name}。{why}"
 draft = "machine"
 
 [msg.e3f8f3255421913c]
@@ -25860,6 +26131,11 @@ draft = "machine"
 ctx = "workspace row"
 src = "Delete…"
 tgt = "删除…"
+draft = "machine"
+
+[msg.e6d1462e85177f14]
+src = "The cluster doesn't answer."
+tgt = "集群没有响应。"
 draft = "machine"
 
 [msg.e6d2b358a29a5a0d]
@@ -27813,6 +28089,11 @@ src = "Cancel"
 tgt = "取消"
 draft = "machine"
 
+[msg.f733fa922135f062]
+src = "Clusters…"
+tgt = "集群…"
+draft = "machine"
+
 [msg.f7365649ebaefe2f]
 ctx = "open all notes"
 src = "{a}; {b}"
@@ -28290,6 +28571,11 @@ draft = "machine"
 [msg.faf6958159147eee]
 src = "Off: the system ssh in the terminal. Windows OpenSSH can't share the connection, so Files signs in again."
 tgt = "关：在终端中使用系统 ssh。Windows OpenSSH 无法共享连接，因此“文件”会再次登录。"
+draft = "machine"
+
+[msg.fb0b56a1a886c967]
+src = "Use kubectl on {host}"
+tgt = "使用 {host} 上的 kubectl"
 draft = "machine"
 
 [msg.fb1429bb852060bc]

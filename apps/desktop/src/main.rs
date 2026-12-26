@@ -239,6 +239,7 @@ actions!(
         ComposeText,
         SerialLines,
         HostContainers,
+        KubePods,
         TailnetDevices,
         VirtualMachines,
         ConnectionDetails,

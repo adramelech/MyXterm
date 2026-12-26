@@ -105,8 +105,7 @@ impl Channels for Fake {
 
 fn nginx(what: What) -> Place {
     Place {
-        engine: Engine::Podman,
-        id: myxterm_containers::Id::new(WEB).unwrap(),
+        inside: Inside::Engine(Engine::Podman, myxterm_containers::Id::new(WEB).unwrap()),
         name: "nginx".into(),
         what,
     }

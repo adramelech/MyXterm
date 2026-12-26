@@ -310,6 +310,15 @@ src = "It is sent in clear text. It is not written to the sessions file."
 tgt = "Он отправляется открытым текстом. В файл сессий он не записывается."
 draft = "machine"
 
+[msg.02d51292a0775fe1]
+ctx = "a container of a pod"
+src_one = "{n} restart"
+src_other = "{n} restarts"
+tgt_one = "{n} перезапуск"
+tgt_few = "{n} перезапуска"
+tgt_many = "{n} перезапусков"
+draft = "machine"
+
 [msg.02e5433519f7a3b8]
 src = "Already gone."
 tgt = "Уже удалено."
@@ -400,6 +409,11 @@ draft = "machine"
 [msg.03730555a1340aba]
 src = "PROD {host}: press Receive again to accept files from this host."
 tgt = "PROD {host}: нажмите «Получить» ещё раз, чтобы принять файлы от этого хоста."
+draft = "machine"
+
+[msg.0374f18d3b4ffa10]
+src = "kubectl couldn't be started: {e}"
+tgt = "Не удалось запустить kubectl: {e}"
 draft = "machine"
 
 [msg.03762da912c4f5ff]
@@ -697,6 +711,11 @@ draft = "machine"
 [msg.05a7538f06e84b62]
 src = "tunnel: pick a saved SSH session"
 tgt = "туннель: выберите сохранённую сессию SSH"
+draft = "machine"
+
+[msg.05bd3352dd6a673e]
+src = "Deleting {name}…"
+tgt = "{name}: удаление…"
 draft = "machine"
 
 [msg.05c8938c23fcf19b]
@@ -1165,6 +1184,11 @@ src = "Other programs…"
 tgt = "Другие программы…"
 draft = "machine"
 
+[msg.09e75ebae4543f37]
+src = "Open the pod again from the list of pods."
+tgt = "Откройте под ещё раз из списка подов."
+draft = "machine"
+
 [msg.09e94b2219f4e846]
 src_one = "{n} file from the remote is ready, but your clipboard changed meanwhile, so it was left alone."
 src_other = "{n} files from the remote are ready, but your clipboard changed meanwhile, so it was left alone."
@@ -1180,6 +1204,11 @@ draft = "machine"
 [msg.0a080bd571b3112e]
 src = "connect timeout must be 1–3600 seconds"
 tgt = "тайм-аут подключения должен быть от 1 до 3600 секунд"
+draft = "machine"
+
+[msg.0a1e42c140ca583d]
+src = "kubectl's answer can't be read."
+tgt = "Не удалось прочитать ответ kubectl."
 draft = "machine"
 
 [msg.0a3c568b5ac47e7f]
@@ -1216,6 +1245,14 @@ tgt = "Хранится только в {store} и никогда — в фай�
 ctx = "preview"
 src = "Find"
 tgt = "Найти"
+draft = "machine"
+
+[msg.0a80997e3f4738c9]
+src_one = "{n} context isn't listed: its name has characters that MyXterm doesn't put into a command."
+src_other = "{n} contexts aren't listed: their names have characters that MyXterm doesn't put into a command."
+tgt_one = "{n} контекст не показан: в его имени есть символы, которые MyXterm не вставляет в команду."
+tgt_few = "{n} контекста не показаны: в их именах есть символы, которые MyXterm не вставляет в команду."
+tgt_many = "{n} контекстов не показаны: в их именах есть символы, которые MyXterm не вставляет в команду."
 draft = "machine"
 
 [msg.0a91272d45198cad]
@@ -1684,6 +1721,11 @@ src = "Take them as one"
 tgt = "Считать одной сессией"
 draft = "machine"
 
+[msg.0f2fd8a3c04980c5]
+src = "through kubectl on {host}"
+tgt = "через kubectl на {host}"
+draft = "machine"
+
 [msg.0f352c33250c3caa]
 src = "Paste line {n}"
 tgt = "Строка вставки {n}"
@@ -1953,6 +1995,12 @@ src = "Files and folders"
 tgt = "Файлы и папки"
 draft = "machine"
 
+[msg.12367f123bd49785]
+ctx = "palette search words"
+src = "k8s kubectl cluster containers"
+tgt = "k8s kubectl кластер контейнеры"
+draft = "machine"
+
 [msg.12528f1e07234cce]
 src_one = "Couldn't start the session: the system's open-file limit ({limit} open files) was reached with {n} terminal open. Close some tabs and try again."
 src_other = "Couldn't start the session: the system's open-file limit ({limit} open files) was reached with {n} terminals open. Close some tabs and try again."
@@ -2087,6 +2135,11 @@ draft = "machine"
 [msg.132e23b545821180]
 src = "Restarting stops what is running"
 tgt = "Перезапуск остановит то, что работает"
+draft = "machine"
+
+[msg.133ae247d89927e4]
+src = "Namespace…"
+tgt = "Пространство имён…"
 draft = "machine"
 
 [msg.1348ca77399de935]
@@ -2419,6 +2472,11 @@ src_other = "{n} items"
 tgt_one = "{n} элемент"
 tgt_few = "{n} элемента"
 tgt_many = "{n} элементов"
+draft = "machine"
+
+[msg.1619658cbdc2757a]
+src = "{name} in “{context}” is ending; a new pod takes its place."
+tgt = "{name} в «{context}» завершается; его место займёт новый под."
 draft = "machine"
 
 [msg.161eab4ac8983312]
@@ -3559,6 +3617,11 @@ src_other = "in {n} folders: {names}."
 tgt_one = "в {n} папке: {names}."
 tgt_few = "в {n} папках: {names}."
 tgt_many = "в {n} папках: {names}."
+draft = "machine"
+
+[msg.2000695bec554687]
+src = "Restarting {name}…"
+tgt = "{name}: перезапуск…"
 draft = "machine"
 
 [msg.20027408465b6395]
@@ -6042,6 +6105,11 @@ src = "Restore the backup of {date}?"
 tgt = "Восстановить резервную копию от {date}?"
 draft = "machine"
 
+[msg.3647229429d77aac]
+src = "Another pod has this name by now. Nothing was deleted; look at the list again."
+tgt = "Теперь это имя у другого пода. Ничего не удалено; посмотрите список ещё раз."
+draft = "machine"
+
 [msg.364f2a22bc7363a0]
 ctx = "setting search words"
 src = "putty, copy, select, selection, clipboard, mouse, auto copy, highlight to copy"
@@ -6151,6 +6219,11 @@ src = "Use the selected session's host: {host}"
 tgt = "Использовать хост выбранной сессии: {host}"
 draft = "machine"
 
+[msg.375a158c47ad26b1]
+src = "{name} in “{context}” was deleted."
+tgt = "{name} в «{context}»: удалён."
+draft = "machine"
+
 [msg.3772389bb5cc3f30]
 src = "there are more names than hosts, or fewer"
 tgt = "имён не столько же, сколько хостов"
@@ -6164,6 +6237,12 @@ draft = "machine"
 [msg.377fdcfcdb9575e6]
 src = "Tab or arrows to choose, Enter or Space to press, Esc is the safe choice."
 tgt = "Tab или стрелки: выбрать, Enter или Space: нажать, Esc: безопасный выбор."
+draft = "machine"
+
+[msg.3789945dd5402d66]
+ctx = "a cluster"
+src = "Mark as PROD"
+tgt = "Пометить как PROD"
 draft = "machine"
 
 [msg.378e3e2e65b82be1]
@@ -6314,6 +6393,11 @@ draft = "machine"
 [msg.3887dc661ca167e1]
 src = "Filter the sessions"
 tgt = "Фильтр сессий"
+draft = "machine"
+
+[msg.38a045592e291a52]
+src = "MyXterm can't put files into a pod, so nothing was uploaded."
+tgt = "MyXterm не может класть файлы в под, поэтому ничего не загружено."
 draft = "machine"
 
 [msg.38aa1fd4a8c13193]
@@ -6793,6 +6877,11 @@ draft = "machine"
 [msg.3ce30e2c32bcf749]
 src = "{expected}  (known_hosts line {line})"
 tgt = "{expected}  (строка known_hosts {line})"
+draft = "machine"
+
+[msg.3cf0607ce62b3620]
+src = "kubectl failed."
+tgt = "kubectl завершился с ошибкой."
 draft = "machine"
 
 [msg.3d0670d9fba3778a]
@@ -7304,6 +7393,11 @@ draft = "machine"
 [msg.40a4e090639fa1e9]
 src = "Nothing matches. Type user@host to connect."
 tgt = "Ничего не найдено. Введите user@host, чтобы подключиться."
+draft = "machine"
+
+[msg.40a88817f7be2641]
+src = "Restart the pod “{name}”?"
+tgt = "Перезапустить под «{name}»?"
 draft = "machine"
 
 [msg.40b002abaac7e566]
@@ -7937,6 +8031,12 @@ src = "Your copy is not written through a changed path; it stays on this compute
 tgt = "Ваша копия не записывается по изменившемуся пути; она остаётся на этом компьютере."
 draft = "machine"
 
+[msg.468a4ac7e73bc001]
+ctx = "button: delete a pod, asks first"
+src = "Delete…"
+tgt = "Удалить…"
+draft = "machine"
+
 [msg.4691a75f4a9cccc9]
 src = "The session has ended: reconnect first"
 tgt = "Сессия завершена: сначала переподключитесь"
@@ -7951,6 +8051,11 @@ draft = "machine"
 [msg.469f2845a31183bd]
 src = "Right"
 tgt = "Правая"
+draft = "machine"
+
+[msg.46a1160b7fff309f]
+src = "Kubernetes pods"
+tgt = "Поды Kubernetes"
 draft = "machine"
 
 [msg.46a51f9cdf069025]
@@ -7972,6 +8077,11 @@ draft = "machine"
 [msg.46b38c8b3cc68d51]
 src = "Type the secret access key first."
 tgt = "Сначала введите секретный ключ доступа."
+draft = "machine"
+
+[msg.46bfb445ed4ec4a4]
+src = "Show pods"
+tgt = "Показать поды"
 draft = "machine"
 
 [msg.46c79e85af4e19f9]
@@ -9807,6 +9917,11 @@ src = "Status"
 tgt = "Состояние"
 draft = "machine"
 
+[msg.55c2fe1c77664e51]
+src = "A namespace that isn't listed: type its name."
+tgt = "Если пространства имён нет в списке, введите его имя."
+draft = "machine"
+
 [msg.55c5ee0818b97fe0]
 src = "Send BREAK in the tab; 250 ms default"
 tgt = "Отправить BREAK во вкладке; по умолчанию 250 мс"
@@ -9954,6 +10069,12 @@ draft = "machine"
 [msg.56bda47bd0687521]
 src = "This client was added without a program: no configuration to show."
 tgt = "Этот клиент добавлен без программы: показывать нечего."
+draft = "machine"
+
+[msg.56c120302b49f86b]
+ctx = "button: restart a pod, asks first"
+src = "Restart…"
+tgt = "Перезапустить…"
 draft = "machine"
 
 [msg.56cda2cdf772ace0]
@@ -12195,6 +12316,12 @@ src = "Settings"
 tgt = "Настройки"
 draft = "machine"
 
+[msg.6b2fc123a636c1c6]
+ctx = "a container of a pod"
+src = "not ready"
+tgt = "не готов"
+draft = "machine"
+
 [msg.6b3f9ac23f21aef5]
 ctx = "setting search words"
 src = "alt, number, digit, tabs, go to tab, nano, emacs, shortcut, keyboard"
@@ -12319,6 +12446,11 @@ src = "Not automatic: it never signed in here."
 tgt = "Не автоматически: вход здесь не выполнялся."
 draft = "machine"
 
+[msg.6c9bd04de7d320c6]
+src = "Use kubectl on this computer"
+tgt = "Использовать kubectl на этом компьютере"
+draft = "machine"
+
 [msg.6c9ff9956a382a35]
 src = "Edit session"
 tgt = "Изменить сессию"
@@ -12371,6 +12503,11 @@ draft = "machine"
 [msg.6cfda415df509318]
 src = "Agent's description (unverified)"
 tgt = "Описание от агента (не проверено)"
+draft = "machine"
+
+[msg.6d04efdda40992d8]
+src = "All namespaces"
+tgt = "Все пространства имён"
 draft = "machine"
 
 [msg.6d0af63f2a7bd2b4]
@@ -12874,6 +13011,11 @@ src = "Codes go only to {who}, only to a host with this key, and only when you p
 tgt = "Коды отправляются только на {who}, только хосту с этим ключом и только когда вы нажмёте «Отправить код»:"
 draft = "machine"
 
+[msg.716f3cdbd91d416f]
+src = "Kubernetes: choose a cluster"
+tgt = "Kubernetes: выберите кластер"
+draft = "machine"
+
 [msg.7171e68082296747]
 src = "This terminal reconnected by itself. Take it back first: press Enter in it."
 tgt = "Этот терминал переподключился сам. Сначала верните его себе: нажмите в нём Enter."
@@ -13092,6 +13234,11 @@ src = "Enter: close this tab"
 tgt = "Enter: закрыть эту вкладку"
 draft = "machine"
 
+[msg.73ba5901194ff9eb]
+src = "The cluster wants a new sign-in."
+tgt = "Кластер требует войти заново."
+draft = "machine"
+
 [msg.73bb131acffff552]
 src = "Open in Commander"
 tgt = "Открыть в Commander"
@@ -13276,6 +13423,11 @@ draft = "machine"
 [msg.75174a2f6b32bdad]
 src = "It would be protected less: {what}."
 tgt = "Защита станет слабее: {what}."
+draft = "machine"
+
+[msg.7519c151a5e6c1b8]
+src = "This tab shows the log of the container “{container}” of the pod {name}, in the cluster of the context “{context}”, as it grows. Ctrl+C ends it."
+tgt = "Эта вкладка показывает журнал контейнера «{container}» пода {name}, в кластере контекста «{context}», по мере его роста. Ctrl+C завершает показ."
 draft = "machine"
 
 [msg.7521bbff4a1f5d3e]
@@ -15000,6 +15152,12 @@ src = "Continue although the canary failed"
 tgt = "Продолжить, несмотря на сбой канарейки"
 draft = "machine"
 
+[msg.83efb91b496083b0]
+ctx = "a cluster"
+src = "Not PROD"
+tgt = "Не PROD"
+draft = "machine"
+
 [msg.83f41e5cd7223022]
 src = "answers on port {port} ({ms} ms)"
 tgt = "отвечает на порту {port} ({ms} мс)"
@@ -15094,6 +15252,11 @@ draft = "machine"
 [msg.848b8a8fd0fc2256]
 src = "environment variable {name}: with the system OpenSSH the value can't contain a double quote, a backslash, % or {variable}; turn on the built-in SSH engine in Advanced SSH"
 tgt = "переменная окружения {name}: с системным OpenSSH в значении не может быть двойной кавычки, обратной косой черты, % и {variable}; включите встроенный движок SSH в разделе «Расширенный SSH»"
+draft = "machine"
+
+[msg.8498aaaea249713d]
+src = "kubectl's current context"
+tgt = "текущий контекст kubectl"
 draft = "machine"
 
 [msg.84a59eec31b98f50]
@@ -15210,6 +15373,11 @@ draft = "machine"
 ctx = "why a backup was made"
 src = "Before an import"
 tgt = "Перед импортом"
+draft = "machine"
+
+[msg.85dc7f9c970f603b]
+src = "It belongs to {owner}, which decides whether a new one is started. Its logs go with it."
+tgt = "Он принадлежит {owner}: оттуда решается, запускать ли новый. Его журналы исчезнут вместе с ним."
 draft = "machine"
 
 [msg.85dd5f00f8c080d3]
@@ -15663,6 +15831,11 @@ draft = "machine"
 [msg.8a44a72ba18817ec]
 src = "Fonts you added"
 tgt = "Добавленные вами шрифты"
+draft = "machine"
+
+[msg.8a7abe82374e6e42]
+src = "This account may not do that."
+tgt = "Этой учётной записи это не разрешено."
 draft = "machine"
 
 [msg.8a8a99bff66b39d4]
@@ -16513,6 +16686,11 @@ src = "Proxy port"
 tgt = "Порт прокси"
 draft = "machine"
 
+[msg.922f9ccff1956d40]
+src = "This host has no kubectl."
+tgt = "На этом хосте нет kubectl."
+draft = "machine"
+
 [msg.923fbc2c28b4d5d2]
 src = "Requests from this agent on this host appear here."
 tgt = "Здесь появляются запросы этого агента на этом хосте."
@@ -16613,6 +16791,11 @@ draft = "machine"
 [msg.93c387725a1a8d02]
 src = "Continue without NLA anyway"
 tgt = "Всё равно продолжить без NLA"
+draft = "machine"
+
+[msg.93c3e469387dbbd8]
+src = "There are no pods."
+tgt = "Подов нет."
 draft = "machine"
 
 [msg.93d8b6f034f92b0f]
@@ -16847,6 +17030,11 @@ draft = "machine"
 [msg.9556b2f6ba1b5fae]
 src = "Opens in vncviewer (TigerVNC) or Remmina if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
 tgt = "Открывается в vncviewer (TigerVNC) или Remmina, если установлены, пока «Открыть в» или «Настройки» > «Клиент VNC» не указывают вкладку MyXterm. Клиент запросит пароль."
+draft = "machine"
+
+[msg.956beb62f01056e2]
+src = "Kubernetes: choose a namespace"
+tgt = "Kubernetes: выберите пространство имён"
 draft = "machine"
 
 [msg.9571ebad0c9f7931]
@@ -17636,6 +17824,11 @@ src = "Review…"
 tgt = "Проверить…"
 draft = "machine"
 
+[msg.9c5d4bb467cd5779]
+src = "Kubernetes pods…"
+tgt = "Поды Kubernetes…"
+draft = "machine"
+
 [msg.9c662f2e60b1d3aa]
 src = "{shown}; and {more} more"
 tgt = "{shown}; и ещё {more}"
@@ -18397,6 +18590,11 @@ draft = "machine"
 [msg.a31cb2ca61543a11]
 src = "it isn't a files session"
 tgt = "это не файловая сессия"
+draft = "machine"
+
+[msg.a3270a01932581f7]
+src = "Delete the pod “{name}”?"
+tgt = "Удалить под «{name}»?"
 draft = "machine"
 
 [msg.a32d19f474527b4a]
@@ -19815,6 +20013,12 @@ src = "{version} is ready and installs when you quit."
 tgt = "{version} готова и будет установлена при выходе."
 draft = "machine"
 
+[msg.af316a05936feaf2]
+ctx = "button: {name} is a pod"
+src = "Restart {name}"
+tgt = "Перезапустить {name}"
+draft = "machine"
+
 [msg.af36e4149d9dfdfe]
 src = "Files isn't connected"
 tgt = "«Файлы» не подключены"
@@ -20332,6 +20536,11 @@ tgt_few = "Выделено {n} из {total}"
 tgt_many = "Выделено {n} из {total}"
 draft = "machine"
 
+[msg.b3ca3d26b7706409]
+src = "kubectl didn't answer."
+tgt = "kubectl не ответил."
+draft = "machine"
+
 [msg.b3d2bca9ac405df2]
 src = "The server says: {realm}"
 tgt = "Сервер сообщает: {realm}"
@@ -20673,6 +20882,11 @@ tgt_few = "{n} неподдерживаемые настройки не прим
 tgt_many = "{n} неподдерживаемых настроек не применено"
 draft = "machine"
 
+[msg.b62fce700d765afc]
+src = "through kubectl on this computer"
+tgt = "через kubectl на этом компьютере"
+draft = "machine"
+
 [msg.b6414e108ad72f03]
 src = "PROD tabs don't paste with a right click. Ctrl with a right click still opens the menu. Settings > Terminal changes this at any time."
 tgt = "Во вкладках PROD правая кнопка не вставляет. Ctrl с правой кнопкой по-прежнему открывает меню. Изменить это можно в любой момент: «Настройки» > «Терминал»."
@@ -20790,6 +21004,11 @@ draft = "machine"
 ctx = "conflict card"
 src = "Newer only"
 tgt = "Только более новые"
+draft = "machine"
+
+[msg.b7b7ba0af54e64b8]
+src = "Kubernetes restarts a pod by deleting it: {owner} starts a new one in its place, with empty temporary files. Programs that use it lose their connection."
+tgt = "Kubernetes перезапускает под, удаляя его: {owner} запустит на его месте новый, с пустыми временными файлами. Программы, которые им пользуются, потеряют соединение."
 draft = "machine"
 
 [msg.b7be7438c13bc5f1]
@@ -20926,6 +21145,11 @@ draft = "machine"
 [msg.b8fc73e8e7201d81]
 src = "As in Settings"
 tgt = "Как в настройках"
+draft = "machine"
+
+[msg.b90376c0f3b80b8f]
+src = "Nothing starts it again: it is gone for good, its logs too."
+tgt = "Никто не запустит его снова: он исчезнет навсегда вместе с журналами."
 draft = "machine"
 
 [msg.b91b5ee1e9f4d90a]
@@ -21252,6 +21476,12 @@ src = "Not everything in these folders is shown, so they can't be compared."
 tgt = "В этих папках показано не всё, поэтому сравнить их нельзя."
 draft = "machine"
 
+[msg.bbbe31a21d47a24a]
+ctx = "button: {name} is a pod"
+src = "Delete {name}"
+tgt = "Удалить {name}"
+draft = "machine"
+
 [msg.bbc3afed5d915704]
 src = "Couldn't save the trusted certificate: {e}"
 tgt = "Не удалось сохранить доверенный сертификат: {e}"
@@ -21395,6 +21625,11 @@ src = "Pane"
 tgt = "Панель"
 draft = "machine"
 
+[msg.bce6232f8715f8d0]
+src = "a pod is opened from the list of pods"
+tgt = "под открывается из списка подов"
+draft = "machine"
+
 [msg.bce6aa2f7f71088d]
 ctx = "edit state"
 src = "not changed"
@@ -21520,6 +21755,11 @@ draft = "machine"
 [msg.bde3b10aac1daf07]
 src = "Couldn't read {dir}: {e}"
 tgt = "Не удалось прочитать {dir}: {e}"
+draft = "machine"
+
+[msg.bdf71a6010bfb89b]
+src = "kubectl has no contexts: its settings (~/.kube/config) name no cluster."
+tgt = "У kubectl нет контекстов: в его настройках (~/.kube/config) не указан ни один кластер."
 draft = "machine"
 
 [msg.be01f1169bdb5079]
@@ -21771,6 +22011,11 @@ draft = "machine"
 ctx = "strip plate"
 src = "Bell"
 tgt = "Сигнал"
+draft = "machine"
+
+[msg.c03277ac1a125f4b]
+src = "This tab is inside the container “{container}” of the pod {name}, in the cluster of the context “{context}”. Commands run as the container's own user, often root."
+tgt = "Эта вкладка внутри контейнера «{container}» пода {name}, в кластере контекста «{context}». Команды выполняются от пользователя контейнера, часто это root."
 draft = "machine"
 
 [msg.c033d90d8e7334b3]
@@ -22749,6 +22994,11 @@ src = "To remember it for plain FTP, tick that it may be sent unencrypted, or un
 tgt = "Чтобы запомнить его для обычного FTP, отметьте, что его можно отправлять без шифрования, или снимите флажок «Запомнить»."
 draft = "machine"
 
+[msg.c8432cd2c41888e8]
+src = "Asking kubectl…"
+tgt = "Запрос к kubectl…"
+draft = "machine"
+
 [msg.c85074698bad9d68]
 src = "{path} has no labels."
 tgt = "В {path} нет меток."
@@ -23182,6 +23432,11 @@ src_other = "Saved template “{name}”. Left out: {n} unsaved hosts (save it a
 tgt_one = "Шаблон «{name}» сохранён. Пропущен {n} несохранённый хост (сохраните его как сессию, чтобы оставить)."
 tgt_few = "Шаблон «{name}» сохранён. Пропущено {n} несохранённых хоста (сохраните их как сессии, чтобы оставить)."
 tgt_many = "Шаблон «{name}» сохранён. Пропущено {n} несохранённых хостов (сохраните их как сессии, чтобы оставить)."
+draft = "machine"
+
+[msg.cbdfeb8682e1c5c0]
+src = "open it again from the list of pods"
+tgt = "откройте его ещё раз из списка подов"
 draft = "machine"
 
 [msg.cbfb49a82c216753]
@@ -24313,6 +24568,11 @@ src = "Message from the program: “{text}”"
 tgt = "Сообщение от программы: «{text}»"
 draft = "machine"
 
+[msg.d4d827b86f64fddc]
+src = "This pod is gone. Look at the list again."
+tgt = "Этого пода больше нет. Посмотрите список ещё раз."
+draft = "machine"
+
 [msg.d4dccb484039cdbe]
 src = "Nothing was trusted: the characters don't match the end of the fingerprint."
 tgt = "Доверие не установлено: символы не совпадают с концом отпечатка."
@@ -24971,6 +25231,11 @@ draft = "machine"
 [msg.daf58a2d33161c28]
 src = "telnet host is required"
 tgt = "нужен хост telnet"
+draft = "machine"
+
+[msg.dafa04865b9028ef]
+src = "An account that sees one namespace only: choose it with “Namespace…”."
+tgt = "Если учётной записи видно только одно пространство имён, выберите его: «Пространство имён…»."
 draft = "machine"
 
 [msg.db102e8aed2ef287]
@@ -25688,6 +25953,11 @@ src = "Target"
 tgt = "Цель"
 draft = "machine"
 
+[msg.e18016946879fdb7]
+src = "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
+tgt = "На этом компьютере нет kubectl, или он не там, где ищет MyXterm: в папках PATH и обычных местах."
+draft = "machine"
+
 [msg.e195dd6e8570d94f]
 src = "Where MyXterm keeps its files"
 tgt = "Где MyXterm хранит свои файлы"
@@ -25986,6 +26256,11 @@ src_other = "Removed {n} lines; the previous file is kept next to it with .old a
 tgt_one = "Удалена {n} строка; предыдущий файл сохранён рядом, к его имени добавлено .old. Хост, у которого не осталось других записей, при следующем подключении будет обрабатываться как при первом подключении."
 tgt_few = "Удалено {n} строки; предыдущий файл сохранён рядом, к его имени добавлено .old. Хост, у которого не осталось других записей, при следующем подключении будет обрабатываться как при первом подключении."
 tgt_many = "Удалено {n} строк; предыдущий файл сохранён рядом, к его имени добавлено .old. Хост, у которого не осталось других записей, при следующем подключении будет обрабатываться как при первом подключении."
+draft = "machine"
+
+[msg.e3f39b753c20278e]
+src = "{name} in “{context}” wasn't deleted. {why}"
+tgt = "{name} в «{context}»: не удалён. {why}"
 draft = "machine"
 
 [msg.e3f8f3255421913c]
@@ -26362,6 +26637,11 @@ draft = "machine"
 ctx = "workspace row"
 src = "Delete…"
 tgt = "Удалить…"
+draft = "machine"
+
+[msg.e6d1462e85177f14]
+src = "The cluster doesn't answer."
+tgt = "Кластер не отвечает."
 draft = "machine"
 
 [msg.e6d2b358a29a5a0d]
@@ -28357,6 +28637,11 @@ src = "Cancel"
 tgt = "Отмена"
 draft = "machine"
 
+[msg.f733fa922135f062]
+src = "Clusters…"
+tgt = "Кластеры…"
+draft = "machine"
+
 [msg.f7365649ebaefe2f]
 ctx = "open all notes"
 src = "{a}; {b}"
@@ -28842,6 +29127,11 @@ draft = "machine"
 [msg.faf6958159147eee]
 src = "Off: the system ssh in the terminal. Windows OpenSSH can't share the connection, so Files signs in again."
 tgt = "Выкл.: системный ssh в терминале. Windows OpenSSH не умеет использовать соединение совместно, поэтому «Файлы» входят заново."
+draft = "machine"
+
+[msg.fb0b56a1a886c967]
+src = "Use kubectl on {host}"
+tgt = "Использовать kubectl на {host}"
 draft = "machine"
 
 [msg.fb1429bb852060bc]

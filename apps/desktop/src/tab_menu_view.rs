@@ -537,7 +537,7 @@ impl Workspace {
                 Identity::Ssh(target) => Some(target.host.clone()),
                 Identity::Telnet { host, .. } => Some(host.clone()),
                 Identity::Mosh { label, .. } => Some(tab_menu::host_only(label)),
-                Identity::Local { .. } | Identity::Serial { .. } => None,
+                Identity::Local { .. } | Identity::Pod { .. } | Identity::Serial { .. } => None,
             },
             Tab::Rdp(v) => Some(v.read(cx).host().to_string()),
             _ => None,

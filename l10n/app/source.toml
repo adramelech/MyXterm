@@ -30,7 +30,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.005a5465d9b05c04]
 kind = "plain"
 src = "Open a shell"
-files = ["apps/desktop/src/containers_view.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/kube_view.rs"]
 
 [msg.005afb087c6cac1d]
 kind = "safety"
@@ -290,6 +290,13 @@ kind = "safety"
 src = "It is sent in clear text. It is not written to the sessions file."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.02d51292a0775fe1]
+kind = "plain"
+ctx = "a container of a pod"
+src_one = "{n} restart"
+src_other = "{n} restarts"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.02e5433519f7a3b8]
 kind = "plain"
 src = "Already gone."
@@ -377,6 +384,11 @@ files = ["apps/desktop/src/root_conn.rs"]
 kind = "safety"
 src = "PROD {host}: press Receive again to accept files from this host."
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.0374f18d3b4ffa10]
+kind = "plain"
+src = "kubectl couldn't be started: {e}"
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.03762da912c4f5ff]
 kind = "plain"
@@ -673,6 +685,11 @@ files = ["apps/desktop/src/auth_card/authority.rs"]
 kind = "plain"
 src = "tunnel: pick a saved SSH session"
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.05bd3352dd6a673e]
+kind = "plain"
+src = "Deleting {name}…"
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.05c8938c23fcf19b]
 kind = "plain"
@@ -1139,6 +1156,11 @@ kind = "plain"
 src = "Other programs…"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.09e75ebae4543f37]
+kind = "plain"
+src = "Open the pod again from the list of pods."
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.09e94b2219f4e846]
 kind = "plain"
 src_one = "{n} file from the remote is ready, but your clipboard changed meanwhile, so it was left alone."
@@ -1154,6 +1176,11 @@ files = ["apps/desktop/src/root_conn.rs"]
 kind = "plain"
 src = "connect timeout must be 1–3600 seconds"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.0a1e42c140ca583d]
+kind = "plain"
+src = "kubectl's answer can't be read."
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.0a3c568b5ac47e7f]
 kind = "plain"
@@ -1191,6 +1218,12 @@ kind = "plain"
 ctx = "preview"
 src = "Find"
 files = ["apps/desktop/src/preview_view.rs"]
+
+[msg.0a80997e3f4738c9]
+kind = "plain"
+src_one = "{n} context isn't listed: its name has characters that MyXterm doesn't put into a command."
+src_other = "{n} contexts aren't listed: their names have characters that MyXterm doesn't put into a command."
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.0a91272d45198cad]
 kind = "plain"
@@ -1643,6 +1676,11 @@ kind = "button"
 src = "Take them as one"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.0f2fd8a3c04980c5]
+kind = "plain"
+src = "through kubectl on {host}"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.0f352c33250c3caa]
 kind = "plain"
 src = "Paste line {n}"
@@ -1906,6 +1944,12 @@ kind = "plain"
 src = "Files and folders"
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.12367f123bd49785]
+kind = "plain"
+ctx = "palette search words"
+src = "k8s kubectl cluster containers"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.12528f1e07234cce]
 kind = "plain"
 src_one = "Couldn't start the session: the system's open-file limit ({limit} open files) was reached with {n} terminal open. Close some tabs and try again."
@@ -2033,6 +2077,11 @@ files = ["apps/desktop/src/port_lines.rs"]
 kind = "safety"
 src = "Restarting stops what is running"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.133ae247d89927e4]
+kind = "plain"
+src = "Namespace…"
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.1348ca77399de935]
 kind = "plain"
@@ -2359,6 +2408,11 @@ ctx = "commander"
 src_one = "{n} item"
 src_other = "{n} items"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.1619658cbdc2757a]
+kind = "plain"
+src = "{name} in “{context}” is ending; a new pod takes its place."
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.161eab4ac8983312]
 kind = "plain"
@@ -3491,6 +3545,11 @@ src_one = "in {n} folder: {names}."
 src_other = "in {n} folders: {names}."
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.2000695bec554687]
+kind = "plain"
+src = "Restarting {name}…"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.20027408465b6395]
 kind = "plain"
 src = "ZMODEM: stopping…"
@@ -3871,7 +3930,7 @@ files = ["apps/desktop/src/nettools_view.rs"]
 [msg.2375462252324ec9]
 kind = "plain"
 src = "There are more than this list shows."
-files = ["apps/desktop/src/tailnet_view.rs", "apps/desktop/src/virt_view.rs"]
+files = ["apps/desktop/src/kube_view.rs", "apps/desktop/src/tailnet_view.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.237d3048304376c5]
 kind = "plain"
@@ -5928,6 +5987,11 @@ kind = "safety"
 src = "Restore the backup of {date}?"
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.3647229429d77aac]
+kind = "plain"
+src = "Another pod has this name by now. Nothing was deleted; look at the list again."
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.364f2a22bc7363a0]
 kind = "plain"
 ctx = "setting search words"
@@ -6035,6 +6099,11 @@ kind = "plain"
 src = "Use the selected session's host: {host}"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.375a158c47ad26b1]
+kind = "plain"
+src = "{name} in “{context}” was deleted."
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.3772389bb5cc3f30]
 kind = "plain"
 src = "there are more names than hosts, or fewer"
@@ -6049,6 +6118,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "Tab or arrows to choose, Enter or Space to press, Esc is the safe choice."
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.3789945dd5402d66]
+kind = "plain"
+ctx = "a cluster"
+src = "Mark as PROD"
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.378e3e2e65b82be1]
 kind = "plain"
@@ -6195,6 +6270,11 @@ files = ["apps/desktop/src/reach_view.rs"]
 kind = "plain"
 src = "Filter the sessions"
 files = ["apps/desktop/src/keybinds.rs"]
+
+[msg.38a045592e291a52]
+kind = "plain"
+src = "MyXterm can't put files into a pod, so nothing was uploaded."
+files = ["apps/desktop/src/paste_upload.rs"]
 
 [msg.38aa1fd4a8c13193]
 kind = "plain"
@@ -6668,6 +6748,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = "{expected}  (known_hosts line {line})"
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.3cf0607ce62b3620]
+kind = "plain"
+src = "kubectl failed."
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.3d0670d9fba3778a]
 kind = "safety"
@@ -7163,6 +7248,11 @@ files = ["apps/desktop/src/admin.rs"]
 kind = "plain"
 src = "Nothing matches. Type user@host to connect."
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.40a88817f7be2641]
+kind = "plain"
+src = "Restart the pod “{name}”?"
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.40b002abaac7e566]
 kind = "plain"
@@ -7783,6 +7873,12 @@ kind = "safety"
 src = "Your copy is not written through a changed path; it stays on this computer."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.468a4ac7e73bc001]
+kind = "plain"
+ctx = "button: delete a pod, asks first"
+src = "Delete…"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.4691a75f4a9cccc9]
 kind = "plain"
 src = "The session has ended: reconnect first"
@@ -7798,6 +7894,11 @@ files = ["apps/desktop/src/about.rs"]
 kind = "plain"
 src = "Right"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.46a1160b7fff309f]
+kind = "plain"
+src = "Kubernetes pods"
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.46a51f9cdf069025]
 kind = "plain"
@@ -7819,6 +7920,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "Type the secret access key first."
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.46bfb445ed4ec4a4]
+kind = "plain"
+src = "Show pods"
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.46c79e85af4e19f9]
 kind = "plain"
@@ -9627,6 +9733,11 @@ ctx = "updates page"
 src = "Status"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.55c2fe1c77664e51]
+kind = "plain"
+src = "A namespace that isn't listed: type its name."
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.55c5ee0818b97fe0]
 kind = "plain"
 src = "Send BREAK in the tab; 250 ms default"
@@ -9773,6 +9884,12 @@ files = ["apps/desktop/src/last_view.rs"]
 kind = "plain"
 src = "This client was added without a program: no configuration to show."
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.56c120302b49f86b]
+kind = "plain"
+ctx = "button: restart a pod, asks first"
+src = "Restart…"
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.56cda2cdf772ace0]
 kind = "plain"
@@ -11968,6 +12085,12 @@ ctx = "updates page"
 src = "Settings"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.6b2fc123a636c1c6]
+kind = "plain"
+ctx = "a container of a pod"
+src = "not ready"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.6b3f9ac23f21aef5]
 kind = "plain"
 ctx = "setting search words"
@@ -12088,6 +12211,11 @@ ctx = "reconnect bar"
 src = "Not automatic: it never signed in here."
 files = ["apps/desktop/src/auto_reconnect.rs"]
 
+[msg.6c9bd04de7d320c6]
+kind = "plain"
+src = "Use kubectl on this computer"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.6c9ff9956a382a35]
 kind = "plain"
 src = "Edit session"
@@ -12139,6 +12267,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Agent's description (unverified)"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.6d04efdda40992d8]
+kind = "plain"
+src = "All namespaces"
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.6d0af63f2a7bd2b4]
 kind = "plain"
@@ -12624,6 +12757,11 @@ kind = "safety"
 src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
 files = ["apps/desktop/src/session_editor/code.rs"]
 
+[msg.716f3cdbd91d416f]
+kind = "plain"
+src = "Kubernetes: choose a cluster"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.7171e68082296747]
 kind = "plain"
 src = "This terminal reconnected by itself. Take it back first: press Enter in it."
@@ -12838,6 +12976,11 @@ kind = "plain"
 src = "Enter: close this tab"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.73ba5901194ff9eb]
+kind = "plain"
+src = "The cluster wants a new sign-in."
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.73bb131acffff552]
 kind = "plain"
 src = "Open in Commander"
@@ -13021,6 +13164,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "It would be protected less: {what}."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.7519c151a5e6c1b8]
+kind = "plain"
+src = "This tab shows the log of the container “{container}” of the pod {name}, in the cluster of the context “{context}”, as it grows. Ctrl+C ends it."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.7521bbff4a1f5d3e]
 kind = "plain"
@@ -14722,6 +14870,12 @@ kind = "button"
 src = "Continue although the canary failed"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.83efb91b496083b0]
+kind = "plain"
+ctx = "a cluster"
+src = "Not PROD"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.83f41e5cd7223022]
 kind = "plain"
 src = "answers on port {port} ({ms} ms)"
@@ -14815,6 +14969,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "environment variable {name}: with the system OpenSSH the value can't contain a double quote, a backslash, % or {variable}; turn on the built-in SSH engine in Advanced SSH"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.8498aaaea249713d]
+kind = "plain"
+src = "kubectl's current context"
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.84a59eec31b98f50]
 kind = "plain"
@@ -14929,6 +15088,11 @@ kind = "plain"
 ctx = "why a backup was made"
 src = "Before an import"
 files = ["apps/desktop/src/backup_page.rs"]
+
+[msg.85dc7f9c970f603b]
+kind = "plain"
+src = "It belongs to {owner}, which decides whether a new one is started. Its logs go with it."
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.85dd5f00f8c080d3]
 kind = "plain"
@@ -15376,6 +15540,11 @@ files = ["apps/desktop/src/tab_window.rs"]
 kind = "plain"
 src = "Fonts you added"
 files = ["apps/desktop/src/data_page.rs"]
+
+[msg.8a7abe82374e6e42]
+kind = "plain"
+src = "This account may not do that."
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.8a8a99bff66b39d4]
 kind = "plain"
@@ -16217,6 +16386,11 @@ ctx = "session field"
 src = "Proxy port"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.922f9ccff1956d40]
+kind = "plain"
+src = "This host has no kubectl."
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.923fbc2c28b4d5d2]
 kind = "plain"
 src = "Requests from this agent on this host appear here."
@@ -16316,6 +16490,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "Continue without NLA anyway"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.93c3e469387dbbd8]
+kind = "plain"
+src = "There are no pods."
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.93d8b6f034f92b0f]
 kind = "button"
@@ -16544,6 +16723,11 @@ files = ["apps/desktop/src/admin_launch.rs"]
 kind = "plain"
 src = "Opens in vncviewer (TigerVNC) or Remmina if installed, unless “Open in” or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.956beb62f01056e2]
+kind = "plain"
+src = "Kubernetes: choose a namespace"
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.9571ebad0c9f7931]
 kind = "plain"
@@ -17318,6 +17502,11 @@ ctx = "agents page"
 src = "Review…"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.9c5d4bb467cd5779]
+kind = "plain"
+src = "Kubernetes pods…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.9c662f2e60b1d3aa]
 kind = "plain"
 src = "{shown}; and {more} more"
@@ -18069,6 +18258,11 @@ kind = "plain"
 src = "it isn't a files session"
 files = ["apps/desktop/src/ftp_conn.rs"]
 
+[msg.a3270a01932581f7]
+kind = "plain"
+src = "Delete the pod “{name}”?"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.a32d19f474527b4a]
 kind = "plain"
 src = "Both"
@@ -18569,7 +18763,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 ctx = "containers of a host"
 src = "Refresh"
-files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/tailnet_view.rs", "apps/desktop/src/virt_view.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/kube_view.rs", "apps/desktop/src/tailnet_view.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.a74dba490568be63]
 kind = "plain"
@@ -19447,6 +19641,12 @@ kind = "plain"
 src = "{version} is ready and installs when you quit."
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.af316a05936feaf2]
+kind = "button"
+ctx = "button: {name} is a pod"
+src = "Restart {name}"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.af36e4149d9dfdfe]
 kind = "plain"
 src = "Files isn't connected"
@@ -19950,6 +20150,11 @@ src_one = "{n} of {total} selected"
 src_other = "{n} of {total} selected"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.b3ca3d26b7706409]
+kind = "plain"
+src = "kubectl didn't answer."
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.b3d2bca9ac405df2]
 kind = "plain"
 src = "The server says: {realm}"
@@ -20283,6 +20488,11 @@ src_one = "{n} unsupported setting not applied"
 src_other = "{n} unsupported settings not applied"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.b62fce700d765afc]
+kind = "plain"
+src = "through kubectl on this computer"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.b6414e108ad72f03]
 kind = "plain"
 src = "PROD tabs don't paste with a right click. Ctrl with a right click still opens the menu. Settings > Terminal changes this at any time."
@@ -20401,6 +20611,11 @@ kind = "button"
 ctx = "conflict card"
 src = "Newer only"
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
+
+[msg.b7b7ba0af54e64b8]
+kind = "plain"
+src = "Kubernetes restarts a pod by deleting it: {owner} starts a new one in its place, with empty temporary files. Programs that use it lose their connection."
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.b7be7438c13bc5f1]
 kind = "plain"
@@ -20537,6 +20752,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "As in Settings"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.b90376c0f3b80b8f]
+kind = "plain"
+src = "Nothing starts it again: it is gone for good, its logs too."
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.b91b5ee1e9f4d90a]
 kind = "plain"
@@ -20854,6 +21074,12 @@ kind = "plain"
 src = "Not everything in these folders is shown, so they can't be compared."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.bbbe31a21d47a24a]
+kind = "button"
+ctx = "button: {name} is a pod"
+src = "Delete {name}"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.bbc3afed5d915704]
 kind = "safety"
 src = "Couldn't save the trusted certificate: {e}"
@@ -20991,6 +21217,11 @@ ctx = "menu title"
 src = "Pane"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.bce6232f8715f8d0]
+kind = "plain"
+src = "a pod is opened from the list of pods"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.bce6aa2f7f71088d]
 kind = "plain"
 ctx = "edit state"
@@ -21117,6 +21348,11 @@ files = ["apps/desktop/src/keybinds.rs"]
 kind = "plain"
 src = "Couldn't read {dir}: {e}"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.bdf71a6010bfb89b]
+kind = "plain"
+src = "kubectl has no contexts: its settings (~/.kube/config) name no cluster."
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.be01f1169bdb5079]
 kind = "plain"
@@ -21365,6 +21601,11 @@ kind = "plain"
 ctx = "strip plate"
 src = "Bell"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.c03277ac1a125f4b]
+kind = "plain"
+src = "This tab is inside the container “{container}” of the pod {name}, in the cluster of the context “{context}”. Commands run as the container's own user, often root."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.c033d90d8e7334b3]
 kind = "safety"
@@ -22320,6 +22561,11 @@ kind = "safety"
 src = "To remember it for plain FTP, tick that it may be sent unencrypted, or untick Remember."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.c8432cd2c41888e8]
+kind = "plain"
+src = "Asking kubectl…"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.c85074698bad9d68]
 kind = "plain"
 src = "{path} has no labels."
@@ -22748,6 +22994,11 @@ kind = "plain"
 src_one = "Saved template “{name}”. Left out: {n} unsaved host (save it as a session to keep it)."
 src_other = "Saved template “{name}”. Left out: {n} unsaved hosts (save it as a session to keep it)."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.cbdfeb8682e1c5c0]
+kind = "plain"
+src = "open it again from the list of pods"
+files = ["apps/desktop/src/reconnect.rs"]
 
 [msg.cbfb49a82c216753]
 kind = "plain"
@@ -23833,7 +24084,7 @@ files = ["apps/desktop/src/import_view.rs"]
 [msg.d4b66c1fb35eb85b]
 kind = "plain"
 src = "This host doesn't run commands beside the terminal."
-files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/tmux_view.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/kube_view.rs", "apps/desktop/src/tmux_view.rs"]
 
 [msg.d4bad45483d74253]
 kind = "plain"
@@ -23855,6 +24106,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "Message from the program: “{text}”"
 files = ["apps/desktop/src/pane_alerts.rs"]
+
+[msg.d4d827b86f64fddc]
+kind = "plain"
+src = "This pod is gone. Look at the list again."
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.d4dccb484039cdbe]
 kind = "safety"
@@ -24499,6 +24755,11 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "plain"
 src = "telnet host is required"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.dafa04865b9028ef]
+kind = "plain"
+src = "An account that sees one namespace only: choose it with “Namespace…”."
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.db102e8aed2ef287]
 kind = "plain"
@@ -25205,6 +25466,11 @@ ctx = "tunnel form"
 src = "Target"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.e18016946879fdb7]
+kind = "plain"
+src = "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.e195dd6e8570d94f]
 kind = "plain"
 src = "Where MyXterm keeps its files"
@@ -25492,6 +25758,11 @@ kind = "safety"
 src_one = "Removed {n} line; the previous file is kept next to it with .old added to its name. A host with no other entry left is offered as a first use on its next connection."
 src_other = "Removed {n} lines; the previous file is kept next to it with .old added to its name. A host with no other entry left is offered as a first use on its next connection."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.e3f39b753c20278e]
+kind = "plain"
+src = "{name} in “{context}” wasn't deleted. {why}"
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.e3f8f3255421913c]
 kind = "plain"
@@ -25862,6 +26133,11 @@ kind = "button"
 ctx = "workspace row"
 src = "Delete…"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.e6d1462e85177f14]
+kind = "plain"
+src = "The cluster doesn't answer."
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.e6d2b358a29a5a0d]
 kind = "button"
@@ -27815,6 +28091,11 @@ ctx = "card button"
 src = "Cancel"
 files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/folders.rs", "apps/desktop/src/rdp_view/gateway.rs", "apps/desktop/src/vnc_view.rs"]
 
+[msg.f733fa922135f062]
+kind = "plain"
+src = "Clusters…"
+files = ["apps/desktop/src/kube_view.rs"]
+
 [msg.f7365649ebaefe2f]
 kind = "plain"
 ctx = "open all notes"
@@ -28293,6 +28574,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Off: the system ssh in the terminal. Windows OpenSSH can't share the connection, so Files signs in again."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.fb0b56a1a886c967]
+kind = "plain"
+src = "Use kubectl on {host}"
+files = ["apps/desktop/src/kube_view.rs"]
 
 [msg.fb1429bb852060bc]
 kind = "plain"

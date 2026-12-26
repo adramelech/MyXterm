@@ -13,7 +13,7 @@ use crate::text_input::{InputEvent, TextInput};
 use futures::future::{Either, select};
 use gpui::{EventEmitter, ScrollStrategy, UniformListScrollHandle};
 use myxterm_containers::{
-    Act, Answer, Container, Done, Engine, Found, Place, State, Trouble, What,
+    Act, Answer, Container, Done, Engine, Found, Inside, MAX_ANSWER, Place, State, Trouble, What,
 };
 use myxterm_files::Channels;
 use std::sync::Arc;
@@ -114,6 +114,11 @@ pub(super) struct Panel {
     _ask: gpui::Task<()>,
 }
 
+/// The button of a container and of a pod's container.
+pub(super) fn show_logs() -> &'static str {
+    tr!("Show logs")
+}
+
 impl EventEmitter<PanelEvent> for Panel {}
 
 impl Focusable for Panel {
@@ -127,9 +132,10 @@ impl Focusable for Panel {
 }
 
 /// What `command` printed on the host.
-async fn say(
+pub(super) async fn say(
     link: Arc<dyn Channels>,
     command: String,
+    most: usize,
     within: Duration,
     exec: gpui::BackgroundExecutor,
 ) -> Result<Vec<u8>, String> {
@@ -138,7 +144,7 @@ async fn say(
         let io = link.open_exec(command).await?;
         let mut out = Vec::new();
         // One byte more than is read tells the parser that there was more.
-        io.take(myxterm_containers::MAX_ANSWER as u64 + 1)
+        io.take(most as u64 + 1)
             .read_to_end(&mut out)
             .await
             .map_err(|e| e.to_string())?;
@@ -230,6 +236,7 @@ impl Panel {
         let asked = cx.background_spawn(say(
             self.link.clone(),
             myxterm_containers::LIST.to_owned(),
+            MAX_ANSWER,
             ANSWER,
             cx.background_executor().clone(),
         ));
@@ -302,8 +309,7 @@ impl Panel {
             return;
         };
         let place = |what| Place {
-            engine: c.engine,
-            id: c.id.clone(),
+            inside: Inside::Engine(c.engine, c.id.clone()),
             name: c.name.clone(),
             what,
         };
@@ -330,6 +336,7 @@ impl Panel {
         let look = cx.background_spawn(say(
             self.link.clone(),
             myxterm_containers::look(c.engine, &c.id),
+            MAX_ANSWER,
             ANSWER,
             cx.background_executor().clone(),
         ));
@@ -646,7 +653,7 @@ impl Panel {
         let button = |p: Press, cx: &mut Context<Self>| {
             let (id, label, kind) = match p {
                 Press::Shell => ("containers-shell", tr!("Open a shell"), ButtonKind::Primary),
-                Press::Logs => ("containers-logs", tr!("Show logs"), ButtonKind::Secondary),
+                Press::Logs => ("containers-logs", show_logs(), ButtonKind::Secondary),
                 Press::Start => (
                     "containers-start",
                     tr!(
@@ -943,7 +950,7 @@ impl Render for Panel {
 }
 
 impl Workspace {
-    fn containers_link(&self, pane: &Pane) -> Option<Arc<dyn Channels>> {
+    pub(super) fn containers_link(&self, pane: &Pane) -> Option<Arc<dyn Channels>> {
         #[cfg(test)]
         if let Some(f) = &self.containers_fake {
             return Some(f.clone());
@@ -1042,7 +1049,7 @@ impl Workspace {
     }
 
     /// A new tab in the container, on the connection of the pane showing `view`.
-    fn open_container(
+    pub(super) fn open_container(
         &mut self,
         view: &Entity<TerminalView>,
         place: Place,
@@ -1070,6 +1077,7 @@ impl Workspace {
         let ran = cx.background_spawn(say(
             link,
             myxterm_containers::act(act, container.engine, &container.id),
+            MAX_ANSWER,
             ACT,
             cx.background_executor().clone(),
         ));

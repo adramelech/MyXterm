@@ -10,8 +10,7 @@ fn id(s: &str) -> Id {
 
 fn place(what: What) -> Place {
     Place {
-        engine: Engine::Podman,
-        id: id(A),
+        inside: Inside::Engine(Engine::Podman, id(A)),
         name: "web".into(),
         what,
     }
@@ -337,7 +336,7 @@ mod sh {
                 Done::Not(Trouble::Elsewhere(env.1.into()))
             );
             let shell = Place {
-                engine: Engine::Docker,
+                inside: Inside::Engine(Engine::Docker, id(A)),
                 ..place(What::Shell)
             };
             let said = both.run(&shell.command(), &[env]);

@@ -143,6 +143,10 @@ fn search_words(id: &str) -> Option<&'static str> {
             "sftp scp ftp upload download transfer browser"
         ),
         "a-creds" => tr!(ctx = "palette search words", "password login secret vault"),
+        "a-kube" => tr!(
+            ctx = "palette search words",
+            "k8s kubectl cluster containers"
+        ),
         "a-virt" => tr!(
             ctx = "palette search words",
             "pve hypervisor vm lxc start stop"
@@ -995,6 +999,13 @@ pub fn commands() -> Vec<Cmd> {
             HostContainers
         ),
         // Palette only: the Tools menu is full.
+        p!(
+            "a-kube",
+            TOOLS,
+            "dev-container",
+            tr!("Kubernetes pods\u{2026}"),
+            KubePods
+        ),
         p!(
             "a-virt",
             TOOLS,

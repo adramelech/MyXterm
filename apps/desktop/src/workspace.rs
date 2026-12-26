@@ -134,6 +134,8 @@ mod external_tools;
 mod folder_menu;
 #[path = "ftp_open.rs"]
 mod ftp_open;
+#[path = "kube_view.rs"]
+mod kube_view;
 // Each of the lists on it can be left out of a build.
 #[allow(dead_code)]
 #[path = "list_sheet.rs"]
@@ -249,6 +251,8 @@ struct Pane {
     member: Member,
     /// The pane's PROD / ADMIN class when the workspace last looked: a class that rises takes a member out.
     guard: Guard,
+    /// It is in a pod of a cluster that counts as production: PROD, whatever its session says (CONT-001).
+    prod_cluster: bool,
 }
 
 impl Pane {
@@ -688,6 +692,7 @@ impl Tab {
             Tab::Terminal(t) => match t.pane().view.read(cx).identity() {
                 Identity::Local { .. } => kind_icon(Kind::Local),
                 Identity::Ssh(t) if t.container.is_some() => "dev-container",
+                Identity::Pod { .. } => "dev-container",
                 Identity::Ssh(_) => kind_icon(Kind::Ssh),
                 Identity::Serial { .. } => kind_icon(Kind::Serial),
                 Identity::Telnet { .. } => kind_icon(Kind::Telnet),
@@ -1210,6 +1215,8 @@ pub struct Workspace {
     home_focus: FocusHandle,
     /// The two host search fields (sidebar, Hosts page) edit one filter, `filter` (R2 #12).
     saved_searches: Vec<String>,
+    /// The Kubernetes contexts the user marked as production (CONT-001).
+    prod_clusters: Vec<String>,
     side_filter: Entity<TextInput>,
     home_filter: Entity<TextInput>,
     selected: Option<String>,
@@ -1740,6 +1747,7 @@ impl Workspace {
             filter_focus: side_filter.focus_handle(cx),
             home_focus: home_filter.focus_handle(cx),
             saved_searches: saved_search::checked(&settings.saved_searches),
+            prod_clusters: kube_view::checked_marks(&settings.prod_clusters),
             side_filter: side_filter.clone(),
             home_filter: home_filter.clone(),
             selected: None,
@@ -3377,8 +3385,14 @@ impl Workspace {
             .push(cx.observe_release(&view, move |ws, _, cx| ws.auto_released(pane_id, cx)));
         // The reconnect bar re-opens this session id, never one inferred later (SSH-012). Whether the session is PROD
         // is not fixed here: `sync_safety` re-derives it whenever saved sessions or labels change (BUG-072).
-        let prod = self.session_is_prod(session.as_deref());
-        let env = self.session_env(session.as_deref());
+        let prod_cluster = (view.read(cx).identity().container())
+            .and_then(|p| p.pod())
+            .is_some_and(|p| p.prod);
+        let prod = prod_cluster || self.session_is_prod(session.as_deref());
+        let env = match prod_cluster {
+            true => Some("prod".into()),
+            false => self.session_env(session.as_deref()),
+        };
         let colours = self.session_colours(session.as_deref());
         let options = self.session_options(session.as_deref());
         view.update(cx, |v, cx| {
@@ -3422,6 +3436,7 @@ impl Workspace {
             auto_dock,
             member: Member::IDLE,
             guard,
+            prod_cluster,
         }
     }
 
@@ -3574,7 +3589,16 @@ impl Workspace {
 
     /// Whether pane `p` is PROD: its saved session's environment as it is now.
     fn pane_is_prod(&self, p: &Pane) -> bool {
-        self.session_is_prod(p.session.as_deref())
+        p.prod_cluster || self.session_is_prod(p.session.as_deref())
+    }
+
+    /// The environment of pane `p`: its saved session's, or PROD for a pod of a production cluster.
+    fn pane_env(&self, p: &Pane) -> Option<String> {
+        if p.prod_cluster {
+            Some("prod".into())
+        } else {
+            self.session_env(p.session.as_deref())
+        }
     }
 
     /// Whether pane `p` is an elevated local shell (issue #360): its own token says so, read when it started.
@@ -4010,6 +4034,10 @@ impl Workspace {
                 let cmd = launch.clone();
                 self.new_pane(cmd, identity, session, window, cx)
             }
+            // By now another pod may have the name; only the list asks for its UID.
+            Identity::Pod { .. } => Err(std::io::Error::other(tr!(
+                "a pod is opened from the list of pods"
+            ))),
             // A serial port can only be opened once.
             Identity::Serial { port, .. } => Err(std::io::Error::new(
                 std::io::ErrorKind::ResourceBusy,
@@ -4121,6 +4149,11 @@ impl Workspace {
             }
             Identity::Local { .. } => self.local_pane_command(session.as_deref()),
             Identity::Mosh { launch, .. } => launch.clone(),
+            Identity::Pod { .. } => {
+                self.banner = Some(tr!("Open the pod again from the list of pods.").to_owned());
+                cx.notify();
+                return;
+            }
             Identity::Serial { .. } => {
                 self.banner = Some(tr!("A serial port can only be open in one tab.").to_owned());
                 cx.notify();
@@ -4167,6 +4200,11 @@ impl Workspace {
                 address: format!("{label} (mosh)"),
                 jump: None,
             }),
+            Identity::Pod { place } => Some(Remote {
+                name: connect::container_words(place),
+                address: format!("{} (kubectl)", place.name),
+                jump: None,
+            }),
             Identity::Telnet { host, port, via } => Some(Remote {
                 name: saved.unwrap_or_else(|| host.clone()),
                 address: if *port == myxterm_sessions::TELNET_PORT {
@@ -4184,7 +4222,7 @@ impl Workspace {
         };
         LivePane {
             remote,
-            env: self.session_env(p.session.as_deref()),
+            env: self.pane_env(p),
             admin: self.pane_is_admin(p, cx),
         }
     }
@@ -6338,11 +6376,7 @@ impl Workspace {
     /// carries PROD in the tab bar (PREMIUM_R3 T2). The status bar keeps the focused pane's (where keys go).
     fn tab_env(&self, tab: &Tab, cx: &App) -> Option<String> {
         match tab {
-            Tab::Terminal(t) => most_severe_env(
-                t.panes
-                    .iter()
-                    .map(|p| self.session_env(p.session.as_deref())),
-            ),
+            Tab::Terminal(t) => most_severe_env(t.panes.iter().map(|p| self.pane_env(p))),
             Tab::Commander(v) => v.read(cx).environment(),
             Tab::Preview(v) => v.read(cx).environment(),
             Tab::Rdp(v) => v.read(cx).environment(),
@@ -6581,7 +6615,7 @@ impl Workspace {
             .map(|i| {
                 let p = &t.panes[i];
                 let env = self
-                    .session_env(p.session.as_deref())
+                    .pane_env(p)
                     .map(|e| format!(" · {}", e.to_uppercase()))
                     .unwrap_or_default();
                 let what = p.view.read(cx).identity().default_title();
@@ -7534,7 +7568,7 @@ impl Workspace {
                     door = Some(t.pane().view.entity_id());
                 }
                 let (cols, rows) = v.grid_size();
-                let focused_env = self.session_env(t.pane().session.as_deref());
+                let focused_env = self.pane_env(t.pane());
                 match v.identity() {
                     Identity::Local { shell } => {
                         // ENV_COLOUR_R1 §5.2: no LOCAL plate here; the identity strip already says it. ADMIN is
@@ -7576,6 +7610,14 @@ impl Workspace {
                             left = left.child(env_plate(&env, true));
                         }
                         left = left.child(mono_cut(label.clone())).child("MOSH"); // l10n: not-ui protocol name
+                    }
+                    Identity::Pod { place } => {
+                        if let Some(env) = focused_env.clone() {
+                            left = left.child(env_plate(&env, true));
+                        }
+                        left = left
+                            .child(mono_cut(connect::container_words(place)))
+                            .child(place.plate());
                     }
                 }
                 left = left.child(
@@ -8056,6 +8098,7 @@ impl Workspace {
             .on_action(
                 cx.listener(|ws, _: &HostContainers, window, cx| ws.open_containers(window, cx)),
             )
+            .on_action(cx.listener(|ws, _: &KubePods, window, cx| ws.open_kube(window, cx)))
             .on_action(
                 cx.listener(|ws, _: &TailnetDevices, window, cx| ws.open_tailnet(window, cx)),
             )
@@ -10828,6 +10871,7 @@ impl Workspace {
             logging: self.log_settings.clone(),
             collapsed_folders: self.tree.collapsed_for_settings(),
             saved_searches: self.saved_searches.clone(),
+            prod_clusters: self.prod_clusters.clone(),
             lock_arrangement: self.tree.locked,
             show_ssh_config: self.tree.show_ssh_config,
             rdp_client: self.rdp_client,
@@ -11402,19 +11446,19 @@ impl Workspace {
         match entry {
             Some(e) => (
                 match inside {
-                    Some(p) => format!("{}+{}", e.id, p.id.short()).into(),
+                    Some(p) => format!("{}+{}", e.id, p.short_id()).into(),
                     None => e.id.as_str().into(),
                 },
                 match inside {
                     Some(p) => format!("{} \u{203a} {}", e.name, p.name).into(),
                     None => e.name.as_str().into(),
                 },
-                self.session_is_prod(Some(&e.id)),
+                view.read(cx).link().prod() || self.session_is_prod(Some(&e.id)),
             ),
             None => (
                 format!("pane-{}", view.entity_id()).into(),
                 view.read(cx).title().into(),
-                false,
+                view.read(cx).link().prod(),
             ),
         }
     }
@@ -12448,7 +12492,7 @@ impl Workspace {
                     Some(Why::Prod) => (
                         not_receiving_plate(Some(
                             &self
-                                .session_env(p.session.as_deref())
+                                .pane_env(p)
                                 .map(|e| env_label(&e))
                                 .unwrap_or_else(|| "PROD".into()), // l10n: not-ui the PROD plate's word
                         )),
@@ -13616,7 +13660,8 @@ impl Workspace {
             match tab {
                 Tab::Terminal(t) => {
                     for p in &t.panes {
-                        let Some(id) = p.session.as_deref() else {
+                        // A pod of a production cluster stays PROD whatever becomes of its host's session.
+                        let Some(id) = p.session.as_deref().filter(|_| !p.prod_cluster) else {
                             continue;
                         };
                         let bound = {
@@ -16438,6 +16483,7 @@ mod mouse_focus_ui_tests {
                     auto_dock: false,
                     member: Member::IDLE,
                     guard: Guard::None,
+                    prod_cluster: false,
                 }
             };
             let a = pane(b"", cx);
@@ -16536,6 +16582,7 @@ mod update_disclosure_ui_tests {
                 auto_dock: false,
                 member: Member::IDLE,
                 guard: Guard::None,
+                prod_cluster: false,
             };
             ws.push_tab(MAIN_STRIP, Tab::Terminal(TermTab::single(pane, cx)));
             let i = ws.tabs.len() - 1;
@@ -16713,6 +16760,7 @@ mod scrollbar_ui_tests {
                 auto_dock: false,
                 member: Member::IDLE,
                 guard: Guard::None,
+                prod_cluster: false,
             };
             ws.push_tab(MAIN_STRIP, Tab::Terminal(TermTab::single(pane, cx)));
             let i = ws.tabs.len() - 1;
@@ -17031,6 +17079,7 @@ pub(crate) mod close_guard_ui_tests {
             auto_dock: false,
             member: Member::IDLE,
             guard: Guard::None,
+            prod_cluster: false,
         };
         let tab = TermTab::single(pane, cx);
         let key = tab.uid;

@@ -112,6 +112,7 @@ fn own_child(cx: &mut TestAppContext) {
             auto_dock: false,
             member: Member::IDLE,
             guard: Guard::None,
+            prod_cluster: false,
         });
         cx.notify();
     });
@@ -324,8 +325,10 @@ fn none_child(cx: &mut TestAppContext) {
     let host = FakeHost::new(cx);
     ws.update_in(cx, |ws, window, cx| {
         let place = myxterm_containers::Place {
-            engine: myxterm_containers::Engine::Docker,
-            id: myxterm_containers::Id::new(&"a".repeat(64)).expect("id"),
+            inside: myxterm_containers::Inside::Engine(
+                myxterm_containers::Engine::Docker,
+                myxterm_containers::Id::new(&"a".repeat(64)).expect("id"),
+            ),
             name: "nginx".into(),
             what: myxterm_containers::What::Shell,
         };
