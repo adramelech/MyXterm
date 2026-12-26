@@ -9777,6 +9777,11 @@ src = "{engine} is set to manage another machine ({host}). Those containers aren
 tgt = "{engine} 被设置为管理另一台机器 ({host})。那些容器不在此主机上，因此未查询。"
 draft = "machine"
 
+[msg.5e617067511983e4]
+src = "A tunnel or a remote desktop here goes through a session with this id. It would go through this one."
+tgt = "此处有隧道或远程桌面使用具有此标识的会话。它将改为通过这个会话。"
+draft = "machine"
+
 [msg.5e6b341ff42016a1]
 ctx = "multi-input: why a pane does not receive (it is in a container of a host)"
 src = "container"

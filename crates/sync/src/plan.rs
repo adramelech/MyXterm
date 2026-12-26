@@ -131,6 +131,8 @@ pub enum Reason {
     ProxyCommand,
     /// The session it is tunnelled through isn't here.
     NoTunnel,
+    /// New, and a tunnel or a remote desktop here already goes through a session of this id.
+    Awaited,
     /// Deleted there; another session here is tunnelled through it.
     IsTunnel,
     /// Deleted there; it is PROD here, or has something that only this computer knows.
@@ -540,6 +542,12 @@ impl<'a> Gate<'a> {
         {
             out.push(Reason::NoTunnel);
         }
+        // One deleted here is judged against what it was; after a new connection nothing remembers it (S15).
+        let id = What::of(key).map_or("", |(_, id)| id);
+        let awaited = self.tunnels.contains_key(id) || tunnels(self.ctx, self.links, id) > 0;
+        if old.is_none() && awaited {
+            out.push(Reason::Awaited);
+        }
     }
 }
 
@@ -595,6 +603,7 @@ impl State {
         let mut notes = intake.notes;
         self.behind(&intake.met, &mut notes);
         let mut alike = 0;
+        self.name_odd(ctx.local);
         if self.first {
             alike = self.link(ctx.local, go.link);
         }
@@ -805,6 +814,40 @@ impl State {
         });
     }
 
+    /// Sessions from an import have ids made of names (`putty:Office/router 1`). In the folder they get one that fits
+    /// everywhere, the same on every computer that imported the same file.
+    pub(crate) fn name_odd(&mut self, local: &Local) {
+        let via = local
+            .sessions
+            .iter()
+            .filter_map(|e| e.desktop.tunnel_via.as_deref());
+        let odd: BTreeSet<&str> = (local.sessions.iter().map(|e| e.id.as_str()))
+            .chain(via.filter(|v| !v.is_empty()))
+            .filter(|id| item::id_ok(id).is_err() && !self.links.contains_key(*id))
+            .collect();
+        if odd.is_empty() {
+            return;
+        }
+        let mut taken: BTreeSet<String> = (local.sessions.iter())
+            .map(|e| item::shared(&self.links, &e.id).to_owned())
+            .collect();
+        for id in odd {
+            let free = (0..).find_map(|n: usize| {
+                let seed = if n == 0 {
+                    id.to_owned()
+                } else {
+                    format!("{id}\n{n}")
+                };
+                let made = format!("s-sync-{}", &crate::sha(seed.as_bytes())[..16]);
+                (!taken.contains(&made)).then_some(made)
+            });
+            if let Some(made) = free {
+                taken.insert(made.clone());
+                self.links.insert(id.to_owned(), made);
+            }
+        }
+    }
+
     /// First connection: a session here and one in the folder that are the same get one id. Returns how many more have the
     /// same address and another name or folder; with `alike` those are linked too.
     fn link(&mut self, local: &Local, alike: bool) -> usize {
@@ -836,7 +879,9 @@ impl State {
             if let Some((What::Session, id)) = What::of(key)
                 && !self.waiting.contains_key(key)
             {
-                (ours.entry(address(&h.known)).or_default()).push((id, &h.known));
+                // Its own id: one that imports made is linked already.
+                let own = local.sessions.get(h.at).map_or(id, |e| e.id.as_str());
+                (ours.entry(address(&h.known)).or_default()).push((own, &h.known));
             }
         }
         let mut new = Vec::new();

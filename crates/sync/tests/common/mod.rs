@@ -155,6 +155,7 @@ pub struct Disk {
     pub no_save: Cell<bool>,
     pub backups: Cell<usize>,
     pub no_backup: Cell<bool>,
+    pub no_tunnels: Cell<bool>,
     /// Sessions the app was told go elsewhere now.
     pub rerouted: RefCell<Vec<String>>,
     /// Runs between the state's save and the stores' write: somebody edits just then.
@@ -201,8 +202,11 @@ impl Home for Disk {
     fn any_host(&self, c: &str) -> bool {
         self.open.borrow().iter().any(|o| o == c)
     }
-    fn tunnels(&self) -> BTreeMap<String, usize> {
-        self.tunnels.borrow().clone()
+    fn tunnels(&self) -> Result<BTreeMap<String, usize>, String> {
+        if self.no_tunnels.get() {
+            return Err("unreadable".into());
+        }
+        Ok(self.tunnels.borrow().clone())
     }
     fn secret(&self, id: &str) -> Result<Option<Secrets>, String> {
         Ok(self

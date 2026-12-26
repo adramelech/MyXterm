@@ -755,3 +755,78 @@ fn s12_a_key_that_could_not_be_saved_is_not_used() {
     b.pass();
     assert_eq!(b.notes("x").as_deref(), Some("still the old key"));
 }
+
+/// S15: after "stop and connect again" nothing remembers a session deleted here, but a tunnel may still name it.
+#[test]
+fn s15_a_new_session_that_something_here_already_goes_through_waits() {
+    let cloud = Cloud::default();
+    let (mut a, mut b) = Pc::pair(&cloud);
+    b.disk.tunnels.borrow_mut().insert("x".into(), 1);
+    b.edit(|l| {
+        let mut desk = ssh("v", "desk", "192.0.2.5");
+        desk.desktop.tunnel_via = Some("z".into());
+        l.sessions.push(desk);
+    });
+    a.edit(|l| {
+        l.sessions = vec![
+            ssh("x", "one", "203.0.113.1"),
+            ssh("z", "two", "203.0.113.2"),
+            ssh("n", "three", "203.0.113.3"),
+        ];
+    });
+    a.pass();
+    let r = b.pass();
+    assert_eq!(row(&r, X).reasons, [Reason::Awaited]);
+    assert_eq!(row(&r, "session:z").reasons, [Reason::Awaited]);
+    assert!(b.session("n").is_some(), "nothing names this one");
+}
+
+/// S16: "can't be read" is not "none": the pass stops, and a session with tunnels doesn't go away unasked.
+#[test]
+fn s16_unreadable_tunnels_stop_the_pass() {
+    let (_cloud, mut a, mut b) = pair_guarded();
+    a.edit(|l| l.sessions.retain(|e| e.id != "x"));
+    a.pass();
+    b.disk.no_tunnels.set(true);
+    assert!(matches!(b.try_pass(), Err(Trouble::Here(_))));
+    assert!(b.session("x").is_some());
+}
+
+/// S20: an import makes ids from names. Such sessions sync, and the same import on two computers stays one session.
+#[test]
+fn s20_imported_sessions_sync() {
+    let cloud = Cloud::default();
+    let (mut a, mut b) = Pc::pair(&cloud);
+    let odd = "putty:Office/router 1";
+    a.edit(|l| {
+        l.sessions = vec![
+            ssh(odd, "router 1", "192.0.2.1"),
+            ssh("moba:00ff", "db", "192.0.2.2"),
+        ];
+        let mut via = ssh("v", "desk", "192.0.2.5");
+        via.desktop.tunnel_via = Some(odd.into());
+        l.sessions.push(via);
+    });
+    b.edit(|l| l.sessions = vec![ssh(odd, "router 1", "192.0.2.1")]);
+    let r = a.pass();
+    assert_eq!(r.unfit, 0, "{r:?}");
+    for _ in 0..2 {
+        let r = b.pass();
+        for r in &r.rows {
+            b.take(r);
+        }
+        a.pass();
+    }
+    let count = |pc: &Pc| pc.disk.local.borrow().sessions.len();
+    assert_eq!((count(&a), count(&b)), (3, 3));
+    let desk = b.session("v").expect("desk");
+    assert_eq!(
+        desk.desktop.tunnel_via.as_deref(),
+        Some(odd),
+        "the one here"
+    );
+    a.edit_session(odd, |e| e.notes = Some("rack 4".into()));
+    a.pass();
+    b.pass();
+    assert_eq!(b.session(odd).expect("it").notes.as_deref(), Some("rack 4"));
+}

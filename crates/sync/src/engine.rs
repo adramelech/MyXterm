@@ -36,7 +36,7 @@ pub trait Home {
     /// Whether a saved credential may go to any host, or can't be read.
     fn any_host(&self, credential: &str) -> bool;
     /// How many tunnels of the Tunnels page go through each session here.
-    fn tunnels(&self) -> BTreeMap<String, usize>;
+    fn tunnels(&self) -> Result<BTreeMap<String, usize>, String>;
     fn secret(&self, id: &str) -> Result<Option<Secrets>, String>;
     fn keep_secret(&self, id: &str, s: &Secrets) -> Result<(), String>;
     fn forget_secret(&self, id: &str) -> Result<(), String>;
@@ -293,14 +293,18 @@ pub fn quiet(st: &State, objects: &[Object]) -> bool {
         })
 }
 
-fn with_ctx<T>(home: &dyn Home, local: &Local, f: impl FnOnce(&Ctx<'_>) -> T) -> T {
-    let tunnels = home.tunnels();
-    f(&Ctx {
+fn with_ctx<T>(
+    home: &dyn Home,
+    local: &Local,
+    f: impl FnOnce(&Ctx<'_>) -> T,
+) -> Result<T, Trouble> {
+    let tunnels = home.tunnels().map_err(Trouble::Here)?;
+    Ok(f(&Ctx {
         local,
         now: home.now(),
         any_host: &|c| home.any_host(c),
         tunnels: &tunnels,
-    })
+    }))
 }
 
 impl Sync {
@@ -324,6 +328,7 @@ impl Sync {
     /// Finishes what a crash has left open. Before anything else.
     fn settle(&mut self, home: &dyn Home) -> Result<Local, Trouble> {
         let local = home.local().map_err(Trouble::Here)?;
+        self.state.name_odd(&local);
         if self.state.intent.is_some() {
             let idx = local.index(&self.state.links);
             self.state.settle(&idx);
@@ -367,6 +372,7 @@ impl Sync {
         applied: Result<(), String>,
     ) -> Result<Report, Trouble> {
         let local = home.local().map_err(Trouble::Here)?;
+        self.state.name_odd(&local);
         if !p.changes.is_empty() {
             self.state.settle(&local.index(&self.state.links));
             home.save(&self.state).map_err(Trouble::Here)?;
@@ -384,7 +390,7 @@ impl Sync {
             notes: p.notes,
             missing: p.missing,
             left: p.left,
-            ..self.report(home, &local)
+            ..self.report(home, &local)?
         })
     }
 
@@ -431,7 +437,7 @@ impl Sync {
         home.save(&self.state).map_err(Trouble::Here)
     }
 
-    fn report(&self, home: &dyn Home, local: &Local) -> Report {
+    fn report(&self, home: &dyn Home, local: &Local) -> Result<Report, Trouble> {
         let st = &self.state;
         let idx = local.index(&st.links);
         let back: std::collections::HashMap<&str, &str> = st
@@ -439,7 +445,7 @@ impl Sync {
             .iter()
             .map(|(a, b)| (b.as_str(), a.as_str()))
             .collect();
-        let rows = with_ctx(home, local, |c| st.rows(c));
+        let rows = with_ctx(home, local, |c| st.rows(c))?;
         let waits = (rows.iter())
             .filter(|r| r.here && r.what == crate::item::What::Session)
             .filter_map(|r| {
@@ -448,7 +454,7 @@ impl Sync {
                 Some(((*back.get(id).unwrap_or(&id)).to_owned(), from))
             })
             .collect();
-        Report {
+        Ok(Report {
             rows,
             waits,
             computers: computers(st),
@@ -476,13 +482,13 @@ impl Sync {
                 })
                 .collect(),
             ..Report::default()
-        }
+        })
     }
 
     /// The report of the present state, without touching the folder.
     pub fn look(&self, home: &dyn Home) -> Result<Report, Trouble> {
         let local = home.local().map_err(Trouble::Here)?;
-        Ok(self.report(home, &local))
+        self.report(home, &local)
     }
 
     /// Takes in what is new and works out what may be applied. `rewrite`: the folder was emptied and the person wants this
@@ -506,13 +512,13 @@ impl Sync {
             read_files(&mut st, &objects, store, &self.keys, &mut intake).map_err(Trouble::Here)?;
         let taken = self.taken;
         let planned =
-            with_ctx(home, &local, |c| st.plan(intake, c, go, taken)).map_err(Trouble::Here)?;
+            with_ctx(home, &local, |c| st.plan(intake, c, go, taken))?.map_err(Trouble::Here)?;
         let ready = match planned {
             Planned::Ask(t) => {
                 return Ok(Begun::Ask(Box::new(Report {
                     ask: Some(t),
                     missing,
-                    ..self.report(home, &local)
+                    ..self.report(home, &local)?
                 })));
             }
             Planned::Ready(r) => r,
@@ -555,7 +561,7 @@ impl Sync {
                 left = l;
                 changes
             }
-        });
+        })?;
         let p = self.begin(home, st, changes, *step != Step::Unhide)?;
         Ok(Pending { left, ..p })
     }
@@ -588,7 +594,7 @@ impl Sync {
         let mut st = self.state.clone();
         let planned = with_ctx(home, &local, |c| {
             st.plan(Intake::default(), c, Go::default(), Tally::default())
-        });
+        })?;
         if let Planned::Ready(_) = planned.map_err(Trouble::Here)? {
             // Whatever could be taken now is found again by the next pass.
             st.intent = None;
@@ -842,7 +848,7 @@ impl Joining {
             link,
         };
         let intake = self.intake.clone();
-        let planned = with_ctx(home, &local, |c| st.plan(intake, c, go, Tally::default()));
+        let planned = with_ctx(home, &local, |c| st.plan(intake, c, go, Tally::default()))?;
         let Planned::Ready(r) = planned.map_err(Trouble::Here)? else {
             return Ok(Preview::default());
         };
@@ -853,7 +859,7 @@ impl Joining {
                     && !st.waiting.contains_key(*k)
             })
             .count();
-        let rows = with_ctx(home, &local, |c| st.rows(c));
+        let rows = with_ctx(home, &local, |c| st.rows(c))?;
         let differ = rows.iter().filter(|r| r.here).count();
         Ok(Preview {
             takes: r.took,
@@ -886,7 +892,7 @@ impl Joining {
         };
         let mut st = self.state;
         let intake = self.intake;
-        let planned = with_ctx(home, &local, |c| st.plan(intake, c, go, Tally::default()))
+        let planned = with_ctx(home, &local, |c| st.plan(intake, c, go, Tally::default()))?
             .map_err(Trouble::Here)?;
         let Planned::Ready(ready) = planned else {
             return Err(Trouble::Here("no plan".into()));

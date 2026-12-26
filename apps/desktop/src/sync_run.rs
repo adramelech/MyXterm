@@ -91,7 +91,8 @@ impl Job {
 /// An entry as an open tab was opened with it (M13).
 struct Bound {
     session: String,
-    entry: Entry,
+    /// `None`: the session was gone before anybody knew it would come back elsewhere, so the tab follows nothing.
+    entry: Option<Entry>,
     via: Option<Entry>,
 }
 
@@ -597,7 +598,9 @@ impl Workspace {
         if self.editor.is_some() {
             return Err("the session editor is open".into()); // l10n: not-ui it is tried again after the editor closes
         }
-        self.sync_bind(&ch.rerouted, cx);
+        // Also those that go away: one of the same id may come back and lead elsewhere (code review N6).
+        let gone = ch.sessions_gone();
+        self.sync_bind(&[&ch.rerouted[..], &gone].concat(), cx);
         let done = self.sync_write_stores(ch, cx);
         self.sync_safety(cx);
         self.syncs.saves = myxterm_paths::store::saves();
@@ -757,14 +760,12 @@ impl Workspace {
             if self.syncs.bound.contains_key(&view) {
                 continue;
             }
-            let Some(entry) = self.entry_by_id(&session).cloned() else {
-                continue;
-            };
-            let through = entry.desktop.tunnel_via.as_ref();
+            let entry = self.entry_by_id(&session).cloned();
+            let through = (entry.as_ref()).and_then(|e| e.desktop.tunnel_via.as_ref());
             if !ids.contains(&session) && !through.is_some_and(|t| ids.contains(t)) {
                 continue;
             }
-            let via = self.vnc_via(&entry).cloned();
+            let via = (entry.as_ref()).and_then(|e| self.vnc_via(e)).cloned();
             self.syncs.bound.insert(
                 view,
                 Bound {
@@ -812,11 +813,11 @@ impl Workspace {
         let Some(b) = self.syncs.bound.get(&view).filter(|b| b.session == id) else {
             return now.cloned();
         };
-        let now = now?;
+        let (now, then) = (now?, b.entry.as_ref()?);
         Some(Entry {
             name: now.name.clone(),
             environment: now.environment.clone(),
-            ..b.entry.clone()
+            ..then.clone()
         })
     }
 
@@ -828,9 +829,10 @@ impl Workspace {
         }
     }
 
-    /// The person edited session `id` here: open tabs follow it again.
+    /// The person edited session `id` here: open tabs follow it again, but not one that was opened with another session
+    /// of that id.
     pub(super) fn sync_unbind(&mut self, id: &str) {
-        self.syncs.bound.retain(|_, b| b.session != id);
+        (self.syncs.bound).retain(|_, b| b.session != id || b.entry.is_none());
     }
 
     /// The Sync page was opened: what came in before counts as seen (S2).

@@ -6918,6 +6918,8 @@ mod tests {
                 other => panic!("expected cancellation, got {other:?}"),
             }
         }
+        // Which of the two answers first is chance: they don't wait for each other.
+        cancelled.sort_unstable();
         assert_eq!(cancelled, vec![a, b]);
         let leftovers: Vec<_> = std::fs::read_dir(h.dir.join("remote"))
             .expect("ls")

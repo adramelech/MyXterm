@@ -9751,6 +9751,11 @@ kind = "plain"
 src = "{engine} is set to manage another machine ({host}). Those containers aren't on this host, so it wasn't asked."
 files = ["apps/desktop/src/containers_view.rs"]
 
+[msg.5e617067511983e4]
+kind = "safety"
+src = "A tunnel or a remote desktop here goes through a session with this id. It would go through this one."
+files = ["apps/desktop/src/sync_page.rs"]
+
 [msg.5e6b341ff42016a1]
 kind = "safety"
 ctx = "multi-input: why a pane does not receive (it is in a container of a host)"

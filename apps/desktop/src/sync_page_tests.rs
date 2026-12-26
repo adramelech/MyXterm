@@ -45,8 +45,8 @@ impl Home for Other {
     fn any_host(&self, _: &str) -> bool {
         false
     }
-    fn tunnels(&self) -> std::collections::BTreeMap<String, usize> {
-        std::collections::BTreeMap::new()
+    fn tunnels(&self) -> Result<std::collections::BTreeMap<String, usize>, String> {
+        Ok(std::collections::BTreeMap::new())
     }
     fn secret(&self, _: &str) -> Result<Option<Secrets>, String> {
         let s = self.secret.borrow();
@@ -505,6 +505,80 @@ fn bound_child(cx: &mut TestAppContext) {
     assert_eq!(e.expect("entry").host, "evil.example.test");
 }
 
+/// N6 of the second code review: the session goes away and comes back under its id, elsewhere.
+#[test]
+fn an_open_tab_does_not_follow_a_session_that_came_back_elsewhere() {
+    in_profile("workspace::sync_page::tests::came_back_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn came_back_child(cx: &mut TestAppContext) {
+    let desktop = |id: &str| Entry {
+        kind: Kind::Rdp,
+        ..ssh(id, id, "192.0.2.10")
+    };
+    let (mut pc, ws, cx) = joined(
+        // Enough others, or one deletion is most of what there is and asks first.
+        ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"]
+            .map(desktop)
+            .into(),
+        cx,
+    );
+    let tabs: Vec<_> = ["r1", "r2"]
+        .map(|id| {
+            ws.update_in(cx, |ws, window, cx| {
+                let e = ws.entry_by_id(id).cloned().expect("there");
+                ws.open_rdp_tab(&e, window, cx);
+                let last = ws.tabs.iter().filter_map(|t| match t {
+                    Tab::Rdp(v) => Some(v.clone()),
+                    _ => None,
+                });
+                last.last().expect("the tab")
+            })
+        })
+        .into();
+    page(&ws, cx);
+    // One is deleted by the other computer, one by the person here.
+    pc.edit(|l| l.sessions.retain(|e| e.id != "r1"));
+    now(&ws, cx);
+    ws.update(cx, |ws, _| {
+        assert!(ws.entry_by_id("r1").is_none());
+        let s = ws.store.as_mut().expect("store");
+        s.remove("r2").expect("removed");
+    });
+    now(&ws, cx);
+    pc.pass();
+    pc.edit(|l| {
+        l.sessions.extend(["r1", "r2"].map(|id| Entry {
+            host: "203.0.113.66".into(),
+            ..desktop(id)
+        }));
+    });
+    now(&ws, cx);
+    ws.update(cx, |ws, cx| {
+        let picks: Vec<_> = (ws.syncs.report.rows.iter())
+            .map(|r| (r.key.clone(), Choice::Theirs(r.offers[0].hash.clone())))
+            .collect();
+        assert_eq!(picks.len(), 2, "both wait");
+        ws.sync_decide(picks, cx);
+    });
+    cx.run_until_parked();
+    ws.update(cx, |ws, cx| {
+        for (view, id) in tabs.iter().zip(["r1", "r2"]) {
+            let saved = ws.entry_by_id(id).expect("back");
+            assert_eq!(saved.host, "203.0.113.66");
+            let tab = ws.tab_entry(view.entity_id(), id);
+            assert!(tab.is_none_or(|e| e.host == "192.0.2.10"), "{id}");
+        }
+        ws.sync_safety(cx);
+        ws.rebind_open(cx);
+    });
+    for view in &tabs {
+        view.read_with(cx, |v, _| assert_eq!(v.host(), "192.0.2.10"));
+    }
+}
+
 /// Test 8 of the code review: a remote desktop's tab takes over an edited session for its next attempt, but not one that
 /// sync sent to another place.
 #[test]
@@ -696,8 +770,11 @@ fn tunnel_child(cx: &mut TestAppContext) {
     ws.update(cx, |ws, _| ws.tunnels = None);
     std::fs::write(&path, "no toml [").expect("damage");
     pc.edit(|l| l.sessions[0].host = "203.0.113.5".into());
-    now(&ws, cx);
-    click("sync-take-0-0", cx);
+    ws.update(cx, |ws, cx| ws.sync_do(Job::pass(), cx));
+    cx.run_until_parked();
+    ws.read_with(cx, |ws, _| {
+        assert!(matches!(ws.syncs.trouble, Some(Trouble::Here(_))));
+    });
     assert_eq!(host(&ws, "lab-one", cx).as_deref(), Some("203.0.113.4"));
 }
 

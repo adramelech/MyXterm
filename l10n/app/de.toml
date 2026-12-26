@@ -9881,6 +9881,11 @@ src = "{engine} is set to manage another machine ({host}). Those containers aren
 tgt = "{engine} ist auf einen anderen Rechner eingestellt ({host}). Diese Container sind nicht auf diesem Host, darum wurde nicht gefragt."
 draft = "machine"
 
+[msg.5e617067511983e4]
+src = "A tunnel or a remote desktop here goes through a session with this id. It would go through this one."
+tgt = "Ein Tunnel oder ein Remotedesktop hier läuft über eine Sitzung mit dieser Kennung. Er liefe dann über diese."
+draft = "machine"
+
 [msg.5e6b341ff42016a1]
 ctx = "multi-input: why a pane does not receive (it is in a container of a host)"
 src = "container"

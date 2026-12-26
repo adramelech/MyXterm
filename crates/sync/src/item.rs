@@ -376,7 +376,7 @@ fn target_ok(s: &str, spaces: bool, what: &'static str) -> Result<(), Unfit> {
 }
 
 /// An id as MyXterm makes them. One from a file may end up in a file's name or a log one day.
-fn id_ok(id: &str) -> Result<(), Unfit> {
+pub(crate) fn id_ok(id: &str) -> Result<(), Unfit> {
     let fine = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-');
     if id.is_empty() || id.len() > 64 || id.starts_with(['-', '.']) || !id.bytes().all(fine) {
         return Err(Unfit::Invalid("id"));
@@ -432,11 +432,7 @@ fn check(e: &Entry) -> Result<(), Unfit> {
         return Err(Unfit::Invalid("S3"));
     }
     text_ok(e.ftp.folder.as_deref().unwrap_or(""), 4096, "FTP folder")?;
-    target_ok(
-        e.desktop.tunnel_via.as_deref().unwrap_or(""),
-        false,
-        "tunnel",
-    )
+    Ok(())
 }
 
 fn object<T: serde::Serialize>(v: &T) -> Body {
@@ -452,6 +448,9 @@ pub fn session_body(e: &Entry, sync_id: &dyn Fn(&str) -> Option<String>) -> Resu
     let (mut known, mut rest) = (Body::new(), Body::new());
     split("", object(e), &mut known, &mut rest);
     remap(&mut known, sync_id);
+    if let Some(via) = (known.get("desktop")).and_then(|d| d.get("tunnel_via")) {
+        id_ok(via.as_str().unwrap_or_default())?;
+    }
     Ok(known)
 }
 
@@ -649,7 +648,7 @@ impl Local {
         let mut out = Index::default();
         for (at, e) in self.sessions.iter().enumerate() {
             let key = What::Session.key(shared(links, &e.id));
-            let fit = id_ok(&e.id).and_then(|()| session_body(e, &sync_id));
+            let fit = id_ok(shared(links, &e.id)).and_then(|()| session_body(e, &sync_id));
             match fit {
                 Ok(known) if !out.items.contains_key(&key) => {
                     out.items.insert(

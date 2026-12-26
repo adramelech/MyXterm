@@ -281,6 +281,11 @@ fn reason_text(r: &Reason) -> String {
                 .into()
         }
         Reason::NoTunnel => tr!("The session it is tunnelled through isn't here.").into(),
+        Reason::Awaited => tr!(
+            safety,
+            "A tunnel or a remote desktop here goes through a session with this id. It would go through this one."
+        )
+        .into(),
         Reason::IsTunnel => tr!("Another session here is tunnelled through it.").into(),
         Reason::ProdThere => tr!(
             safety,
