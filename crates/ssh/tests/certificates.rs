@@ -909,10 +909,19 @@ mod openssh {
                 ),
             )
             .unwrap();
+            // Since 9.8 a server cuts off an address after a few refused sign-ins, which is what one test is made of. Older
+            // ones don't know the word and don't start with it.
+            let conf = d.join("sshd.conf");
+            let plain = std::fs::read_to_string(&conf).unwrap();
+            std::fs::write(&conf, format!("{plain}PerSourcePenalties no\n")).unwrap();
+            let known = Command::new(sshd).arg("-t").arg("-f").arg(&conf).output();
+            if !known.is_ok_and(|o| o.status.success()) {
+                std::fs::write(&conf, plain).unwrap();
+            }
             let child = Kill(
                 Command::new(sshd)
                     .args(["-D", "-e", "-f"])
-                    .arg(d.join("sshd.conf"))
+                    .arg(&conf)
                     .stdin(Stdio::null())
                     .stdout(Stdio::null())
                     .stderr(Stdio::null())

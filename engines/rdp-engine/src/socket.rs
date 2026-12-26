@@ -139,6 +139,11 @@ mod tests {
     /// `limited`: the bound of this module. `load`: folder data at all.
     fn key_times(limited: bool, load: bool, keys: u8) -> Vec<Duration> {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        // Windows sometimes lets the reader's buffer grow until it holds everything, and then nothing waits at all.
+        #[cfg(windows)]
+        socket2::SockRef::from(&listener)
+            .set_recv_buffer_size(SEND_BUFFER)
+            .unwrap();
         let rt = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()
