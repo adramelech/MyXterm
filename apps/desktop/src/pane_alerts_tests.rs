@@ -455,6 +455,19 @@ fn prod_child(cx: &mut TestAppContext) {
     let shown = cx.shown_system_notifications();
     let last = shown.last().expect("one");
     assert_eq!(last.title.as_ref(), format!("PROD \u{b7} {name}"));
+    let tag = last.tag.clone();
+
+    // APP-110: the lock takes it back, and the next one names nothing, also with the locked window in front.
+    ws.update(cx, |ws, cx| ws.lock_for_picture(false, cx));
+    cx.run_until_parked();
+    assert!(cx.dismissed_system_notifications().contains(&tag));
+    cx.update(|window, _| window.activate_window());
+    cx.run_until_parked();
+    message(&t.a, "db-1 is down", cx);
+    let shown = cx.shown_system_notifications();
+    let last = shown.last().expect("one");
+    assert_eq!(last.title.as_ref(), "MyXterm");
+    assert!(!last.body.contains("db-1"), "{}", last.body);
 }
 
 #[test]
