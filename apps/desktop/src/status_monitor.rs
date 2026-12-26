@@ -72,7 +72,7 @@ impl MonitorBar {
     }
 
     /// The draw that is going on names the host of `pane` (M10): figures of any other are dropped here, whatever was
-    /// offered. Whether there are figures to make room for.
+    /// offered. Whether there is more than the button to make room for.
     pub fn beside(&mut self, pane: EntityId) -> bool {
         if self.readout.at().is_some_and(|(p, _)| *p != pane) {
             self.readout.point_at(None);
@@ -209,21 +209,25 @@ impl Render for MonitorBar {
                         .child(value),
                 )
         });
-        // What the text to its left leaves over. A figure without room wraps into a second row, which isn't shown:
-        // so each is there whole or not at all, and the last ones go first.
-        div()
+        row(button)
             .debug_selector(|| "status-figures".into())
-            .flex_1()
-            .min_w(px(BUTTON))
-            .h(px(HEIGHT))
-            .overflow_hidden()
-            .flex()
-            .flex_wrap()
-            .content_start()
-            .child(button)
             .children(figures)
             .into_any_element()
     }
+}
+
+/// `button` and what follows it, in the room the text to its left leaves over. What has none wraps into a second row,
+/// which isn't shown: so each is there whole or not at all, and the last ones go first.
+fn row(button: impl IntoElement) -> gpui::Div {
+    div()
+        .flex_1()
+        .min_w(px(BUTTON))
+        .h(px(HEIGHT))
+        .overflow_hidden()
+        .flex()
+        .flex_wrap()
+        .content_start()
+        .child(button)
 }
 
 fn name() -> &'static str {

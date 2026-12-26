@@ -7,17 +7,19 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>Apache-2.0</project_license>
   <name>MyXterm</name>
-  <summary>Remote infrastructure workstation: terminals, SSH, SFTP and tunnels</summary>
+  <summary>SSH, SFTP, RDP, VNC and serial workstation with saved sessions</summary>
   <description>
     <p>
       MyXterm is a free, open-source workstation for network, security and operations engineers.
-      Terminals, SSH, SFTP, tunnels, serial consoles, Telnet, RDP/VNC launchers and a network toolbox
-      live in one fast, keyboard-first app, built so you always know which host your keystrokes go to.
+      SSH, SFTP, RDP, VNC, Telnet, serial consoles, FTP and S3 open in tabs and split panes of one fast,
+      keyboard-first app, with saved sessions in folders, jump hosts and tunnels, a host monitor and
+      command snippets. Every remote pane shows which host your keystrokes go to.
+    </p>
+    <p>
+      Sessions come over from MobaXterm, PuTTY, SecureCRT, Xshell, mRemoteNG and other programs.
     </p>
     <p>Free and open source forever. No accounts. No telemetry.</p>
-    <p>
-      Pre-release builds are not signed yet. Verify downloads against the SHA256SUMS file published with each release.
-    </p>
+    <p>Verify downloads against the SHA256SUMS file published with each release.</p>
   </description>
   <launchable type="desktop-id">org.myxterm.MyXterm.desktop</launchable>
   <url type="homepage">https://myxterm.org</url>
@@ -38,6 +40,9 @@
     <keyword>terminal</keyword>
     <keyword>telnet</keyword>
     <keyword>serial</keyword>
+    <keyword>rdp</keyword>
+    <keyword>vnc</keyword>
+    <keyword>ftp</keyword>
   </keywords>
   <provides>
     <binary>myxterm</binary>

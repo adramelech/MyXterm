@@ -36,9 +36,10 @@ def self_test():
     assert msix_version("v1.2.0") == "1.2.99.0"
     assert msix_version("v1.2.0-rc.1") == "1.2.1.0"
     assert msix_version("v0.1.3") == "0.1.399.0"
+    assert msix_version("v1.0.0") == "1.0.99.0"
     assert msix_version("v1.0.654") == "1.0.65499.0"
     key = lambda v: tuple(int(p) for p in msix_version(v).split("."))  # noqa: E731
-    order = ["v0.9.9", "v1.2.0-rc.1", "v1.2.0-rc.2", "v1.2.0-rc.98", "v1.2.0", "v1.2.1-rc.1", "v1.2.1", "v1.3.0-rc.1", "v2.0.0"]
+    order = ["v0.1.5", "v0.9.9", "v1.0.0-rc.1", "v1.0.0", "v1.0.1", "v1.2.0-rc.1", "v1.2.0-rc.2", "v1.2.0-rc.98", "v1.2.0", "v1.2.1-rc.1", "v1.2.1", "v1.3.0-rc.1", "v2.0.0"]
     assert [key(t) for t in order] == sorted(key(t) for t in order), "ordered"
     assert len({msix_version(t) for t in order}) == len(order), "distinct"
     for bad in ["v1.2", "1.2.0", "v1.2.0-beta.1", "v1.2.0-rc.0", "v1.2.0-rc.99", "v1.2.0+build.5", "v1.2.0-rc.1+x",

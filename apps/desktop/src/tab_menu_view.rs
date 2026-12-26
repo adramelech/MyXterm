@@ -1207,6 +1207,7 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.reconnect_after = None;
         let live = self.disconnect_live(i, cx);
         if live.is_empty() {
             return;
@@ -1295,9 +1296,18 @@ impl Workspace {
         };
         self.pending_close = None;
         self.pending_window = None;
+        let again = self.reconnect_after.take();
         if std::mem::take(&mut self.pending_disconnect) {
             if let Some(&i) = tabs.first() {
                 self.disconnect_now(i, cx);
+            }
+            // It was a Reconnect button that led here: once agreed, the pane connects again. A PROD pane's bar waits
+            // for the user, as after any other end.
+            if let Some(v) = again
+                && v.read(cx).link().is_down()
+                && !v.read(cx).link().prod()
+            {
+                v.update(cx, |v, cx| v.press(crate::reconnect::Ask::Reconnect, cx));
             }
             self.activate(self.active_in(window), window, cx);
             return;

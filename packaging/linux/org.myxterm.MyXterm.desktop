@@ -3,13 +3,13 @@ Type=Application
 Version=1.4
 Name=MyXterm
 GenericName=Remote Infrastructure Workstation
-Comment=Terminals, SSH, SFTP, tunnels and serial consoles in one keyboard-first app
+Comment=SSH, SFTP, RDP, VNC and serial consoles in one keyboard-first app
 Exec=myxterm
 # The app icon (docs/design/APP_ICON.md), installed as usr/share/icons/hicolor/<n>x<n>/apps/org.myxterm.MyXterm.png
 # by the .deb, the .rpm and the AppImage.
 Icon=org.myxterm.MyXterm
 Terminal=false
 Categories=System;TerminalEmulator;Network;
-Keywords=ssh;sftp;terminal;telnet;serial;tunnel;console;
+Keywords=ssh;sftp;terminal;telnet;serial;tunnel;console;rdp;vnc;ftp;
 StartupNotify=true
 StartupWMClass=org.myxterm.MyXterm

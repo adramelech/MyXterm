@@ -124,7 +124,7 @@ Mac App Store (the sandbox blocks shells, ssh-agent, serial ports and ~/.ssh). D
 macOS package, added to v0.1.0. Done in 0.1.3: a built-in VNC client in a tab (PROTO-004), the default; the VNC clipboard, file transfer and a remembered
 VNC password are not there yet. 2027: the plugin system (PLUG-001) with Git, an encrypted vault UI. Dates are targets, not promises.
 
-**Planned for 0.1.6 (state on 2026-12-23; nothing here is done unless it says so):** the full list is on
+**Planned for 1.0.0, called 0.1.6 until 2026-12-26 (state on 2026-12-23; nothing here is done unless it says so):** the full list is on
 [myxterm.org/roadmap](https://myxterm.org/roadmap#planned-0-1-6). Added from user requests: RDP accounts without a password
 (#471); Windows key combinations and Ctrl+Alt+Del in RDP (#462); PuTTY keys with a passphrase (.ppk); asking for the user
 name and password when only a host is given (#465); one click in the sidebar goes to the open tab (#466); opt-in right-click

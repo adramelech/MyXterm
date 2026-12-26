@@ -4,8 +4,9 @@ An RDP tab can play what the remote computer plays. It is off until you turn it 
 
 Tried with one real server so far: Windows 10 (1809), from macOS, a 25-second test tone that arrived complete and
 played without a gap by the player's own log. That was before the last changes to the buffer and to error handling. Nobody
-has judged by ear yet: neither the sound itself nor how far it lags behind the picture. Windows and Linux as your computer,
-xrdp and GNOME as the server are not tested. If something sounds wrong, please open an issue and name the server (Windows version, xrdp, GNOME Remote Desktop).
+has judged by ear yet: neither the sound itself nor how far it lags behind the picture. From Windows 11 it was tried
+only on a computer without a sound output, which shows "No sound". Linux as your computer, xrdp and GNOME as the server are
+not tested. If something sounds wrong, please open an issue and name the server (Windows version, xrdp, GNOME Remote Desktop).
 
 ## Turn it on
 

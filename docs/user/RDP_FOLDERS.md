@@ -3,8 +3,8 @@
 An RDP session can show folders of your computer as drives inside the remote desktop, to copy files both ways. Nothing is
 shared until you add a folder to a session.
 
-Tried with one real server so far: Windows 10 (1809), from macOS. Other Windows versions, xrdp, and Windows or Linux as your
-computer are not tested. If something doesn't work, please open an issue and name the server (Windows version, xrdp, GNOME
+Tried with one real server so far: Windows 10 (1809), from macOS and from Windows 11. Other Windows versions, xrdp, and Linux as
+your computer are not tested. If something doesn't work, please open an issue and name the server (Windows version, xrdp, GNOME
 Remote Desktop).
 
 ## Share a folder

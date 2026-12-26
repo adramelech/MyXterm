@@ -124,7 +124,7 @@ impl TerminalView {
                     .child(
                         crate::workspace::focusable_flat(Self::strip_button(
                             "x-offer-how",
-                            myxterm_l10n::tr!(button, "How to get one"),
+                            myxterm_l10n::tr!("How to get one"),
                         ))
                         .debug_selector(|| "x-offer-how".into())
                         .flex_none()

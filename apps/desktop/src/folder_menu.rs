@@ -207,7 +207,7 @@ impl Render for FolderMenuSheet {
                     Workspace::button(
                         "folder-menu-close",
                         "",
-                        tr!(button, ctx = "typing keys", "Close"),
+                        tr!(ctx = "folder menu", "Close"),
                         false,
                     )
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed))),

@@ -448,7 +448,7 @@ impl Workspace {
                                 Workspace::button(
                                     "clear-term-picture",
                                     "close",
-                                    tr!(button, ctx = "background image", "Remove"),
+                                    tr!(ctx = "background image", "Remove"),
                                     false,
                                 )
                                 .h(px(26.0))

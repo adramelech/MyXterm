@@ -146,12 +146,7 @@ impl SessionEditor {
             let remove = self
                 .stop(
                     Button::ShareRemove(n).into(),
-                    Workspace::button(
-                        REMOVE[i],
-                        "",
-                        tr!(button, ctx = "session editor", "Remove"),
-                        false,
-                    ),
+                    Workspace::button(REMOVE[i], "", tr!(ctx = "session editor", "Remove"), false),
                     cx,
                 )
                 .h(px(28.0))
@@ -216,12 +211,7 @@ impl SessionEditor {
                     div().flex().child(
                         self.stop(
                             Button::ShareAdd.into(),
-                            Workspace::button(
-                                "share-add",
-                                "folder",
-                                tr!(button, "Add folder…"),
-                                false,
-                            ),
+                            Workspace::button("share-add", "folder", tr!("Add folder…"), false),
                             cx,
                         )
                         .h(px(28.0))

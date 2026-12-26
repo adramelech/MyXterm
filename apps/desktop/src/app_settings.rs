@@ -331,14 +331,14 @@ pub struct Settings {
     /// What the panel shows: "monitor" (MON-001), "snippets" (AUTO-001), anything else the commands.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub side_panel: String,
-    /// Saved sessions whose host may be monitored without asking: "session-id host:port". Never a PROD one.
+    /// Saved sessions whose host didn't answer as a Linux host does: "session-id host:port". Not asked again by itself.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub monitor_hosts: Vec<String>,
-    /// Hosts of PROD sessions may be monitored, asked for in each tab (UI_SPEC §5); off = not at all.
+    pub monitor_not: Vec<String>,
+    /// Hosts of PROD sessions are monitored as any other; off = never.
     #[serde(default = "yes")]
     pub monitor_prod: bool,
-    /// The status bar shows the figures of the host in front, once Start was pressed for it (MON-001).
-    #[serde(default)]
+    /// The status bar shows the figures of the host in front, unless its session says no (MON-001).
+    #[serde(default = "yes")]
     pub monitor_bar: bool,
     /// The Sessions sidebar is on the right of the window (issue #448).
     #[serde(default)]
@@ -839,9 +839,9 @@ impl Default for Settings {
             history_panel: false,
             history_panel_height: None,
             side_panel: String::new(),
-            monitor_hosts: Vec::new(),
+            monitor_not: Vec::new(),
             monitor_prod: true,
-            monitor_bar: false,
+            monitor_bar: true,
             sidebar_right: false,
             highlight_output: true,
             highlight_rich: false,

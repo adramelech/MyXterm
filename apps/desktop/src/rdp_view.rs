@@ -4237,7 +4237,7 @@ impl RdpView {
                             )),
                         )
                         .child(
-                            strip_button("rdp-reconnect-live", tr!(button, ctx = "card button", "Reconnect"))
+                            strip_button("rdp-reconnect-live", tr!(ctx = "remote desktop", "Reconnect"))
                                 .tooltip(crate::files_panel::tip(
                                     tr!("Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."),
                                     &[],
@@ -4245,7 +4245,7 @@ impl RdpView {
                                 .on_click(cx.listener(|this, _, _, cx| this.reconnect(cx))),
                         )
                         .child(
-                            strip_button("rdp-disconnect", tr!(button, ctx = "remote desktop", "Disconnect"))
+                            strip_button("rdp-disconnect", tr!(ctx = "remote desktop", "Disconnect"))
                                 .on_click(cx.listener(|this, _, _, cx| this.disconnect(cx))),
                         )
                     }),
@@ -4518,7 +4518,7 @@ impl RdpView {
                     )
                 })
                 .child(
-                    self.system_client_button(cx)
+                    self.system_client_button(tr!(button, "Open in system client"), false, cx)
                         .track_focus(&self.card_focus.system),
                 ),
         );
@@ -4528,24 +4528,16 @@ impl RdpView {
         )
     }
 
-    fn system_client_button(&self, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
-        self.system_client_button_styled(false, cx)
-    }
-
-    fn system_client_button_styled(
+    /// `label`: on the sign-in card a button of a safety surface, on the card of an ended session an ordinary one.
+    fn system_client_button(
         &self,
+        label: &'static str,
         primary: bool,
         cx: &mut Context<Self>,
     ) -> gpui::Stateful<gpui::Div> {
-        crate::workspace::Workspace::button(
-            "rdp-system",
-            "",
-            tr!(button, "Open in system client"),
-            primary,
-        )
-        .on_click(cx.listener(|this, _, _, cx| {
-            cx.emit(RdpEvent::OpenInSystemClient(Box::new(this.entry.clone())))
-        }))
+        crate::workspace::Workspace::button("rdp-system", "", label, primary).on_click(cx.listener(
+            |this, _, _, cx| cx.emit(RdpEvent::OpenInSystemClient(Box::new(this.entry.clone()))),
+        ))
     }
 
     pub(crate) fn cert_lines(info: &CertInfo) -> gpui::Div {
@@ -4860,7 +4852,7 @@ impl RdpView {
                 crate::workspace::Workspace::button(
                     "rdp-cancel",
                     "",
-                    tr!(button, ctx = "card button", "Cancel"),
+                    tr!(ctx = "connecting card", "Cancel"),
                     false,
                 )
                 .on_click(cx.listener(|this, _, _, cx| this.cancel(cx))),
@@ -4928,7 +4920,7 @@ impl RdpView {
         let reconnect = crate::workspace::Workspace::button(
             "rdp-reconnect",
             "refresh",
-            tr!(button, ctx = "card button", "Reconnect"),
+            tr!(ctx = "remote desktop", "Reconnect"),
             !system_first,
         )
         .on_click(cx.listener(|this, _, _, cx| {
@@ -4938,7 +4930,11 @@ impl RdpView {
             this.focus_field = true;
             cx.notify();
         }));
-        let system = self.system_client_button_styled(system_first, cx);
+        let system = self.system_client_button(
+            tr!(ctx = "remote desktop", "Open in system client"),
+            system_first,
+            cx,
+        );
         let legacy = self.ended_legacy_offer.then(|| {
             crate::workspace::Workspace::button(
                 "rdp-reconnect-legacy",

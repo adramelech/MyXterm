@@ -45,4 +45,5 @@ The tab needs MyXterm's own SSH engine and a host with OpenSSH or Dropbear. A sw
 
 Not in this version: the containers of your own computer, Kubernetes, deleting containers, images and volumes.
 
-The commands were tried against podman 5.8 on Linux. docker, and the list in the app itself, have not been tried by hand.
+The commands were tried against podman 5.8 on Linux. In the app, the list, a shell, logs, Stop and Start were
+tried on Windows 11. Restart and docker have not been tried.

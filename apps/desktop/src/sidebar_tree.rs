@@ -110,6 +110,39 @@ pub(super) enum ConfirmAction {
     MouseHabits,
 }
 
+impl ConfirmAction {
+    /// The look of the confirm button: the danger look only where something is lost.
+    pub(super) fn ok_kind(&self) -> ButtonKind {
+        match self {
+            ConfirmAction::Delete { .. }
+            | ConfirmAction::DeleteWorkspace(_)
+            | ConfirmAction::Restore(_)
+            | ConfirmAction::ForgetRemoved => ButtonKind::Danger,
+            ConfirmAction::OpenAll(_)
+            | ConfirmAction::OpenSplit { .. }
+            | ConfirmAction::Import(_)
+            | ConfirmAction::PickImport(..)
+            | ConfirmAction::MouseHabits => ButtonKind::Primary,
+        }
+    }
+
+    /// The Cancel button, of the same kind as the confirm button beside it: one question never shows one button
+    /// translated and the other in English.
+    pub(super) fn cancel_label(&self) -> &'static str {
+        match self {
+            ConfirmAction::Import(_)
+            | ConfirmAction::PickImport(..)
+            | ConfirmAction::MouseHabits => tr!(ctx = "import question", "Cancel"),
+            ConfirmAction::Delete { .. }
+            | ConfirmAction::DeleteWorkspace(_)
+            | ConfirmAction::Restore(_)
+            | ConfirmAction::ForgetRemoved
+            | ConfirmAction::OpenAll(_)
+            | ConfirmAction::OpenSplit { .. } => tr!(button, ctx = "session tree", "Cancel"),
+        }
+    }
+}
+
 /// A tree confirmation (R1 §1.5 / F7): default focus on Cancel; Enter on Cancel never acts.
 pub(super) struct Confirm {
     pub title: String,
@@ -1085,11 +1118,16 @@ impl Workspace {
         let prod = conf.prod > 0;
         let at = conf.at;
         let alt = conf.alt.clone();
-        let mut body = div().flex().flex_col().gap_1();
+        let mut body = div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .pr(px(crate::page_scroll::ROOM));
         for l in &conf.lines {
             body = body.child(div().text_color(c(color::TEXT_SECONDARY)).child(l.clone()));
         }
         let button: gpui::SharedString = conf.button.clone().into();
+        let (ok_kind, cancel) = (conf.action.ok_kind(), conf.action.cancel_label());
         Some(
             div()
                 .absolute()
@@ -1102,6 +1140,7 @@ impl Workspace {
                 .child(
                     div()
                         .track_focus(&self.tree.confirm_focus)
+                        .debug_selector(|| "tree-confirm-sheet".into())
                         .key_context(crate::keybinds::CARD_KEYS)
                         .on_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
                             match ev.keystroke.key.as_str() {
@@ -1130,6 +1169,8 @@ impl Workspace {
                         }))
                         .w(px(480.0))
                         .max_w(gpui::relative(0.92))
+                        // In a low window the text scrolls; the title and the buttons always stay in sight.
+                        .max_h(gpui::relative(0.96))
                         .p_4()
                         .bg(c(color::SURFACE))
                         .border_1()
@@ -1146,6 +1187,7 @@ impl Workspace {
                         .child(
                             div()
                                 .flex()
+                                .flex_none()
                                 .items_center()
                                 .gap_2()
                                 .text_size(px(14.0))
@@ -1154,7 +1196,17 @@ impl Workspace {
                                 .when(prod, |d| d.child(env_plate("prod", true)))
                                 .child(conf.title.clone()),
                         )
-                        .child(body)
+                        .child(crate::page_scroll::block(
+                            "tree-confirm-lines-bar",
+                            div().w_full().min_h_0().flex().flex_col(),
+                            div()
+                                .id("tree-confirm-lines")
+                                .debug_selector(|| "tree-confirm-lines".into())
+                                .w_full()
+                                .min_h_0()
+                                .overflow_y_scroll()
+                                .child(body),
+                        ))
                         .when_some(original, |d, (title, lines)| {
                             d.child(crate::page_scroll::block(
                                 "tree-confirm-original-bar",
@@ -1168,6 +1220,7 @@ impl Workspace {
                         })
                         .child(
                             div()
+                                .flex_none()
                                 .text_size(px(size::CAPTION))
                                 .text_color(c(color::TEXT_TERTIARY))
                                 .child(if alt.is_some() {
@@ -1179,23 +1232,17 @@ impl Workspace {
                         .child(
                             div()
                                 .flex()
+                                .flex_none()
                                 .flex_wrap()
                                 .justify_end()
                                 .items_center()
                                 .gap_3()
                                 .child(
-                                    Self::button(
-                                        "tree-confirm-cancel",
-                                        "",
-                                        tr!(button, ctx = "session tree", "Cancel"),
-                                        false,
-                                    )
-                                    .when(at == Stop::Cancel, |d| d.shadow(theme::focus_ring()))
-                                    .on_click(cx.listener(
-                                        |ws, _, window, cx| {
+                                    Self::button("tree-confirm-cancel", "", cancel, false)
+                                        .when(at == Stop::Cancel, |d| d.shadow(theme::focus_ring()))
+                                        .on_click(cx.listener(|ws, _, window, cx| {
                                             ws.close_confirm(Stop::Cancel, window, cx)
-                                        },
-                                    )),
+                                        })),
                                 )
                                 .when_some(alt, |d, alt| {
                                     d.child(
@@ -1219,23 +1266,17 @@ impl Workspace {
                                     )
                                 })
                                 .child(
-                                    Self::button_kind(
-                                        "tree-confirm-ok",
-                                        "",
-                                        "",
-                                        ButtonKind::Danger,
-                                    )
-                                    .child(button)
-                                    .when(prod, |d| {
-                                        d.bg(c(color::PROD)).text_color(c(color::ON_FILL))
-                                    })
-                                    .debug_selector(|| "tree-confirm-ok".into())
-                                    .when(at == Stop::Confirm, |d| d.shadow(theme::focus_ring()))
-                                    .on_click(cx.listener(
-                                        |ws, _, window, cx| {
+                                    Self::button_kind("tree-confirm-ok", "", button, ok_kind)
+                                        .when(prod, |d| {
+                                            d.bg(c(color::PROD)).text_color(c(color::ON_FILL))
+                                        })
+                                        .debug_selector(|| "tree-confirm-ok".into())
+                                        .when(at == Stop::Confirm, |d| {
+                                            d.shadow(theme::focus_ring())
+                                        })
+                                        .on_click(cx.listener(|ws, _, window, cx| {
                                             ws.close_confirm(Stop::Confirm, window, cx)
-                                        },
-                                    )),
+                                        })),
                                 ),
                         ),
                 ),

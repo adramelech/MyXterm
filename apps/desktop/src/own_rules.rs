@@ -420,9 +420,9 @@ impl Render for RulesSheet {
                             "own-rule-add",
                             "",
                             if self.editing.is_some() {
-                                tr!(button, ctx = "highlight rule", "Change")
+                                tr!(ctx = "highlight rule", "Change")
                             } else {
-                                tr!(button, ctx = "highlight rule", "Add")
+                                tr!(ctx = "highlight rule", "Add")
                             },
                             true,
                         )
@@ -462,7 +462,7 @@ impl Render for RulesSheet {
                     Workspace::button(
                         "own-rules-close",
                         "",
-                        tr!(button, ctx = "highlight rule", "Close"),
+                        tr!(ctx = "highlight rule", "Close"),
                         false,
                     )
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed))),

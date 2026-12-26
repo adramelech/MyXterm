@@ -283,6 +283,19 @@ pub struct SignIn {
     pub codes: Vec<OtpRow>,
     /// The session is PROD: no any-host credential is released.
     pub prod: bool,
+    /// The target is a saved session that asks who signs in on every connect: nothing of it is remembered.
+    pub asks: bool,
+}
+
+impl SignIn {
+    /// Why the target's card has no "Remember this password".
+    pub(crate) fn not_remembered(&self) -> String {
+        if self.asks {
+            "This session asks for its credentials on every connect, so its password isn't remembered.".into()
+        } else {
+            "Save this connection as a session to remember its password.".into()
+        }
+    }
 }
 
 /// What a card asks.
@@ -1434,7 +1447,7 @@ impl UiBroker {
         }
         if !self.plan.remember.iter().any(|s| s.matches(&p.hop)) {
             return RememberOffer::Unavailable(if p.hop.is_target() {
-                "Save this connection as a session to remember its password.".into()
+                self.plan.not_remembered()
             } else {
                 format!(
                     "To remember the password of jump host {}@{}, save a session for it.",

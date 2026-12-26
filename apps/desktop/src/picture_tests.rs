@@ -11,6 +11,9 @@ use super::*;
 use gpui::HeadlessAppContext;
 use std::sync::Arc;
 
+#[path = "picture_site_tests.rs"]
+mod site;
+
 pub(super) type Prepare = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
 
 /// What is drawn, by file name. Each starts from what the one before left, with its tab in front.
@@ -234,6 +237,28 @@ const PICTURES: &[(&str, Prepare)] = &[
             )
         }
     }),
+    ("import", |ws, w, cx| {
+        ws.menu = None;
+        ws.import_sessions(ImportSource::Other, w, cx)
+    }),
+    ("import-moba", |ws, w, cx| {
+        ws.import_sessions(ImportSource::MobaXterm, w, cx)
+    }),
+    ("files", |ws, w, cx| {
+        ws.tree.confirm = None;
+        let key = super::close_guard_ui_tests::live_tab(ws, "web-1", None, cx);
+        let i = ws.tab_index(key).expect("a tab");
+        let files = crate::files_panel::panel_for_picture(cx);
+        if let Tab::Terminal(t) = &mut ws.tabs[i] {
+            t.pane_mut().files = Some(files);
+            t.pane_mut().dock = Some(true);
+        }
+        ws.files_open = true;
+        ws.activate(i, w, cx)
+    }),
+    ("monitor", |ws, _, cx| {
+        ws.toggle_side_panel(super::sidebar_history::Side::Monitor, cx)
+    }),
 ];
 
 /// Starts itself again with a throw-away profile, so the user's sessions are never drawn.
@@ -255,8 +280,26 @@ fn draw_child() {
 
 /// Draws `pictures` with the profile of the test.
 pub(super) fn draw_these(pictures: &[(&str, Prepare)]) {
-    let to = std::path::PathBuf::from(std::env::var_os("MYXTERM_PICTURES").expect("a folder"));
-    let var = |name: &str| std::env::var(name).ok();
+    let (mut cx, window) = open_headless();
+    for (name, prepare) in pictures {
+        window
+            .update(&mut cx, |ws, w, cx| {
+                // The last picture's sheet would lie over this one.
+                ws.sheet = None;
+                prepare(ws, w, cx);
+            })
+            .expect("prepare");
+        cx.run_until_parked();
+        shoot(&mut cx, window, name);
+    }
+}
+
+fn var(name: &str) -> Option<String> {
+    std::env::var(name).ok()
+}
+
+/// A window of the program that no screen shows, in the size, theme and language asked for.
+fn open_headless() -> (HeadlessAppContext, gpui::WindowHandle<Workspace>) {
     if let Some(l) = var("MYXTERM_PICTURE_LANG") {
         myxterm_l10n::install(myxterm_l10n::Lang::from_code(&l).expect("a language"));
     }
@@ -287,25 +330,25 @@ pub(super) fn draw_these(pictures: &[(&str, Prepare)]) {
     if let Some(look) = look {
         theme::set_theme(look);
     }
-    for (name, prepare) in pictures {
-        window
-            .update(&mut cx, |ws, w, cx| {
-                // The last picture's sheet would lie over this one.
-                ws.sheet = None;
-                prepare(ws, w, cx);
-            })
-            .expect("prepare");
-        cx.run_until_parked();
-        // The second frame has what the first one measured.
-        for _ in 0..2 {
-            cx.update_window(window.into(), |_, window, cx| {
-                window.refresh();
-                window.draw(cx).clear(cx);
-            })
-            .expect("draw");
-            cx.run_until_parked();
-        }
-        let picture = cx.capture_screenshot(window.into()).expect("a picture");
-        picture.save(to.join(format!("{name}.png"))).expect("save");
-    }
+    (cx, window)
+}
+
+fn frame(cx: &mut HeadlessAppContext, window: gpui::WindowHandle<Workspace>) {
+    cx.update_window(window.into(), |_, window, cx| {
+        window.refresh();
+        window.draw(cx).clear(cx);
+    })
+    .expect("draw");
+    cx.run_until_parked();
+}
+
+/// Draws the window into `<name>.png` in MYXTERM_PICTURES, or in the temporary folder.
+fn shoot(cx: &mut HeadlessAppContext, window: gpui::WindowHandle<Workspace>, name: &str) {
+    // The second frame has what the first one measured.
+    frame(cx, window);
+    frame(cx, window);
+    let picture = cx.capture_screenshot(window.into()).expect("a picture");
+    let to = std::env::var_os("MYXTERM_PICTURES")
+        .map_or_else(std::env::temp_dir, std::path::PathBuf::from);
+    picture.save(to.join(format!("{name}.png"))).expect("save");
 }

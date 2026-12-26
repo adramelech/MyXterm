@@ -349,6 +349,8 @@ enum Check {
     LegacyRsaSig,
     NoAutoReconnect,
     AskSignIn,
+    /// "Show the host's load" (MON-001).
+    Monitor,
     /// RDP: "This account has no password" (issue #471).
     Blank,
     /// RDP: "Play sound from the remote computer" (PROTO-107).
@@ -388,6 +390,7 @@ impl Check {
             Check::LegacyRsaSig => "o-legacy-rsa-sig",
             Check::NoAutoReconnect => "o-no-auto-reconnect",
             Check::AskSignIn => "o-ask-sign-in",
+            Check::Monitor => "o-monitor",
             Check::Blank => "o-blank-password",
             Check::Anonymous => "o-ftp-anonymous",
         }
@@ -672,7 +675,7 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
         o.push(G::SignIn.into());
         if s.kind == Kind::Ssh {
             o.extend([Stop::from(F::Key), B::PickKey.into()]);
-            o.push(C::AskSignIn.into());
+            o.extend([C::AskSignIn, C::Monitor].map(Stop::Check));
         }
         if s.kind == Kind::Rdp {
             o.push(C::Blank.into());
@@ -1219,6 +1222,7 @@ pub struct SessionEditor {
     /// "Never reconnect automatically" (issue #327, Fable S2).
     no_auto_reconnect: bool,
     ask_sign_in: bool,
+    no_monitor: bool,
     /// Which SSH implementation opens the terminal (ADR-0004).
     engine: Engine,
     /// Legacy algorithms for old network equipment (#346): each switch separate, off by default.
@@ -1366,7 +1370,7 @@ pub(crate) fn save_labels(confirm_pending: bool) -> (&'static str, &'static str)
             tr!(button, "Confirm & connect"),
         )
     } else {
-        (tr!(button, "Save"), tr!(button, "Save & connect"))
+        (tr!("Save"), tr!("Save & connect"))
     }
 }
 
@@ -2059,6 +2063,7 @@ impl SessionEditor {
             agent: base.ssh.agent_forwarding,
             no_auto_reconnect: base.ssh.no_auto_reconnect,
             ask_sign_in: base.ssh.ask_sign_in,
+            no_monitor: base.ssh.no_monitor,
             engine: base.ssh.engine,
             legacy: base.ssh.legacy,
             files_auto: base.files_auto,
@@ -2725,6 +2730,7 @@ impl SessionEditor {
                 e.ssh.agent_forwarding = self.agent;
                 e.ssh.no_auto_reconnect = self.no_auto_reconnect;
                 e.ssh.ask_sign_in = self.ask_sign_in;
+                e.ssh.no_monitor = self.no_monitor;
                 e.ssh.engine = self.engine;
                 e.ssh.legacy = self.legacy;
                 e.files_auto = self.files_auto;
@@ -4892,9 +4898,9 @@ impl SessionEditor {
                                     "pw-save",
                                     "lock",
                                     if busy {
-                                        tr!("Saving\u{2026}")
+                                        tr!(button, ctx = "password sheet", "Saving\u{2026}")
                                     } else {
-                                        tr!("Save new password")
+                                        tr!(button, ctx = "password sheet", "Save new password")
                                     },
                                     true,
                                 ),
@@ -4911,7 +4917,7 @@ impl SessionEditor {
                                 Workspace::button(
                                     "pw-cancel",
                                     "close",
-                                    tr!(button, ctx = "session editor", "Cancel"),
+                                    tr!(button, ctx = "session editor question", "Cancel"),
                                     false,
                                 ),
                                 cx,
@@ -5025,6 +5031,14 @@ impl SessionEditor {
                     tr!("Ask for credentials on connect"),
                     None,
                     |t| t.ask_sign_in = !t.ask_sign_in,
+                    cx,
+                ))
+                .child(self.checkbox(
+                    Check::Monitor,
+                    !self.no_monitor,
+                    tr!("Show the host's load (CPU, memory, disks, network)"),
+                    Some(tr!("in the status bar and the Monitor panel; off: no command runs on the host for it")),
+                    |t| t.no_monitor = !t.no_monitor,
                     cx,
                 ))
             })
@@ -7062,7 +7076,12 @@ impl Render for SessionEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.rendered.get_mut().clear();
         let fit = editor_fit(f32::from(window.viewport_size().width));
-        let cancel = tr!(button, ctx = "session editor", "Cancel");
+        // While a change to a PROD session waits for its second press, all three buttons are one question.
+        let cancel = if self.confirm.is_some() {
+            tr!(button, ctx = "session editor question", "Cancel")
+        } else {
+            tr!(ctx = "session editor", "Cancel")
+        };
         let title = if self.is_new {
             tr!("New session").to_string()
         } else {
@@ -7459,10 +7478,15 @@ impl Render for SessionEditor {
                                         div()
                                             .flex_1()
                                             .min_w_0()
+                                            // One line: a hint with no room left wraps out of sight as a whole.
+                                            .h(px(22.0))
                                             .overflow_hidden()
                                             .flex()
+                                            .flex_wrap()
                                             .items_center()
-                                            .gap_3()
+                                            .content_start()
+                                            .gap_x_3()
+                                            .gap_y_3()
                                             .text_size(px(size::UI_SECONDARY))
                                             .text_color(c(color::TEXT_TERTIARY))
                                             .when(fit.key_hints, |d| {
@@ -7898,6 +7922,7 @@ mod tests {
                     f(F::Key),
                     b(B::PickKey),
                     c(C::AskSignIn),
+                    c(C::Monitor),
                     f(F::Name),
                     g(G::Env),
                     f(F::Folder),
@@ -8200,12 +8225,12 @@ mod tests {
         let mut s = new_shape(Kind::Ssh);
         s.pw_listed = true;
         assert_eq!(
-            after(&s, Stop::Check(C::AskSignIn))[..2],
+            after(&s, Stop::Check(C::Monitor))[..2],
             [Stop::Button(B::PwChange), Stop::Button(B::PwForget)]
         );
         s.pw_fields = true;
         assert_eq!(
-            after(&s, Stop::Check(C::AskSignIn))[..5],
+            after(&s, Stop::Check(C::Monitor))[..5],
             [
                 Stop::Button(B::PwForget),
                 Stop::Field(F::PwSecret),
@@ -8459,6 +8484,7 @@ mod tests {
                 C::LegacyRsaSig,
                 C::NoAutoReconnect,
                 C::AskSignIn,
+                C::Monitor,
                 C::Blank,
                 C::LinesOff,
                 C::Anonymous,
@@ -8660,6 +8686,20 @@ mod tests {
             body.matches(".child(\n").count(),
             body.matches(".flex_none()").count(),
             "{body}"
+        );
+    }
+
+    /// BUG-269: an ordinary button is translated; the same button of a safety question stays English until reviewed.
+    #[test]
+    fn ordinary_buttons_are_translated_and_questions_wait_for_review() {
+        use myxterm_l10n::{Lang, with_lang};
+        for lang in Lang::SHIPPED.into_iter().filter(|l| *l != Lang::En) {
+            let (save, connect) = with_lang(lang, || save_labels(false));
+            assert!(save != "Save" && connect != "Save & connect", "{lang:?}");
+        }
+        assert_eq!(
+            with_lang(Lang::Ru, || save_labels(false)),
+            ("Сохранить", "Сохранить и подключиться")
         );
     }
 

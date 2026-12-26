@@ -507,7 +507,7 @@ pub fn method_when(m: Method, elevated: bool) -> Method {
 
 /// The card's primary install label.
 pub fn install_label() -> &'static str {
-    tr!(button, "Download and install when I quit")
+    tr!("Download and install when I quit")
 }
 
 /// What the toast says for `offer`. "Downloading, installs when you quit" only when it is true: this copy installs

@@ -199,6 +199,7 @@ pub(super) fn field_name(f: &str) -> &'static str {
         | "ssh.legacy.rsa_sha1_signatures" => tr!(ctx = "session field", "Old, weak algorithms"),
         "ssh.no_auto_reconnect" => tr!("Never reconnect automatically"),
         "ssh.ask_sign_in" => tr!("Ask for credentials on connect"),
+        "ssh.no_monitor" => tr!(ctx = "session field", "Doesn't show the host's load"),
         "desktop.tunnel_via" => tr!(ctx = "session field", "SSH tunnel through"),
         "desktop.fullscreen" => tr!(ctx = "session field", "Full screen"),
         "desktop.cert_tofu" => tr!(ctx = "session field", "Trust a new certificate"),
@@ -970,7 +971,7 @@ impl Workspace {
             .when(hide, |d| {
                 d.child(self.sync_button(
                     "sync-key-hide",
-                    tr!(button, "Hide"),
+                    tr!("Hide"),
                     ButtonKind::Ghost,
                     cx,
                     |ws, cx| {
@@ -1006,7 +1007,7 @@ impl Workspace {
                         .border_b_0()
                         .child(self.sync_button(
                             "sync-choose",
-                            tr!(button, ctx = "sync", "Choose folder…"),
+                            tr!(ctx = "sync", "Choose folder…"),
                             ButtonKind::Secondary,
                             cx,
                             |ws, cx| ws.sync_choose(false, cx),
@@ -1021,7 +1022,7 @@ impl Workspace {
                     .when(!self.syncs.busy, |d| {
                         d.child(self.sync_button(
                             "sync-cancel",
-                            tr!(button, ctx = "sync", "Cancel"),
+                            tr!(ctx = "sync", "Cancel"),
                             ButtonKind::Ghost,
                             cx,
                             |ws, cx| ws.sync_cancel(cx),
@@ -1059,14 +1060,14 @@ impl Workspace {
                         )
                         .child(self.sync_button(
                             "sync-type",
-                            tr!(button, ctx = "sync", "Continue"),
+                            tr!(ctx = "sync", "Continue"),
                             ButtonKind::Secondary,
                             cx,
                             |ws, cx| ws.sync_type(cx),
                         ))
                         .child(self.sync_button(
                             "sync-cancel",
-                            tr!(button, ctx = "sync", "Cancel"),
+                            tr!(ctx = "sync", "Cancel"),
                             ButtonKind::Ghost,
                             cx,
                             |ws, cx| ws.sync_cancel(cx),
@@ -1140,7 +1141,7 @@ impl Workspace {
                         ))
                         .child(self.sync_button(
                             "sync-cancel",
-                            tr!(button, ctx = "sync", "Cancel"),
+                            tr!(button, ctx = "sync question", "Cancel"),
                             ButtonKind::Ghost,
                             cx,
                             |ws, cx| ws.sync_cancel(cx),
@@ -1185,7 +1186,7 @@ impl Workspace {
         if !s.busy {
             head = head.child(self.sync_button(
                 "sync-now",
-                tr!(button, "Sync now"),
+                tr!("Sync now"),
                 ButtonKind::Secondary,
                 cx,
                 |ws, cx| {
@@ -1203,7 +1204,7 @@ impl Workspace {
             ) {
                 head = head.child(self.sync_button(
                     "sync-again",
-                    tr!(button, ctx = "sync", "Choose folder…"),
+                    tr!(ctx = "sync", "Choose folder…"),
                     ButtonKind::Ghost,
                     cx,
                     |ws, cx| ws.sync_choose(true, cx),
@@ -1299,7 +1300,7 @@ impl Workspace {
                     .child(div().w(px(320.0)).max_w_full().children(s.page.input.clone()))
                     .child(self.sync_button(
                         "sync-retype",
-                        tr!(button, ctx = "sync", "Continue"),
+                        tr!(ctx = "sync", "Continue"),
                         ButtonKind::Secondary,
                         cx,
                         |ws, cx| {
@@ -1324,7 +1325,7 @@ impl Workspace {
                     ))
                     .child(self.sync_button(
                         "sync-unhide",
-                        tr!(button, "Ask me again"),
+                        tr!("Ask me again"),
                         ButtonKind::Ghost,
                         cx,
                         |ws, cx| ws.sync_do(Job::Step(Step::Unhide), cx),
@@ -1392,7 +1393,7 @@ impl Workspace {
         }
         out.push(self.sync_button(
             "sync-no",
-            tr!(button, ctx = "sync", "Cancel"),
+            tr!(button, ctx = "sync question", "Cancel"),
             ButtonKind::Ghost,
             cx,
             |ws, cx| ws.sync_ask(None, cx),
@@ -1520,6 +1521,7 @@ impl Workspace {
         ));
         if !picks.is_empty() {
             let label = trn!(
+                safety,
                 n = picks.len(),
                 one = "Take {n} change",
                 other = "Take {n} changes"

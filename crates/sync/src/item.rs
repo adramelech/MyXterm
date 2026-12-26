@@ -80,6 +80,8 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("ssh.forwards", Col::Local),
     ("ssh.no_auto_reconnect", Col::Off),
     ("ssh.ask_sign_in", Col::Off),
+    // Off means that a command runs on the host.
+    ("ssh.no_monitor", Col::Off),
     ("ssh.certificate_file", Col::Local),
     // Values can be private, and names such as BASH_ENV run something.
     ("ssh.env", Col::Local),

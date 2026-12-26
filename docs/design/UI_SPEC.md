@@ -68,15 +68,15 @@ terminal resize (one row, single frame). **If detection misses a listed case on 
 Always on for a PROD pane: `PROD` text tag in strip, tab, tree, status bar, Go-to rows and every confirmation; 3 px solid band
 (staging hatch, lab dotted: environments differ without colour). Defaults, each configurable and lockable:
 multi-line paste always confirmed · right-click paste off · excluded from broadcast unless ticked · no auto-reconnect · no auto-connect on restore ·
-close confirms with host name · save/delete/overwrite/chmod confirms host+path · snippets go through preview · monitoring/AI off unless opted in per folder ·
+close confirms with host name · save/delete/overwrite/chmod confirms host+path · snippets go through preview · AI off unless opted in per folder ·
 host-key first use has no default button. Optional **input lock / observe mode**, "Watch only" (`Cmd+Option+L` / `Ctrl+Shift+R`; amendment 2026-12-26: `Cmd+Shift+R` is Rename tab on macOS; unlocking PROD or ADMIN takes two presses). No pattern-matching "dangerous command"
 interceptor by default (false confidence).
-Host monitor (amendment 2026-12-25, MON-001; `apps/desktop/src/sidebar_monitor.rs`): consent is per host, not per folder. No host is sent anything
-before Start was pressed for it. For a saved session that isn't PROD that is remembered (session, host and port) until Stop. For PROD it is never
-remembered: Start is asked for in each tab and again after each new connection, is never the primary button, and no key pressed in the terminal reaches
-it. Tabs on one shared connection share its monitor, and each PROD tab still waits for its own Start. A session that becomes PROD while it is watched is
-stopped and no longer remembered. "Offer the host monitor on PROD hosts" (Settings > Security, on by default) off, or
-locked by a policy, means never on PROD. The panel names its host in the identity strip's words, with the PROD tag, and shows only the front tab's figures.
+Host monitor (amendment 2026-12-26 by the owner, MON-001; `apps/desktop/src/sidebar_monitor.rs`): the Linux host in front is watched by itself, PROD too,
+with one read-only command. It ends with Stop, which is written into the session ("Show the host's load" in the editor); for an unsaved connection it holds
+until that ends. "Host monitor on PROD hosts" (Settings > Security, on by default) off, or locked by a policy, means never on PROD, and a session that becomes
+PROD while it is watched is stopped. Tabs on one shared connection share its monitor. A host that didn't answer as Linux isn't asked again by itself. A tab in
+the background or a window that can't be seen asks nothing. The panel names its host in the identity strip's words, with the PROD tag, and shows only the
+front tab's figures.
 Snippets (amendment 2026-12-25, AUTO-001; `apps/desktop/src/sidebar_snippets.rs`): a snippet is a paste: the paste guard and the PROD paste rules apply,
 no Enter is added and there is no "run" button. The sheet that asks for variables names its terminal with the PROD tag and writes only into that one,
 whatever tab is in front by then. In the command box a snippet is never preselected. For hosts it only fills in the command of "Run command on hosts".

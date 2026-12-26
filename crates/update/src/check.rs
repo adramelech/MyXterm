@@ -1160,6 +1160,37 @@ mod tests {
         }
     }
 
+    /// 1.0.0 follows 0.1.5 directly: every 0.1.x copy is offered it, and an installed 1.0.0 never goes back.
+    #[test]
+    fn the_first_major_release_reaches_every_copy_before_it() {
+        let w = world();
+        let s = release_server(
+            &w,
+            &[
+                ("0.1.3", "stable"),
+                ("0.1.5", "stable"),
+                ("1.0.0", "stable"),
+            ],
+            &[("v1.0.0", false), ("v0.1.5", false), ("v0.1.3", false)],
+        );
+        let c = client(&s, ProxyMode::Direct);
+        let st = State {
+            consent: Consent::On,
+            ..State::default()
+        };
+        for installed in ["0.1.0", "0.1.3", "0.1.5", "1.0.0-rc.1"] {
+            let cx = app_ctx(&w, installed, Policy::default(), &st);
+            let out = check(&c, &Permit::test(), &cx, &st, NOW);
+            let Outcome::Available(f) = &out else {
+                panic!("{installed}: {out:?}")
+            };
+            assert_eq!(f.version().to_string(), "1.0.0", "{installed}");
+        }
+        let cx = app_ctx(&w, "1.0.0", Policy::default(), &st);
+        let out = check(&c, &Permit::test(), &cx, &st, NOW);
+        assert!(!matches!(out, Outcome::Available(_)), "{out:?}");
+    }
+
     /// A patch release (0.1.1) after 0.1.0: every 0.1.0 copy and every release-candidate copy is offered it, with
     /// previews on, off or locked off by policy, and an installed 0.1.1 is up to date. A pre-release listed above it
     /// never reaches a stable copy.

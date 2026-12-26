@@ -364,9 +364,9 @@ impl Render for AboutView {
                                     "copy-version",
                                     if self.copied { "check" } else { "copy" },
                                     gpui::SharedString::new_static(if self.copied {
-                                        tr!(button, ctx = "version info", "Copied")
+                                        tr!(ctx = "version info", "Copied")
                                     } else {
-                                        tr!(button, "Copy version info")
+                                        tr!("Copy version info")
                                     }),
                                     ButtonKind::Secondary,
                                 )
@@ -377,7 +377,7 @@ impl Render for AboutView {
                                 })),
                             )
                             .child(
-                                Workspace::button_kind("about-licences", "file", gpui::SharedString::new_static(tr!(button, "Third-party licenses")), ButtonKind::Ghost)
+                                Workspace::button_kind("about-licences", "file", gpui::SharedString::new_static(tr!("Third-party licenses")), ButtonKind::Ghost)
                                     .on_click(cx.listener(|this, _, window, cx| {
                                         // The workspace draws this page: it opens the other one once that is done.
                                         let ws = this.ws.clone();
@@ -387,7 +387,7 @@ impl Render for AboutView {
                                     })),
                             )
                             .child(
-                                Workspace::button_kind("about-issues", "status-error", gpui::SharedString::new_static(tr!(button, "Report an issue")), ButtonKind::Ghost)
+                                Workspace::button_kind("about-issues", "status-error", gpui::SharedString::new_static(tr!("Report an issue")), ButtonKind::Ghost)
                                     .tooltip(crate::files_panel::tip(crate::offline::own_link_tip(ISSUES), &[]))
                                     .on_click(|_, _, cx| crate::offline::open_own(ISSUES, cx)),
                             ),

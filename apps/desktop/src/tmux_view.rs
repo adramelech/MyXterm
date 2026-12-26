@@ -291,6 +291,29 @@ pub(super) fn tab_note(target: &SshTarget) -> Option<String> {
     }
 }
 
+#[cfg(all(test, target_os = "macos"))]
+impl Workspace {
+    /// The list over the tab in front, as the host's answer `said` fills it.
+    pub(super) fn tmux_for_picture(&mut self, said: &[u8], w: &mut Window, cx: &mut Context<Self>) {
+        let Some(Tab::Terminal(t)) = self.tabs.get(self.active_in(w)) else {
+            return;
+        };
+        let view = t.pane().view.clone();
+        let title = tr!(ctx = "list name", "tmux sessions");
+        let picker = cx.new(|cx| ListPicker::new(title, Vec::new(), "".into(), true, cx));
+        self.tmux_pick = Some(TmuxPick {
+            win: self.strips[self.strip_in(w)].win,
+            picker: picker.clone(),
+            view,
+            found: Vec::new(),
+            _sub: cx.subscribe(&picker, |_, _, _: &PickerEvent, _| {}),
+            _ask: gpui::Task::ready(()),
+        });
+        w.focus(&picker.read(cx).focus_handle(cx), cx);
+        self.tmux_answered(&picker, Ok(myxterm_tmux::parse(said)), cx);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

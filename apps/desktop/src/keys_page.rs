@@ -467,7 +467,7 @@ impl Workspace {
                     Self::button_kind(
                         "set-keys",
                         "",
-                        tr!(button, ctx = "keyboard shortcuts", "Change…"),
+                        tr!(ctx = "keyboard shortcuts", "Change…"),
                         ButtonKind::Secondary,
                     )
                     .debug_selector(|| "set-keys".into())
@@ -587,7 +587,7 @@ impl Workspace {
         let b = Self::button_kind(
             "keys-reset-all",
             "refresh",
-            tr!(button, ctx = "keyboard shortcuts", "Reset all"),
+            tr!(ctx = "keyboard shortcuts", "Reset all"),
             ButtonKind::Ghost,
         )
         .debug_selector(|| "keys-reset-all".into())
@@ -614,7 +614,7 @@ impl Workspace {
         let yes = Self::button_kind(
             "keys-reset-all-yes",
             "",
-            tr!(button, ctx = "keyboard shortcuts", "Reset all"),
+            tr!(button, ctx = "reset all shortcuts", "Reset all"),
             ButtonKind::Primary,
         )
         .debug_selector(|| "keys-reset-all-yes".into())
@@ -656,7 +656,7 @@ impl Workspace {
                 Self::button_kind(
                     "keys-reset-all-no",
                     "",
-                    tr!(button, ctx = "keyboard shortcuts", "Cancel"),
+                    tr!(button, ctx = "reset all shortcuts", "Cancel"),
                     ButtonKind::Secondary,
                 )
                 .debug_selector(|| "keys-reset-all-no".into())
@@ -690,7 +690,7 @@ impl Workspace {
             let add = Self::button_kind(
                 gpui::SharedString::from(format!("keys-add-{id}")),
                 "",
-                tr!(button, ctx = "keyboard shortcuts", "Add"),
+                tr!(ctx = "keyboard shortcuts", "Add"),
                 ButtonKind::Secondary,
             )
             .debug_selector(move || format!("keys-add-{id}"))
@@ -705,7 +705,7 @@ impl Workspace {
                     Self::button_kind(
                         gpui::SharedString::from(format!("keys-reset-{id}")),
                         "",
-                        tr!(button, ctx = "keyboard shortcuts", "Reset"),
+                        tr!(ctx = "keyboard shortcuts", "Reset"),
                         ButtonKind::Ghost,
                     )
                     .debug_selector(move || format!("keys-reset-{id}"))
@@ -870,7 +870,7 @@ impl Workspace {
         let take = Self::button_kind(
             "keys-take",
             "",
-            tr!(button, ctx = "keyboard shortcuts", "Take it"),
+            tr!(ctx = "keyboard shortcuts", "Take it"),
             ButtonKind::Primary,
         )
         .debug_selector(|| "keys-take".into())
@@ -907,7 +907,7 @@ impl Workspace {
                 Self::button_kind(
                     "keys-keep",
                     "",
-                    tr!(button, ctx = "keyboard shortcuts", "Cancel"),
+                    tr!(ctx = "keyboard shortcuts", "Cancel"),
                     ButtonKind::Secondary,
                 )
                 .debug_selector(|| "keys-keep".into())

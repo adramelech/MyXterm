@@ -327,6 +327,9 @@ pub struct SshOptions {
     /// file instead of signing in with the saved credential.
     #[serde(default, skip_serializing_if = "is_false")]
     pub ask_sign_in: bool,
+    /// The host monitor (MON-001) leaves this session's host alone. Written only when set.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub no_monitor: bool,
     /// OpenSSH user certificate (`CertificateFile`, SSH-006) for this session's key or one the agent holds. Without it a
     /// `-cert.pub` file beside the key is used. Written only when set.
     #[serde(default, skip_serializing_if = "Option::is_none")]

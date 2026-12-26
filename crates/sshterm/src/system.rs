@@ -708,9 +708,7 @@ impl Core {
             };
         }
         if self.plan.remember.is_empty() {
-            return RememberOffer::Unavailable(
-                "Save this connection as a session to remember its password.".into(),
-            );
+            return RememberOffer::Unavailable(self.plan.not_remembered());
         }
         // A session with a usable credential keeps it; one that couldn't be used may get a new one.
         if self.plan.target.is_some() && !self.refused {

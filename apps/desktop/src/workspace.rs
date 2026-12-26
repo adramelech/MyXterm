@@ -1011,6 +1011,8 @@ pub struct Workspace {
     )>,
     /// The close sheet is a Disconnect confirmation for the one tab in `pending_close` (the tab stays).
     pending_disconnect: bool,
+    /// The pane whose Reconnect button asked for that Disconnect: it connects again once the user agreed (BUG-268).
+    reconnect_after: Option<Entity<TerminalView>>,
     /// Where each drawn tab pill is (for the keyboard route: the menu opens under the tab).
     tab_bounds:
         std::rc::Rc<std::cell::RefCell<std::collections::HashMap<u64, gpui::Bounds<gpui::Pixels>>>>,
@@ -1112,7 +1114,7 @@ pub struct Workspace {
     containers_fake: Option<std::sync::Arc<dyn myxterm_files::Channels>>,
     /// And its third: saved commands (AUTO-001).
     snip: sidebar_snippets::SnippetsPanel,
-    monitor_hosts: Vec<String>,
+    monitor_not: Vec<String>,
     monitor_prod: bool,
     /// Figures of the host in front in the status bar.
     monitor_bar: bool,
@@ -1557,6 +1559,7 @@ impl Workspace {
             banners_kept: Default::default(),
             sheet: None,
             pending_disconnect: false,
+            reconnect_after: None,
             tab_bounds: Default::default(),
             tab_names: std::collections::HashMap::new(),
             new_output: Default::default(),
@@ -1621,7 +1624,7 @@ impl Workspace {
             #[cfg(test)]
             containers_fake: None,
             snip: sidebar_snippets::SnippetsPanel::new(cx),
-            monitor_hosts: settings.monitor_hosts.clone(),
+            monitor_not: settings.monitor_not.clone(),
             monitor_prod: settings.monitor_prod,
             monitor_bar: settings.monitor_bar,
             history: sidebar_history::HistoryPanel::new(
@@ -5609,6 +5612,7 @@ impl Workspace {
             self.close_refocus = true;
         }
         self.pending_disconnect = false;
+        self.reconnect_after = None;
         self.pending_quit = false;
         self.pending_pane = None;
         self.pending_window = None;
@@ -9690,7 +9694,7 @@ impl Workspace {
                         Self::button(
                             "nomatch-connect",
                             "bolt",
-                            tr!(button, "Connect to this address"),
+                            tr!("Connect to this address"),
                             false,
                         )
                         .on_click(cx.listener(|ws, _, window, cx| {
@@ -9843,7 +9847,7 @@ impl Workspace {
                         Self::button(
                             "home-cards-more",
                             "list",
-                            tr!(button, "Show as list"),
+                            tr!("Show as list"),
                             false,
                         ).on_click(
                             cx.listener(|ws, _, _, cx| {
@@ -10024,7 +10028,7 @@ impl Workspace {
                         Self::button_kind(
                             "home-import",
                             "import",
-                            tr!(button, ctx = "hosts page", "Import"),
+                            tr!(ctx = "hosts page", "Import"),
                             ButtonKind::Ghost,
                         )
                             .on_click(cx.listener(|ws, ev: &gpui::ClickEvent, _, cx| {
@@ -10037,7 +10041,7 @@ impl Workspace {
                         Self::button(
                             "home-new",
                             "plus",
-                            tr!(button, ctx = "hosts page", "New session"),
+                            tr!(ctx = "hosts page", "New session"),
                             true,
                         ).on_click(
                             cx.listener(|ws, _, window, cx| {
@@ -10444,14 +10448,9 @@ impl Workspace {
             .child(icon("info", 14.0, color::TEXT_SECONDARY))
             .child(div().flex_1().min_w_0().child(text))
             .child(
-                Self::button_kind(
-                    "crash-show",
-                    "",
-                    tr!(button, "Show report"),
-                    ButtonKind::Secondary,
-                )
-                .h(px(22.0))
-                .on_click(cx.listener(move |_, _, _, cx| cx.reveal_path(&report))),
+                Self::button_kind("crash-show", "", tr!("Show report"), ButtonKind::Secondary)
+                    .h(px(22.0))
+                    .on_click(cx.listener(move |_, _, _, cx| cx.reveal_path(&report))),
             )
             .child(
                 focusable_flat(div().id("crash-close"))
@@ -10751,7 +10750,7 @@ impl Workspace {
             history_panel: self.history.on,
             history_panel_height: self.history.height.map(|h| h.round() as u16),
             side_panel: self.history.side.setting().to_owned(),
-            monitor_hosts: self.monitor_hosts.clone(),
+            monitor_not: self.monitor_not.clone(),
             monitor_prod: self.monitor_prod,
             monitor_bar: self.monitor_bar,
             home_list: self.home_list,
@@ -13889,6 +13888,8 @@ impl Workspace {
         self.request_disconnect(ti, window, cx);
         if view.read(cx).link().is_down() {
             view.update(cx, |v, cx| v.press(crate::reconnect::Ask::Reconnect, cx));
+        } else if self.pending_disconnect {
+            self.reconnect_after = Some(view.clone());
         }
     }
 
