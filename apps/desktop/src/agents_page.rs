@@ -459,7 +459,11 @@ impl Workspace {
             .flex_col()
             .gap_1()
             .child(heading(tr!(ctx = "agents page", "Waiting")))
-            .child(waiting)
+            .child(crate::page_scroll::block(
+                "agents-waiting-bar",
+                div().w_full().flex_none().flex().flex_col(),
+                waiting,
+            ))
             .into_any_element()
     }
 

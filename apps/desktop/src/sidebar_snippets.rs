@@ -395,7 +395,7 @@ impl Workspace {
         };
         let list = match &self.snip.store {
             Some(Err(e)) => says(e.clone()),
-            _ if count > 0 => uniform_list(
+            _ if count > 0 => crate::page_scroll::tracked_rows("side-snippets-list-bar", div().flex_1().min_h_0().flex().flex_col(), &self.snip.scroll, uniform_list(
                 "side-snippets-list",
                 count,
                 cx.processor(move |ws, range: std::ops::Range<usize>, window, cx| {
@@ -405,8 +405,7 @@ impl Workspace {
             )
             .track_scroll(&self.snip.scroll)
             .flex_1()
-            .min_h_0()
-            .into_any_element(),
+            .min_h_0()).into_any_element(),
             _ if self.snip.all().is_empty() => says(
                 tr!("No snippets yet. Save a command you use often; a double-click then puts it into the terminal in front, without running it.")
                     .into(),

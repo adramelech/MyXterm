@@ -810,7 +810,10 @@ impl Workspace {
         } else if d.shown.is_empty() {
             body = body.child(small(tr!("No session matches.")));
         } else {
-            body = body.child(
+            body = body.child(crate::page_scroll::tracked_rows(
+                "agents-draft-profiles-bar",
+                div().w_full().flex_none().flex().flex_col(),
+                &d.list,
                 uniform_list(
                     "agents-draft-profiles",
                     d.shown.len(),
@@ -820,7 +823,7 @@ impl Workspace {
                 )
                 .track_scroll(&d.list)
                 .h(px(168.0)),
-            );
+            ));
         }
         let ticks = d.tickable();
         match &d.pin {
@@ -1019,14 +1022,16 @@ impl Workspace {
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .child(tr!("Add a grant")),
                         )
-                        .child(
+                        .child(crate::page_scroll::block(
+                            "agents-draft-body-bar",
+                            div().flex_1().min_h_0().flex().flex_col(),
                             div()
                                 .id("agents-draft-body")
                                 .flex_1()
                                 .min_h_0()
                                 .overflow_y_scroll()
                                 .child(body),
-                        )
+                        ))
                         .child(div().flex().gap_2().justify_end().child(cancel).child(save)),
                 )
                 .into_any_element(),

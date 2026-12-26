@@ -222,7 +222,7 @@ impl Render for TypeSheet {
                     .when(self.prod, |d| d.child(super::env_plate("prod", true))),
             )
             .child(
-                div()
+                crate::page_scroll::block("type-preview-bar", div().w_full().min_h_0().flex().flex_col(), div()
                     .id("type-preview")
                     .debug_selector(|| "type-preview".into())
                     .max_h(px(180.0))
@@ -235,7 +235,7 @@ impl Render for TypeSheet {
                     .font_family(theme::MONO_FONT)
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(color::TEXT))
-                    .child(self.preview()),
+                    .child(self.preview())),
             )
             .child(
                 div()

@@ -585,7 +585,12 @@ impl AgentTabView {
                     })),
             );
         }
-        list
+        crate::page_scroll::tracked(
+            "agent-log-bar",
+            div().flex_1().min_h_0().flex().flex_col(),
+            &self.log_scroll,
+            list,
+        )
     }
 
     /// The command, every character drawn (M1): line numbers, soft wraps, blanks and markers.

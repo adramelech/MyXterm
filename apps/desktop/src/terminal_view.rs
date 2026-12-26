@@ -5406,7 +5406,13 @@ impl TerminalView {
                     )),
             );
         }
-        list.into_any_element()
+        crate::page_scroll::tracked(
+            "paste-edit-bar",
+            div().w_full().min_h_0().flex().flex_col(),
+            &edit.scroll,
+            list.pr(px(crate::page_scroll::ROOM)),
+        )
+        .into_any_element()
     }
 
     fn paste_text(&mut self, text: Option<String>, cx: &mut Context<Self>) {
@@ -6697,13 +6703,15 @@ impl TerminalView {
                         .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
                         .child(div().text_color(c(color::TEXT_SECONDARY)).child(body))
                         .when_some(original, |d, (t, b)| {
-                            d.child(
+                            d.child(crate::page_scroll::block(
+                                "paste-original-bar",
+                                div().w_full().min_h_0().flex().flex_col(),
                                 div()
                                     .id("paste-original")
                                     .max_h(px(120.0))
                                     .overflow_y_scroll()
                                     .child(crate::lang::original_block(Some(t), vec![b])),
-                            )
+                            ))
                         })
                         .when_some(detail, |d, t| {
                             // The whole target, wrapped, in the terminal font: what opens is what you read.

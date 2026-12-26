@@ -389,12 +389,12 @@ impl RdpView {
                 Self::note(count, color::TEXT).debug_selector(|| "rdp-share-count".into()),
             )
             .child(
-                div()
+                crate::page_scroll::block("rdp-share-list-bar", div().w_full().min_h_0().flex().flex_col(), div()
                     .id("rdp-share-list")
                     .debug_selector(|| "rdp-share-list".into())
                     .max_h(px(220.0))
                     .overflow_y_scroll()
-                    .child(list),
+                    .child(list)),
             )
             .when(self.prod, |d| {
                 d.child(Self::note(

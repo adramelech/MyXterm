@@ -328,7 +328,11 @@ pub(crate) fn preview_element(p: &Preview) -> gpui::AnyElement {
                 )),
         );
     }
-    gpui::IntoElement::into_any_element(list)
+    gpui::IntoElement::into_any_element(crate::page_scroll::block(
+        "paste-preview-bar",
+        gpui::div().w_full().min_h_0().flex().flex_col(),
+        list,
+    ))
 }
 
 #[cfg(test)]

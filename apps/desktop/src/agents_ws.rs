@@ -839,7 +839,7 @@ impl Workspace {
                         .child(small(tr!("Until you allow it, agents get no answer but \"review needed\". Every command still needs your approval on its card.").into()))
                         .child(summary)
                         .child(
-                            div()
+                            crate::page_scroll::block("agents-review-list-bar", div().flex_1().min_h_0().flex().flex_col(), div()
                                 .id("agents-review-list")
                                 .flex_1()
                                 .min_h_0()
@@ -847,7 +847,7 @@ impl Workspace {
                                 .border_t_1()
                                 .border_color(c(color::BORDER))
                                 .pt_2()
-                                .child(body),
+                                .child(body)),
                         )
                         .child(
                             div()

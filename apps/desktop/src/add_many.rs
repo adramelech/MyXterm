@@ -318,19 +318,23 @@ impl Render for AddMany {
             ))
         });
         let rows = (n > 0).then(|| {
-            uniform_list(
-                "add-many-rows",
-                n,
-                cx.processor(|v: &mut Self, range: std::ops::Range<usize>, _, _| {
-                    (v.entries.get(range).unwrap_or_default().iter())
-                        .map(Self::row)
-                        .collect::<Vec<_>>()
-                }),
+            crate::page_scroll::rows(
+                "add-many-rows-bar",
+                div().w_full().flex_none().flex().flex_col(),
+                uniform_list(
+                    "add-many-rows",
+                    n,
+                    cx.processor(|v: &mut Self, range: std::ops::Range<usize>, _, _| {
+                        (v.entries.get(range).unwrap_or_default().iter())
+                            .map(Self::row)
+                            .collect::<Vec<_>>()
+                    }),
+                )
+                .h(px(24.0 * n.min(8) as f32))
+                .flex_none()
+                .rounded(px(size::R_MD))
+                .bg(c(color::APP)),
             )
-            .h(px(24.0 * n.min(8) as f32))
-            .flex_none()
-            .rounded(px(size::R_MD))
-            .bg(c(color::APP))
         });
         sheet_frame("add-many", tr!("Add many sessions"), &self.focus, 640.0)
             .on_key_down(cx.listener(|v, ev: &KeyDownEvent, window, cx| {

@@ -1156,13 +1156,15 @@ impl Workspace {
                         )
                         .child(body)
                         .when_some(original, |d, (title, lines)| {
-                            d.child(
+                            d.child(crate::page_scroll::block(
+                                "tree-confirm-original-bar",
+                                div().w_full().min_h_0().flex().flex_col(),
                                 div()
                                     .id("tree-confirm-original")
                                     .max_h(px(160.0))
                                     .overflow_y_scroll()
                                     .child(crate::lang::original_block(Some(title), lines)),
-                            )
+                            ))
                         })
                         .child(
                             div()
@@ -4505,7 +4507,10 @@ impl Workspace {
                                 .child(div().flex_1().min_w_0().child(p.input.clone())),
                         )
                         .child(
-                            div().h(px(list_h)).child(
+                            div().h(px(list_h)).child(crate::page_scroll::tracked_rows(
+                                "move-picker-rows-bar",
+                                div().size_full(),
+                                &p.scroll,
                                 gpui::uniform_list(
                                     "move-picker-rows",
                                     n,
@@ -4515,7 +4520,7 @@ impl Workspace {
                                 )
                                 .track_scroll(&p.scroll)
                                 .size_full(),
-                            ),
+                            )),
                         )
                         .child(
                             div()

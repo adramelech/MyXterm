@@ -384,15 +384,16 @@ impl Render for ToolsSheet {
                     .children(env.map(|e| super::env_plate(e, true))),
             )
             .children((!rows.is_empty()).then(|| {
-                div()
+                crate::page_scroll::block("tools-list-bar", div().w_full().min_h_0().flex().flex_col(), div()
                     .id("tools-list")
                     .role(Role::List)
                     .min_h_0()
                     .max_h(px(260.0))
                     .overflow_y_scroll()
+.pr(px(crate::page_scroll::ROOM))
                     .flex()
                     .flex_col()
-                    .children(rows)
+                    .children(rows))
             }))
             .child(div().flex_none().text_color(c(color::TEXT_SECONDARY)).child(tr!(
                 "A program of yours, started on this computer for the selected session. These are filled in: {variables}. Passwords are never passed on.",

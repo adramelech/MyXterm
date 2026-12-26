@@ -4439,7 +4439,11 @@ impl Workspace {
                                         .child(crate::close_sheet::more_label(sheet.more)),
                                 );
                             }
-                            d.child(list)
+                            d.child(crate::page_scroll::block(
+                                "close-hosts-bar",
+                                div().w_full().min_h_0().flex().flex_col(),
+                                list,
+                            ))
                         })
                         .when(!sheet.tail.is_empty(), |d| {
                             d.child(
@@ -4449,7 +4453,9 @@ impl Workspace {
                             )
                         })
                         .when_some(sheet.original.clone(), |d, o| {
-                            d.child(
+                            d.child(crate::page_scroll::block(
+                                "close-original-bar",
+                                div().w_full().min_h_0().flex().flex_col(),
                                 div()
                                     .id("close-original")
                                     .max_h(px(160.0))
@@ -4458,7 +4464,7 @@ impl Workspace {
                                         Some(o.title),
                                         vec![o.body, o.tail],
                                     )),
-                            )
+                            ))
                         })
                         .child(
                             div()
@@ -9691,7 +9697,10 @@ impl Workspace {
                                 .child(tr!(ctx = "hosts list column", "Environment")),
                         ),
                 )
-                .child(
+                .child(crate::page_scroll::tracked_rows(
+                    "home-list-bar",
+                    div().flex_1().min_h_0().flex().flex_col(),
+                    &self.home_list_scroll,
                     gpui::uniform_list(
                         "home-list",
                         n,
@@ -9702,7 +9711,7 @@ impl Workspace {
                     .track_scroll(&self.home_list_scroll)
                     .flex_1()
                     .min_h_0(),
-                );
+                ));
             return self
                 .home_frame(list.into_any_element(), total, focused, &f, cx)
                 .into_any_element();

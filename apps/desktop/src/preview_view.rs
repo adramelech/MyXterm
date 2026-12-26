@@ -742,20 +742,27 @@ impl PreviewView {
                         .object_fit(ObjectFit::ScaleDown),
                 )
                 .into_any_element(),
-            State::Text(_) | State::Json(..) | State::Table(..) => uniform_list(
-                "preview-rows",
-                self.count(),
-                cx.processor(|v: &mut Self, range: Range<usize>, _, cx| {
-                    range.map(|i| v.row(i, cx)).collect::<Vec<_>>()
-                }),
-            )
-            .size_full()
-            .with_horizontal_sizing_behavior(ListHorizontalSizingBehavior::Unconstrained)
-            .with_width_from_item(Some(self.widest))
-            .track_scroll(&self.scroll)
-            .font_family(theme::MONO_FONT)
-            .text_size(px(size::UI_SECONDARY))
-            .into_any_element(),
+            State::Text(_) | State::Json(..) | State::Table(..) => {
+                crate::page_scroll::tracked_rows(
+                    "preview-rows-bar",
+                    div().size_full(),
+                    &self.scroll,
+                    uniform_list(
+                        "preview-rows",
+                        self.count(),
+                        cx.processor(|v: &mut Self, range: Range<usize>, _, cx| {
+                            range.map(|i| v.row(i, cx)).collect::<Vec<_>>()
+                        }),
+                    )
+                    .size_full()
+                    .with_horizontal_sizing_behavior(ListHorizontalSizingBehavior::Unconstrained)
+                    .with_width_from_item(Some(self.widest))
+                    .track_scroll(&self.scroll)
+                    .font_family(theme::MONO_FONT)
+                    .text_size(px(size::UI_SECONDARY)),
+                )
+                .into_any_element()
+            }
         }
     }
 }
