@@ -28,6 +28,12 @@ Authenticode: a signature changes the file.
 
 To try a server of your own, build MyXterm with `MYXTERM_X_SERVER_SHA256` set to its SHA-256.
 
+## Who notices a flaw
+
+`x-server-watch.yml` asks x.org every day for newer releases of everything in `sources.txt` and is red when there is one, or
+when x.org can't be asked. zlib and the MinGW runtime come from Fedora and are as new as the build. A red run is read the same
+day: X.Org announces security fixes on xorg-announce@lists.x.org and at https://www.x.org/wiki/Development/Security/.
+
 ## A new version
 
 1. Read X.Org's announcement and check the signature of the new archive.
