@@ -15061,7 +15061,10 @@ pub(crate) mod hosts_ui_tests {
             std::env::temp_dir().join(format!("myxterm-hosts-ui-{}-{leaf}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temp profile");
-        let out = std::process::Command::new(std::env::current_exe().expect("test binary"))
+        // To a file: a pipe would also wait for every program the test started and left behind.
+        let log = dir.with_extension("log");
+        let file = std::fs::File::create(&log).expect("a log");
+        let mut child = std::process::Command::new(std::env::current_exe().expect("test binary"))
             .args([
                 name,
                 "--exact",
@@ -15077,19 +15080,53 @@ pub(crate) mod hosts_ui_tests {
             .env("APPDATA", dir.join("appdata"))
             .env("LOCALAPPDATA", dir.join("localappdata"))
             .envs(vars.iter().copied())
-            .output()
+            .stdin(std::process::Stdio::null())
+            .stdout(file.try_clone().expect("the log twice"))
+            .stderr(file)
+            .spawn()
             .expect("run the test in a child process");
+        let since = std::time::Instant::now();
+        let status = loop {
+            if let Some(status) = child.try_wait().expect("the child's end") {
+                break Ok(status);
+            }
+            if since.elapsed() > PROFILE_DEADLINE {
+                let at = where_it_waits(child.id());
+                let _ = child.kill();
+                let _ = child.wait();
+                break Err(at);
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        };
+        let text = std::fs::read(&log).unwrap_or_default();
+        let text = String::from_utf8_lossy(&text);
+        let _ = std::fs::remove_file(&log);
         let _ = std::fs::remove_dir_all(&dir);
-        let text = format!(
-            "{}{}",
-            String::from_utf8_lossy(&out.stdout),
-            String::from_utf8_lossy(&out.stderr)
-        );
-        assert!(
-            out.status.success() && text.contains("1 passed"),
-            "{name} ({:?}):\n{text}",
-            out.status
-        );
+        match status {
+            Ok(status) => assert!(
+                status.success() && text.contains("1 passed"),
+                "{name} ({status:?}):\n{text}"
+            ),
+            Err(at) => panic!("{name} didn't end in {PROFILE_DEADLINE:?}:\n{at}\n{text}"),
+        }
+    }
+
+    /// Longer than any of them takes on a busy runner.
+    const PROFILE_DEADLINE: std::time::Duration = std::time::Duration::from_secs(300);
+
+    /// What each thread of process `pid` waits for (Linux; elsewhere nothing).
+    fn where_it_waits(pid: u32) -> String {
+        let mut out = String::new();
+        let tasks = std::fs::read_dir(format!("/proc/{pid}/task"));
+        for t in tasks.into_iter().flatten().flatten() {
+            for what in ["comm", "wchan", "syscall"] {
+                let text = std::fs::read_to_string(t.path().join(what)).unwrap_or_default();
+                out.push_str(text.trim());
+                out.push(' ');
+            }
+            out.push('\n');
+        }
+        out
     }
 
     pub(super) fn profile(sessions: usize) {
