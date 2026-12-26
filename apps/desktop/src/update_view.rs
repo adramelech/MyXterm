@@ -69,7 +69,7 @@ fn previews_help() -> &'static str {
 }
 
 /// How often checks run, in words. By the typed value, never by the crate's English label.
-fn frequency_label(f: Frequency) -> &'static str {
+pub(crate) fn frequency_label(f: Frequency) -> &'static str {
     match f {
         Frequency::LaunchAndDaily => tr!("At launch and daily"),
         Frequency::Daily => tr!(ctx = "update frequency", "Daily"),

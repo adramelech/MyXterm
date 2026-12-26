@@ -22165,7 +22165,7 @@ draft = "machine"
 [msg.c8727af8ef59cfd1]
 ctx = "placeholder"
 src = "custom"
-tgt = "benutzerdefiniert"
+tgt = "eigene"
 draft = "machine"
 
 [msg.c8775be12748ebc6]
@@ -27769,7 +27769,7 @@ draft = "machine"
 
 [msg.f8bd69ebc80cc9cc]
 src = "Tunnel through a saved SSH session…"
-tgt = "Über eine gespeicherte SSH-Sitzung tunneln…"
+tgt = "Über eine SSH-Sitzung…"
 draft = "machine"
 
 [msg.f8cc99cfe0351996]

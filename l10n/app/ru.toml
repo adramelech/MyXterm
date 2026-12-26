@@ -28036,7 +28036,7 @@ draft = "machine"
 
 [msg.f8bd69ebc80cc9cc]
 src = "Tunnel through a saved SSH session…"
-tgt = "Туннель через сохранённую сессию SSH…"
+tgt = "Через сессию SSH…"
 draft = "machine"
 
 [msg.f8cc99cfe0351996]
