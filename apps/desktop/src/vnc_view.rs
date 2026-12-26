@@ -53,6 +53,11 @@ use std::time::{Duration, Instant};
 
 pub use crate::remote_view::capture::RELEASE_CHORD;
 
+/// The line with a certificate that was trusted before.
+pub(crate) fn trusted(fingerprint: &str) -> String {
+    tr!("Trusted: {fingerprint}", fingerprint = fingerprint)
+}
+
 /// How long the first press of a PROD confirmation stays armed.
 const ARM: Duration = Duration::from_secs(5);
 /// The slot in `VncView::stops` of the first-unencrypted card's tick (the buttons use the slots from 0).
@@ -3159,10 +3164,7 @@ impl VncView {
             ))
             .child(
                 chrome::note(
-                    tr!(
-                        "Trusted: {fingerprint}",
-                        fingerprint = myxterm_tlstrust::fingerprint_hex(pinned)
-                    ),
+                    trusted(&myxterm_tlstrust::fingerprint_hex(pinned)),
                     color::TEXT_TERTIARY,
                 )
                 .font_family(theme::MONO_FONT),

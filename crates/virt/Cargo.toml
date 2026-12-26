@@ -1,0 +1,35 @@
+[package]
+name = "myxterm-virt"
+version = "0.1.0"
+publish = false
+description = "MyXterm: the virtual machines and containers of a Proxmox VE server (VIRT-001) over its HTTPS API with a token: list, addresses, start, shut down, stop; no UI, no secret on disk"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+# A made-up server for the desktop's tests; never in a build.
+test-support = ["dep:rcgen", "dep:rustls", "tokio/rt-multi-thread"]
+
+[dependencies]
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"], optional = true }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"], optional = true }
+# HTTP/1.1 client over myxterm-tlstrust, the same parts as myxterm-s3 (ADR-0017).
+hyper = { version = "1.13", default-features = false, features = ["client", "http1"] }
+hyper-util = { version = "0.1", default-features = false, features = ["tokio"] }
+bytes = "1"
+tokio = { version = "1.47", features = ["rt", "net", "io-util", "time", "sync", "macros"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
+myxterm-tlstrust = { path = "../tlstrust" }
+myxterm-paths = { path = "../paths" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.9"
+getrandom = "0.3"
+zeroize = "1.7"
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1.47", features = ["rt-multi-thread"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }

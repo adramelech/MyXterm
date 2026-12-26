@@ -3737,10 +3737,10 @@ id = "VIRT-001"
 name = "Hypervisor consoles and inventory: Proxmox, Hyper-V, VMware"
 area = "containers"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "Planned, no date. Inventory and consoles through each platform's own API or console protocol."
+notes = "2026-12-26: Proxmox VE: nodes, virtual machines and containers with state and address, start, shut down and stop behind a question, a session to one (crates/virt, API token in the keychain, certificate pinned by fingerprint). The crate was tried against Proxmox VE 9.3; not yet tried by hand in the app. Not done: consoles, Hyper-V, VMware."
 
 [[feature]]
 id = "DB-001"

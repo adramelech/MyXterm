@@ -160,6 +160,8 @@ mod tree_shift;
 mod type_text;
 #[path = "update_view.rs"]
 mod update_view;
+#[path = "virt_view.rs"]
+mod virt_view;
 #[path = "web_open.rs"]
 mod web_open;
 #[path = "who_view.rs"]
@@ -8057,6 +8059,7 @@ impl Workspace {
             .on_action(
                 cx.listener(|ws, _: &TailnetDevices, window, cx| ws.open_tailnet(window, cx)),
             )
+            .on_action(cx.listener(|ws, _: &VirtualMachines, window, cx| ws.open_virt(window, cx)))
             .on_action(
                 cx.listener(|ws, _: &TerminalColours, window, cx| ws.open_scheme_float(window, cx)),
             )

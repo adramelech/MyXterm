@@ -249,6 +249,12 @@ kind = "plain"
 src = "Tailscale is off on this computer. Turn it on, then refresh."
 files = ["apps/desktop/src/tailnet_view.rs"]
 
+[msg.02890aba0a41e6b1]
+kind = "button"
+ctx = "button: a virtual machine"
+src = "Start {name}"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.0296cb6b3ffe97aa]
 kind = "plain"
 src = "Generate"
@@ -751,6 +757,11 @@ kind = "safety"
 src = "{key} copies only outside PROD sessions:"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.06a9b9376ac4e29b]
+kind = "plain"
+src = "The port is a number from 1 to 65535."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.06b77a9242d15427]
 kind = "plain"
 src = "Connecting to the Remote Desktop Gateway…"
@@ -1086,6 +1097,11 @@ kind = "plain"
 ctx = "drop-down terminal"
 src = "Width"
 files = ["apps/desktop/src/drop_terminal.rs"]
+
+[msg.098e0ac64d1fa2d5]
+kind = "safety"
+src = "You trusted another certificate for {address}. The token wasn't sent: someone may be intercepting the connection."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.098f96331a089aa0]
 kind = "safety"
@@ -1647,6 +1663,12 @@ kind = "safety"
 src = "{tab} to Close, then {enter} · {esc} cancels"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.0f8a3d4a4d499564]
+kind = "plain"
+ctx = "a virtual machine"
+src = "unknown"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.0f90da7c080fed6c]
 kind = "plain"
 src = "Send files…"
@@ -1735,6 +1757,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "plain"
 src = "Reading the file…"
 files = ["apps/desktop/src/agent_tab_view/file_block.rs", "apps/desktop/src/preview_view.rs"]
+
+[msg.10b671a43bd3f4ec]
+kind = "plain"
+src = "In Proxmox: Datacenter > Permissions > API Tokens. Give the token only what it is to do here: PVEAuditor to look, VM.PowerMgmt to start and stop."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.10cce85cd2f2b07b]
 kind = "plain"
@@ -2031,6 +2058,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Reconnect with legacy graphics"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.138810b75e24b347]
+kind = "plain"
+src = "The token may not do that."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.138c82357fd1468c]
 kind = "plain"
@@ -2389,6 +2421,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Serial port *"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.16a59354f91f2224]
+kind = "plain"
+src = "{server} is still working on {what}. Refresh to see how it ends."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.16abf88be3d05ec6]
 kind = "button"
@@ -3305,6 +3342,11 @@ ctx = "snippet sheet"
 src = "Remove"
 files = ["apps/desktop/src/snippet_sheet.rs"]
 
+[msg.1eaa4889ad3668fe]
+kind = "plain"
+src = "“{name}” was removed."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.1ebb2c2a43d3c341]
 kind = "plain"
 src = "Click an open session to go to its tab"
@@ -3829,7 +3871,7 @@ files = ["apps/desktop/src/nettools_view.rs"]
 [msg.2375462252324ec9]
 kind = "plain"
 src = "There are more than this list shows."
-files = ["apps/desktop/src/tailnet_view.rs"]
+files = ["apps/desktop/src/tailnet_view.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.237d3048304376c5]
 kind = "plain"
@@ -4549,6 +4591,11 @@ ctx = "settings section"
 src = "Files"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.296db9a413e6e2ba]
+kind = "plain"
+src = "Remove “{name}” from this list?"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.297d2503f41a4519]
 kind = "safety"
 src = "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use “Replace key…” on that connection's card."
@@ -5234,6 +5281,11 @@ kind = "safety"
 src = "Send Ctrl+Alt+Del to {address}? It can reboot a Linux console."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.2fc48b95993c556a]
+kind = "plain"
+src = "Not saved: {e}"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.2fc9173013b43b11]
 kind = "plain"
 src = "Your answers to security questions"
@@ -5904,6 +5956,11 @@ kind = "plain"
 src = "{family} isn’t installed on this computer; using {fallback}."
 files = ["apps/desktop/src/term_fonts.rs"]
 
+[msg.36742a5730099e9f]
+kind = "plain"
+src = "prod, staging, lab… (optional)"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.36746a57ec7bdfb2]
 kind = "plain"
 src = "Zoom out"
@@ -5966,6 +6023,12 @@ files = ["apps/desktop/src/auth_card/authority.rs"]
 kind = "plain"
 src = "{name} was missing; preferences were restored from {backup} ({list} unreadable there). Check Settings, including session logging."
 files = ["apps/desktop/src/app_settings.rs"]
+
+[msg.3745652f8d5ed150]
+kind = "plain"
+ctx = "button: a virtual machine, asks first"
+src = "Stop…"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.37543b3eaa2b5888]
 kind = "plain"
@@ -6704,6 +6767,11 @@ kind = "plain"
 src = "Saved sessions are unavailable right now."
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.3dc897aad4745f6b]
+kind = "plain"
+src = "Saving the secret in the {store}…"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.3dcccf587d4a222c]
 kind = "plain"
 src = "Allow AI agents for this run of MyXterm?"
@@ -6993,6 +7061,11 @@ ctx = "edit state"
 src = "waiting for your answer"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.40184f2900692c4f]
+kind = "plain"
+src = "the secret that Proxmox showed once"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.401ef4b3270f2c68]
 kind = "plain"
 src = "Import from SecureCRT…"
@@ -7043,6 +7116,11 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "RFB 3.{minor} · {choice} · nothing was sent yet."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.4079e26665a8e074]
+kind = "plain"
+src = "Start {what} on the node {node}?"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.407a1990dc7f0350]
 kind = "plain"
@@ -7292,6 +7370,11 @@ ctx = "certificate"
 src = "Names"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.42548a6a483ded8d]
+kind = "plain"
+src = "how it is called in this list; the address if left empty"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.4267112d3f32b0b3]
 kind = "safety"
 src = "C: copy address   ·   O: open with the system handler   ·   Esc: close"
@@ -7469,6 +7552,12 @@ kind = "plain"
 ctx = "tab title"
 src = "SSH keys"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.445e4e77df158ef7]
+kind = "plain"
+ctx = "a virtualization server"
+src = "Name"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.446e16129d304472]
 kind = "plain"
@@ -7740,7 +7829,7 @@ files = ["apps/desktop/src/sync_page.rs"]
 [msg.46cfd0ea17b93cf6]
 kind = "plain"
 src = "Open the session"
-files = ["apps/desktop/src/tailnet_view.rs"]
+files = ["apps/desktop/src/tailnet_view.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.46d2d476dbea0309]
 kind = "plain"
@@ -7767,6 +7856,11 @@ kind = "plain"
 ctx = "credential kind"
 src = "login password"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.4719253be5c7ddf4]
+kind = "plain"
+src = "{what} on {server} is off."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.471f1cdf0f813c74]
 kind = "plain"
@@ -8098,6 +8192,12 @@ kind = "plain"
 src = "Follow terminal folder (only on this host)"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.493bb6f3b67d2ec3]
+kind = "plain"
+ctx = "a virtual machine"
+src = "stopped"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.493ca0b2319c54d1]
 kind = "plain"
 src = "This device has no SFTP"
@@ -8154,6 +8254,12 @@ files = ["apps/desktop/src/about.rs"]
 kind = "plain"
 src = "Saving the setup key in the {store}…"
 files = ["apps/desktop/src/session_editor/code.rs"]
+
+[msg.49a5788933ee7702]
+kind = "plain"
+ctx = "button: a virtual machine, asks first"
+src = "Shut down…"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.49ab748388b4c7fc]
 kind = "safety"
@@ -8369,6 +8475,11 @@ kind = "plain"
 ctx = "drop-down terminal"
 src = "Height"
 files = ["apps/desktop/src/drop_terminal.rs"]
+
+[msg.4be001110e9ad039]
+kind = "plain"
+src = "The token ID looks like this: user@pve!name"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.4be3b0a0c9b2620e]
 kind = "plain"
@@ -8700,6 +8811,11 @@ kind = "plain"
 src = "The server offered: {names}"
 files = ["apps/desktop/src/conn_details.rs"]
 
+[msg.4e44619b5479af64]
+kind = "plain"
+src = "The certificate can't be saved as trusted: {e}"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.4e47d6536a836b6a]
 kind = "plain"
 src = "Not checked, because something else connects for them (a jump host, a tunnel, a proxy) or they have no host: {n}."
@@ -8944,6 +9060,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "{name}: {what}."
 files = ["apps/desktop/src/reach_view.rs"]
+
+[msg.50e677cf2cef3874]
+kind = "plain"
+src = "“{name}” was saved, its secret in the {store}."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.5105329881c74f14]
 kind = "button"
@@ -9581,6 +9702,11 @@ kind = "button"
 src = "Replace “{name}”"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.564a3127372baf05]
+kind = "plain"
+src = "This number belongs to another machine now. Nothing was done; look at the list again."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.564b67bcfc7503c2]
 kind = "plain"
 src = "That terminal can't take input right now: nothing was inserted."
@@ -9777,6 +9903,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "unpacking failed ({s})"
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.57f70b760cb2de9f]
+kind = "plain"
+src = "Shutting down {what}…"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.57fd8f1e05d7138f]
 kind = "plain"
@@ -10799,6 +10930,12 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.61dc57f470799e85]
+kind = "button"
+ctx = "button: a virtual machine"
+src = "Stop {name}"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.61de659f3fb9a459]
 kind = "plain"
@@ -12227,6 +12364,11 @@ kind = "safety"
 src = '"{credential}" is sent only when you agree. Send it to {user}@{host}:{port}?'
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.6f3399ef8dd4f91a]
+kind = "plain"
+src = "Add a server…"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.6f4238dd539ff475]
 kind = "safety"
 src = "This is the passphrase of the sync folder. Every other computer needs it once. Keep it in a password manager: whoever has it and the folder can read your sessions and send changes to your computers."
@@ -12312,6 +12454,11 @@ kind = "plain"
 src = "The joined panes don't receive multi-input until you include them."
 files = ["apps/desktop/src/pane_move.rs"]
 
+[msg.7028530b38b2f9ef]
+kind = "plain"
+src = "MyXterm asks a server only when you press Connect."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.702af2faa0430e63]
 kind = "plain"
 src_one = "Moved {n} open session here: it didn't reconnect."
@@ -12362,6 +12509,11 @@ kind = "plain"
 ctx = "sync row"
 src = "Environment label"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.7095b18c7afeff4a]
+kind = "plain"
+src = "Its system is asked to shut down; everybody who works on it loses the connection."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.70a044a4414ce900]
 kind = "plain"
@@ -12427,6 +12579,11 @@ kind = "plain"
 src = "Type the secret key again only if it may be wrong. Empty: the one from before."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.7133eec2cf61cbbc]
+kind = "plain"
+src = "Type the token's secret, as Proxmox showed it once."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.7134827b9a417396]
 kind = "plain"
 ctx = "commander card"
@@ -12482,7 +12639,7 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 ctx = "notifications"
 src = "Close"
-files = ["apps/desktop/src/list_sheet.rs", "apps/desktop/src/notices.rs"]
+files = ["apps/desktop/src/list_sheet.rs", "apps/desktop/src/notices.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.71a7c4b7af3ba7ef]
 kind = "plain"
@@ -12602,7 +12759,7 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "button"
 ctx = "session tree"
 src = "Cancel"
-files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/list_sheet.rs", "apps/desktop/src/sidebar_tree.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/list_sheet.rs", "apps/desktop/src/sidebar_tree.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.72f89cf81482e2e0]
 kind = "plain"
@@ -13429,6 +13586,11 @@ kind = "plain"
 src = "Skip this version"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.796af76043eaef18]
+kind = "plain"
+src = "Type the server's address: a host name or an IP address."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.79740c1d4aa8bde4]
 kind = "plain"
 ctx = "tunnels"
@@ -13491,6 +13653,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "connected to {ip} · host key {key}"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.79f97227db0766fd]
+kind = "plain"
+src = "The connection broke before the answer: look at the list before you try again."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.7a1ae393542f665d]
 kind = "plain"
@@ -13858,10 +14025,20 @@ ctx = "tab menu"
 src = "Edit session…"
 files = ["apps/desktop/src/tab_menu.rs"]
 
+[msg.7d655f1ad6dc9301]
+kind = "plain"
+src = "The server doesn't accept the token: it is wrong, expired or removed."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.7d763e2df5f51b6c]
 kind = "safety"
 src = "“{label}” may now be sent over plain FTP, Telnet and serial to its allowed hosts (never to PROD sessions). The identity strip says so whenever it is used."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.7d7790a049093bcb]
+kind = "plain"
+src = "No server yet. MyXterm signs in to Proxmox VE with an API token that you make there."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.7d7c62aa4691ac4a]
 kind = "plain"
@@ -13944,6 +14121,12 @@ kind = "plain"
 ctx = "remote desktop"
 src = "Close"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.7e0c2e600d2020f9]
+kind = "button"
+ctx = "a virtualization server"
+src = "Save"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.7e1f3c41fe35e19b]
 kind = "plain"
@@ -14267,6 +14450,11 @@ kind = "plain"
 src = "The full path of the program. If it isn't there when the session opens, the default shell opens and MyXterm says so."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.81b98ceb52fff846]
+kind = "plain"
+src = "Token secret"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.81c5b26a977e6081]
 kind = "plain"
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Remote Desktop Connection (mstsc), which asks for the password itself."
@@ -14452,6 +14640,12 @@ files = ["apps/desktop/src/tab_window.rs"]
 kind = "plain"
 src = "Open selected, shared input"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.8327f3ead5daa47c]
+kind = "plain"
+ctx = "button: a virtual machine, asks first"
+src = "Start…"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.832c2677f52b4a55]
 kind = "safety"
@@ -14653,6 +14847,11 @@ kind = "plain"
 src = "ZMODEM: transfer failed"
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.851d0fa539b503b3]
+kind = "plain"
+src = "Add a Proxmox server"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.851f38e68fc2f157]
 kind = "plain"
 src = "needs wl-copy (Wayland) or xclip (X11) to put files on the clipboard"
@@ -14782,6 +14981,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "{m}. Edit the session."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.8650f8d6ad8adbc6]
+kind = "plain"
+src = "The node {name} is offline."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.867e8f2512d22c88]
 kind = "plain"
@@ -15189,6 +15393,12 @@ kind = "plain"
 src = "serial port can't contain control characters"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.8a9d910c07640f94]
+kind = "plain"
+ctx = "a virtual machine"
+src = "paused"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.8aaec7a5e061135b]
 kind = "plain"
 src = "Other computers use {folder}. Type the passphrase that MyXterm showed on the first one. There it is under Settings > Sync."
@@ -15409,6 +15619,11 @@ kind = "plain"
 src = "A copy of “{name}” is on this computer until Files as root ends."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.8d0c452e3a7593fc]
+kind = "plain"
+src = "Asking the server…"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.8d0de7e3a009e5d4]
 kind = "plain"
 src = "{n}. {title} — {what}{env}"
@@ -15563,6 +15778,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "the agent query stopped"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.8ea2ef5c4e935a60]
+kind = "plain"
+src = "Proxmox servers you added: addresses and token IDs, no secret"
+files = ["apps/desktop/src/data_page.rs"]
 
 [msg.8ea3959eaa161e70]
 kind = "plain"
@@ -15740,6 +15960,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Waiting for quiet: you are told once, when output came and then none for {n} s"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.906c932ba754f7c4]
+kind = "plain"
+src = "host name or IP address, :8006 if no other port is given"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.906d1f7ebaa830dc]
 kind = "safety"
@@ -16376,6 +16601,11 @@ kind = "plain"
 src = "Next prompt"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.95e3626fbd5ab01f]
+kind = "plain"
+src = "The server refused."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.95e8adfc92b7f6ba]
 kind = "button"
 ctx = "sign-in card"
@@ -16429,6 +16659,12 @@ kind = "plain"
 src = "Exported to {path}."
 files = ["apps/desktop/src/env_labels_page.rs"]
 
+[msg.962de561ad15564c]
+kind = "plain"
+ctx = "a virtualization server"
+src = "Address"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.9638613e652db811]
 kind = "plain"
 src = "mosh isn't installed. Install it with your package manager (sudo apt install mosh, sudo dnf install mosh)."
@@ -16455,6 +16691,11 @@ kind = "plain"
 ctx = "window control"
 src = "Close"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.96664627ac39e47e]
+kind = "plain"
+src = "Stop {what} on the node {node}?"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.966f1780799f8e0b]
 kind = "plain"
@@ -16568,6 +16809,12 @@ kind = "plain"
 ctx = "kind of algorithm"
 src = "compression"
 files = ["apps/desktop/src/conn_details.rs"]
+
+[msg.985238f1f376d807]
+kind = "button"
+ctx = "button: a virtual machine"
+src = "Shut down {name}"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.985a8f4ff67dd2a5]
 kind = "plain"
@@ -17861,6 +18108,11 @@ kind = "plain"
 src = "Paste"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.a39643020bbef2df]
+kind = "plain"
+src = "The token's secret is removed from the {store}. On the server nothing changes: delete the token there too if nobody needs it."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.a39827830c6c1ec1]
 kind = "plain"
 src = "Save this Telnet session to duplicate it"
@@ -17927,6 +18179,11 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.a47e5e1764f15949]
+kind = "safety"
+src = "If the server really got a new certificate, remove its old line (it begins with “proxmox”) from cert_pins.txt in MyXterm's data folder, then connect again."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.a47f077a44b67138]
 kind = "plain"
@@ -18188,6 +18445,11 @@ kind = "plain"
 src = "Flow control"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.a653e05789904066]
+kind = "plain"
+src = "Shut down {what} on the node {node}?"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.a65865ca027fd101]
 kind = "plain"
 ctx = "setting search words"
@@ -18307,7 +18569,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 ctx = "containers of a host"
 src = "Refresh"
-files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/tailnet_view.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/tailnet_view.rs", "apps/desktop/src/virt_view.rs"]
 
 [msg.a74dba490568be63]
 kind = "plain"
@@ -18379,6 +18641,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "plain"
 src = "The drop-down terminal is off: Settings, Terminal turns it on"
 files = ["apps/desktop/src/drop_terminal.rs"]
+
+[msg.a7f4238dbed6f08a]
+kind = "plain"
+src = "The server's certificate changed: nothing was sent. Refresh the list."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.a818ccbf6a50a154]
 kind = "plain"
@@ -18459,6 +18726,11 @@ kind = "plain"
 src = "The folder has to start with / or ~."
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.a8a38a30b6526abb]
+kind = "plain"
+src = "Stopping {what}…"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.a8a3c8173ed0c6c5]
 kind = "plain"
 ctx = "file dialog"
@@ -18528,6 +18800,11 @@ kind = "plain"
 src = "Reset the shortcuts of {command}"
 files = ["apps/desktop/src/keys_page.rs"]
 
+[msg.a9a4b9341886c384]
+kind = "plain"
+src = "{server} tried and gave up on {what}: {why}"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.a9a6a44d519b3314]
 kind = "plain"
 src = "Couldn't update the session: {err}"
@@ -18552,6 +18829,11 @@ files = ["apps/desktop/src/external_tools.rs"]
 kind = "plain"
 src = "Bookmark"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.a9d8c44aa044821e]
+kind = "plain"
+src = "It is no longer as the list says: {state}. Refresh the list."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.a9e55d38ceef811a]
 kind = "safety"
@@ -19067,6 +19349,11 @@ kind = "plain"
 src = "proxy command: type the program and its arguments"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.aeb625c701346995]
+kind = "safety"
+src = "Do you trust this certificate?"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.aeb68969bdc1661c]
 kind = "plain"
 src = "{client} closed right away: {tail}"
@@ -19187,6 +19474,11 @@ kind = "button"
 ctx = "saved histories"
 src = "Delete"
 files = ["apps/desktop/src/tab_history.rs"]
+
+[msg.af4d97e9855a02f0]
+kind = "plain"
+src = "The token sees no virtual machines: it needs the right VM.Audit."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.af515045982041c0]
 kind = "safety"
@@ -20257,6 +20549,12 @@ kind = "plain"
 src = "servers without TLS are refused; off, MyXterm asks once per host and port before a connection without encryption"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.b9361ac3caaffc1f]
+kind = "plain"
+ctx = "palette search words"
+src = "pve hypervisor vm lxc start stop"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.b93e1ff9d9cfabc6]
 kind = "plain"
 ctx = "setting search words"
@@ -20272,6 +20570,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Sign-in for tunnel “{name}”"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.b9708d97b8a7d486]
+kind = "plain"
+src = "Virtual machines"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.b99f40136fad4931]
 kind = "plain"
@@ -20709,6 +21012,11 @@ kind = "plain"
 src = "environment: at most {max} characters"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.bd168513606b7ab4]
+kind = "plain"
+src = "Something else than Proxmox VE answered there."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.bd19d259c853894a]
 kind = "plain"
 ctx = "commander transfers"
@@ -20815,6 +21123,11 @@ kind = "plain"
 ctx = "permission bit"
 src = "read"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.be1de40d5ad4c3c2]
+kind = "plain"
+src = "It starts as if its power button was pressed."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.be20213fcb038fa5]
 kind = "button"
@@ -21141,6 +21454,11 @@ kind = "plain"
 src = "Copy and paste with the mouse as in {source}?"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.c0dcb537e4ef9b41]
+kind = "safety"
+src = "This computer doesn't trust the certificate that {address} presented. The token wasn't sent."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.c0dce1f48964f7c9]
 kind = "plain"
 src = "Import sessions"
@@ -21351,6 +21669,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Kept copies are listed in Files at the next start (Show in folder / Discard); they can't be uploaded from there."
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.c2b5726190681782]
+kind = "plain"
+ctx = "button: a virtualization server, asks first"
+src = "Remove…"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.c2c03e6454773d3e]
 kind = "button"
@@ -21763,6 +22087,11 @@ kind = "button"
 ctx = "sync"
 src = "Add"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.c62f5683e304c8cd]
+kind = "plain"
+src = "Proxmox virtual machines…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.c634e13cded197dd]
 kind = "plain"
@@ -22425,6 +22754,11 @@ kind = "plain"
 src = "Explorer has “Open in MyXterm” in the right-click menu of folders and drives. Windows 11 shows it under “Show more options”."
 files = ["apps/desktop/src/folder_menu.rs"]
 
+[msg.cc05c674a1d5223d]
+kind = "plain"
+src = "{what} on {server} was started."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.cc0afc9684c473d8]
 kind = "plain"
 ctx = "transfers header"
@@ -22532,6 +22866,11 @@ kind = "safety"
 src_one = "Close {n} tab?"
 src_other = "Close {n} tabs?"
 files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.cd07bb6327b5b0d7]
+kind = "safety"
+src = "The certificate changed"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.cd16bb99f286a391]
 kind = "plain"
@@ -22676,6 +23015,11 @@ ctx = "no swap space"
 src = "none"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.ce6ab852bd1fa318]
+kind = "plain"
+src = "“{name}” wasn't removed completely: {e}"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.ce74083a7231d2fa]
 kind = "plain"
 src_one = "[{n} character not shown]"
@@ -22724,6 +23068,11 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "When a log can't be written (disk full, folder removed), nothing you type reaches the session until you retry or stop logging."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.cf074510045de4d1]
+kind = "plain"
+src = "The server doesn't answer."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.cf09b64a88b1f22e]
 kind = "plain"
@@ -23021,6 +23370,11 @@ ctx = "setting search words"
 src = "portable, usb, data folder, profile, appdata, location, config"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.d12dce1dc34b2b96]
+kind = "plain"
+src = "The name has characters that can't be used, or is too long."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.d1374d242ee4a745]
 kind = "button"
 ctx = "temporary folder"
@@ -23171,6 +23525,11 @@ files = ["apps/desktop/src/containers_view.rs"]
 kind = "plain"
 src = "Edit session…"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.d23adb81b68d4b60]
+kind = "plain"
+src = "Proxmox servers"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.d23b9cd95eb57317]
 kind = "plain"
@@ -23763,6 +24122,11 @@ ctx = "password sheet"
 src = "Cancel"
 files = ["apps/desktop/src/password_change.rs"]
 
+[msg.d73328427e1d28f3]
+kind = "plain"
+src = "Token ID"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.d751f64491054c8c]
 kind = "plain"
 src = "Ask where to save each download"
@@ -23912,6 +24276,11 @@ files = ["apps/desktop/src/command_bar.rs"]
 kind = "plain"
 src = "At launch and daily"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.d8a930c71ba72684]
+kind = "plain"
+src = "MyXterm has no data folder, so no server can be saved."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.d8aaf2c9814e0bfe]
 kind = "plain"
@@ -24643,6 +25012,12 @@ src_one = "Restart now and close {n} session ({p} {production})"
 src_other = "Restart now and close {n} sessions ({p} {production})"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.dfb8e006529286ec]
+kind = "button"
+ctx = "a virtualization server"
+src = "Remove"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.dfb9d36e9f93df34]
 kind = "plain"
 ctx = "text field menu"
@@ -25189,6 +25564,12 @@ kind = "button"
 src = "Keep"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.e4aa60bffe183c3d]
+kind = "plain"
+ctx = "a virtual machine"
+src = "running"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.e4ac3b333d12b042]
 kind = "plain"
 ctx = "drag out"
@@ -25201,6 +25582,12 @@ kind = "plain"
 ctx = "tunnel form hint"
 src = "cancel"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.e4bd9dc8fad16492]
+kind = "plain"
+ctx = "a virtualization server"
+src = "Connect"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.e4c815da188f1eb7]
 kind = "plain"
@@ -25348,6 +25735,11 @@ kind = "plain"
 src = "Clear scrollback"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.e5bffba75f948fb5]
+kind = "plain"
+src = "Servers…"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.e5c5cf2b81cd4f9c]
 kind = "safety"
 src = "always on for PROD on a direct connection"
@@ -25429,6 +25821,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "uploaded · {check}"
 files = ["apps/desktop/src/edit_copy.rs"]
+
+[msg.e62edc13a8128f52]
+kind = "plain"
+src = "Removing “{name}”…"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.e63a84232838901b]
 kind = "plain"
@@ -25596,6 +25993,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "Multi-input ready"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.e7b8db5e75012500]
+kind = "button"
+src = "Trust this certificate"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.e7d40e096fe23a0b]
 kind = "plain"
@@ -26636,6 +27038,12 @@ kind = "plain"
 src = "Folder on the server"
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.f0723e12766c10bd]
+kind = "plain"
+ctx = "a virtualization server"
+src = "Environment"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.f0763d2bce9a774e]
 kind = "plain"
 src = "Offline mode is on: a click copies {address}"
@@ -26722,6 +27130,11 @@ files = ["apps/desktop/src/agents_ws.rs"]
 kind = "plain"
 src = 'Blocked a "{scheme}:" address as a page of its own. Web tabs open http and https only.'
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.f1194708dd2b8f30]
+kind = "safety"
+src = "Compare the fingerprint with the server's own: Proxmox shows it under Node > System > Certificates, and “pvenode cert info” prints it. Trust it only when they are the same."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.f12ac9b2c27ff7a7]
 kind = "safety"
@@ -27039,6 +27452,11 @@ kind = "plain"
 src = "Processes aren't read: no answer from the host. Close and open the list to ask again."
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.f3ef087b19ff41db]
+kind = "plain"
+src = "Starting {what}…"
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.f4034f0526f7becd]
 kind = "plain"
 src = "Screen Sharing wasn't found; it ships with macOS in /System/Applications/Utilities."
@@ -27092,6 +27510,11 @@ files = ["apps/desktop/src/strip_trust.rs"]
 kind = "plain"
 src = "Commands that took less say nothing when they end."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.f4620f1ef4c7213b]
+kind = "plain"
+src = "This cuts its power: what isn't saved is lost, and its disks may need a repair."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.f46e2ac82b5e40af]
 kind = "plain"
@@ -27797,6 +28220,11 @@ kind = "safety"
 src = "Check this address before opening it"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.fa5c3732e709997a]
+kind = "plain"
+src = "MyXterm has no data folder, so no certificate can be trusted."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.fa6f52a2e985f65e]
 kind = "plain"
 ctx = "workspace row"
@@ -28108,6 +28536,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "Nobody answered for a while, so what was typed was forgotten. Connect starts again."
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.fcfe222c577afaa5]
+kind = "plain"
+src = "The token's secret can't be read: {e}. Remove the server here and add it again."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.fd0fe05a03ec56c4]
 kind = "plain"

@@ -257,6 +257,15 @@ const PICTURES: &[(&str, Prepare)] = &[
         ws.files_open = true;
         ws.activate(i, w, cx)
     }),
+    ("proxmox-servers", |ws, w, cx| {
+        ws.virt_for_picture("servers", w, cx)
+    }),
+    ("proxmox-guests", |ws, w, cx| {
+        ws.virt_for_picture("guests", w, cx)
+    }),
+    ("proxmox-certificate", |ws, w, cx| {
+        ws.virt_for_picture("certificate", w, cx)
+    }),
     ("tailscale", |ws, w, cx| ws.tailnet_for_picture(w, cx)),
     ("monitor", |ws, _, cx| {
         ws.toggle_side_panel(super::sidebar_history::Side::Monitor, cx)

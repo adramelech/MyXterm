@@ -4213,6 +4213,7 @@ dependencies = [
  "myxterm-ui-scale",
  "myxterm-update",
  "myxterm-vault",
+ "myxterm-virt",
  "myxterm-vnc",
  "myxterm-webview",
  "myxterm-win-key",
@@ -4899,6 +4900,27 @@ name = "myxterm-vault-format-floor-check"
 version = "0.1.0"
 dependencies = [
  "myxterm-vault-format",
+]
+
+[[package]]
+name = "myxterm-virt"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "getrandom 0.3.4",
+ "hyper",
+ "hyper-util",
+ "myxterm-paths",
+ "myxterm-tlstrust",
+ "rcgen",
+ "rustls",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-rustls",
+ "toml 0.9.12+spec-1.1.0",
+ "zeroize",
 ]
 
 [[package]]

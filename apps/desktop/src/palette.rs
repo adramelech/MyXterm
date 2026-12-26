@@ -143,6 +143,10 @@ fn search_words(id: &str) -> Option<&'static str> {
             "sftp scp ftp upload download transfer browser"
         ),
         "a-creds" => tr!(ctx = "palette search words", "password login secret vault"),
+        "a-virt" => tr!(
+            ctx = "palette search words",
+            "pve hypervisor vm lxc start stop"
+        ),
         "a-tailnet" => tr!(ctx = "palette search words", "tailnet vpn network machines"),
         "a-keys" => tr!(
             ctx = "palette search words",
@@ -991,6 +995,13 @@ pub fn commands() -> Vec<Cmd> {
             HostContainers
         ),
         // Palette only: the Tools menu is full.
+        p!(
+            "a-virt",
+            TOOLS,
+            "server",
+            tr!("Proxmox virtual machines\u{2026}"),
+            VirtualMachines
+        ),
         p!(
             "a-tailnet",
             TOOLS,

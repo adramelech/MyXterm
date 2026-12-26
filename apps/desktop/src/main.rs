@@ -240,6 +240,7 @@ actions!(
         SerialLines,
         HostContainers,
         TailnetDevices,
+        VirtualMachines,
         ConnectionDetails,
         TerminalColours,
         FocusNextControl,

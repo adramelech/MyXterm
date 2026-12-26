@@ -268,6 +268,12 @@ src = "Tailscale is off on this computer. Turn it on, then refresh."
 tgt = "Tailscale está apagado en este equipo. Actívelo y luego actualice."
 draft = "machine"
 
+[msg.02890aba0a41e6b1]
+ctx = "button: a virtual machine"
+src = "Start {name}"
+tgt = "Iniciar {name}"
+draft = "machine"
+
 [msg.0296cb6b3ffe97aa]
 src = "Generate"
 tgt = "Generar"
@@ -784,6 +790,11 @@ src = "{key} copies only outside PROD sessions:"
 tgt = "{key} copia solo fuera de las sesiones PROD:"
 draft = "machine"
 
+[msg.06a9b9376ac4e29b]
+src = "The port is a number from 1 to 65535."
+tgt = "El puerto es un número del 1 al 65535."
+draft = "machine"
+
 [msg.06b77a9242d15427]
 src = "Connecting to the Remote Desktop Gateway…"
 tgt = "Conectando con la puerta de enlace de Escritorio remoto…"
@@ -1122,6 +1133,11 @@ draft = "machine"
 ctx = "drop-down terminal"
 src = "Width"
 tgt = "Ancho"
+draft = "machine"
+
+[msg.098e0ac64d1fa2d5]
+src = "You trusted another certificate for {address}. The token wasn't sent: someone may be intercepting the connection."
+tgt = "Usted confió en otro certificado para {address}. El token no se envió: alguien puede estar interceptando la conexión."
 draft = "machine"
 
 [msg.098f96331a089aa0]
@@ -1702,6 +1718,12 @@ src = "{tab} to Close, then {enter} · {esc} cancels"
 tgt = "{tab} para Cerrar, luego {enter} · {esc} cancela"
 draft = "machine"
 
+[msg.0f8a3d4a4d499564]
+ctx = "a virtual machine"
+src = "unknown"
+tgt = "desconocido"
+draft = "machine"
+
 [msg.0f90da7c080fed6c]
 src = "Send files…"
 tgt = "Enviar archivos…"
@@ -1789,6 +1811,11 @@ draft = "machine"
 [msg.10b212f6dee6223e]
 src = "Reading the file…"
 tgt = "Leyendo el archivo…"
+draft = "machine"
+
+[msg.10b671a43bd3f4ec]
+src = "In Proxmox: Datacenter > Permissions > API Tokens. Give the token only what it is to do here: PVEAuditor to look, VM.PowerMgmt to start and stop."
+tgt = "En Proxmox: Centro de datos > Permisos > Tokens de API. Dé al token solo lo que hará aquí: PVEAuditor para mirar, VM.PowerMgmt para iniciar y detener."
 draft = "machine"
 
 [msg.10cce85cd2f2b07b]
@@ -2099,6 +2126,11 @@ draft = "machine"
 [msg.13756952aee87c3e]
 src = "Reconnect with legacy graphics"
 tgt = "Reconectar con gráficos heredados"
+draft = "machine"
+
+[msg.138810b75e24b347]
+src = "The token may not do that."
+tgt = "El token no puede hacer eso."
 draft = "machine"
 
 [msg.138c82357fd1468c]
@@ -2463,6 +2495,11 @@ draft = "machine"
 [msg.167eeb2cc86b3aea]
 src = "Serial port *"
 tgt = "Puerto serie *"
+draft = "machine"
+
+[msg.16a59354f91f2224]
+src = "{server} is still working on {what}. Refresh to see how it ends."
+tgt = "{server} sigue trabajando en {what}. Actualice para ver cómo termina."
 draft = "machine"
 
 [msg.16abf88be3d05ec6]
@@ -3388,6 +3425,11 @@ draft = "machine"
 ctx = "snippet sheet"
 src = "Remove"
 tgt = "Quitar"
+draft = "machine"
+
+[msg.1eaa4889ad3668fe]
+src = "“{name}” was removed."
+tgt = "Se quitó «{name}»."
 draft = "machine"
 
 [msg.1ebb2c2a43d3c341]
@@ -4660,6 +4702,11 @@ src = "Files"
 tgt = "Archivos"
 draft = "machine"
 
+[msg.296db9a413e6e2ba]
+src = "Remove “{name}” from this list?"
+tgt = "¿Quitar «{name}» de esta lista?"
+draft = "machine"
+
 [msg.297d2503f41a4519]
 src = "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use “Replace key…” on that connection's card."
 tgt = "Claves de host contra las que MyXterm comprueba, de {path}. Una clave modificada siempre se rechaza al conectar. Para aceptar una clave nueva, use «Reemplazar clave…» en la tarjeta de esa conexión."
@@ -5359,6 +5406,11 @@ src = "Send Ctrl+Alt+Del to {address}? It can reboot a Linux console."
 tgt = "¿Enviar Ctrl+Alt+Del a {address}? Puede reiniciar una consola de Linux."
 draft = "machine"
 
+[msg.2fc48b95993c556a]
+src = "Not saved: {e}"
+tgt = "No se guardó: {e}"
+draft = "machine"
+
 [msg.2fc9173013b43b11]
 src = "Your answers to security questions"
 tgt = "Sus respuestas a preguntas de seguridad"
@@ -6036,6 +6088,11 @@ src = "{family} isn’t installed on this computer; using {fallback}."
 tgt = "{family} no está instalada en este equipo; se usa {fallback}."
 draft = "machine"
 
+[msg.36742a5730099e9f]
+src = "prod, staging, lab… (optional)"
+tgt = "prod, staging, lab… (opcional)"
+draft = "machine"
+
 [msg.36746a57ec7bdfb2]
 src = "Zoom out"
 tgt = "Reducir zoom"
@@ -6099,6 +6156,12 @@ draft = "machine"
 [msg.374461c8b6d0ac0c]
 src = "{name} was missing; preferences were restored from {backup} ({list} unreadable there). Check Settings, including session logging."
 tgt = "Faltaba {name}; las preferencias se restauraron desde {backup} ({list} ilegibles allí). Revise la configuración, incluido el registro de sesiones."
+draft = "machine"
+
+[msg.3745652f8d5ed150]
+ctx = "button: a virtual machine, asks first"
+src = "Stop…"
+tgt = "Detener…"
 draft = "machine"
 
 [msg.37543b3eaa2b5888]
@@ -6850,6 +6913,11 @@ src = "Saved sessions are unavailable right now."
 tgt = "Las sesiones guardadas no están disponibles en este momento."
 draft = "machine"
 
+[msg.3dc897aad4745f6b]
+src = "Saving the secret in the {store}…"
+tgt = "Guardando el secreto en {store}…"
+draft = "machine"
+
 [msg.3dcccf587d4a222c]
 src = "Allow AI agents for this run of MyXterm?"
 tgt = "¿Permitir agentes de IA en esta ejecución de MyXterm?"
@@ -7153,6 +7221,11 @@ src = "waiting for your answer"
 tgt = "esperando su respuesta"
 draft = "machine"
 
+[msg.40184f2900692c4f]
+src = "the secret that Proxmox showed once"
+tgt = "el secreto que Proxmox mostró una vez"
+draft = "machine"
+
 [msg.401ef4b3270f2c68]
 src = "Import from SecureCRT…"
 tgt = "Importar desde SecureCRT…"
@@ -7202,6 +7275,11 @@ draft = "machine"
 [msg.40621a36317735a8]
 src = "RFB 3.{minor} · {choice} · nothing was sent yet."
 tgt = "RFB 3.{minor} · {choice} · aún no se envió nada."
+draft = "machine"
+
+[msg.4079e26665a8e074]
+src = "Start {what} on the node {node}?"
+tgt = "¿Iniciar {what} en el nodo {node}?"
 draft = "machine"
 
 [msg.407a1990dc7f0350]
@@ -7456,6 +7534,11 @@ src = "Names"
 tgt = "Nombres"
 draft = "machine"
 
+[msg.42548a6a483ded8d]
+src = "how it is called in this list; the address if left empty"
+tgt = "cómo se llama en esta lista; la dirección si se deja vacío"
+draft = "machine"
+
 [msg.4267112d3f32b0b3]
 src = "C: copy address   ·   O: open with the system handler   ·   Esc: close"
 tgt = "C: copiar dirección   ·   O: abrir con el controlador del sistema   ·   Esc: cerrar"
@@ -7632,6 +7715,12 @@ draft = "machine"
 ctx = "tab title"
 src = "SSH keys"
 tgt = "Claves SSH"
+draft = "machine"
+
+[msg.445e4e77df158ef7]
+ctx = "a virtualization server"
+src = "Name"
+tgt = "Nombre"
 draft = "machine"
 
 [msg.446e16129d304472]
@@ -7940,6 +8029,11 @@ draft = "machine"
 ctx = "credential kind"
 src = "login password"
 tgt = "contraseña de inicio de sesión"
+draft = "machine"
+
+[msg.4719253be5c7ddf4]
+src = "{what} on {server} is off."
+tgt = "{what} en {server} está apagada."
 draft = "machine"
 
 [msg.471f1cdf0f813c74]
@@ -8276,6 +8370,12 @@ src = "Follow terminal folder (only on this host)"
 tgt = "Seguir la carpeta del terminal (solo en este host)"
 draft = "machine"
 
+[msg.493bb6f3b67d2ec3]
+ctx = "a virtual machine"
+src = "stopped"
+tgt = "detenida"
+draft = "machine"
+
 [msg.493ca0b2319c54d1]
 src = "This device has no SFTP"
 tgt = "Este dispositivo no tiene SFTP"
@@ -8331,6 +8431,12 @@ draft = "machine"
 [msg.49a27cf6b462f599]
 src = "Saving the setup key in the {store}…"
 tgt = "Guardando la clave de configuración ({store})…"
+draft = "machine"
+
+[msg.49a5788933ee7702]
+ctx = "button: a virtual machine, asks first"
+src = "Shut down…"
+tgt = "Apagar…"
 draft = "machine"
 
 [msg.49ab748388b4c7fc]
@@ -8548,6 +8654,11 @@ draft = "machine"
 ctx = "drop-down terminal"
 src = "Height"
 tgt = "Alto"
+draft = "machine"
+
+[msg.4be001110e9ad039]
+src = "The token ID looks like this: user@pve!name"
+tgt = "El ID del token tiene esta forma: user@pve!name"
 draft = "machine"
 
 [msg.4be3b0a0c9b2620e]
@@ -8882,6 +8993,11 @@ src = "The server offered: {names}"
 tgt = "El servidor ofreció: {names}"
 draft = "machine"
 
+[msg.4e44619b5479af64]
+src = "The certificate can't be saved as trusted: {e}"
+tgt = "No se puede guardar el certificado como de confianza: {e}"
+draft = "machine"
+
 [msg.4e47d6536a836b6a]
 src = "Not checked, because something else connects for them (a jump host, a tunnel, a proxy) or they have no host: {n}."
 tgt = "Sin comprobar, porque otro equipo conecta por ellas (un host de salto, un túnel, un proxy) o no tienen host: {n}."
@@ -9127,6 +9243,11 @@ draft = "machine"
 [msg.50e676c6386839ea]
 src = "{name}: {what}."
 tgt = "{name}: {what}."
+draft = "machine"
+
+[msg.50e677cf2cef3874]
+src = "“{name}” was saved, its secret in the {store}."
+tgt = "Se guardó «{name}»; su secreto, en {store}."
 draft = "machine"
 
 [msg.5105329881c74f14]
@@ -9781,6 +9902,11 @@ src = "Replace “{name}”"
 tgt = "Reemplazar «{name}»"
 draft = "machine"
 
+[msg.564a3127372baf05]
+src = "This number belongs to another machine now. Nothing was done; look at the list again."
+tgt = "Este número pertenece ahora a otra máquina. No se hizo nada; vuelva a mirar la lista."
+draft = "machine"
+
 [msg.564b67bcfc7503c2]
 src = "That terminal can't take input right now: nothing was inserted."
 tgt = "Ese terminal no puede recibir entrada ahora: no se insertó nada."
@@ -9978,6 +10104,11 @@ draft = "machine"
 [msg.57d7678b99b8678a]
 src = "unpacking failed ({s})"
 tgt = "falló la descompresión ({s})"
+draft = "machine"
+
+[msg.57f70b760cb2de9f]
+src = "Shutting down {what}…"
+tgt = "Apagando {what}…"
 draft = "machine"
 
 [msg.57fd8f1e05d7138f]
@@ -11021,6 +11152,12 @@ draft = "machine"
 [msg.61da823ff16ab989]
 src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
 tgt = "Los administradores de contraseñas como fuentes de credenciales aún no están disponibles en Windows: MyXterm todavía no puede detener una CLI junto con los auxiliares que inicia allí."
+draft = "machine"
+
+[msg.61dc57f470799e85]
+ctx = "button: a virtual machine"
+src = "Stop {name}"
+tgt = "Detener {name}"
 draft = "machine"
 
 [msg.61de659f3fb9a459]
@@ -12487,6 +12624,11 @@ src = '"{credential}" is sent only when you agree. Send it to {user}@{host}:{por
 tgt = '"{credential}" solo se envía si usted acepta. ¿Enviarla a {user}@{host}:{port}?'
 draft = "machine"
 
+[msg.6f3399ef8dd4f91a]
+src = "Add a server…"
+tgt = "Añadir un servidor…"
+draft = "machine"
+
 [msg.6f4238dd539ff475]
 src = "This is the passphrase of the sync folder. Every other computer needs it once. Keep it in a password manager: whoever has it and the folder can read your sessions and send changes to your computers."
 tgt = "Esta es la frase de contraseña de la carpeta de sincronización. Cada equipo la necesita una vez. Guárdela en un gestor de contraseñas: quien tenga la frase y la carpeta puede leer sus sesiones y enviar cambios a sus equipos."
@@ -12576,6 +12718,11 @@ src = "The joined panes don't receive multi-input until you include them."
 tgt = "Los paneles unidos no reciben la entrada múltiple hasta que los incluya."
 draft = "machine"
 
+[msg.7028530b38b2f9ef]
+src = "MyXterm asks a server only when you press Connect."
+tgt = "MyXterm pregunta a un servidor solo cuando pulsa Conectar."
+draft = "machine"
+
 [msg.702af2faa0430e63]
 src_one = "Moved {n} open session here: it didn't reconnect."
 src_other = "Moved {n} open sessions here: they didn't reconnect."
@@ -12629,6 +12776,11 @@ draft = "machine"
 ctx = "sync row"
 src = "Environment label"
 tgt = "Etiqueta de entorno"
+draft = "machine"
+
+[msg.7095b18c7afeff4a]
+src = "Its system is asked to shut down; everybody who works on it loses the connection."
+tgt = "Se pide a su sistema que se apague; quienes trabajan en ella pierden la conexión."
 draft = "machine"
 
 [msg.70a044a4414ce900]
@@ -12693,6 +12845,11 @@ draft = "machine"
 [msg.71304bc202984267]
 src = "Type the secret key again only if it may be wrong. Empty: the one from before."
 tgt = "Vuelva a escribir la clave secreta solo si puede ser incorrecta. Vacío: la anterior."
+draft = "machine"
+
+[msg.7133eec2cf61cbbc]
+src = "Type the token's secret, as Proxmox showed it once."
+tgt = "Escriba el secreto del token, tal como Proxmox lo mostró una vez."
 draft = "machine"
 
 [msg.7134827b9a417396]
@@ -13712,6 +13869,11 @@ src = "Skip this version"
 tgt = "Omitir esta versión"
 draft = "machine"
 
+[msg.796af76043eaef18]
+src = "Type the server's address: a host name or an IP address."
+tgt = "Escriba la dirección del servidor: un nombre de host o una dirección IP."
+draft = "machine"
+
 [msg.79740c1d4aa8bde4]
 ctx = "tunnels"
 src = "Stop"
@@ -13773,6 +13935,11 @@ draft = "machine"
 [msg.79ec7b506d5e571b]
 src = "connected to {ip} · host key {key}"
 tgt = "conectado a {ip} · clave de host {key}"
+draft = "machine"
+
+[msg.79f97227db0766fd]
+src = "The connection broke before the answer: look at the list before you try again."
+tgt = "La conexión se cortó antes de la respuesta: mire la lista antes de volver a intentarlo."
 draft = "machine"
 
 [msg.7a1ae393542f665d]
@@ -14149,9 +14316,19 @@ src = "Edit session…"
 tgt = "Editar sesión…"
 draft = "machine"
 
+[msg.7d655f1ad6dc9301]
+src = "The server doesn't accept the token: it is wrong, expired or removed."
+tgt = "El servidor no acepta el token: es incorrecto, ha caducado o se eliminó."
+draft = "machine"
+
 [msg.7d763e2df5f51b6c]
 src = "“{label}” may now be sent over plain FTP, Telnet and serial to its allowed hosts (never to PROD sessions). The identity strip says so whenever it is used."
 tgt = "«{label}» ahora puede enviarse por FTP simple, Telnet y serie a sus hosts permitidos (nunca a sesiones PROD). La franja de identidad lo indica siempre que se use."
+draft = "machine"
+
+[msg.7d7790a049093bcb]
+src = "No server yet. MyXterm signs in to Proxmox VE with an API token that you make there."
+tgt = "Todavía no hay ningún servidor. MyXterm entra en Proxmox VE con un token de API que usted crea allí."
 draft = "machine"
 
 [msg.7d7c62aa4691ac4a]
@@ -14234,6 +14411,12 @@ draft = "machine"
 ctx = "remote desktop"
 src = "Close"
 tgt = "Cerrar"
+draft = "machine"
+
+[msg.7e0c2e600d2020f9]
+ctx = "a virtualization server"
+src = "Save"
+tgt = "Guardar"
 draft = "machine"
 
 [msg.7e1f3c41fe35e19b]
@@ -14560,6 +14743,11 @@ src = "The full path of the program. If it isn't there when the session opens, t
 tgt = "La ruta completa del programa. Si no está ahí al abrir la sesión, se abre el shell predeterminado y MyXterm lo indica."
 draft = "machine"
 
+[msg.81b98ceb52fff846]
+src = "Token secret"
+tgt = "Secreto del token"
+draft = "machine"
+
 [msg.81c5b26a977e6081]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Remote Desktop Connection (mstsc), which asks for the password itself."
 tgt = "Se abre en una pestaña de MyXterm, salvo que «Abrir en» o Configuración > Cliente RDP indique la aplicación del sistema: Conexión a Escritorio remoto (mstsc), que pide la contraseña por sí misma."
@@ -14746,6 +14934,12 @@ draft = "machine"
 [msg.832791e9285ab5bf]
 src = "Open selected, shared input"
 tgt = "Selección, entrada compartida"
+draft = "machine"
+
+[msg.8327f3ead5daa47c]
+ctx = "button: a virtual machine, asks first"
+src = "Start…"
+tgt = "Iniciar…"
 draft = "machine"
 
 [msg.832c2677f52b4a55]
@@ -14953,6 +15147,11 @@ src = "ZMODEM: transfer failed"
 tgt = "ZMODEM: la transferencia falló"
 draft = "machine"
 
+[msg.851d0fa539b503b3]
+src = "Add a Proxmox server"
+tgt = "Añadir un servidor Proxmox"
+draft = "machine"
+
 [msg.851f38e68fc2f157]
 src = "needs wl-copy (Wayland) or xclip (X11) to put files on the clipboard"
 tgt = "para poner archivos en el portapapeles hace falta wl-copy (Wayland) o xclip (X11)"
@@ -15081,6 +15280,11 @@ draft = "machine"
 [msg.864873e454f952fd]
 src = "{m}. Edit the session."
 tgt = "{m}. Edite la sesión."
+draft = "machine"
+
+[msg.8650f8d6ad8adbc6]
+src = "The node {name} is offline."
+tgt = "El nodo {name} está sin conexión."
 draft = "machine"
 
 [msg.867e8f2512d22c88]
@@ -15495,6 +15699,12 @@ src = "serial port can't contain control characters"
 tgt = "el puerto serie no puede contener caracteres de control"
 draft = "machine"
 
+[msg.8a9d910c07640f94]
+ctx = "a virtual machine"
+src = "paused"
+tgt = "en pausa"
+draft = "machine"
+
 [msg.8aaec7a5e061135b]
 src = "Other computers use {folder}. Type the passphrase that MyXterm showed on the first one. There it is under Settings > Sync."
 tgt = "Otros equipos usan {folder}. Escriba la frase de contraseña que MyXterm mostró en el primero. Allí está en Configuración > Sincronización."
@@ -15715,6 +15925,11 @@ src = "A copy of “{name}” is on this computer until Files as root ends."
 tgt = "Hay una copia de «{name}» en este equipo hasta que termine «Archivos como root»."
 draft = "machine"
 
+[msg.8d0c452e3a7593fc]
+src = "Asking the server…"
+tgt = "Preguntando al servidor…"
+draft = "machine"
+
 [msg.8d0de7e3a009e5d4]
 src = "{n}. {title} — {what}{env}"
 tgt = "{n}. {title} — {what}{env}"
@@ -15870,6 +16085,11 @@ draft = "machine"
 [msg.8e9a589ff41a98dc]
 src = "the agent query stopped"
 tgt = "la consulta al agente se detuvo"
+draft = "machine"
+
+[msg.8ea2ef5c4e935a60]
+src = "Proxmox servers you added: addresses and token IDs, no secret"
+tgt = "Servidores Proxmox que añadió: direcciones e ID de tokens, ningún secreto"
 draft = "machine"
 
 [msg.8ea3959eaa161e70]
@@ -16047,6 +16267,11 @@ draft = "machine"
 [msg.906062cb64131b21]
 src = "Waiting for quiet: you are told once, when output came and then none for {n} s"
 tgt = "Esperando silencio: se le avisa una vez, cuando haya habido salida y luego ninguna durante {n} s"
+draft = "machine"
+
+[msg.906c932ba754f7c4]
+src = "host name or IP address, :8006 if no other port is given"
+tgt = "nombre de host o dirección IP; :8006 si no se indica otro puerto"
 draft = "machine"
 
 [msg.906d1f7ebaa830dc]
@@ -16698,6 +16923,11 @@ src = "Next prompt"
 tgt = "Prompt siguiente"
 draft = "machine"
 
+[msg.95e3626fbd5ab01f]
+src = "The server refused."
+tgt = "El servidor lo rechazó."
+draft = "machine"
+
 [msg.95e8adfc92b7f6ba]
 ctx = "sign-in card"
 src = "Sign in"
@@ -16751,6 +16981,12 @@ src = "Exported to {path}."
 tgt = "Exportado a {path}."
 draft = "machine"
 
+[msg.962de561ad15564c]
+ctx = "a virtualization server"
+src = "Address"
+tgt = "Dirección"
+draft = "machine"
+
 [msg.9638613e652db811]
 src = "mosh isn't installed. Install it with your package manager (sudo apt install mosh, sudo dnf install mosh)."
 tgt = "mosh no está instalado. Instálelo con su administrador de paquetes (sudo apt install mosh, sudo dnf install mosh)."
@@ -16778,6 +17014,11 @@ draft = "machine"
 ctx = "window control"
 src = "Close"
 tgt = "Cerrar"
+draft = "machine"
+
+[msg.96664627ac39e47e]
+src = "Stop {what} on the node {node}?"
+tgt = "¿Detener {what} en el nodo {node}?"
 draft = "machine"
 
 [msg.966f1780799f8e0b]
@@ -16895,6 +17136,12 @@ draft = "machine"
 ctx = "kind of algorithm"
 src = "compression"
 tgt = "compresión"
+draft = "machine"
+
+[msg.985238f1f376d807]
+ctx = "button: a virtual machine"
+src = "Shut down {name}"
+tgt = "Apagar {name}"
 draft = "machine"
 
 [msg.985a8f4ff67dd2a5]
@@ -18209,6 +18456,11 @@ src = "Paste"
 tgt = "Pegar"
 draft = "machine"
 
+[msg.a39643020bbef2df]
+src = "The token's secret is removed from the {store}. On the server nothing changes: delete the token there too if nobody needs it."
+tgt = "El secreto del token se elimina de {store}. En el servidor no cambia nada: elimine el token también allí si nadie lo necesita."
+draft = "machine"
+
 [msg.a39827830c6c1ec1]
 src = "Save this Telnet session to duplicate it"
 tgt = "Guarde esta sesión Telnet para duplicarla"
@@ -18274,6 +18526,11 @@ draft = "machine"
 [msg.a469936bd35caf8b]
 src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
 tgt = "Contraseñas que se eliminarán: {n}. Sesiones que las usan ahora: {used}. Una contraseña enviada por RDP sin NLA o por Telnet nunca se confirma, aunque funcione."
+draft = "machine"
+
+[msg.a47e5e1764f15949]
+src = "If the server really got a new certificate, remove its old line (it begins with “proxmox”) from cert_pins.txt in MyXterm's data folder, then connect again."
+tgt = "Si el servidor tiene realmente un certificado nuevo, quite su línea antigua (empieza por «proxmox») de cert_pins.txt en la carpeta de datos de MyXterm y vuelva a conectar."
 draft = "machine"
 
 [msg.a47f077a44b67138]
@@ -18546,6 +18803,11 @@ src = "Flow control"
 tgt = "Control de flujo"
 draft = "machine"
 
+[msg.a653e05789904066]
+src = "Shut down {what} on the node {node}?"
+tgt = "¿Apagar {what} en el nodo {node}?"
+draft = "machine"
+
 [msg.a65865ca027fd101]
 ctx = "setting search words"
 src = "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
@@ -18744,6 +19006,11 @@ src = "The drop-down terminal is off: Settings, Terminal turns it on"
 tgt = "El terminal desplegable está desactivado: se activa en Configuración, Terminal"
 draft = "machine"
 
+[msg.a7f4238dbed6f08a]
+src = "The server's certificate changed: nothing was sent. Refresh the list."
+tgt = "El certificado del servidor cambió: no se envió nada. Actualice la lista."
+draft = "machine"
+
 [msg.a818ccbf6a50a154]
 src = "No grants: agents can reach no profile."
 tgt = "Sin permisos: los agentes no alcanzan ningún perfil."
@@ -18827,6 +19094,11 @@ src = "The folder has to start with / or ~."
 tgt = "La carpeta debe empezar por / o ~."
 draft = "machine"
 
+[msg.a8a38a30b6526abb]
+src = "Stopping {what}…"
+tgt = "Deteniendo {what}…"
+draft = "machine"
+
 [msg.a8a3c8173ed0c6c5]
 ctx = "file dialog"
 src = "Use this image"
@@ -18896,6 +19168,11 @@ src = "Reset the shortcuts of {command}"
 tgt = "Restablecer los atajos de {command}"
 draft = "machine"
 
+[msg.a9a4b9341886c384]
+src = "{server} tried and gave up on {what}: {why}"
+tgt = "{server} lo intentó con {what} y desistió: {why}"
+draft = "machine"
+
 [msg.a9a6a44d519b3314]
 src = "Couldn't update the session: {err}"
 tgt = "No se pudo actualizar la sesión: {err}"
@@ -18919,6 +19196,11 @@ draft = "machine"
 [msg.a9cb5b95e460cf31]
 src = "Bookmark"
 tgt = "Marcador"
+draft = "machine"
+
+[msg.a9d8c44aa044821e]
+src = "It is no longer as the list says: {state}. Refresh the list."
+tgt = "Ya no está como dice la lista: {state}. Actualice la lista."
 draft = "machine"
 
 [msg.a9e55d38ceef811a]
@@ -19451,6 +19733,11 @@ src = "proxy command: type the program and its arguments"
 tgt = "comando del proxy: escriba el programa y sus argumentos"
 draft = "machine"
 
+[msg.aeb625c701346995]
+src = "Do you trust this certificate?"
+tgt = "¿Confía en este certificado?"
+draft = "machine"
+
 [msg.aeb68969bdc1661c]
 src = "{client} closed right away: {tail}"
 tgt = "{client} se cerró enseguida: {tail}"
@@ -19576,6 +19863,11 @@ draft = "machine"
 ctx = "saved histories"
 src = "Delete"
 tgt = "Eliminar"
+draft = "machine"
+
+[msg.af4d97e9855a02f0]
+src = "The token sees no virtual machines: it needs the right VM.Audit."
+tgt = "El token no ve ninguna máquina virtual: necesita el permiso VM.Audit."
 draft = "machine"
 
 [msg.af515045982041c0]
@@ -20665,6 +20957,12 @@ src = "servers without TLS are refused; off, MyXterm asks once per host and port
 tgt = "se rechazan los servidores sin TLS; desactivado, MyXterm pregunta una vez por host y puerto antes de una conexión sin cifrado"
 draft = "machine"
 
+[msg.b9361ac3caaffc1f]
+ctx = "palette search words"
+src = "pve hypervisor vm lxc start stop"
+tgt = "pve hipervisor vm lxc iniciar detener"
+draft = "machine"
+
 [msg.b93e1ff9d9cfabc6]
 ctx = "setting search words"
 src = "environment, label, tag, prod, production, colour, color, custom, qa, dev, dr"
@@ -20679,6 +20977,11 @@ draft = "machine"
 [msg.b95109d0626324cd]
 src = "Sign-in for tunnel “{name}”"
 tgt = "Inicio de sesión del túnel «{name}»"
+draft = "machine"
+
+[msg.b9708d97b8a7d486]
+src = "Virtual machines"
+tgt = "Máquinas virtuales"
 draft = "machine"
 
 [msg.b99f40136fad4931]
@@ -21131,6 +21434,11 @@ src = "environment: at most {max} characters"
 tgt = "entorno: máximo {max} caracteres"
 draft = "machine"
 
+[msg.bd168513606b7ab4]
+src = "Something else than Proxmox VE answered there."
+tgt = "Allí respondió algo que no es Proxmox VE."
+draft = "machine"
+
 [msg.bd19d259c853894a]
 ctx = "commander transfers"
 src = "Cancel transfer"
@@ -21236,6 +21544,11 @@ draft = "machine"
 ctx = "permission bit"
 src = "read"
 tgt = "lectura"
+draft = "machine"
+
+[msg.be1de40d5ad4c3c2]
+src = "It starts as if its power button was pressed."
+tgt = "Se inicia como si se pulsara su botón de encendido."
 draft = "machine"
 
 [msg.be20213fcb038fa5]
@@ -21572,6 +21885,11 @@ src = "Copy and paste with the mouse as in {source}?"
 tgt = "¿Copiar y pegar con el ratón como en {source}?"
 draft = "machine"
 
+[msg.c0dcb537e4ef9b41]
+src = "This computer doesn't trust the certificate that {address} presented. The token wasn't sent."
+tgt = "Este equipo no confía en el certificado que presentó {address}. El token no se envió."
+draft = "machine"
+
 [msg.c0dce1f48964f7c9]
 src = "Import sessions"
 tgt = "Importar sesiones"
@@ -21783,6 +22101,12 @@ draft = "machine"
 [msg.c294d4749a67d179]
 src = "Kept copies are listed in Files at the next start (Show in folder / Discard); they can't be uploaded from there."
 tgt = "Las copias conservadas aparecen en Archivos en el próximo inicio (Mostrar carpeta / Descartar); no se pueden subir desde allí."
+draft = "machine"
+
+[msg.c2b5726190681782]
+ctx = "button: a virtualization server, asks first"
+src = "Remove…"
+tgt = "Quitar…"
 draft = "machine"
 
 [msg.c2c03e6454773d3e]
@@ -22207,6 +22531,11 @@ draft = "machine"
 ctx = "sync"
 src = "Add"
 tgt = "Añadir"
+draft = "machine"
+
+[msg.c62f5683e304c8cd]
+src = "Proxmox virtual machines…"
+tgt = "Máquinas virtuales Proxmox…"
 draft = "machine"
 
 [msg.c634e13cded197dd]
@@ -22878,6 +23207,11 @@ src = "Explorer has “Open in MyXterm” in the right-click menu of folders and
 tgt = "El Explorador ofrece «Abrir en MyXterm» en el menú contextual de carpetas y unidades. Windows 11 lo muestra en «Mostrar más opciones»."
 draft = "machine"
 
+[msg.cc05c674a1d5223d]
+src = "{what} on {server} was started."
+tgt = "{what} en {server} se inició."
+draft = "machine"
+
 [msg.cc0afc9684c473d8]
 ctx = "transfers header"
 src = "TRANSFERS"
@@ -22986,6 +23320,11 @@ src_other = "Close {n} tabs?"
 tgt_one = "¿Cerrar {n} pestaña?"
 tgt_many = "¿Cerrar {n} pestañas?"
 tgt_other = "¿Cerrar {n} pestañas?"
+draft = "machine"
+
+[msg.cd07bb6327b5b0d7]
+src = "The certificate changed"
+tgt = "El certificado cambió"
 draft = "machine"
 
 [msg.cd16bb99f286a391]
@@ -23135,6 +23474,11 @@ src = "none"
 tgt = "ninguna"
 draft = "machine"
 
+[msg.ce6ab852bd1fa318]
+src = "“{name}” wasn't removed completely: {e}"
+tgt = "«{name}» no se quitó por completo: {e}"
+draft = "machine"
+
 [msg.ce74083a7231d2fa]
 src_one = "[{n} character not shown]"
 src_other = "[{n} characters not shown]"
@@ -23184,6 +23528,11 @@ draft = "machine"
 [msg.cf0647022096824d]
 src = "When a log can't be written (disk full, folder removed), nothing you type reaches the session until you retry or stop logging."
 tgt = "Cuando no se puede escribir un registro (disco lleno, carpeta eliminada), nada de lo que escriba llega a la sesión hasta que reintente o detenga el registro."
+draft = "machine"
+
+[msg.cf074510045de4d1]
+src = "The server doesn't answer."
+tgt = "El servidor no responde."
 draft = "machine"
 
 [msg.cf09b64a88b1f22e]
@@ -23486,6 +23835,11 @@ src = "portable, usb, data folder, profile, appdata, location, config"
 tgt = "portátil, usb, carpeta de datos, perfil, appdata, ubicación, configuración"
 draft = "machine"
 
+[msg.d12dce1dc34b2b96]
+src = "The name has characters that can't be used, or is too long."
+tgt = "El nombre tiene caracteres que no se pueden usar o es demasiado largo."
+draft = "machine"
+
 [msg.d1374d242ee4a745]
 ctx = "temporary folder"
 src = "Delete…"
@@ -23639,6 +23993,11 @@ draft = "machine"
 [msg.d230568bb3776a0b]
 src = "Edit session…"
 tgt = "Editar sesión…"
+draft = "machine"
+
+[msg.d23adb81b68d4b60]
+src = "Proxmox servers"
+tgt = "Servidores Proxmox"
 draft = "machine"
 
 [msg.d23b9cd95eb57317]
@@ -24244,6 +24603,11 @@ src = "Cancel"
 tgt = "Cancelar"
 draft = "machine"
 
+[msg.d73328427e1d28f3]
+src = "Token ID"
+tgt = "ID del token"
+draft = "machine"
+
 [msg.d751f64491054c8c]
 src = "Ask where to save each download"
 tgt = "Preguntar dónde guardar cada descarga"
@@ -24394,6 +24758,11 @@ draft = "machine"
 [msg.d8a66a689dd8f113]
 src = "At launch and daily"
 tgt = "Al iniciar y a diario"
+draft = "machine"
+
+[msg.d8a930c71ba72684]
+src = "MyXterm has no data folder, so no server can be saved."
+tgt = "MyXterm no tiene carpeta de datos, así que no se puede guardar ningún servidor."
 draft = "machine"
 
 [msg.d8aaf2c9814e0bfe]
@@ -25140,6 +25509,12 @@ tgt_many = "Reiniciar ahora y cerrar {n} sesiones ({p} {production})"
 tgt_other = "Reiniciar ahora y cerrar {n} sesiones ({p} {production})"
 draft = "machine"
 
+[msg.dfb8e006529286ec]
+ctx = "a virtualization server"
+src = "Remove"
+tgt = "Quitar"
+draft = "machine"
+
 [msg.dfb9d36e9f93df34]
 ctx = "text field menu"
 src = "Copy"
@@ -25702,6 +26077,12 @@ src = "Keep"
 tgt = "Conservar"
 draft = "machine"
 
+[msg.e4aa60bffe183c3d]
+ctx = "a virtual machine"
+src = "running"
+tgt = "en marcha"
+draft = "machine"
+
 [msg.e4ac3b333d12b042]
 ctx = "drag out"
 src_one = "{n} entry has a name this system can't use; it was not included."
@@ -25715,6 +26096,12 @@ draft = "machine"
 ctx = "tunnel form hint"
 src = "cancel"
 tgt = "cancelar"
+draft = "machine"
+
+[msg.e4bd9dc8fad16492]
+ctx = "a virtualization server"
+src = "Connect"
+tgt = "Conectar"
 draft = "machine"
 
 [msg.e4c815da188f1eb7]
@@ -25867,6 +26254,11 @@ src = "Clear scrollback"
 tgt = "Borrar historial de desplazamiento"
 draft = "machine"
 
+[msg.e5bffba75f948fb5]
+src = "Servers…"
+tgt = "Servidores…"
+draft = "machine"
+
 [msg.e5c5cf2b81cd4f9c]
 src = "always on for PROD on a direct connection"
 tgt = "siempre activado para PROD en una conexión directa"
@@ -25947,6 +26339,11 @@ draft = "machine"
 [msg.e628f52aaf4e301a]
 src = "uploaded · {check}"
 tgt = "subido · {check}"
+draft = "machine"
+
+[msg.e62edc13a8128f52]
+src = "Removing “{name}”…"
+tgt = "Quitando «{name}»…"
 draft = "machine"
 
 [msg.e63a84232838901b]
@@ -26116,6 +26513,11 @@ draft = "machine"
 [msg.e7b7a788cd93c5f8]
 src = "Multi-input ready"
 tgt = "Entrada múltiple lista"
+draft = "machine"
+
+[msg.e7b8db5e75012500]
+src = "Trust this certificate"
+tgt = "Confiar en este certificado"
 draft = "machine"
 
 [msg.e7d40e096fe23a0b]
@@ -27174,6 +27576,12 @@ src = "Folder on the server"
 tgt = "Carpeta en el servidor"
 draft = "machine"
 
+[msg.f0723e12766c10bd]
+ctx = "a virtualization server"
+src = "Environment"
+tgt = "Entorno"
+draft = "machine"
+
 [msg.f0763d2bce9a774e]
 src = "Offline mode is on: a click copies {address}"
 tgt = "El modo sin conexión está activo: un clic copia {address}"
@@ -27259,6 +27667,11 @@ draft = "machine"
 [msg.f10a36a61744c048]
 src = 'Blocked a "{scheme}:" address as a page of its own. Web tabs open http and https only.'
 tgt = 'Se bloqueó una dirección "{scheme}:" como página propia. Las pestañas web solo abren http y https.'
+draft = "machine"
+
+[msg.f1194708dd2b8f30]
+src = "Compare the fingerprint with the server's own: Proxmox shows it under Node > System > Certificates, and “pvenode cert info” prints it. Trust it only when they are the same."
+tgt = "Compare la huella con la del propio servidor: Proxmox la muestra en Nodo > Sistema > Certificados, y «pvenode cert info» la imprime. Confíe solo si son iguales."
 draft = "machine"
 
 [msg.f12ac9b2c27ff7a7]
@@ -27583,6 +27996,11 @@ src = "Processes aren't read: no answer from the host. Close and open the list t
 tgt = "No se leen los procesos: el host no respondió. Cierre y abra la lista para volver a preguntar."
 draft = "machine"
 
+[msg.f3ef087b19ff41db]
+src = "Starting {what}…"
+tgt = "Iniciando {what}…"
+draft = "machine"
+
 [msg.f4034f0526f7becd]
 src = "Screen Sharing wasn't found; it ships with macOS in /System/Applications/Utilities."
 tgt = "No se encontró Compartir pantalla; viene con macOS en /System/Applications/Utilities."
@@ -27637,6 +28055,11 @@ draft = "machine"
 [msg.f450cc5297bf2859]
 src = "Commands that took less say nothing when they end."
 tgt = "Los comandos que tardaron menos no avisan al terminar."
+draft = "machine"
+
+[msg.f4620f1ef4c7213b]
+src = "This cuts its power: what isn't saved is lost, and its disks may need a repair."
+tgt = "Esto le corta la corriente: lo que no se haya guardado se pierde, y puede que haya que reparar sus discos."
 draft = "machine"
 
 [msg.f46e2ac82b5e40af]
@@ -28365,6 +28788,11 @@ src = "Check this address before opening it"
 tgt = "Compruebe esta dirección antes de abrirla"
 draft = "machine"
 
+[msg.fa5c3732e709997a]
+src = "MyXterm has no data folder, so no certificate can be trusted."
+tgt = "MyXterm no tiene carpeta de datos, así que no se puede confiar en ningún certificado."
+draft = "machine"
+
 [msg.fa6f52a2e985f65e]
 ctx = "workspace row"
 src = "Open"
@@ -28679,6 +29107,11 @@ draft = "machine"
 [msg.fcfa7d71d198de6f]
 src = "Nobody answered for a while, so what was typed was forgotten. Connect starts again."
 tgt = "Nadie respondió durante un rato, así que se descartó lo escrito. Conectar empieza de nuevo."
+draft = "machine"
+
+[msg.fcfe222c577afaa5]
+src = "The token's secret can't be read: {e}. Remove the server here and add it again."
+tgt = "No se puede leer el secreto del token: {e}. Quite el servidor aquí y vuelva a añadirlo."
 draft = "machine"
 
 [msg.fd0fe05a03ec56c4]

@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Proxmox virtual machines (VIRT-001)**, command box: the virtual machines and containers of a Proxmox VE server with state, node and address; open an SSH, RDP or VNC session to one; start, shut down or stop it after a question that names it. Signs in with an API token kept in your keychain, and only after you trusted the server's certificate. Not yet tried by hand in the app. See `docs/user/PROXMOX.md`.
 - **Tailscale devices (SESS-110)**, command box: the devices of your Tailscale network, to connect to with SSH or to save as a session. MyXterm only asks the Tailscale program on this computer. Not yet tried by hand in the app. See `docs/user/TAILSCALE.md`.
 - **Focus events (TERM-114)**: vim, tmux and other programs that ask for it are told when their terminal gets or loses the keyboard, so vim reloads a changed file when you come back to it.
 - **“Open in MyXterm” for a folder (APP-109)**: on Windows, *Open folders in MyXterm…* in the command box adds it to Explorer's right-click menu of folders and drives, and takes it away again. On every system `myxterm --folder <path>` opens a local terminal there.

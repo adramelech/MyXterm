@@ -258,6 +258,12 @@ src = "Tailscale is off on this computer. Turn it on, then refresh."
 tgt = "此电脑上的 Tailscale 已关闭。请打开它，然后刷新。"
 draft = "machine"
 
+[msg.02890aba0a41e6b1]
+ctx = "button: a virtual machine"
+src = "Start {name}"
+tgt = "启动 {name}"
+draft = "machine"
+
 [msg.0296cb6b3ffe97aa]
 src = "Generate"
 tgt = "生成"
@@ -760,6 +766,11 @@ src = "{key} copies only outside PROD sessions:"
 tgt = "{key} 仅在非 PROD 会话中复制："
 draft = "machine"
 
+[msg.06a9b9376ac4e29b]
+src = "The port is a number from 1 to 65535."
+tgt = "端口是 1 到 65535 之间的数字。"
+draft = "machine"
+
 [msg.06b77a9242d15427]
 src = "Connecting to the Remote Desktop Gateway…"
 tgt = "正在连接远程桌面网关…"
@@ -1094,6 +1105,11 @@ draft = "machine"
 ctx = "drop-down terminal"
 src = "Width"
 tgt = "宽度"
+draft = "machine"
+
+[msg.098e0ac64d1fa2d5]
+src = "You trusted another certificate for {address}. The token wasn't sent: someone may be intercepting the connection."
+tgt = "您为 {address} 信任的是另一个证书。令牌未发送：可能有人正在拦截连接。"
 draft = "machine"
 
 [msg.098f96331a089aa0]
@@ -1656,6 +1672,12 @@ src = "{tab} to Close, then {enter} · {esc} cancels"
 tgt = "按 {tab} 选择“关闭”，再按 {enter} · {esc} 取消"
 draft = "machine"
 
+[msg.0f8a3d4a4d499564]
+ctx = "a virtual machine"
+src = "unknown"
+tgt = "未知"
+draft = "machine"
+
 [msg.0f90da7c080fed6c]
 src = "Send files…"
 tgt = "发送文件…"
@@ -1743,6 +1765,11 @@ draft = "machine"
 [msg.10b212f6dee6223e]
 src = "Reading the file…"
 tgt = "正在读取文件…"
+draft = "machine"
+
+[msg.10b671a43bd3f4ec]
+src = "In Proxmox: Datacenter > Permissions > API Tokens. Give the token only what it is to do here: PVEAuditor to look, VM.PowerMgmt to start and stop."
+tgt = "在 Proxmox 中：数据中心 > 权限 > API 令牌。只授予令牌在此处所需的权限：PVEAuditor 用于查看，VM.PowerMgmt 用于启动和停止。"
 draft = "machine"
 
 [msg.10cce85cd2f2b07b]
@@ -2039,6 +2066,11 @@ draft = "machine"
 [msg.13756952aee87c3e]
 src = "Reconnect with legacy graphics"
 tgt = "使用旧版图形重新连接"
+draft = "machine"
+
+[msg.138810b75e24b347]
+src = "The token may not do that."
+tgt = "该令牌无权执行该操作。"
 draft = "machine"
 
 [msg.138c82357fd1468c]
@@ -2397,6 +2429,11 @@ draft = "machine"
 [msg.167eeb2cc86b3aea]
 src = "Serial port *"
 tgt = "串口 *"
+draft = "machine"
+
+[msg.16a59354f91f2224]
+src = "{server} is still working on {what}. Refresh to see how it ends."
+tgt = "{server} 仍在处理 {what}。请刷新以查看结果。"
 draft = "machine"
 
 [msg.16abf88be3d05ec6]
@@ -3312,6 +3349,11 @@ draft = "machine"
 ctx = "snippet sheet"
 src = "Remove"
 tgt = "移除"
+draft = "machine"
+
+[msg.1eaa4889ad3668fe]
+src = "“{name}” was removed."
+tgt = "已移除“{name}”。"
 draft = "machine"
 
 [msg.1ebb2c2a43d3c341]
@@ -4556,6 +4598,11 @@ src = "Files"
 tgt = "文件"
 draft = "machine"
 
+[msg.296db9a413e6e2ba]
+src = "Remove “{name}” from this list?"
+tgt = "从此列表中移除“{name}”？"
+draft = "machine"
+
 [msg.297d2503f41a4519]
 src = "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use “Replace key…” on that connection's card."
 tgt = "MyXterm 用于校验的主机密钥，来自 {path}。连接时，已更改的密钥一律会被拒绝。要接受新密钥，请在该连接的卡片上使用“替换密钥…”。"
@@ -5241,6 +5288,11 @@ src = "Send Ctrl+Alt+Del to {address}? It can reboot a Linux console."
 tgt = "向 {address} 发送 Ctrl+Alt+Del？这可能会重启 Linux 控制台。"
 draft = "machine"
 
+[msg.2fc48b95993c556a]
+src = "Not saved: {e}"
+tgt = "未保存：{e}"
+draft = "machine"
+
 [msg.2fc9173013b43b11]
 src = "Your answers to security questions"
 tgt = "您对安全问题的回答"
@@ -5910,6 +5962,11 @@ src = "{family} isn’t installed on this computer; using {fallback}."
 tgt = "此计算机未安装 {family}；改用 {fallback}。"
 draft = "machine"
 
+[msg.36742a5730099e9f]
+src = "prod, staging, lab… (optional)"
+tgt = "prod、staging、lab…（可选）"
+draft = "machine"
+
 [msg.36746a57ec7bdfb2]
 src = "Zoom out"
 tgt = "缩小"
@@ -5971,6 +6028,12 @@ draft = "machine"
 [msg.374461c8b6d0ac0c]
 src = "{name} was missing; preferences were restored from {backup} ({list} unreadable there). Check Settings, including session logging."
 tgt = "缺少 {name}；已从 {backup} 恢复首选项（其中 {list} 无法读取）。请检查设置，包括会话日志。"
+draft = "machine"
+
+[msg.3745652f8d5ed150]
+ctx = "button: a virtual machine, asks first"
+src = "Stop…"
+tgt = "停止…"
 draft = "machine"
 
 [msg.37543b3eaa2b5888]
@@ -6710,6 +6773,11 @@ src = "Saved sessions are unavailable right now."
 tgt = "目前无法使用已保存的会话。"
 draft = "machine"
 
+[msg.3dc897aad4745f6b]
+src = "Saving the secret in the {store}…"
+tgt = "正在将密钥保存到 {store}…"
+draft = "machine"
+
 [msg.3dcccf587d4a222c]
 src = "Allow AI agents for this run of MyXterm?"
 tgt = "要在本次运行的 MyXterm 中允许 AI 代理吗？"
@@ -6999,6 +7067,11 @@ src = "waiting for your answer"
 tgt = "等待你的回应"
 draft = "machine"
 
+[msg.40184f2900692c4f]
+src = "the secret that Proxmox showed once"
+tgt = "Proxmox 只显示过一次的密钥"
+draft = "machine"
+
 [msg.401ef4b3270f2c68]
 src = "Import from SecureCRT…"
 tgt = "从 SecureCRT 导入…"
@@ -7048,6 +7121,11 @@ draft = "machine"
 [msg.40621a36317735a8]
 src = "RFB 3.{minor} · {choice} · nothing was sent yet."
 tgt = "RFB 3.{minor} · {choice} · 尚未发送任何内容。"
+draft = "machine"
+
+[msg.4079e26665a8e074]
+src = "Start {what} on the node {node}?"
+tgt = "在节点 {node} 上启动 {what}？"
 draft = "machine"
 
 [msg.407a1990dc7f0350]
@@ -7298,6 +7376,11 @@ src = "Names"
 tgt = "名称"
 draft = "machine"
 
+[msg.42548a6a483ded8d]
+src = "how it is called in this list; the address if left empty"
+tgt = "在此列表中的名称；留空则使用地址"
+draft = "machine"
+
 [msg.4267112d3f32b0b3]
 src = "C: copy address   ·   O: open with the system handler   ·   Esc: close"
 tgt = "C：复制地址   ·   O：用系统处理程序打开   ·   Esc：关闭"
@@ -7474,6 +7557,12 @@ draft = "machine"
 ctx = "tab title"
 src = "SSH keys"
 tgt = "SSH 密钥"
+draft = "machine"
+
+[msg.445e4e77df158ef7]
+ctx = "a virtualization server"
+src = "Name"
+tgt = "名称"
 draft = "machine"
 
 [msg.446e16129d304472]
@@ -7772,6 +7861,11 @@ draft = "machine"
 ctx = "credential kind"
 src = "login password"
 tgt = "登录密码"
+draft = "machine"
+
+[msg.4719253be5c7ddf4]
+src = "{what} on {server} is off."
+tgt = "{server} 上的 {what} 已关闭。"
 draft = "machine"
 
 [msg.471f1cdf0f813c74]
@@ -8104,6 +8198,12 @@ src = "Follow terminal folder (only on this host)"
 tgt = "跟随终端所在文件夹（仅限此主机）"
 draft = "machine"
 
+[msg.493bb6f3b67d2ec3]
+ctx = "a virtual machine"
+src = "stopped"
+tgt = "已停止"
+draft = "machine"
+
 [msg.493ca0b2319c54d1]
 src = "This device has no SFTP"
 tgt = "此设备不支持 SFTP"
@@ -8159,6 +8259,12 @@ draft = "machine"
 [msg.49a27cf6b462f599]
 src = "Saving the setup key in the {store}…"
 tgt = "正在将设置密钥保存到 {store}…"
+draft = "machine"
+
+[msg.49a5788933ee7702]
+ctx = "button: a virtual machine, asks first"
+src = "Shut down…"
+tgt = "关机…"
 draft = "machine"
 
 [msg.49ab748388b4c7fc]
@@ -8374,6 +8480,11 @@ draft = "machine"
 ctx = "drop-down terminal"
 src = "Height"
 tgt = "高度"
+draft = "machine"
+
+[msg.4be001110e9ad039]
+src = "The token ID looks like this: user@pve!name"
+tgt = "令牌 ID 的格式为：user@pve!name"
 draft = "machine"
 
 [msg.4be3b0a0c9b2620e]
@@ -8706,6 +8817,11 @@ src = "The server offered: {names}"
 tgt = "服务器提供：{names}"
 draft = "machine"
 
+[msg.4e44619b5479af64]
+src = "The certificate can't be saved as trusted: {e}"
+tgt = "无法将证书保存为受信任：{e}"
+draft = "machine"
+
 [msg.4e47d6536a836b6a]
 src = "Not checked, because something else connects for them (a jump host, a tunnel, a proxy) or they have no host: {n}."
 tgt = "未检查（由跳板机、隧道或代理代为连接，或没有主机）：{n}。"
@@ -8949,6 +9065,11 @@ draft = "machine"
 [msg.50e676c6386839ea]
 src = "{name}: {what}."
 tgt = "{name}：{what}。"
+draft = "machine"
+
+[msg.50e677cf2cef3874]
+src = "“{name}” was saved, its secret in the {store}."
+tgt = "已保存“{name}”，其密钥保存在 {store} 中。"
 draft = "machine"
 
 [msg.5105329881c74f14]
@@ -9587,6 +9708,11 @@ src = "Replace “{name}”"
 tgt = "替换“{name}”"
 draft = "machine"
 
+[msg.564a3127372baf05]
+src = "This number belongs to another machine now. Nothing was done; look at the list again."
+tgt = "此编号现在属于另一台机器。未执行任何操作，请重新查看列表。"
+draft = "machine"
+
 [msg.564b67bcfc7503c2]
 src = "That terminal can't take input right now: nothing was inserted."
 tgt = "该终端目前无法接收输入：未插入任何内容。"
@@ -9782,6 +9908,11 @@ draft = "machine"
 [msg.57d7678b99b8678a]
 src = "unpacking failed ({s})"
 tgt = "解压失败（{s}）"
+draft = "machine"
+
+[msg.57f70b760cb2de9f]
+src = "Shutting down {what}…"
+tgt = "正在关闭 {what}…"
 draft = "machine"
 
 [msg.57fd8f1e05d7138f]
@@ -10803,6 +10934,12 @@ draft = "machine"
 [msg.61da823ff16ab989]
 src = "Password managers as credential sources are not available on Windows yet: MyXterm can't yet stop a CLI together with the helpers it starts there."
 tgt = "Windows 上暂不支持将密码管理器作为凭据来源：MyXterm 目前还无法在那里同时停止 CLI 及其启动的辅助进程。"
+draft = "machine"
+
+[msg.61dc57f470799e85]
+ctx = "button: a virtual machine"
+src = "Stop {name}"
+tgt = "停止 {name}"
 draft = "machine"
 
 [msg.61de659f3fb9a459]
@@ -12231,6 +12368,11 @@ src = '"{credential}" is sent only when you agree. Send it to {user}@{host}:{por
 tgt = "“{credential}”仅在您同意后发送。发送到 {user}@{host}:{port}？"
 draft = "machine"
 
+[msg.6f3399ef8dd4f91a]
+src = "Add a server…"
+tgt = "添加服务器…"
+draft = "machine"
+
 [msg.6f4238dd539ff475]
 src = "This is the passphrase of the sync folder. Every other computer needs it once. Keep it in a password manager: whoever has it and the folder can read your sessions and send changes to your computers."
 tgt = "这是同步文件夹的密码短语。其他每台计算机都需要输入一次。请将其保存在密码管理器中：同时拥有它和该文件夹的人可以读取您的会话，并向您的计算机发送更改。"
@@ -12316,6 +12458,11 @@ src = "The joined panes don't receive multi-input until you include them."
 tgt = "加入的窗格在您将其纳入之前不会接收多路输入。"
 draft = "machine"
 
+[msg.7028530b38b2f9ef]
+src = "MyXterm asks a server only when you press Connect."
+tgt = "只有在您按下“连接”时，MyXterm 才会询问服务器。"
+draft = "machine"
+
 [msg.702af2faa0430e63]
 src_one = "Moved {n} open session here: it didn't reconnect."
 src_other = "Moved {n} open sessions here: they didn't reconnect."
@@ -12365,6 +12512,11 @@ draft = "machine"
 ctx = "sync row"
 src = "Environment label"
 tgt = "环境标签"
+draft = "machine"
+
+[msg.7095b18c7afeff4a]
+src = "Its system is asked to shut down; everybody who works on it loses the connection."
+tgt = "将请求其系统关机；所有正在使用它的人都会断开连接。"
 draft = "machine"
 
 [msg.70a044a4414ce900]
@@ -12429,6 +12581,11 @@ draft = "machine"
 [msg.71304bc202984267]
 src = "Type the secret key again only if it may be wrong. Empty: the one from before."
 tgt = "仅当秘密密钥可能有误时才需重新输入。留空：使用之前的密钥。"
+draft = "machine"
+
+[msg.7133eec2cf61cbbc]
+src = "Type the token's secret, as Proxmox showed it once."
+tgt = "请输入令牌的密钥，Proxmox 只显示过一次。"
 draft = "machine"
 
 [msg.7134827b9a417396]
@@ -13432,6 +13589,11 @@ src = "Skip this version"
 tgt = "跳过此版本"
 draft = "machine"
 
+[msg.796af76043eaef18]
+src = "Type the server's address: a host name or an IP address."
+tgt = "请输入服务器地址：主机名或 IP 地址。"
+draft = "machine"
+
 [msg.79740c1d4aa8bde4]
 ctx = "tunnels"
 src = "Stop"
@@ -13493,6 +13655,11 @@ draft = "machine"
 [msg.79ec7b506d5e571b]
 src = "connected to {ip} · host key {key}"
 tgt = "已连接到 {ip} · 主机密钥 {key}"
+draft = "machine"
+
+[msg.79f97227db0766fd]
+src = "The connection broke before the answer: look at the list before you try again."
+tgt = "连接在收到回答前中断：重试之前请先查看列表。"
 draft = "machine"
 
 [msg.7a1ae393542f665d]
@@ -13861,9 +14028,19 @@ src = "Edit session…"
 tgt = "编辑会话…"
 draft = "machine"
 
+[msg.7d655f1ad6dc9301]
+src = "The server doesn't accept the token: it is wrong, expired or removed."
+tgt = "服务器不接受该令牌：它有误、已过期或已被删除。"
+draft = "machine"
+
 [msg.7d763e2df5f51b6c]
 src = "“{label}” may now be sent over plain FTP, Telnet and serial to its allowed hosts (never to PROD sessions). The identity strip says so whenever it is used."
 tgt = "“{label}”现在可以通过普通 FTP、Telnet 和串口发送给其允许的主机（绝不发送给 PROD 会话）。每次使用时，身份栏都会提示。"
+draft = "machine"
+
+[msg.7d7790a049093bcb]
+src = "No server yet. MyXterm signs in to Proxmox VE with an API token that you make there."
+tgt = "还没有服务器。MyXterm 使用您在 Proxmox VE 中创建的 API 令牌登录。"
 draft = "machine"
 
 [msg.7d7c62aa4691ac4a]
@@ -13946,6 +14123,12 @@ draft = "machine"
 ctx = "remote desktop"
 src = "Close"
 tgt = "关闭"
+draft = "machine"
+
+[msg.7e0c2e600d2020f9]
+ctx = "a virtualization server"
+src = "Save"
+tgt = "保存"
 draft = "machine"
 
 [msg.7e1f3c41fe35e19b]
@@ -14270,6 +14453,11 @@ src = "The full path of the program. If it isn't there when the session opens, t
 tgt = "程序的完整路径。如果打开会话时该程序不存在，则会打开默认 Shell，并由 MyXterm 提示。"
 draft = "machine"
 
+[msg.81b98ceb52fff846]
+src = "Token secret"
+tgt = "令牌密钥"
+draft = "machine"
+
 [msg.81c5b26a977e6081]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Remote Desktop Connection (mstsc), which asks for the password itself."
 tgt = "在 MyXterm 标签页中打开，除非“打开方式”或“设置 > RDP 客户端”指定为系统应用：远程桌面连接（mstsc），由其自行询问密码。"
@@ -14454,6 +14642,12 @@ draft = "machine"
 [msg.832791e9285ab5bf]
 src = "Open selected, shared input"
 tgt = "所选，共享输入"
+draft = "machine"
+
+[msg.8327f3ead5daa47c]
+ctx = "button: a virtual machine, asks first"
+src = "Start…"
+tgt = "启动…"
 draft = "machine"
 
 [msg.832c2677f52b4a55]
@@ -14655,6 +14849,11 @@ src = "ZMODEM: transfer failed"
 tgt = "ZMODEM：传输失败"
 draft = "machine"
 
+[msg.851d0fa539b503b3]
+src = "Add a Proxmox server"
+tgt = "添加 Proxmox 服务器"
+draft = "machine"
+
 [msg.851f38e68fc2f157]
 src = "needs wl-copy (Wayland) or xclip (X11) to put files on the clipboard"
 tgt = "需要 wl-copy（Wayland）或 xclip（X11）才能将文件放入剪贴板"
@@ -14783,6 +14982,11 @@ draft = "machine"
 [msg.864873e454f952fd]
 src = "{m}. Edit the session."
 tgt = "{m}。请编辑该会话。"
+draft = "machine"
+
+[msg.8650f8d6ad8adbc6]
+src = "The node {name} is offline."
+tgt = "节点 {name} 已离线。"
 draft = "machine"
 
 [msg.867e8f2512d22c88]
@@ -15189,6 +15393,12 @@ src = "serial port can't contain control characters"
 tgt = "串口不能包含控制字符"
 draft = "machine"
 
+[msg.8a9d910c07640f94]
+ctx = "a virtual machine"
+src = "paused"
+tgt = "已暂停"
+draft = "machine"
+
 [msg.8aaec7a5e061135b]
 src = "Other computers use {folder}. Type the passphrase that MyXterm showed on the first one. There it is under Settings > Sync."
 tgt = "其他计算机正在使用 {folder}。请输入 MyXterm 在第一台计算机上显示的密码短语。在那里可从“设置 > 同步”中查看。"
@@ -15409,6 +15619,11 @@ src = "A copy of “{name}” is on this computer until Files as root ends."
 tgt = "“{name}”的副本会保留在此电脑上，直到以 root 打开文件结束。"
 draft = "machine"
 
+[msg.8d0c452e3a7593fc]
+src = "Asking the server…"
+tgt = "正在询问服务器…"
+draft = "machine"
+
 [msg.8d0de7e3a009e5d4]
 src = "{n}. {title} — {what}{env}"
 tgt = "{n}. {title} — {what}{env}"
@@ -15562,6 +15777,11 @@ draft = "machine"
 [msg.8e9a589ff41a98dc]
 src = "the agent query stopped"
 tgt = "SSH 代理查询已停止"
+draft = "machine"
+
+[msg.8ea2ef5c4e935a60]
+src = "Proxmox servers you added: addresses and token IDs, no secret"
+tgt = "您添加的 Proxmox 服务器：地址和令牌 ID，不含密钥"
 draft = "machine"
 
 [msg.8ea3959eaa161e70]
@@ -15739,6 +15959,11 @@ draft = "machine"
 [msg.906062cb64131b21]
 src = "Waiting for quiet: you are told once, when output came and then none for {n} s"
 tgt = "正在等待安静：有输出后连续 {n} 秒没有输出时，提醒您一次"
+draft = "machine"
+
+[msg.906c932ba754f7c4]
+src = "host name or IP address, :8006 if no other port is given"
+tgt = "主机名或 IP 地址，未指定端口时使用 :8006"
 draft = "machine"
 
 [msg.906d1f7ebaa830dc]
@@ -16376,6 +16601,11 @@ src = "Next prompt"
 tgt = "下一个提示符"
 draft = "machine"
 
+[msg.95e3626fbd5ab01f]
+src = "The server refused."
+tgt = "服务器拒绝了请求。"
+draft = "machine"
+
 [msg.95e8adfc92b7f6ba]
 ctx = "sign-in card"
 src = "Sign in"
@@ -16429,6 +16659,12 @@ src = "Exported to {path}."
 tgt = "已导出到 {path}。"
 draft = "machine"
 
+[msg.962de561ad15564c]
+ctx = "a virtualization server"
+src = "Address"
+tgt = "地址"
+draft = "machine"
+
 [msg.9638613e652db811]
 src = "mosh isn't installed. Install it with your package manager (sudo apt install mosh, sudo dnf install mosh)."
 tgt = "mosh 未安装。请用包管理器安装（sudo apt install mosh，sudo dnf install mosh）。"
@@ -16454,6 +16690,11 @@ draft = "machine"
 ctx = "window control"
 src = "Close"
 tgt = "关闭"
+draft = "machine"
+
+[msg.96664627ac39e47e]
+src = "Stop {what} on the node {node}?"
+tgt = "停止节点 {node} 上的 {what}？"
 draft = "machine"
 
 [msg.966f1780799f8e0b]
@@ -16567,6 +16808,12 @@ draft = "machine"
 ctx = "kind of algorithm"
 src = "compression"
 tgt = "压缩"
+draft = "machine"
+
+[msg.985238f1f376d807]
+ctx = "button: a virtual machine"
+src = "Shut down {name}"
+tgt = "关闭 {name}"
 draft = "machine"
 
 [msg.985a8f4ff67dd2a5]
@@ -17861,6 +18108,11 @@ src = "Paste"
 tgt = "粘贴"
 draft = "machine"
 
+[msg.a39643020bbef2df]
+src = "The token's secret is removed from the {store}. On the server nothing changes: delete the token there too if nobody needs it."
+tgt = "令牌的密钥将从 {store} 中移除。服务器上不会有任何变化：如果没有人需要该令牌，请在那里也将其删除。"
+draft = "machine"
+
 [msg.a39827830c6c1ec1]
 src = "Save this Telnet session to duplicate it"
 tgt = "请先保存此 Telnet 会话，再复制它"
@@ -17926,6 +18178,11 @@ draft = "machine"
 [msg.a469936bd35caf8b]
 src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
 tgt = "要移除的密码：{n}。当前使用它们的会话：{used}。通过不带 NLA 的 RDP 或通过 Telnet 发送的密码永远不会被确认，即使它有效。"
+draft = "machine"
+
+[msg.a47e5e1764f15949]
+src = "If the server really got a new certificate, remove its old line (it begins with “proxmox”) from cert_pins.txt in MyXterm's data folder, then connect again."
+tgt = "如果服务器确实更换了证书，请从 MyXterm 数据文件夹的 cert_pins.txt 中删除其旧行（以“proxmox”开头），然后重新连接。"
 draft = "machine"
 
 [msg.a47f077a44b67138]
@@ -18188,6 +18445,11 @@ src = "Flow control"
 tgt = "流控制"
 draft = "machine"
 
+[msg.a653e05789904066]
+src = "Shut down {what} on the node {node}?"
+tgt = "关闭节点 {node} 上的 {what}？"
+draft = "machine"
+
 [msg.a65865ca027fd101]
 ctx = "setting search words"
 src = "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
@@ -18380,6 +18642,11 @@ src = "The drop-down terminal is off: Settings, Terminal turns it on"
 tgt = "下拉终端已关闭：可在“设置 > 终端”中打开"
 draft = "machine"
 
+[msg.a7f4238dbed6f08a]
+src = "The server's certificate changed: nothing was sent. Refresh the list."
+tgt = "服务器的证书已更改：未发送任何内容。请刷新列表。"
+draft = "machine"
+
 [msg.a818ccbf6a50a154]
 src = "No grants: agents can reach no profile."
 tgt = "没有授权：代理无法访问任何配置文件。"
@@ -18459,6 +18726,11 @@ src = "The folder has to start with / or ~."
 tgt = "文件夹必须以 / 或 ~ 开头。"
 draft = "machine"
 
+[msg.a8a38a30b6526abb]
+src = "Stopping {what}…"
+tgt = "正在停止 {what}…"
+draft = "machine"
+
 [msg.a8a3c8173ed0c6c5]
 ctx = "file dialog"
 src = "Use this image"
@@ -18528,6 +18800,11 @@ src = "Reset the shortcuts of {command}"
 tgt = "重置“{command}”的快捷键"
 draft = "machine"
 
+[msg.a9a4b9341886c384]
+src = "{server} tried and gave up on {what}: {why}"
+tgt = "{server} 尝试处理 {what} 但放弃了：{why}"
+draft = "machine"
+
 [msg.a9a6a44d519b3314]
 src = "Couldn't update the session: {err}"
 tgt = "无法更新会话：{err}"
@@ -18551,6 +18828,11 @@ draft = "machine"
 [msg.a9cb5b95e460cf31]
 src = "Bookmark"
 tgt = "书签"
+draft = "machine"
+
+[msg.a9d8c44aa044821e]
+src = "It is no longer as the list says: {state}. Refresh the list."
+tgt = "状态已与列表不同：{state}。请刷新列表。"
 draft = "machine"
 
 [msg.a9e55d38ceef811a]
@@ -19067,6 +19349,11 @@ src = "proxy command: type the program and its arguments"
 tgt = "代理命令：请输入程序及其参数"
 draft = "machine"
 
+[msg.aeb625c701346995]
+src = "Do you trust this certificate?"
+tgt = "您信任此证书吗？"
+draft = "machine"
+
 [msg.aeb68969bdc1661c]
 src = "{client} closed right away: {tail}"
 tgt = "{client} 立即关闭：{tail}"
@@ -19186,6 +19473,11 @@ draft = "machine"
 ctx = "saved histories"
 src = "Delete"
 tgt = "删除"
+draft = "machine"
+
+[msg.af4d97e9855a02f0]
+src = "The token sees no virtual machines: it needs the right VM.Audit."
+tgt = "该令牌看不到任何虚拟机：它需要 VM.Audit 权限。"
 draft = "machine"
 
 [msg.af515045982041c0]
@@ -20257,6 +20549,12 @@ src = "servers without TLS are refused; off, MyXterm asks once per host and port
 tgt = "不使用 TLS 的服务器会被拒绝；关闭时，MyXterm 会在不加密连接前对每个主机和端口询问一次"
 draft = "machine"
 
+[msg.b9361ac3caaffc1f]
+ctx = "palette search words"
+src = "pve hypervisor vm lxc start stop"
+tgt = "pve 虚拟化 vm lxc 启动 停止"
+draft = "machine"
+
 [msg.b93e1ff9d9cfabc6]
 ctx = "setting search words"
 src = "environment, label, tag, prod, production, colour, color, custom, qa, dev, dr"
@@ -20271,6 +20569,11 @@ draft = "machine"
 [msg.b95109d0626324cd]
 src = "Sign-in for tunnel “{name}”"
 tgt = "隧道“{name}”的登录"
+draft = "machine"
+
+[msg.b9708d97b8a7d486]
+src = "Virtual machines"
+tgt = "虚拟机"
 draft = "machine"
 
 [msg.b99f40136fad4931]
@@ -20709,6 +21012,11 @@ src = "environment: at most {max} characters"
 tgt = "环境：最多 {max} 个字符"
 draft = "machine"
 
+[msg.bd168513606b7ab4]
+src = "Something else than Proxmox VE answered there."
+tgt = "该地址上应答的不是 Proxmox VE。"
+draft = "machine"
+
 [msg.bd19d259c853894a]
 ctx = "commander transfers"
 src = "Cancel transfer"
@@ -20814,6 +21122,11 @@ draft = "machine"
 ctx = "permission bit"
 src = "read"
 tgt = "读"
+draft = "machine"
+
+[msg.be1de40d5ad4c3c2]
+src = "It starts as if its power button was pressed."
+tgt = "它会像按下电源按钮一样启动。"
 draft = "machine"
 
 [msg.be20213fcb038fa5]
@@ -21140,6 +21453,11 @@ src = "Copy and paste with the mouse as in {source}?"
 tgt = "像 {source} 一样用鼠标复制和粘贴？"
 draft = "machine"
 
+[msg.c0dcb537e4ef9b41]
+src = "This computer doesn't trust the certificate that {address} presented. The token wasn't sent."
+tgt = "此电脑不信任 {address} 出示的证书。令牌未发送。"
+draft = "machine"
+
 [msg.c0dce1f48964f7c9]
 src = "Import sessions"
 tgt = "导入会话"
@@ -21349,6 +21667,12 @@ draft = "machine"
 [msg.c294d4749a67d179]
 src = "Kept copies are listed in Files at the next start (Show in folder / Discard); they can't be uploaded from there."
 tgt = "保留的副本会在下次启动时列在“文件”中（在文件夹中显示 / 丢弃）；无法从那里上传。"
+draft = "machine"
+
+[msg.c2b5726190681782]
+ctx = "button: a virtualization server, asks first"
+src = "Remove…"
+tgt = "移除…"
 draft = "machine"
 
 [msg.c2c03e6454773d3e]
@@ -21761,6 +22085,11 @@ draft = "machine"
 ctx = "sync"
 src = "Add"
 tgt = "添加"
+draft = "machine"
+
+[msg.c62f5683e304c8cd]
+src = "Proxmox virtual machines…"
+tgt = "Proxmox 虚拟机…"
 draft = "machine"
 
 [msg.c634e13cded197dd]
@@ -22424,6 +22753,11 @@ src = "Explorer has “Open in MyXterm” in the right-click menu of folders and
 tgt = "资源管理器已在文件夹和驱动器的右键菜单中显示“在 MyXterm 中打开”。Windows 11 会将其放在“显示更多选项”下。"
 draft = "machine"
 
+[msg.cc05c674a1d5223d]
+src = "{what} on {server} was started."
+tgt = "{server} 上的 {what} 已启动。"
+draft = "machine"
+
 [msg.cc0afc9684c473d8]
 ctx = "transfers header"
 src = "TRANSFERS"
@@ -22530,6 +22864,11 @@ draft = "machine"
 src_one = "Close {n} tab?"
 src_other = "Close {n} tabs?"
 tgt_other = "关闭 {n} 个标签页？"
+draft = "machine"
+
+[msg.cd07bb6327b5b0d7]
+src = "The certificate changed"
+tgt = "证书已更改"
 draft = "machine"
 
 [msg.cd16bb99f286a391]
@@ -22675,6 +23014,11 @@ src = "none"
 tgt = "无"
 draft = "machine"
 
+[msg.ce6ab852bd1fa318]
+src = "“{name}” wasn't removed completely: {e}"
+tgt = "“{name}”未完全移除：{e}"
+draft = "machine"
+
 [msg.ce74083a7231d2fa]
 src_one = "[{n} character not shown]"
 src_other = "[{n} characters not shown]"
@@ -22722,6 +23066,11 @@ draft = "machine"
 [msg.cf0647022096824d]
 src = "When a log can't be written (disk full, folder removed), nothing you type reaches the session until you retry or stop logging."
 tgt = "当日志无法写入（磁盘已满、文件夹被删除）时，在你重试或停止记录日志之前，你输入的任何内容都不会发送到会话。"
+draft = "machine"
+
+[msg.cf074510045de4d1]
+src = "The server doesn't answer."
+tgt = "服务器没有响应。"
 draft = "machine"
 
 [msg.cf09b64a88b1f22e]
@@ -23020,6 +23369,11 @@ src = "portable, usb, data folder, profile, appdata, location, config"
 tgt = "便携, usb, 数据文件夹, 配置文件, appdata, 位置, 配置, portable, data folder, profile, location, config"
 draft = "machine"
 
+[msg.d12dce1dc34b2b96]
+src = "The name has characters that can't be used, or is too long."
+tgt = "名称包含不能使用的字符，或者太长。"
+draft = "machine"
+
 [msg.d1374d242ee4a745]
 ctx = "temporary folder"
 src = "Delete…"
@@ -23169,6 +23523,11 @@ draft = "machine"
 [msg.d230568bb3776a0b]
 src = "Edit session…"
 tgt = "编辑会话…"
+draft = "machine"
+
+[msg.d23adb81b68d4b60]
+src = "Proxmox servers"
+tgt = "Proxmox 服务器"
 draft = "machine"
 
 [msg.d23b9cd95eb57317]
@@ -23762,6 +24121,11 @@ src = "Cancel"
 tgt = "取消"
 draft = "machine"
 
+[msg.d73328427e1d28f3]
+src = "Token ID"
+tgt = "令牌 ID"
+draft = "machine"
+
 [msg.d751f64491054c8c]
 src = "Ask where to save each download"
 tgt = "每次下载时询问保存位置"
@@ -23910,6 +24274,11 @@ draft = "machine"
 [msg.d8a66a689dd8f113]
 src = "At launch and daily"
 tgt = "启动时及每天"
+draft = "machine"
+
+[msg.d8a930c71ba72684]
+src = "MyXterm has no data folder, so no server can be saved."
+tgt = "MyXterm 没有数据文件夹，因此无法保存服务器。"
 draft = "machine"
 
 [msg.d8aaf2c9814e0bfe]
@@ -24642,6 +25011,12 @@ src_other = "Restart now and close {n} sessions ({p} {production})"
 tgt_other = "立即重启并关闭 {n} 个会话（{p} {production}）"
 draft = "machine"
 
+[msg.dfb8e006529286ec]
+ctx = "a virtualization server"
+src = "Remove"
+tgt = "移除"
+draft = "machine"
+
 [msg.dfb9d36e9f93df34]
 ctx = "text field menu"
 src = "Copy"
@@ -25188,6 +25563,12 @@ src = "Keep"
 tgt = "保留"
 draft = "machine"
 
+[msg.e4aa60bffe183c3d]
+ctx = "a virtual machine"
+src = "running"
+tgt = "运行中"
+draft = "machine"
+
 [msg.e4ac3b333d12b042]
 ctx = "drag out"
 src_one = "{n} entry has a name this system can't use; it was not included."
@@ -25199,6 +25580,12 @@ draft = "machine"
 ctx = "tunnel form hint"
 src = "cancel"
 tgt = "取消"
+draft = "machine"
+
+[msg.e4bd9dc8fad16492]
+ctx = "a virtualization server"
+src = "Connect"
+tgt = "连接"
 draft = "machine"
 
 [msg.e4c815da188f1eb7]
@@ -25347,6 +25734,11 @@ src = "Clear scrollback"
 tgt = "清除回滚缓冲区"
 draft = "machine"
 
+[msg.e5bffba75f948fb5]
+src = "Servers…"
+tgt = "服务器…"
+draft = "machine"
+
 [msg.e5c5cf2b81cd4f9c]
 src = "always on for PROD on a direct connection"
 tgt = "直连时 PROD 始终开启"
@@ -25427,6 +25819,11 @@ draft = "machine"
 [msg.e628f52aaf4e301a]
 src = "uploaded · {check}"
 tgt = "已上传 · {check}"
+draft = "machine"
+
+[msg.e62edc13a8128f52]
+src = "Removing “{name}”…"
+tgt = "正在移除“{name}”…"
 draft = "machine"
 
 [msg.e63a84232838901b]
@@ -25594,6 +25991,11 @@ draft = "machine"
 [msg.e7b7a788cd93c5f8]
 src = "Multi-input ready"
 tgt = "同步输入已就绪"
+draft = "machine"
+
+[msg.e7b8db5e75012500]
+src = "Trust this certificate"
+tgt = "信任此证书"
 draft = "machine"
 
 [msg.e7d40e096fe23a0b]
@@ -26634,6 +27036,12 @@ src = "Folder on the server"
 tgt = "服务器上的文件夹"
 draft = "machine"
 
+[msg.f0723e12766c10bd]
+ctx = "a virtualization server"
+src = "Environment"
+tgt = "环境"
+draft = "machine"
+
 [msg.f0763d2bce9a774e]
 src = "Offline mode is on: a click copies {address}"
 tgt = "离线模式已开启：单击将复制 {address}"
@@ -26719,6 +27127,11 @@ draft = "machine"
 [msg.f10a36a61744c048]
 src = 'Blocked a "{scheme}:" address as a page of its own. Web tabs open http and https only.'
 tgt = "已阻止将“{scheme}:”地址作为独立页面打开。网页标签页只打开 http 和 https。"
+draft = "machine"
+
+[msg.f1194708dd2b8f30]
+src = "Compare the fingerprint with the server's own: Proxmox shows it under Node > System > Certificates, and “pvenode cert info” prints it. Trust it only when they are the same."
+tgt = "请将指纹与服务器自身的指纹进行比较：Proxmox 在“节点 > 系统 > 证书”中显示它，“pvenode cert info”也会打印它。只有两者相同时才信任。"
 draft = "machine"
 
 [msg.f12ac9b2c27ff7a7]
@@ -27037,6 +27450,11 @@ src = "Processes aren't read: no answer from the host. Close and open the list t
 tgt = "未读取进程：主机没有回应。关闭并重新打开列表即可再次询问。"
 draft = "machine"
 
+[msg.f3ef087b19ff41db]
+src = "Starting {what}…"
+tgt = "正在启动 {what}…"
+draft = "machine"
+
 [msg.f4034f0526f7becd]
 src = "Screen Sharing wasn't found; it ships with macOS in /System/Applications/Utilities."
 tgt = "未找到“屏幕共享”；它随 macOS 提供，位于 /System/Applications/Utilities。"
@@ -27089,6 +27507,11 @@ draft = "machine"
 [msg.f450cc5297bf2859]
 src = "Commands that took less say nothing when they end."
 tgt = "用时更短的命令结束时不会提醒。"
+draft = "machine"
+
+[msg.f4620f1ef4c7213b]
+src = "This cuts its power: what isn't saved is lost, and its disks may need a repair."
+tgt = "这会切断其电源：未保存的内容将丢失，磁盘可能需要修复。"
 draft = "machine"
 
 [msg.f46e2ac82b5e40af]
@@ -27795,6 +28218,11 @@ src = "Check this address before opening it"
 tgt = "打开前请检查此地址"
 draft = "machine"
 
+[msg.fa5c3732e709997a]
+src = "MyXterm has no data folder, so no certificate can be trusted."
+tgt = "MyXterm 没有数据文件夹，因此无法信任任何证书。"
+draft = "machine"
+
 [msg.fa6f52a2e985f65e]
 ctx = "workspace row"
 src = "Open"
@@ -28105,6 +28533,11 @@ draft = "machine"
 [msg.fcfa7d71d198de6f]
 src = "Nobody answered for a while, so what was typed was forgotten. Connect starts again."
 tgt = "一段时间内无人回应，因此已清除输入的内容。点击“连接”将重新开始。"
+draft = "machine"
+
+[msg.fcfe222c577afaa5]
+src = "The token's secret can't be read: {e}. Remove the server here and add it again."
+tgt = "无法读取令牌的密钥：{e}。请在此处移除服务器并重新添加。"
 draft = "machine"
 
 [msg.fd0fe05a03ec56c4]
