@@ -194,14 +194,15 @@ jobs:
           scripts/release/macos-mas.sh self-check "$RUNNER_TEMP/app/MyXterm.app"
 
   # The only job with the certificates. It builds nothing and starts nothing that was built. The environment
-  # `mac-app-store` can ask the owner before it runs, and should be open to `main` and `v*` tags only.
+  # `macos-signing` is open to `main` and `v*` tags only.
   package:
     name: sign, package${{ inputs.upload && ', upload' || '' }}
     needs: [build, macos-27]
     if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 45
-    environment: mac-app-store
+    # As in release-build.yml: the secrets are there for main and v* tags only. From another branch it is a rehearsal.
+    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && 'macos-signing' || '' }}
     env:
       SIGN: ${{ secrets.MAS_CERTS_P12_BASE64 != '' && secrets.MAS_PROFILE_BASE64 != '' }}
       UPLOAD: ${{ inputs.upload }}
@@ -237,7 +238,7 @@ jobs:
       - name: No certificate yet
         if: env.SIGN != 'true'
         run: |
-          if [[ "$UPLOAD" == true ]]; then echo "::error::an upload needs the secrets of the environment mac-app-store (docs/release/MAC_APP_STORE.md)"; exit 1; fi
+          if [[ "$UPLOAD" == true ]]; then echo "::error::an upload needs the secrets of the environment macos-signing, so the branch main or a v* tag (docs/release/MAC_APP_STORE.md)"; exit 1; fi
           echo "::notice::no certificate: this package is a rehearsal and can't be uploaded"
           scripts/release/macos-mas.sh adhoc "$APP"
       - name: Package
