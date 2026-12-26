@@ -166,11 +166,6 @@ src = "Open the RDP or VNC tab to type into first."
 tgt = "请先打开要输入的 RDP 或 VNC 标签页。"
 draft = "machine"
 
-[msg.01a4866e3d0edb2a]
-src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
-tgt = "“监视器”面板用自己的 shell 命令读取主机负载。在 PROD 主机上，它始终等待您按“开始”，每个标签页和每次新连接后都是如此。关闭：从不在 PROD 主机上使用。"
-draft = "machine"
-
 [msg.01a545a45736d91b]
 src = "A credential's password is the secret access key. It signs requests and is never sent. Without a credential the key is asked for when you connect, and MyXterm can remember it."
 tgt = "凭据的密码就是秘密访问密钥。它用于对请求签名，绝不会被发送。没有凭据时，连接时会询问密钥，MyXterm 可以记住它。"
@@ -1834,12 +1829,6 @@ draft = "machine"
 [msg.11e12ef0540e8574]
 src = "Copy version info"
 tgt = "复制版本信息"
-draft = "machine"
-
-[msg.11eaa5d45c79f14d]
-ctx = "host monitor on PROD"
-src = "Start"
-tgt = "开始"
 draft = "machine"
 
 [msg.11f1702580a6851e]
@@ -3743,11 +3732,6 @@ draft = "machine"
 ctx = "port state"
 src = "filtered"
 tgt = "已过滤"
-draft = "machine"
-
-[msg.233661ff6af8d84b]
-src = "Offer the host monitor on PROD hosts"
-tgt = "在 PROD 主机上提供监视器"
 draft = "machine"
 
 [msg.2339686673a5da8e]
@@ -7193,6 +7177,11 @@ src = "Nothing new."
 tgt = "没有新内容。"
 draft = "machine"
 
+[msg.42c0ed3332d79767]
+src = "Show the host's load (CPU, memory, disks, network)"
+tgt = "显示主机负载（CPU、内存、磁盘、网络）"
+draft = "machine"
+
 [msg.42cf3fccb3e5f9b3]
 src = "Drag to resize · double-click for the default height"
 tgt = "拖动可调整高度 · 双击恢复默认高度"
@@ -7606,6 +7595,11 @@ draft = "machine"
 [msg.46d2d476dbea0309]
 src = "{font} (bundled)"
 tgt = "{font}（内置）"
+draft = "machine"
+
+[msg.46d3308ba8dfd684]
+src = "Host monitor on PROD hosts"
+tgt = "在 PROD 主机上使用主机监视器"
 draft = "machine"
 
 [msg.4701f1b94c6a7df0]
@@ -8046,11 +8040,6 @@ draft = "machine"
 [msg.49f0f27a02bb5196]
 src = "Filter by command or keys"
 tgt = "按命令或按键筛选"
-draft = "machine"
-
-[msg.49f5711a1a2e9248]
-src = "Press Start in the panel to see this host's load here."
-tgt = "在面板中按“开始”，即可在此处查看此主机的负载。"
 draft = "machine"
 
 [msg.4a02d00f0b00665e]
@@ -9728,6 +9717,12 @@ src = "Region"
 tgt = "区域"
 draft = "machine"
 
+[msg.59192fee30c4a24b]
+ctx = "session field"
+src = "Doesn't show the host's load"
+tgt = "不显示主机负载"
+draft = "machine"
+
 [msg.595b178fcf5e17d9]
 src = "Multi-input: exclude pane"
 tgt = "同步输入：移出窗格"
@@ -10811,6 +10806,11 @@ src = "Copy"
 tgt = "复制"
 draft = "machine"
 
+[msg.6354ddd013b2d20f]
+src = "The status bar and the Monitor panel read a host's load with one read-only shell command of their own. Off: never on PROD hosts."
+tgt = "状态栏和“监视器”面板用一条自己的只读 shell 命令读取主机负载。关闭：绝不在 PROD 主机上运行。"
+draft = "machine"
+
 [msg.6366039b9e7e80c0]
 src = "is inside a folder"
 tgt = "位于文件夹内"
@@ -11029,11 +11029,6 @@ src = "Don't upload"
 tgt = "不上传"
 draft = "machine"
 
-[msg.65499c2fb6e5d68f]
-src = "This is a PROD host: only for this tab, until it connects again."
-tgt = "这是 PROD 主机：仅对此标签页有效，直到它重新连接。"
-draft = "machine"
-
 [msg.6564fd6b6d1bd626]
 src = "-J needs a jump host"
 tgt = "-J 需要一个跳板机"
@@ -11048,11 +11043,6 @@ draft = "machine"
 [msg.65890293234de19a]
 src = "certificate file can't contain control characters"
 tgt = "证书文件路径不能包含控制字符"
-draft = "machine"
-
-[msg.658c37ae9c4dd1d1]
-src = "It is remembered for this session until you press Stop."
-tgt = "将为此会话记住，直到您按“停止”。"
 draft = "machine"
 
 [msg.659bf5f010b415c1]
@@ -16443,6 +16433,11 @@ src = "Not connected: TLS required"
 tgt = "未连接：需要 TLS"
 draft = "machine"
 
+[msg.99974c0c37b18214]
+src = "in the status bar and the Monitor panel; off: no command runs on the host for it"
+tgt = "显示在状态栏和“监视器”面板中；关闭：不会为此在主机上运行任何命令"
+draft = "machine"
+
 [msg.999a337d483689a6]
 ctx = "hosts list column"
 src = "Address"
@@ -16867,11 +16862,6 @@ draft = "machine"
 [msg.9d37cea1f001d558]
 src = "The shortcuts couldn't be saved: {e}"
 tgt = "无法保存快捷键：{e}"
-draft = "machine"
-
-[msg.9d475938f4bfba17]
-src = "PROD: not watched in this tab"
-tgt = "PROD：此标签页未监视"
 draft = "machine"
 
 [msg.9d4ee6c21a24e768]
@@ -18062,11 +18052,6 @@ draft = "machine"
 [msg.a7abaef62c9dbd1f]
 src = "Full path of the log folder"
 tgt = "日志文件夹的完整路径"
-draft = "machine"
-
-[msg.a7b414cb86b9fd94]
-src = "CPU, memory, fullest disk and network of the host whose SSH tab is in front. Only for hosts you pressed Start for in the Monitor panel, on PROD in each tab. They are then asked every two seconds while their tab is in front and the window can be seen, also with the panel closed."
-tgt = "显示位于前面的 SSH 标签页所连主机的 CPU、内存、最满的磁盘和网络。仅限您在监视器面板中按过“开始”的主机；对于 PROD，每个标签页都要按。之后，只要其标签页在前面且窗口可见，就会每两秒询问一次，面板关闭时也是如此。"
 draft = "machine"
 
 [msg.a7b70effaf1d6da0]
@@ -22013,6 +21998,11 @@ src = "Files as root opens a file in your editor: press F4"
 tgt = "以 root 打开的文件在您的编辑器中打开：请按 F4"
 draft = "machine"
 
+[msg.cb32dfbefa85a2b5]
+src = "This host didn't answer like a Linux host, so it isn't asked by itself."
+tgt = "该主机的回答不像 Linux 主机，因此不会自动查询。"
+draft = "machine"
+
 [msg.cb793ec618b407f2]
 src = "Offline mode: MyXterm doesn't look for updates and opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
 tgt = "离线模式：MyXterm 不会检查更新，也不会自行打开网页。您自己的连接照常工作。可在“设置 > 安全”中关闭。"
@@ -24675,6 +24665,11 @@ src = "No other fixed-width fonts found on this computer. {font} is built in."
 tgt = "这台计算机上没有找到其他等宽字体。{font} 为内置字体。"
 draft = "machine"
 
+[msg.e35fe8a09f8aac5c]
+src = "CPU, memory, fullest disk and network of the Linux host whose SSH tab is in front. MyXterm runs one read-only command there over the tab's own connection and asks it every two seconds while the window can be seen. Off: a host is asked only while the Monitor panel is open. A session has its own switch, and Stop in the panel sets it."
+tgt = "最前面的 SSH 标签页所连 Linux 主机的 CPU、内存、最满的磁盘和网络。MyXterm 通过该标签页自己的连接在主机上运行一条只读命令，并在窗口可见时每两秒查询一次。关闭：只有“监视器”面板打开时才查询主机。每个会话都有自己的开关，面板中的“停止”会更改它。"
+draft = "machine"
+
 [msg.e3767eca9f4ef5fe]
 src = "Go to the last tab"
 tgt = "转到最后一个标签页"
@@ -24843,6 +24838,11 @@ draft = "machine"
 [msg.e50b7483ad39cc42]
 src = "Sent to the server when the session opens. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
 tgt = "会话打开时发送给服务器。旧网络设备打印出乱码时请选 vt100。MyXterm 的行为仍与 xterm 相同。下次打开会话时生效。"
+draft = "machine"
+
+[msg.e518d9e08d33d3a9]
+src = "Turned off for this session. Start turns it on again."
+tgt = "已对此会话关闭。点“开始”可重新开启。"
 draft = "machine"
 
 [msg.e5193ee145cc6634]
@@ -27121,6 +27121,11 @@ draft = "machine"
 [msg.f8785b89acd49721]
 src = "Address *"
 tgt = "地址 *"
+draft = "machine"
+
+[msg.f87ca71c4196c869]
+src = "Stopped for this connection."
+tgt = "已对此连接停止。"
 draft = "machine"
 
 [msg.f8866f90c39c3c52]

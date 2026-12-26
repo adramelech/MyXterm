@@ -341,6 +341,8 @@ enum Check {
     LegacyRsaSig,
     NoAutoReconnect,
     AskSignIn,
+    /// "Show the host's load" (MON-001).
+    Monitor,
     /// RDP: "This account has no password" (issue #471).
     Blank,
     /// RDP: "Play sound from the remote computer" (PROTO-107).
@@ -378,6 +380,7 @@ impl Check {
             Check::LegacyRsaSig => "o-legacy-rsa-sig",
             Check::NoAutoReconnect => "o-no-auto-reconnect",
             Check::AskSignIn => "o-ask-sign-in",
+            Check::Monitor => "o-monitor",
             Check::Blank => "o-blank-password",
             Check::Anonymous => "o-ftp-anonymous",
         }
@@ -649,7 +652,7 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
         o.push(G::SignIn.into());
         if s.kind == Kind::Ssh {
             o.extend([Stop::from(F::Key), B::PickKey.into()]);
-            o.push(C::AskSignIn.into());
+            o.extend([C::AskSignIn, C::Monitor].map(Stop::Check));
         }
         if s.kind == Kind::Rdp {
             o.push(C::Blank.into());
@@ -1195,6 +1198,7 @@ pub struct SessionEditor {
     /// "Never reconnect automatically" (issue #327, Fable S2).
     no_auto_reconnect: bool,
     ask_sign_in: bool,
+    no_monitor: bool,
     /// Which SSH implementation opens the terminal (ADR-0004).
     engine: Engine,
     /// Legacy algorithms for old network equipment (#346): each switch separate, off by default.
@@ -2025,6 +2029,7 @@ impl SessionEditor {
             agent: base.ssh.agent_forwarding,
             no_auto_reconnect: base.ssh.no_auto_reconnect,
             ask_sign_in: base.ssh.ask_sign_in,
+            no_monitor: base.ssh.no_monitor,
             engine: base.ssh.engine,
             legacy: base.ssh.legacy,
             files_auto: base.files_auto,
@@ -2690,6 +2695,7 @@ impl SessionEditor {
                 e.ssh.agent_forwarding = self.agent;
                 e.ssh.no_auto_reconnect = self.no_auto_reconnect;
                 e.ssh.ask_sign_in = self.ask_sign_in;
+                e.ssh.no_monitor = self.no_monitor;
                 e.ssh.engine = self.engine;
                 e.ssh.legacy = self.legacy;
                 e.files_auto = self.files_auto;
@@ -4986,6 +4992,14 @@ impl SessionEditor {
                     tr!("Ask for credentials on connect"),
                     None,
                     |t| t.ask_sign_in = !t.ask_sign_in,
+                    cx,
+                ))
+                .child(self.checkbox(
+                    Check::Monitor,
+                    !self.no_monitor,
+                    tr!("Show the host's load (CPU, memory, disks, network)"),
+                    Some(tr!("in the status bar and the Monitor panel; off: no command runs on the host for it")),
+                    |t| t.no_monitor = !t.no_monitor,
                     cx,
                 ))
             })
@@ -7868,6 +7882,7 @@ mod tests {
                     f(F::Key),
                     b(B::PickKey),
                     c(C::AskSignIn),
+                    c(C::Monitor),
                     f(F::Name),
                     g(G::Env),
                     f(F::Folder),
@@ -8169,12 +8184,12 @@ mod tests {
         let mut s = new_shape(Kind::Ssh);
         s.pw_listed = true;
         assert_eq!(
-            after(&s, Stop::Check(C::AskSignIn))[..2],
+            after(&s, Stop::Check(C::Monitor))[..2],
             [Stop::Button(B::PwChange), Stop::Button(B::PwForget)]
         );
         s.pw_fields = true;
         assert_eq!(
-            after(&s, Stop::Check(C::AskSignIn))[..5],
+            after(&s, Stop::Check(C::Monitor))[..5],
             [
                 Stop::Button(B::PwForget),
                 Stop::Field(F::PwSecret),
@@ -8421,6 +8436,7 @@ mod tests {
                 C::LegacyRsaSig,
                 C::NoAutoReconnect,
                 C::AskSignIn,
+                C::Monitor,
                 C::Blank,
                 C::LinesOff,
                 C::Anonymous,

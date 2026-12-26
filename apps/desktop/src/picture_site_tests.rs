@@ -27,7 +27,7 @@ const SCENES: &[(&str, Scene)] = &[
         s.ws(|ws, w, cx| {
             tab(ws, &[("web-02", WEB_02)], Layout::Columns, w, cx);
         });
-        watch(s, "web-02");
+        watch(s);
     }),
     ("background", background),
     ("background-own", background_own),
@@ -719,7 +719,7 @@ fn background(s: &mut Stage) {
         ws.set_term_picture(choice(file, Strength::Strong), cx);
         tab(ws, &[("web-02", WEB_02)], Layout::Columns, w, cx);
     });
-    watch(s, "web-02");
+    watch(s);
 }
 
 /// [`background`] with the picture of `MYXTERM_PICTURE_BACKGROUND`. The sidebar is closed: more of it is seen.
@@ -733,7 +733,7 @@ fn background_own(s: &mut Stage) {
         ws.sidebar_open = false;
         cx.notify();
     });
-    watch(s, "web-02");
+    watch(s);
 }
 
 /// A picture of its own for each of the two sessions.
@@ -787,7 +787,7 @@ Mem:    3.8Gi  1.9Gi  612Mi      1.7Gi
             cx,
         );
     });
-    watch(s, "web-02");
+    watch(s);
 }
 
 fn background_settings(s: &mut Stage) {
@@ -805,19 +805,17 @@ fn monitor(s: &mut Stage) {
         (ws.sidebar_width, ws.history.height) = (Some(320.0), Some(390.0));
         ws.toggle_side_panel(Side::Monitor, cx);
     });
-    watch(s, "web-02");
+    watch(s);
     s.pass(330);
 }
 
-/// Start was pressed for the host of the last tab: its figures are in the status bar.
-fn watch(s: &mut Stage, name: &str) {
+/// The host of the last tab answers: its figures are in the status bar.
+fn watch(s: &mut Stage) {
     let host = crate::monitor::tests::Host::on(s.cx.background_executor().clone());
     *host.says.lock().expect("says") = Some(Box::new(busy_host()));
     s.ws(|ws, _, cx| {
         let key = ws.tabs.iter().last().expect("a tab").key();
         sidebar_monitor::tests::fake(ws, key, host);
-        let e = entry(ws, name);
-        ws.monitor_hosts.push(format!("{} {}:22", e.id, e.host));
         cx.notify();
     });
     s.pass(8);
@@ -1379,7 +1377,7 @@ eth0    UP       198.51.100.22/24 2001:db8:51::22/64
     s.ws(|ws, w, cx| {
         tab(ws, &[("web-02", out)], Layout::Columns, w, cx);
     });
-    watch(s, "web-02");
+    watch(s);
     s.frame();
     s.ws(|ws, _, cx| {
         let v = front(ws).view.clone();
@@ -1491,5 +1489,5 @@ Content-Length: 17921
         all.push(file("access.log", 8_402_911, 0));
         fc.update(cx, |f, cx| f.event_for_test(listing("/srv/www", all), cx))
     });
-    watch(s, "web-stg-01");
+    watch(s);
 }

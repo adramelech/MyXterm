@@ -272,7 +272,7 @@ pub(crate) const SETTINGS: [SettingDef; 81] = [
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Host load in the status bar").into()),
         help: Msg(|| {
-            tr!("CPU, memory, fullest disk and network of the host whose SSH tab is in front. Only for hosts you pressed Start for in the Monitor panel, on PROD in each tab. They are then asked every two seconds while their tab is in front and the window can be seen, also with the panel closed.").into()
+            tr!("CPU, memory, fullest disk and network of the Linux host whose SSH tab is in front. MyXterm runs one read-only command there over the tab's own connection and asks it every two seconds while the window can be seen. Off: a host is asked only while the Monitor panel is open. A session has its own switch, and Stop in the panel sets it.").into()
         }),
         synonyms: Syns(|| {
             tr!(
@@ -1363,9 +1363,9 @@ pub(crate) const SETTINGS: [SettingDef; 81] = [
     SettingDef {
         id: sidebar_monitor::SETTING,
         section: "Security", // l10n: not-ui section key; shown through section_title()
-        label: Msg(|| tr!("Offer the host monitor on PROD hosts").into()),
+        label: Msg(|| tr!("Host monitor on PROD hosts").into()),
         help: Msg(|| {
-            tr!("The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts.").into()
+            tr!("The status bar and the Monitor panel read a host's load with one read-only shell command of their own. Off: never on PROD hosts.").into()
         }),
         synonyms: Syns(|| {
             tr!(

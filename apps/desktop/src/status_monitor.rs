@@ -31,9 +31,6 @@ pub(super) struct Offer {
     pub tip: Option<SharedString>,
     /// The button isn't quiet: there is a host to watch.
     pub ready: bool,
-    /// The button's name stands beside it: Start wasn't pressed yet, and who hasn't met the monitor wouldn't look for
-    /// it behind an icon.
-    pub invite: bool,
     /// Room is kept for figures.
     pub figures: bool,
     /// The pane and the monitor whose answers may be shown now.
@@ -86,7 +83,7 @@ impl MonitorBar {
             let shown = (self.offer.figures).then(|| values(self.readout.brief()).join(" "));
             self.frames.push((pane, shown));
         }
-        self.offer.figures || self.offer.invite
+        self.offer.figures
     }
 
     /// Monitor `m` has news: an answer, or `None` when it doesn't run (now). True when this changes nothing on screen
@@ -174,25 +171,6 @@ impl Render for MonitorBar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.undrawn = 0;
         let button = self.button(cx);
-        if self.offer.invite {
-            // As the figures below: whole or, without room, not at all.
-            return row(button)
-                .child(
-                    div()
-                        .id("status-monitor-name")
-                        .debug_selector(|| "status-monitor-name".into())
-                        .flex_none()
-                        .h(px(HEIGHT))
-                        .pl(px(LABEL_GAP))
-                        .flex()
-                        .items_center()
-                        .whitespace_nowrap()
-                        .cursor_pointer()
-                        .on_click(cx.listener(|bar, _, window, cx| bar.open(window, cx)))
-                        .child(name()),
-                )
-                .into_any_element();
-        }
         if !self.offer.figures {
             return button.into_any_element();
         }

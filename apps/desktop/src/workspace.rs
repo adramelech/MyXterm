@@ -1114,7 +1114,7 @@ pub struct Workspace {
     containers_fake: Option<std::sync::Arc<dyn myxterm_files::Channels>>,
     /// And its third: saved commands (AUTO-001).
     snip: sidebar_snippets::SnippetsPanel,
-    monitor_hosts: Vec<String>,
+    monitor_not: Vec<String>,
     monitor_prod: bool,
     /// Figures of the host in front in the status bar.
     monitor_bar: bool,
@@ -1624,7 +1624,7 @@ impl Workspace {
             #[cfg(test)]
             containers_fake: None,
             snip: sidebar_snippets::SnippetsPanel::new(cx),
-            monitor_hosts: settings.monitor_hosts.clone(),
+            monitor_not: settings.monitor_not.clone(),
             monitor_prod: settings.monitor_prod,
             monitor_bar: settings.monitor_bar,
             history: sidebar_history::HistoryPanel::new(
@@ -10746,7 +10746,7 @@ impl Workspace {
             history_panel: self.history.on,
             history_panel_height: self.history.height.map(|h| h.round() as u16),
             side_panel: self.history.side.setting().to_owned(),
-            monitor_hosts: self.monitor_hosts.clone(),
+            monitor_not: self.monitor_not.clone(),
             monitor_prod: self.monitor_prod,
             monitor_bar: self.monitor_bar,
             home_list: self.home_list,

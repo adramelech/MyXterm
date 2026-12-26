@@ -1,11 +1,10 @@
 //! The Monitor half of the panel under the session tree (MON-001): CPU, memory, network, disks and processes of the
 //! host whose terminal is in front, read by `monitor` over that tab's own connection.
 //!
-//! Which host may be asked is decided here. Nothing is sent to a host before Start was pressed for it. For a saved
-//! session that isn't PROD that is remembered; a PROD host is asked for in each tab and again after each new
-//! connection (UI_SPEC §5). Figures belong to a connection, never to the panel: with another tab in front, the ones
-//! drawn are that tab's own or none. Tabs that share one connection share its monitor; for PROD each of them still
-//! waits for its own Start.
+//! Which host may be asked is decided here. The one in front is asked by itself (owner, 2026-12-26), unless its session
+//! says no, Stop was pressed for it, Settings leaves PROD hosts alone, or it turned out not to be a Linux host. Figures
+//! belong to a connection, never to the panel: with another tab in front, the ones drawn are that tab's own or none.
+//! Tabs that share one connection share its monitor.
 
 use super::sidebar_history::Side;
 use super::status_monitor::{MonitorBar, Offer};
@@ -73,6 +72,8 @@ pub(super) struct MonitorPanel {
     pub bar: Entity<MonitorBar>,
     /// Live connections, and whether a `df` hangs on their host: Stop and Start don't make it forgotten.
     df_hangs: Vec<(Seat, Arc<AtomicBool>)>,
+    /// Connections without a saved session for which Stop was pressed.
+    stopped: Vec<Seat>,
     processes: bool,
     scroll: ScrollHandle,
     /// Tests: made-up hosts behind panes.
@@ -82,14 +83,10 @@ pub(super) struct MonitorPanel {
 
 struct Watched {
     link: Seat,
-    /// The PROD tabs in which Start was pressed.
-    agreed: Vec<Seat>,
     monitor: Entity<Monitor>,
     look: Look,
     /// Why it won't go on by itself.
     stopped: Option<String>,
-    /// It was started as a PROD host's.
-    prod: bool,
     _sub: gpui::Subscription,
 }
 
@@ -101,6 +98,7 @@ impl MonitorPanel {
             watched: Vec::new(),
             front: None,
             df_hangs: Vec::new(),
+            stopped: Vec::new(),
             processes: false,
             scroll: ScrollHandle::new(),
             #[cfg(test)]
@@ -128,8 +126,42 @@ struct Host {
     container: bool,
     label: String,
     prod: bool,
-    /// What Start is remembered under: the saved session and the address it had. `None`: an unsaved connection.
+    /// The saved session. `None`: an unsaved connection.
+    session: Option<String>,
+    /// That session and its address, to remember that this isn't a Linux host. `None` also for a tab that was opened
+    /// before its session got another address.
     key: Option<String>,
+    /// The session says no.
+    off: bool,
+}
+
+/// Why a host that could be asked isn't.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Quiet {
+    /// Settings leaves PROD hosts alone.
+    Prod,
+    /// The session says no.
+    Session,
+    /// Stop was pressed for this connection.
+    Here,
+    /// It didn't answer as a Linux host does.
+    NotLinux,
+}
+
+impl Quiet {
+    fn why(self) -> &'static str {
+        match self {
+            Quiet::Prod => tr!(
+                safety,
+                "Watching PROD hosts is turned off (Settings > Security)."
+            ),
+            Quiet::Session => tr!("Turned off for this session. Start turns it on again."),
+            Quiet::Here => tr!("Stopped for this connection."),
+            Quiet::NotLinux => {
+                tr!("This host didn't answer like a Linux host, so it isn't asked by itself.")
+            }
+        }
+    }
 }
 
 /// What the panel is about: a host, or the tab's name and why there is nothing to ask.
@@ -182,21 +214,25 @@ impl Workspace {
                 "Not supported: only Linux hosts with OpenSSH or Dropbear can be watched. Nothing was sent."
             ));
         }
-        let key = session
-            .and_then(|id| self.entry_by_id(id))
+        let entry = session.and_then(|id| self.entry_by_id(id));
+        let off = entry.is_some_and(|e| e.ssh.no_monitor);
+        let id = entry.map(|e| e.id.clone());
+        let entry = entry
             // A tab that was opened before its session got another address isn't that session's host.
-            .filter(|e| e.host.eq_ignore_ascii_case(&target.host))
-            .map(|e| {
-                let port = target.port.unwrap_or(22);
-                format!("{} {}:{port}", e.id, e.host.to_ascii_lowercase())
-            });
+            .filter(|e| e.host.eq_ignore_ascii_case(&target.host));
+        let key = entry.map(|e| {
+            let port = target.port.unwrap_or(22);
+            format!("{} {}:{port}", e.id, e.host.to_ascii_lowercase())
+        });
         Front::Host(Host {
             link,
             pane: pane.view.entity_id(),
             container: target.container.is_some(),
             label,
             prod,
+            session: id,
             key,
+            off,
         })
     }
 
@@ -214,12 +250,34 @@ impl Workspace {
         self.history.on && self.sidebar_open && self.history.side == Side::Monitor
     }
 
-    /// The monitor that may be shown for `host`: for a PROD one, only where Start was pressed in this very tab.
+    /// The connection's monitor, whoever started it.
+    fn monitor_on(&self, link: &Seat) -> Option<&Watched> {
+        (self.monitor.watched.iter()).find(|w| w.link.same_connection(link))
+    }
+
+    /// The monitor that may be shown for `host`.
     fn monitor_of(&self, host: &Host) -> Option<&Watched> {
-        self.monitor.watched.iter().find(|w| {
-            w.link.same_connection(&host.link)
-                && (!host.prod || w.agreed.iter().any(|s| s.same(&host.link)))
-        })
+        (self.monitor_quiet(host).is_none())
+            .then(|| self.monitor_on(&host.link))
+            .flatten()
+    }
+
+    fn monitor_quiet(&self, host: &Host) -> Option<Quiet> {
+        let here = |s: &Seat| s.same_connection(&host.link);
+        let not_linux = |k: &String| self.monitor_not.contains(k);
+        if host.prod && !self.monitor_prod_allowed() {
+            Some(Quiet::Prod)
+        } else if host.off {
+            Some(Quiet::Session)
+        } else if self.monitor.stopped.iter().any(here) {
+            Some(Quiet::Here)
+        } else if host.key.as_ref().is_some_and(not_linux) && self.monitor_on(&host.link).is_none()
+        {
+            // While this connection's monitor is there, it says more than this.
+            Some(Quiet::NotLinux)
+        } else {
+            None
+        }
     }
 
     fn monitor_prod_allowed(&self) -> bool {
@@ -227,12 +285,13 @@ impl Workspace {
         prod_allowed(self.monitor_prod, locked)
     }
 
-    /// Called by each draw of the main window: starts what the user said yes to before, ends what is no longer
+    /// Called by each draw of the main window: starts the monitor of the host in front, ends what is no longer
     /// allowed, tells the figures on screen that somebody sees them, and the status bar what it may show.
     pub(super) fn sync_monitor(&mut self, window: &Window, cx: &mut Context<Self>) {
         let live = |s: &Seat| s.channels().is_ready();
         self.monitor.watched.retain(|w| live(&w.link));
         self.monitor.df_hangs.retain(|(s, _)| live(s));
+        self.monitor.stopped.retain(live);
         let front = self.monitor_front(cx);
         let host = match &front {
             Front::Host(h) => Some(h.clone()),
@@ -270,18 +329,10 @@ impl Workspace {
             ..Offer::default()
         };
         match self.monitor_of(host) {
-            None if host.prod && !self.monitor_prod_allowed() => quiet(tr!(
-                safety,
-                "Watching PROD hosts is turned off (Settings > Security)."
-            )),
-            None if host.prod => ready(Some(tr!("PROD: not watched in this tab"))),
-            None if self.monitor_in_bar(host) => Offer {
-                invite: true,
-                ..ready(Some(tr!(
-                    "Press Start in the panel to see this host's load here."
-                )))
+            None => match self.monitor_quiet(host) {
+                Some(Quiet::Prod) => quiet(Quiet::Prod.why()),
+                why => ready(why.map(Quiet::why)),
             },
-            None => ready(None),
             Some(Watched {
                 stopped: Some(why), ..
             }) => quiet(why),
@@ -316,25 +367,16 @@ impl Workspace {
         let Some(host) = host else {
             return;
         };
-        if host.prod {
-            // PROD since it was started, or since it was remembered: that wasn't what was agreed to.
-            let allowed = self.monitor_prod_allowed();
-            self.monitor
-                .watched
-                .retain(|w| !w.link.same_connection(&host.link) || (w.prod && allowed));
-            if let Some(k) = &host.key {
-                self.forget_monitored(k);
-            }
+        if self.monitor_quiet(&host).is_some() {
+            (self.monitor.watched).retain(|w| !w.link.same_connection(&host.link));
+            return;
         }
         if let Some(w) = self.monitor_of(&host) {
             w.look.want_processes(self.monitor_lists_processes());
             w.look.seen();
             return;
         }
-        let known = |k: &String| self.monitor_hosts.contains(k);
-        if !host.prod && host.key.as_ref().is_some_and(known) {
-            self.watch_host(host, cx);
-        }
+        self.watch_host(host, cx);
     }
 
     /// Only the panel shows them.
@@ -354,7 +396,7 @@ impl Workspace {
         };
         // What isn't a Linux host isn't asked again at each connect.
         if let (Some((true, _)), Some(k)) = (&stopped, key) {
-            self.forget_monitored(k);
+            self.remember_not_linux(k);
         }
         let shown = self.monitor_shown();
         let Some(w) = self.monitor.watched.iter_mut().find(|w| w.monitor == *m) else {
@@ -395,12 +437,10 @@ impl Workspace {
         look.want_processes(self.monitor_lists_processes());
         monitor.update(cx, |m, cx| m.start(cx));
         self.monitor.watched.push(Watched {
-            agreed: vec![host.link.clone()],
             link: host.link,
             monitor,
             look,
             stopped: None,
-            prod: host.prod,
             _sub: sub,
         });
         if self.monitor.watched.len() > KEPT {
@@ -408,11 +448,31 @@ impl Workspace {
         }
     }
 
-    fn forget_monitored(&mut self, key: &str) {
-        let n = self.monitor_hosts.len();
-        self.monitor_hosts.retain(|k| k != key);
-        if self.monitor_hosts.len() != n {
-            self.save_settings();
+    fn remember_not_linux(&mut self, key: &str) {
+        if self.monitor_not.iter().any(|k| k == key) {
+            return;
+        }
+        self.monitor_not.push(key.to_owned());
+        let over = self.monitor_not.len().saturating_sub(REMEMBERED);
+        self.monitor_not.drain(..over);
+        self.save_settings();
+    }
+
+    /// The session of `host` says from now on whether its host is asked. False: there is none that can be written to.
+    fn session_monitored(&mut self, host: &Host, on: bool) -> bool {
+        let Some(store) = self.store.as_mut() else {
+            return false;
+        };
+        let Some(mut e) = (host.session.as_deref()).and_then(|id| store.get(id).cloned()) else {
+            return false;
+        };
+        e.ssh.no_monitor = !on;
+        match store.update(e) {
+            Ok(_) => true,
+            Err(err) => {
+                self.banner = Some(tr!("Couldn't update the session: {err}", err = err));
+                false
+            }
         }
     }
 
@@ -424,38 +484,35 @@ impl Workspace {
         if !host.link.same(link) || host.prod != prod || (prod && !self.monitor_prod_allowed()) {
             return;
         }
-        let watched = &mut self.monitor.watched;
-        if let Some(w) = watched
-            .iter_mut()
-            .find(|w| w.link.same_connection(link) && (w.prod || !prod))
-        {
-            if !w.agreed.iter().any(|s| s.same(link)) {
-                w.agreed.push(link.clone());
-            }
-            w.monitor.clone().update(cx, |m, cx| {
-                // Pressed twice: once is enough.
-                if matches!(m.phase, Phase::Stopped(_)) {
-                    m.start(cx);
-                }
-            });
+        if host.off && !self.session_monitored(&host, true) {
             cx.notify();
             return;
         }
-        if let Some(k) = host.key.clone().filter(|_| !host.prod) {
-            self.monitor_hosts.retain(|o| *o != k);
-            self.monitor_hosts.push(k);
-            let over = self.monitor_hosts.len().saturating_sub(REMEMBERED);
-            self.monitor_hosts.drain(..over);
+        let here = |s: &Seat| s.same_connection(link);
+        self.monitor.stopped.retain(|s| !here(s));
+        if let Some(k) = &host.key
+            && self.monitor_not.contains(k)
+        {
+            self.monitor_not.retain(|o| o != k);
             self.save_settings();
         }
-        self.watch_host(host, cx);
+        match self.monitor_on(link).map(|w| w.monitor.clone()) {
+            // Pressed twice: once is enough.
+            Some(m) => m.update(cx, |m, cx| {
+                if matches!(m.phase, Phase::Stopped(_)) {
+                    m.start(cx);
+                }
+            }),
+            None => self.watch_host(host, cx),
+        }
         cx.notify();
     }
 
-    fn stop_monitor(&mut self, cx: &mut Context<Self>) {
+    /// Stop: also for the next connections of a saved session, else for this connection.
+    pub(in crate::workspace) fn stop_monitor(&mut self, cx: &mut Context<Self>) {
         if let Front::Host(host) = self.monitor_front(cx) {
-            if let Some(k) = &host.key {
-                self.forget_monitored(k);
+            if !self.session_monitored(&host, false) {
+                self.monitor.stopped.push(host.link.clone());
             }
             (self.monitor.watched).retain(|w| !w.link.same_connection(&host.link));
         }
@@ -473,52 +530,28 @@ impl Workspace {
         };
         let mut body: Vec<gpui::AnyElement> = Vec::new();
         match self.monitor_of(&host) {
-            None if host.prod && !self.monitor_prod_allowed() => body.push(say(tr!(
-                safety,
-                "Watching PROD hosts is turned off (Settings > Security)."
-            ))),
             None => {
-                let (what, id) = if self.monitor_in_bar(&host) {
-                    (
+                // Without a reason it is asked by the next draw that is seen.
+                let why = self.monitor_quiet(&host);
+                body.extend(why.map(|why| say(why.why())));
+                if !matches!(why, None | Some(Quiet::Prod)) {
+                    let what = if self.monitor_in_bar(&host) {
                         tr!(
                             "Start runs one read-only shell command on this host and asks it for its load every two seconds while this tab is in front, also with this panel closed: the status bar shows it. Nothing is installed; the host may log the command."
-                        ),
-                        "monitor-asks-with-bar",
-                    )
-                } else {
-                    (
+                        )
+                    } else {
                         tr!(
                             "Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed; the host may log the command."
-                        ),
-                        "monitor-asks",
-                    )
-                };
-                body.push(
-                    div()
-                        .debug_selector(move || id.into())
-                        .child(say(what))
-                        .into_any_element(),
-                );
-                if host.prod {
-                    body.push(say(tr!(
-                        safety,
-                        "This is a PROD host: only for this tab, until it connects again."
-                    )));
-                } else if host.key.is_some() {
-                    body.push(say(tr!(
-                        "It is remembered for this session until you press Stop."
-                    )));
+                        )
+                    };
+                    body.push(say(what));
+                    body.push(self.monitor_button(
+                        "monitor-start",
+                        tr!(ctx = "host monitor", "Start"),
+                        &host,
+                        cx,
+                    ));
                 }
-                body.push(self.monitor_button(
-                    "monitor-start",
-                    if host.prod {
-                        tr!(button, ctx = "host monitor on PROD", "Start")
-                    } else {
-                        tr!(ctx = "host monitor", "Start")
-                    },
-                    &host,
-                    cx,
-                ));
             }
             Some(w) => {
                 let m = w.monitor.read(cx);

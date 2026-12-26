@@ -28,18 +28,6 @@ fn bar(cx: &mut TestAppContext) -> (Entity<Workspace>, &mut VisualTestContext) {
     (ws, cx)
 }
 
-/// Start was pressed for the session of tab `key` before.
-fn agreed(ws: &Entity<Workspace>, name: &str, cx: &mut VisualTestContext) {
-    ws.update(cx, |ws, cx| {
-        let store = ws.store.as_ref().expect("store");
-        let e = (store.entries().iter()).find(|e| e.name == name);
-        let e = e.expect("session");
-        ws.monitor_hosts.push(format!("{} {}:22", e.id, e.host));
-        cx.notify();
-    });
-    cx.run_until_parked();
-}
-
 /// A watched host whose CPUs are `busy` percent busy.
 fn watched(
     ws: &Entity<Workspace>,
@@ -49,7 +37,6 @@ fn watched(
 ) -> (u64, Arc<FakeHost>) {
     let (key, host) = tab(ws, name, None, cx);
     host.busy.store(busy, Ordering::Release);
-    agreed(ws, name, cx);
     pass(5, cx);
     (key, host)
 }
@@ -221,57 +208,29 @@ fn the_bar_asks_no_host_the_panel_would_not() {
 #[ignore = "runs in a throw-away profile, started by the_bar_asks_no_host_the_panel_would_not"]
 fn asks_child(cx: &mut TestAppContext) {
     let (ws, cx) = bar(cx);
-    // Never started: not asked, and no room for figures.
+    // Its session says no: not asked, and no room for figures.
     let (_, new) = tab(&ws, "new", None, cx);
+    ws.update(cx, |ws, cx| ws.stop_monitor(cx));
+    pass(3, cx);
+    assert!(new.asked().ends_with(')'));
     pass(10, cx);
     assert_eq!(new.asked(), "");
     assert!(cx.debug_bounds("status-figures").is_none());
+    let tip = ws.update(cx, |ws, cx| ws.monitor.bar.read(cx).tip());
+    assert!(tip.contains("Turned off for this session"), "{tip}");
 
-    // PROD: even one that was remembered as something else waits for Start in its tab.
+    // PROD as any other, without the process list, which only the panel shows.
     let (p, db) = tab(&ws, "db", Some("prod"), cx);
-    agreed(&ws, "db", cx);
-    pass(10, cx);
-    assert_eq!(db.asked(), "");
-    assert!(cx.debug_bounds("status-figures").is_none());
-    click("status-monitor", cx);
-    assert_eq!(db.asked(), "", "the button only opens the panel");
-    assert!(
-        cx.debug_bounds("monitor-asks-with-bar").is_some(),
-        "said before Start: asked with the panel closed too"
-    );
-    click("monitor-start", cx);
     ws.update(cx, |ws, cx| {
         ws.monitor.set_processes(true);
-        ws.toggle_side_panel(Side::Monitor, cx)
+        cx.notify()
     });
     pass(5, cx);
     db.asked();
     pass(10, cx);
-    let asked = db.asked();
-    assert_eq!(
-        asked, "sssss",
-        "goes on with the panel closed, without the process list"
-    );
+    assert_eq!(db.asked(), "sssss");
     assert!(cx.debug_bounds("status-cpu").is_some());
-    // Another tab of the same session waits for its own.
-    let (_, again) = {
-        let key = ws.update_in(cx, |ws, window, cx| {
-            let key = super::super::close_guard_ui_tests::live_tab(ws, "db2", Some("prod"), cx);
-            fake(ws, key, db.clone());
-            ws.activate(ws.tab_index(key).expect("tab"), window, cx);
-            key
-        });
-        cx.run_until_parked();
-        (key, db.clone())
-    };
-    pass(3, cx);
-    again.asked();
-    pass(10, cx);
-    assert_eq!(again.asked(), "");
-    assert!(cx.debug_bounds("status-figures").is_none());
     // Turned off for PROD: what runs ends.
-    front(&ws, p, cx);
-    pass(3, cx);
     ws.update(cx, |ws, cx| {
         ws.monitor_prod = false;
         cx.notify();
@@ -280,7 +239,7 @@ fn asks_child(cx: &mut TestAppContext) {
     assert!(db.asked().ends_with(')'));
     assert!(cx.debug_bounds("status-figures").is_none());
 
-    // Remembered: asked while its tab is in front and the window can be seen, with the panel closed.
+    // Asked while its tab is in front and the window can be seen, with the panel closed.
     let (web, host) = watched(&ws, "web", 10, cx);
     assert!(host.asked().starts_with("(csmd"));
     pass(10, cx);
@@ -339,19 +298,25 @@ fn none_child(cx: &mut TestAppContext) {
     let tip = |ws: &Entity<Workspace>, cx: &mut VisualTestContext| {
         ws.update(cx, |ws, cx| ws.monitor.bar.read(cx).tip())
     };
+    let device = |software: &'static str, name: &str, cx: &mut VisualTestContext| {
+        let host = FakeHost::new(cx);
+        *host.software.lock().expect("software") = software;
+        *host.greeting.lock().expect("greeting") = "% Invalid input\n";
+        ws.update_in(cx, |ws, window, cx| {
+            let key = super::super::close_guard_ui_tests::live_tab(ws, name, None, cx);
+            fake(ws, key, host.clone());
+            ws.activate(ws.tab_index(key).expect("tab"), window, cx);
+        });
+        pass(30, cx);
+        host
+    };
     // OpenSSH in front of a menu: the panel's own reason, no dashes.
-    let (_, sw) = tab(&ws, "sw", None, cx);
-    *sw.greeting.lock().expect("greeting") = "% Invalid input\n";
-    agreed(&ws, "sw", cx);
-    pass(30, cx);
+    let sw = device("SSH-2.0-OpenSSH_7.4", "sw", cx);
     assert_eq!(sw.asked(), "()");
     assert!(cx.debug_bounds("status-figures").is_none());
     assert!(tip(&ws, cx).contains("doesn't answer like a Linux shell"));
     // Not even OpenSSH.
-    let (_, cisco) = tab(&ws, "cisco", None, cx);
-    *cisco.software.lock().expect("software") = "SSH-2.0-Cisco-1.25";
-    agreed(&ws, "cisco", cx);
-    pass(5, cx);
+    let cisco = device("SSH-2.0-Cisco-1.25", "cisco", cx);
     assert_eq!(cisco.asked(), "");
     assert!(tip(&ws, cx).contains("Not supported"));
 
@@ -368,7 +333,6 @@ fn none_child(cx: &mut TestAppContext) {
         fake(ws, key, host.clone());
         ws.activate(ws.tab_index(key).expect("tab"), window, cx);
     });
-    agreed(&ws, "docker", cx);
     pass(10, cx);
     assert_eq!(host.asked(), "");
     assert!(cx.debug_bounds("status-figures").is_none());

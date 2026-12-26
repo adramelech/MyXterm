@@ -199,6 +199,7 @@ pub(super) fn field_name(f: &str) -> &'static str {
         | "ssh.legacy.rsa_sha1_signatures" => tr!(ctx = "session field", "Old, weak algorithms"),
         "ssh.no_auto_reconnect" => tr!("Never reconnect automatically"),
         "ssh.ask_sign_in" => tr!("Ask for credentials on connect"),
+        "ssh.no_monitor" => tr!(ctx = "session field", "Doesn't show the host's load"),
         "desktop.tunnel_via" => tr!(ctx = "session field", "SSH tunnel through"),
         "desktop.fullscreen" => tr!(ctx = "session field", "Full screen"),
         "desktop.cert_tofu" => tr!(ctx = "session field", "Trust a new certificate"),

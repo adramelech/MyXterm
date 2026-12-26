@@ -157,11 +157,6 @@ kind = "plain"
 src = "Open the RDP or VNC tab to type into first."
 files = ["apps/desktop/src/type_text.rs"]
 
-[msg.01a4866e3d0edb2a]
-kind = "plain"
-src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.01a545a45736d91b]
 kind = "plain"
 src = "A credential's password is the secret access key. It signs requests and is never sent. Without a credential the key is asked for when you connect, and MyXterm can remember it."
@@ -1826,12 +1821,6 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Copy version info"
 files = ["apps/desktop/src/about.rs"]
-
-[msg.11eaa5d45c79f14d]
-kind = "button"
-ctx = "host monitor on PROD"
-src = "Start"
-files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.11f1702580a6851e]
 kind = "plain"
@@ -3737,11 +3726,6 @@ kind = "plain"
 ctx = "port state"
 src = "filtered"
 files = ["apps/desktop/src/nettools_view.rs"]
-
-[msg.233661ff6af8d84b]
-kind = "plain"
-src = "Offer the host monitor on PROD hosts"
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.2339686673a5da8e]
 kind = "plain"
@@ -7187,6 +7171,11 @@ kind = "plain"
 src = "Nothing new."
 files = ["apps/desktop/src/sync_run.rs"]
 
+[msg.42c0ed3332d79767]
+kind = "plain"
+src = "Show the host's load (CPU, memory, disks, network)"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.42cf3fccb3e5f9b3]
 kind = "plain"
 src = "Drag to resize · double-click for the default height"
@@ -7601,6 +7590,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "{font} (bundled)"
 files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.46d3308ba8dfd684]
+kind = "plain"
+src = "Host monitor on PROD hosts"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.4701f1b94c6a7df0]
 kind = "plain"
@@ -8041,11 +8035,6 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Filter by command or keys"
 files = ["apps/desktop/src/keys_page.rs"]
-
-[msg.49f5711a1a2e9248]
-kind = "plain"
-src = "Press Start in the panel to see this host's load here."
-files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.4a02d00f0b00665e]
 kind = "plain"
@@ -9722,6 +9711,12 @@ kind = "plain"
 src = "Region"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.59192fee30c4a24b]
+kind = "plain"
+ctx = "session field"
+src = "Doesn't show the host's load"
+files = ["apps/desktop/src/sync_page.rs"]
+
 [msg.595b178fcf5e17d9]
 kind = "plain"
 src = "Multi-input: exclude pane"
@@ -10806,6 +10801,11 @@ kind = "plain"
 src = "Copy"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.6354ddd013b2d20f]
+kind = "plain"
+src = "The status bar and the Monitor panel read a host's load with one read-only shell command of their own. Off: never on PROD hosts."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.6366039b9e7e80c0]
 kind = "plain"
 src = "is inside a folder"
@@ -11024,11 +11024,6 @@ kind = "button"
 src = "Don't upload"
 files = ["apps/desktop/src/commander.rs"]
 
-[msg.65499c2fb6e5d68f]
-kind = "safety"
-src = "This is a PROD host: only for this tab, until it connects again."
-files = ["apps/desktop/src/sidebar_monitor.rs"]
-
 [msg.6564fd6b6d1bd626]
 kind = "plain"
 src = "-J needs a jump host"
@@ -11044,11 +11039,6 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "certificate file can't contain control characters"
 files = ["apps/desktop/src/connect.rs"]
-
-[msg.658c37ae9c4dd1d1]
-kind = "plain"
-src = "It is remembered for this session until you press Stop."
-files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.659bf5f010b415c1]
 kind = "plain"
@@ -16443,6 +16433,11 @@ kind = "safety"
 src = "Not connected: TLS required"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.99974c0c37b18214]
+kind = "plain"
+src = "in the status bar and the Monitor panel; off: no command runs on the host for it"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.999a337d483689a6]
 kind = "plain"
 ctx = "hosts list column"
@@ -16868,11 +16863,6 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "The shortcuts couldn't be saved: {e}"
 files = ["apps/desktop/src/keys_page.rs"]
-
-[msg.9d475938f4bfba17]
-kind = "plain"
-src = "PROD: not watched in this tab"
-files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.9d4ee6c21a24e768]
 kind = "plain"
@@ -18064,11 +18054,6 @@ kind = "plain"
 src = "Full path of the log folder"
 files = ["apps/desktop/src/settings_page.rs"]
 
-[msg.a7b414cb86b9fd94]
-kind = "plain"
-src = "CPU, memory, fullest disk and network of the host whose SSH tab is in front. Only for hosts you pressed Start for in the Monitor panel, on PROD in each tab. They are then asked every two seconds while their tab is in front and the window can be seen, also with the panel closed."
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.a7b70effaf1d6da0]
 kind = "plain"
 ctx = "session field"
@@ -18242,7 +18227,7 @@ files = ["apps/desktop/src/keys_page.rs"]
 [msg.a9a6a44d519b3314]
 kind = "plain"
 src = "Couldn't update the session: {err}"
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/sidebar_monitor.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.a9ae1ed0d541dbdb]
 kind = "plain"
@@ -22014,6 +21999,11 @@ kind = "plain"
 src = "Files as root opens a file in your editor: press F4"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.cb32dfbefa85a2b5]
+kind = "plain"
+src = "This host didn't answer like a Linux host, so it isn't asked by itself."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
+
 [msg.cb793ec618b407f2]
 kind = "plain"
 src = "Offline mode: MyXterm doesn't look for updates and opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
@@ -24676,6 +24666,11 @@ kind = "plain"
 src = "No other fixed-width fonts found on this computer. {font} is built in."
 files = ["apps/desktop/src/term_settings.rs"]
 
+[msg.e35fe8a09f8aac5c]
+kind = "plain"
+src = "CPU, memory, fullest disk and network of the Linux host whose SSH tab is in front. MyXterm runs one read-only command there over the tab's own connection and asks it every two seconds while the window can be seen. Off: a host is asked only while the Monitor panel is open. A session has its own switch, and Stop in the panel sets it."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.e3767eca9f4ef5fe]
 kind = "plain"
 src = "Go to the last tab"
@@ -24845,6 +24840,11 @@ files = ["apps/desktop/src/admin.rs"]
 kind = "plain"
 src = "Sent to the server when the session opens. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.e518d9e08d33d3a9]
+kind = "plain"
+src = "Turned off for this session. Start turns it on again."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.e5193ee145cc6634]
 kind = "plain"
@@ -27124,6 +27124,11 @@ files = ["apps/desktop/src/term_settings.rs"]
 kind = "plain"
 src = "Address *"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.f87ca71c4196c869]
+kind = "plain"
+src = "Stopped for this connection."
+files = ["apps/desktop/src/sidebar_monitor.rs"]
 
 [msg.f8866f90c39c3c52]
 kind = "plain"

@@ -170,11 +170,6 @@ src = "Open the RDP or VNC tab to type into first."
 tgt = "Abra primero la pestaña RDP o VNC en la que teclear."
 draft = "machine"
 
-[msg.01a4866e3d0edb2a]
-src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
-tgt = "El panel Monitor lee la carga de un host con un comando de shell propio. En un host PROD siempre espera a que pulse Iniciar, en cada pestaña y tras cada conexión nueva. Desactivado: nunca en hosts PROD."
-draft = "machine"
-
 [msg.01a545a45736d91b]
 src = "A credential's password is the secret access key. It signs requests and is never sent. Without a credential the key is asked for when you connect, and MyXterm can remember it."
 tgt = "La contraseña de la credencial es la clave de acceso secreta. Firma las solicitudes y nunca se envía. Sin credencial, la clave se pide al conectar y MyXterm puede recordarla."
@@ -1886,12 +1881,6 @@ draft = "machine"
 [msg.11e12ef0540e8574]
 src = "Copy version info"
 tgt = "Copiar información de versión"
-draft = "machine"
-
-[msg.11eaa5d45c79f14d]
-ctx = "host monitor on PROD"
-src = "Start"
-tgt = "Iniciar"
 draft = "machine"
 
 [msg.11f1702580a6851e]
@@ -3827,11 +3816,6 @@ draft = "machine"
 ctx = "port state"
 src = "filtered"
 tgt = "filtrado"
-draft = "machine"
-
-[msg.233661ff6af8d84b]
-src = "Offer the host monitor on PROD hosts"
-tgt = "Ofrecer el monitor en hosts PROD"
 draft = "machine"
 
 [msg.2339686673a5da8e]
@@ -7349,6 +7333,11 @@ src = "Nothing new."
 tgt = "Nada nuevo."
 draft = "machine"
 
+[msg.42c0ed3332d79767]
+src = "Show the host's load (CPU, memory, disks, network)"
+tgt = "Mostrar la carga del host (CPU, memoria, discos, red)"
+draft = "machine"
+
 [msg.42cf3fccb3e5f9b3]
 src = "Drag to resize · double-click for the default height"
 tgt = "Arrastre para cambiar la altura · doble clic para la altura predeterminada"
@@ -7772,6 +7761,11 @@ draft = "machine"
 [msg.46d2d476dbea0309]
 src = "{font} (bundled)"
 tgt = "{font} (incluida)"
+draft = "machine"
+
+[msg.46d3308ba8dfd684]
+src = "Host monitor on PROD hosts"
+tgt = "Monitor del host en hosts PROD"
 draft = "machine"
 
 [msg.4701f1b94c6a7df0]
@@ -8216,11 +8210,6 @@ draft = "machine"
 [msg.49f0f27a02bb5196]
 src = "Filter by command or keys"
 tgt = "Filtrar por comando o teclas"
-draft = "machine"
-
-[msg.49f5711a1a2e9248]
-src = "Press Start in the panel to see this host's load here."
-tgt = "Pulse Iniciar en el panel para ver aquí la carga de este host."
 draft = "machine"
 
 [msg.4a02d00f0b00665e]
@@ -9926,6 +9915,12 @@ src = "Region"
 tgt = "Región"
 draft = "machine"
 
+[msg.59192fee30c4a24b]
+ctx = "session field"
+src = "Doesn't show the host's load"
+tgt = "No muestra la carga del host"
+draft = "machine"
+
 [msg.595b178fcf5e17d9]
 src = "Multi-input: exclude pane"
 tgt = "Entrada múltiple: excluir panel"
@@ -11035,6 +11030,11 @@ src = "Copy"
 tgt = "Copiar"
 draft = "machine"
 
+[msg.6354ddd013b2d20f]
+src = "The status bar and the Monitor panel read a host's load with one read-only shell command of their own. Off: never on PROD hosts."
+tgt = "La barra de estado y el panel Monitor leen la carga de un host con una orden de shell propia que solo lee. Desactivado: nunca en hosts PROD."
+draft = "machine"
+
 [msg.6366039b9e7e80c0]
 src = "is inside a folder"
 tgt = "está dentro de una carpeta"
@@ -11255,11 +11255,6 @@ src = "Don't upload"
 tgt = "No subir"
 draft = "machine"
 
-[msg.65499c2fb6e5d68f]
-src = "This is a PROD host: only for this tab, until it connects again."
-tgt = "Este es un host PROD: solo para esta pestaña, hasta que vuelva a conectarse."
-draft = "machine"
-
 [msg.6564fd6b6d1bd626]
 src = "-J needs a jump host"
 tgt = "-J requiere un host de salto"
@@ -11274,11 +11269,6 @@ draft = "machine"
 [msg.65890293234de19a]
 src = "certificate file can't contain control characters"
 tgt = "el archivo de certificado no puede contener caracteres de control"
-draft = "machine"
-
-[msg.658c37ae9c4dd1d1]
-src = "It is remembered for this session until you press Stop."
-tgt = "Se recuerda para esta sesión hasta que pulse Detener."
 draft = "machine"
 
 [msg.659bf5f010b415c1]
@@ -16771,6 +16761,11 @@ src = "Not connected: TLS required"
 tgt = "No conectado: se requiere TLS"
 draft = "machine"
 
+[msg.99974c0c37b18214]
+src = "in the status bar and the Monitor panel; off: no command runs on the host for it"
+tgt = "en la barra de estado y en el panel Monitor; desactivado: no se ejecuta ninguna orden en el host para ello"
+draft = "machine"
+
 [msg.999a337d483689a6]
 ctx = "hosts list column"
 src = "Address"
@@ -17201,11 +17196,6 @@ draft = "machine"
 [msg.9d37cea1f001d558]
 src = "The shortcuts couldn't be saved: {e}"
 tgt = "No se pudieron guardar los atajos: {e}"
-draft = "machine"
-
-[msg.9d475938f4bfba17]
-src = "PROD: not watched in this tab"
-tgt = "PROD: no se supervisa en esta pestaña"
 draft = "machine"
 
 [msg.9d4ee6c21a24e768]
@@ -18424,11 +18414,6 @@ draft = "machine"
 [msg.a7abaef62c9dbd1f]
 src = "Full path of the log folder"
 tgt = "Ruta completa de la carpeta de registros"
-draft = "machine"
-
-[msg.a7b414cb86b9fd94]
-src = "CPU, memory, fullest disk and network of the host whose SSH tab is in front. Only for hosts you pressed Start for in the Monitor panel, on PROD in each tab. They are then asked every two seconds while their tab is in front and the window can be seen, also with the panel closed."
-tgt = "CPU, memoria, disco más lleno y red del host cuya pestaña SSH está delante. Solo para los hosts en los que pulsó Iniciar en el panel Monitor; en PROD, en cada pestaña. Entonces se les pregunta cada dos segundos mientras su pestaña esté delante y la ventana se vea, también con el panel cerrado."
 draft = "machine"
 
 [msg.a7b70effaf1d6da0]
@@ -22463,6 +22448,11 @@ src = "Files as root opens a file in your editor: press F4"
 tgt = "«Archivos como root» abre el archivo en su editor: pulse F4"
 draft = "machine"
 
+[msg.cb32dfbefa85a2b5]
+src = "This host didn't answer like a Linux host, so it isn't asked by itself."
+tgt = "Este host no respondió como un host Linux, así que no se le pregunta automáticamente."
+draft = "machine"
+
 [msg.cb793ec618b407f2]
 src = "Offline mode: MyXterm doesn't look for updates and opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
 tgt = "Modo sin conexión: MyXterm no busca actualizaciones ni abre páginas web por su cuenta. Sus propias conexiones funcionan como siempre. Se desactiva en Ajustes > Seguridad."
@@ -25183,6 +25173,11 @@ src = "No other fixed-width fonts found on this computer. {font} is built in."
 tgt = "No se encontraron otras fuentes de ancho fijo en este equipo. {font} viene incluida."
 draft = "machine"
 
+[msg.e35fe8a09f8aac5c]
+src = "CPU, memory, fullest disk and network of the Linux host whose SSH tab is in front. MyXterm runs one read-only command there over the tab's own connection and asks it every two seconds while the window can be seen. Off: a host is asked only while the Monitor panel is open. A session has its own switch, and Stop in the panel sets it."
+tgt = "CPU, memoria, disco más lleno y red del host Linux cuya pestaña SSH está delante. MyXterm ejecuta allí, por la propia conexión de la pestaña, una orden que solo lee y le pregunta cada dos segundos mientras se ve la ventana. Desactivado: solo se pregunta a un host mientras el panel Monitor está abierto. Cada sesión tiene su propio interruptor, y Detener en el panel lo cambia."
+draft = "machine"
+
 [msg.e3767eca9f4ef5fe]
 src = "Go to the last tab"
 tgt = "Ir a la última pestaña"
@@ -25359,6 +25354,11 @@ draft = "machine"
 [msg.e50b7483ad39cc42]
 src = "Sent to the server when the session opens. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
 tgt = "Se envía al servidor cuando se abre la sesión. Elija vt100 para equipos de red antiguos que imprimen caracteres extraños. MyXterm sigue comportándose como xterm. Se aplica la próxima vez que se abra la sesión."
+draft = "machine"
+
+[msg.e518d9e08d33d3a9]
+src = "Turned off for this session. Start turns it on again."
+tgt = "Desactivado para esta sesión. Iniciar lo vuelve a activar."
 draft = "machine"
 
 [msg.e5193ee145cc6634]
@@ -27685,6 +27685,11 @@ draft = "machine"
 [msg.f8785b89acd49721]
 src = "Address *"
 tgt = "Dirección *"
+draft = "machine"
+
+[msg.f87ca71c4196c869]
+src = "Stopped for this connection."
+tgt = "Detenido para esta conexión."
 draft = "machine"
 
 [msg.f8866f90c39c3c52]

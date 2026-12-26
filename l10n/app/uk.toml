@@ -170,11 +170,6 @@ src = "Open the RDP or VNC tab to type into first."
 tgt = "Спершу відкрийте вкладку RDP або VNC, у якій треба набрати текст."
 draft = "machine"
 
-[msg.01a4866e3d0edb2a]
-src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
-tgt = "Панель «Монітор» читає навантаження хоста власною командою в shell. На PROD-хості вона завжди чекає кнопки «Почати», у кожній вкладці та після кожного нового підключення. Вимкнено: ніколи на PROD-хостах."
-draft = "machine"
-
 [msg.01a545a45736d91b]
 src = "A credential's password is the secret access key. It signs requests and is never sent. Without a credential the key is asked for when you connect, and MyXterm can remember it."
 tgt = "Пароль облікових даних — це секретний ключ доступу. Він підписує запити й ніколи не надсилається. Без облікових даних ключ запитується під час підключення, і MyXterm може його запам’ятати."
@@ -1886,12 +1881,6 @@ draft = "machine"
 [msg.11e12ef0540e8574]
 src = "Copy version info"
 tgt = "Копіювати відомості про версію"
-draft = "machine"
-
-[msg.11eaa5d45c79f14d]
-ctx = "host monitor on PROD"
-src = "Start"
-tgt = "Почати"
 draft = "machine"
 
 [msg.11f1702580a6851e]
@@ -3827,11 +3816,6 @@ draft = "machine"
 ctx = "port state"
 src = "filtered"
 tgt = "фільтрується"
-draft = "machine"
-
-[msg.233661ff6af8d84b]
-src = "Offer the host monitor on PROD hosts"
-tgt = "Пропонувати монітор на PROD-хостах"
 draft = "machine"
 
 [msg.2339686673a5da8e]
@@ -7349,6 +7333,11 @@ src = "Nothing new."
 tgt = "Нічого нового."
 draft = "machine"
 
+[msg.42c0ed3332d79767]
+src = "Show the host's load (CPU, memory, disks, network)"
+tgt = "Показувати навантаження хоста (процесор, пам’ять, диски, мережа)"
+draft = "machine"
+
 [msg.42cf3fccb3e5f9b3]
 src = "Drag to resize · double-click for the default height"
 tgt = "Тягніть, щоб змінити висоту · подвійне клацання поверне звичайну"
@@ -7772,6 +7761,11 @@ draft = "machine"
 [msg.46d2d476dbea0309]
 src = "{font} (bundled)"
 tgt = "{font} (вбудований)"
+draft = "machine"
+
+[msg.46d3308ba8dfd684]
+src = "Host monitor on PROD hosts"
+tgt = "Монітор хоста на PROD-хостах"
 draft = "machine"
 
 [msg.4701f1b94c6a7df0]
@@ -8216,11 +8210,6 @@ draft = "machine"
 [msg.49f0f27a02bb5196]
 src = "Filter by command or keys"
 tgt = "Фільтр за командою або клавішами"
-draft = "machine"
-
-[msg.49f5711a1a2e9248]
-src = "Press Start in the panel to see this host's load here."
-tgt = "Натисніть «Почати» на панелі, щоб бачити тут навантаження цього хоста."
 draft = "machine"
 
 [msg.4a02d00f0b00665e]
@@ -9926,6 +9915,12 @@ src = "Region"
 tgt = "Регіон"
 draft = "machine"
 
+[msg.59192fee30c4a24b]
+ctx = "session field"
+src = "Doesn't show the host's load"
+tgt = "Не показує навантаження хоста"
+draft = "machine"
+
 [msg.595b178fcf5e17d9]
 src = "Multi-input: exclude pane"
 tgt = "Групове введення: вилучити панель"
@@ -11035,6 +11030,11 @@ src = "Copy"
 tgt = "Копіювати"
 draft = "machine"
 
+[msg.6354ddd013b2d20f]
+src = "The status bar and the Monitor panel read a host's load with one read-only shell command of their own. Off: never on PROD hosts."
+tgt = "Рядок стану та панель «Монітор» дізнаються навантаження хоста однією власною командою, яка лише читає. Вимкнено: ніколи на PROD-хостах."
+draft = "machine"
+
 [msg.6366039b9e7e80c0]
 src = "is inside a folder"
 tgt = "міститься всередині папки"
@@ -11255,11 +11255,6 @@ src = "Don't upload"
 tgt = "Не вивантажувати"
 draft = "machine"
 
-[msg.65499c2fb6e5d68f]
-src = "This is a PROD host: only for this tab, until it connects again."
-tgt = "Це PROD-хост: лише для цієї вкладки та до її нового підключення."
-draft = "machine"
-
 [msg.6564fd6b6d1bd626]
 src = "-J needs a jump host"
 tgt = "-J потребує jump-хоста"
@@ -11274,11 +11269,6 @@ draft = "machine"
 [msg.65890293234de19a]
 src = "certificate file can't contain control characters"
 tgt = "шлях до файлу сертифіката не може містити керівні символи"
-draft = "machine"
-
-[msg.658c37ae9c4dd1d1]
-src = "It is remembered for this session until you press Stop."
-tgt = "Це запам'ятається для цього сеансу, доки ви не натиснете «Зупинити»."
 draft = "machine"
 
 [msg.659bf5f010b415c1]
@@ -16771,6 +16761,11 @@ src = "Not connected: TLS required"
 tgt = "Немає підключення: потрібен TLS"
 draft = "machine"
 
+[msg.99974c0c37b18214]
+src = "in the status bar and the Monitor panel; off: no command runs on the host for it"
+tgt = "у рядку стану та на панелі «Монітор»; вимкнено: на хості для цього нічого не запускається"
+draft = "machine"
+
 [msg.999a337d483689a6]
 ctx = "hosts list column"
 src = "Address"
@@ -17201,11 +17196,6 @@ draft = "machine"
 [msg.9d37cea1f001d558]
 src = "The shortcuts couldn't be saved: {e}"
 tgt = "Не вдалося зберегти сполучення клавіш: {e}"
-draft = "machine"
-
-[msg.9d475938f4bfba17]
-src = "PROD: not watched in this tab"
-tgt = "PROD: у цій вкладці не відстежується"
 draft = "machine"
 
 [msg.9d4ee6c21a24e768]
@@ -18424,11 +18414,6 @@ draft = "machine"
 [msg.a7abaef62c9dbd1f]
 src = "Full path of the log folder"
 tgt = "Повний шлях до папки журналів"
-draft = "machine"
-
-[msg.a7b414cb86b9fd94]
-src = "CPU, memory, fullest disk and network of the host whose SSH tab is in front. Only for hosts you pressed Start for in the Monitor panel, on PROD in each tab. They are then asked every two seconds while their tab is in front and the window can be seen, also with the panel closed."
-tgt = "Процесор, пам'ять, найзаповненіший диск і мережа хоста, чия вкладка SSH попереду. Лише для хостів, для яких ви натиснули «Почати» на панелі монітора, на PROD — у кожній вкладці. Тоді їх опитують кожні дві секунди, поки їхня вкладка попереду і вікно видно, зокрема коли панель закрита."
 draft = "machine"
 
 [msg.a7b70effaf1d6da0]
@@ -22463,6 +22448,11 @@ src = "Files as root opens a file in your editor: press F4"
 tgt = "«Файли від root» відкриває файл у вашому редакторі: натисніть F4"
 draft = "machine"
 
+[msg.cb32dfbefa85a2b5]
+src = "This host didn't answer like a Linux host, so it isn't asked by itself."
+tgt = "Цей хост відповів не так, як Linux, тому сам собою він не опитується."
+draft = "machine"
+
 [msg.cb793ec618b407f2]
 src = "Offline mode: MyXterm doesn't look for updates and opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
 tgt = "Автономний режим: MyXterm не шукає оновлень і сам не відкриває вебсторінок. Ваші підключення працюють як завжди. Вимикається в Налаштування > Безпека."
@@ -25183,6 +25173,11 @@ src = "No other fixed-width fonts found on this computer. {font} is built in."
 tgt = "На цьому комп’ютері не знайдено інших моноширинних шрифтів. {font} вбудовано."
 draft = "machine"
 
+[msg.e35fe8a09f8aac5c]
+src = "CPU, memory, fullest disk and network of the Linux host whose SSH tab is in front. MyXterm runs one read-only command there over the tab's own connection and asks it every two seconds while the window can be seen. Off: a host is asked only while the Monitor panel is open. A session has its own switch, and Stop in the panel sets it."
+tgt = "Процесор, пам’ять, найзаповненіший диск і мережа Linux-хоста, чия вкладка SSH попереду. MyXterm запускає там через з’єднання вкладки одну команду, яка лише читає, і опитує її кожні дві секунди, поки вікно видно. Вимкнено: хост опитується, лише поки відкрито панель «Монітор». Кожен сеанс має власний прапорець, його змінює і «Зупинити» на панелі."
+draft = "machine"
+
 [msg.e3767eca9f4ef5fe]
 src = "Go to the last tab"
 tgt = "Перейти до останньої вкладки"
@@ -25359,6 +25354,11 @@ draft = "machine"
 [msg.e50b7483ad39cc42]
 src = "Sent to the server when the session opens. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
 tgt = "Надсилається серверу під час відкриття сеансу. Виберіть vt100 для старого мережевого обладнання, що друкує зайві символи. MyXterm і далі поводиться як xterm. Застосовується під час наступного відкриття сеансу."
+draft = "machine"
+
+[msg.e518d9e08d33d3a9]
+src = "Turned off for this session. Start turns it on again."
+tgt = "Вимкнено для цього сеансу. «Почати» увімкне знову."
 draft = "machine"
 
 [msg.e5193ee145cc6634]
@@ -27685,6 +27685,11 @@ draft = "machine"
 [msg.f8785b89acd49721]
 src = "Address *"
 tgt = "Адреса *"
+draft = "machine"
+
+[msg.f87ca71c4196c869]
+src = "Stopped for this connection."
+tgt = "Зупинено для цього з’єднання."
 draft = "machine"
 
 [msg.f8866f90c39c3c52]
