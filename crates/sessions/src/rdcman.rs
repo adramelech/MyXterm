@@ -6,7 +6,7 @@
 //! `inherit="FromParent"` or when missing, to the group around it. Everything is element text.
 //!
 //! Security (REG-025, untrusted input): [`crate::xml`] and the limits of [`crate::putty`]. Passwords (DPAPI blobs) are
-//! only counted. Gateways, start programs and drive redirection are reported, never taken.
+//! only counted. Start programs and drive redirection are reported, never taken.
 
 use crate::Kind;
 use crate::putty::{Builder, Fields, Found, checked, shown_name};
@@ -240,7 +240,14 @@ fn server(b: &mut Builder, nodes: &[Node], profiles: &Profiles) {
         n.get("gatewaysettings.enabled")
             .eq_ignore_ascii_case("true")
     }) {
-        b.unsupported("the Remote Desktop gateway was not imported (MyXterm has none)");
+        let get = |k: &str| gateway.map_or("", |n| n.get(k));
+        crate::gateway::import(
+            b,
+            &mut e,
+            get("gatewaysettings.hostname"),
+            get("gatewaysettings.username"),
+            get("gatewaysettings.domain"),
+        );
     }
     if connection.is_some_and(|n| !n.get("connectionsettings.startprogram").is_empty()) {
         b.unsupported("programs and commands of the connection were not imported");
@@ -275,7 +282,8 @@ mod tests {
         <properties><name>192.0.2.7</name></properties>
         <logonCredentials inherit="None"><profileName scope="File">ops</profileName></logonCredentials>
         <connectionSettings inherit="FromParent" />
-        <gatewaySettings inherit="None"><enabled>True</enabled><hostName>gw.example.com</hostName></gatewaySettings>
+        <gatewaySettings inherit="None"><enabled>True</enabled><hostName>gw.example.com</hostName>
+          <userName>edge</userName><domain>DMZ</domain><password>SECRETC</password><credSharing>True</credSharing></gatewaySettings>
       </server>
       <server>
         <properties><name>192.0.2.8</name></properties>
@@ -314,10 +322,16 @@ mod tests {
                 (Kind::Rdp, &["Lab".into(), "R&D".into()][..])
             );
         }
+        let g = imp.entries[1].desktop.gateway.as_ref().expect("gateway");
+        assert_eq!(
+            (g.address().as_str(), g.user.as_deref(), g.same_user),
+            ("gw.example.com:443", Some("DMZ\\edge"), false)
+        );
+        assert_eq!(imp.entries[0].desktop.gateway, None);
         assert_eq!(imp.entries[0].notes.as_deref(), Some("first"));
         assert_eq!(
             (imp.saved_passwords, imp.unsupported_fields.len()),
-            (2, 4),
+            (3, 3),
             "{:?}",
             imp.unsupported_fields
         );

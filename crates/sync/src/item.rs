@@ -98,6 +98,12 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("desktop.blank_password", Col::On),
     ("desktop.sharp_picture", Col::Free),
     ("desktop.play_sound", Col::On),
+    ("desktop.gateway.host", Col::Route),
+    ("desktop.gateway.port", Col::Route),
+    // The computer's password goes to the gateway too.
+    ("desktop.gateway.same_user", Col::On),
+    ("desktop.gateway.user", Col::Route),
+    ("desktop.gateway.credential", Col::Local),
     ("desktop.shared_folders", Col::Local),
     ("web.url", Col::Route),
     // Written only when it is plain FTP.
@@ -141,7 +147,16 @@ pub fn column(path: &str) -> Option<(&'static str, Col)> {
 fn holds_fields(path: &str) -> bool {
     matches!(
         path,
-        "ssh" | "ssh.proxy" | "ssh.legacy" | "desktop" | "web" | "ftp" | "s3" | "look" | "terminal"
+        "ssh"
+            | "ssh.proxy"
+            | "ssh.legacy"
+            | "desktop"
+            | "desktop.gateway"
+            | "web"
+            | "ftp"
+            | "s3"
+            | "look"
+            | "terminal"
     )
 }
 
@@ -422,6 +437,10 @@ fn check(e: &Entry) -> Result<(), Unfit> {
     {
         return Err(Unfit::Invalid("proxy"));
     }
+    if let Some(g) = &e.desktop.gateway {
+        target_ok(g.user.as_deref().unwrap_or(""), true, "gateway")?;
+        g.validate().map_err(|_| Unfit::Invalid("gateway"))?;
+    }
     if e.term
         .as_deref()
         .is_some_and(|t| !myxterm_sessions::valid_term(t))
@@ -483,6 +502,11 @@ pub fn put_session(
     {
         // The proxy went, the credential for it is of no use.
         ssh.remove("proxy");
+    }
+    if let Some(Value::Object(d)) = all.get_mut("desktop")
+        && d.get("gateway").is_some_and(|g| g.get("host").is_none())
+    {
+        d.remove("gateway");
     }
     all.entry("host")
         .or_insert_with(|| Value::String(String::new()));
@@ -751,6 +775,8 @@ pub fn env(known: &Body) -> Option<&str> {
 pub enum Add {
     Credential,
     ProxyCredential,
+    /// The password for the Remote Desktop Gateway.
+    GatewayCredential,
     KeyFile,
     AgentForwarding,
     TrustedX11,
@@ -772,6 +798,7 @@ impl Add {
             self,
             Add::Credential
                 | Add::ProxyCredential
+                | Add::GatewayCredential
                 | Add::Forwards(_)
                 | Add::StartCommand
                 | Add::ProxyCommand
@@ -791,6 +818,11 @@ pub fn adds(e: &Entry) -> Vec<Add> {
     add(e.credential.is_some(), Add::Credential);
     let proxy = s.proxy.as_ref().is_some_and(|p| p.credential.is_some());
     add(proxy, Add::ProxyCredential);
+    let gateway = e.desktop.gateway.as_ref();
+    add(
+        gateway.is_some_and(|g| g.credential.is_some()),
+        Add::GatewayCredential,
+    );
     add(
         e.identity_file.is_some() || s.certificate_file.is_some(),
         Add::KeyFile,

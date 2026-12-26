@@ -749,6 +749,11 @@ src = "{key} copies only outside PROD sessions:"
 tgt = "{key} 仅在非 PROD 会话中复制："
 draft = "machine"
 
+[msg.06b77a9242d15427]
+src = "Connecting to the Remote Desktop Gateway…"
+tgt = "正在连接远程桌面网关…"
+draft = "machine"
+
 [msg.06f38015332e45a1]
 src = "log folder can't contain control characters"
 tgt = "日志文件夹不能包含控制字符"
@@ -1406,6 +1411,12 @@ draft = "machine"
 [msg.0cd9d31a257c3694]
 src = "The audit log could not be opened: {e}"
 tgt = "无法打开审计日志：{e}"
+draft = "machine"
+
+[msg.0cf689989b03af46]
+ctx = "session field"
+src = "Gateway port"
+tgt = "网关端口"
 draft = "machine"
 
 [msg.0cf7ccffdf8255c5]
@@ -2152,6 +2163,16 @@ src = "Import Xshell sessions (.xsh or Sessions folder)"
 tgt = "导入 Xshell 会话（.xsh 或 Sessions 文件夹）"
 draft = "machine"
 
+[msg.150741a5e806ec1d]
+src = "Accept and continue"
+tgt = "接受并继续"
+draft = "machine"
+
+[msg.15107f53cb8f100c]
+src = "gateway port"
+tgt = "网关端口"
+draft = "machine"
+
 [msg.15120b8e1ac02678]
 src = "Save output as HTML…"
 tgt = "将输出保存为 HTML…"
@@ -2369,6 +2390,11 @@ draft = "machine"
 ctx = "panel title"
 src = "Snippets"
 tgt = "命令片段"
+draft = "machine"
+
+[msg.1708cec298276e38]
+src = "The policy of the gateway says so. Its administrator can change it."
+tgt = "这是网关的策略规定的，网关管理员可以更改。"
 draft = "machine"
 
 [msg.17149b7f1616e4c6]
@@ -4222,6 +4248,11 @@ src = "ctrl+c, copy, interrupt, selection, clipboard, windows terminal, shortcut
 tgt = "ctrl+c, 复制, 中断, 选择, 剪贴板, 快捷键, 键盘, copy, interrupt, selection, clipboard, windows terminal, shortcut, keyboard"
 draft = "machine"
 
+[msg.27772eb29a873fb1]
+src = "The gateway's address, port or user name can't be used."
+tgt = "网关的地址、端口或用户名无法使用。"
+draft = "machine"
+
 [msg.278196bc38c37fa0]
 src = "A new folder that only this login can open. MyXterm doesn't delete it."
 tgt = "一个只有此登录用户能打开的新文件夹。MyXterm 不会删除它。"
@@ -4419,6 +4450,11 @@ src_other = "{n} sessions are PROD."
 tgt_other = "{n} 个会话为 PROD。"
 draft = "machine"
 
+[msg.28f41c0088eb05cd]
+src = "The gateway needs a user name and a password. Nothing was sent."
+tgt = "网关需要用户名和密码。未发送任何内容。"
+draft = "machine"
+
 [msg.2900e105062d054f]
 src = "App setting (new file)"
 tgt = "应用设置（新文件）"
@@ -4557,6 +4593,12 @@ draft = "machine"
 [msg.2a4e97f71a912d86]
 src = "sudo is being asked for Files as root. Until that is done, nothing you type in the terminal is sent."
 tgt = "正在为“以 root 打开文件”询问 sudo。在完成之前，您在终端中输入的内容不会发送。"
+draft = "machine"
+
+[msg.2a4fdc54b625a9e0]
+ctx = "session field"
+src = "Same password for the gateway"
+tgt = "网关使用相同密码"
 draft = "machine"
 
 [msg.2a5359ee2e20ed74]
@@ -5643,6 +5685,11 @@ draft = "machine"
 [msg.34d0ccb04a5d4bcc]
 src = "opens as PROD: its tunnel session is PROD"
 tgt = "将作为 PROD 打开：其隧道会话为 PROD"
+draft = "machine"
+
+[msg.34dc3fe62215a1df]
+src = "Through a Remote Desktop Gateway"
+tgt = "通过远程桌面网关"
 draft = "machine"
 
 [msg.34e3a10ca3a5917e]
@@ -7465,6 +7512,11 @@ src_other = "{n} backup files are damaged or from a newer MyXterm, and aren't li
 tgt_other = "{n} 个备份文件已损坏或来自更新版本的 MyXterm，未列出。"
 draft = "machine"
 
+[msg.45e69e2920ea37e0]
+src = "Type the gateway's address."
+tgt = "请输入网关地址。"
+draft = "machine"
+
 [msg.45ecce19789c1703]
 src = "known_hosts marks the key this host presented as @revoked. This can mean an attack. Verify with the host owner."
 tgt = "known_hosts 将此主机出示的密钥标记为 @revoked。这可能意味着遭到攻击。请与主机所有者核实。"
@@ -7748,6 +7800,11 @@ draft = "machine"
 [msg.47cf6050a20dfe6b]
 src = "The remote computer doesn't accept shared folders. Its administrator may have switched drive redirection off."
 tgt = "远程计算机不接受共享文件夹。其管理员可能已关闭驱动器重定向。"
+draft = "machine"
+
+[msg.47d1c6da02b44754]
+src = "the computer's password is sent to the gateway too"
+tgt = "计算机的密码也会发送给网关"
 draft = "machine"
 
 [msg.47d9fd3971948710]
@@ -8158,6 +8215,11 @@ src = "PROD: the remote stays signed in while you are away. Lock your own comput
 tgt = "PROD：你离开时，远程仍保持登录状态。离开时请锁定你自己的计算机。"
 draft = "machine"
 
+[msg.4b84ffc75af1a740]
+src = "If you trust it, the password for the gateway will be sent there. Compare the fingerprint with the one the gateway's administrator sees."
+tgt = "如果你信任它，网关密码将发送到那里。请将指纹与网关管理员看到的指纹进行比对。"
+draft = "machine"
+
 [msg.4b92fddcb955f25d]
 src = "↑↓ choose · ↩ open · F2 rename · Delete deletes."
 tgt = "↑↓ 选择 · ↩ 打开 · F2 重命名 · Delete 删除。"
@@ -8442,6 +8504,12 @@ src = "No password was stored: {e}"
 tgt = "未保存任何密码：{e}"
 draft = "machine"
 
+[msg.4dc3b5fc5594864f]
+ctx = "session field"
+src = "Remote Desktop Gateway"
+tgt = "远程桌面网关"
+draft = "machine"
+
 [msg.4dc9b597a587463b]
 ctx = "drive kind"
 src = "Network drive"
@@ -8715,6 +8783,11 @@ src = "Others"
 tgt = "其他"
 draft = "machine"
 
+[msg.508051a99660f818]
+src = "Sign in to the gateway as the same user as on the computer"
+tgt = "使用与计算机相同的用户登录网关"
+draft = "machine"
+
 [msg.50d25db99c9c50ac]
 ctx = "toast action"
 src = "Later"
@@ -8813,6 +8886,11 @@ src = "Copied"
 tgt = "已复制"
 draft = "machine"
 
+[msg.51bf0b24277ad08b]
+src = "MyXterm can't tell Remmina or FreeRDP about the session's Remote Desktop Gateway. Open it in a MyXterm tab."
+tgt = "MyXterm 无法把会话的远程桌面网关告知 Remmina 或 FreeRDP。请在 MyXterm 标签页中打开。"
+draft = "machine"
+
 [msg.51dfe1f2c80176a6]
 src = "Line times in this pane"
 tgt = "此窗格中的行时间"
@@ -8822,6 +8900,11 @@ draft = "machine"
 ctx = "sync: this computer adds"
 src = "a saved password or key"
 tgt = "已保存的密码或密钥"
+draft = "machine"
+
+[msg.51e7a0e666c98763]
+src = "The gateway doesn't allow shared folders"
+tgt = "网关不允许共享文件夹"
 draft = "machine"
 
 [msg.51f89a009d0bc78b]
@@ -9306,6 +9389,11 @@ draft = "machine"
 [msg.55e7b17eb3d504de]
 src = """Files as root needs the built-in SSH engine: tick "Built-in SSH engine" in this session's Advanced SSH settings and connect again."""
 tgt = "以 root 打开文件需要内置 SSH 引擎：请在此会话的高级 SSH 设置中勾选“内置 SSH 引擎”，然后重新连接。"
+draft = "machine"
+
+[msg.55f3ea0ad74d2666]
+src = "ends after {m} min without input"
+tgt = "{m} 分钟无输入后结束"
 draft = "machine"
 
 [msg.55ffe02fe4b607ea]
@@ -11451,6 +11539,11 @@ src = "size verified (no checksum: {why})"
 tgt = "已校验大小（无校验和：{why}）"
 draft = "machine"
 
+[msg.69a63e1c7e79be7b]
+src = "Gateway *"
+tgt = "网关 *"
+draft = "machine"
+
 [msg.69bd600675834f64]
 src = "The setup key is kept in your system's keyring. This computer then holds both the password and the second factor. While the keyring is unlocked, any program that runs under your account can read the key there, copy it and make codes for years, with no press and no trace."
 tgt = "设置密钥保存在系统的密钥环中。这样，这台计算机就同时拥有密码和第二因素。密钥环解锁期间，以您的帐户运行的任何程序都可以读取并复制该密钥，在多年内生成验证码，无需按键，也不留痕迹。"
@@ -11824,6 +11917,12 @@ src_one = "{n} signing in"
 src_other = "{n} signing in"
 tgt_other = "{n} 个正在登录"
 
+[msg.6ddff3f6036c40a6]
+ctx = "card title"
+src = "Untrusted certificate of the gateway"
+tgt = "网关的证书不受信任"
+draft = "machine"
+
 [msg.6de0497db752f2f0]
 src = "Nothing here matches the search."
 tgt = "没有与搜索匹配的内容。"
@@ -12192,11 +12291,6 @@ src = "Favorites"
 tgt = "收藏"
 draft = "machine"
 
-[msg.716555531dda1aba]
-src = "If the server's certificate was replaced on purpose, remove the line “rdp {address}” from {file} and connect again."
-tgt = "如果服务器证书是有意更换的，请从 {file} 中删除“rdp {address}”这一行，然后重新连接。"
-draft = "machine"
-
 [msg.716adfb3045cf3e0]
 src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
 tgt = "验证码只会发送到 {who}、只发送给持有此密钥的主机，并且只在您按下“发送验证码”时发送："
@@ -12248,6 +12342,11 @@ draft = "machine"
 [msg.71e1d7f7ee8c68fe]
 src = "Ask for credentials on connect"
 tgt = "连接时询问凭据"
+draft = "machine"
+
+[msg.71e7a4acc070f3b6]
+src = "The gateway rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password."
+tgt = "网关拒绝了已保存的凭据“{label}”：更新之前不会再使用它。请重新连接并输入新密码。"
 draft = "machine"
 
 [msg.7204004f0aa6a786]
@@ -12332,6 +12431,11 @@ draft = "machine"
 ctx = "session tree"
 src = "Cancel"
 tgt = "取消"
+draft = "machine"
+
+[msg.72f89cf81482e2e0]
+src = "The gateway doesn't allow the clipboard"
+tgt = "网关不允许使用剪贴板"
 draft = "machine"
 
 [msg.730efeea3378e42f]
@@ -15403,6 +15507,11 @@ src = "name isn't valid text"
 tgt = "名称不是有效文本"
 draft = "machine"
 
+[msg.9040cfa56801b556]
+src = "The gateway ends a session in which nothing was typed or clicked for that long. The session's own keep-alive is off for that reason."
+tgt = "如果这么长时间没有键入或点击，网关会结束会话。因此会话自身的保持活动功能已关闭。"
+draft = "machine"
+
 [msg.9049eaa5e3ea618f]
 src = "Backup history"
 tgt = "备份历史"
@@ -15566,6 +15675,11 @@ src = "Session name"
 tgt = "会话名称"
 draft = "machine"
 
+[msg.918430ca8e735744]
+src = "The saved password isn't meant for the gateway {gateway}: nothing was sent. Type the password, or add the gateway to the hosts of that credential in Credentials."
+tgt = "已保存的密码不是用于网关 {gateway} 的：未发送任何内容。请输入密码，或在“凭据”中将该网关添加到此凭据的主机列表。"
+draft = "machine"
+
 [msg.918776449cd24cc5]
 src = "Nothing was sent: this pane is watch only. To unlock,"
 tgt = "未发送任何内容：此窗格仅供查看。要解锁，"
@@ -15656,6 +15770,12 @@ draft = "machine"
 [msg.923fbc2c28b4d5d2]
 src = "Requests from this agent on this host appear here."
 tgt = "此代理在此主机上的请求显示在这里。"
+draft = "machine"
+
+[msg.9266bd4a0a525114]
+ctx = "sync: this computer adds"
+src = "a saved gateway password"
+tgt = "已保存的网关密码"
 draft = "machine"
 
 [msg.92a49cf2a54738b9]
@@ -16243,6 +16363,11 @@ draft = "machine"
 [msg.9884b9b8f340e7b1]
 src = "Agent forwarding"
 tgt = "SSH 代理转发"
+draft = "machine"
+
+[msg.988956e523e4dcd1]
+src = "The certificate of {address} is not the one you trusted. MyXterm stopped: your password wasn't sent to it."
+tgt = "{address} 的证书不是你信任的那个。MyXterm 已停止：你的密码没有发送给它。"
 draft = "machine"
 
 [msg.98996e922920e695]
@@ -17113,6 +17238,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: it can't sign in by itself. Press R."
 tgt = "自动重连已停止：无法自行登录。按 R 键重连。"
+draft = "machine"
+
+[msg.a08a1c518bb9d3fa]
+src = "The RDP engine doesn't take the answer."
+tgt = "RDP 引擎不接受该应答。"
 draft = "machine"
 
 [msg.a08f06de8c3f93ee]
@@ -18748,6 +18878,11 @@ src = "The secret isn't sent, but files and names cross the network in clear tex
 tgt = "秘密密钥不会被发送，但文件和名称会以明文在网络上传输（http）。"
 draft = "machine"
 
+[msg.af212913816e9e38]
+src = "MyXterm hasn't signed in to this computer through this gateway yet, so the saved password isn't used unless you tick it."
+tgt = "MyXterm 尚未通过此网关登录过这台计算机，因此除非你勾选，否则不会使用已保存的密码。"
+draft = "machine"
+
 [msg.af289de333d45a53]
 src = "Offline mode"
 tgt = "离线模式"
@@ -19095,6 +19230,11 @@ draft = "machine"
 [msg.b1d17d3e5abd8a6c]
 src = "A pane is now narrower than 80 columns: wide output (tables, show commands) may wrap."
 tgt = "某个窗格现在窄于 80 列：较宽的输出（表格、show 命令）可能会换行。"
+draft = "machine"
+
+[msg.b1da61a851420c12]
+src = "Computer {host}"
+tgt = "计算机 {host}"
 draft = "machine"
 
 [msg.b1e2739fee8ee37e]
@@ -20291,6 +20431,11 @@ src = "Cancel transfer"
 tgt = "取消传输"
 draft = "machine"
 
+[msg.bd1ce9d73b228a3f]
+src = "User name on the gateway"
+tgt = "网关上的用户名"
+draft = "machine"
+
 [msg.bd225f7df7b9d8e4]
 src = "An installed MobaXterm keeps its saved passwords in the Windows registry. Run this command on that computer, then choose the file it writes. The file contains the passwords, encrypted with your master password."
 tgt = "已安装的 MobaXterm 将密码保存在 Windows 注册表中。请在那台电脑上运行此命令，然后选择它生成的文件。该文件包含用您的主密码加密的密码。"
@@ -20474,6 +20619,11 @@ draft = "machine"
 [msg.beefd2ae7edf6501]
 src = "Line {line} loses this name and stays for {names}: {key}"
 tgt = "第 {line} 行将去掉此主机名，并为 {names} 保留：{key}"
+draft = "machine"
+
+[msg.bf0fea75bac8d661]
+src = "it has an SSH tunnel and a Remote Desktop Gateway, and only one of them can be used"
+tgt = "它同时设置了 SSH 隧道和远程桌面网关，但只能使用其中之一"
 draft = "machine"
 
 [msg.bf130cff3c6de604]
@@ -20890,6 +21040,11 @@ draft = "machine"
 [msg.c25efe46f38380fa]
 src = "Nothing yet. Messages that went away by themselves are kept here until MyXterm quits."
 tgt = "暂无内容。自动消失的消息会保留在这里，直到 MyXterm 退出。"
+draft = "machine"
+
+[msg.c260da1636dbfb8d]
+src = "Choose one way to the computer: a Remote Desktop Gateway or an SSH tunnel."
+tgt = "请选择一种到达计算机的方式：远程桌面网关或 SSH 隧道。"
 draft = "machine"
 
 [msg.c26613d6e311f855]
@@ -21372,6 +21527,11 @@ draft = "machine"
 [msg.c69163c4e1c0f692]
 src = "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _"
 tgt = "环境变量：`{name}` 不是 名称=值 的形式（名称只能含字母、数字和 _）"
+draft = "machine"
+
+[msg.c69385296a64a123]
+src = "This user name and password go to two places: first to the gateway {gateway}, then to {host}. Each gets them only after its certificate is verified."
+tgt = "此用户名和密码会发送到两个地方：先发送到网关 {gateway}，再发送到 {host}。两者都只有在证书通过验证后才会收到。"
 draft = "machine"
 
 [msg.c697527976d40c60]
@@ -22222,6 +22382,11 @@ src = "shell"
 tgt = "shell"
 draft = "machine"
 
+[msg.cec34c844881f0ea]
+src = "{gateway} shows this message before it connects you. MyXterm didn't write it:"
+tgt = "{gateway} 在连接之前显示此消息。它不是 MyXterm 编写的："
+draft = "machine"
+
 [msg.ceed8731521157ab]
 ctx = "setting search words"
 src = "ctrl+v, paste, clipboard, windows terminal, shortcut, keyboard"
@@ -22885,6 +23050,11 @@ src = "password, keychain, credential manager, secrets, vault, portable"
 tgt = "密码, 钥匙串, 凭据管理器, 机密, 密码库, 便携, password, keychain, credential manager, secrets, vault, portable"
 draft = "machine"
 
+[msg.d423994565a6bc21]
+src = "The gateway has to accept a user name and a password (NTLM) over WebSocket. Gateways that need Kerberos, a smart card, Microsoft Entra ID or a second factor don't work. The password is asked in the tab."
+tgt = "网关必须通过 WebSocket 接受用户名和密码（NTLM）。需要 Kerberos、智能卡、Microsoft Entra ID 或第二因素的网关无法使用。密码会在标签页中询问。"
+draft = "machine"
+
 [msg.d427cb0b9b953367]
 src = "A different host key was presented. Revoke this grant, connect in a normal tab to check the new key, and grant again."
 tgt = "主机提供了不同的密钥。请撤销此授权，在普通标签页中连接以检查新密钥，然后重新授权。"
@@ -23066,6 +23236,11 @@ draft = "machine"
 src_one = "{n} local shell or serial session stays on this computer only."
 src_other = "{n} local shells and serial sessions stay on this computer only."
 tgt_other = "{n} 个本地 Shell 或串口会话仅保留在此计算机上。"
+draft = "machine"
+
+[msg.d56d6135dc6429ba]
+src = "the session goes through another gateway now"
+tgt = "会话现在通过另一个网关"
 draft = "machine"
 
 [msg.d570c94929e82bee]
@@ -25252,6 +25427,11 @@ src = "Write what every new terminal pane receives to a file. Pane → Start or 
 tgt = "将每个新终端窗格收到的内容写入文件。窗格 → 开始或停止记录日志 随时可用。"
 draft = "machine"
 
+[msg.e8df92156093c4b9]
+src = "This password goes only to the gateway, after its certificate is verified."
+tgt = "此密码仅在网关证书通过验证后发送给网关。"
+draft = "machine"
+
 [msg.e8ea4c87a622069d]
 src = "PROD {address}: press Enter again. In {folder}, “{from}” is copied to “{to}”, then “{from}” is deleted."
 tgt = "PROD {address}：请再次按 Enter。在 {folder} 中，“{from}”将被复制为“{to}”，然后“{from}”将被删除。"
@@ -27055,6 +27235,11 @@ src = "{label} · failed: {e}"
 tgt = "{label} · 失败：{e}"
 draft = "machine"
 
+[msg.f8d406618f2a81c9]
+src = "Message from the gateway"
+tgt = "来自网关的消息"
+draft = "machine"
+
 [msg.f8e24fc872c4d898]
 src = "Left out, can't be read (a letter outside English, or another master password): {names}"
 tgt = "已略过，无法读取（含非英文字母，或主密码不同）：{names}"
@@ -27069,6 +27254,11 @@ draft = "machine"
 ctx = "shell list"
 src = "Another shell"
 tgt = "其他 Shell"
+draft = "machine"
+
+[msg.f90733f048657acc]
+src = "This computer doesn't trust the certificate {address} presented. Your password wasn't sent to it."
+tgt = "这台计算机不信任 {address} 出示的证书。你的密码没有发送给它。"
 draft = "machine"
 
 [msg.f907a0d2d6a01dbe]
@@ -27667,6 +27857,12 @@ src = "Add"
 tgt = "添加"
 draft = "machine"
 
+[msg.fe312f6ef59bb892]
+ctx = "session field"
+src = "Gateway user"
+tgt = "网关用户"
+draft = "machine"
+
 [msg.fe3ef5247d8b3a28]
 src = "no valid address"
 tgt = "无有效地址"
@@ -27783,6 +27979,11 @@ draft = "machine"
 [msg.ff231a11208eddb5]
 src = "saved sessions are unavailable"
 tgt = "已保存的会话不可用"
+draft = "machine"
+
+[msg.ff2f6727114bb939]
+src = "Remote Desktop Gateway {gateway}"
+tgt = "远程桌面网关 {gateway}"
 draft = "machine"
 
 [msg.ff4185a67045a2d3]

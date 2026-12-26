@@ -185,6 +185,13 @@ impl SecretBuf {
         out
     }
 
+    fn copy_zeroizing(&self) -> Zeroizing<String> {
+        // At once at its full size: growing would leave a part behind.
+        let mut s = Zeroizing::new(String::with_capacity(self.len));
+        s.push_str(std::str::from_utf8(&self.bytes[..self.len]).unwrap_or_default());
+        s
+    }
+
     /// Whether two fields hold the same value ("type it again"), compared in place: neither value is copied.
     pub fn same_as(&self, other: &SecretBuf) -> bool {
         self.bytes[..self.len] == other.bytes[..other.len]
@@ -459,6 +466,12 @@ impl SecureInput {
         cx.notify();
         self.dropped = false;
         self.buf.take_with(into)
+    }
+
+    /// A copy that wipes itself; the field keeps its value. Only for a password that one attempt needs twice (a Remote
+    /// Desktop Gateway, then the computer): whoever calls it wipes the field afterwards.
+    pub(crate) fn copy_zeroizing(&self) -> Zeroizing<String> {
+        self.buf.copy_zeroizing()
     }
 
     /// Moves the value out as a zeroizing string (what key generation takes) and wipes the field.

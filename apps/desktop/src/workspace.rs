@@ -1286,7 +1286,7 @@ pub(crate) fn kind_icon(k: Kind) -> &'static str {
 }
 
 /// Saved sessions per credential id, every kind (SSH, Telnet, serial, RDP, …): a session counts once for each
-/// credential it names, as its sign-in or as its proxy's password.
+/// credential it names, as its sign-in or as its proxy's or gateway's password.
 pub(crate) fn credential_usage_of<'a>(
     entries: impl IntoIterator<Item = &'a Entry>,
 ) -> std::collections::HashMap<String, usize> {
@@ -1294,10 +1294,10 @@ pub(crate) fn credential_usage_of<'a>(
     for e in entries {
         let sign_in = e.credential.as_deref();
         let proxy = e.ssh.proxy.as_ref().and_then(|p| p.credential.as_deref());
-        for id in [sign_in, proxy.filter(|p| Some(*p) != sign_in)]
-            .into_iter()
-            .flatten()
-        {
+        let gateway = (e.desktop.gateway.as_ref()).and_then(|g| g.credential.as_deref());
+        let used: std::collections::HashSet<&str> =
+            [sign_in, proxy, gateway].into_iter().flatten().collect();
+        for id in used {
             *m.entry(id.to_string()).or_insert(0) += 1;
         }
     }
@@ -3026,12 +3026,16 @@ impl Workspace {
                     session,
                     credential,
                     label,
+                    gateway,
                 } => {
-                    let result = match ws.store.as_mut() {
-                        Some(store) => {
+                    let result = match (ws.store.as_mut(), gateway) {
+                        (Some(store), None) => {
                             crate::rdp_view::assign_credential(store, session, credential)
                         }
-                        None => Err(tr!("saved sessions are unavailable").to_owned()),
+                        (Some(store), Some(at)) => crate::rdp_view::assign_gateway_credential(
+                            store, session, credential, at,
+                        ),
+                        (None, _) => Err(tr!("saved sessions are unavailable").to_owned()),
                     };
                     match result {
                         Ok(()) => {
@@ -14175,7 +14179,13 @@ mod tests {
             });
             e
         };
+        let mut behind = with(Kind::Rdp, Some("c-b"), None);
+        behind.desktop.gateway = Some(myxterm_sessions::RdpGateway {
+            credential: Some("c-g".into()),
+            ..Default::default()
+        });
         let entries = [
+            behind,
             with(Kind::Telnet, Some("c-a"), None),
             with(Kind::Ssh, Some("c-a"), Some("c-p")),
             with(Kind::Serial, Some("c-a"), None),
@@ -14185,9 +14195,10 @@ mod tests {
         ];
         let m = super::credential_usage_of(&entries);
         assert_eq!(m.get("c-a"), Some(&3));
-        assert_eq!(m.get("c-b"), Some(&1));
+        assert_eq!(m.get("c-b"), Some(&2));
+        assert_eq!(m.get("c-g"), Some(&1));
         assert_eq!(m.get("c-p"), Some(&2), "once per session");
-        assert_eq!(m.len(), 3);
+        assert_eq!(m.len(), 4);
         // The counts are taken again whenever the sessions file changes, before the next draw, and reach an open
         // Credentials tab as well as the sign-in cards.
         let src = include_str!("workspace.rs");

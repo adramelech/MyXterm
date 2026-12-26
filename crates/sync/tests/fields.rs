@@ -94,6 +94,13 @@ fn full() -> Entry {
             blank_password: true,
             sharp_picture: Some(true),
             play_sound: true,
+            gateway: Some(RdpGateway {
+                host: "gw.example".into(),
+                port: Some(8443),
+                same_user: true,
+                user: s("edge"),
+                credential: s("MARK"),
+            }),
             shared_folders: vec![SharedFolder {
                 path: "MARK".into(),
                 changes: true,

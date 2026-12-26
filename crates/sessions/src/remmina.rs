@@ -153,7 +153,13 @@ fn session(b: &mut Builder, file: &str, text: &str) {
         b.unsupported("proxy or jump host was not imported (set it in MyXterm before you connect)");
     }
     if kind == Kind::Rdp && !get("gateway_server").is_empty() {
-        b.unsupported("the Remote Desktop gateway was not imported (MyXterm has none)");
+        crate::gateway::import(
+            b,
+            &mut e,
+            get("gateway_server"),
+            get("gateway_username"),
+            get("gateway_domain"),
+        );
     }
     if kind == Kind::Rdp && (!get("drive").is_empty() || !get("sharefolder").is_empty()) {
         b.unsupported("shared folders were not imported (add them in the session)");

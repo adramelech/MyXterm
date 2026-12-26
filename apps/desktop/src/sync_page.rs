@@ -210,6 +210,12 @@ pub(super) fn field_name(f: &str) -> &'static str {
         "desktop.blank_password" => tr!(ctx = "session field", "Blank password"),
         "desktop.sharp_picture" => tr!("Sharp picture on scaled displays"),
         "desktop.play_sound" => tr!("Play sound from the remote computer"),
+        "desktop.gateway.host" => tr!(ctx = "session field", "Remote Desktop Gateway"),
+        "desktop.gateway.port" => tr!(ctx = "session field", "Gateway port"),
+        "desktop.gateway.user" => tr!(ctx = "session field", "Gateway user"),
+        "desktop.gateway.same_user" => {
+            tr!(ctx = "session field", "Same password for the gateway")
+        }
         "web.url" => tr!(ctx = "session field", "Address"),
         "ftp.mode" => tr!(ctx = "session field", "FTP encryption"),
         "ftp.anonymous" => tr!("Anonymous (no account)"),
@@ -314,6 +320,9 @@ fn add_text(a: &Add) -> String {
         Add::Credential => tr!(ctx = "sync: this computer adds", "a saved password or key").into(),
         Add::ProxyCredential => {
             tr!(ctx = "sync: this computer adds", "a saved proxy password").into()
+        }
+        Add::GatewayCredential => {
+            tr!(ctx = "sync: this computer adds", "a saved gateway password").into()
         }
         Add::KeyFile => tr!(ctx = "sync: this computer adds", "a key file").into(),
         Add::AgentForwarding => tr!(ctx = "sync: this computer adds", "agent forwarding").into(),

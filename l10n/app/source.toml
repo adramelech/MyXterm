@@ -740,6 +740,11 @@ kind = "safety"
 src = "{key} copies only outside PROD sessions:"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.06b77a9242d15427]
+kind = "plain"
+src = "Connecting to the Remote Desktop Gateway…"
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.06f38015332e45a1]
 kind = "plain"
 src = "log folder can't contain control characters"
@@ -912,7 +917,7 @@ files = ["apps/desktop/src/credentials_view.rs"]
 [msg.083afbb15ed02948]
 kind = "plain"
 src = "Couldn't hand the password to the RDP engine."
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.083ba7b9db18e92b]
 kind = "plain"
@@ -1399,6 +1404,12 @@ kind = "plain"
 src = "The audit log could not be opened: {e}"
 files = ["apps/desktop/src/agents_ws.rs"]
 
+[msg.0cf689989b03af46]
+kind = "plain"
+ctx = "session field"
+src = "Gateway port"
+files = ["apps/desktop/src/sync_page.rs"]
+
 [msg.0cf7ccffdf8255c5]
 kind = "button"
 src = "Revert when I quit"
@@ -1756,7 +1767,7 @@ files = ["apps/desktop/src/tab_history.rs"]
 [msg.113e0ea1272737e0]
 kind = "plain"
 src = "The saved credential can't be used: {e}"
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.113f07645f1499d2]
 kind = "plain"
@@ -2143,6 +2154,16 @@ kind = "plain"
 src = "Import Xshell sessions (.xsh or Sessions folder)"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.150741a5e806ec1d]
+kind = "plain"
+src = "Accept and continue"
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
+
+[msg.15107f53cb8f100c]
+kind = "plain"
+src = "gateway port"
+files = ["apps/desktop/src/session_editor/gateway.rs"]
+
 [msg.15120b8e1ac02678]
 kind = "plain"
 src = "Save output as HTML…"
@@ -2361,6 +2382,11 @@ kind = "plain"
 ctx = "panel title"
 src = "Snippets"
 files = ["apps/desktop/src/sidebar_history.rs"]
+
+[msg.1708cec298276e38]
+kind = "plain"
+src = "The policy of the gateway says so. Its administrator can change it."
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.17149b7f1616e4c6]
 kind = "plain"
@@ -4215,6 +4241,11 @@ ctx = "setting search words"
 src = "ctrl+c, copy, interrupt, selection, clipboard, windows terminal, shortcut, keyboard"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.27772eb29a873fb1]
+kind = "plain"
+src = "The gateway's address, port or user name can't be used."
+files = ["apps/desktop/src/rdp_view/gateway.rs", "apps/desktop/src/remote_desktop.rs", "apps/desktop/src/session_editor/gateway.rs"]
+
 [msg.278196bc38c37fa0]
 kind = "plain"
 src = "A new folder that only this login can open. MyXterm doesn't delete it."
@@ -4412,6 +4443,11 @@ src_one = "{n} session is PROD."
 src_other = "{n} sessions are PROD."
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.28f41c0088eb05cd]
+kind = "plain"
+src = "The gateway needs a user name and a password. Nothing was sent."
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
+
 [msg.2900e105062d054f]
 kind = "plain"
 src = "App setting (new file)"
@@ -4551,6 +4587,12 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "sudo is being asked for Files as root. Until that is done, nothing you type in the terminal is sent."
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.2a4fdc54b625a9e0]
+kind = "plain"
+ctx = "session field"
+src = "Same password for the gateway"
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.2a5359ee2e20ed74]
 kind = "plain"
@@ -5638,6 +5680,11 @@ files = ["apps/desktop/src/file_conn.rs"]
 kind = "safety"
 src = "opens as PROD: its tunnel session is PROD"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.34dc3fe62215a1df]
+kind = "plain"
+src = "Through a Remote Desktop Gateway"
+files = ["apps/desktop/src/session_editor/gateway.rs"]
 
 [msg.34e3a10ca3a5917e]
 kind = "safety"
@@ -7459,6 +7506,11 @@ src_one = "{n} backup file is damaged or from a newer MyXterm, and isn't listed.
 src_other = "{n} backup files are damaged or from a newer MyXterm, and aren't listed."
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.45e69e2920ea37e0]
+kind = "plain"
+src = "Type the gateway's address."
+files = ["apps/desktop/src/session_editor/gateway.rs"]
+
 [msg.45ecce19789c1703]
 kind = "safety"
 src = "known_hosts marks the key this host presented as @revoked. This can mean an attack. Verify with the host owner."
@@ -7743,6 +7795,11 @@ files = ["apps/desktop/src/who_view.rs"]
 kind = "plain"
 src = "The remote computer doesn't accept shared folders. Its administrator may have switched drive redirection off."
 files = ["apps/desktop/src/rdp_shares.rs"]
+
+[msg.47d1c6da02b44754]
+kind = "safety"
+src = "the computer's password is sent to the gateway too"
+files = ["apps/desktop/src/session_editor/gateway.rs"]
 
 [msg.47d9fd3971948710]
 kind = "plain"
@@ -8051,7 +8108,7 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 [msg.4a3b5ba6b1c8298e]
 kind = "plain"
 src = "the saved password isn't valid text"
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.4a7160110e3bd158]
 kind = "plain"
@@ -8151,6 +8208,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "safety"
 src = "PROD: the remote stays signed in while you are away. Lock your own computer when you leave it."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.4b84ffc75af1a740]
+kind = "safety"
+src = "If you trust it, the password for the gateway will be sent there. Compare the fingerprint with the one the gateway's administrator sees."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.4b92fddcb955f25d]
 kind = "plain"
@@ -8436,6 +8498,12 @@ kind = "plain"
 src = "No password was stored: {e}"
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.4dc3b5fc5594864f]
+kind = "plain"
+ctx = "session field"
+src = "Remote Desktop Gateway"
+files = ["apps/desktop/src/sync_page.rs"]
+
 [msg.4dc9b597a587463b]
 kind = "plain"
 ctx = "drive kind"
@@ -8709,6 +8777,11 @@ ctx = "permissions"
 src = "Others"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.508051a99660f818]
+kind = "plain"
+src = "Sign in to the gateway as the same user as on the computer"
+files = ["apps/desktop/src/session_editor/gateway.rs"]
+
 [msg.50d25db99c9c50ac]
 kind = "plain"
 ctx = "toast action"
@@ -8807,6 +8880,11 @@ ctx = "agents page"
 src = "Copied"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.51bf0b24277ad08b]
+kind = "plain"
+src = "MyXterm can't tell Remmina or FreeRDP about the session's Remote Desktop Gateway. Open it in a MyXterm tab."
+files = ["apps/desktop/src/remote_desktop.rs"]
+
 [msg.51dfe1f2c80176a6]
 kind = "plain"
 src = "Line times in this pane"
@@ -8817,6 +8895,11 @@ kind = "plain"
 ctx = "sync: this computer adds"
 src = "a saved password or key"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.51e7a0e666c98763]
+kind = "plain"
+src = "The gateway doesn't allow shared folders"
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.51f89a009d0bc78b]
 kind = "plain"
@@ -9301,6 +9384,11 @@ files = ["apps/desktop/src/settings_nav.rs"]
 kind = "plain"
 src = """Files as root needs the built-in SSH engine: tick "Built-in SSH engine" in this session's Advanced SSH settings and connect again."""
 files = ["apps/desktop/src/root_panel.rs"]
+
+[msg.55f3ea0ad74d2666]
+kind = "plain"
+src = "ends after {m} min without input"
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.55ffe02fe4b607ea]
 kind = "plain"
@@ -9825,7 +9913,7 @@ files = ["apps/desktop/src/root_panel.rs"]
 [msg.5a882a9ff8e68b47]
 kind = "plain"
 src = 'User name (DOMAIN\user or user@domain)'
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs", "apps/desktop/src/session_editor/gateway.rs"]
 
 [msg.5a90375e6a4b1bf1]
 kind = "plain"
@@ -10838,7 +10926,7 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 ctx = "sign-in card"
 src = "Password"
-files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.63f4aedce3f98a52]
 kind = "plain"
@@ -11446,6 +11534,11 @@ kind = "plain"
 src = "size verified (no checksum: {why})"
 files = ["apps/desktop/src/file_conn.rs"]
 
+[msg.69a63e1c7e79be7b]
+kind = "plain"
+src = "Gateway *"
+files = ["apps/desktop/src/session_editor/gateway.rs"]
+
 [msg.69bd600675834f64]
 kind = "safety"
 src = "The setup key is kept in your system's keyring. This computer then holds both the password and the second factor. While the keyring is unlocked, any program that runs under your account can read the key there, copy it and make codes for years, with no press and no trace."
@@ -11820,6 +11913,12 @@ src_one = "{n} signing in"
 src_other = "{n} signing in"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.6ddff3f6036c40a6]
+kind = "safety"
+ctx = "card title"
+src = "Untrusted certificate of the gateway"
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.6de0497db752f2f0]
 kind = "plain"
 src = "Nothing here matches the search."
@@ -12188,11 +12287,6 @@ ctx = "hosts page group"
 src = "Favorites"
 files = ["apps/desktop/src/workspace.rs"]
 
-[msg.716555531dda1aba]
-kind = "safety"
-src = "If the server's certificate was replaced on purpose, remove the line “rdp {address}” from {file} and connect again."
-files = ["apps/desktop/src/rdp_view.rs"]
-
 [msg.716adfb3045cf3e0]
 kind = "safety"
 src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
@@ -12245,6 +12339,11 @@ files = ["apps/desktop/src/about.rs"]
 kind = "plain"
 src = "Ask for credentials on connect"
 files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sync_page.rs"]
+
+[msg.71e7a4acc070f3b6]
+kind = "plain"
+src = "The gateway rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password."
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.7204004f0aa6a786]
 kind = "plain"
@@ -12329,6 +12428,11 @@ kind = "button"
 ctx = "session tree"
 src = "Cancel"
 files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/sidebar_tree.rs"]
+
+[msg.72f89cf81482e2e0]
+kind = "plain"
+src = "The gateway doesn't allow the clipboard"
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.730efeea3378e42f]
 kind = "plain"
@@ -12826,7 +12930,7 @@ files = ["apps/desktop/src/snippet_sheet.rs"]
 kind = "plain"
 ctx = "session editor"
 src = "Port"
-files = ["apps/desktop/src/session_editor.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/session_editor/gateway.rs"]
 
 [msg.76df0ed838b7ff8c]
 kind = "plain"
@@ -15403,6 +15507,11 @@ kind = "plain"
 src = "name isn't valid text"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.9040cfa56801b556]
+kind = "plain"
+src = "The gateway ends a session in which nothing was typed or clicked for that long. The session's own keep-alive is off for that reason."
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
+
 [msg.9049eaa5e3ea618f]
 kind = "plain"
 src = "Backup history"
@@ -15566,6 +15675,11 @@ ctx = "tab title setting"
 src = "Session name"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.918430ca8e735744]
+kind = "safety"
+src = "The saved password isn't meant for the gateway {gateway}: nothing was sent. Type the password, or add the gateway to the hosts of that credential in Credentials."
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
+
 [msg.918776449cd24cc5]
 kind = "safety"
 src = "Nothing was sent: this pane is watch only. To unlock,"
@@ -15657,6 +15771,12 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Requests from this agent on this host appear here."
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.9266bd4a0a525114]
+kind = "plain"
+ctx = "sync: this computer adds"
+src = "a saved gateway password"
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.92a49cf2a54738b9]
 kind = "plain"
@@ -16244,6 +16364,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Agent forwarding"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.988956e523e4dcd1]
+kind = "safety"
+src = "The certificate of {address} is not the one you trusted. MyXterm stopped: your password wasn't sent to it."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.98996e922920e695]
 kind = "plain"
@@ -16918,7 +17043,7 @@ files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 [msg.9ed91b2956c09b59]
 kind = "plain"
 src = "Remember this password in the {store} (after a successful sign-in)"
-files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.9ee756e8ce5cdfb8]
 kind = "plain"
@@ -17114,6 +17239,11 @@ kind = "plain"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: it can't sign in by itself. Press R."
 files = ["apps/desktop/src/auto_reconnect.rs"]
+
+[msg.a08a1c518bb9d3fa]
+kind = "plain"
+src = "The RDP engine doesn't take the answer."
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.a08f06de8c3f93ee]
 kind = "safety"
@@ -18154,7 +18284,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.a9b5a1f38bcd3c80]
 kind = "safety"
 src = "If the server's certificate was replaced on purpose, remove the line “{line}” from {file} and connect again."
-files = ["apps/desktop/src/ftp_card.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs"]
 
 [msg.a9ba54540b26f87d]
 kind = "plain"
@@ -18748,6 +18878,11 @@ kind = "safety"
 src = "The secret isn't sent, but files and names cross the network in clear text (http)."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.af212913816e9e38]
+kind = "safety"
+src = "MyXterm hasn't signed in to this computer through this gateway yet, so the saved password isn't used unless you tick it."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.af289de333d45a53]
 kind = "plain"
 src = "Offline mode"
@@ -19096,6 +19231,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "A pane is now narrower than 80 columns: wide output (tables, show commands) may wrap."
 files = ["apps/desktop/src/pane_split.rs"]
+
+[msg.b1da61a851420c12]
+kind = "plain"
+src = "Computer {host}"
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.b1e2739fee8ee37e]
 kind = "plain"
@@ -19948,7 +20088,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.ba51e0e203749e40]
 kind = "plain"
 src = "the session no longer exists"
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.ba534d93bff0ec08]
 kind = "plain"
@@ -20291,6 +20431,11 @@ ctx = "commander transfers"
 src = "Cancel transfer"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.bd1ce9d73b228a3f]
+kind = "plain"
+src = "User name on the gateway"
+files = ["apps/desktop/src/session_editor/gateway.rs"]
+
 [msg.bd225f7df7b9d8e4]
 kind = "plain"
 src = "An installed MobaXterm keeps its saved passwords in the Windows registry. Run this command on that computer, then choose the file it writes. The file contains the passwords, encrypted with your master password."
@@ -20475,6 +20620,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = "Line {line} loses this name and stays for {names}: {key}"
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.bf0fea75bac8d661]
+kind = "plain"
+src = "it has an SSH tunnel and a Remote Desktop Gateway, and only one of them can be used"
+files = ["apps/desktop/src/remote_desktop.rs"]
 
 [msg.bf130cff3c6de604]
 kind = "plain"
@@ -20892,6 +21042,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Nothing yet. Messages that went away by themselves are kept here until MyXterm quits."
 files = ["apps/desktop/src/notices.rs"]
+
+[msg.c260da1636dbfb8d]
+kind = "plain"
+src = "Choose one way to the computer: a Remote Desktop Gateway or an SSH tunnel."
+files = ["apps/desktop/src/session_editor/gateway.rs"]
 
 [msg.c26613d6e311f855]
 kind = "plain"
@@ -21374,6 +21529,11 @@ files = ["apps/desktop/src/auto_reconnect.rs"]
 kind = "plain"
 src = "environment variables: `{name}` isn't NAME=value with a name of letters, digits and _"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.c69385296a64a123]
+kind = "safety"
+src = "This user name and password go to two places: first to the gateway {gateway}, then to {host}. Each gets them only after its certificate is verified."
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.c697527976d40c60]
 kind = "plain"
@@ -22223,6 +22383,11 @@ ctx = "connection step"
 src = "shell"
 files = ["apps/desktop/src/conn_details.rs"]
 
+[msg.cec34c844881f0ea]
+kind = "plain"
+src = "{gateway} shows this message before it connects you. MyXterm didn't write it:"
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
+
 [msg.ceed8731521157ab]
 kind = "plain"
 ctx = "setting search words"
@@ -22555,7 +22720,7 @@ files = ["apps/desktop/src/main.rs"]
 [msg.d142cad0837bfccf]
 kind = "plain"
 src = "The password is longer than {max} bytes, which MyXterm doesn't send (it would be cut). Nothing was sent."
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.d14d7dd17d4fe5f7]
 kind = "plain"
@@ -22886,6 +23051,11 @@ ctx = "setting search words"
 src = "password, keychain, credential manager, secrets, vault, portable"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.d423994565a6bc21]
+kind = "plain"
+src = "The gateway has to accept a user name and a password (NTLM) over WebSocket. Gateways that need Kerberos, a smart card, Microsoft Entra ID or a second factor don't work. The password is asked in the tab."
+files = ["apps/desktop/src/session_editor/gateway.rs"]
+
 [msg.d427cb0b9b953367]
 kind = "plain"
 src = "A different host key was presented. Revoke this grant, connect in a normal tab to check the new key, and grant again."
@@ -23068,6 +23238,11 @@ kind = "plain"
 src_one = "{n} local shell or serial session stays on this computer only."
 src_other = "{n} local shells and serial sessions stay on this computer only."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.d56d6135dc6429ba]
+kind = "plain"
+src = "the session goes through another gateway now"
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.d570c94929e82bee]
 kind = "plain"
@@ -23291,7 +23466,7 @@ files = ["apps/desktop/src/external_tools.rs"]
 [msg.d754a00e50662962]
 kind = "plain"
 src = "Use the saved credential “{label}”"
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.d75b9dc5861eb373]
 kind = "plain"
@@ -24236,7 +24411,7 @@ files = ["apps/desktop/src/file_conn.rs"]
 [msg.e0946eeccf653de0]
 kind = "plain"
 src = "Update the saved password “{label}” in the {store} (after a successful sign-in)"
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.e09a1925c29fde08]
 kind = "plain"
@@ -25252,6 +25427,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "Write what every new terminal pane receives to a file. Pane → Start or stop logging works any time."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.e8df92156093c4b9]
+kind = "safety"
+src = "This password goes only to the gateway, after its certificate is verified."
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.e8ea4c87a622069d]
 kind = "safety"
@@ -26839,7 +27019,7 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "button"
 ctx = "card button"
 src = "Cancel"
-files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/folders.rs", "apps/desktop/src/vnc_view.rs"]
+files = ["apps/desktop/src/ftp_card.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/folders.rs", "apps/desktop/src/rdp_view/gateway.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.f7365649ebaefe2f]
 kind = "plain"
@@ -27057,6 +27237,11 @@ ctx = "tab menu"
 src = "{label} · failed: {e}"
 files = ["apps/desktop/src/session_forwards.rs"]
 
+[msg.f8d406618f2a81c9]
+kind = "plain"
+src = "Message from the gateway"
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
+
 [msg.f8e24fc872c4d898]
 kind = "plain"
 src = "Left out, can't be read (a letter outside English, or another master password): {names}"
@@ -27072,6 +27257,11 @@ kind = "plain"
 ctx = "shell list"
 src = "Another shell"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.f90733f048657acc]
+kind = "safety"
+src = "This computer doesn't trust the certificate {address} presented. Your password wasn't sent to it."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.f907a0d2d6a01dbe]
 kind = "plain"
@@ -27669,6 +27859,12 @@ ctx = "highlight rule"
 src = "Add"
 files = ["apps/desktop/src/own_rules.rs"]
 
+[msg.fe312f6ef59bb892]
+kind = "plain"
+ctx = "session field"
+src = "Gateway user"
+files = ["apps/desktop/src/sync_page.rs"]
+
 [msg.fe3ef5247d8b3a28]
 kind = "plain"
 src = "no valid address"
@@ -27786,6 +27982,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "saved sessions are unavailable"
 files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/workspace.rs"]
+
+[msg.ff2f6727114bb939]
+kind = "plain"
+src = "Remote Desktop Gateway {gateway}"
+files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.ff4185a67045a2d3]
 kind = "button"
