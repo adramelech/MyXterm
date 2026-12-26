@@ -269,7 +269,7 @@ impl Render for LinesSheet {
                     Workspace::button(
                         "lines-close",
                         "",
-                        tr!(button, ctx = "typing keys", "Close"),
+                        tr!(ctx = "port lines", "Close"),
                         false,
                     )
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed))),

@@ -684,7 +684,7 @@ impl Workspace {
                             Self::button_kind(
                                 ("backup-restore", i),
                                 "",
-                                tr!(button, ctx = "backups", "Restore…"),
+                                tr!(ctx = "backups", "Restore…"),
                                 ButtonKind::Ghost,
                             )
                             .debug_selector(move || format!("backup-restore-{i}"))
@@ -727,15 +727,15 @@ impl Workspace {
             .flex_wrap()
             .gap_2()
             .child(
-                button("backup-now", tr!(button, "Back up now"))
+                button("backup-now", tr!("Back up now"))
                     .on_click(cx.listener(|ws, _, _, cx| ws.back_up_now(cx))),
             )
             .child(
-                button("backup-export", tr!(button, "Export backup…"))
+                button("backup-export", tr!("Export backup…"))
                     .on_click(cx.listener(|ws, _, _, cx| ws.export_backup(cx))),
             )
             .child(
-                button("backup-file", tr!(button, "Restore from a file…"))
+                button("backup-file", tr!("Restore from a file…"))
                     .on_click(cx.listener(|ws, _, _, cx| ws.restore_from_file(cx))),
             );
         let foot = div()
@@ -824,7 +824,7 @@ impl Workspace {
                 Self::button_kind(
                     "rescue-restore",
                     "",
-                    tr!(button, ctx = "backups", "Restore…"),
+                    tr!(ctx = "backups", "Restore…"),
                     ButtonKind::Secondary,
                 )
                 .debug_selector(|| "rescue-restore".into())

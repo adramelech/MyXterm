@@ -2993,7 +2993,7 @@ impl CommanderView {
                                     crate::workspace::Workspace::button_kind(
                                         "cmd-reconnect",
                                         "refresh",
-                                        tr!(button, ctx = "commander", "Reconnect"),
+                                        tr!(ctx = "commander", "Reconnect"),
                                         crate::workspace::ButtonKind::Secondary,
                                     )
                                     .tooltip(tip(

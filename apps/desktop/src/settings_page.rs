@@ -2228,14 +2228,11 @@ impl Workspace {
                     .items_center()
                     .gap_2()
                     .child(
-                        Self::button(
-                            "own-highlighting",
-                            "",
-                            tr!(button, "Your own words…"),
-                            false,
-                        )
-                        .debug_selector(|| "own-highlighting".into())
-                        .on_click(cx.listener(|ws, _, window, cx| ws.open_own_rules(window, cx))),
+                        Self::button("own-highlighting", "", tr!("Your own words…"), false)
+                            .debug_selector(|| "own-highlighting".into())
+                            .on_click(
+                                cx.listener(|ws, _, window, cx| ws.open_own_rules(window, cx)),
+                            ),
                     )
                     .child(switch)
                     .into_any_element()
@@ -3347,9 +3344,9 @@ impl Workspace {
                                             cx.notify();
                                         }))
                                         .child(if whole {
-                                            tr!(button, ctx = "setting help", "Less")
+                                            tr!(ctx = "setting help", "Less")
                                         } else {
-                                            tr!(button, ctx = "setting help", "More")
+                                            tr!(ctx = "setting help", "More")
                                         }),
                                 )
                             }),

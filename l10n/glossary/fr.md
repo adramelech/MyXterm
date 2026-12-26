@@ -164,7 +164,7 @@ Only pages that were actually opened (plain text, .po, .resw, .json, HTML or PDF
 | turn on / enable | activer |  | Konsole, GNOME-T, Remmina, FileZilla, WT, VSC |  |
 | turn off / disable | désactiver |  | Konsole, Remmina, FileZilla, WT |  |
 | on / off (state) | activé / désactivé |  | Remmina, MS-Learn |  |
-| retry | relancer | réessayer |  | Retry button; Try again = Réessayer (two buttons in one file cannot read the same). |
+| retry | réessayer | relancer |  | Retry and Try again are the same button: Réessayer. |
 | try again | réessayer |  | VSC |  |
 | reset | réinitialiser |  | Konsole, GNOME-T, Remmina, FileZilla, WT |  |
 | revert | revenir en arrière | annuler les modifications |  | Update rollback. |

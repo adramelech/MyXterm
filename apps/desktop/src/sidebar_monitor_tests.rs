@@ -401,3 +401,27 @@ fn door_child(cx: &mut TestAppContext) {
     }
     assert_eq!(shown(&ws, cx).0, "ops@db.example.test", "the host in front");
 }
+
+#[test]
+fn the_scroll_bar_has_its_own_room_beside_the_figures() {
+    in_profile(&format!("{CHILD}low_child"));
+}
+
+/// BUG-271: in a low sidebar the bar lay over the ends of the figures, which stand at the right edge.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by the_scroll_bar_has_its_own_room_beside_the_figures"]
+fn low_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 2);
+    cx.simulate_resize(gpui::size(px(1024.0), px(420.0)));
+    let (_, _host) = tab(&ws, "one", None, cx);
+    ws.update(cx, |ws, cx| ws.toggle_side_panel(Side::Monitor, cx));
+    cx.run_until_parked();
+    click("monitor-start", cx);
+    pass(6, cx);
+    let scrolls = ws.read_with(cx, |ws, _| ws.monitor.scroll.max_offset().y);
+    assert!(scrolls > px(0.0), "the panel is low enough to scroll");
+    let body = cx.debug_bounds("side-monitor-body").expect("the panel");
+    let figure = cx.debug_bounds("monitor-figure-Load").expect("a figure");
+    let room = body.right() - figure.right();
+    assert!(room >= px(crate::page_scroll::ROOM), "{room:?}");
+}

@@ -1204,7 +1204,7 @@ impl TunnelsView {
                     Workspace::button(
                         "t-cancel",
                         "close",
-                        tr!(button, ctx = "tunnel form", "Cancel"),
+                        tr!(ctx = "tunnel form", "Cancel"),
                         false,
                     )
                     .on_click(cx.listener(|this, _, window, cx| {
@@ -1214,7 +1214,7 @@ impl TunnelsView {
                     })),
                 )
                 .child(
-                    Workspace::button("t-save", "check", tr!(button, "Save tunnel"), true)
+                    Workspace::button("t-save", "check", tr!("Save tunnel"), true)
                         .on_click(cx.listener(|this, _, window, cx| this.save(window, cx))),
                 ),
         )
@@ -1260,7 +1260,7 @@ impl Render for TunnelsView {
                     "link",
                     tr!("No tunnels yet"),
                     tr!("Forward a remote port to this computer (e.g. a database or a web console behind a bastion), or run a SOCKS proxy."),
-                    Workspace::button("t-new-empty", "plus", tr!(button, ctx = "tunnels page", "New tunnel"), true)
+                    Workspace::button("t-new-empty", "plus", tr!(ctx = "tunnels page", "New tunnel"), true)
                                     .on_click(cx.listener(|this, _, window, cx| this.open_form(None, window, cx))),
                 ))
             }
@@ -1366,7 +1366,7 @@ impl Render for TunnelsView {
                                             Workspace::button(
                                                 "t-open",
                                                 "globe",
-                                                tr!(button, ctx = "tunnels", "Open"),
+                                                tr!(ctx = "tunnels", "Open"),
                                                 false,
                                             )
                                             .id(("open", i))
@@ -1381,7 +1381,7 @@ impl Render for TunnelsView {
                                             "t-run",
                                             if active { "close" } else { "plug" },
                                             match &state {
-                                                _ if active => tr!(button, ctx = "tunnels", "Stop"),
+                                                _ if active => tr!(ctx = "tunnels", "Stop"),
                                                 _ if self.armed.as_ref().is_some_and(|(a, at)| {
                                                     *a == t.id && at.elapsed() < ARM_MAX
                                                 }) =>
@@ -1391,8 +1391,8 @@ impl Render for TunnelsView {
                                                 State::Waiting {
                                                     wait: Wait::SignIn | Wait::HostKey,
                                                     ..
-                                                } => tr!(button, ctx = "tunnels", "Sign in"),
-                                                _ => tr!(button, ctx = "tunnels", "Start"),
+                                                } => tr!(ctx = "tunnels", "Sign in"),
+                                                _ => tr!(ctx = "tunnels", "Start"),
                                             },
                                             !active,
                                         )
@@ -1408,7 +1408,7 @@ impl Render for TunnelsView {
                                         Workspace::button(
                                             "t-edit",
                                             "gear",
-                                            tr!(button, ctx = "tunnels", "Edit"),
+                                            tr!(ctx = "tunnels", "Edit"),
                                             false,
                                         )
                                         .id(("edit", i))
@@ -1571,7 +1571,7 @@ impl Render for TunnelsView {
                                     && self.store.as_ref().is_ok_and(|st| !st.tunnels().is_empty()),
                                 |d| {
                                 d.child(
-                                    Workspace::button("t-new", "plus", tr!(button, ctx = "tunnels page", "New tunnel"), true)
+                                    Workspace::button("t-new", "plus", tr!(ctx = "tunnels page", "New tunnel"), true)
                                         .on_click(cx.listener(|this, _, window, cx| this.open_form(None, window, cx))),
                                 )
                             }),

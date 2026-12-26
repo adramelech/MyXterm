@@ -426,17 +426,14 @@ impl Workspace {
             .flex()
             .flex_wrap()
             .child(
-                button(
-                    "snippets-new",
-                    tr!(button, ctx = "snippets", "New\u{2026}"),
-                    true,
-                )
-                .on_click(cx.listener(|ws, _, window, cx| ws.edit_snippet(None, "", window, cx))),
+                button("snippets-new", tr!(ctx = "snippets", "New\u{2026}"), true).on_click(
+                    cx.listener(|ws, _, window, cx| ws.edit_snippet(None, "", window, cx)),
+                ),
             )
             .child(
                 button(
                     "snippets-edit",
-                    tr!(button, ctx = "snippets", "Edit\u{2026}"),
+                    tr!(ctx = "snippets", "Edit\u{2026}"),
                     chosen.is_some(),
                 )
                 .on_click(cx.listener(move |ws, _, window, cx| {
@@ -448,7 +445,7 @@ impl Workspace {
             .child(
                 button(
                     "snippets-run-on",
-                    tr!(button, ctx = "snippets", "Run on hosts\u{2026}"),
+                    tr!(ctx = "snippets", "Run on hosts\u{2026}"),
                     chosen.is_some(),
                 )
                 .on_click(cx.listener(move |ws, _, window, cx| {

@@ -1486,7 +1486,7 @@ impl WebTab {
                     )))
                     .child(
                         row()
-                            .child(btn("web-card-stay", tr!(ctx = "web", "Stay").into(), ButtonKind::Secondary, false, f_cancel, cx))
+                            .child(btn("web-card-stay", tr!(button, ctx = "leaving HTTPS", "Stay").into(), ButtonKind::Secondary, false, f_cancel, cx))
                             .child(btn("web-card-open", tr!(safety, "Continue over HTTP").into(), ButtonKind::Secondary, true, f_ok, cx)),
                     ),
             ),
@@ -1596,7 +1596,7 @@ impl WebTab {
                             // No default button (UI_SPEC §5): the keyboard comes to Cancel, Enter acts only on the
                             // focused button.
                             row()
-                                .child(btn("web-card-cancel", tr!(ctx = "web", "Cancel").into(), ButtonKind::Secondary, false, f_cancel, cx))
+                                .child(btn("web-card-cancel", tr!(button, ctx = "web certificate", "Cancel").into(), ButtonKind::Secondary, false, f_cancel, cx))
                                 .when(accept, |r| {
                                     r.child(btn(
                                         "web-card-trust",
@@ -1620,7 +1620,7 @@ impl WebTab {
                     .child(
                         row()
                             .child(btn("web-card-cancel", tr!(ctx = "web", "Dismiss").into(), ButtonKind::Secondary, false, f_cancel, cx))
-                            .child(btn("web-card-retry", tr!(button, ctx = "web", "Retry").into(), ButtonKind::Secondary, true, f_ok, cx)),
+                            .child(btn("web-card-retry", tr!(ctx = "web", "Retry").into(), ButtonKind::Secondary, true, f_ok, cx)),
                     ),
             ),
             Card::Crashed => frame(
@@ -1633,7 +1633,7 @@ impl WebTab {
                     .child(
                         row()
                             .child(btn("web-card-cancel", tr!(ctx = "web", "Dismiss").into(), ButtonKind::Secondary, false, f_cancel, cx))
-                            .child(btn("web-card-retry", tr!(button, ctx = "web", "Retry").into(), ButtonKind::Secondary, true, f_ok, cx)),
+                            .child(btn("web-card-retry", tr!(ctx = "web", "Retry").into(), ButtonKind::Secondary, true, f_ok, cx)),
                     ),
             ),
             Card::Repost => frame(

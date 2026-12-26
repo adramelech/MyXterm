@@ -508,7 +508,11 @@ impl Workspace {
                 }
                 body.push(self.monitor_button(
                     "monitor-start",
-                    tr!(button, ctx = "host monitor", "Start"),
+                    if host.prod {
+                        tr!(button, ctx = "host monitor on PROD", "Start")
+                    } else {
+                        tr!(ctx = "host monitor", "Start")
+                    },
                     &host,
                     cx,
                 ));
@@ -520,7 +524,7 @@ impl Workspace {
                 if retry {
                     body.push(self.monitor_button(
                         "monitor-retry",
-                        tr!(button, ctx = "host monitor", "Try again"),
+                        tr!(ctx = "host monitor", "Try again"),
                         &host,
                         cx,
                     ));
@@ -558,7 +562,7 @@ impl Workspace {
                             Self::button_kind(
                                 "monitor-stop",
                                 "",
-                                tr!(button, ctx = "host monitor", "Stop"),
+                                tr!(ctx = "host monitor", "Stop"),
                                 ButtonKind::Ghost,
                             )
                             .h(px(24.0))
@@ -585,7 +589,9 @@ impl Workspace {
                 .min_h_0()
                 .overflow_y_scroll()
                 .track_scroll(&self.monitor.scroll)
-                .px_1()
+                .pl_1()
+                // The figures stand at the right edge: the bar has its own room beside them.
+                .pr(px(crate::page_scroll::ROOM))
                 .flex()
                 .flex_col()
                 .gap_1()
@@ -651,9 +657,9 @@ impl Workspace {
     fn monitor_bar_button(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let locked = settings_page::Policy::current().lock_of(super::status_monitor::SETTING);
         let label = if self.monitor_bar {
-            tr!(button, ctx = "host monitor", "Hide from the status bar")
+            tr!(ctx = "host monitor", "Hide from the status bar")
         } else {
-            tr!(button, ctx = "host monitor", "Show in the status bar")
+            tr!(ctx = "host monitor", "Show in the status bar")
         };
         locked.is_none().then(|| {
             Self::button_kind("monitor-in-bar", "", label, ButtonKind::Ghost)
@@ -755,6 +761,8 @@ fn announce(text: impl Into<gpui::SharedString>) -> gpui::AnyElement {
 
 /// One figure: what it is, and its value at the right edge.
 fn line(what: impl Into<gpui::SharedString>, value: String) -> gpui::Div {
+    let what = what.into();
+    let name = what.clone();
     div()
         .flex()
         .items_baseline()
@@ -768,10 +776,11 @@ fn line(what: impl Into<gpui::SharedString>, value: String) -> gpui::Div {
                 // Paths differ at their end.
                 .text_ellipsis_middle()
                 .text_color(c(color::TEXT_SECONDARY))
-                .child(what.into()),
+                .child(what),
         )
         .child(
             div()
+                .debug_selector(move || format!("monitor-figure-{name}"))
                 .flex_none()
                 .whitespace_nowrap()
                 .text_color(c(color::TEXT))

@@ -101,11 +101,11 @@ impl ToastAction {
             ToastAction::LanguageNotNow => tr!(ctx = "toast action", "Not now"),
             ToastAction::LanguageLater => tr!(ctx = "toast action", "Later"),
             ToastAction::RestartNow => tr!(ctx = "toast action", "Restart now"),
-            ToastAction::Undo(_) => tr!(button, ctx = "toast action", "Undo"),
-            ToastAction::UpdateDetails => tr!(button, ctx = "toast action", "Details"),
-            ToastAction::UpdatesOff => tr!(button, ctx = "toast action", "Turn off"),
-            ToastAction::UpdatesOk => tr!(button, ctx = "toast action", "OK"),
-            ToastAction::ShowTab(_) => tr!(button, ctx = "toast action", "Show"),
+            ToastAction::Undo(_) => tr!(ctx = "toast action", "Undo"),
+            ToastAction::UpdateDetails => tr!(ctx = "toast action", "Details"),
+            ToastAction::UpdatesOff => tr!(ctx = "toast action", "Turn off"),
+            ToastAction::UpdatesOk => tr!(ctx = "toast action", "OK"),
+            ToastAction::ShowTab(_) => tr!(ctx = "toast action", "Show"),
         })
     }
 

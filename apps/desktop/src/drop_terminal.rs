@@ -672,7 +672,7 @@ impl Workspace {
                                 .child(command),
                         )
                         .child(
-                            Self::button("drop-copy", "copy", tr!(button, ctx = "drop-down terminal", "Copy command"), false)
+                            Self::button("drop-copy", "copy", tr!(ctx = "drop-down terminal", "Copy command"), false)
                                 .h(px(26.0))
                                 .on_click(cx.listener(move |_, _, _, cx| {
                                     cx.write_to_clipboard(gpui::ClipboardItem::new_string(
@@ -751,7 +751,7 @@ impl Workspace {
                 Self::button(
                     "drop-change",
                     "",
-                    tr!(button, ctx = "drop-down terminal", "Change key\u{2026}"),
+                    tr!(ctx = "drop-down terminal", "Change key\u{2026}"),
                     false,
                 )
                 .debug_selector(|| "drop-change".into())

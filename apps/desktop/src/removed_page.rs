@@ -191,7 +191,7 @@ impl Workspace {
             let restore = Self::button_kind(
                 ("removed-restore", i),
                 "",
-                tr!(button, ctx = "deleted sessions", "Restore"),
+                tr!(ctx = "deleted sessions", "Restore"),
                 ButtonKind::Ghost,
             )
             .debug_selector(move || format!("removed-restore-{i}"));

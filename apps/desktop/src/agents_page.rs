@@ -322,7 +322,7 @@ impl Workspace {
                         Workspace::button_kind(
                             "agents-page-retry",
                             "",
-                            tr!(button, ctx = "agents page", "Try again"),
+                            tr!(ctx = "agents page", "Try again"),
                             ButtonKind::Secondary,
                         )
                         .debug_selector(|| "agents-page-retry".into())
@@ -389,7 +389,7 @@ impl Workspace {
                     Workspace::button_kind(
                         "agents-page-review",
                         "",
-                        tr!(button, ctx = "agents page", "Review…"),
+                        tr!(ctx = "agents page", "Review…"),
                         ButtonKind::Secondary,
                     )
                     .on_click(cx.listener(|ws, _, _, cx| ws.agents_open_review(cx))),
@@ -718,7 +718,7 @@ impl Workspace {
                 Workspace::button_kind(
                     "agents-add-grant",
                     "plus",
-                    tr!(button, ctx = "agents page", "Add grant…"),
+                    tr!(ctx = "agents page", "Add grant…"),
                     ButtonKind::Secondary,
                 )
                 .debug_selector(|| "agents-add-grant".into())
@@ -1010,7 +1010,7 @@ impl Workspace {
                             if self.agents.page.verifying {
                                 tr!("Verifying…")
                             } else {
-                                tr!(button, ctx = "agents page", "Verify chain")
+                                tr!(ctx = "agents page", "Verify chain")
                             },
                             ButtonKind::Secondary,
                         )
@@ -1021,7 +1021,7 @@ impl Workspace {
                         Workspace::button_kind(
                             "agents-audit-recent",
                             "",
-                            tr!(button, ctx = "agents page", "Show recent events"),
+                            tr!(ctx = "agents page", "Show recent events"),
                             ButtonKind::Secondary,
                         )
                         .debug_selector(|| "agents-audit-recent".into())
@@ -1228,7 +1228,7 @@ impl Workspace {
                             gpui::SharedString::from(format!("agents-copy-{id}")),
                             "copy",
                             if copied {
-                                tr!(button, ctx = "agents page", "Copied")
+                                tr!(ctx = "agents page", "Copied")
                             } else {
                                 tr!(ctx = "agents page", "Copy")
                             },

@@ -622,7 +622,7 @@ impl gpui::Render for HistorySheet {
                                 Workspace::button(
                                     "history-pause",
                                     "",
-                                    if paused { tr!(button, "Resume recording") } else { tr!(button, "Pause recording") },
+                                    if paused { tr!("Resume recording") } else { tr!("Pause recording") },
                                     false,
                                 )
                                 .on_click(cx.listener(|this, _, _, cx| {
@@ -640,7 +640,7 @@ impl gpui::Render for HistorySheet {
                                 })),
                             )
                             .child(
-                                Workspace::button("history-clear", "trash", tr!(button, "Clear all"), false)
+                                Workspace::button("history-clear", "trash", tr!("Clear all"), false)
                                     .on_click(cx.listener(|this, _, _, cx| {
                                         cx.default_global::<History>().clear();
                                         this.refilter(cx);
@@ -648,11 +648,11 @@ impl gpui::Render for HistorySheet {
                             )
                             .child(div().flex_1())
                             .child(
-                                Workspace::button("history-close", "", tr!(button, ctx = "command history", "Close"), false)
+                                Workspace::button("history-close", "", tr!(ctx = "command history", "Close"), false)
                                     .on_click(cx.listener(|this, _, _, cx| this.close(None, cx))),
                             )
                             .child(
-                                Workspace::button("history-insert", "", tr!(button, "Insert"), true).on_click(
+                                Workspace::button("history-insert", "", tr!("Insert"), true).on_click(
                                     cx.listener(|this, _, _, cx| this.insert(this.selected, cx)),
                                 ),
                             ),

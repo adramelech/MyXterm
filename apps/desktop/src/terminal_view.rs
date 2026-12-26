@@ -5186,7 +5186,7 @@ impl TerminalView {
                         d.child(
                             crate::workspace::focusable_flat(Self::strip_button(
                                 "note-reconnect",
-                                myxterm_l10n::tr!(button, ctx = "reconnect bar", "Reconnect"),
+                                myxterm_l10n::tr!(ctx = "reconnect bar", "Reconnect"),
                             ))
                             .flex_none()
                             .on_click(cx.listener(
@@ -5198,7 +5198,7 @@ impl TerminalView {
                         d.child(
                             crate::workspace::focusable_flat(Self::strip_button(
                                 "note-start-xquartz",
-                                myxterm_l10n::tr!(button, "Start XQuartz"),
+                                myxterm_l10n::tr!("Start XQuartz"),
                             ))
                             .flex_none()
                             .on_click(cx.listener(
@@ -7412,7 +7412,7 @@ impl TerminalView {
             crate::auto_reconnect::Auto::Held { at } => at.clone(),
             _ => String::new(),
         };
-        let label = myxterm_l10n::tr!(button, ctx = "reconnect bar", "Continue");
+        let label = myxterm_l10n::tr!(ctx = "reconnect bar", "Continue");
         div()
             .id("auto-held-bar")
             .debug_selector(|| "auto-held-bar".into())
@@ -7657,7 +7657,7 @@ impl TerminalView {
             .on_key_down(cx.listener(Self::bar_key))
             // Stop is its own button in the tab order while a try waits (Fable M13: Esc alone is not enough).
             .when(waiting, |d| {
-                let label = myxterm_l10n::tr!(button, ctx = "reconnect bar", "Stop");
+                let label = myxterm_l10n::tr!(ctx = "reconnect bar", "Stop");
                 d.child(
                     crate::workspace::focusable_flat(div().id("rc-auto-stop"))
                         .debug_selector(|| "rc-auto-stop".into())
@@ -7687,7 +7687,7 @@ impl TerminalView {
             })
             .child(button(
                 "rc-reconnect",
-                myxterm_l10n::tr!(button, ctx = "reconnect bar", "Reconnect"),
+                myxterm_l10n::tr!(ctx = "reconnect bar", "Reconnect"),
                 "R",
                 Ask::Reconnect,
                 &self.bar_focus[0],
@@ -7695,7 +7695,7 @@ impl TerminalView {
             ))
             .child(button(
                 "rc-duplicate",
-                myxterm_l10n::tr!(button, "Duplicate as new tab"),
+                myxterm_l10n::tr!("Duplicate as new tab"),
                 "N",
                 Ask::Duplicate,
                 &self.bar_focus[1],
@@ -7703,14 +7703,14 @@ impl TerminalView {
             ))
             .child(button(
                 "rc-close",
-                myxterm_l10n::tr!(button, ctx = "reconnect bar", "Close"),
+                myxterm_l10n::tr!(ctx = "reconnect bar", "Close"),
                 crate::keybinds::label("close-tab"),
                 Ask::Close,
                 &self.bar_focus[2],
                 cx,
             ))
             .when(failed_step.is_some(), |d| {
-                let label = myxterm_l10n::tr!(button, ctx = "reconnect bar", "Details");
+                let label = myxterm_l10n::tr!(ctx = "reconnect bar", "Details");
                 d.child(
                     crate::workspace::focusable_flat(div().id("rc-details"))
                         .debug_selector(|| "rc-details".into())

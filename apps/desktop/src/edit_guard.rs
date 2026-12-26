@@ -847,7 +847,7 @@ impl Workspace {
                             Self::button_kind(
                                 "edit-rule-add",
                                 "plus",
-                                tr!(button, "Editor for a file type"),
+                                tr!("Editor for a file type"),
                                 ButtonKind::Ghost,
                             )
                             .on_click(

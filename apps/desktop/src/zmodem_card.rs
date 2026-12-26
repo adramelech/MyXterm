@@ -607,27 +607,29 @@ impl TerminalView {
                         o => format!("{}  {}  {o:?}\n", f.name, f.size),
                     })
                     .collect();
-                buttons.push(button("zm-copy", tr!(button, "Copy list"), false).on_click(
-                    cx.listener(move |_, _, _, cx| {
-                        cx.write_to_clipboard(ClipboardItem::new_string(report.clone()))
-                    }),
-                ));
+                buttons.push(
+                    button("zm-copy", tr!("Copy list"), false).on_click(cx.listener(
+                        move |_, _, _, cx| {
+                            cx.write_to_clipboard(ClipboardItem::new_string(report.clone()))
+                        },
+                    )),
+                );
                 if s.direction == Direction::Download && ok > 0 {
                     let dir = z.dir.clone();
                     buttons.push(
-                        button("zm-reveal", tr!(button, "Show folder"), false)
+                        button("zm-reveal", tr!("Show folder"), false)
                             .on_click(cx.listener(move |_, _, _, cx| cx.reveal_path(&dir))),
                     );
                 }
                 buttons.push(
-                    button("zm-close", tr!(button, ctx = "zmodem", "Close"), false).on_click(
-                        cx.listener(|v, _, _, cx| {
+                    button("zm-close", tr!(ctx = "zmodem", "Close"), false).on_click(cx.listener(
+                        |v, _, _, cx| {
                             if let Some(z) = &v.zm {
                                 z.pane.dismiss();
                             }
                             cx.notify();
-                        }),
-                    ),
+                        },
+                    )),
                 );
             }
         }

@@ -286,7 +286,7 @@ impl Render for NoticesSheet {
                             .gap_2()
                             .when(!empty, |d| {
                                 d.child(
-                                    Workspace::button("notices-clear", "trash", tr!(button, ctx = "notifications", "Clear all"), false)
+                                    Workspace::button("notices-clear", "trash", tr!(ctx = "notifications", "Clear all"), false)
                                         .on_click(cx.listener(|v, _, _, cx| {
                                             cx.default_global::<Notices>().notes.clear();
                                             v.selected = 0;
@@ -296,7 +296,7 @@ impl Render for NoticesSheet {
                             })
                             .child(div().flex_1())
                             .child(
-                                Workspace::button("notices-close", "", tr!(button, ctx = "notifications", "Close"), false)
+                                Workspace::button("notices-close", "", tr!(ctx = "notifications", "Close"), false)
                                     .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed))),
                             ),
                     )

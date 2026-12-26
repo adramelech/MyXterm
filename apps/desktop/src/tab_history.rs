@@ -308,8 +308,8 @@ impl Workspace {
             .when(on, |d| {
                 d.child(
                     row()
-                        .child(copy("tab-history-zsh", tr!(button, "Copy lines for zsh"), ZSH_LINES, cx))
-                        .child(copy("tab-history-tcsh", tr!(button, "Copy lines for tcsh"), TCSH_LINES, cx)),
+                        .child(copy("tab-history-zsh", tr!("Copy lines for zsh"), ZSH_LINES, cx))
+                        .child(copy("tab-history-tcsh", tr!("Copy lines for tcsh"), TCSH_LINES, cx)),
                 )
             })
             .when_some(problem, |d, text| d.child(note(text, color::ERROR)))

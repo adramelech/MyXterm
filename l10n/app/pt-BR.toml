@@ -1058,6 +1058,12 @@ src = "It has other names (hard links): they keep the old content."
 tgt = "Ele tem outros nomes (hard links): eles ficam com o conteúdo antigo."
 draft = "machine"
 
+[msg.0935e29c8eedc10c]
+ctx = "folder menu"
+src = "Close"
+tgt = "Fechar"
+draft = "machine"
+
 [msg.093af99bf1ab1c81]
 src = "Couldn't start XQuartz: {e}"
 tgt = "Não foi possível iniciar o XQuartz: {e}"
@@ -1724,7 +1730,7 @@ draft = "machine"
 [msg.103c914458efccc7]
 ctx = "transfers"
 src = "Retry"
-tgt = "Tentar de novo"
+tgt = "Tentar novamente"
 draft = "machine"
 
 [msg.104ce8b25a465760]
@@ -1880,6 +1886,12 @@ draft = "machine"
 [msg.11e12ef0540e8574]
 src = "Copy version info"
 tgt = "Copiar informações da versão"
+draft = "machine"
+
+[msg.11eaa5d45c79f14d]
+ctx = "host monitor on PROD"
+src = "Start"
+tgt = "Iniciar"
 draft = "machine"
 
 [msg.11f1702580a6851e]
@@ -2472,6 +2484,12 @@ src = "Files as root isn't for a tab in a container: open a tab on the host itse
 tgt = "“Arquivos como root” não funciona na aba de um contêiner: abra uma aba no próprio host."
 draft = "machine"
 
+[msg.179773a928af60a8]
+ctx = "reset all shortcuts"
+src = "Reset all"
+tgt = "Redefinir tudo"
+draft = "machine"
+
 [msg.179f6b41b91d3b43]
 src = "no such folder"
 tgt = "pasta não encontrada"
@@ -2930,6 +2948,12 @@ draft = "machine"
 [msg.1bc8ddb4b80efc9c]
 src = "MyXterm keeps copies of your settings on this computer. Inside are sessions, folders, tunnels, snippets, workspaces, environment labels and settings; never passwords or keys. A copy is made after the start, before an import, and after changes at most every 30 minutes. The newest 20 stay, and one a day for 30 more days."
 tgt = "O MyXterm guarda cópias das suas configurações neste computador. Elas contêm sessões, pastas, túneis, snippets, espaços de trabalho, rótulos de ambiente e configurações; nunca senhas ou chaves. Uma cópia é feita depois do início, antes de uma importação e, após alterações, no máximo a cada 30 minutos. As 20 mais novas ficam, e uma por dia por mais 30 dias."
+draft = "machine"
+
+[msg.1bc98631bb229646]
+ctx = "session editor question"
+src = "Cancel"
+tgt = "Cancelar"
 draft = "machine"
 
 [msg.1bcf179332ce72bd]
@@ -4094,7 +4118,7 @@ draft = "machine"
 [msg.2501b11548704a85]
 ctx = "web"
 src = "Retry"
-tgt = "Tentar de novo"
+tgt = "Tentar novamente"
 draft = "machine"
 
 [msg.251d826cfc51af06]
@@ -5402,11 +5426,6 @@ src = "No new client id could be made. Try again."
 tgt = "Não foi possível criar um novo id de cliente. Tente de novo."
 draft = "machine"
 
-[msg.31665331155aa595]
-src = "Saving…"
-tgt = "Salvando…"
-draft = "machine"
-
 [msg.316c34e242715fe5]
 src = "Files are shown for SSH sessions. This tab is a local shell: use {manager} for local files."
 tgt = "Os arquivos são exibidos para sessões SSH. Esta aba é um shell local: use {manager} para arquivos locais."
@@ -6587,6 +6606,12 @@ draft = "machine"
 [msg.3cc272a77145159d]
 src = "terminal type: letters, digits and . _ + - only, up to 64, starting with a letter or digit"
 tgt = "tipo de terminal: somente letras, dígitos e . _ + -, até 64, começando com uma letra ou um dígito"
+draft = "machine"
+
+[msg.3cd3583f67a93f14]
+ctx = "sync question"
+src = "Cancel"
+tgt = "Cancelar"
 draft = "machine"
 
 [msg.3cd90cf7eb045488]
@@ -7823,6 +7848,12 @@ src = "sign-in"
 tgt = "login"
 draft = "machine"
 
+[msg.4753673564dbce97]
+ctx = "card button"
+src = "Disconnect"
+tgt = "Desconectar"
+draft = "machine"
+
 [msg.47557e4591ba7184]
 src = "Files aren't available for this tab yet"
 tgt = "Os arquivos ainda não estão disponíveis para esta aba"
@@ -8411,6 +8442,12 @@ src = "This tab uses the system's ssh. MyXterm sees only what ssh prints in the 
 tgt = "Esta aba usa o ssh do sistema. O MyXterm vê apenas o que o ssh mostra no terminal, não suas etapas nem seus tempos."
 draft = "machine"
 
+[msg.4bfed6e8412f5080]
+ctx = "web certificate"
+src = "Cancel"
+tgt = "Cancelar"
+draft = "machine"
+
 [msg.4c00009cf3eb3215]
 src = "{engine}: it failed without a message."
 tgt = "{engine}: falhou sem mensagem."
@@ -8791,6 +8828,12 @@ src = "By this computer's clock the server's certificate is valid only from {dat
 tgt = "Pelo relógio deste computador, o certificado do servidor só é válido a partir de {date}."
 draft = "machine"
 
+[msg.4f5f102199ea398b]
+ctx = "leaving HTTPS"
+src = "Stay"
+tgt = "Ficar"
+draft = "machine"
+
 [msg.4f705ae1ef8bb177]
 src = "Word or phrase, e.g. BGP or customer-7"
 tgt = "Palavra ou frase, ex.: BGP ou cliente-7"
@@ -8960,6 +9003,12 @@ draft = "machine"
 ctx = "group of keyboard shortcuts"
 src = "Sessions sidebar"
 tgt = "Barra lateral de sessões"
+draft = "machine"
+
+[msg.51749cb36b1725cf]
+ctx = "card button"
+src = "Edit session…"
+tgt = "Editar sessão…"
 draft = "machine"
 
 [msg.5186a5f931becf27]
@@ -10542,6 +10591,12 @@ draft = "machine"
 ctx = "external tools"
 src = "Add"
 tgt = "Adicionar"
+draft = "machine"
+
+[msg.5fd76841903d965a]
+ctx = "import question"
+src = "Cancel"
+tgt = "Cancelar"
 draft = "machine"
 
 [msg.5fe90ab9dd73becb]
@@ -12295,6 +12350,12 @@ src = "Changed since you checked it at {time}: it had {bytes} bytes then."
 tgt = "Mudou desde que você o verificou às {time}: tinha {bytes} bytes na época."
 draft = "machine"
 
+[msg.70142b3d506283de]
+ctx = "remote desktop"
+src = "Open in system client"
+tgt = "Abrir no cliente do sistema"
+draft = "machine"
+
 [msg.701e7819b754eb4e]
 src = "The joined panes don't receive multi-input until you include them."
 tgt = "Os painéis juntados não recebem a entrada múltipla até você incluí-los."
@@ -13247,11 +13308,6 @@ tgt_many = "{n} de bytes não são texto. O MyXterm os mostra como códigos."
 tgt_other = "{n} bytes não são texto. O MyXterm os mostra como códigos."
 draft = "machine"
 
-[msg.77fefcedfebfa7a7]
-src = "Save new password"
-tgt = "Salvar nova senha"
-draft = "machine"
-
 [msg.78007c52da4348ee]
 src = "root files"
 tgt = "arquivos de root"
@@ -13944,6 +14000,12 @@ src = "Enter runs the selected button · Tab or arrows choose · Esc cancels."
 tgt = "Enter aciona o botão selecionado · Tab ou setas escolhem · Esc cancela."
 draft = "machine"
 
+[msg.7e0716b718b2702d]
+ctx = "remote desktop"
+src = "Close"
+tgt = "Fechar"
+draft = "machine"
+
 [msg.7e1f3c41fe35e19b]
 src = "{name}: skipped by the remote program (a file with that name exists there?)"
 tgt = "{name}: ignorado pelo programa remoto (já existe um arquivo com esse nome lá?)"
@@ -14543,6 +14605,12 @@ src = "That terminal has ended."
 tgt = "Esse terminal foi encerrado."
 draft = "machine"
 
+[msg.83fbc744e6fa5e35]
+ctx = "edit snippet"
+src = "Save"
+tgt = "Salvar"
+draft = "machine"
+
 [msg.8426d2f886c1481f]
 src = "New session “{name}”"
 tgt = "Nova sessão “{name}”"
@@ -15029,6 +15097,12 @@ draft = "machine"
 [msg.88fbae0b597ce776]
 src = "MyXterm also speaks this language. The translation is a draft that no native speaker has reviewed yet."
 tgt = "O MyXterm também está em português. A tradução é um rascunho que nenhum falante nativo revisou ainda."
+draft = "machine"
+
+[msg.890260ac59c442fe]
+ctx = "reset all shortcuts"
+src = "Cancel"
+tgt = "Cancelar"
 draft = "machine"
 
 [msg.8908dfa609a7139d]
@@ -15594,6 +15668,12 @@ src = "Stop after the first failure"
 tgt = "Parar após a primeira falha"
 draft = "machine"
 
+[msg.8eee0b5bb3c4c488]
+ctx = "replace workspace"
+src = "Cancel"
+tgt = "Cancelar"
+draft = "machine"
+
 [msg.8efcdd252949f415]
 src = "{target} already has an active line with {fp} in ~/.ssh/authorized_keys; nothing was changed."
 tgt = "{target} já tem uma linha ativa com {fp} em ~/.ssh/authorized_keys; nada foi alterado."
@@ -15724,10 +15804,16 @@ src = "Share folders with {host}?"
 tgt = "Compartilhar pastas com {host}?"
 draft = "machine"
 
+[msg.906d851a694ef51f]
+ctx = "port lines"
+src = "Close"
+tgt = "Fechar"
+draft = "machine"
+
 [msg.907a79486fa7a1ce]
 ctx = "host monitor"
 src = "Try again"
-tgt = "Tentar de novo"
+tgt = "Tentar novamente"
 draft = "machine"
 
 [msg.909281be9a32716a]
@@ -16575,6 +16661,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "log, directory, path, location"
 tgt = "log, diretório, caminho, local, directory, path, location"
+draft = "machine"
+
+[msg.98b726d5842280bc]
+ctx = "remote desktop"
+src = "Reconnect"
+tgt = "Reconectar"
 draft = "machine"
 
 [msg.98b72ac415efe99d]
@@ -17509,6 +17601,12 @@ draft = "machine"
 [msg.a0ceea7326d0e096]
 src = "TLS if offered"
 tgt = "TLS se oferecido"
+draft = "machine"
+
+[msg.a0e14fab41488257]
+ctx = "card button"
+src = "Open in system VNC app"
+tgt = "Abrir no aplicativo VNC do sistema"
 draft = "machine"
 
 [msg.a0eb668f741249d6]
@@ -20267,6 +20365,12 @@ src = "Sign-in for tunnel “{name}”"
 tgt = "Login do túnel “{name}”"
 draft = "machine"
 
+[msg.b99f40136fad4931]
+ctx = "connecting card"
+src = "Cancel"
+tgt = "Cancelar"
+draft = "machine"
+
 [msg.b9b1f4e9daa62335]
 src = "No command of this host and no snippet starts like this"
 tgt = "Nenhum comando deste host nem snippet começa assim"
@@ -20340,6 +20444,12 @@ draft = "machine"
 [msg.ba418fa8d16b9033]
 src = "Copied. Paste the lines at the end of ~/.tcshrc, then open a new tab."
 tgt = "Copiado. Cole as linhas no final de ~/.tcshrc e abra uma nova aba."
+draft = "machine"
+
+[msg.ba41a76dea042e52]
+ctx = "edit snippet"
+src = "Cancel"
+tgt = "Cancelar"
 draft = "machine"
 
 [msg.ba445c126a91e47a]
@@ -20590,7 +20700,7 @@ draft = "machine"
 
 [msg.bc2130693a0cf8a1]
 src = "Retry"
-tgt = "Repetir"
+tgt = "Tentar novamente"
 draft = "machine"
 
 [msg.bc2855948583fe9d]
@@ -21835,6 +21945,12 @@ src = "Never only stops the automatic start: Pane › Start or stop logging stil
 tgt = "Nunca só interrompe o início automático: Painel › Iniciar ou parar o registro em log continua funcionando e usa as configurações abaixo."
 draft = "machine"
 
+[msg.c6d8de59e633fdeb]
+ctx = "generate key"
+src = "Cancel"
+tgt = "Cancelar"
+draft = "machine"
+
 [msg.c6fee4293a37e8bf]
 src = "The process in this pane has exited."
 tgt = "O processo neste painel terminou."
@@ -22219,6 +22335,12 @@ draft = "machine"
 [msg.c9f4d158c80c9e01]
 src = "Remove unconfirmed"
 tgt = "Remover não confirmadas"
+draft = "machine"
+
+[msg.ca034bb5cf0546f6]
+ctx = "cold tab question"
+src = "Connect"
+tgt = "Conectar"
 draft = "machine"
 
 [msg.ca05ba663830f35b]
@@ -22994,7 +23116,7 @@ draft = "machine"
 [msg.d11ea9d7b4da808f]
 ctx = "agents page"
 src = "Try again"
-tgt = "Tentar de novo"
+tgt = "Tentar novamente"
 draft = "machine"
 
 [msg.d12b58ce71229f28]
@@ -27811,6 +27933,12 @@ draft = "machine"
 [msg.fa74d5cbc1e6f3b6]
 src = "Remote → local"
 tgt = "Remoto → local"
+draft = "machine"
+
+[msg.fa881a9366b1208e]
+ctx = "one-time code"
+src = "Cancel"
+tgt = "Cancelar"
 draft = "machine"
 
 [msg.fa92d8428b6f7d0d]

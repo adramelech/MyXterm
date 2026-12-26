@@ -46,7 +46,11 @@ Some messages are marked `safety` in `source.toml` (close and paste confirmation
 entry is `reviewed`:
 
 - on a confirmation dialog the draft shows with the English original under it;
-- on the identity strip and on buttons, English shows.
+- on the identity strip and on such a `button`, English shows.
+
+`tr!(button, "…")` is only for a button on such a surface: where a wrong word could make somebody destroy, send, trust,
+overwrite, run, reveal or approve something. All buttons of one question have the same kind, so that a card never shows
+two languages. Every other button (New session, Save, Close, Browse…) is ordinary text: `tr!("…")`.
 
 `reviewed` and `[language] approved_by` are set only by the maintainer (CODEOWNERS; `cargo xtask l10n check
 --untrusted-base` refuses a fork's PR that sets them). The app follows the operating system's language only for an

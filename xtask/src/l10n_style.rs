@@ -125,12 +125,13 @@ pub fn zh_problems(text: &str, search_words: bool) -> Zh {
     z
 }
 
-/// Button glossary: the entries of one language whose English is a core verb and whose kind is `button` must agree.
+/// Button glossary: the entries of one language whose English is a core verb must agree, whatever their kind: most
+/// buttons are ordinary text, and only those on a safety surface have the kind `button`.
 /// The majority translation is the term; each entry that differs and has no `comment` is reported.
 pub fn glossary_problems(entries: &[Entry<'_>]) -> Vec<String> {
     let mut by_verb: BTreeMap<&str, Vec<&Entry<'_>>> = BTreeMap::new();
     for e in entries {
-        if e.kind == "button" && CORE_VERBS.contains(&e.src) && e.tgts.len() == 1 {
+        if CORE_VERBS.contains(&e.src) && e.tgts.len() == 1 {
             by_verb.entry(e.src).or_default().push(e);
         }
     }
@@ -270,14 +271,16 @@ mod tests {
             entry("2", "button", "files card", "Close", "Cerrar"),
             entry("3", "button", "about", "Close", "Salir"),
             entry("4", "button", "x", "Save", "Guardar"),
-            // Not a core verb, not a button: free.
+            // Not a core verb: free.
             entry("5", "button", "x", "Reconnect", "A"),
             entry("6", "button", "y", "Reconnect", "B"),
+            // An ordinary button (kind `plain`) counts too.
             entry("7", "plain", "z", "Close", "Fin"),
         ];
         let p = glossary_problems(&es);
-        assert_eq!(p.len(), 1, "{p:?}");
+        assert_eq!(p.len(), 2, "{p:?}");
         assert!(p[0].starts_with("[msg.3]") && p[0].contains("Salir") && p[0].contains("Cerrar"));
+        assert!(p[1].starts_with("[msg.7]") && p[1].contains("Fin"));
     }
 
     #[test]

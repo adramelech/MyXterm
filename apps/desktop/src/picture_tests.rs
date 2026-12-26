@@ -234,6 +234,28 @@ const PICTURES: &[(&str, Prepare)] = &[
             )
         }
     }),
+    ("import", |ws, w, cx| {
+        ws.menu = None;
+        ws.import_sessions(ImportSource::Other, w, cx)
+    }),
+    ("import-moba", |ws, w, cx| {
+        ws.import_sessions(ImportSource::MobaXterm, w, cx)
+    }),
+    ("files", |ws, w, cx| {
+        ws.tree.confirm = None;
+        let key = super::close_guard_ui_tests::live_tab(ws, "web-1", None, cx);
+        let i = ws.tab_index(key).expect("a tab");
+        let files = crate::files_panel::panel_for_picture(cx);
+        if let Tab::Terminal(t) = &mut ws.tabs[i] {
+            t.pane_mut().files = Some(files);
+            t.pane_mut().dock = Some(true);
+        }
+        ws.files_open = true;
+        ws.activate(i, w, cx)
+    }),
+    ("monitor", |ws, _, cx| {
+        ws.toggle_side_panel(super::sidebar_history::Side::Monitor, cx)
+    }),
 ];
 
 /// Starts itself again with a throw-away profile, so the user's sessions are never drawn.

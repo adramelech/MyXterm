@@ -776,6 +776,7 @@ impl Panel {
                 tr!("Start \u{201c}{name}\u{201d}?", name = name),
                 None,
                 tr!(
+                    button,
                     ctx = "button: {name} is a container",
                     "Start {name}",
                     name = name
@@ -785,6 +786,7 @@ impl Panel {
                 tr!("Stop \u{201c}{name}\u{201d}?", name = name),
                 Some(tr!("Programs that use it lose their connection.")),
                 tr!(
+                    button,
                     ctx = "button: {name} is a container",
                     "Stop {name}",
                     name = name
@@ -794,6 +796,7 @@ impl Panel {
                 tr!("Restart \u{201c}{name}\u{201d}?", name = name),
                 Some(tr!("Programs that use it lose their connection.")),
                 tr!(
+                    button,
                     ctx = "button: {name} is a container",
                     "Restart {name}",
                     name = name

@@ -170,11 +170,11 @@ fn pick_card(
         None => where_to_find(source),
     };
     let alt = if matches!(source, ImportSource::Csv) {
-        Some(tr!(button, "Save a template…"))
+        Some(tr!("Save a template…"))
     } else if file_or_folder(source) && !mixed {
-        Some(tr!(button, "Choose folder…"))
+        Some(tr!("Choose folder…"))
     } else {
-        found.is_some().then(|| tr!(button, "Another file…"))
+        found.is_some().then(|| tr!("Another file…"))
     };
     sidebar_tree::Confirm {
         title: match source {
@@ -184,9 +184,9 @@ fn pick_card(
         lines,
         prod: 0,
         button: if found.is_some() {
-            tr!(button, "Read this file").into()
+            tr!("Read this file").into()
         } else {
-            tr!(button, "Choose file…").into()
+            tr!("Choose file…").into()
         },
         alt: alt.map(Into::into),
         action: sidebar_tree::ConfirmAction::PickImport(source, found),
@@ -720,10 +720,10 @@ impl Workspace {
                 ),
                 lines: summary_lines(&p, &preview),
                 prod: 0,
-                button: tr!(button, "Import {n}", n = n),
+                button: tr!("Import {n}", n = n),
                 alt: p
                     .encoding_line()
-                    .map(|_| tr!(button, "Another encoding").to_string()),
+                    .map(|_| tr!("Another encoding").to_string()),
                 action: sidebar_tree::ConfirmAction::Import(Box::new(p)),
                 at: sidebar_tree::Stop::Cancel,
             },
@@ -924,7 +924,7 @@ impl Workspace {
                     .into(),
                 ],
                 prod: 0,
-                button: tr!(button, "Turn on").into(),
+                button: tr!("Turn on").into(),
                 alt: None,
                 action: sidebar_tree::ConfirmAction::MouseHabits,
                 at: sidebar_tree::Stop::Cancel,
@@ -1332,6 +1332,34 @@ mod start_tests {
         super::hosts_ui_tests::in_profile("workspace::import_view::start_tests::start_child");
     }
 
+    /// BUG-269: no question of an import destroys anything, so none has the red button; and its two or three buttons
+    /// are always in one language.
+    #[test]
+    fn import_questions_look_harmless_and_speak_one_language() {
+        use super::ButtonKind;
+        use myxterm_l10n::{Lang, with_lang};
+        for (source, found, mixed) in [
+            (ImportSource::Other, None, false),
+            (ImportSource::Other, None, true),
+            (ImportSource::Csv, None, false),
+            (ImportSource::MobaXterm, Some("MobaXterm.ini".into()), false),
+        ] {
+            let card = || {
+                let c = pick_card(source, found.clone(), mixed);
+                let kind = c.action.ok_kind();
+                assert!(kind == ButtonKind::Primary, "{}", c.button);
+                (c.button, c.alt, c.action.cancel_label())
+            };
+            let (ok, alt, cancel) = card();
+            for lang in Lang::SHIPPED.into_iter().filter(|l| *l != Lang::En) {
+                let there = with_lang(lang, card);
+                assert_ne!(there.0, ok, "{lang:?}");
+                assert!(alt.is_none() || there.1 != alt, "{lang:?}");
+                assert_ne!(there.2, cancel, "{lang:?}");
+            }
+        }
+    }
+
     /// The first card saves nothing; after the import the mouse question comes, changes nothing on Cancel, sets both
     /// habits on Turn on, and isn't asked again once they are set.
     #[gpui::test]
@@ -1368,6 +1396,23 @@ mod start_tests {
         assert_eq!(at(cx), Some(Stop::Alt));
         cx.simulate_keystrokes("escape");
         assert_eq!(at(cx), None);
+        // The longest question in the smallest window: its text scrolls, the sheet and its buttons stay inside.
+        cx.simulate_resize(gpui::size(px(600.0), px(300.0)));
+        ws.update_in(cx, |ws, window, cx| {
+            ws.import_sessions(ImportSource::Other, window, cx)
+        });
+        cx.run_until_parked();
+        let sheet = cx.debug_bounds("tree-confirm-sheet").expect("the sheet");
+        let lines = cx.debug_bounds("tree-confirm-lines").expect("its text");
+        let ok = cx.debug_bounds("tree-confirm-ok").expect("its button");
+        assert!(
+            sheet.top() >= px(0.0) && sheet.bottom() <= px(300.0),
+            "{sheet:?}"
+        );
+        assert!(lines.size.height > px(40.0), "{lines:?}");
+        assert!(ok.top() >= lines.bottom() && ok.bottom() <= sheet.bottom());
+        cx.simulate_resize(gpui::size(px(1100.0), px(720.0)));
+        cx.simulate_keystrokes("escape");
         let import = |n: usize, cx: &mut gpui::VisualTestContext| {
             let p = PendingImport::mobaxterm(
                 file(n).into_bytes().into(),

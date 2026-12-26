@@ -2047,20 +2047,17 @@ impl AuthPane {
                             .gap_2()
                             .when(details, |d| {
                                 d.child(
-                                    button(
-                                        "failure-details",
-                                        tr!(button, ctx = "failure card", "Details"),
-                                    )
-                                    .on_click(
-                                        cx.listener(|_, _, _, cx| cx.emit(AuthEvent::Details)),
-                                    ),
+                                    button("failure-details", tr!(ctx = "failure card", "Details"))
+                                        .on_click(
+                                            cx.listener(|_, _, _, cx| cx.emit(AuthEvent::Details)),
+                                        ),
                                 )
                             })
                             .when(self.saved, |d| {
                                 d.child(
                                     button(
                                         "failure-edit",
-                                        tr!(button, ctx = "failure card", "Edit session…"),
+                                        tr!(ctx = "failure card", "Edit session…"),
                                     )
                                     .on_click(
                                         cx.listener(|_, _, _, cx| cx.emit(AuthEvent::EditSession)),

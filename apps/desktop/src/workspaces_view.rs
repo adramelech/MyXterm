@@ -261,22 +261,22 @@ fn tabs_n(n: usize) -> String {
 
 /// The Cancel button of the name sheet (one place for both of its states).
 fn cancel_label() -> &'static str {
-    tr!(button, ctx = "workspace sheet", "Cancel")
+    tr!(ctx = "workspace sheet", "Cancel")
 }
 
 /// "Rename" of the name sheet and of a workspace's row.
 fn rename_label() -> &'static str {
-    tr!(button, ctx = "workspace sheet", "Rename")
+    tr!(ctx = "workspace sheet", "Rename")
 }
 
 /// The ghost button that drops a missing session from a restored tab.
 fn remove_from_tab() -> &'static str {
-    tr!(button, "Remove from tab")
+    tr!("Remove from tab")
 }
 
 /// The restore bar's button that stops the rest of a bulk open.
 fn cancel_the_rest() -> &'static str {
-    tr!(button, "Cancel the rest")
+    tr!("Cancel the rest")
 }
 
 /// An unsaved destination from the file, validated like typed input: it must parse and print back the same
@@ -2941,11 +2941,14 @@ impl Workspace {
                     .justify_end()
                     .gap_2()
                     .child(
-                        Self::button_kind("ws-cancel", "", cancel_label(), ButtonKind::Secondary)
-                            .when(!on_replace, |d| d.shadow(theme::focus_ring()))
-                            .on_click(
-                                cx.listener(|ws, _, window, cx| ws.close_name_sheet(window, cx)),
-                            ),
+                        Self::button_kind(
+                            "ws-cancel",
+                            "",
+                            tr!(button, ctx = "replace workspace", "Cancel"),
+                            ButtonKind::Secondary,
+                        )
+                        .when(!on_replace, |d| d.shadow(theme::focus_ring()))
+                        .on_click(cx.listener(|ws, _, window, cx| ws.close_name_sheet(window, cx))),
                     )
                     .child(
                         Self::button_kind(
@@ -2975,7 +2978,7 @@ impl Workspace {
                         if matches!(s.mode, NameMode::Rename { .. }) {
                             rename_label()
                         } else {
-                            tr!(button, ctx = "workspace sheet", "Save")
+                            tr!(ctx = "workspace sheet", "Save")
                         },
                         ButtonKind::Primary,
                     )
@@ -3079,19 +3082,14 @@ impl Workspace {
         if paused.is_some() {
             bar = bar
                 .child(
-                    Self::button_kind(
-                        "cold-resume",
-                        "",
-                        tr!(button, "Resume"),
-                        ButtonKind::Secondary,
-                    )
-                    .debug_selector(|| "cold-resume".into())
-                    .h(px(22.0))
-                    .on_click(cx.listener(|ws, _, window, cx| {
-                        ws.wsp.queue.resume();
-                        ws.queue_run(window, cx);
-                        cx.notify();
-                    })),
+                    Self::button_kind("cold-resume", "", tr!("Resume"), ButtonKind::Secondary)
+                        .debug_selector(|| "cold-resume".into())
+                        .h(px(22.0))
+                        .on_click(cx.listener(|ws, _, window, cx| {
+                            ws.wsp.queue.resume();
+                            ws.queue_run(window, cx);
+                            cx.notify();
+                        })),
                 )
                 .child(
                     Self::button_kind("cold-cancel", "", cancel_the_rest(), ButtonKind::Ghost)
@@ -3115,7 +3113,7 @@ impl Workspace {
                 Self::button_kind(
                     "cold-connect-all",
                     "",
-                    tr!(button, "Connect {eligible} eligible", eligible = eligible),
+                    tr!("Connect {eligible} eligible", eligible = eligible),
                     ButtonKind::Secondary,
                 )
                 .h(px(22.0))
@@ -3370,7 +3368,12 @@ impl Workspace {
         let connect = Self::button_kind(
             "cold-connect",
             "plug",
-            tr!(button, ctx = "cold tab", "Connect"),
+            // A PROD tab's card, and one that also offers shared input, is a question about safety.
+            if prod || t.ready_on_connect {
+                tr!(button, ctx = "cold tab question", "Connect")
+            } else {
+                tr!(ctx = "cold tab", "Connect")
+            },
             ButtonKind::Primary,
         )
         .debug_selector(|| "cold-connect".into())
@@ -3757,9 +3760,9 @@ impl Workspace {
                     ("wsp-open", n),
                     "",
                     if t {
-                        tr!(button, ctx = "workspace row", "New workspace")
+                        tr!(ctx = "workspace row", "New workspace")
                     } else {
-                        tr!(button, ctx = "workspace row", "Open")
+                        tr!(ctx = "workspace row", "Open")
                     },
                     ButtonKind::Secondary,
                 )
@@ -3816,7 +3819,7 @@ impl Workspace {
                             Self::button_kind(
                                 ("wsp-dup", n),
                                 "",
-                                tr!(button, "Duplicate"),
+                                tr!("Duplicate"),
                                 ButtonKind::Ghost,
                             )
                             .h(px(24.0))
@@ -3828,7 +3831,7 @@ impl Workspace {
                             Self::button_kind(
                                 ("wsp-tpl", n),
                                 "",
-                                tr!(button, "Save as template"),
+                                tr!("Save as template"),
                                 ButtonKind::Ghost,
                             )
                             .h(px(24.0))
@@ -3958,7 +3961,7 @@ impl Workspace {
                                     Self::button_kind(
                                         "wsp-save-current",
                                         "download",
-                                        tr!(button, "Save open tabs…"),
+                                        tr!("Save open tabs…"),
                                         ButtonKind::Primary,
                                     )
                                     .on_click(cx.listener(|ws, _, window, cx| {
