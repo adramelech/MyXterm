@@ -419,6 +419,11 @@ src = "Restart now"
 tgt = "立即重启"
 draft = "machine"
 
+[msg.03b699167db09ec3]
+src = "Remote Desktop Connection Manager: its .rdg file."
+tgt = "Remote Desktop Connection Manager：它的 .rdg 文件。"
+draft = "machine"
+
 [msg.03cfd9441c9385aa]
 src = "Signing in (Network Level Authentication)…"
 tgt = "正在登录（网络级别身份验证）…"

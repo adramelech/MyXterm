@@ -789,6 +789,7 @@ pub(crate) enum ImportSource {
     Tabby,
     Electerm,
     Rdp,
+    RdcMan,
 }
 
 impl ImportSource {
@@ -808,6 +809,7 @@ impl ImportSource {
             ImportSource::Tabby => "Tabby",     // l10n: not-ui product name
             ImportSource::Electerm => "electerm",
             ImportSource::Rdp => tr!("Remote Desktop files"),
+            ImportSource::RdcMan => "RDCMan", // l10n: not-ui product name
         }
     }
 }

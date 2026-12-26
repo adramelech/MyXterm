@@ -410,6 +410,11 @@ ctx = "restart sheet"
 src = "Restart now"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.03b699167db09ec3]
+kind = "plain"
+src = "Remote Desktop Connection Manager: its .rdg file."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.03cfd9441c9385aa]
 kind = "plain"
 src = "Signing in (Network Level Authentication)…"

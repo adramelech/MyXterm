@@ -2490,11 +2490,15 @@ id = "SESS-107"
 name = "Import from mRemoteNG, SuperPuTTY, PuTTY Connection Manager, Devolutions RDM and Exceed (.xs), keeping folder structure"
 area = "sessions"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/download-home-edition.html"
-notes = "MobaXterm 7.4 (mRemoteNG), 7.7 (PuttyCM, folder structure), 8.5 (Exceed), 10.4 (SuperPuTTY), 26.0 (RDM). mRemoteNG and RDM matter most; Exceed is P2-level."
+notes = "MobaXterm 7.4 (mRemoteNG), 7.7 (PuttyCM, folder structure), 8.5 (Exceed), 10.4 (SuperPuTTY), 26.0 (RDM). mRemoteNG and RDM matter most; Exceed is P2-level. 2026-12-25: mRemoteNG and SuperPuTTY are in (SESS-135). RDM publishes no export format; PuTTY Connection Manager and Exceed are open."
+acceptance = '''
+1. mRemoteNG and SuperPuTTY files keep their folders; passwords are only counted. [all]
+2. PuTTY Connection Manager and Exceed files. [all]
+'''
 
 [[feature]]
 id = "SESS-108"
@@ -3307,11 +3311,16 @@ id = "SESS-120"
 name = "Import RDCMan (.rdg), iTerm2 profiles, and .rdp / .vnc / .vncloc files as sessions, keeping groups"
 area = "sessions"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "none"
 source = "Royal TSX data import list (royalapps.com/ts/mac/features-all)"
-notes = "Same hostile-input rules as SESS-007 (bounded size/depth, no entities); saved passwords counted, never read or decrypted; RDP/VNC rows open through SESS-111."
+notes = "Same hostile-input rules as SESS-007 (bounded size/depth, no entities); saved passwords counted, never read or decrypted; RDP/VNC rows open through SESS-111. 2026-12-26: .rdp (SESS-135) and .rdg (rdcman.rs, RDCMan 2.2 to 3.x; written from the known form of the file, no file of a real RDCMan tried) through Other programs. Missing: iTerm2 profiles, .vnc, .vncloc."
+acceptance = '''
+1. An .rdg file keeps its groups; port, user and domain set on a group reach its servers; passwords are only counted. [all]
+2. .rdp files, one or a folder. [all]
+3. iTerm2 profiles, .vnc and .vncloc files. [all]
+'''
 
 [[feature]]
 id = "SSH-112"
