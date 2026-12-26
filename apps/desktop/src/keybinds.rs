@@ -108,6 +108,7 @@ fn table(mac: bool) -> Vec<Def> {
         def!("import-windterm", "a-imp-windterm", [], [], ImportWindTerm),
         def!("external-tools", "a-external-tools", [], [], ExternalTools),
         def!("desktop-shortcut", "a-desktop-shortcut", [], [], DesktopShortcut),
+        def!("folder-menu", "a-folder-menu", [], [], FolderMenu),
         def!("add-many-sessions", "a-add-many", [], [], AddMany),
         def!("import-csv", "a-imp-csv", [], [], ImportCsv),
         def!("import-other", "a-imp-other", [], [], ImportOther),

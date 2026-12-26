@@ -54,7 +54,7 @@ pub(crate) fn start(r: &cli::Request, data: Option<&Path>) -> Start {
             return Start::Window(Role::Alone);
         }
     }
-    if r.is_empty() || r.new {
+    if r.is_empty() || r.own_window() {
         return Start::Window(Role::Listener(None));
     }
     if !r.incomplete.is_empty() {
@@ -64,9 +64,10 @@ pub(crate) fn start(r: &cli::Request, data: Option<&Path>) -> Start {
         }
         return Start::Exit(EXIT_USAGE);
     }
-    let names = r.open.iter().map(|o| match o {
-        Open::Session(n) => Item::Session(n.clone()),
-        Open::Workspace(n) => Item::Workspace(n.clone()),
+    let names = r.open.iter().filter_map(|o| match o {
+        Open::Session(n) => Some(Item::Session(n.clone())),
+        Open::Workspace(n) => Some(Item::Workspace(n.clone())),
+        Open::Folder(_) => None, // has a window of its own, see above
     });
     let asked = Request {
         open: names.collect(),

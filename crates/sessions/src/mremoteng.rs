@@ -88,7 +88,7 @@ pub fn parse(bytes: &[u8]) -> Result<Import, ImportError> {
                     open.push(None);
                 }
             }
-            Tag::Close { depth } => {
+            Tag::Close { depth, .. } => {
                 if depth > 0 {
                     open.pop();
                 }

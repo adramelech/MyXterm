@@ -106,6 +106,11 @@ kind = "plain"
 src = "{reason}. Hosts already running finished; the rest were not started."
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.014769ab6c47c8c2]
+kind = "plain"
+src = "It opens a new MyXterm window with a local terminal in that folder."
+files = ["apps/desktop/src/folder_menu.rs"]
+
 [msg.014a748e4f9bbd23]
 kind = "plain"
 src = "FreeRDP: trust the certificate on first use"
@@ -409,6 +414,11 @@ kind = "button"
 ctx = "restart sheet"
 src = "Restart now"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.03b699167db09ec3]
+kind = "plain"
+src = "Remote Desktop Connection Manager: its .rdg file."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.03cfd9441c9385aa]
 kind = "plain"
@@ -954,6 +964,12 @@ kind = "plain"
 ctx = "program card"
 src = "Program"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.08ba5041b0358256]
+kind = "plain"
+ctx = "Explorer's menu"
+src = "Open in MyXterm"
+files = ["apps/desktop/src/folder_menu.rs"]
 
 [msg.08c13d48cf3aec4f]
 kind = "safety"
@@ -2160,6 +2176,11 @@ kind = "plain"
 src = "Enter: disconnect and close this tab"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.154c509bd3fc599f]
+kind = "plain"
+src = "Open folders in MyXterm"
+files = ["apps/desktop/src/folder_menu.rs"]
+
 [msg.154e9177c8b0c353]
 kind = "plain"
 src = "On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer. Win+Space switches this computer's input language when it has several, and goes to the remote computer when it has one. Applies the next time you click into a desktop."
@@ -2967,7 +2988,7 @@ files = ["apps/desktop/src/platform.rs"]
 kind = "button"
 ctx = "typing keys"
 src = "Close"
-files = ["apps/desktop/src/port_lines.rs", "apps/desktop/src/type_text.rs"]
+files = ["apps/desktop/src/folder_menu.rs", "apps/desktop/src/port_lines.rs", "apps/desktop/src/type_text.rs"]
 
 [msg.1ce4a66fb7214489]
 kind = "button"
@@ -3924,6 +3945,11 @@ kind = "safety"
 src = "Uploading would change the owner of “{name}” on {host}"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.24c97c5e5a0d6bea]
+kind = "plain"
+src = "Explorer's menu has “Open in MyXterm”, but it starts another program: {path}"
+files = ["apps/desktop/src/folder_menu.rs"]
+
 [msg.24d0c0e7730f6cbf]
 kind = "plain"
 src_one = "Deleted “{name}”. {n} session keeps the tag as plain text."
@@ -4835,6 +4861,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Workspaces couldn't be read ({e}); the file was left untouched."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.2d543299bbd87679]
+kind = "plain"
+src = "Looking at the menu…"
+files = ["apps/desktop/src/folder_menu.rs"]
 
 [msg.2d6c04b821811c42]
 kind = "plain"
@@ -6901,6 +6932,11 @@ kind = "plain"
 src = "Also colours IP and MAC addresses, interface names, URLs and words like ok or running, as MobaXterm does. Busier: every line of network output gets several colours."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.40d48c0c6fb64f78]
+kind = "plain"
+src = "Your file manager can start this command for a folder, if it lets you add commands of your own."
+files = ["apps/desktop/src/folder_menu.rs"]
+
 [msg.40d755fef2986ace]
 kind = "plain"
 src = "With jump hosts (built-in engine only), the proxy carries the first one."
@@ -8922,6 +8958,11 @@ kind = "safety"
 src = "Tick the box first, if you know why the key changed."
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.5323033078c1b23e]
+kind = "plain"
+src = "Windows doesn't let the Store version add an entry to the menu of a folder."
+files = ["apps/desktop/src/folder_menu.rs"]
+
 [msg.53501909f64454db]
 kind = "plain"
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
@@ -9703,6 +9744,11 @@ kind = "plain"
 src = "Permissions work on one item: select just that one."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.5a175b85af95ba79]
+kind = "plain"
+src = "Open folders in MyXterm…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.5a23f05468a8a008]
 kind = "plain"
 src = "sign-in refused"
@@ -10306,6 +10352,11 @@ ctx = "commander card"
 src = "Copy"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.6056344482f6199f]
+kind = "plain"
+src = "Remove from the menu"
+files = ["apps/desktop/src/folder_menu.rs"]
+
 [msg.605a0552fffe3289]
 kind = "safety"
 ctx = "plate over a pane that does not get multi-input"
@@ -10685,6 +10736,11 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "button"
 src = "Copy lines for tcsh"
 files = ["apps/desktop/src/tab_history.rs"]
+
+[msg.6389fb8ffe943901]
+kind = "plain"
+src = "Add to Explorer's menu"
+files = ["apps/desktop/src/folder_menu.rs"]
 
 [msg.638d88faf8eeff94]
 kind = "plain"
@@ -14630,6 +14686,11 @@ kind = "plain"
 src = "The connection isn't ready."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.8919da9cc1a4e6c7]
+kind = "plain"
+src = "Explorer can have “Open in MyXterm” in the right-click menu of folders and drives. Windows 11 shows it under “Show more options”."
+files = ["apps/desktop/src/folder_menu.rs"]
+
 [msg.891da7e47cff795d]
 kind = "plain"
 src = "AI agents are on, but nothing runs until you review what they can reach and allow it for this run."
@@ -15464,6 +15525,11 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "plain"
 src = "OpenSSH picks the name for {place}: User in your ssh config, else your local name."
 files = ["apps/desktop/src/who_view.rs"]
+
+[msg.91a54c8211194e43]
+kind = "plain"
+src = "Start this MyXterm instead"
+files = ["apps/desktop/src/folder_menu.rs"]
 
 [msg.91b07854ba2d5089]
 kind = "plain"
@@ -17095,6 +17161,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "plain"
 src = "http:// or https:// only. The host shown in the tree is the one the tab opens."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.a19a68d54bf3bb40]
+kind = "plain"
+src = "There is no folder “{path}”."
+files = ["apps/desktop/src/folder_menu.rs"]
 
 [msg.a19d6a65979d3499]
 kind = "safety"
@@ -21791,6 +21862,11 @@ kind = "plain"
 src_one = "Saved template “{name}”. Left out: {n} unsaved host (save it as a session to keep it)."
 src_other = "Saved template “{name}”. Left out: {n} unsaved hosts (save it as a session to keep it)."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.cbfb49a82c216753]
+kind = "plain"
+src = "Explorer has “Open in MyXterm” in the right-click menu of folders and drives. Windows 11 shows it under “Show more options”."
+files = ["apps/desktop/src/folder_menu.rs"]
 
 [msg.cc0afc9684c473d8]
 kind = "plain"
@@ -26984,7 +27060,7 @@ files = ["apps/desktop/src/vnc_view.rs"]
 [msg.f9c2c22719238653]
 kind = "plain"
 src = "The path of the MyXterm program doesn't fit into a shortcut."
-files = ["apps/desktop/src/desktop_shortcut.rs"]
+files = ["apps/desktop/src/desktop_shortcut.rs", "apps/desktop/src/folder_menu.rs"]
 
 [msg.f9ca5d620f07840e]
 kind = "plain"

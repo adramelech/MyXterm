@@ -352,7 +352,7 @@ impl Workspace {
                 (Target::Vnc(v.downgrade()), r.title(), r.is_prod())
             }
             _ => {
-                return self.push_toast(
+                return self.push_hint(
                     tr!("Open the RDP or VNC tab to type into first.").into(),
                     cx,
                 );

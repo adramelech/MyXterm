@@ -85,7 +85,7 @@ impl Workspace {
         let entry =
             (self.tools_for(window)).filter(|e| !e.id.is_empty() && !e.name.trim().is_empty());
         let Some(entry) = entry else {
-            self.push_toast(
+            self.push_hint(
                 tr!("Select a session in the list, or open one, first.").into(),
                 cx,
             );

@@ -31,6 +31,7 @@ const PICTURES: &[(&str, Prepare)] = &[
     ("credentials", |ws, w, cx| ws.open_credentials(w, cx)),
     ("tunnels", |ws, w, cx| ws.open_tunnels(w, cx)),
     ("nettools", |ws, w, cx| ws.open_nettools(w, cx)),
+    ("folder-menu", |ws, w, cx| ws.folder_menu_for_picture(w, cx)),
     ("ports", |ws, w, cx| {
         ws.open_nettools(w, cx);
         let page = ws.tabs.iter().find_map(|t| match t {

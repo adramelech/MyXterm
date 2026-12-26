@@ -64,7 +64,7 @@ impl Workspace {
         }
         if !bad.is_empty() {
             let names = crate::lang::and_list(bad);
-            self.push_toast(
+            self.push_hint(
                 tr!(
                     "Not opened, their settings aren't valid: {names}",
                     names = names

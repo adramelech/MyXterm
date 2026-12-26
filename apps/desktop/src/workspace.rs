@@ -130,6 +130,8 @@ mod containers_view;
 mod desktop_shortcut;
 #[path = "external_tools.rs"]
 mod external_tools;
+#[path = "folder_menu.rs"]
+mod folder_menu;
 #[path = "ftp_open.rs"]
 mod ftp_open;
 #[path = "notices.rs"]
@@ -789,6 +791,7 @@ pub(crate) enum ImportSource {
     Tabby,
     Electerm,
     Rdp,
+    RdcMan,
 }
 
 impl ImportSource {
@@ -808,6 +811,7 @@ impl ImportSource {
             ImportSource::Tabby => "Tabby",     // l10n: not-ui product name
             ImportSource::Electerm => "electerm",
             ImportSource::Rdp => tr!("Remote Desktop files"),
+            ImportSource::RdcMan => "RDCMan", // l10n: not-ui product name
         }
     }
 }
@@ -8086,7 +8090,7 @@ impl Workspace {
                 if ws.arranged_by_hand(&[]) {
                     ws.sort_by_name(&[], cx);
                 } else {
-                    ws.push_toast(tr!("Already sorted by name.").to_string(), cx);
+                    ws.push_hint(tr!("Already sorted by name.").to_string(), cx);
                     cx.notify();
                 }
             }))
@@ -8157,6 +8161,9 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &DesktopShortcut, window, cx| {
                 ws.make_desktop_shortcut(window, cx)
             }))
+            .on_action(
+                cx.listener(|ws, _: &FolderMenu, window, cx| ws.open_folder_menu(window, cx)),
+            )
             .on_action(
                 cx.listener(|ws, _: &AddMany, window, cx| ws.open_add_many(None, window, cx)),
             )

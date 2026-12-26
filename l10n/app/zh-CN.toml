@@ -115,6 +115,11 @@ src = "{reason}. Hosts already running finished; the rest were not started."
 tgt = "{reason}。已在运行的主机已执行完毕，其余主机未启动。"
 draft = "machine"
 
+[msg.014769ab6c47c8c2]
+src = "It opens a new MyXterm window with a local terminal in that folder."
+tgt = "这会打开一个新的 MyXterm 窗口，并在该文件夹中启动本地终端。"
+draft = "machine"
+
 [msg.014a748e4f9bbd23]
 src = "FreeRDP: trust the certificate on first use"
 tgt = "FreeRDP：首次使用时信任证书"
@@ -417,6 +422,11 @@ draft = "machine"
 ctx = "restart sheet"
 src = "Restart now"
 tgt = "立即重启"
+draft = "machine"
+
+[msg.03b699167db09ec3]
+src = "Remote Desktop Connection Manager: its .rdg file."
+tgt = "Remote Desktop Connection Manager：它的 .rdg 文件。"
 draft = "machine"
 
 [msg.03cfd9441c9385aa]
@@ -962,6 +972,12 @@ draft = "machine"
 ctx = "program card"
 src = "Program"
 tgt = "程序"
+draft = "machine"
+
+[msg.08ba5041b0358256]
+ctx = "Explorer's menu"
+src = "Open in MyXterm"
+tgt = "在 MyXterm 中打开"
 draft = "machine"
 
 [msg.08c13d48cf3aec4f]
@@ -2167,6 +2183,11 @@ draft = "machine"
 [msg.15418ef04d3bf687]
 src = "Enter: disconnect and close this tab"
 tgt = "Enter：断开连接并关闭此标签页"
+draft = "machine"
+
+[msg.154c509bd3fc599f]
+src = "Open folders in MyXterm"
+tgt = "在 MyXterm 中打开文件夹"
 draft = "machine"
 
 [msg.154e9177c8b0c353]
@@ -3931,6 +3952,11 @@ src = "Uploading would change the owner of “{name}” on {host}"
 tgt = "上传将更改 {host} 上“{name}”的所有者"
 draft = "machine"
 
+[msg.24c97c5e5a0d6bea]
+src = "Explorer's menu has “Open in MyXterm”, but it starts another program: {path}"
+tgt = "资源管理器菜单中有“在 MyXterm 中打开”，但它启动的是另一个程序：{path}"
+draft = "machine"
+
 [msg.24d0c0e7730f6cbf]
 src_one = "Deleted “{name}”. {n} session keeps the tag as plain text."
 src_other = "Deleted “{name}”. {n} sessions keep the tag as plain text."
@@ -4841,6 +4867,11 @@ draft = "machine"
 [msg.2d3dbfd972f16dbf]
 src = "Workspaces couldn't be read ({e}); the file was left untouched."
 tgt = "无法读取工作区（{e}），文件保持不变。"
+draft = "machine"
+
+[msg.2d543299bbd87679]
+src = "Looking at the menu…"
+tgt = "正在读取菜单…"
 draft = "machine"
 
 [msg.2d6c04b821811c42]
@@ -6907,6 +6938,11 @@ src = "Also colours IP and MAC addresses, interface names, URLs and words like o
 tgt = "同时为 IP 和 MAC 地址、接口名、URL 以及 ok、running 等词着色，与 MobaXterm 相同。更花哨：网络输出的每一行都会有多种颜色。"
 draft = "machine"
 
+[msg.40d48c0c6fb64f78]
+src = "Your file manager can start this command for a folder, if it lets you add commands of your own."
+tgt = "如果您的文件管理器允许添加自定义命令，它可以对文件夹运行此命令。"
+draft = "machine"
+
 [msg.40d755fef2986ace]
 src = "With jump hosts (built-in engine only), the proxy carries the first one."
 tgt = "使用跳板机时（仅内置引擎），代理用于连接第一个跳板机。"
@@ -8928,6 +8964,11 @@ src = "Tick the box first, if you know why the key changed."
 tgt = "如果您清楚密钥为何更改，请先勾选该框。"
 draft = "machine"
 
+[msg.5323033078c1b23e]
+src = "Windows doesn't let the Store version add an entry to the menu of a folder."
+tgt = "Windows 不允许商店版向文件夹菜单添加条目。"
+draft = "machine"
+
 [msg.53501909f64454db]
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
 tgt = "mosh 无法使用跳板机：其 UDP 流量会直接发往主机"
@@ -9709,6 +9750,11 @@ src = "Permissions work on one item: select just that one."
 tgt = "权限只能作用于一个项目：请只选择该项目。"
 draft = "machine"
 
+[msg.5a175b85af95ba79]
+src = "Open folders in MyXterm…"
+tgt = "在 MyXterm 中打开文件夹…"
+draft = "machine"
+
 [msg.5a23f05468a8a008]
 src = "sign-in refused"
 tgt = "登录被拒绝"
@@ -10311,6 +10357,11 @@ src = "Copy"
 tgt = "复制"
 draft = "machine"
 
+[msg.6056344482f6199f]
+src = "Remove from the menu"
+tgt = "从菜单中移除"
+draft = "machine"
+
 [msg.605a0552fffe3289]
 ctx = "plate over a pane that does not get multi-input"
 src = "○ NOT RECEIVING · {tag}"
@@ -10689,6 +10740,11 @@ draft = "machine"
 [msg.6385cd698166ff6e]
 src = "Copy lines for tcsh"
 tgt = "复制 tcsh 配置行"
+draft = "machine"
+
+[msg.6389fb8ffe943901]
+src = "Add to Explorer's menu"
+tgt = "添加到资源管理器菜单"
 draft = "machine"
 
 [msg.638d88faf8eeff94]
@@ -14630,6 +14686,11 @@ src = "The connection isn't ready."
 tgt = "连接尚未就绪。"
 draft = "machine"
 
+[msg.8919da9cc1a4e6c7]
+src = "Explorer can have “Open in MyXterm” in the right-click menu of folders and drives. Windows 11 shows it under “Show more options”."
+tgt = "资源管理器可以在文件夹和驱动器的右键菜单中显示“在 MyXterm 中打开”。Windows 11 会将其放在“显示更多选项”下。"
+draft = "machine"
+
 [msg.891da7e47cff795d]
 src = "AI agents are on, but nothing runs until you review what they can reach and allow it for this run."
 tgt = "AI 代理已开启，但在你检查它们能访问的内容并允许本次运行之前，什么都不会运行。"
@@ -15463,6 +15524,11 @@ draft = "machine"
 [msg.91a2976a71de4dd4]
 src = "OpenSSH picks the name for {place}: User in your ssh config, else your local name."
 tgt = "{place} 的用户名由 OpenSSH 决定：ssh 配置中的 User，否则为本地用户名。"
+draft = "machine"
+
+[msg.91a54c8211194e43]
+src = "Start this MyXterm instead"
+tgt = "改为启动此 MyXterm"
 draft = "machine"
 
 [msg.91b07854ba2d5089]
@@ -17084,6 +17150,11 @@ draft = "machine"
 [msg.a189c0dcfc357513]
 src = "http:// or https:// only. The host shown in the tree is the one the tab opens."
 tgt = "仅限 http:// 或 https://。树中显示的主机就是标签页打开的主机。"
+draft = "machine"
+
+[msg.a19a68d54bf3bb40]
+src = "There is no folder “{path}”."
+tgt = "文件夹“{path}”不存在。"
 draft = "machine"
 
 [msg.a19d6a65979d3499]
@@ -21779,6 +21850,11 @@ draft = "machine"
 src_one = "Saved template “{name}”. Left out: {n} unsaved host (save it as a session to keep it)."
 src_other = "Saved template “{name}”. Left out: {n} unsaved hosts (save it as a session to keep it)."
 tgt_other = "已保存模板“{name}”。已排除 {n} 个未保存的主机（将其保存为会话即可保留）。"
+draft = "machine"
+
+[msg.cbfb49a82c216753]
+src = "Explorer has “Open in MyXterm” in the right-click menu of folders and drives. Windows 11 shows it under “Show more options”."
+tgt = "资源管理器已在文件夹和驱动器的右键菜单中显示“在 MyXterm 中打开”。Windows 11 会将其放在“显示更多选项”下。"
 draft = "machine"
 
 [msg.cc0afc9684c473d8]

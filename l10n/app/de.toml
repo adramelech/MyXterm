@@ -117,6 +117,11 @@ src = "{reason}. Hosts already running finished; the rest were not started."
 tgt = "{reason}. Bereits laufende Hosts wurden beendet; die übrigen wurden nicht gestartet."
 draft = "machine"
 
+[msg.014769ab6c47c8c2]
+src = "It opens a new MyXterm window with a local terminal in that folder."
+tgt = "Es öffnet ein neues MyXterm-Fenster mit einem lokalen Terminal in diesem Ordner."
+draft = "machine"
+
 [msg.014a748e4f9bbd23]
 src = "FreeRDP: trust the certificate on first use"
 tgt = "FreeRDP: Zertifikat bei erster Verwendung vertrauen"
@@ -424,6 +429,11 @@ draft = "machine"
 ctx = "restart sheet"
 src = "Restart now"
 tgt = "Jetzt neu starten"
+draft = "machine"
+
+[msg.03b699167db09ec3]
+src = "Remote Desktop Connection Manager: its .rdg file."
+tgt = "Remote Desktop Connection Manager: seine .rdg-Datei."
 draft = "machine"
 
 [msg.03cfd9441c9385aa]
@@ -975,6 +985,12 @@ draft = "machine"
 ctx = "program card"
 src = "Program"
 tgt = "Programm"
+draft = "machine"
+
+[msg.08ba5041b0358256]
+ctx = "Explorer's menu"
+src = "Open in MyXterm"
+tgt = "In MyXterm öffnen"
 draft = "machine"
 
 [msg.08c13d48cf3aec4f]
@@ -2198,6 +2214,11 @@ draft = "machine"
 [msg.15418ef04d3bf687]
 src = "Enter: disconnect and close this tab"
 tgt = "Enter: trennen und diesen Tab schließen"
+draft = "machine"
+
+[msg.154c509bd3fc599f]
+src = "Open folders in MyXterm"
+tgt = "Ordner in MyXterm öffnen"
 draft = "machine"
 
 [msg.154e9177c8b0c353]
@@ -3978,6 +3999,11 @@ src = "Uploading would change the owner of “{name}” on {host}"
 tgt = "Das Hochladen würde den Besitzer von „{name}“ auf {host} ändern"
 draft = "machine"
 
+[msg.24c97c5e5a0d6bea]
+src = "Explorer's menu has “Open in MyXterm”, but it starts another program: {path}"
+tgt = "Das Explorer-Menü hat „In MyXterm öffnen“, startet damit aber ein anderes Programm: {path}"
+draft = "machine"
+
 [msg.24d0c0e7730f6cbf]
 src_one = "Deleted “{name}”. {n} session keeps the tag as plain text."
 src_other = "Deleted “{name}”. {n} sessions keep the tag as plain text."
@@ -4898,6 +4924,11 @@ draft = "machine"
 [msg.2d3dbfd972f16dbf]
 src = "Workspaces couldn't be read ({e}); the file was left untouched."
 tgt = "Workspaces konnten nicht gelesen werden ({e}); die Datei blieb unverändert."
+draft = "machine"
+
+[msg.2d543299bbd87679]
+src = "Looking at the menu…"
+tgt = "Das Menü wird gelesen…"
 draft = "machine"
 
 [msg.2d6c04b821811c42]
@@ -6983,6 +7014,11 @@ src = "Also colours IP and MAC addresses, interface names, URLs and words like o
 tgt = "Färbt auch IP- und MAC-Adressen, Schnittstellennamen, URLs und Wörter wie ok oder running, wie MobaXterm. Unruhiger: Jede Zeile der Netzwerkausgabe erhält mehrere Farben."
 draft = "machine"
 
+[msg.40d48c0c6fb64f78]
+src = "Your file manager can start this command for a folder, if it lets you add commands of your own."
+tgt = "Ihr Dateimanager kann diesen Befehl für einen Ordner starten, wenn er eigene Befehle zulässt."
+draft = "machine"
+
 [msg.40d755fef2986ace]
 src = "With jump hosts (built-in engine only), the proxy carries the first one."
 tgt = "Bei Jump-Hosts (nur eingebaute Engine) trägt der Proxy den ersten."
@@ -9020,6 +9056,11 @@ src = "Tick the box first, if you know why the key changed."
 tgt = "Setzen Sie zuerst das Häkchen, wenn Sie wissen, warum sich der Schlüssel geändert hat."
 draft = "machine"
 
+[msg.5323033078c1b23e]
+src = "Windows doesn't let the Store version add an entry to the menu of a folder."
+tgt = "Windows lässt die Store-Version keinen Eintrag im Menü eines Ordners anlegen."
+draft = "machine"
+
 [msg.53501909f64454db]
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
 tgt = "mosh kann keine Jump-Hosts verwenden: Sein UDP-Verkehr geht direkt zum Host"
@@ -9809,6 +9850,11 @@ src = "Permissions work on one item: select just that one."
 tgt = "Berechtigungen gehen nur für ein Element: Wählen Sie nur dieses aus."
 draft = "machine"
 
+[msg.5a175b85af95ba79]
+src = "Open folders in MyXterm…"
+tgt = "Ordner in MyXterm öffnen…"
+draft = "machine"
+
 [msg.5a23f05468a8a008]
 src = "sign-in refused"
 tgt = "Anmeldung abgelehnt"
@@ -10416,6 +10462,11 @@ src = "Copy"
 tgt = "Kopieren"
 draft = "machine"
 
+[msg.6056344482f6199f]
+src = "Remove from the menu"
+tgt = "Aus dem Menü entfernen"
+draft = "machine"
+
 [msg.605a0552fffe3289]
 ctx = "plate over a pane that does not get multi-input"
 src = "○ NOT RECEIVING · {tag}"
@@ -10801,6 +10852,11 @@ draft = "machine"
 [msg.6385cd698166ff6e]
 src = "Copy lines for tcsh"
 tgt = "Zeilen für tcsh kopieren"
+draft = "machine"
+
+[msg.6389fb8ffe943901]
+src = "Add to Explorer's menu"
+tgt = "Zum Explorer-Menü hinzufügen"
 draft = "machine"
 
 [msg.638d88faf8eeff94]
@@ -14780,6 +14836,11 @@ src = "The connection isn't ready."
 tgt = "Die Verbindung ist nicht bereit."
 draft = "machine"
 
+[msg.8919da9cc1a4e6c7]
+src = "Explorer can have “Open in MyXterm” in the right-click menu of folders and drives. Windows 11 shows it under “Show more options”."
+tgt = "Der Explorer kann „In MyXterm öffnen“ im Rechtsklickmenü von Ordnern und Laufwerken anbieten. Windows 11 zeigt es unter „Weitere Optionen anzeigen“."
+draft = "machine"
+
 [msg.891da7e47cff795d]
 src = "AI agents are on, but nothing runs until you review what they can reach and allow it for this run."
 tgt = "KI-Agenten sind eingeschaltet, aber nichts läuft, bevor Sie geprüft haben, was sie erreichen können, und es für diesen Programmlauf erlaubt haben."
@@ -15619,6 +15680,11 @@ draft = "machine"
 [msg.91a2976a71de4dd4]
 src = "OpenSSH picks the name for {place}: User in your ssh config, else your local name."
 tgt = "OpenSSH wählt den Namen für {place}: User aus Ihrer SSH-Konfiguration, sonst Ihren lokalen Namen."
+draft = "machine"
+
+[msg.91a54c8211194e43]
+src = "Start this MyXterm instead"
+tgt = "Stattdessen dieses MyXterm starten"
 draft = "machine"
 
 [msg.91b07854ba2d5089]
@@ -17256,6 +17322,11 @@ draft = "machine"
 [msg.a189c0dcfc357513]
 src = "http:// or https:// only. The host shown in the tree is the one the tab opens."
 tgt = "Nur http:// oder https://. Der im Baum gezeigte Host ist der, den der Tab öffnet."
+draft = "machine"
+
+[msg.a19a68d54bf3bb40]
+src = "There is no folder “{path}”."
+tgt = "Es gibt keinen Ordner „{path}“."
 draft = "machine"
 
 [msg.a19d6a65979d3499]
@@ -22005,6 +22076,11 @@ src_one = "Saved template “{name}”. Left out: {n} unsaved host (save it as a
 src_other = "Saved template “{name}”. Left out: {n} unsaved hosts (save it as a session to keep it)."
 tgt_one = "Vorlage „{name}“ gespeichert. Ausgelassen: {n} nicht gespeicherter Host (als Sitzung speichern, um ihn zu behalten)."
 tgt_other = "Vorlage „{name}“ gespeichert. Ausgelassen: {n} nicht gespeicherte Hosts (als Sitzung speichern, um sie zu behalten)."
+draft = "machine"
+
+[msg.cbfb49a82c216753]
+src = "Explorer has “Open in MyXterm” in the right-click menu of folders and drives. Windows 11 shows it under “Show more options”."
+tgt = "Der Explorer bietet „In MyXterm öffnen“ im Rechtsklickmenü von Ordnern und Laufwerken an. Windows 11 zeigt es unter „Weitere Optionen anzeigen“."
 draft = "machine"
 
 [msg.cc0afc9684c473d8]

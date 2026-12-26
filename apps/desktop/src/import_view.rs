@@ -114,6 +114,7 @@ fn where_to_find(source: ImportSource) -> Vec<String> {
             ),
             tr!("electerm: the file made by exporting the bookmarks."),
             tr!("Remote Desktop: one .rdp file, or a folder of them."),
+            tr!("Remote Desktop Connection Manager: its .rdg file."),
             tr!("KiTTY: its Sessions folder, or a registry export. SuperPuTTY: Sessions.XML."),
             tr!("Termius and other lists: save them as a CSV table."),
         ],
@@ -124,7 +125,8 @@ fn where_to_find(source: ImportSource) -> Vec<String> {
         | ImportSource::Remmina
         | ImportSource::Tabby
         | ImportSource::Electerm
-        | ImportSource::Rdp => &[],
+        | ImportSource::Rdp
+        | ImportSource::RdcMan => &[],
         ImportSource::Csv => &[
             tr!(
                 "Any table saved as CSV, one session a line. The first line names the columns; only host is needed."
@@ -472,6 +474,7 @@ fn parse_import(source: ImportSource, path: &std::path::Path) -> Result<PendingI
                     Program::Tabby => ImportSource::Tabby,
                     Program::Electerm => ImportSource::Electerm,
                     Program::Rdp => ImportSource::Rdp,
+                    Program::RdcMan => ImportSource::RdcMan,
                     Program::Csv => ImportSource::Csv,
                 };
                 Ok(import)

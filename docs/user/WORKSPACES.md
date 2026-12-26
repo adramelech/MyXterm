@@ -34,6 +34,10 @@ myxterm --workspace "Night shift"
 - **Desktop shortcut…** in the search box makes a file that opens the session in front, or the one selected in the list, by a
   double-click. It goes on working when you rename the session, holds no address and no password, and is for this
   computer only. On Linux some desktops ask once whether it may be started.
+- `myxterm --folder <path>` opens a local terminal in that folder, always in a new MyXterm window. **Open folders in
+  MyXterm…** in the search box adds this to Explorer's right-click menu of folders and drives (Windows, not the Store
+  version), for you only, and takes it away again. Take it away before you uninstall MyXterm. Windows 11 shows it under
+  “Show more options”.
 - Both options can be repeated: `myxterm --session a --session b`.
 - **When MyXterm is running**, it gets the names and adds tabs behind the one in front. They all wait for Connect,
   whatever the settings say: nothing connects because another program asked for it. The window doesn't come to the

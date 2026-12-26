@@ -30,6 +30,8 @@ const TOAST_W: f32 = 320.0;
 pub(crate) struct Toast {
     pub id: u64,
     pub text: String,
+    /// Something was done (a tick), and not only said.
+    pub done: bool,
     /// What the toast offers: none, one, or the disclosure's three.
     pub actions: Vec<ToastAction>,
     /// Set for the "update available" toast.
@@ -197,6 +199,14 @@ impl Workspace {
         self.push_toast_with(text, None, cx);
     }
 
+    /// Says something, for example why nothing happened: no tick.
+    pub(crate) fn push_hint(&mut self, text: String, cx: &mut Context<Self>) {
+        let id = self.push_toast_with(text, None, cx);
+        if let Some(t) = self.toasts.iter_mut().find(|t| t.id == id) {
+            t.done = false;
+        }
+    }
+
     pub(crate) fn push_toast_with(
         &mut self,
         text: String,
@@ -209,6 +219,7 @@ impl Workspace {
         self.toasts.push(Toast {
             id,
             text,
+            done: true,
             actions: action.into_iter().collect(),
             update: None,
             disclosure: false,
@@ -243,6 +254,7 @@ impl Workspace {
         self.toasts.push(Toast {
             id: self.toast_seq,
             text,
+            done: false,
             actions: Vec::new(),
             update: None,
             disclosure: false,
@@ -269,6 +281,7 @@ impl Workspace {
         self.toasts.push(Toast {
             id,
             text: t.text,
+            done: false,
             actions: vec![ToastAction::UpdateDetails],
             update: Some(UpdateToastClock {
                 version: t.version,
@@ -292,6 +305,7 @@ impl Workspace {
         self.toasts.push(Toast {
             id: self.toast_seq,
             text,
+            done: false,
             actions: vec![
                 ToastAction::UpdatesOff,
                 ToastAction::UpdatesOk,
@@ -314,6 +328,7 @@ impl Workspace {
         self.toasts.push(Toast {
             id: self.toast_seq,
             text: myxterm_l10n::with_lang(t.lang(), || settings_restart::language_text(t)),
+            done: !matches!(t, LangToast::Offer(_)),
             actions: settings_restart::language_actions(t),
             update: None,
             disclosure: false,
@@ -567,10 +582,9 @@ impl Workspace {
             let glyph = match update {
                 Some(u) if u.sticky => icon("lock", 14.0, color::WARN),
                 Some(_) => icon("arrow-down", 14.0, color::ACCENT),
-                None if t.disclosure || matches!(t.language, Some(LangToast::Offer(_))) => {
-                    icon("info", 14.0, color::ACCENT)
-                }
-                None => icon("status-ok", 14.0, color::OK),
+                None if t.lasting => icon("warning", 14.0, color::WARN),
+                None if t.done => icon("status-ok", 14.0, color::OK),
+                None => icon("info", 14.0, color::ACCENT),
             };
             let text = div().flex_1().min_w_0().child(t.text.clone());
             // One action sits on the text's line; several get a row of their own under it.

@@ -182,6 +182,7 @@ actions!(
         AddMany,
         ExternalTools,
         DesktopShortcut,
+        FolderMenu,
         ImportOther,
         ExportCsv,
         RecentlyDeleted,

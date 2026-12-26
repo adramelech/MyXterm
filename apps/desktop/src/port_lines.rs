@@ -290,7 +290,7 @@ impl Workspace {
             Some((v, port, name, prod))
         });
         let Some((view, port, name, prod)) = open else {
-            return self.push_toast(tr!("Open a serial session first.").into(), cx);
+            return self.push_hint(tr!("Open a serial session first.").into(), cx);
         };
         let sheet = cx.new(|cx| LinesSheet::new(&view, port, name, prod, cx));
         let focus = sheet.read(cx).focus.clone();

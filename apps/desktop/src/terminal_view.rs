@@ -5317,7 +5317,7 @@ impl TerminalView {
                 self.commit_paste_edit(window, cx);
             }
             "enter" if plain && self.pending_paste.as_ref().is_some_and(|p| p.compose) => {
-                self.add_edit_rows(row.unwrap_or(usize::MAX - 1), &[""], window, cx);
+                self.split_edit_row(window, cx);
             }
             "enter" | "down" if plain => {
                 if let Some((i, h)) = go(row.map(|r| r + 1)) {
@@ -13722,6 +13722,20 @@ mod ctrl_clip_tests {
         assert!(!sent.contains("wr mem\r"), "the last one waits: {sent:?}");
         open(cx);
         assert_eq!(rows(&term, cx), [""], "sent: the next one starts empty");
+
+        // Enter and a clipboard of several lines cut the line where the caret is.
+        cx.simulate_input("abcd");
+        cx.simulate_keystrokes("left left enter");
+        cx.simulate_input("X");
+        assert_eq!(rows(&term, cx), ["ab", "Xcd"]);
+        cx.write_to_clipboard(gpui::ClipboardItem::new_string("1\n2".into()));
+        cx.simulate_keystrokes(paste);
+        cx.simulate_input("Y");
+        assert_eq!(rows(&term, cx), ["ab", "X1", "2Ycd"]);
+        cx.simulate_keystrokes(send);
+        settle(cx);
+        take(&wire);
+        open(cx);
 
         // A hidden character is not sent on the first press: the card shows it and asks.
         cx.simulate_input("rm x\u{200b}");

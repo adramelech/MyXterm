@@ -5,7 +5,9 @@
 use crate::putty::{
     Import, ImportError, MAX_FILE_BYTES, MAX_SESSION_FILE_BYTES, decode_text, read_bounded,
 };
-use crate::{csv, electerm, kitty, mremoteng, putty, rdp_file, remmina, securecrt, superputty};
+use crate::{
+    csv, electerm, kitty, mremoteng, putty, rdcman, rdp_file, remmina, securecrt, superputty,
+};
 use crate::{tabby, windterm, xshell};
 use std::path::Path;
 
@@ -24,6 +26,7 @@ pub enum Program {
     Tabby,
     Electerm,
     Rdp,
+    RdcMan,
     Csv,
 }
 
@@ -54,6 +57,8 @@ pub fn of_text(text: &str) -> Option<Program> {
             Some(Program::SuperPutty)
         } else if has("<VanDyke") {
             Some(Program::SecureCrt)
+        } else if has("<RDCMan") {
+            Some(Program::RdcMan)
         } else {
             None
         };
@@ -131,6 +136,7 @@ fn file(path: &Path) -> Result<Read, ImportError> {
         Program::Tabby => tabby::parse(&bytes),
         Program::Electerm => electerm::parse(&bytes),
         Program::Rdp => rdp_file::parse_session(&name, &bytes),
+        Program::RdcMan => rdcman::parse(&bytes),
         Program::Csv => csv::parse(&bytes),
     };
     Ok(Read::Sessions(program, import?))
@@ -214,6 +220,7 @@ mod tests {
                 Program::MRemoteNg,
             ),
             ("<ArrayOfSessionData>", Program::SuperPutty),
+            ("<RDCMan programVersion=\"2.7\">", Program::RdcMan),
             ("<VanDyke version=\"3.0\">", Program::SecureCrt),
             ("[remmina]\nname=a", Program::Remmina),
             ("[CONNECTION]\nHost=h", Program::Xshell),

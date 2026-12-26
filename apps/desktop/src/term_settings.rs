@@ -656,7 +656,7 @@ impl Workspace {
     /// whichever pane's menu it was opened from (TAB_LOOK_R1 M9). An overlay: no terminal changes its size.
     pub(super) fn open_scheme_float(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(why) = scheme_locked() {
-            return self.push_toast(why.to_string(), cx);
+            return self.push_hint(why.to_string(), cx);
         }
         let win = self.strips[self.strip_in(window)].win;
         self.drop_floating_elsewhere(win, cx);
