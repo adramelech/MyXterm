@@ -110,6 +110,11 @@ fn sentence(alert: &Alert) -> String {
             text = one_line(title, body)
         ),
         Alert::Bell => tr!("The program rang the bell").to_string(),
+        Alert::Found { word, line } => tr!(
+            "\u{201c}{word}\u{201d} appeared: \u{201c}{line}\u{201d}",
+            word = word,
+            line = line
+        ),
         Alert::Quiet => went_quiet(),
     }
 }
@@ -201,8 +206,8 @@ impl Workspace {
     /// Whether the settings let this alert through.
     fn alert_wanted(&self, alert: &Alert) -> bool {
         match alert {
-            // The user asked for this one, by hand, for this pane; a bell comes through `bell_rang`.
-            Alert::Quiet | Alert::Bell => true,
+            // The user asked for these by hand; a bell comes through `bell_rang`.
+            Alert::Quiet | Alert::Bell | Alert::Found { .. } => true,
             Alert::Message { .. } => self.alert_mark,
             Alert::CommandDone { took, .. } => {
                 self.alert_mark && *took >= Duration::from_secs(u64::from(self.alert_after))
@@ -399,7 +404,8 @@ impl Workspace {
     /// "Mark the tab when a long command ends" changed: off takes the marks away that it had made.
     pub(super) fn alert_mark_changed(&mut self) {
         if !self.alert_mark {
-            (self.alerts.marks).retain(|_, a| matches!(a, Alert::Quiet | Alert::Bell));
+            (self.alerts.marks)
+                .retain(|_, a| matches!(a, Alert::Quiet | Alert::Bell | Alert::Found { .. }));
         }
     }
 

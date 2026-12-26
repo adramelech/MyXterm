@@ -1627,7 +1627,7 @@ impl Workspace {
             },
             external_tools: settings.external_tools.clone(),
             highlight_rules: {
-                crate::terminal_view::set_own_rules(own_rules::compiled(&settings.highlight_rules));
+                own_rules::apply(&settings.highlight_rules);
                 settings.highlight_rules.clone()
             },
             highlight_rich: {

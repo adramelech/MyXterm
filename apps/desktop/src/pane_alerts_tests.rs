@@ -472,6 +472,19 @@ fn portable_windows_has_no_notifications_and_says_why() {
 }
 
 #[test]
+fn a_found_word_is_named_with_its_line() {
+    let alert = Alert::Found {
+        word: "BGP".into(),
+        line: "neighbor 192.0.2.1 BGP down".into(),
+    };
+    assert_eq!(
+        sentence(&alert),
+        "\u{201c}BGP\u{201d} appeared: \u{201c}neighbor 192.0.2.1 BGP down\u{201d}"
+    );
+    assert_eq!(alert.state(), State::Waiting);
+}
+
+#[test]
 fn times_in_words() {
     let t = |s| took_text(Duration::from_secs(s));
     assert_eq!(

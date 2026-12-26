@@ -103,6 +103,7 @@ const PICTURES: &[(&str, Prepare)] = &[
             text: text.into(),
             colour: colour.into(),
             pattern: text.contains('('),
+            tell: colour != "warning",
         })
         .into();
         ws.open_own_rules_for_picture(w, cx)

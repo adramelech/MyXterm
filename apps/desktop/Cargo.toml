@@ -72,6 +72,8 @@ myxterm-runon = { path = "../../crates/runon" }
 myxterm-sync = { path = "../../crates/sync" }
 myxterm-sessionlog = { path = "../../crates/sessionlog" }
 myxterm-highlight = { path = "../../crates/highlight" }
+# "Tell me when it appears" (AUTO-101): the user's words in what a session writes.
+myxterm-output-watch = { path = "../../crates/output-watch" }
 # RDP in a tab (PROTO-003): the helper-process client and the shared certificate pins. IronRDP itself is in the
 # separate myxterm-rdp-engine executable, never linked here (RDP_EMBED_R1 B1).
 myxterm-rdp = { path = "../../crates/rdp" }

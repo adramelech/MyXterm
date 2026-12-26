@@ -2868,6 +2868,11 @@ ctx = "sidebar title"
 src = "Sessions"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.1c515bb4696f0b32]
+kind = "plain"
+src = "When a line with it arrives in a tab you aren't looking at, the tab gets a sign. With system notifications on, you also get one while MyXterm is in the background."
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.1c531ec71223bb14]
 kind = "plain"
 src = "That terminal has ended: nothing was inserted."
@@ -5031,6 +5036,11 @@ ctx = "modified column"
 src = "{month} {year}"
 files = ["apps/desktop/src/file_list.rs"]
 
+[msg.303cd6e48534b17d]
+kind = "plain"
+src = "“{word}” appeared: “{line}”"
+files = ["apps/desktop/src/pane_alerts.rs"]
+
 [msg.304153d7321468da]
 kind = "plain"
 src = "It is PROD here, or has something that only this computer knows."
@@ -5967,6 +5977,11 @@ files = ["apps/desktop/src/admin.rs"]
 kind = "plain"
 src = "Session token (only for temporary keys)"
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.397e74feedce695f]
+kind = "plain"
+src = "Tell me when it appears"
+files = ["apps/desktop/src/own_rules.rs"]
 
 [msg.39a8460eb6f2e76d]
 kind = "plain"
@@ -23692,6 +23707,11 @@ files = ["apps/desktop/src/containers_view.rs"]
 kind = "safety"
 src = '"{name}" is PROD: open it again, or press R in the pane, to reconnect.'
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.e02cf65af8ef3830]
+kind = "plain"
+src = "tells you"
+files = ["apps/desktop/src/own_rules.rs"]
 
 [msg.e02eb70b06c38d5b]
 kind = "plain"

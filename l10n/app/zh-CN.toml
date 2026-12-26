@@ -2877,6 +2877,11 @@ src = "Sessions"
 tgt = "会话"
 draft = "machine"
 
+[msg.1c515bb4696f0b32]
+src = "When a line with it arrives in a tab you aren't looking at, the tab gets a sign. With system notifications on, you also get one while MyXterm is in the background."
+tgt = "当您没有在看的标签页中出现包含它的行时，该标签页会显示标记。如果开启了系统通知，MyXterm 在后台时您还会收到一条通知。"
+draft = "machine"
+
 [msg.1c531ec71223bb14]
 src = "That terminal has ended: nothing was inserted."
 tgt = "该终端已结束：未插入任何内容。"
@@ -5038,6 +5043,11 @@ src = "{month} {year}"
 tgt = "{year}年{month}"
 draft = "machine"
 
+[msg.303cd6e48534b17d]
+src = "“{word}” appeared: “{line}”"
+tgt = "出现了“{word}”：“{line}”"
+draft = "machine"
+
 [msg.304153d7321468da]
 src = "It is PROD here, or has something that only this computer knows."
 tgt = "它在这里是 PROD，或者有只有这台计算机才知道的内容。"
@@ -5972,6 +5982,11 @@ draft = "machine"
 [msg.397bcafc4512b24f]
 src = "Session token (only for temporary keys)"
 tgt = "会话令牌（仅用于临时密钥）"
+draft = "machine"
+
+[msg.397e74feedce695f]
+src = "Tell me when it appears"
+tgt = "出现时通知我"
 draft = "machine"
 
 [msg.39a8460eb6f2e76d]
@@ -23690,6 +23705,11 @@ draft = "machine"
 [msg.e02c4e15a73980fa]
 src = '"{name}" is PROD: open it again, or press R in the pane, to reconnect.'
 tgt = "“{name}”是 PROD：请重新打开它，或在窗格中按 R 以重新连接。"
+draft = "machine"
+
+[msg.e02cf65af8ef3830]
+src = "tells you"
+tgt = "会通知"
 draft = "machine"
 
 [msg.e02eb70b06c38d5b]

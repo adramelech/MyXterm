@@ -2826,8 +2826,10 @@ id = "AUTO-101"
 name = "Output triggers: regex on output → highlight / notify / mark; 'send text' opt-in, never on PROD, never credentials"
 area = "automation"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
+acceptance = "A word or pattern of the user's gets a colour and, when chosen, marks the background tab where a line with it arrives and sends a system notification if those are on; nothing is ever sent to a host because of output"
+notes = "Colour (HL-001) and 'Tell me when it appears', in all sessions, matched on the reading thread (crates/output-watch), one hit a second per session. Not there: unfinished lines, local shells on Windows, a rule for one session only, 'send text' (needs a design and security review of its own)."
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
 
 [[feature]]

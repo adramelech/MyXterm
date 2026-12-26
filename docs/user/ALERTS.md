@@ -7,7 +7,7 @@ says it in words:
 |---|---|---|
 | green circle with a check mark | a long command finished | "Command finished after 1 min 15 s" |
 | red square with a cross | a long command failed (exit code not 0) | "Command failed after 12 s (exit code 2)" |
-| yellow triangle | a program waits for you: it sent a message, rang the bell, or the pane went quiet | "Message from the program: …" |
+| yellow triangle | a program waits for you: it sent a message, rang the bell, or the pane went quiet; or a word you wait for appeared | "Message from the program: …" |
 
 The sign goes away when you open the tab. In a split tab every pane counts, and the tab shows the most important one:
 waiting before failed, failed before finished. The tab you are looking at never gets a sign, and an alert never
@@ -26,6 +26,17 @@ Settings > Terminal:
 - **Also send a system notification**: off. Only while no MyXterm window is in front. A click on the notification opens
   that tab. One pane sends at most one in 5 seconds, all together at most 10 a minute; the signs on the tabs are always
   there. Switching it on shows one at once, so that you see whether your system lets them through.
+
+## A word you wait for
+
+Open **Settings > Terminal > Highlight output > Your own words…**, write the word (`BUILD FAILED`, a circuit number, a host),
+switch on **Tell me when it appears** and add it. When a line with it arrives in a tab you aren't looking at, the tab gets
+the yellow triangle, and pointing at it shows the line. This is on whether or not output is coloured, and nothing has to be
+set up on the host.
+
+A line counts when it ends: a question that waits on the same line (`Continue? [y/N]`) isn't found; use **Tell me when it
+goes quiet** for that. After a hit a session looks for nothing for a second. A command you type yourself counts too, because
+the host shows it. Local shells on Windows can't be watched yet. MyXterm never sends or runs anything because of a word.
 
 ## What it needs
 

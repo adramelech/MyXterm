@@ -86,3 +86,5 @@ and a word is found only on its own: `BGP` isn't found inside `eBGPv4`. For part
 
 Your rules win over the built-in colours. Paste a line of output into the last field to see how it will look. Only the picture on
 the screen changes: copied text, session logs and what the server gets stay as they are. There can be 50 rules.
+
+**Tell me when it appears** also watches for the word in every session: see [Alerts](ALERTS.md#a-word-you-wait-for).

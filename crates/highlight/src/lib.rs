@@ -170,6 +170,12 @@ impl Rule {
     pub fn role(&self) -> Role {
         self.role
     }
+
+    /// Where `line` has the first match, in its first [`MAX_LINE`] bytes.
+    pub fn find(&self, line: &str) -> Option<std::ops::Range<usize>> {
+        let line = truncate_on_boundary(line, MAX_LINE);
+        self.re.find(line).map(|m| m.range())
+    }
 }
 
 /// A rules-file line that was skipped.

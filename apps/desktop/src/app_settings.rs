@@ -273,6 +273,9 @@ pub struct HighlightRule {
     /// `text` is a regular expression.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub pattern: bool,
+    /// Tell the user when it appears in a session he isn't looking at (AUTO-101).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub tell: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

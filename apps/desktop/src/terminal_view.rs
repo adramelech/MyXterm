@@ -40,6 +40,8 @@ mod copy_view;
 mod pane_title;
 #[path = "watch_only.rs"]
 mod watch_only;
+#[path = "watch_words.rs"]
+pub(crate) mod watch_words;
 pub(crate) use watch_only::TAG as LOCKED_TAG;
 
 #[path = "find_bar.rs"]
@@ -1359,6 +1361,7 @@ impl TerminalView {
         cx: &mut Context<Self>,
     ) -> TerminalView {
         let io = Self::pump(inbox, cx);
+        watch_words::watch(&session);
         let title = identity.default_title();
         let notes = initial_notes(&identity);
         let mut view = TerminalView {
@@ -2276,6 +2279,7 @@ impl TerminalView {
         // The old inbox goes with its task, so a late notice from the old session can't reach this one.
         self._io = Self::pump(inbox, cx);
         self.session = session;
+        watch_words::watch(&self.session);
         self.lock_session();
         self.slow = None;
         self.session.set_line_times(self.line_times);
@@ -3146,7 +3150,9 @@ impl TerminalView {
             self.bell_notice(cx);
         }
         if got.contains(Notice::Alert) {
-            for alert in self.session.alerts().take().into_iter().flatten() {
+            let found = self.session.alerts().take_found();
+            let others = self.session.alerts().take();
+            for alert in others.into_iter().chain([found]).flatten() {
                 cx.emit(TerminalEvent::Alert(alert));
             }
             self.arm_quiet_timer(cx);

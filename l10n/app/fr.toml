@@ -2949,6 +2949,11 @@ src = "Sessions"
 tgt = "Sessions"
 draft = "machine"
 
+[msg.1c515bb4696f0b32]
+src = "When a line with it arrives in a tab you aren't looking at, the tab gets a sign. With system notifications on, you also get one while MyXterm is in the background."
+tgt = "Quand une ligne qui le contient arrive dans un onglet que vous ne regardez pas, l’onglet reçoit un signe. Si les notifications système sont activées, vous en recevez aussi une tant que MyXterm est en arrière-plan."
+draft = "machine"
+
 [msg.1c531ec71223bb14]
 src = "That terminal has ended: nothing was inserted."
 tgt = "Ce terminal est terminé : rien n’a été inséré."
@@ -5156,6 +5161,11 @@ src = "{month} {year}"
 tgt = "{month} {year}"
 draft = "machine"
 
+[msg.303cd6e48534b17d]
+src = "“{word}” appeared: “{line}”"
+tgt = "« {word} » est apparu : « {line} »"
+draft = "machine"
+
 [msg.304153d7321468da]
 src = "It is PROD here, or has something that only this computer knows."
 tgt = "Elle est PROD ici ou contient quelque chose que seul cet ordinateur connaît."
@@ -6104,6 +6114,11 @@ draft = "machine"
 [msg.397bcafc4512b24f]
 src = "Session token (only for temporary keys)"
 tgt = "Jeton de session (uniquement pour les clés temporaires)"
+draft = "machine"
+
+[msg.397e74feedce695f]
+src = "Tell me when it appears"
+tgt = "Me prévenir quand il apparaît"
 draft = "machine"
 
 [msg.39a8460eb6f2e76d]
@@ -24184,6 +24199,11 @@ draft = "machine"
 [msg.e02c4e15a73980fa]
 src = '"{name}" is PROD: open it again, or press R in the pane, to reconnect.'
 tgt = "« {name} » est PROD : rouvrez-la, ou appuyez sur R dans le volet, pour la reconnecter."
+draft = "machine"
+
+[msg.e02cf65af8ef3830]
+src = "tells you"
+tgt = "prévient"
 draft = "machine"
 
 [msg.e02eb70b06c38d5b]

@@ -2949,6 +2949,11 @@ src = "Sessions"
 tgt = "Сеанси"
 draft = "machine"
 
+[msg.1c515bb4696f0b32]
+src = "When a line with it arrives in a tab you aren't looking at, the tab gets a sign. With system notifications on, you also get one while MyXterm is in the background."
+tgt = "Коли такий рядок приходить у вкладку, на яку ви не дивитеся, на вкладці з’являється знак. Якщо ввімкнено системні сповіщення, ви отримаєте й сповіщення, доки MyXterm у фоні."
+draft = "machine"
+
 [msg.1c531ec71223bb14]
 src = "That terminal has ended: nothing was inserted."
 tgt = "Цей термінал завершив роботу: нічого не вставлено."
@@ -5156,6 +5161,11 @@ src = "{month} {year}"
 tgt = "{month} {year}"
 draft = "machine"
 
+[msg.303cd6e48534b17d]
+src = "“{word}” appeared: “{line}”"
+tgt = "З’явилося «{word}»: «{line}»"
+draft = "machine"
+
 [msg.304153d7321468da]
 src = "It is PROD here, or has something that only this computer knows."
 tgt = "Тут це PROD, або він має щось, що відоме лише цьому комп’ютеру."
@@ -6104,6 +6114,11 @@ draft = "machine"
 [msg.397bcafc4512b24f]
 src = "Session token (only for temporary keys)"
 tgt = "Токен сеансу (лише для тимчасових ключів)"
+draft = "machine"
+
+[msg.397e74feedce695f]
+src = "Tell me when it appears"
+tgt = "Повідомити, коли з’явиться"
 draft = "machine"
 
 [msg.39a8460eb6f2e76d]
@@ -24184,6 +24199,11 @@ draft = "machine"
 [msg.e02c4e15a73980fa]
 src = '"{name}" is PROD: open it again, or press R in the pane, to reconnect.'
 tgt = "«{name}» — PROD: відкрийте його знову або натисніть R у панелі, щоб перепідключитися."
+draft = "machine"
+
+[msg.e02cf65af8ef3830]
+src = "tells you"
+tgt = "повідомляє"
 draft = "machine"
 
 [msg.e02eb70b06c38d5b]

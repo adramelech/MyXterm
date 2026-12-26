@@ -886,13 +886,21 @@ impl Session {
     pub fn set_output_sink(&self, sink: Option<OutputSink>) -> std::io::Result<()> {
         match &self.tee {
             Some(t) => {
-                t.set(sink);
+                t.set(tee::For::Log, sink);
                 Ok(())
             }
             None => Err(std::io::Error::new(
                 std::io::ErrorKind::Unsupported,
                 "output of local shells can't be logged on this platform yet",
             )),
+        }
+    }
+
+    /// Installs the observer that looks for the user's words (AUTO-101), beside the log's and under the same rules. Does
+    /// nothing where output can't be observed.
+    pub fn set_output_watch(&self, sink: OutputSink) {
+        if let Some(t) = &self.tee {
+            t.set(tee::For::Watch, Some(sink));
         }
     }
 
@@ -1251,7 +1259,7 @@ impl Session {
 
     /// What the session has to tell the user (after a [`Notice::Alert`]), and "tell me when it goes quiet". Local shells
     /// on Windows have only the latter: their output can't be read there (see `myxterm-pty-tap`).
-    pub fn alerts(&self) -> &alerts::AlertSlot {
+    pub fn alerts(&self) -> &Arc<alerts::AlertSlot> {
         &self.alerts
     }
 

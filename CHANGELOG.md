@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Tell me when it appears (AUTO-101)**: a word or pattern of your own highlighting can also watch every session. When a line with it arrives in a tab you aren't looking at, the tab gets a sign, and a system notification if those are on. Settings > Terminal > Your own words.
 - **External tools (SESS-115)**: start your own programs for a session (Wireshark, WinSCP, `ping`, a script) with its host, port and user filled in, in their own window or in a terminal tab. The exact command is shown first; no shell and no passwords are involved. See docs/user/EXTERNAL_TOOLS.md.
 - **Add many sessions at once (SESS-117)**: paste a list of hosts, or write ranges such as `10.0.0.1-20`, `10.0.0.0/28` and `sw-[01-24]`, see every session it makes, and save them into a folder. They can take the settings and sign-in of the session you stand on.
 - **Your own highlighting (HL-001)**: Settings > Terminal > **Your own words…** gives words, phrases or patterns a colour in every terminal, such as a customer's name or a circuit number. A sample line shows the result while you type.

@@ -48,6 +48,17 @@ pub(super) fn compiled(rules: &[HighlightRule]) -> Vec<Rule> {
         .collect()
 }
 
+/// The rules work from now on, in the picture and as words to tell the user about.
+pub(super) fn apply(rules: &[HighlightRule]) {
+    crate::terminal_view::set_own_rules(compiled(rules));
+    let words = (rules.iter().filter(|r| r.tell)).flat_map(|r| {
+        let rule = compiled(std::slice::from_ref(r)).pop()?;
+        let text = r.text.as_str().into();
+        Some(myxterm_output_watch::Word { text, rule })
+    });
+    crate::terminal_view::watch_words::set(words.collect());
+}
+
 pub(super) struct RulesSheet {
     ws: gpui::WeakEntity<Workspace>,
     rules: Vec<HighlightRule>,
@@ -57,6 +68,7 @@ pub(super) struct RulesSheet {
     sample: Entity<TextInput>,
     colour: Role,
     pattern: bool,
+    tell: bool,
     /// The rule in the fields; "Add" replaces it.
     editing: Option<usize>,
     problem: Option<String>,
@@ -93,6 +105,7 @@ impl RulesSheet {
             sample,
             colour: Role::Warning,
             pattern: false,
+            tell: false,
             editing: None,
             problem: None,
             focus: cx.focus_handle(),
@@ -105,7 +118,7 @@ impl RulesSheet {
         let ws = self.ws.clone();
         cx.defer(move |cx| {
             let _ = ws.update(cx, |ws, cx| {
-                crate::terminal_view::set_own_rules(compiled(&rules));
+                apply(&rules);
                 ws.highlight_rules = rules;
                 ws.save_settings();
                 cx.refresh_windows();
@@ -125,6 +138,7 @@ impl RulesSheet {
             text,
             colour: self.colour.name().into(),
             pattern: self.pattern,
+            tell: self.tell,
         };
         let same =
             (self.rules.iter()).position(|r| r.text == rule.text && r.pattern == rule.pattern);
@@ -158,7 +172,8 @@ impl RulesSheet {
             return;
         };
         self.colour = Role::parse(&r.colour).unwrap_or(Role::Warning);
-        (self.pattern, self.editing, self.problem) = (r.pattern, Some(i), None);
+        (self.pattern, self.tell) = (r.pattern, r.tell);
+        (self.editing, self.problem) = (Some(i), None);
         self.input.update(cx, |f, cx| f.set_text(&r.text, cx));
         window.focus(&self.input.focus_handle(cx), cx);
         cx.notify();
@@ -184,13 +199,18 @@ impl RulesSheet {
         let role = Role::parse(&r.colour);
         let works = role.is_some_and(|role| Rule::own(role, &r.text, r.pattern).is_ok());
         let name = role.map_or("?", colour_name);
+        let tells = tr!("tells you");
         let edit = edit_label(&r.text);
         let remove = remove_label(&r.text);
         div()
             .id(("own-rule", i))
             .debug_selector(move || format!("own-rule-{i}"))
             .role(Aria::ListItem)
-            .aria_label(format!("{}, {name}", r.text))
+            .aria_label(if r.tell {
+                format!("{}, {name}, {}", r.text, tells)
+            } else {
+                format!("{}, {name}", r.text)
+            })
             .flex_none()
             .flex()
             .items_center()
@@ -223,6 +243,13 @@ impl RulesSheet {
                         (true, false) => "",
                     }),
             )
+            .children((works && r.tell).then(|| {
+                div()
+                    .flex_none()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT_TERTIARY))
+                    .child(tells)
+            }))
             .child(div().flex_1())
             .children(
                 [
@@ -371,6 +398,20 @@ impl Render for RulesSheet {
                             cx.notify();
                         })),
                     )
+                    .child(
+                        Workspace::button(
+                            "own-rule-tell",
+                            if self.tell { "check" } else { "" },
+                            tr!("Tell me when it appears"),
+                            false,
+                        )
+                        .debug_selector(|| "own-rule-tell".into())
+                        .aria_selected(self.tell)
+                        .on_click(cx.listener(|v, _, _, cx| {
+                            v.tell = !v.tell;
+                            cx.notify();
+                        })),
+                    )
                     .child(div().flex_1())
                     .child(
                         Workspace::button(
@@ -387,6 +428,13 @@ impl Render for RulesSheet {
                         .on_click(cx.listener(|v, _, _, cx| v.add(cx))),
                     ),
             )
+            .children(self.tell.then(|| {
+                div()
+                    .flex_none()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT_SECONDARY))
+                    .child(tr!("When a line with it arrives in a tab you aren't looking at, the tab gets a sign. With system notifications on, you also get one while MyXterm is in the background."))
+            }))
             .children(self.problem.clone().map(|p| {
                 div()
                     .debug_selector(|| "own-rule-problem".into())
@@ -439,6 +487,7 @@ impl Workspace {
         sheet.update(cx, |v, cx| {
             let line = "BGP neighbor 192.0.2.1 is now down, Customer-7 flapping, retry in 5 s";
             v.sample.update(cx, |i, cx| i.set_text(line, cx));
+            v.tell = true;
         });
         let focus = sheet.read(cx).input.focus_handle(cx);
         self.open_sheet(sheet, &focus, w, cx);
