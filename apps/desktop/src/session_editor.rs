@@ -5,6 +5,7 @@
 
 mod code;
 mod gateway;
+mod monitors;
 mod shares;
 
 use crate::assets::icon;
@@ -250,6 +251,8 @@ enum Group {
     Become,
     KeepAlive,
     Sharp,
+    /// RDP: which monitors show the desktop (PROTO-105).
+    Monitors,
     SignIn,
     Env,
     Pages,
@@ -295,6 +298,7 @@ impl Group {
             Group::FilesAuto => "g-files-auto",
             Group::KeepAlive => "g-keep-alive",
             Group::Sharp => "g-sharp",
+            Group::Monitors => "g-monitors",
             Group::SignIn => "g-sign-in",
             Group::Env => "g-env",
             Group::Pages => "g-pages",
@@ -359,6 +363,8 @@ enum Check {
     Anonymous,
     /// RDP: "Allow changes" of a shared folder, by its place in the list (PROTO-107).
     ShareChanges(u8),
+    /// RDP: a monitor of this computer, by its place in the list (PROTO-105).
+    Screen(u8),
 }
 
 impl Check {
@@ -372,6 +378,7 @@ impl Check {
             Check::LegacyGraphics => "o-legacy-graphics",
             Check::Sound => "o-sound",
             Check::ShareChanges(i) => shares::changes_id(i),
+            Check::Screen(i) => monitors::screen_id(i),
             Check::RequireTls => "o-require-tls",
             Check::Compress => "o-compress",
             Check::X11 => "o-x11",
@@ -1171,6 +1178,8 @@ pub struct SessionEditor {
     keep_alive: Option<u16>,
     /// RDP in a tab: sharp picture on a scaled display (issue #354), None = as in Settings.
     sharp_picture: Option<bool>,
+    /// RDP in a tab: the monitors that show the desktop (PROTO-105), None = its tab.
+    monitors: Option<myxterm_sessions::RdpMonitors>,
     /// VNC in a tab: TLS only (sessions.toml `require_tls`).
     require_tls: bool,
     /// VNC: what was recorded for (via, host, port) when the editor opened, when the tunnel hosts arrived or after
@@ -2018,6 +2027,7 @@ impl SessionEditor {
             gateway,
             keep_alive: base.desktop.keep_alive(),
             sharp_picture: base.desktop.sharp_picture,
+            monitors: base.desktop.monitors.clone(),
             require_tls: base.desktop.require_tls,
             // A tunnelled identity needs the via session's host: read once the tunnel hosts arrive.
             vnc_tls_known: (base.kind == Kind::Vnc
@@ -2579,6 +2589,7 @@ impl SessionEditor {
                     blank_password: rdp && self.blank_password && self.credential.is_none(),
                     keep_alive_mins: self.keep_alive.filter(|_| rdp),
                     sharp_picture: self.sharp_picture.filter(|_| rdp),
+                    monitors: self.monitors.clone().filter(|_| rdp),
                     // The user's own tick only: a lock derived from PROD or the TLS record is never written here.
                     require_tls: !rdp && self.require_tls,
                 };
@@ -6257,6 +6268,7 @@ impl SessionEditor {
                     |t| t.play_sound = !t.play_sound,
                     cx,
                 ))
+                .child(self.monitor_choices(cx))
                 .child(self.sharp_choices(cx))
                 .child(self.keep_alive_choices(cx))
                 .when(myxterm_rdp_folders::SUPPORTED, |d| {
@@ -9569,6 +9581,42 @@ mod env_custom_ui_tests {
         assert_eq!(saved(cx), Some(true));
         cx.simulate_keystrokes("right");
         assert_eq!(saved(cx), Some(false));
+        ed.update(cx, |e, _| e.kind = Kind::Vnc);
+        assert_eq!(saved(cx), None, "not for VNC");
+    }
+
+    /// PROTO-105: all or chosen monitors are picked with the keyboard and saved, for RDP only.
+    #[gpui::test]
+    fn rdp_monitors_are_picked_in_the_editor_and_saved(cx: &mut TestAppContext) {
+        use myxterm_sessions::RdpMonitors;
+        crate::rdp_view::two_monitors_for_test(cx);
+        let mut e = myxterm_sessions::entry("desk", "192.0.2.10", Some("admin"), None);
+        e.kind = Kind::Rdp;
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            let e = cx.update(|_, cx| ed.read(cx).build(cx)).expect("valid");
+            e.desktop.monitors
+        };
+        let keys = cx.update(|_, cx| {
+            let all = crate::rdp_view::displays(cx);
+            all.into_iter().map(|d| d.key).collect::<Vec<_>>()
+        });
+        assert_eq!((keys.len(), saved(cx)), (2, None));
+        focus(&ed, Stop::Group(Group::Monitors), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), Some(RdpMonitors::All));
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), Some(RdpMonitors::These(keys.clone())));
+        cx.run_until_parked();
+        focus(&ed, Stop::Check(Check::Screen(0)), cx);
+        cx.simulate_keystrokes("space");
+        let keystroke = gpui::Keystroke::parse("space").expect("key");
+        cx.simulate_event(gpui::KeyUpEvent { keystroke });
+        assert_eq!(saved(cx), Some(RdpMonitors::These(keys[1..].to_vec())));
         ed.update(cx, |e, _| e.kind = Kind::Vnc);
         assert_eq!(saved(cx), None, "not for VNC");
     }

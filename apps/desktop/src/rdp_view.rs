@@ -25,6 +25,10 @@
 
 mod folders;
 mod gateway;
+mod monitors;
+#[cfg(test)]
+pub(crate) use monitors::two_monitors_for_test;
+pub use monitors::{Display, displays};
 
 use crate::app_settings::RdpSharp;
 use crate::rdp_files::{Download, Next, Offer, OfferedFile, Sending};
@@ -1172,6 +1176,10 @@ pub struct RdpView {
     wake: futures::channel::mpsc::UnboundedSender<()>,
     _wake_task: Task<()>,
     _drain_task: Task<()>,
+    /// The window of the tab.
+    home: gpui::AnyWindowHandle,
+    /// The desktop on several monitors (PROTO-105).
+    monitors: monitors::Monitors,
     _subs: Vec<Subscription>,
 }
 
@@ -1347,7 +1355,7 @@ impl RdpView {
                 cx.stop_propagation();
             }
         });
-        let blur = cx.on_blur(&focus, window, |this, _, cx| this.release_keyboard(cx));
+        let blur = cx.on_blur(&focus, window, Self::blurred);
         // Opening the tab, switching to it or clicking the pane focuses the view itself; while the sign-in card is
         // up, hand that focus to the field the user types next, so typing never goes nowhere (lab finding).
         let to_field = cx.on_focus(&focus, window, |this, window, cx| {
@@ -1467,7 +1475,9 @@ impl RdpView {
             wake: tx,
             _wake_task: wake_task,
             _drain_task: drain_task,
-            _subs: vec![intercept, blur, to_field],
+            home: window.window_handle(),
+            monitors: monitors::Monitors::new(entry.desktop.monitors.clone(), cx),
+            _subs: vec![intercept, blur, to_field, Self::watch_displays(cx)],
         }
     }
 
@@ -1520,8 +1530,9 @@ impl RdpView {
         self.settle_edit(cx);
     }
 
-    /// Takes over an edited session while nothing runs and no question waits for an answer.
+    /// Closes the monitors' windows of an ended connection, and takes over an edited session while nothing runs and no question waits for an answer.
     fn settle_edit(&mut self, cx: &mut Context<Self>) {
+        self.settle_monitors(cx);
         if self.client.is_some() || !matches!(self.phase, Phase::Card | Phase::Ended { .. }) {
             return;
         }
@@ -1543,6 +1554,7 @@ impl RdpView {
         self.play_sound = entry.desktop.play_sound;
         self.keep_alive = entry.desktop.keep_alive();
         self.sharp_own = entry.desktop.sharp_picture;
+        self.monitors.own = entry.desktop.monitors.clone();
         if self.entry.desktop.shared_folders != entry.desktop.shared_folders {
             self.shares = crate::rdp_shares::Shares::new(&entry.desktop.shared_folders);
         }
@@ -1616,6 +1628,11 @@ impl RdpView {
             return;
         }
         self.visible = v;
+        if self.monitors.on() {
+            // On monitors the desktop stays drawn whichever tab is in front.
+            cx.notify();
+            return;
+        }
         if let Some(cl) = &self.client {
             cl.send(&Command::Visible(v));
             if v {
@@ -1777,6 +1794,13 @@ impl RdpView {
                 "Sound from the remote computer plays here, also while another tab is in front. Mute is for this tab only."
             )),
         })
+    }
+
+    /// `window` lost the pane's focus, or went behind another one.
+    fn blurred(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.owns_keys(window) {
+            self.release_keyboard(cx);
+        }
     }
 
     fn release_keyboard(&mut self, cx: &mut Context<Self>) {
@@ -2584,6 +2608,16 @@ impl RdpView {
 
     fn capture(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         window.focus(&self.focus, cx);
+        if !self.may_capture(window) {
+            return;
+        }
+        let here = Some(window.window_handle().window_id());
+        let moved = std::mem::replace(&mut self.monitors.keys, here) != here;
+        if moved && self.captured {
+            // Another monitor's window has the keyboard now; what is held stays held.
+            self.grab_win_key(crate::platform::window_hwnd(window));
+            return;
+        }
         if matches!(self.phase, Phase::Connected) && !self.captured {
             self.captured = true;
             self.withdraw_after_copy = false;
@@ -3562,9 +3596,10 @@ impl RdpView {
                     self.start_keep_alive(cx);
                     self.resize_unavailable = false;
                     self.pointer = CursorStyle::Arrow;
-                    if !self.visible {
+                    if !self.on_screen() {
                         self.send(&[Command::Visible(false)]);
                     }
+                    self.monitors_at_start(cx);
                     self.schedule_resize(cx);
                 }
                 Update::Event(Event::Connected { width, height, nla }) => {
@@ -3586,9 +3621,10 @@ impl RdpView {
                     self.start_keep_alive(cx);
                     self.handovers = 0;
                     self.remember_agreement(cx);
-                    if !self.visible {
+                    if !self.on_screen() {
                         self.send(&[Command::Visible(false)]);
                     }
+                    self.monitors_at_start(cx);
                     // The pane may have changed size while signing in.
                     self.schedule_resize(cx);
                 }
@@ -3636,6 +3672,7 @@ impl RdpView {
                     }
                 }
                 Update::Event(Event::ResizeUnavailable) => self.resize_unavailable = true,
+                Update::Event(Event::MonitorsUnavailable) => self.monitors_refused(cx),
                 Update::Event(Event::Sound(s)) => self.sound = s,
                 Update::Event(Event::Folders(s)) => self.folders_event(s),
                 Update::Event(Event::Pointer(shape)) => self.pointer = cursor_for(shape),
@@ -3749,12 +3786,19 @@ impl RdpView {
 
     /// Debounced: overlays and transient layout changes never resize the remote, only a settled pane size.
     fn schedule_resize(&mut self, cx: &mut Context<Self>) {
-        if !matches!(self.phase, Phase::Connected) || self.resize_unavailable {
+        let one = !self.monitors.on();
+        if !matches!(self.phase, Phase::Connected) || (one && self.resize_unavailable) {
             return;
         }
         self.resize_task = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(RESIZE_DEBOUNCE).await;
             let _ = this.update(cx, |v, cx| {
+                if v.monitors.on() {
+                    if matches!(v.phase, Phase::Connected) {
+                        v.ask_monitors(cx);
+                    }
+                    return;
+                }
                 let want = v.pane_desktop(myxterm_ui_scale::current(cx));
                 if v.requested != want && matches!(v.phase, Phase::Connected) {
                     v.requested = want;
@@ -3768,18 +3812,35 @@ impl RdpView {
         }));
     }
 
+    /// The tiles as the remote's picture is now, whichever window asks first.
+    fn fresh_picture(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        for img in self.retired.drain(..) {
+            cx.drop_image(img, Some(&mut *window));
+        }
+        if matches!(self.phase, Phase::Connected) && self.on_screen() {
+            self.upload();
+        }
+    }
+
     /// Re-uploads the damaged tiles (all of them after a size change). Called from render, so at most once per
     /// rendered frame however many updates arrived.
     fn upload(&mut self) {
+        let exact = if self.monitors.on() {
+            self.monitors_exact()
+        } else {
+            tiles::place(self.bounds.get(), self.remote, self.device.get()).exact
+        };
         let Some(cl) = &self.client else { return };
         let tiles = &mut self.tiles;
         let retired = &mut self.retired;
         let uploaded = &mut self.uploaded;
-        let exact = tiles::place(self.bounds.get(), self.remote, self.device.get()).exact;
         cl.with_framebuffer(|fb| tiles::upload(fb, tiles, retired, uploaded, exact));
     }
 
-    fn remote_point(&self, pos: gpui::Point<Pixels>) -> Option<(u16, u16)> {
+    fn remote_point(&self, pos: gpui::Point<Pixels>, window: &Window) -> Option<(u16, u16)> {
+        if self.monitors.on() {
+            return self.monitor_point(pos, window);
+        }
         if !matches!(self.phase, Phase::Connected) || self.remote.0 == 0 {
             return None;
         }
@@ -3803,13 +3864,11 @@ impl RdpView {
         if matches!(self.phase, Phase::Connected) || !self.focus.contains_focused(window, cx) {
             window.focus(&self.focus, cx);
         }
-        let Some((x, y)) = self.remote_point(ev.position) else {
+        let Some((x, y)) = self.remote_point(ev.position, window) else {
             return;
         };
-        if !self.captured {
-            // The first click takes the keyboard; it is also delivered (as in every remote desktop client).
-            self.capture(window, cx);
-        }
+        // The first click takes the keyboard; it is also delivered (as in every remote desktop client).
+        self.capture(window, cx);
         self.last_input = Some(Instant::now());
         // A click can be a context-menu Copy.
         self.copy_gesture = Some(Instant::now());
@@ -3827,7 +3886,7 @@ impl RdpView {
         cx.stop_propagation();
     }
 
-    fn mouse_up(&mut self, ev: &MouseUpEvent, _: &mut Window, cx: &mut Context<Self>) {
+    fn mouse_up(&mut self, ev: &MouseUpEvent, window: &mut Window, cx: &mut Context<Self>) {
         let Some(b) = button_index(ev.button) else {
             return;
         };
@@ -3837,7 +3896,7 @@ impl RdpView {
         self.buttons &= !(1 << b);
         self.pointer_modifiers(&ev.modifiers);
         let mut cmds = Vec::with_capacity(2);
-        if let Some((x, y)) = self.remote_point(ev.position) {
+        if let Some((x, y)) = self.remote_point(ev.position, window) {
             cmds.push(Command::MouseMove { x, y });
         }
         cmds.push(Command::MouseButton {
@@ -3848,8 +3907,8 @@ impl RdpView {
         cx.stop_propagation();
     }
 
-    fn mouse_move(&mut self, ev: &MouseMoveEvent, _: &mut Window, _: &mut Context<Self>) {
-        let Some((x, y)) = self.remote_point(ev.position) else {
+    fn mouse_move(&mut self, ev: &MouseMoveEvent, window: &mut Window, _: &mut Context<Self>) {
+        let Some((x, y)) = self.remote_point(ev.position, window) else {
             return;
         };
         // A release we never saw (it happened outside the pane): let go on the remote too.
@@ -3869,8 +3928,8 @@ impl RdpView {
         self.send(&[Command::MouseMove { x, y }]);
     }
 
-    fn scroll(&mut self, ev: &ScrollEvent, _: &mut Window, cx: &mut Context<Self>) {
-        if self.remote_point(ev.position).is_none() {
+    fn scroll(&mut self, ev: &ScrollEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if self.remote_point(ev.position, window).is_none() {
             return;
         }
         self.pointer_modifiers(&ev.modifiers);
@@ -3987,7 +4046,45 @@ fn when(ts: Option<i64>) -> String {
 }
 
 impl RdpView {
-    fn strip(&self, focused: bool, cx: &mut Context<Self>) -> impl IntoElement {
+    /// The box the remote's picture is in, with its input.
+    fn desktop(&self, connected: bool, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
+        div()
+            .id("rdp-desktop")
+            .flex_1()
+            .min_h_0()
+            .relative()
+            .overflow_hidden()
+            .bg(c(if connected { 0x000000 } else { color::TERMINAL }))
+            .track_focus(&self.focus)
+            .key_context("RemoteDesktop")
+            .on_drop(cx.listener(|this, paths: &gpui::ExternalPaths, _, cx| {
+                this.offer_paths(paths.paths().to_vec(), cx);
+            }))
+            .capture_key_down(cx.listener(Self::card_key_capture))
+            .on_key_down(cx.listener(Self::key_down))
+            .on_key_up(cx.listener(Self::key_up))
+            // On a checkbox, a button or the pane itself Tab arrives as the workspace's FocusNextControl /
+            // FocusPrevControl, which would walk the whole window: the sign-in card keeps its own order.
+            .on_action(
+                cx.listener(|this, _: &crate::FocusNextControl, window, cx| {
+                    this.tab_action(false, window, cx)
+                }),
+            )
+            .on_action(
+                cx.listener(|this, _: &crate::FocusPrevControl, window, cx| {
+                    this.tab_action(true, window, cx)
+                }),
+            )
+            .on_modifiers_changed(cx.listener(Self::modifiers_changed))
+            .on_any_mouse_down(cx.listener(Self::mouse_down))
+            .capture_any_mouse_up(cx.listener(Self::mouse_up))
+            .on_mouse_move(cx.listener(Self::mouse_move))
+            .on_scroll(cx.listener(Self::scroll))
+            .when(connected, |d| d.cursor(self.pointer))
+    }
+
+    /// `notice`: with the message line under it.
+    fn strip(&self, focused: bool, notice: bool, cx: &mut Context<Self>) -> gpui::Div {
         let spec = crate::terminal_view::strip_spec_remote(self.entry.environment.as_deref());
         let user = self.user.read(cx).text();
         let label = if user.trim().is_empty() {
@@ -4105,6 +4202,7 @@ impl RdpView {
                     })
                     .children(self.shares_mark(cx))
                     .children(self.gateway_marks())
+                    .children(self.monitors_button(cx))
                     .when(self.resize_unavailable && connected, |d| {
                         d.child(
                             div()
@@ -4265,7 +4363,7 @@ impl RdpView {
                 None => crate::workspace::band(self.entry.environment.as_deref(), false)
                     .unwrap_or_else(|| div().h(px(size::BAND)).into_any_element()),
             })
-            .when_some(self.notice.clone(), |d, (text, error)| {
+            .when_some(self.notice.clone().filter(|_| notice), |d, (text, error)| {
                 d.child(self.notice_row(text, error, cx))
             })
     }
@@ -4984,18 +5082,14 @@ impl RdpView {
 
 impl Render for RdpView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        for img in self.retired.drain(..) {
-            let _ = window.drop_image(img);
-        }
         if std::mem::take(&mut self.focus_field) {
             self.focus_card_field(window, cx);
         }
         let connected = matches!(self.phase, Phase::Connected);
-        if connected && self.visible {
-            self.upload();
-        }
+        let elsewhere = self.monitors.on();
+        self.fresh_picture(window, cx);
         let focused = self.focus.contains_focused(window, cx);
-        let tiles: Vec<(Rect, Arc<RenderImage>)> = if connected {
+        let tiles: Vec<(Rect, Arc<RenderImage>)> = if connected && !elsewhere {
             self.tiles
                 .iter()
                 .map(|t| (t.rect, t.image.clone()))
@@ -5016,7 +5110,7 @@ impl Render for RdpView {
                 // Another display scale (the window moved to another screen) needs another desktop too (#354).
                 let device = window.scale_factor();
                 let moved = device_cell.replace(device) != device;
-                if connected && uploaded.outdated(bounds, remote, device) {
+                if connected && !elsewhere && uploaded.outdated(bounds, remote, device) {
                     cx.notify(me);
                 }
                 if old.size != bounds.size || moved {
@@ -5041,7 +5135,7 @@ impl Render for RdpView {
         .size_full();
 
         let overlay = match &self.phase {
-            Phase::Connected => None,
+            Phase::Connected => elsewhere.then(|| self.on_monitors_card(cx)),
             Phase::Card => Some(self.sign_in_card(cx)),
             Phase::Connecting(s) => Some(self.connecting_card(*s, cx)),
             Phase::Share(dial) => Some(self.share_card(dial, cx)),
@@ -5066,41 +5160,9 @@ impl Render for RdpView {
             .size_full()
             .flex()
             .flex_col()
-            .child(self.strip(focused, cx))
+            .child(self.strip(focused, true, cx))
             .child(
-                div()
-                    .id("rdp-desktop")
-                    .flex_1()
-                    .min_h_0()
-                    .relative()
-                    .overflow_hidden()
-                    .bg(c(if connected { 0x000000 } else { color::TERMINAL }))
-                    .track_focus(&self.focus)
-                    .key_context("RemoteDesktop")
-                    .on_drop(cx.listener(|this, paths: &gpui::ExternalPaths, _, cx| {
-                        this.offer_paths(paths.paths().to_vec(), cx);
-                    }))
-                    .capture_key_down(cx.listener(Self::card_key_capture))
-                    .on_key_down(cx.listener(Self::key_down))
-                    .on_key_up(cx.listener(Self::key_up))
-                    // On a checkbox, a button or the pane itself Tab arrives as the workspace's FocusNextControl /
-                    // FocusPrevControl, which would walk the whole window: the sign-in card keeps its own order.
-                    .on_action(
-                        cx.listener(|this, _: &crate::FocusNextControl, window, cx| {
-                            this.tab_action(false, window, cx)
-                        }),
-                    )
-                    .on_action(
-                        cx.listener(|this, _: &crate::FocusPrevControl, window, cx| {
-                            this.tab_action(true, window, cx)
-                        }),
-                    )
-                    .on_modifiers_changed(cx.listener(Self::modifiers_changed))
-                    .on_any_mouse_down(cx.listener(Self::mouse_down))
-                    .capture_any_mouse_up(cx.listener(Self::mouse_up))
-                    .on_mouse_move(cx.listener(Self::mouse_move))
-                    .on_scroll(cx.listener(Self::scroll))
-                    .when(connected, |d| d.cursor(self.pointer))
+                self.desktop(connected, cx)
                     .child(surface)
                     .when_some(overlay, |d, card| {
                         d.child(

@@ -1123,6 +1123,11 @@ kind = "plain"
 src = "connect timeout must be 1–3600 seconds"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.0a3c568b5ac47e7f]
+kind = "plain"
+src = "Monitor {n} · {w}×{h} · main"
+files = ["apps/desktop/src/session_editor/monitors.rs"]
+
 [msg.0a4864a237a1e7ec]
 kind = "plain"
 src = "No command output found (needs shell integration, OSC 133)"
@@ -1737,6 +1742,11 @@ ctx = "network tool"
 src = "Ping"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.1107457608e625ab]
+kind = "plain"
+src = "Selected monitors"
+files = ["apps/desktop/src/session_editor/monitors.rs"]
+
 [msg.110acbbb910175a3]
 kind = "plain"
 src = "“Run command on hosts” is busy: its command was left as it is."
@@ -1980,6 +1990,11 @@ files = ["apps/desktop/src/port_lines.rs"]
 kind = "safety"
 src = "Restarting stops what is running"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.1348ca77399de935]
+kind = "plain"
+src = "Only one monitor is connected: the desktop stays in this tab."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
 
 [msg.1353fc250e5e72b5]
 kind = "plain"
@@ -4137,6 +4152,11 @@ src_one = "{n} snippet"
 src_other = "{n} snippets"
 files = ["apps/desktop/src/backup_page.rs"]
 
+[msg.264f68d71fc31faf]
+kind = "plain"
+src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
+files = ["apps/desktop/src/session_editor/monitors.rs"]
+
 [msg.265009eccacba41c]
 kind = "plain"
 src = "BREAK length"
@@ -4215,6 +4235,11 @@ kind = "plain"
 ctx = "hosts page title"
 src = "Hosts"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.271ec5aeb04a8fa7]
+kind = "plain"
+src = "Choose at least two that are connected; otherwise the desktop stays in this window."
+files = ["apps/desktop/src/session_editor/monitors.rs"]
 
 [msg.27341a8abf125146]
 kind = "button"
@@ -4523,6 +4548,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "In Full mode the remote programs can use every function of the X server, so a hostile one has more ways to attack it and, through it, this computer. Use Full mode?"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.29bd9d0f937d7cd3]
+kind = "plain"
+src = "Monitor {n} · {w}×{h}"
+files = ["apps/desktop/src/session_editor/monitors.rs"]
 
 [msg.29cda253f040567b]
 kind = "plain"
@@ -6786,6 +6816,12 @@ kind = "plain"
 src = "file name in ~/.ssh"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.3f11b4b6c3db4464]
+kind = "plain"
+src_one = "This desktop is on {n} monitor now."
+src_other = "This desktop is on {n} monitors now."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
+
 [msg.3f2e60fba866b42f]
 kind = "button"
 ctx = "backups"
@@ -7255,6 +7291,11 @@ kind = "button"
 ctx = "changed certificate card"
 src = "Back"
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.430e757323a6dc7a]
+kind = "plain"
+src = "A monitor was disconnected: the desktop is in one window again."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
 
 [msg.4319c13b7927ddb5]
 kind = "plain"
@@ -9379,6 +9420,11 @@ kind = "plain"
 ctx = "keyboard shortcuts"
 src = "Add"
 files = ["apps/desktop/src/keys_page.rs"]
+
+[msg.55903e641aca8706]
+kind = "plain"
+src = "Shows this desktop on several monitors, full screen. Which ones: Edit session."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
 
 [msg.55b268aa709e4f46]
 kind = "plain"
@@ -11564,6 +11610,11 @@ ctx = "label list"
 src = "Production-like"
 files = ["apps/desktop/src/env_labels_page.rs"]
 
+[msg.697d5a857a41d51b]
+kind = "plain"
+src = "All monitors"
+files = ["apps/desktop/src/session_editor/monitors.rs"]
+
 [msg.698f64740fccdb73]
 kind = "safety"
 src = "Its name is easily taken for “{other}”, which was here before."
@@ -11737,6 +11788,11 @@ files = ["apps/desktop/src/edit_copy.rs"]
 kind = "plain"
 src = "Inside TLS (certificate {fingerprint}…, {how})."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.6b4bd8d4c02b81e9]
+kind = "plain"
+src = "Back to one window"
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
 
 [msg.6b6034c858bde16e]
 kind = "plain"
@@ -11930,6 +11986,11 @@ files = ["apps/desktop/src/app_settings.rs"]
 kind = "plain"
 src = "Suggest a command"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.6da947e5dfa39e28]
+kind = "plain"
+src = "Show the monitor windows"
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
 
 [msg.6dabae36c1e76fa5]
 kind = "button"
@@ -12588,6 +12649,11 @@ files = ["apps/desktop/src/session_forwards.rs"]
 kind = "plain"
 src = "ZMODEM: the remote program is waiting for files"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.740c3f81afdb72fc]
+kind = "plain"
+src = "Show the desktop on"
+files = ["apps/desktop/src/session_editor/monitors.rs"]
 
 [msg.742448347b10af19]
 kind = "safety"
@@ -14373,6 +14439,11 @@ ctx = "credential form"
 src = "Allowed hosts"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.83c8fe93abaa1c7f]
+kind = "plain"
+src = "This remote computer doesn't take several monitors: the desktop is in one window again. Windows 8.1 or Server 2012 R2 and later do."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
+
 [msg.83cfcb425ce312c8]
 kind = "plain"
 ctx = "notice kind"
@@ -15468,6 +15539,11 @@ ctx = "zmodem"
 src = "Choose files…"
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.8f1e27cbc8b3ef18]
+kind = "plain"
+src = "This window. Several monitors don't work on Linux yet."
+files = ["apps/desktop/src/session_editor/monitors.rs"]
+
 [msg.8f31315dcdfbdb71]
 kind = "plain"
 src = "Lock input if logging fails"
@@ -16446,6 +16522,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "log, directory, path, location"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.98ac7ecd19b8dd2b]
+kind = "plain"
+src = "Use monitors"
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
 
 [msg.98b726d5842280bc]
 kind = "plain"
@@ -17702,6 +17783,11 @@ kind = "plain"
 src = "Copies the typed file into your Downloads folder"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.a3d9e27a08bcbeba]
+kind = "plain"
+src = "These monitors together are larger than an RDP desktop can be here ({w}×{h}). Choose fewer in Edit session."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
+
 [msg.a3e837abaded2210]
 kind = "safety"
 src = "{receives} Only confirm a program you installed yourself. MyXterm remembers this choice in the {store} and asks again if the file changes."
@@ -18686,7 +18772,7 @@ files = ["apps/desktop/src/admin.rs"]
 [msg.ad07d6c7892ad30c]
 kind = "plain"
 src = "Remote Desktop · {address}"
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/monitors.rs"]
 
 [msg.ad168adde6ebd4bf]
 kind = "plain"
@@ -19387,6 +19473,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "Full screen"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.b31d68b5c4651e96]
+kind = "plain"
+src = "Couldn't open a new window ({error}). The desktop stays in this tab."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
 
 [msg.b321f65cd1862625]
 kind = "safety"
@@ -21333,6 +21424,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "Sound from the remote computer plays here, also while another tab is in front. Mute is for this tab only."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.c3e5e0c942ba7943]
+kind = "plain"
+src = "Several monitors don't work on Linux yet: the desktop stays in this tab."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
 
 [msg.c3f534d23fe4b04f]
 kind = "plain"
@@ -24027,6 +24123,11 @@ ctx = "setting search words"
 src = "option, alt, meta, escape, esc, emacs, readline, word, modifier"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.dc22efb7680eaa4e]
+kind = "plain"
+src = "Setting up the monitors…"
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
+
 [msg.dc271c1cf97cba93]
 kind = "safety"
 src = "The key can't be replaced here: the host's name can't be written into known_hosts."
@@ -26554,6 +26655,11 @@ kind = "safety"
 src = "Middle click off in PROD:"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.f1bc6829c0a31d7d]
+kind = "plain"
+src = "Fewer than two of the monitors chosen for this session are connected: the desktop stays in this tab."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
+
 [msg.f1c55e8c083b4e70]
 kind = "plain"
 src = "It doesn't offer file transfer, as usual for switches, routers and firewalls."
@@ -27637,6 +27743,11 @@ kind = "plain"
 ctx = "session editor"
 src = "Never"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.fb2060eec2735a93]
+kind = "plain"
+src = "This window"
+files = ["apps/desktop/src/session_editor/monitors.rs"]
 
 [msg.fb2498a6d1efde36]
 kind = "safety"

@@ -3534,10 +3534,10 @@ id = "PROTO-105"
 name = "RDP display handling: dynamic resolution on resize, DPI scaling, \"use all monitors\" / selected monitors, full-screen per monitor"
 area = "protocols"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "docs/research/USER_WANTS_2026-11-30.md"
-notes = "User research 2026-11-30: Top RDP complaint across Remmina (28 upvotes/93 notes) and mRemoteNG (#192, #1427, #1546, #321)"
+notes = "User research 2026-11-30: Top RDP complaint across Remmina (28 upvotes/93 notes) and mRemoteNG (#192, #1427, #1546, #321) 2026-12-26: one desktop on several monitors built (docs/user/RDP_MONITORS.md): layout rules in crates/rdp/src/monitors.rs, monitor positions in crates/displays, one full-screen window per monitor in apps/desktop/src/rdp_view/monitors.rs, choice per session (this window, all, selected; never synced), sent through Display Control only. Against a real Windows Server 2022 20348 through its gateway, with the engine and without a window (engines/rdp-engine/tests/real_gateway.rs several_monitors): two and three monitors, negative positions, 150 %. Window tests with simulated monitors. NOT VERIFIED: the windows on real monitors on macOS and Windows, mouse clicks on a second monitor against a real server, unplugging, mixed scales, xrdp and other servers. Not built: Linux (X11 gives GPUI one display, Wayland places no windows), the system client."
 acceptance = '''
 1. Resize sends a display-control update without reconnect (server permitting) and falls back to smart-sizing. [all]
 2. Correct scale on 100/150/200 % monitors. [all]

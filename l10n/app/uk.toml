@@ -1162,6 +1162,11 @@ src = "connect timeout must be 1–3600 seconds"
 tgt = "час очікування підключення має бути від 1 до 3600 секунд"
 draft = "machine"
 
+[msg.0a3c568b5ac47e7f]
+src = "Monitor {n} · {w}×{h} · main"
+tgt = "Монітор {n} · {w}×{h} · основний"
+draft = "machine"
+
 [msg.0a4864a237a1e7ec]
 src = "No command output found (needs shell integration, OSC 133)"
 tgt = "Вивід команди не знайдено (потрібна інтеграція з оболонкою, OSC 133)"
@@ -1792,6 +1797,11 @@ src = "Ping"
 tgt = "Ping"
 draft = "machine"
 
+[msg.1107457608e625ab]
+src = "Selected monitors"
+tgt = "Вибрані монітори"
+draft = "machine"
+
 [msg.110acbbb910175a3]
 src = "“Run command on hosts” is busy: its command was left as it is."
 tgt = "«Виконати команду на хостах» зайнято: команда там лишилася попередньою."
@@ -2048,6 +2058,11 @@ draft = "machine"
 [msg.132e23b545821180]
 src = "Restarting stops what is running"
 tgt = "Перезапуск зупинить те, що працює"
+draft = "machine"
+
+[msg.1348ca77399de935]
+src = "Only one monitor is connected: the desktop stays in this tab."
+tgt = "Підключено лише один монітор: робочий стіл залишається в цій вкладці."
 draft = "machine"
 
 [msg.1353fc250e5e72b5]
@@ -4242,6 +4257,11 @@ tgt_few = "{n} сніпети"
 tgt_many = "{n} сніпетів"
 draft = "machine"
 
+[msg.264f68d71fc31faf]
+src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
+tgt = "На весь екран, з наступного підключення. Лише у вкладці MyXterm; на комп’ютері потрібна Windows 8.1, Server 2012 R2 або новіша."
+draft = "machine"
+
 [msg.265009eccacba41c]
 src = "BREAK length"
 tgt = "Тривалість BREAK"
@@ -4321,6 +4341,11 @@ draft = "machine"
 ctx = "hosts page title"
 src = "Hosts"
 tgt = "Хости"
+draft = "machine"
+
+[msg.271ec5aeb04a8fa7]
+src = "Choose at least two that are connected; otherwise the desktop stays in this window."
+tgt = "Виберіть щонайменше два підключені, інакше робочий стіл залишиться в цьому вікні."
 draft = "machine"
 
 [msg.27341a8abf125146]
@@ -4633,6 +4658,11 @@ draft = "machine"
 [msg.29b9aa35dd0f887b]
 src = "In Full mode the remote programs can use every function of the X server, so a hostile one has more ways to attack it and, through it, this computer. Use Full mode?"
 tgt = "У повному режимі віддаленим програмам доступні всі функції X-сервера, тож у ворожої більше способів атакувати його, а через нього й цей комп’ютер. Увімкнути повний режим?"
+draft = "machine"
+
+[msg.29bd9d0f937d7cd3]
+src = "Monitor {n} · {w}×{h}"
+tgt = "Монітор {n} · {w}×{h}"
 draft = "machine"
 
 [msg.29cda253f040567b]
@@ -6940,6 +6970,14 @@ src = "file name in ~/.ssh"
 tgt = "назва файлу в ~/.ssh"
 draft = "machine"
 
+[msg.3f11b4b6c3db4464]
+src_one = "This desktop is on {n} monitor now."
+src_other = "This desktop is on {n} monitors now."
+tgt_one = "Цей робочий стіл зараз на {n} моніторі."
+tgt_few = "Цей робочий стіл зараз на {n} моніторах."
+tgt_many = "Цей робочий стіл зараз на {n} моніторах."
+draft = "machine"
+
 [msg.3f2e60fba866b42f]
 ctx = "backups"
 src = "Restart now"
@@ -7416,6 +7454,11 @@ draft = "machine"
 ctx = "changed certificate card"
 src = "Back"
 tgt = "Назад"
+draft = "machine"
+
+[msg.430e757323a6dc7a]
+src = "A monitor was disconnected: the desktop is in one window again."
+tgt = "Монітор від’єднано: робочий стіл знову в одному вікні."
 draft = "machine"
 
 [msg.4319c13b7927ddb5]
@@ -9572,6 +9615,11 @@ draft = "machine"
 ctx = "keyboard shortcuts"
 src = "Add"
 tgt = "Додати"
+draft = "machine"
+
+[msg.55903e641aca8706]
+src = "Shows this desktop on several monitors, full screen. Which ones: Edit session."
+tgt = "Показує цей робочий стіл на кількох моніторах на весь екран. На яких: у налаштуваннях сеансу."
 draft = "machine"
 
 [msg.55b268aa709e4f46]
@@ -11805,6 +11853,11 @@ src = "Production-like"
 tgt = "Схоже на продакшн"
 draft = "machine"
 
+[msg.697d5a857a41d51b]
+src = "All monitors"
+tgt = "Усі монітори"
+draft = "machine"
+
 [msg.698f64740fccdb73]
 src = "Its name is easily taken for “{other}”, which was here before."
 tgt = "Назву легко сплутати з «{other}», яка була тут раніше."
@@ -11979,6 +12032,11 @@ draft = "machine"
 [msg.6b4b67f4c25c0bf2]
 src = "Inside TLS (certificate {fingerprint}…, {how})."
 tgt = "Усередині TLS (сертифікат {fingerprint}…, {how})."
+draft = "machine"
+
+[msg.6b4bd8d4c02b81e9]
+src = "Back to one window"
+tgt = "Повернути в одне вікно"
 draft = "machine"
 
 [msg.6b6034c858bde16e]
@@ -12180,6 +12238,11 @@ draft = "machine"
 [msg.6d942720b6811dd7]
 src = "Suggest a command"
 tgt = "Підказати команду"
+draft = "machine"
+
+[msg.6da947e5dfa39e28]
+src = "Show the monitor windows"
+tgt = "Показати вікна на моніторах"
 draft = "machine"
 
 [msg.6dabae36c1e76fa5]
@@ -12859,6 +12922,11 @@ draft = "machine"
 [msg.73eb448b66fa07ff]
 src = "ZMODEM: the remote program is waiting for files"
 tgt = "ZMODEM: віддалена програма чекає на файли"
+draft = "machine"
+
+[msg.740c3f81afdb72fc]
+src = "Show the desktop on"
+tgt = "Де показувати робочий стіл"
 draft = "machine"
 
 [msg.742448347b10af19]
@@ -14667,6 +14735,11 @@ src = "Allowed hosts"
 tgt = "Дозволені хости"
 draft = "machine"
 
+[msg.83c8fe93abaa1c7f]
+src = "This remote computer doesn't take several monitors: the desktop is in one window again. Windows 8.1 or Server 2012 R2 and later do."
+tgt = "Цей віддалений комп’ютер не приймає кілька моніторів: робочий стіл знову в одному вікні. Це вміють Windows 8.1, Server 2012 R2 і новіші."
+draft = "machine"
+
 [msg.83cfcb425ce312c8]
 ctx = "notice kind"
 src = "Message"
@@ -15774,6 +15847,11 @@ src = "Choose files…"
 tgt = "Вибрати файли…"
 draft = "machine"
 
+[msg.8f1e27cbc8b3ef18]
+src = "This window. Several monitors don't work on Linux yet."
+tgt = "Це вікно. Кілька моніторів у Linux поки не працюють."
+draft = "machine"
+
 [msg.8f31315dcdfbdb71]
 src = "Lock input if logging fails"
 tgt = "Блокувати введення, якщо журналювання не вдається"
@@ -16771,6 +16849,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "log, directory, path, location"
 tgt = "журнал, папка, шлях, розташування"
+draft = "machine"
+
+[msg.98ac7ecd19b8dd2b]
+src = "Use monitors"
+tgt = "На монітори"
 draft = "machine"
 
 [msg.98b726d5842280bc]
@@ -18046,6 +18129,11 @@ draft = "machine"
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "Копіює введений файл у вашу папку «Завантаження»"
+draft = "machine"
+
+[msg.a3d9e27a08bcbeba]
+src = "These monitors together are larger than an RDP desktop can be here ({w}×{h}). Choose fewer in Edit session."
+tgt = "Разом ці монітори більші, ніж може бути тут робочий стіл RDP ({w}×{h}). Виберіть менше в налаштуваннях сеансу."
 draft = "machine"
 
 [msg.a3e837abaded2210]
@@ -19782,6 +19870,11 @@ draft = "machine"
 [msg.b3042b361b05ebc8]
 src = "Full screen"
 tgt = "На весь екран"
+draft = "machine"
+
+[msg.b31d68b5c4651e96]
+src = "Couldn't open a new window ({error}). The desktop stays in this tab."
+tgt = "Не вдалося відкрити нове вікно ({error}). Робочий стіл залишається в цій вкладці."
 draft = "machine"
 
 [msg.b321f65cd1862625]
@@ -21767,6 +21860,11 @@ draft = "machine"
 [msg.c3ceceafe8fd6cec]
 src = "Sound from the remote computer plays here, also while another tab is in front. Mute is for this tab only."
 tgt = "Звук віддаленого комп’ютера відтворюється тут, і коли попереду інша вкладка. Вимкнення діє лише для цієї вкладки."
+draft = "machine"
+
+[msg.c3e5e0c942ba7943]
+src = "Several monitors don't work on Linux yet: the desktop stays in this tab."
+tgt = "Кілька моніторів у Linux поки не працюють: робочий стіл залишається в цій вкладці."
 draft = "machine"
 
 [msg.c3f534d23fe4b04f]
@@ -24518,6 +24616,11 @@ src = "option, alt, meta, escape, esc, emacs, readline, word, modifier"
 tgt = "option, alt, meta, escape, esc, emacs, readline, слово, модифікатор"
 draft = "machine"
 
+[msg.dc22efb7680eaa4e]
+src = "Setting up the monitors…"
+tgt = "Налаштовуємо монітори…"
+draft = "machine"
+
 [msg.dc271c1cf97cba93]
 src = "The key can't be replaced here: the host's name can't be written into known_hosts."
 tgt = "Тут ключ замінити не можна: ім’я хоста неможливо записати в known_hosts."
@@ -27096,6 +27199,11 @@ src = "Middle click off in PROD:"
 tgt = "Середня кнопка в PROD вимк.:"
 draft = "machine"
 
+[msg.f1bc6829c0a31d7d]
+src = "Fewer than two of the monitors chosen for this session are connected: the desktop stays in this tab."
+tgt = "Підключено менше двох моніторів, вибраних для цього сеансу: робочий стіл залишається в цій вкладці."
+draft = "machine"
+
 [msg.f1c55e8c083b4e70]
 src = "It doesn't offer file transfer, as usual for switches, routers and firewalls."
 tgt = "Не пропонує передавання файлів, як зазвичай у комутаторів, маршрутизаторів і міжмережевих екранів."
@@ -28202,6 +28310,11 @@ draft = "machine"
 ctx = "session editor"
 src = "Never"
 tgt = "Ніколи"
+draft = "machine"
+
+[msg.fb2060eec2735a93]
+src = "This window"
+tgt = "Це вікно"
 draft = "machine"
 
 [msg.fb2498a6d1efde36]

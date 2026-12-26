@@ -1162,6 +1162,11 @@ src = "connect timeout must be 1–3600 seconds"
 tgt = "le délai de connexion doit être compris entre 1 et 3600 secondes"
 draft = "machine"
 
+[msg.0a3c568b5ac47e7f]
+src = "Monitor {n} · {w}×{h} · main"
+tgt = "Écran {n} · {w}×{h} · principal"
+draft = "machine"
+
 [msg.0a4864a237a1e7ec]
 src = "No command output found (needs shell integration, OSC 133)"
 tgt = "Aucune sortie de commande trouvée (nécessite l’intégration au shell, OSC 133)"
@@ -1792,6 +1797,11 @@ src = "Ping"
 tgt = "Ping"
 draft = "machine"
 
+[msg.1107457608e625ab]
+src = "Selected monitors"
+tgt = "Écrans sélectionnés"
+draft = "machine"
+
 [msg.110acbbb910175a3]
 src = "“Run command on hosts” is busy: its command was left as it is."
 tgt = "« Exécuter une commande sur les hôtes » est occupé : sa commande n'a pas été modifiée."
@@ -2048,6 +2058,11 @@ draft = "machine"
 [msg.132e23b545821180]
 src = "Restarting stops what is running"
 tgt = "Le redémarrage arrête ce qui est en cours d’exécution"
+draft = "machine"
+
+[msg.1348ca77399de935]
+src = "Only one monitor is connected: the desktop stays in this tab."
+tgt = "Un seul écran est connecté : le bureau reste dans cet onglet."
 draft = "machine"
 
 [msg.1353fc250e5e72b5]
@@ -4242,6 +4257,11 @@ tgt_many = "{n} snippets"
 tgt_other = "{n} snippets"
 draft = "machine"
 
+[msg.264f68d71fc31faf]
+src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
+tgt = "En plein écran, dès la prochaine connexion. Uniquement dans l’onglet MyXterm ; l’ordinateur doit avoir Windows 8.1, Server 2012 R2 ou une version ultérieure."
+draft = "machine"
+
 [msg.265009eccacba41c]
 src = "BREAK length"
 tgt = "Durée du BREAK"
@@ -4321,6 +4341,11 @@ draft = "machine"
 ctx = "hosts page title"
 src = "Hosts"
 tgt = "Hôtes"
+draft = "machine"
+
+[msg.271ec5aeb04a8fa7]
+src = "Choose at least two that are connected; otherwise the desktop stays in this window."
+tgt = "Choisissez-en au moins deux qui sont connectés ; sinon le bureau reste dans cette fenêtre."
 draft = "machine"
 
 [msg.27341a8abf125146]
@@ -4633,6 +4658,11 @@ draft = "machine"
 [msg.29b9aa35dd0f887b]
 src = "In Full mode the remote programs can use every function of the X server, so a hostile one has more ways to attack it and, through it, this computer. Use Full mode?"
 tgt = "En mode complet, les programmes distants peuvent utiliser toutes les fonctions du serveur X ; un programme hostile a donc plus de moyens de l’attaquer et, à travers lui, cet ordinateur. Utiliser le mode complet ?"
+draft = "machine"
+
+[msg.29bd9d0f937d7cd3]
+src = "Monitor {n} · {w}×{h}"
+tgt = "Écran {n} · {w}×{h}"
 draft = "machine"
 
 [msg.29cda253f040567b]
@@ -6940,6 +6970,14 @@ src = "file name in ~/.ssh"
 tgt = "nom de fichier dans ~/.ssh"
 draft = "machine"
 
+[msg.3f11b4b6c3db4464]
+src_one = "This desktop is on {n} monitor now."
+src_other = "This desktop is on {n} monitors now."
+tgt_one = "Ce bureau est maintenant sur {n} écran."
+tgt_many = "Ce bureau est maintenant sur {n} d’écrans."
+tgt_other = "Ce bureau est maintenant sur {n} écrans."
+draft = "machine"
+
 [msg.3f2e60fba866b42f]
 ctx = "backups"
 src = "Restart now"
@@ -7416,6 +7454,11 @@ draft = "machine"
 ctx = "changed certificate card"
 src = "Back"
 tgt = "Retour"
+draft = "machine"
+
+[msg.430e757323a6dc7a]
+src = "A monitor was disconnected: the desktop is in one window again."
+tgt = "Un écran a été déconnecté : le bureau est de nouveau dans une seule fenêtre."
 draft = "machine"
 
 [msg.4319c13b7927ddb5]
@@ -9572,6 +9615,11 @@ draft = "machine"
 ctx = "keyboard shortcuts"
 src = "Add"
 tgt = "Ajouter"
+draft = "machine"
+
+[msg.55903e641aca8706]
+src = "Shows this desktop on several monitors, full screen. Which ones: Edit session."
+tgt = "Affiche ce bureau sur plusieurs écrans, en plein écran. Lesquels : Modifier la session."
 draft = "machine"
 
 [msg.55b268aa709e4f46]
@@ -11805,6 +11853,11 @@ src = "Production-like"
 tgt = "Type production"
 draft = "machine"
 
+[msg.697d5a857a41d51b]
+src = "All monitors"
+tgt = "Tous les écrans"
+draft = "machine"
+
 [msg.698f64740fccdb73]
 src = "Its name is easily taken for “{other}”, which was here before."
 tgt = "Son nom se confond facilement avec « {other} », qui était ici avant."
@@ -11979,6 +12032,11 @@ draft = "machine"
 [msg.6b4b67f4c25c0bf2]
 src = "Inside TLS (certificate {fingerprint}…, {how})."
 tgt = "Dans TLS (certificat {fingerprint}…, {how})."
+draft = "machine"
+
+[msg.6b4bd8d4c02b81e9]
+src = "Back to one window"
+tgt = "Revenir à une fenêtre"
 draft = "machine"
 
 [msg.6b6034c858bde16e]
@@ -12180,6 +12238,11 @@ draft = "machine"
 [msg.6d942720b6811dd7]
 src = "Suggest a command"
 tgt = "Suggérer une commande"
+draft = "machine"
+
+[msg.6da947e5dfa39e28]
+src = "Show the monitor windows"
+tgt = "Afficher les fenêtres des écrans"
 draft = "machine"
 
 [msg.6dabae36c1e76fa5]
@@ -12859,6 +12922,11 @@ draft = "machine"
 [msg.73eb448b66fa07ff]
 src = "ZMODEM: the remote program is waiting for files"
 tgt = "ZMODEM : le programme distant attend des fichiers"
+draft = "machine"
+
+[msg.740c3f81afdb72fc]
+src = "Show the desktop on"
+tgt = "Afficher le bureau sur"
 draft = "machine"
 
 [msg.742448347b10af19]
@@ -14667,6 +14735,11 @@ src = "Allowed hosts"
 tgt = "Hôtes autorisés"
 draft = "machine"
 
+[msg.83c8fe93abaa1c7f]
+src = "This remote computer doesn't take several monitors: the desktop is in one window again. Windows 8.1 or Server 2012 R2 and later do."
+tgt = "Cet ordinateur distant n’accepte pas plusieurs écrans : le bureau est de nouveau dans une seule fenêtre. Windows 8.1 ou Server 2012 R2 et versions ultérieures les acceptent."
+draft = "machine"
+
 [msg.83cfcb425ce312c8]
 ctx = "notice kind"
 src = "Message"
@@ -15774,6 +15847,11 @@ src = "Choose files…"
 tgt = "Choisir des fichiers…"
 draft = "machine"
 
+[msg.8f1e27cbc8b3ef18]
+src = "This window. Several monitors don't work on Linux yet."
+tgt = "Cette fenêtre. Plusieurs écrans ne fonctionnent pas encore sous Linux."
+draft = "machine"
+
 [msg.8f31315dcdfbdb71]
 src = "Lock input if logging fails"
 tgt = "Verrouiller la saisie si la journalisation échoue"
@@ -16771,6 +16849,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "log, directory, path, location"
 tgt = "journal, répertoire, chemin, emplacement"
+draft = "machine"
+
+[msg.98ac7ecd19b8dd2b]
+src = "Use monitors"
+tgt = "Utiliser les écrans"
 draft = "machine"
 
 [msg.98b726d5842280bc]
@@ -18046,6 +18129,11 @@ draft = "machine"
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "Copie le fichier saisi dans votre dossier Téléchargements"
+draft = "machine"
+
+[msg.a3d9e27a08bcbeba]
+src = "These monitors together are larger than an RDP desktop can be here ({w}×{h}). Choose fewer in Edit session."
+tgt = "Ensemble, ces écrans dépassent la taille possible ici pour un bureau RDP ({w}×{h}). Choisissez-en moins dans Modifier la session."
 draft = "machine"
 
 [msg.a3e837abaded2210]
@@ -19782,6 +19870,11 @@ draft = "machine"
 [msg.b3042b361b05ebc8]
 src = "Full screen"
 tgt = "Plein écran"
+draft = "machine"
+
+[msg.b31d68b5c4651e96]
+src = "Couldn't open a new window ({error}). The desktop stays in this tab."
+tgt = "Impossible d’ouvrir une nouvelle fenêtre ({error}). Le bureau reste dans cet onglet."
 draft = "machine"
 
 [msg.b321f65cd1862625]
@@ -21767,6 +21860,11 @@ draft = "machine"
 [msg.c3ceceafe8fd6cec]
 src = "Sound from the remote computer plays here, also while another tab is in front. Mute is for this tab only."
 tgt = "Le son de l’ordinateur distant est lu ici, même quand un autre onglet est au premier plan. Couper le son ne concerne que cet onglet."
+draft = "machine"
+
+[msg.c3e5e0c942ba7943]
+src = "Several monitors don't work on Linux yet: the desktop stays in this tab."
+tgt = "Plusieurs écrans ne fonctionnent pas encore sous Linux : le bureau reste dans cet onglet."
 draft = "machine"
 
 [msg.c3f534d23fe4b04f]
@@ -24518,6 +24616,11 @@ src = "option, alt, meta, escape, esc, emacs, readline, word, modifier"
 tgt = "option, alt, meta, échappement, esc, emacs, readline, mot, modificateur"
 draft = "machine"
 
+[msg.dc22efb7680eaa4e]
+src = "Setting up the monitors…"
+tgt = "Configuration des écrans…"
+draft = "machine"
+
 [msg.dc271c1cf97cba93]
 src = "The key can't be replaced here: the host's name can't be written into known_hosts."
 tgt = "La clé ne peut pas être remplacée ici : le nom de l’hôte ne peut pas être écrit dans known_hosts."
@@ -27096,6 +27199,11 @@ src = "Middle click off in PROD:"
 tgt = "Clic du milieu désactivé en PROD :"
 draft = "machine"
 
+[msg.f1bc6829c0a31d7d]
+src = "Fewer than two of the monitors chosen for this session are connected: the desktop stays in this tab."
+tgt = "Moins de deux des écrans choisis pour cette session sont connectés : le bureau reste dans cet onglet."
+draft = "machine"
+
 [msg.f1c55e8c083b4e70]
 src = "It doesn't offer file transfer, as usual for switches, routers and firewalls."
 tgt = "Il ne propose pas de transfert de fichiers, comme c’est courant pour les commutateurs, routeurs et pare-feu."
@@ -28202,6 +28310,11 @@ draft = "machine"
 ctx = "session editor"
 src = "Never"
 tgt = "Jamais"
+draft = "machine"
+
+[msg.fb2060eec2735a93]
+src = "This window"
+tgt = "Cette fenêtre"
 draft = "machine"
 
 [msg.fb2498a6d1efde36]

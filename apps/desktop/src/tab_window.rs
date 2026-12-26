@@ -808,7 +808,8 @@ impl Workspace {
         if self.strips.len() > 1 {
             self.shutdown(cx);
             App::defer(cx, quit_app);
-        } else if cx.windows().len() <= 1 {
+        } else if cx.windows().len() <= 1 + self.monitor_windows(cx) {
+            // The windows an RDP desktop has on monitors go with their tab.
             self.shutdown(cx);
         } else {
             // Review 3e S11: the window that serves agents closes among several (pop-out windows that are not tab
@@ -817,6 +818,14 @@ impl Workspace {
             #[cfg(feature = "agents")]
             self.agents_quit();
         }
+    }
+
+    fn monitor_windows(&self, cx: &App) -> usize {
+        let of = |t: &Tab| match t {
+            Tab::Rdp(v) => v.read(cx).monitor_windows(),
+            _ => 0,
+        };
+        self.tabs.iter().map(of).sum()
     }
 
     /// The Command history sheet, when window `win` draws it.

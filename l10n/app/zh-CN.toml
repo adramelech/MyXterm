@@ -1132,6 +1132,11 @@ src = "connect timeout must be 1–3600 seconds"
 tgt = "连接超时必须为 1–3600 秒"
 draft = "machine"
 
+[msg.0a3c568b5ac47e7f]
+src = "Monitor {n} · {w}×{h} · main"
+tgt = "显示器 {n} · {w}×{h} · 主显示器"
+draft = "machine"
+
 [msg.0a4864a237a1e7ec]
 src = "No command output found (needs shell integration, OSC 133)"
 tgt = "未找到命令输出（需要 Shell 集成，OSC 133）"
@@ -1746,6 +1751,11 @@ src = "Ping"
 tgt = "Ping"
 draft = "machine"
 
+[msg.1107457608e625ab]
+src = "Selected monitors"
+tgt = "所选显示器"
+draft = "machine"
+
 [msg.110acbbb910175a3]
 src = "“Run command on hosts” is busy: its command was left as it is."
 tgt = "“在主机上运行命令”正忙：其中的命令保持不变。"
@@ -1988,6 +1998,11 @@ draft = "machine"
 [msg.132e23b545821180]
 src = "Restarting stops what is running"
 tgt = "重启会停止正在运行的内容"
+draft = "machine"
+
+[msg.1348ca77399de935]
+src = "Only one monitor is connected: the desktop stays in this tab."
+tgt = "只连接了一台显示器：桌面仍显示在此标签页中。"
 draft = "machine"
 
 [msg.1353fc250e5e72b5]
@@ -4144,6 +4159,11 @@ src_other = "{n} snippets"
 tgt_other = "{n} 个命令片段"
 draft = "machine"
 
+[msg.264f68d71fc31faf]
+src = "Full screen, from the next connection. MyXterm tab only; the computer must be Windows 8.1, Server 2012 R2 or later."
+tgt = "全屏显示，从下次连接起生效。仅限 MyXterm 标签页；远程计算机须为 Windows 8.1、Server 2012 R2 或更高版本。"
+draft = "machine"
+
 [msg.265009eccacba41c]
 src = "BREAK length"
 tgt = "BREAK 时长"
@@ -4221,6 +4241,11 @@ draft = "machine"
 ctx = "hosts page title"
 src = "Hosts"
 tgt = "主机"
+draft = "machine"
+
+[msg.271ec5aeb04a8fa7]
+src = "Choose at least two that are connected; otherwise the desktop stays in this window."
+tgt = "请至少选择两台已连接的显示器，否则桌面仍显示在此窗口中。"
 draft = "machine"
 
 [msg.27341a8abf125146]
@@ -4529,6 +4554,11 @@ draft = "machine"
 [msg.29b9aa35dd0f887b]
 src = "In Full mode the remote programs can use every function of the X server, so a hostile one has more ways to attack it and, through it, this computer. Use Full mode?"
 tgt = "在完全模式下，远程程序可以使用 X 服务器的所有功能，因此恶意程序有更多方式攻击它，并通过它攻击此计算机。是否使用完全模式？"
+draft = "machine"
+
+[msg.29bd9d0f937d7cd3]
+src = "Monitor {n} · {w}×{h}"
+tgt = "显示器 {n} · {w}×{h}"
 draft = "machine"
 
 [msg.29cda253f040567b]
@@ -6792,6 +6822,12 @@ src = "file name in ~/.ssh"
 tgt = "~/.ssh 中的文件名"
 draft = "machine"
 
+[msg.3f11b4b6c3db4464]
+src_one = "This desktop is on {n} monitor now."
+src_other = "This desktop is on {n} monitors now."
+tgt_other = "此桌面现在显示在 {n} 台显示器上。"
+draft = "machine"
+
 [msg.3f2e60fba866b42f]
 ctx = "backups"
 src = "Restart now"
@@ -7260,6 +7296,11 @@ draft = "machine"
 ctx = "changed certificate card"
 src = "Back"
 tgt = "返回"
+draft = "machine"
+
+[msg.430e757323a6dc7a]
+src = "A monitor was disconnected: the desktop is in one window again."
+tgt = "一台显示器已断开：桌面已回到单个窗口。"
 draft = "machine"
 
 [msg.4319c13b7927ddb5]
@@ -9384,6 +9425,11 @@ draft = "machine"
 ctx = "keyboard shortcuts"
 src = "Add"
 tgt = "添加"
+draft = "machine"
+
+[msg.55903e641aca8706]
+src = "Shows this desktop on several monitors, full screen. Which ones: Edit session."
+tgt = "在多台显示器上全屏显示此桌面。使用哪些显示器：在“编辑会话”中选择。"
 draft = "machine"
 
 [msg.55b268aa709e4f46]
@@ -11569,6 +11615,11 @@ src = "Production-like"
 tgt = "类生产环境"
 draft = "machine"
 
+[msg.697d5a857a41d51b]
+src = "All monitors"
+tgt = "所有显示器"
+draft = "machine"
+
 [msg.698f64740fccdb73]
 src = "Its name is easily taken for “{other}”, which was here before."
 tgt = "其名称容易与之前在此处的“{other}”混淆。"
@@ -11741,6 +11792,11 @@ draft = "machine"
 [msg.6b4b67f4c25c0bf2]
 src = "Inside TLS (certificate {fingerprint}…, {how})."
 tgt = "在 TLS 内（证书 {fingerprint}…，{how}）。"
+draft = "machine"
+
+[msg.6b4bd8d4c02b81e9]
+src = "Back to one window"
+tgt = "回到单个窗口"
 draft = "machine"
 
 [msg.6b6034c858bde16e]
@@ -11934,6 +11990,11 @@ draft = "machine"
 [msg.6d942720b6811dd7]
 src = "Suggest a command"
 tgt = "建议命令"
+draft = "machine"
+
+[msg.6da947e5dfa39e28]
+src = "Show the monitor windows"
+tgt = "显示各显示器窗口"
 draft = "machine"
 
 [msg.6dabae36c1e76fa5]
@@ -12591,6 +12652,11 @@ draft = "machine"
 [msg.73eb448b66fa07ff]
 src = "ZMODEM: the remote program is waiting for files"
 tgt = "ZMODEM：远程程序正在等待文件"
+draft = "machine"
+
+[msg.740c3f81afdb72fc]
+src = "Show the desktop on"
+tgt = "桌面显示在"
 draft = "machine"
 
 [msg.742448347b10af19]
@@ -14375,6 +14441,11 @@ src = "Allowed hosts"
 tgt = "允许的主机"
 draft = "machine"
 
+[msg.83c8fe93abaa1c7f]
+src = "This remote computer doesn't take several monitors: the desktop is in one window again. Windows 8.1 or Server 2012 R2 and later do."
+tgt = "此远程计算机不接受多显示器：桌面已回到单个窗口。Windows 8.1 或 Server 2012 R2 及更高版本支持。"
+draft = "machine"
+
 [msg.83cfcb425ce312c8]
 ctx = "notice kind"
 src = "Message"
@@ -15468,6 +15539,11 @@ src = "Choose files…"
 tgt = "选择文件…"
 draft = "machine"
 
+[msg.8f1e27cbc8b3ef18]
+src = "This window. Several monitors don't work on Linux yet."
+tgt = "此窗口。Linux 上暂不支持多显示器。"
+draft = "machine"
+
 [msg.8f31315dcdfbdb71]
 src = "Lock input if logging fails"
 tgt = "日志写入失败时锁定输入"
@@ -16445,6 +16521,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "log, directory, path, location"
 tgt = "日志, 目录, 路径, 位置, log, directory, path, location"
+draft = "machine"
+
+[msg.98ac7ecd19b8dd2b]
+src = "Use monitors"
+tgt = "使用多显示器"
 draft = "machine"
 
 [msg.98b726d5842280bc]
@@ -17700,6 +17781,11 @@ draft = "machine"
 [msg.a3ca510028c96d85]
 src = "Copies the typed file into your Downloads folder"
 tgt = "将输入的文件复制到“下载”文件夹"
+draft = "machine"
+
+[msg.a3d9e27a08bcbeba]
+src = "These monitors together are larger than an RDP desktop can be here ({w}×{h}). Choose fewer in Edit session."
+tgt = "这些显示器合起来超过了此处 RDP 桌面的最大尺寸（{w}×{h}）。请在“编辑会话”中少选几台。"
 draft = "machine"
 
 [msg.a3e837abaded2210]
@@ -19386,6 +19472,11 @@ draft = "machine"
 [msg.b3042b361b05ebc8]
 src = "Full screen"
 tgt = "全屏"
+draft = "machine"
+
+[msg.b31d68b5c4651e96]
+src = "Couldn't open a new window ({error}). The desktop stays in this tab."
+tgt = "无法打开新窗口（{error}）。桌面仍显示在此标签页中。"
 draft = "machine"
 
 [msg.b321f65cd1862625]
@@ -21331,6 +21422,11 @@ draft = "machine"
 [msg.c3ceceafe8fd6cec]
 src = "Sound from the remote computer plays here, also while another tab is in front. Mute is for this tab only."
 tgt = "远程计算机的声音在本机播放，其他标签页在前台时也是如此。静音只对此标签页生效。"
+draft = "machine"
+
+[msg.c3e5e0c942ba7943]
+src = "Several monitors don't work on Linux yet: the desktop stays in this tab."
+tgt = "Linux 上暂不支持多显示器：桌面仍显示在此标签页中。"
 draft = "machine"
 
 [msg.c3f534d23fe4b04f]
@@ -24026,6 +24122,11 @@ src = "option, alt, meta, escape, esc, emacs, readline, word, modifier"
 tgt = "option, alt, meta, 转义, esc, emacs, readline, 单词, 修饰键, escape, word, modifier"
 draft = "machine"
 
+[msg.dc22efb7680eaa4e]
+src = "Setting up the monitors…"
+tgt = "正在设置显示器…"
+draft = "machine"
+
 [msg.dc271c1cf97cba93]
 src = "The key can't be replaced here: the host's name can't be written into known_hosts."
 tgt = "无法在此替换密钥：该主机名无法写入 known_hosts。"
@@ -26552,6 +26653,11 @@ src = "Middle click off in PROD:"
 tgt = "PROD 中键粘贴已关闭："
 draft = "machine"
 
+[msg.f1bc6829c0a31d7d]
+src = "Fewer than two of the monitors chosen for this session are connected: the desktop stays in this tab."
+tgt = "为此会话选择的显示器中连接的不足两台：桌面仍显示在此标签页中。"
+draft = "machine"
+
 [msg.f1c55e8c083b4e70]
 src = "It doesn't offer file transfer, as usual for switches, routers and firewalls."
 tgt = "它不提供文件传输，交换机、路由器和防火墙通常如此。"
@@ -27634,6 +27740,11 @@ draft = "machine"
 ctx = "session editor"
 src = "Never"
 tgt = "从不"
+draft = "machine"
+
+[msg.fb2060eec2735a93]
+src = "This window"
+tgt = "此窗口"
 draft = "machine"
 
 [msg.fb2498a6d1efde36]
