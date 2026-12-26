@@ -658,6 +658,7 @@ impl Render for ScanView {
 #[cfg(test)]
 impl ScanView {
     /// The question about somebody else's addresses.
+    #[cfg(all(test, target_os = "macos"))]
     pub(crate) fn ask_for_test(&mut self, cx: &mut Context<Self>) {
         self._look = None;
         let plan = scan::plan("198.51.99.0/28", "22", true, &[]).expect("plan");
