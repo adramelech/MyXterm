@@ -475,6 +475,31 @@ fn a_huge_window_costs_no_more_than_a_large_one() {
     assert_eq!((s.cols, s.rows), (1000, 500));
 }
 
+/// Many panes keep less scrollback each, also those that were there first.
+#[test]
+fn many_panes_share_the_scrollback() {
+    let one = |i: u32| {
+        let l = format!("0000,1000x5,0,0,{i}");
+        format!("@{i} {i} 0 %{i} {l} {l} w{i}\n")
+    };
+    let all: String = (1..=65).map(one).collect();
+    let (c, tmux, first) = open(&all, |t, c| {
+        let state = "0 1000 5 0 0 0 4 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0\n";
+        c.contains("#{history_size}").then(|| t.answer(state, true))
+    });
+    ready(&c);
+    until("the picture", || tmux.told("capture-pane -peN") == 1);
+    pause(50);
+    let text: String = (0..2000).map(|i| format!("line {i}\\015\\012")).collect();
+    tmux.say(&format!("%output %1 {text}\n"));
+    until("all of it", || shows(&first, "line 1999"));
+    assert!(first.scroll_position().1 > 1900);
+    let others: Vec<_> = (2..=65).map(|i| session(c.pane(i))).collect();
+    until("less", || first.scroll_position().1 < 500);
+    assert!(first.scroll_position().1 > 300);
+    drop(others);
+}
+
 /// Closed while the connection was being made: the connection must not stay.
 #[test]
 fn a_client_that_is_over_closes_the_connection_it_gets() {

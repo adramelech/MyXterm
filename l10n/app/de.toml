@@ -15178,6 +15178,11 @@ src = "New folder"
 tgt = "Neuer Ordner"
 draft = "machine"
 
+[msg.870ded88bda094a5]
+src = "tmux has gone over to another session. Choose one again in “tmux sessions of this host”."
+tgt = "tmux ist zu einer anderen Sitzung gewechselt. Wählen Sie unter „tmux-Sitzungen dieses Hosts“ wieder eine aus."
+draft = "machine"
+
 [msg.872366c98dfdcbf8]
 src = "Not used: {why}. Still using {saved}."
 tgt = "Nicht verwendet: {why}. Weiter in Verwendung: {saved}."
@@ -23227,6 +23232,11 @@ draft = "machine"
 [msg.ce18d44e2b309fbb]
 src = "A port is a number from 1 to 65535."
 tgt = "Ein Port ist eine Zahl von 1 bis 65535."
+draft = "machine"
+
+[msg.ce278be410e23aa0]
+src = "tmux was started anew on the host. Choose the session again in “tmux sessions of this host”."
+tgt = "tmux wurde auf dem Host neu gestartet. Wählen Sie die Sitzung unter „tmux-Sitzungen dieses Hosts“ noch einmal aus."
 draft = "machine"
 
 [msg.ce381dddbd6fb971]

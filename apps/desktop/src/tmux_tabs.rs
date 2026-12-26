@@ -15,7 +15,7 @@ use myxterm_tmux::layout::{Axis, Line, Metrics, Node};
 use myxterm_tmux_tabs::{Client, Model, News, Window as TmuxWindow};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Most windows of a session that open as tabs.
 const MAX_TABS: usize = 40;
@@ -44,10 +44,12 @@ pub(super) struct Group {
     before: Option<u32>,
     sign_in: Option<TmuxSignIn>,
     server: (u32, u64),
+    /// The session shown: its number, and the name it had last.
+    known: Option<(u32, String)>,
     /// Windows whose tab the user closed.
     hidden: HashSet<u32>,
-    /// What the user asked for from this tab: a window or pane that takes the keyboard when it is there.
-    from: Option<u64>,
+    /// Where the user asked for a window or pane, which takes the keyboard when it is there.
+    from: Option<Asked>,
     wanted: Option<u32>,
     /// The tab of an ended window, for the next window that opens.
     again: Option<u64>,
@@ -59,6 +61,13 @@ pub(super) struct Group {
     said: (bool, bool),
     _sub: Subscription,
     _pump: gpui::Task<()>,
+}
+
+/// The pane and the time the user asked for another one.
+struct Asked {
+    tab: u64,
+    view: gpui::WeakEntity<TerminalView>,
+    at: Instant,
 }
 
 impl Group {
@@ -79,6 +88,8 @@ pub(super) struct Shown {
     shown: Arc<Node>,
     /// What each pane needs beside its cells.
     rooms: HashMap<u32, (f32, f32)>,
+    /// The size of a cell when this tab was drawn last.
+    cell: Option<Metrics>,
     drag: Option<Drag>,
 }
 
@@ -227,6 +238,7 @@ impl Workspace {
             before: None,
             sign_in: None,
             server: (0, 0),
+            known: None,
             hidden: HashSet::new(),
             from: None,
             wanted: None,
@@ -331,7 +343,25 @@ impl Workspace {
         if !model.ready {
             return;
         }
-        if self.tmux[gi].server != model.server {
+        let anew = self.tmux[gi].server != model.server;
+        let other = self.tmux[gi]
+            .known
+            .as_ref()
+            .is_some_and(|(id, name)| match anew {
+                // A new server counts its sessions anew: only the name says whether it is this one.
+                true => *name != model.name,
+                false => *id != model.session,
+            });
+        if other {
+            // tmux has put us into another session, whose windows would silently take the place of these.
+            client.leave(match anew {
+                true => tr!("tmux was started anew on the host. Choose the session again in “tmux sessions of this host”."),
+                false => tr!("tmux has gone over to another session. Choose one again in “tmux sessions of this host”."),
+            });
+            return;
+        }
+        self.tmux[gi].known = Some((model.session, model.name.clone()));
+        if anew {
             // Another server counts its windows anew: the tabs of the old one stand for nothing there.
             self.tmux[gi].server = model.server;
             self.tmux[gi].hidden.clear();
@@ -503,6 +533,7 @@ impl Workspace {
         let ids: Vec<u32> = w.all.panes().iter().map(|p| p.0).collect();
         let Some(t) = self.term_tab(ti) else { return };
         let focused = t.pane().view.clone();
+        let keyboard = self.tmux_has_keyboard(ti, &focused, window, cx);
         let have = pane_ids(t, cx);
         // After a reconnect the terminals are there and ended: they go on.
         let ended: Vec<_> = (t.panes.iter().zip(&have))
@@ -569,19 +600,49 @@ impl Workspace {
         if other {
             self.sync_member_flags(ti, cx);
         }
-        // The pane with the keyboard is gone: its neighbour in the same window takes it, as in tmux.
-        if lost && self.is_shown(ti) && !self.keyboard_is_taken() {
-            self.activate(ti, window, cx);
+        // The pane with the keyboard is gone: its neighbour in the same window takes it, as in tmux. Wherever else the
+        // keyboard is, in a field or over the terminals, it stays.
+        if lost && keyboard {
+            self.tmux_focus(ti, window, cx);
         }
     }
 
-    /// Something floats over the terminals: the keyboard stays there, and goes to the tab in front afterwards.
-    fn keyboard_is_taken(&self) -> bool {
-        self.palette.is_some()
-            || self.menu.is_some()
-            || self.renaming.is_some()
-            || self.pending_close.is_some()
-            || self.tmux_pick.is_some()
+    /// Whether `view` of tab `ti` has the keyboard of the window that shows it, which needn't be `window`.
+    fn tmux_has_keyboard(
+        &self,
+        ti: usize,
+        view: &Entity<TerminalView>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if !self.is_shown(ti) {
+            return false;
+        }
+        let focus = view.focus_handle(cx);
+        match self.tmux_other_window(ti, window) {
+            None => focus.is_focused(window),
+            Some(w) => (w.update(cx, |_, w, _| focus.is_focused(w))).unwrap_or(false),
+        }
+    }
+
+    /// The window that shows tab `ti`, if it is another one than `window`.
+    fn tmux_other_window(&self, ti: usize, window: &Window) -> Option<gpui::AnyWindowHandle> {
+        let s = self.strip_of(ti);
+        self.strips[s].handle.filter(|_| s != self.strip_in(window))
+    }
+
+    /// The keyboard goes to the focused pane of tab `ti`, in the window where that is. No window comes forward.
+    fn tmux_focus(&mut self, ti: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(focus) = self.term_tab(ti).map(|t| t.pane().view.focus_handle(cx)) else {
+            return;
+        };
+        match self.tmux_other_window(ti, window) {
+            None => window.focus(&focus, cx),
+            Some(w) => {
+                let _ = w.update(cx, |_, w, cx| w.focus(&focus, cx));
+            }
+        }
+        self.settle_dock(self.strip_of(ti), cx);
     }
 
     /// The tabs of windows that are gone. One in front stays and says so: closing it would put the keyboard, in the
@@ -642,12 +703,36 @@ impl Workspace {
         };
         let g = &mut self.tmux[gi];
         g.wanted = None;
-        let from = g.from.take().and_then(|k| self.tab_index(k));
-        if let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) {
+        let from = g.from.take();
+        // They may have gone on typing, clicked elsewhere or opened something since: then it is just there.
+        let still = from.is_some_and(|a| {
+            let (Some(from), Some(view)) = (self.tab_index(a.tab), a.view.upgrade()) else {
+                return false;
+            };
+            self.tmux_has_keyboard(from, &view, window, cx) && !view.read(cx).typed_since(a.at)
+        });
+        if (still || !self.is_shown(ti))
+            && let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti)
+        {
             t.focused = pi;
         }
-        if from.is_some_and(|f| self.is_shown(f)) && !self.keyboard_is_taken() {
-            self.activate(ti, window, cx);
+        if !still {
+            return;
+        }
+        if self.is_shown(ti) {
+            return self.tmux_focus(ti, window, cx);
+        }
+        // In the window it was asked in, which doesn't come forward for it.
+        match self.tmux_other_window(ti, window) {
+            None => self.activate(ti, window, cx),
+            Some(_) => {
+                let (win, key) = (self.strips[self.strip_of(ti)].win, self.tabs[ti].key());
+                self.in_strip(win, cx, move |ws, window, cx| {
+                    if let Some(i) = ws.tab_index(key) {
+                        ws.activate(i, window, cx);
+                    }
+                });
+            }
         }
     }
 
@@ -685,16 +770,21 @@ impl Workspace {
 
     fn tmux_wanted_sizes(&self, gi: usize) -> Vec<(u32, (u16, u16))> {
         let g = &self.tmux[gi];
-        let Some((room, m)) = &g.room else {
+        let Some((room, any)) = &g.room else {
             return Vec::new();
+        };
+        let area = |i: usize| self.term_tab(i).and_then(|t| t.area.get());
+        // A tab that isn't drawn has the room of the one in front of it in its window, if that is the session's too.
+        let front = |i: usize| {
+            let f = self.active_of(self.strip_of(i));
+            self.shows(f, &g.client).and_then(|_| area(f))
         };
         (0..self.tabs.len())
             .filter_map(|i| {
                 let window = self.shows(i, &g.client)??;
-                let t = self.term_tab(i)?;
-                let s = t.tmux.as_ref()?;
-                // A tab that isn't drawn has the room of the one that is.
-                let area = (t.area.get().filter(|_| self.is_shown(i))).unwrap_or(*room);
+                let s = self.term_tab(i)?.tmux.as_ref()?;
+                let m = s.cell.as_ref().unwrap_or(any);
+                let area = front(i).unwrap_or(*room);
                 Some((window, s.shown.fit(area, m, &|id| s.room(id))))
             })
             .collect()
@@ -717,6 +807,9 @@ impl Workspace {
         };
         let Some(s) = &mut t.tmux else { return };
         s.rooms.extend(rooms);
+        s.cell = Some(m);
+        #[cfg(test)]
+        tests::drawn_once();
         let client = s.client.clone();
         if let Some(gi) = self.tmux_group(&client) {
             self.tmux[gi].room = Some((area, m));
@@ -754,9 +847,13 @@ impl Workspace {
 
     /// The next window or pane that opens was asked for in tab `ti`.
     fn tmux_asked_from(&mut self, client: &Client, ti: usize) {
-        let key = self.tabs.get(ti).map(Tab::key);
+        let from = self.term_tab(ti).map(|t| Asked {
+            tab: t.uid,
+            view: t.pane().view.downgrade(),
+            at: Instant::now(),
+        });
         if let Some(gi) = self.tmux_group(client) {
-            self.tmux[gi].from = key;
+            self.tmux[gi].from = from;
         }
     }
 
@@ -967,8 +1064,17 @@ impl Workspace {
 
     /// Tab `ti` closes. `true`: it showed a tmux window, which goes on; there is nothing to reopen here, "tmux
     /// sessions of this host" brings it back.
-    pub(super) fn tmux_closing(&mut self, ti: usize) -> bool {
-        let Some(s) = self.term_tab(ti).and_then(|t| t.tmux.as_ref()) else {
+    pub(super) fn tmux_closing(&mut self, ti: usize, cx: &App) -> bool {
+        let Some(t) = self.term_tab(ti) else {
+            return false;
+        };
+        let Some(s) = t.tmux.as_ref() else {
+            // It never got as far as tmux, or not yet: the connection ends with its tab.
+            let client =
+                (t.panes.iter()).find_map(|p| p.view.read(cx).tmux().map(|s| s.client.clone()));
+            if let Some(gi) = client.and_then(|c| self.tmux_group(&c)) {
+                self.tmux.remove(gi).client.detach();
+            }
             return false;
         };
         let (client, window) = (s.client.clone(), s.window);
@@ -1167,6 +1273,7 @@ impl Workspace {
                     gap: crate::splits::GAP,
                 },
             ));
+        let m = s.cell.unwrap_or(m);
         let area = t.area.get().unwrap_or(room);
         let placed = s.shown.place(area, &m, &|id| s.room(id));
         let key = t.uid;
@@ -1226,12 +1333,13 @@ impl Workspace {
         // Last, so every terminal has its bounds: what the panes need beside their cells, and the room there is.
         let ws = cx.weak_entity();
         let cell = t.area.clone();
-        let (rooms, had) = (s.rooms.clone(), (room, m));
+        // Against what this tab had: another window may show another tab of the session, with another room.
+        let (rooms, had) = (s.rooms.clone(), s.cell);
         g.child(
             canvas(
                 move |b, _, cx| {
                     let area = (f32::from(b.size.width), f32::from(b.size.height));
-                    cell.set(Some(area));
+                    let before = cell.replace(Some(area));
                     let mut now = HashMap::new();
                     let mut metrics = None;
                     for (id, view, h) in &drawn {
@@ -1246,7 +1354,7 @@ impl Workspace {
                     let Some(m) = metrics else { return };
                     let known = (now.iter())
                         .all(|(id, r)| rooms.get(id).is_some_and(|known| same(known, r)));
-                    if known && same(&area, &had.0) && m == had.1 {
+                    if known && before.is_some_and(|b| same(&area, &b)) && had == Some(m) {
                         return;
                     }
                     let ws = ws.clone();
@@ -1267,11 +1375,7 @@ impl Workspace {
         let Some(ti) = self.tab_index(grip.tab) else {
             return;
         };
-        let Some(m) = (self.term_tab(ti).and_then(|t| t.tmux.as_ref()))
-            .and_then(|s| self.tmux_group(&s.client))
-            .and_then(|gi| self.tmux[gi].room)
-            .map(|r| r.1)
-        else {
+        let Some(m) = (self.term_tab(ti).and_then(|t| t.tmux.as_ref())).and_then(|s| s.cell) else {
             return;
         };
         let line = grip.line;
@@ -1364,6 +1468,7 @@ impl Shown {
             session: model.name.clone(),
             shown: w.shown.clone(),
             rooms: HashMap::new(),
+            cell: None,
             drag: None,
         }
     }

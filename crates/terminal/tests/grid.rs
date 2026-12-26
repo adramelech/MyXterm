@@ -18,6 +18,12 @@ impl Read for Script {
                 }
                 self.read(buf)
             }
+            Ok(b) if b[0] == b'=' => {
+                if let Some(g) = self.1.grid.get() {
+                    g.keep(usize::from(b[1]));
+                }
+                self.read(buf)
+            }
             Ok(b) => {
                 buf[..b.len()].copy_from_slice(&b);
                 Ok(b.len())
@@ -162,6 +168,48 @@ fn a_huge_size_is_cut() {
     assert_eq!((s.size().cols, s.size().rows), (1000, 500));
     g.resize(0, 0);
     assert_eq!((s.size().cols, s.size().rows), (2, 1));
+}
+
+/// The other end may say how much scrollback is kept: less takes the oldest lines away, more brings none back.
+#[test]
+fn the_scrollback_has_the_length_the_stream_wants() {
+    let (tx, rx) = channel::<Vec<u8>>();
+    let control = Arc::new(Control {
+        decides: true,
+        ..Default::default()
+    });
+    let c = control.clone();
+    let spec = StreamSpec {
+        connecting: None,
+        connect: Box::new(move || {
+            Ok(Stream {
+                reader: Box::new(Script(rx, c.clone())),
+                writer: Box::new(Typed(Arc::default())),
+                control: c,
+                banner: None,
+            })
+        }),
+    };
+    let s = Session::spawn_stream(spec, size(80, 24), |_| {}).unwrap();
+    let lines = |from: usize| (from..from + 100).map(|i| format!("line {i}\r\n"));
+    tx.send(lines(0).collect::<String>().into_bytes()).unwrap();
+    wait(&s, "line 99");
+    assert_eq!(s.scroll_position(), (0, 77));
+    s.scroll_to_offset(60);
+    tx.send(vec![b'=', 20]).unwrap();
+    s.scroll_to_offset(0);
+    tx.send(b"cut".to_vec()).unwrap();
+    wait(&s, "cut");
+    assert_eq!(s.scroll_position(), (0, 20));
+    tx.send(lines(100).collect::<String>().into_bytes())
+        .unwrap();
+    wait(&s, "line 199");
+    assert_eq!(s.scroll_position(), (0, 20));
+    tx.send(vec![b'=', 200]).unwrap();
+    tx.send(lines(200).collect::<String>().into_bytes())
+        .unwrap();
+    wait(&s, "line 299");
+    assert_eq!(s.scroll_position(), (0, 120));
 }
 
 /// A shell of this computer: its terminal answers it, and it hears of every new size.

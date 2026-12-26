@@ -37,7 +37,7 @@ mod times;
 
 pub use feed::Feeder;
 pub use filter::{OutputFilter, RawWriter};
-pub use grid::Grid;
+pub use grid::{Grid, MAX_COLS, MAX_ROWS};
 pub use links::{LinkAction, LinkTable, Why};
 pub use long_lines::Sideways;
 pub use marks::{ExitStatus, RowMark};

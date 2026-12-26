@@ -17,7 +17,7 @@
 mod pipe;
 
 use myxterm_terminal::end::{EndKind, ended, kind_of};
-use myxterm_terminal::{Grid, Size, Stream, StreamControl, StreamSpec};
+use myxterm_terminal::{Grid, MAX_COLS, MAX_ROWS, Size, Stream, StreamControl, StreamSpec};
 use myxterm_tmux::command::{self, Part};
 use myxterm_tmux::control::{Event, Note, Opening, Parser};
 use myxterm_tmux::layout::{self, Axis};
@@ -25,7 +25,7 @@ use myxterm_tmux::paint::{self, MAX_PART};
 use pipe::{Got, Pipe};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::io::{self, ErrorKind, Read, Write};
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -44,6 +44,11 @@ const MAX_NEWS: usize = 16;
 /// After this much output [`QUIET`] of nothing is looked at: tmux only holds something back when much was on its way.
 const BURST: usize = 32 * 1024;
 const QUIET: Duration = Duration::from_secs(1);
+/// Cells of scrollback that all panes of a connection may keep together, 24 bytes each: with many panes each keeps fewer
+/// lines.
+const MAX_KEPT: usize = 48 * 1024 * 1024;
+/// Cells on all their screens together. No window anybody can see comes near; a host that says so is wrong or hostile.
+const MAX_CELLS: usize = 10 * 1024 * 1024;
 /// A pane that is late again so soon after is drawn without its scrollback.
 const OFTEN: Duration = Duration::from_secs(30);
 
@@ -215,6 +220,8 @@ struct Inner {
     before: Option<((u32, u64), u32)>,
     /// What answers that quote a pane's text must end in ([`command::capture`]).
     proof: String,
+    /// Cells on the screens of all panes.
+    cells: AtomicUsize,
     /// The names of our paste buffers begin so: other MyXterms may use the same tmux.
     buffers: String,
     pastes: AtomicU32,
@@ -270,6 +277,7 @@ impl Client {
             notify: Box::new(notify),
             before,
             proof: secret(),
+            cells: AtomicUsize::new(0),
             buffers: format!("myxterm-{}", secret()),
             pastes: AtomicU32::new(1),
         }))))
@@ -428,6 +436,11 @@ impl Client {
             },
             lines.iter().map(|&(_, what)| Expect { what, left: 0 }),
         )
+    }
+
+    /// Leaves tmux, and says why in every pane.
+    pub fn leave(&self, why: impl Into<String>) {
+        self.inner().finish(End::new(EndKind::Failed, why));
     }
 
     /// Leaves tmux; its windows go on.
@@ -616,17 +629,30 @@ impl Inner {
             .ok_or_else(|| closed().error())?;
         let _ = seat.pane.set(id);
         seat.pipe.size(size.0, size.1);
-        let old = lock(&self.panes).insert(
-            id,
-            Pane {
-                pipe: seat.pipe.clone(),
-                size,
-                asked: false,
-                again: None,
-                paused: None,
-                mode: seat.mode.clone(),
-            },
-        );
+        let mut others = Vec::new();
+        let old = {
+            let mut panes = lock(&self.panes);
+            let before = panes.len();
+            let old = panes.insert(
+                id,
+                Pane {
+                    pipe: seat.pipe.clone(),
+                    size,
+                    asked: false,
+                    again: None,
+                    paused: None,
+                    mode: seat.mode.clone(),
+                },
+            );
+            if shares(panes.len()) != shares(before) {
+                others.extend(panes.values().map(|p| (p.pipe.clone(), p.size)));
+            }
+            old
+        };
+        // Each has a smaller share of the scrollback now; it looks at that with its size.
+        for (pipe, size) in others {
+            pipe.size(size.0, size.1);
+        }
         if let Some(o) = old {
             o.pipe.end(closed());
         }
@@ -701,6 +727,16 @@ impl Inner {
     }
 }
 
+/// How many parts the scrollback is divided into for so many panes. Few steps, so that not every new pane trims all.
+fn shares(panes: usize) -> usize {
+    panes.max(1).next_power_of_two()
+}
+
+/// Lines of scrollback a pane of `cols` keeps as one of `panes`.
+fn kept(panes: usize, cols: u16) -> usize {
+    MAX_KEPT / shares(panes) / usize::from(cols.max(1))
+}
+
 fn closed() -> End {
     End::new(EndKind::Exited, "closed in tmux")
 }
@@ -713,6 +749,8 @@ struct Seat {
     /// The pane may be in tmux's copy mode.
     mode: Arc<AtomicBool>,
     grid: OnceLock<Grid>,
+    /// Cells of its screen, as counted in [`Inner::cells`].
+    cells: AtomicUsize,
     /// The connection itself, while its terminal shows what comes before control mode.
     engine: Mutex<Option<Arc<dyn StreamControl>>>,
 }
@@ -725,6 +763,7 @@ impl Seat {
             pipe: Arc::new(Pipe::new()),
             mode: Arc::new(AtomicBool::new(true)),
             grid: OnceLock::new(),
+            cells: AtomicUsize::new(0),
             engine: Mutex::default(),
         }
     }
@@ -734,12 +773,39 @@ impl Seat {
             match self.pipe.read(buf)? {
                 Got::Bytes(n) => return Ok(n),
                 Got::Size(w, h) => {
+                    self.count(w, h)?;
                     if let Some(g) = self.grid.get() {
                         g.resize(w, h);
+                        let panes = lock(&self.inner.panes).len();
+                        g.keep(kept(panes, w));
                     }
                 }
             }
         }
+    }
+
+    /// The screens of all panes together have a limit.
+    fn count(&self, w: u16, h: u16) -> io::Result<()> {
+        let now = usize::from(w.min(MAX_COLS)) * usize::from(h.min(MAX_ROWS));
+        let old = self.cells.swap(now, Ordering::Relaxed);
+        let all = self.inner.cells.fetch_add(now, Ordering::Relaxed) + now;
+        self.inner.cells.fetch_sub(old, Ordering::Relaxed);
+        if all - old <= MAX_CELLS {
+            return Ok(());
+        }
+        let end = End::new(
+            EndKind::Failed,
+            "tmux says its windows are larger than MyXterm can show",
+        );
+        self.inner.finish(end.clone());
+        Err(end.error())
+    }
+}
+
+impl Drop for Seat {
+    fn drop(&mut self) {
+        let mine = self.cells.load(Ordering::Relaxed);
+        self.inner.cells.fetch_sub(mine, Ordering::Relaxed);
     }
 }
 
@@ -1333,5 +1399,41 @@ impl Reading {
         if let Some(picture) = again {
             self.inner.ask(id, picture);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_scrollback_of_all_panes_has_a_limit() {
+        // What people have is not cut: 16 panes over the whole of a wide screen.
+        assert!(kept(16, 300) > myxterm_terminal::SCROLLBACK_LINES);
+        for (panes, cols) in [(1, 1000), (17, 200), (160, 200), (1280, 1000), (0, 0)] {
+            assert!(panes * kept(panes, cols) * usize::from(cols) <= MAX_KEPT);
+        }
+        assert!(kept(160, 200) > 900);
+    }
+
+    /// 40 windows of 32 panes, each said to be as large as a whole screen can be.
+    #[test]
+    fn the_screens_of_all_panes_have_a_limit() {
+        let c = Client::new(|| {});
+        let seat = || Seat::new(c.inner().clone());
+        let mut seats: Vec<Seat> = (0..20).map(|_| seat()).collect();
+        for s in &seats {
+            s.count(10_000, 10_000).unwrap();
+            s.count(1000, 500).unwrap();
+        }
+        // A pane that went makes room.
+        seats.pop();
+        seats.push(seat());
+        seats[19].count(1000, 500).unwrap();
+        assert!(c.model().end.is_none());
+        let more = seat();
+        assert!(more.count(1000, 500).is_err());
+        let end = c.model().end.clone().unwrap();
+        assert!(end.text.contains("larger than MyXterm can show"), "{end:?}");
     }
 }

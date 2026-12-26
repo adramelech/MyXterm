@@ -10,6 +10,17 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::Duration;
 
+thread_local! {
+    static DRAWN: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// A tab had another room or cell size than when it was drawn before. Without an end that would draw for ever.
+pub(super) fn drawn_once() {
+    let n = DRAWN.get() + 1;
+    DRAWN.set(n);
+    assert!(n < 500, "the windows draw each other again and again");
+}
+
 const CHILD: &str = "workspace::tmux_tabs::tests::";
 
 struct Win {
@@ -26,6 +37,7 @@ struct Host {
     log: Mutex<Vec<String>>,
     out: Mutex<Option<Sender<Vec<u8>>>>,
     server: Mutex<u32>,
+    session: Mutex<(u32, &'static str)>,
     /// How often it was connected to.
     talks: Mutex<u32>,
     /// The number of its next answer.
@@ -122,6 +134,7 @@ impl Host {
             log: Mutex::default(),
             out: Mutex::default(),
             server: Mutex::new(7),
+            session: Mutex::new((3, "work")),
             talks: Mutex::new(0),
             count: AtomicU32::new(1),
             next: AtomicU32::new(91),
@@ -201,7 +214,8 @@ impl Host {
         match word {
             "display-message" if c.contains("#{version}") => {
                 let server = *self.server.lock().unwrap();
-                self.done(&format!("3.4 {server} 1700000000 $3 work\n"));
+                let (id, name) = *self.session.lock().unwrap();
+                self.done(&format!("3.4 {server} 1700000000 ${id} {name}\n"));
             }
             "display-message" if c.contains("history_size") => {
                 let (id, all) = (number(c, '%'), self.windows.lock().unwrap());
@@ -657,6 +671,223 @@ fn ask_child(cx: &mut TestAppContext) {
     });
     until(&ws, cx, "split behind", has("1* 91 | [2] | 92 93*"));
     assert!(keyboard(&ws, cx));
+}
+
+/// Whether pane `id` has the keyboard of the window that shows it.
+fn focused(ws: &Entity<Workspace>, id: u32, cx: &mut VisualTestContext) -> bool {
+    let found = ws.read_with(cx, |ws, cx| {
+        (0..ws.tabs.len()).find_map(|i| {
+            let p =
+                (ws.term_tab(i)?.panes.iter()).find(|p| p.view.read(cx).tmux_pane() == Some(id))?;
+            Some((p.view.clone(), ws.strips[ws.strip_of(i)].handle?))
+        })
+    });
+    let Some((view, window)) = found else {
+        return false;
+    };
+    cx.cx.update(|app| {
+        (window.update(app, |_, w, cx| view.focus_handle(cx).is_focused(w))).expect("window")
+    })
+}
+
+#[test]
+fn what_happens_on_the_host_never_takes_the_keyboard() {
+    in_profile(&format!("{CHILD}keyboard_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by what_happens_on_the_host_never_takes_the_keyboard"]
+fn keyboard_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    // The connection has threads of its own.
+    cx.executor().allow_parking();
+    let host = Host::new(&[&[1, 2, 3], &[4, 5, 6]]);
+    start(&ws, &host, cx);
+    until(&ws, cx, "two tabs", has("[1* 2 3] | 4* 5 6"));
+    // The user types in a field beside the terminals, and the focused pane ends.
+    let field = ws.read_with(cx, |ws, _| ws.side_filter.clone());
+    cx.update(|w, cx| w.focus(&field.focus_handle(cx), cx));
+    cx.simulate_input("we");
+    host.change(1, |p| *p = vec![2, 3]);
+    until(&ws, cx, "a pane less", has("[2* 3] | 4* 5 6"));
+    cx.simulate_input("b");
+    assert_eq!(field.read_with(cx, |f, _| f.text()), "web");
+    assert!(!focused(&ws, 2, cx));
+
+    // Something asked for comes late: the user has typed on, or is in the field.
+    act(&ws, cx, |ws, window, cx| {
+        ws.activate(1, window, cx);
+        ws.split(Layout::Columns, window, cx);
+        let v = ws.term_tab(1).expect("tab").pane().view.clone();
+        v.update(cx, |v, cx| v.type_for_test(b"x", cx));
+    });
+    until(&ws, cx, "split behind", has("[2* 3 91] | 4* 5 6"));
+    assert!(focused(&ws, 2, cx));
+    act(&ws, cx, |ws, window, cx| {
+        ws.duplicate_tab(1, window, cx);
+        window.focus(&field.focus_handle(cx), cx);
+    });
+    until(&ws, cx, "a tab behind", has("[2* 3 91] | 4* 5 6 | 92"));
+    cx.simulate_input("2");
+    assert_eq!(field.read_with(cx, |f, _| f.text()), "web2");
+
+    // The other tab in a window of its own, the user in the main one.
+    act(&ws, cx, |ws, window, cx| {
+        ws.move_tab_to_new_window(2, window, cx)
+    });
+    let main = ws.read_with(cx, |ws, _| ws.main);
+    act(&ws, cx, |ws, window, cx| {
+        window.activate_window();
+        ws.activate(1, window, cx);
+    });
+    let front = |cx: &mut VisualTestContext| cx.cx.update(|app| app.active_window());
+    assert_eq!(front(cx), Some(main));
+    assert!(focused(&ws, 2, cx) && focused(&ws, 4, cx), "one each");
+    host.change(4, |p| *p = vec![5, 6]);
+    until(&ws, cx, "a pane less there", |ws, cx| {
+        drawn(ws, cx).contains("5* 6") && !drawn(ws, cx).contains('4')
+    });
+    assert_eq!(front(cx), Some(main), "no window comes forward");
+    assert!(focused(&ws, 2, cx), "the main window's stays");
+    assert!(focused(&ws, 5, cx), "the neighbour, in its own window");
+}
+
+#[test]
+fn two_windows_with_one_session_come_to_rest() {
+    in_profile(&format!("{CHILD}windows_rest_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by two_windows_with_one_session_come_to_rest"]
+fn windows_rest_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    // The connection has threads of its own.
+    cx.executor().allow_parking();
+    let host = Host::new(&[&[1, 2], &[3, 4], &[5]]);
+    start(&ws, &host, cx);
+    until(&ws, cx, "three tabs", has("[1* 2] | 3* 4 | 5"));
+    act(&ws, cx, |ws, window, cx| {
+        ws.move_tab_to_new_window(2, window, cx)
+    });
+    let other = ws.read_with(cx, |ws, _| ws.strips[1].handle.expect("window"));
+    let w = VisualTestContext::from_window(other, cx);
+    w.simulate_resize(gpui::size(px(700.0), px(420.0)));
+    w.run_until_parked();
+    cx.simulate_resize(gpui::size(px(1300.0), px(800.0)));
+    cx.run_until_parked();
+    // Everything is drawn anew, twice: nothing is new to anybody.
+    let (before, sizes) = (DRAWN.get(), |ws: &Workspace| ws.tmux_wanted_sizes(0));
+    let had = ws.read_with(cx, |ws, _| sizes(ws));
+    for _ in 0..2 {
+        ws.update(cx, |_, cx| cx.notify());
+        cx.run_until_parked();
+    }
+    assert_eq!(DRAWN.get(), before);
+    assert_eq!(ws.read_with(cx, |ws, _| sizes(ws)), had);
+    // Each has the room of its own window, and the tab nobody sees that of the one in front of it.
+    let size = |id: u32| had.iter().find(|s| s.0 == id).expect("a size").1;
+    assert!(size(10).0 > size(30).0 + 20, "{had:?}");
+    assert!(size(50).0 > size(30).0 + 20, "{had:?}");
+}
+
+#[test]
+fn another_session_in_place_of_this_one_is_said() {
+    in_profile(&format!("{CHILD}other_session_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by another_session_in_place_of_this_one_is_said"]
+fn other_session_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    // The connection has threads of its own.
+    cx.executor().allow_parking();
+    let host = Host::new(&[&[1], &[2]]);
+    start(&ws, &host, cx);
+    until(&ws, cx, "two tabs", has("[1] | 2"));
+    let why = |ws: &Entity<Workspace>, cx: &mut VisualTestContext| {
+        ws.read_with(cx, |ws, _| {
+            let end = ws.tmux[0].client.model().end.clone();
+            end.map_or(String::new(), |e| e.text)
+        })
+    };
+    // Another name is the same session.
+    *host.session.lock().unwrap() = (3, "web");
+    host.say("%session-renamed $3 web\n%session-changed $3 web\n");
+    until(&ws, cx, "the name", |ws, cx| {
+        let title = ws.title_as(&ws.tabs[1], Default::default(), cx);
+        title.contains("web:0")
+    });
+    // tmux moves this client when its session ends and others are there.
+    *host.session.lock().unwrap() = (5, "private");
+    host.say("%session-changed $5 private\n");
+    until(&ws, cx, "all ended", has("[1!] | 2!"));
+    assert!(why(&ws, cx).contains("gone over to another session"));
+    assert!(!host.told().join("\n").contains("kill"));
+
+    // tmux was started anew, and number 3 is somebody else's session now.
+    *host.session.lock().unwrap() = (3, "private");
+    *host.server.lock().unwrap() = 8;
+    act(&ws, cx, |ws, _, cx| {
+        let view = ws.term_tab(1).expect("tab").panes[0].view.clone();
+        let id = view.read(cx).identity().clone();
+        let spec = ws.tmux_reconnect(&view, &id, host.spec(), None, cx);
+        let done = view.update(cx, |v, cx| v.restart(Launch::Stream(spec), id, cx));
+        done.expect("restart");
+    });
+    until(&ws, cx, "ended again", |ws, _| {
+        ws.tmux[0].client.model().end.is_some()
+    });
+    until(&ws, cx, "all say so", has("[-!] | 2!"));
+    assert!(why(&ws, cx).contains("started anew"));
+}
+
+#[test]
+fn a_tab_closed_while_it_connects_leaves_nothing() {
+    in_profile(&format!("{CHILD}early_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_tab_closed_while_it_connects_leaves_nothing"]
+fn early_child(cx: &mut TestAppContext) {
+    struct Told(Arc<AtomicU32>);
+    impl StreamControl for Told {
+        fn resize(&self, _: Size) {}
+        fn close(&self) {
+            self.0.fetch_add(1, Ordering::Relaxed);
+        }
+    }
+    let (ws, cx) = open(cx, 1);
+    // The connection has threads of its own.
+    cx.executor().allow_parking();
+    let (go, wait) = channel::<()>();
+    let closed = Arc::new(AtomicU32::new(0));
+    let c = closed.clone();
+    let spec = StreamSpec {
+        connecting: None,
+        connect: Box::new(move || {
+            let _ = wait.recv();
+            Ok(Stream {
+                reader: Box::new(std::io::empty()),
+                writer: Box::new(std::io::sink()),
+                control: Arc::new(Told(c)),
+                banner: None,
+            })
+        }),
+    };
+    ws.update_in(cx, |ws, window, cx| open_with(ws, spec, None, window, cx));
+    cx.run_until_parked();
+    assert_eq!(ws.read_with(cx, |ws, _| ws.tmux.len()), 1);
+    act(&ws, cx, |ws, window, cx| ws.close_now(vec![1], window, cx));
+    assert_eq!(ws.read_with(cx, |ws, _| ws.tmux.len()), 0, "forgotten");
+    // Signed in at last: that connection is closed at once.
+    go.send(()).expect("the connection waits");
+    for _ in 0..500 {
+        if closed.load(Ordering::Relaxed) > 0 {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    panic!("still open");
 }
 
 #[test]

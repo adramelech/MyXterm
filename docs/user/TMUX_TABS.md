@@ -25,7 +25,11 @@ itself, with up to 5000 lines of what was there before.
 | *tmux: zoom pane on or off* (command palette) | Zooms the pane |
 
 It works the other way round too: what somebody else, or a program, changes in this tmux session changes your tabs. A new
-window opens a tab behind the others; the keyboard stays where you are.
+window opens a tab behind the others; the keyboard stays where you are. A split or new window you asked for gets the keyboard,
+unless you typed or clicked elsewhere before it was there: on a slow line it then opens behind.
+
+If somebody (you, or a colleague in another terminal) is scrolling back in a pane with tmux's own copy mode, the first key you
+type or text you paste into that pane here ends it for them too: otherwise your keys would be commands of the copy mode.
 
 Every pane has the bar with the host's name, and a PROD host is PROD in all of them.
 
@@ -41,7 +45,12 @@ Every pane has the bar with the host's name, and a PROD host is PROD in all of t
 ## When the connection drops
 
 tmux and the programs in it go on. Press **Reconnect** in one tab: all tabs of the session come back, with what
-happened meanwhile. If tmux was started anew on the host, the tabs follow its new windows.
+happened meanwhile. If tmux was started anew on the host, the tabs follow the new windows of the session with that name.
+
+If the session isn't the one you left, the tabs stop and say so: your session ended and tmux went over to another one, or tmux was
+started anew and gives your session's number to another. Choose a session again in *tmux sessions of this host…*.
+
+**Disconnect** in one of the tabs disconnects all tabs of that session. The session goes on.
 
 It doesn't reconnect by itself.
 
@@ -53,12 +62,15 @@ It doesn't reconnect by itself.
 - A program that prints more than a slow connection can carry is held back: tmux leaves out what nobody could have read,
   and MyXterm fetches the current screen. When that happens again and again, only the screen is fetched: the scrollback then
   has a gap. tmux on the host has it all.
-- Panes can't be moved to other tabs. Containers and Files of the host work as in any SSH tab.
-- A saved workspace keeps such a session as one tab; it opens as tabs again.
+- Panes can't be moved to other tabs.
+- With many panes open each keeps less scrollback: about 2000 lines each with 100 panes 200 characters wide.
+- A saved workspace doesn't keep the tmux session. It keeps one ordinary tab of the host for it; open the session as tabs again
+  from there. A host that isn't a saved session and needs a jump host or a key file isn't kept.
+- A session log of such a pane holds screens more than once: MyXterm gets the whole screen again after a new size or a pause.
 - At most 40 windows open as tabs, and a window with more than 32 panes can't be shown: a tab that has 32 keeps them, further
   ones stay hidden.
 - What you type before tmux has answered is dropped. A host that asks something first (a second sign-in in a start script)
   can't be answered there: open the session in one terminal.
 - ZMODEM transfers don't work inside tmux.
 
-The connection to tmux was tried against tmux 3.2a and 3.8 on Linux.
+The connection to tmux was tried against tmux 3.2a and 3.8 on Linux hosts.

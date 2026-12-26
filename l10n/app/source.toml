@@ -15025,6 +15025,11 @@ ctx = "commander bar"
 src = "New folder"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.870ded88bda094a5]
+kind = "plain"
+src = "tmux has gone over to another session. Choose one again in “tmux sessions of this host”."
+files = ["apps/desktop/src/tmux_tabs.rs"]
+
 [msg.872366c98dfdcbf8]
 kind = "plain"
 src = "Not used: {why}. Still using {saved}."
@@ -22998,6 +23003,11 @@ files = ["apps/desktop/src/backup_page.rs"]
 kind = "plain"
 src = "A port is a number from 1 to 65535."
 files = ["apps/desktop/src/nettools_serve.rs"]
+
+[msg.ce278be410e23aa0]
+kind = "plain"
+src = "tmux was started anew on the host. Choose the session again in “tmux sessions of this host”."
+files = ["apps/desktop/src/tmux_tabs.rs"]
 
 [msg.ce381dddbd6fb971]
 kind = "plain"

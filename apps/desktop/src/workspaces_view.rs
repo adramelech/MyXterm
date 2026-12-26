@@ -527,7 +527,7 @@ impl Workspace {
     /// (saved sessions by id, local shells with their folder, unsaved SSH destinations). No connection, scrollback or
     /// secret is kept; tool tabs aren't remembered.
     pub(super) fn remember_closed_tab(&mut self, i: usize, cx: &App) {
-        if self.tmux_closing(i) {
+        if self.tmux_closing(i, cx) {
             return;
         }
         let Some(tab) = self.tabs.get(i) else { return };

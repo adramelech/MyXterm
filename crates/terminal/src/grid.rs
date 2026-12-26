@@ -3,8 +3,9 @@
 
 use crate::long_lines::{self, LongLines};
 use crate::{Listener, Size, feed};
+use alacritty_terminal::grid::Dimensions;
 use alacritty_terminal::sync::FairMutex;
-use alacritty_terminal::term::Term;
+use alacritty_terminal::term::{Config, Term};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
@@ -102,6 +103,26 @@ impl Grid {
             apply(&mut t, &self.long, size);
             self.output.store(true, Ordering::Relaxed);
         }
+    }
+
+    /// Keeps at most `lines` of scrollback (never more than [`crate::SCROLLBACK_LINES`]); the oldest ones go at once.
+    pub fn keep(&self, lines: usize) {
+        let lines = lines.min(crate::SCROLLBACK_LINES);
+        let mut t = self.term.lock();
+        let mut long = self.long.state();
+        if long.limit() == lines {
+            return;
+        }
+        long.set_limit(lines);
+        if t.grid().history_size() > lines {
+            t.selection = None;
+        }
+        // The only thing the sessions' own settings differ in from the engine's.
+        t.set_options(Config {
+            scrolling_history: lines,
+            ..Config::default()
+        });
+        self.output.store(true, Ordering::Relaxed);
     }
 
     /// The terminal's own replies (DSR, DA, …) stay here: the other end gives them.

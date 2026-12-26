@@ -4,6 +4,7 @@
 use super::*;
 use myxterm_tmux::layout::Metrics;
 use myxterm_tmux_tabs::Client;
+use std::time::Instant;
 
 /// A terminal's place in a tmux session.
 pub(crate) struct Seat {
@@ -84,6 +85,11 @@ impl TerminalView {
         self.restart(Launch::Stream(spec), identity, cx)
     }
 
+    /// Whether the user typed or pasted here after `then`.
+    pub(crate) fn typed_since(&self, then: Instant) -> bool {
+        self.typed_at.is_some_and(|t| t > then)
+    }
+
     /// Whether the user asked for a connection that isn't there yet.
     pub(crate) fn reconnecting(&self) -> bool {
         self.exited && self.link.phase() == crate::reconnect::Phase::Reconnecting
@@ -91,7 +97,7 @@ impl TerminalView {
 
     /// Pastes through tmux, which knows whether the program wants pastes marked; `false`: not a tmux pane, or too much
     /// for one piece.
-    pub(super) fn tmux_paste(&self, text: &str) -> bool {
+    pub(super) fn tmux_paste(&mut self, text: &str) -> bool {
         let Some(Seat {
             client,
             pane: Some(pane),
@@ -101,7 +107,9 @@ impl TerminalView {
             return false;
         };
         // Watch only, a locked input: the session drops it, as everywhere.
-        !self.session.input_dropped() && client.paste(*pane, text)
+        let pasted = !self.session.input_dropped() && client.paste(*pane, text);
+        self.typed_at = Some(Instant::now());
+        pasted
     }
 
     /// The size of a cell, and what this pane needs beside its cells when all of it is `height` high: its strip, its
