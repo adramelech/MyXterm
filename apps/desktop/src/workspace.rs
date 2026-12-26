@@ -5920,10 +5920,15 @@ impl Workspace {
             return;
         }
         let view = cx.new(|cx| NettoolsView::new(host, cx));
-        let sub = self.hub_subscribe(&view, cx, |_, _, ev: &NettoolsEvent, _, cx| match ev {
-            // The mark in the status bar.
-            NettoolsEvent::Serving => cx.notify(),
-        });
+        let sub = self.hub_subscribe(
+            &view,
+            cx,
+            |ws, _, ev: &NettoolsEvent, window, cx| match ev {
+                // The mark in the status bar.
+                NettoolsEvent::Serving => cx.notify(),
+                NettoolsEvent::Open(found) => ws.open_found(*found, window, cx),
+            },
+        );
         self._subs.push(sub);
         let i = self.push_tab(MAIN_STRIP, Tab::NetTools(view));
         self.activate(i, window, cx);
@@ -5934,6 +5939,56 @@ impl Workspace {
             Tab::NetTools(v) => Some(v.clone()),
             _ => None,
         })
+    }
+
+    /// "Open as" on a port the network scan found (TOOL-101): as if its address was typed. Nothing the host said about
+    /// itself comes along, and nothing is saved.
+    fn open_found(
+        &mut self,
+        f: crate::nettools_scan::ScanOpen,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use crate::nettools_scan::OpenAs;
+        let at = format!("{}:{}", f.ip, f.port);
+        // l10n: not-ui addresses
+        match f.how {
+            OpenAs::Ssh => {
+                if let Ok(target) = connect::parse(&at) {
+                    self.open_quick(target, false, window, cx);
+                }
+            }
+            OpenAs::Rdp | OpenAs::Vnc => {
+                if let Some(e) = f.desktop() {
+                    self.open_entry(&e, false, window, cx);
+                }
+            }
+            OpenAs::Telnet => {
+                let host = f.ip.to_string();
+                let term = myxterm_sessions::DEFAULT_TERM;
+                let spec = crate::backends::telnet_spec(&host, f.port, term, (100, 30), None);
+                let identity = Identity::Telnet {
+                    host,
+                    port: f.port,
+                    via: None,
+                };
+                self.open_stream(spec, identity, None, window, cx);
+            }
+            OpenAs::Http | OpenAs::Https => {
+                let scheme = if f.how == OpenAs::Http {
+                    "http"
+                } else {
+                    "https"
+                };
+                let mut e = myxterm_sessions::entry(&at, "", None, None);
+                e.kind = Kind::Web;
+                e.web.url = format!("{scheme}://{at}/");
+                // Web tabs are told apart by their session; this one is none that is saved.
+                e.id = format!("found:{scheme}:{at}");
+                self.open_web(&e, window, cx);
+                self.web_ids.retain(|_, id| *id != e.id);
+            }
+        }
     }
 
     /// Where Network tools hands out files at the moment (SRV-001).

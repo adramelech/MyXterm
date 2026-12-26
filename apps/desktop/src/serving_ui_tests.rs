@@ -123,3 +123,41 @@ fn busy_child(cx: &mut TestAppContext) {
         assert!(said.contains("1 transfer"), "{said}");
     });
 }
+
+/// REG-277 (TOOL-101): a port the scan found opens as the session it is for, by its address alone.
+#[test]
+fn reg_277_found_ports_open_as_sessions() {
+    in_profile("workspace::serving_ui_tests::found_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by reg_277_found_ports_open_as_sessions"]
+fn found_child(cx: &mut TestAppContext) {
+    use crate::nettools_scan::{OpenAs, ScanOpen};
+    let (ws, cx) = open(cx, 2);
+    ws.update_in(cx, |ws, w, cx| {
+        ws.ask_quick_user = true;
+        let ip = std::net::Ipv4Addr::LOCALHOST;
+        // Nobody listens on these: what is looked at is the tab.
+        let mut tab = |how, port| {
+            ws.open_found(ScanOpen { how, ip, port }, w, cx);
+            let i = ws.active_in(w);
+            let kind = match &ws.tabs[i] {
+                Tab::Cold(_) => "cold",
+                Tab::Terminal(_) => "terminal",
+                Tab::Web(_) => "web",
+                _ => "another",
+            };
+            (i, kind)
+        };
+        let ssh = tab(OpenAs::Ssh, 1);
+        assert_eq!(ssh.1, "cold", "asks who signs in first");
+        assert_eq!(tab(OpenAs::Telnet, 1).1, "terminal");
+        let web = tab(OpenAs::Https, 1);
+        assert_eq!(web.1, "web");
+        assert_eq!(tab(OpenAs::Http, 1).0, web.0 + 1, "another page");
+        assert_eq!(tab(OpenAs::Https, 1), web, "the same page once");
+        // RDP and VNC: `what_a_port_is_opened_as`. Without the engine they would start the system's own client here.
+        assert!(ws.web_ids.is_empty(), "no saved session behind them");
+    });
+}

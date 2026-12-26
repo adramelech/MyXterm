@@ -2224,6 +2224,11 @@ src = "That folder name can't be passed to a shell."
 tgt = "Ese nombre de carpeta no se puede pasar a un shell."
 draft = "machine"
 
+[msg.148f6fe5cb43e805]
+src = "empty: only look who is there"
+tgt = "vacío: solo ver quién está"
+draft = "machine"
+
 [msg.149833e59e640843]
 src = "Type {expected} exactly as shown, capitals included."
 tgt = "Escriba {expected} exactamente como se muestra, con las mayúsculas."
@@ -2398,6 +2403,12 @@ draft = "machine"
 ctx = "sign-in card"
 src = "User name"
 tgt = "Nombre de usuario"
+draft = "machine"
+
+[msg.15f990f2a7c4b992]
+ctx = "network tool"
+src = "Network scan"
+tgt = "Escaneo de red"
 draft = "machine"
 
 [msg.1601a58c2759479e]
@@ -3697,6 +3708,11 @@ draft = "machine"
 [msg.214670426d49bd18]
 src = "Couldn't change the saved sessions: {why}"
 tgt = "No se pudieron modificar las sesiones guardadas: {why}"
+draft = "machine"
+
+[msg.214d6955ab6afa56]
+src = "Stopped: it took too long. What was found so far:"
+tgt = "Detenido: tardó demasiado. Lo encontrado hasta ahora:"
 draft = "machine"
 
 [msg.21562b6848f1ac4a]
@@ -5814,6 +5830,11 @@ src = "Open"
 tgt = "Abrir"
 draft = "machine"
 
+[msg.33ba975cc1432ac0]
+src = "Ask the name server for names"
+tgt = "Preguntar los nombres al servidor de nombres"
+draft = "machine"
+
 [msg.33bf203784a7ff42]
 src_one = "{n} pane"
 src_other = "{n} panes"
@@ -5983,6 +6004,11 @@ draft = "machine"
 [msg.3582f4d0d4704892]
 src = "MyXterm can't read its VNC TLS record or trusted certificates, so the tab won't connect until the file is repaired or removed."
 tgt = "MyXterm no puede leer su registro TLS de VNC ni los certificados de confianza, por lo que la pestaña no se conectará hasta que se repare o elimine el archivo."
+draft = "machine"
+
+[msg.358650d3d52221f4]
+src = "Open {address} as a {kind} session"
+tgt = "Abrir {address} como sesión {kind}"
 draft = "machine"
 
 [msg.35865579f96b5f43]
@@ -7076,6 +7102,11 @@ draft = "machine"
 [msg.3f5d203450c63d87]
 src = "Open adds a workspace's tabs after yours, not connected: each waits for Connect."
 tgt = "Abrir agrega las pestañas de un espacio de trabajo después de las suyas, sin conectar: cada una espera a Conectar."
+draft = "machine"
+
+[msg.3f5e7b2967bf5bb2]
+src = "{n} of these addresses, from {first} on, belong to the internet or to a provider's network, not to a private one. Scan only what you are allowed to scan. Go on?"
+tgt = "{n} de estas direcciones, desde {first}, son de Internet o de la red de un proveedor, no de una red privada. Escanee solo lo que tenga permiso para escanear. ¿Continuar?"
 draft = "machine"
 
 [msg.3f6104a7b25bc5ba]
@@ -8899,6 +8930,11 @@ src = "It is PROD on the other computer and would not be PROD here."
 tgt = "Es PROD en el otro equipo y aquí no sería PROD."
 draft = "machine"
 
+[msg.4e3472e72f1e7620]
+src = "Looking who is there: {done} of {all}"
+tgt = "Viendo quién está: {done} de {all}"
+draft = "machine"
+
 [msg.4e3578c40a34cbda]
 src = "Starting sudo"
 tgt = "Iniciando sudo"
@@ -9053,12 +9089,6 @@ draft = "machine"
 [msg.4fdeeed3dc9e7c2d]
 src = "Commands run on many hosts"
 tgt = "Comandos ejecutados en varios hosts"
-draft = "machine"
-
-[msg.4fec1e1d5745aa7e]
-ctx = "palette search words"
-src = "ping port scan traceroute dns"
-tgt = "ping escanear puertos traceroute dns"
 draft = "machine"
 
 [msg.4fff9e7ebb8a88de]
@@ -12584,6 +12614,11 @@ src = "Slow paste, for consoles that lose pasted text"
 tgt = "Pegado lento, para consolas que pierden texto pegado"
 draft = "machine"
 
+[msg.6f70c7b9c9ae9526]
+src = "macOS keeps MyXterm from the local network. Allow it in System Settings > Privacy & Security > Local Network."
+tgt = "macOS no deja que MyXterm use la red local. Permítalo en Ajustes del Sistema > Privacidad y seguridad > Red local."
+draft = "machine"
+
 [msg.6f8bab9a4a67a383]
 src = "Storing the passwords in the {store}…"
 tgt = "Guardando las contraseñas ({store})…"
@@ -14368,6 +14403,11 @@ src = "host name or IP, e.g. 192.0.2.10 or switch01.lab.example"
 tgt = "nombre de host o IP, p. ej. 192.0.2.10 o switch01.lab.example"
 draft = "machine"
 
+[msg.7eb692706801b727]
+src = "quiet; was in this network a short while ago"
+tgt = "callado; estaba en esta red hace poco"
+draft = "machine"
+
 [msg.7ec62b75f5d5defe]
 src = "Couldn't save the password: {reason}"
 tgt = "No se pudo guardar la contraseña: {reason}"
@@ -14506,6 +14546,12 @@ draft = "machine"
 [msg.800672b497013817]
 src = "The drop-down terminal is turned off by a policy"
 tgt = "Una directiva desactiva el terminal desplegable"
+draft = "machine"
+
+[msg.80073ffdbbbdc8a2]
+ctx = "network tools form"
+src = "Network"
+tgt = "Red"
 draft = "machine"
 
 [msg.8015100ac86ee391]
@@ -15130,6 +15176,11 @@ draft = "machine"
 ctx = "network tools"
 src = "Send"
 tgt = "Enviar"
+draft = "machine"
+
+[msg.85f8d130c0e0935e]
+src = "Trying ports: {done} of {all}"
+tgt = "Probando puertos: {done} de {all}"
 draft = "machine"
 
 [msg.85f90f08c515f29e]
@@ -17018,6 +17069,11 @@ src = "Windows and macOS may ask a certificate's issuer whether it is still vali
 tgt = "Windows y macOS pueden preguntar al emisor de un certificado si sigue siendo válido cuando se conecta a un servidor con certificado."
 draft = "machine"
 
+[msg.98699e8dc5fa387b]
+src = "(random)"
+tgt = "(aleatoria)"
+draft = "machine"
+
 [msg.987c36b5b016339f]
 src = "EDITED FILES"
 tgt = "ARCHIVOS EDITADOS"
@@ -17204,6 +17260,11 @@ draft = "machine"
 [msg.99d4b9b999e50ba4]
 src = "New password saved for “{label}” in the {store}. Every session that uses it sends the new one from now on."
 tgt = "Se guardó la contraseña nueva de «{label}» en {store}. Todas las sesiones que la usan enviarán la nueva a partir de ahora."
+draft = "machine"
+
+[msg.99d7ecf0f9fc1435]
+src = "{n} addresses: that can take {m} min or more, and shows in the logs of firewalls. Scan them all?"
+tgt = "{n} direcciones: puede tardar {m} min o más y se ve en los registros de los cortafuegos. ¿Escanearlas todas?"
 draft = "machine"
 
 [msg.99ddd6df9cd88533]
@@ -18671,6 +18732,11 @@ src = "the trusted certificate couldn't be removed: {e}"
 tgt = "no se pudo eliminar el certificado de confianza: {e}"
 draft = "machine"
 
+[msg.a62d7ce307411c6a]
+src = "Asking the quiet ones with ping: {done} of {all}"
+tgt = "Preguntando con ping a los que callan: {done} de {all}"
+draft = "machine"
+
 [msg.a63a588283066e0e]
 src = "Connecting to {who}…"
 tgt = "Conectando con {who}…"
@@ -19217,6 +19283,11 @@ draft = "machine"
 [msg.ab6af5fe5ab3e3c5]
 src = "New session"
 tgt = "Nueva sesión"
+draft = "machine"
+
+[msg.ab80d804069340eb]
+src = "The scan is starting…"
+tgt = "El escaneo está empezando…"
 draft = "machine"
 
 [msg.ab8a814ee28da52b]
@@ -19943,6 +20014,12 @@ src = "Several items are selected: select just one file to preview"
 tgt = "Hay varios elementos seleccionados: seleccione un solo archivo para la vista previa"
 draft = "machine"
 
+[msg.b100bfc92e6cb497]
+ctx = "network scan"
+src = "this computer"
+tgt = "este equipo"
+draft = "machine"
+
 [msg.b116b0a2790b2833]
 src = "the VNC viewer program in Settings can't be used: {why}. Change it in Settings › Remote desktop."
 tgt = "no se puede usar el programa visor VNC de Configuración: {why}. Cámbielo en Configuración › Escritorio remoto."
@@ -20063,6 +20140,11 @@ draft = "machine"
 [msg.b254017df3cf6c22]
 src = "“{name}” from {host} already exists on your computer"
 tgt = "«{name}» de {host} ya existe en su equipo"
+draft = "machine"
+
+[msg.b25afbc6fe0cd13f]
+src = "For your own network, or one you are allowed to scan. Whole TCP connections, ping and this computer's ARP table. At most 200 connections a second; in your own network 4 new addresses a second, so that no switch turns your port off. Up to 4096 addresses and 32 ports."
+tgt = "Para su propia red o una que tenga permiso para escanear. Conexiones TCP completas, ping y la tabla ARP de este equipo. Como máximo 200 conexiones por segundo; en su propia red, 4 direcciones nuevas por segundo, para que ningún switch desactive su puerto. Hasta 4096 direcciones y 32 puertos."
 draft = "machine"
 
 [msg.b26790b599627c4b]
@@ -20454,6 +20536,11 @@ draft = "machine"
 [msg.b54bdb90dab6c27b]
 src = "type a host, e.g. admin@10.0.0.1"
 tgt = "escriba un host, p. ej. admin@10.0.0.1"
+draft = "machine"
+
+[msg.b5571e6b9f83d527]
+src = "This computer's name server doesn't answer: no names."
+tgt = "El servidor de nombres de este equipo no responde: sin nombres."
 draft = "machine"
 
 [msg.b55d20f715b7bf16]
@@ -21597,6 +21684,11 @@ src = "The terminal it was opened from is closed."
 tgt = "El terminal desde el que se abrió está cerrado."
 draft = "machine"
 
+[msg.bfec5413c9882194]
+src = "Save as CSV…"
+tgt = "Guardar como CSV…"
+draft = "machine"
+
 [msg.bff9d3ebcdc292bb]
 src = "e.g. *.lab.example, 192.0.2.*  (empty = any host)"
 tgt = "p. ej. *.lab.example, 192.0.2.*  (vacío = cualquier host)"
@@ -21713,6 +21805,11 @@ src_other = "{n} files differ in size only and are marked on both sides."
 tgt_one = "{n} archivo solo difiere en el tamaño y está marcado en los dos lados."
 tgt_many = "{n} de archivos solo difieren en el tamaño y están marcados en los dos lados."
 tgt_other = "{n} archivos solo difieren en el tamaño y están marcados en los dos lados."
+draft = "machine"
+
+[msg.c0b4b9222092e3c1]
+src = "The scan ended with an error: {m}"
+tgt = "El escaneo terminó con un error: {m}"
 draft = "machine"
 
 [msg.c0b570f73c6948d9]
@@ -22334,6 +22431,14 @@ draft = "machine"
 ctx = "toast action"
 src = "Details"
 tgt = "Detalles"
+draft = "machine"
+
+[msg.c5a6a32984890174]
+src_one = "{n} computer found"
+src_other = "{n} computers found"
+tgt_one = "{n} equipo encontrado"
+tgt_many = "{n} de equipos encontrados"
+tgt_other = "{n} equipos encontrados"
 draft = "machine"
 
 [msg.c5a905cb77305760]
@@ -23557,6 +23662,11 @@ draft = "machine"
 [msg.d064ff45d9a86e7f]
 src = "Sent when the server asks for the terminal type. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
 tgt = "Se envía cuando el servidor pide el tipo de terminal. Elija vt100 para equipos de red antiguos que imprimen caracteres extraños. MyXterm sigue comportándose como xterm. Se aplica la próxima vez que se abra la sesión."
+draft = "machine"
+
+[msg.d06fb18dccc07131]
+src = "Looking up names: {done} of {all}"
+tgt = "Buscando nombres: {done} de {all}"
 draft = "machine"
 
 [msg.d0794b5552432256]
@@ -25721,6 +25831,11 @@ src = "option `{w}` isn't supported in quick connect (use a saved session)"
 tgt = "la opción `{w}` no es compatible con la conexión rápida (use una sesión guardada)"
 draft = "machine"
 
+[msg.e2e64a82dd59d6fa]
+src = "Nothing is sent until you press Start."
+tgt = "No se envía nada hasta que pulse Iniciar."
+draft = "machine"
+
 [msg.e2f6729d7225decc]
 src = "There are no containers."
 tgt = "No hay contenedores."
@@ -27788,6 +27903,11 @@ src = "They connect a few at a time ({max} at once); a failed sign-in pauses the
 tgt = "Se conectan unas pocas a la vez ({max} a la vez); un inicio de sesión fallido pausa el resto."
 draft = "machine"
 
+[msg.f3cc1f8cc8e84868]
+src = "The first {n} are shown. The CSV file has all of them."
+tgt = "Se muestran los primeros {n}. El archivo CSV los tiene todos."
+draft = "machine"
+
 [msg.f3d197d32017e586]
 src = "Previous pane"
 tgt = "Panel anterior"
@@ -27978,6 +28098,11 @@ draft = "machine"
 [msg.f52b3c6ca45cf9af]
 src = "The code of this moment was used. Next stored code at {time}."
 tgt = "El código de este momento ya se usó. Siguiente código guardado a las {time}."
+draft = "machine"
+
+[msg.f532a177d03b44a5]
+src = "Yes, scan"
+tgt = "Sí, escanear"
 draft = "machine"
 
 [msg.f53a2d68dbd9f423]
