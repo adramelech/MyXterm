@@ -93,7 +93,8 @@ shown.
 - Its program file is separate from MyXterm. Without it the session connects and the tab says so in one line; no other X
   server is used instead.
 - If a flaw is found in it, the signed update data can switch this X server off. MyXterm reads that before every start and
-  remembers it without a network; it needs update checks to learn of it. Nothing else in MyXterm can be switched off this
+  remembers it without a network, and ends one that is running. It needs update checks to learn of it; the option says so
+  when they don't run by themselves. Nothing else in MyXterm can be switched off this
   way.
 
 Not verified yet: nobody has used it by hand on a visible Windows desktop, and only the server program itself was tested
