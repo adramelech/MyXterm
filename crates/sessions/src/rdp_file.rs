@@ -99,7 +99,10 @@ fn session(b: &mut Builder, folder: &[String], name: &str, text: &str) {
     };
     e.desktop.fullscreen = get("screen mode id") == "2";
     if get("use multimon") == "1" {
-        e.desktop.monitors = Some(crate::RdpMonitors::All);
+        // Nobody else's file covers this person's monitors with a remote picture.
+        b.unsupported(
+            "the file asks for all monitors; switch that on in Edit session if you want it",
+        );
     }
     if !get("password 51").is_empty() {
         b.saved_password();
@@ -156,6 +159,15 @@ mod tests {
                 .entries[0];
             assert_eq!(e.desktop.gateway.is_some(), gateway, "{never}");
         }
+        // PROTO-105: a file never switches full screen on all monitors on; the summary says that it asked.
+        let wide = format!("{FILE}use multimon:i:1\r\n");
+        let imp = parse_session("dc", wide.as_bytes()).expect("import");
+        assert_eq!(imp.entries[0].desktop.monitors, None);
+        assert!(
+            imp.unsupported_fields
+                .iter()
+                .any(|f| f.contains("all monitors"))
+        );
         let odd = FILE.replace("s:gw.example.com", "s:gw example");
         let imp = parse_session("dc", odd.as_bytes()).expect("import");
         assert_eq!(imp.entries[0].desktop.gateway, None);

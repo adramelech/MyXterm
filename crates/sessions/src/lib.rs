@@ -1987,6 +1987,8 @@ impl Store {
             e.agent_notes = None;
             // PROTO-107: which folders of this computer are shared is chosen here, not by a file from elsewhere.
             e.desktop.shared_folders.clear();
+            // PROTO-105: whether a remote picture covers this person's monitors is chosen here, too.
+            e.desktop.monitors = None;
             // PROTO-106: that the computer's password goes to the gateway too is chosen here.
             if let Some(g) = &mut e.desktop.gateway {
                 g.same_user = false;
@@ -4579,9 +4581,11 @@ folder = "2026/december"
         );
         let mut theirs = rdp;
         theirs.id = "from-elsewhere".into();
+        theirs.desktop.monitors = Some(RdpMonitors::All);
         s.import(vec![theirs]).expect("import");
         let got = s.get("from-elsewhere").expect("imported");
         assert!(got.desktop.shared_folders.is_empty());
+        assert_eq!(got.desktop.monitors, None);
         assert!(got.desktop.legacy_graphics, "the rest stays");
     }
 

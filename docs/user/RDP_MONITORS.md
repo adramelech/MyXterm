@@ -15,7 +15,7 @@ on real monitors**, neither on macOS nor on Windows.
   monitors then open when the session has connected, if you are looking at its tab at that moment. If you are in another
   tab or another program, nothing opens over your work: press **Use monitors** when you are ready.
 
-An imported `.rdp` file with *Use all my monitors* sets **All monitors**.
+An import never switches this on. If a `.rdp` file asks for all monitors, the import summary says so.
 
 ## While it is on
 
