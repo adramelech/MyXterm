@@ -11,8 +11,8 @@
 #   2. Add-AppxPackage; check the package (version, publisher, full trust, flexible virtualization excluding only the
 #      two MyXterm data folders, files, no portable marker);
 #   3. through the app execution alias: --version, --paths (installed, package named), --self-check --keep
-#      --registry-probe (helpers from inside WindowsApps, data folders, Credential Manager, a child's registry write
-#      and a child's new file in %APPDATA%);
+#      --registry-probe (helpers from inside WindowsApps, the X server in its cage when the package has one, data
+#      folders, Credential Manager, a child's registry write and a child's new file in %APPDATA%);
 #      by the full path too: --paths (identity of a process started by path, as OpenSSH starts a ProxyCommand);
 #   4. where the test files landed: the real %APPDATA%\MyXterm / %LOCALAPPDATA%\MyXterm, not the package's private
 #      LocalCache (the two folders are excluded from MSIX virtualization); the child's HKCU key and %APPDATA% file are
@@ -59,6 +59,8 @@ try {
   $reader = New-Object System.IO.StreamReader($entry.Open())
   [xml]$manifest = $reader.ReadToEnd()
   $reader.Dispose()
+  # msix.ps1 has already seen to it that it is there exactly when the release has one.
+  $withX = [bool]($zip.Entries | Where-Object { $_.FullName -eq 'myxterm-xserver.exe' })
 } finally { $zip.Dispose() }
 $name = $manifest.Package.Identity.Name
 $publisher = $manifest.Package.Identity.Publisher
@@ -156,6 +158,21 @@ try {
   Write-Output $check
   if ($code -ne 0) { Fail "--self-check failed (exit $code)" }
 
+  if ($withX) {
+    Step 'the X server ran in its cage, inside the package, and left nothing (docs/release/X_SERVER.md)'
+    if ($check -notmatch '(?m)^ok   X server: ') { Fail 'the package carries the X server, and --self-check did not start it' }
+    $left = @(Get-ChildItem (Join-Path $appData 'xserver') -File -ErrorAction SilentlyContinue)
+    # Where Windows puts a container that a packaged program makes.
+    $left += @(Get-ChildItem (Join-Path $env:LOCALAPPDATA "Packages\$($pkg.PackageFamilyName)\AC") -Force -ErrorAction SilentlyContinue |
+      Where-Object { $_.Name -like '*myxterm.x11.*' })
+    if ($left.Count) { Fail "left behind: $(($left | ForEach-Object { $_.FullName }) -join ', ')" }
+    # What no program of the person may change is what makes the checked file the started one.
+    try {
+      [System.IO.File]::Open((Join-Path $dir 'myxterm-xserver.exe'), 'Open', 'Write').Dispose()
+      Fail 'the installed X server can be written to'
+    } catch [System.UnauthorizedAccessException] { Write-Output 'the installed X server cannot be written to, not even by an administrator' }
+  }
+
   Step 'where the files landed (the two MyXterm folders are excluded from MSIX virtualization)'
   $private = Join-Path $env:LOCALAPPDATA ("Packages\" + $pkg.PackageFamilyName)
   $realConfig = Join-Path $appData 'self-check.txt'
@@ -231,6 +248,7 @@ try {
   $pkg = $null
   if (Get-AppxPackage -Name $name) { Fail 'the package is still installed' }
   if (Test-Path $alias) { Fail "the alias $alias is left behind" }
+  Write-Output "the package's own folder in the profile is left: $(Test-Path $private)"
   if (-not (Test-Path $sessions) -or (Get-FileHash $sessions).Hash -ne $before) { Fail 'uninstall touched the user data' }
   if (-not (Test-Path $realConfig)) { Fail 'uninstall removed data the app wrote to %APPDATA%\MyXterm' }
   if (-not (Test-Path $regKey)) { Fail 'uninstall removed the HKCU key a child process wrote' }

@@ -1,5 +1,6 @@
 # Builds MyXterm's Microsoft Store package (.msix, UNSIGNED: the Store signs it), ADR-0012.
-# Input: the folder of the release zip (myxterm.exe, myxterm-rdp-engine.exe, myxterm-vnc-engine.exe, LICENSE, NOTICE, THIRD_PARTY_LICENSES.md).
+# Input: the folder of the release zip (myxterm.exe, myxterm-rdp-engine.exe, myxterm-vnc-engine.exe, LICENSE, NOTICE, THIRD_PARTY_LICENSES.md,
+# and, when packaging/windows/x-server/in-release says yes, myxterm-xserver.exe with X-SERVER-NOTICES.txt).
 # Steps: stage the files, write the logo images (scripts/release/msix_assets.py), fill in packaging/msix/AppxManifest.xml.in,
 # index the images with makepri (resources.pri) and pack with makeappx, which also validates the manifest against the
 # schema. Windows SDK tools only (preinstalled on GitHub's windows-latest); nothing is downloaded.
@@ -64,6 +65,10 @@ $files = [ordered]@{
   'NOTICE'                  = 'NOTICE.txt'
   'THIRD_PARTY_LICENSES.md' = 'THIRD_PARTY_LICENSES.md'
 }
+# MyXterm's X server and the notices of what is in it (docs/release/X_SERVER.md), under the names of the zip.
+$xserver = @('myxterm-xserver.exe', 'X-SERVER-NOTICES.txt')
+$withX = (Get-Content -Raw (Join-Path $repo 'packaging\windows\x-server\in-release')).Trim() -eq 'yes'
+if ($withX) { foreach ($f in $xserver) { $files[$f] = $f } }
 foreach ($src in $files.Keys) {
   $from = Join-Path $AppDir $src
   if (-not (Test-Path $from)) { Fail "missing $from" }
@@ -113,7 +118,10 @@ if ($entries -contains 'AppxSignature.p7x') { Fail 'the Store upload must be uns
 if ($entries | Where-Object { $_ -match 'MyXterm\.portable' }) { Fail 'the package carries the portable marker' }
 # The administrator shell (TERM-112, ADR-0015) is MSI-only: never in the Store package.
 if ($entries | Where-Object { $_ -match 'myxterm-admin-shell' }) { Fail 'the package carries the administrator shell' }
-# MyXterm's X server isn't in the Store package either (docs/release/X_SERVER.md).
-if ($entries | Where-Object { $_ -match 'myxterm-xserver|X-SERVER' }) { Fail 'the package carries the X server' }
+# The X server is in the package exactly when the release has one.
+foreach ($f in $xserver) {
+  if ($withX -and $entries -notcontains $f) { Fail "$f is not in the package" }
+  if (-not $withX -and $entries -contains $f) { Fail "the package carries $f, and in-release says no" }
+}
 $size = (Get-Item $Out).Length
 Write-Output "built $Out ($([math]::Round($size / 1MB, 1)) MB, unsigned, for Store upload)"

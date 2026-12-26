@@ -60,8 +60,8 @@ Your desktop session already has an X server (Xorg or XWayland).
 
 Instead of VcXsrv or X410, a session can use an X server that belongs to MyXterm. It is **off** until you switch it on
 for that session: Edit session > Advanced > **X11 forwarding**, then **MyXterm's own X server (experimental)**.
-The option is there only when the server program is beside MyXterm: the `.zip` and the `.msi` carry it, the Microsoft Store
-version doesn't and shows no option.
+The option is there only when the server program is beside MyXterm: the `.zip`, the `.msi` and the Microsoft Store version
+carry it.
 
 > A program on the remote server can see this computer's screen. It can also open a window without a title that covers
 > the whole screen and looks like the Windows sign-in, and it gets the password you type there. If the X server has a

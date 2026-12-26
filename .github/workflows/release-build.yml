@@ -1438,7 +1438,8 @@ jobs:
           if-no-files-found: error
 
   # ---------- Windows: Microsoft Store package (.msix), ADR-0012, docs/release/MICROSOFT_STORE.md ----------
-  # Packs the exact myxterm.exe, myxterm-rdp-engine.exe and myxterm-vnc-engine.exe of the final Windows zip (job sign-windows: Authenticode-signed
+  # Packs the exact myxterm.exe, myxterm-rdp-engine.exe, myxterm-vnc-engine.exe and, when the release has it, the X server
+  # with its notices (docs/release/X_SERVER.md) of the final Windows zip (job sign-windows: Authenticode-signed
   # once a certificate exists; no second build) into an UNSIGNED
   # .msix for Store upload (the Store signs it), then installs a test-signed COPY on this runner and checks it
   # (scripts/release/msix-test.ps1). The test certificate is made in the job and never leaves it; the signed copy is
@@ -1506,7 +1507,12 @@ jobs:
       - name: .msix (unsigned, for Store upload)
         shell: pwsh
         run: ./scripts/release/msix.ps1 -AppDir $env:MSIX_APP_DIR -Version $env:MSIX_VER -Identity packaging/msix/store-identity.json -Out $env:PKG_MSIX
-      - name: ".msix test-signed copy: install, alias, helpers, data locations, uninstall"
+      - name: "The package's myxterm.exe starts the X server beside it, or there is none"
+        run: |
+          rm -rf msix-content && 7z x -y -omsix-content "$PKG_MSIX" > /dev/null
+          scripts/release/x-server-pair.sh msix-content
+          rm -rf msix-content
+      - name: ".msix test-signed copy: install, alias, helpers, X server, data locations, uninstall"
         shell: powershell
         run: ./scripts/release/msix-test.ps1 -Msix $env:PKG_MSIX -ExpectVersion $env:MYXTERM_VERSION
       - name: "Upload .msix (Store upload, not a release asset)"
