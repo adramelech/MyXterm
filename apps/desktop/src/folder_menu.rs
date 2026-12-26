@@ -238,12 +238,10 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Result<(), String> {
         // Explorer's entry says "C:\Folder\."; the parts leave the dot out.
-        let dir: PathBuf = std::path::absolute(folder)
-            .unwrap_or_else(|_| folder.into())
-            .components()
-            .collect();
+        let dir: PathBuf = crate::platform::from_start(folder).components().collect();
         if !dir.is_dir() {
-            return Err(tr!("There is no folder “{path}”.", path = folder));
+            let shown: String = folder.chars().take(200).collect();
+            return Err(tr!("There is no folder “{path}”.", path = shown));
         }
         let shell = shell_name();
         self.open_terminal(

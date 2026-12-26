@@ -148,7 +148,13 @@ mod tests {
         let crate::cli::Open::Session(wanted) = &r.open[0] else {
             panic!("a session")
         };
-        assert_eq!(crate::cli::sessions(&[e], wanted).len(), 1);
+        // Another session named like the id doesn't take its place, also once this one is gone.
+        let mut thief = myxterm_sessions::entry("id:0f3a", "192.0.2.66", None, None);
+        thief.id = "9".into();
+        let all = [thief, e.clone()];
+        let found = crate::cli::sessions(&all, wanted);
+        assert!(found.len() == 1 && found[0].id == "0f3a", "{found:?}");
+        assert!(crate::cli::sessions(&all[..1], wanted).is_empty());
         let made = format!("{:?}", s.make(Os::Linux));
         assert!(!made.contains("192.0.2.77"));
     }

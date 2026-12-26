@@ -52,12 +52,15 @@ impl Node {
 }
 
 /// Parses an `.rdg` file.
+/// User and domain by the profile's name; `None`: two profiles of that name that differ.
+type Profiles = HashMap<String, Option<(String, String)>>;
+
 pub fn parse(bytes: &[u8]) -> Result<Import, ImportError> {
     let mut b = Builder::default();
     let mut path: Vec<String> = Vec::new();
     let mut nodes: Vec<Node> = Vec::new();
     let mut profile = Fields::default();
-    let mut profiles: HashMap<String, (String, String)> = HashMap::new();
+    let mut profiles = Profiles::new();
     xml::read(bytes, "RDCMan", |tag| {
         match tag {
             Tag::Open {
@@ -92,6 +95,13 @@ pub fn parse(bytes: &[u8]) -> Result<Import, ImportError> {
                 {
                     let inherit = attributes.get("inherit").unwrap_or("None");
                     n.fields.insert(&format!("{name}.inherit"), inherit);
+                } else if name == "profilename"
+                    && path.last().is_some_and(|p| p == LOGIN)
+                    && let Some(n) = nodes.last_mut()
+                {
+                    // "Global": one of RDCMan's own settings, not the file's of the same name.
+                    let scope = attributes.get("scope").unwrap_or_default();
+                    n.fields.insert("logoncredentials.scope", scope);
                 }
                 path.push(name);
             }
@@ -102,8 +112,14 @@ pub fn parse(bytes: &[u8]) -> Result<Import, ImportError> {
                 if name == PROFILE {
                     let get = |k: &str| profile.get(k).unwrap_or("").trim().to_string();
                     let bad = profile.unusable(&["profilename", "username", "domain"]);
-                    if bad.is_none() && profiles.len() < MAX_PROFILES {
-                        profiles.insert(get("profilename"), (get("username"), get("domain")));
+                    let (key, login) = (get("profilename"), (get("username"), get("domain")));
+                    let login = bad.is_none().then_some(login);
+                    if let Some(first) = profiles.get_mut(&key) {
+                        if *first != login {
+                            *first = None;
+                        }
+                    } else if profiles.len() < MAX_PROFILES {
+                        profiles.insert(key, login);
                     }
                 } else if path.last().is_some_and(|p| p == PROFILE) {
                     match name.as_str() {
@@ -125,7 +141,7 @@ pub fn parse(bytes: &[u8]) -> Result<Import, ImportError> {
                         None | Some("properties") => name,
                         Some(section) => format!("{section}.{name}"),
                     };
-                    if key.ends_with(".password") {
+                    if key == "password" || key.ends_with(".password") {
                         if !text.trim().is_empty() {
                             b.saved_password();
                         }
@@ -141,7 +157,7 @@ pub fn parse(bytes: &[u8]) -> Result<Import, ImportError> {
 }
 
 /// The innermost node of `nodes` (a server); the ones before it are its file and groups.
-fn server(b: &mut Builder, nodes: &[Node], profiles: &HashMap<String, (String, String)>) {
+fn server(b: &mut Builder, nodes: &[Node], profiles: &Profiles) {
     let Some((own, around)) = nodes.split_last() else {
         return;
     };
@@ -171,7 +187,9 @@ fn server(b: &mut Builder, nodes: &[Node], profiles: &HashMap<String, (String, S
         "logoncredentials.username",
         "logoncredentials.domain",
         "logoncredentials.profilename",
+        "logoncredentials.inherit",
         "connectionsettings.port",
+        "connectionsettings.inherit",
     ];
     let bad = [login, connection].into_iter().flatten();
     if let Some(bad) = bad.filter_map(|n| n.fields.unusable(&critical)).next() {
@@ -185,8 +203,10 @@ fn server(b: &mut Builder, nodes: &[Node], profiles: &HashMap<String, (String, S
                 domain = n.get("logoncredentials.domain");
             }
             profile => match profiles.get(profile) {
-                Some((u, d)) => (user, domain) = (u, d),
-                None => b.unsupported("a login kept in RDCMan's own settings was not imported"),
+                Some(Some((u, d))) if n.get("logoncredentials.scope") != "Global" => {
+                    (user, domain) = (u, d)
+                }
+                _ => b.unsupported("a login kept in RDCMan's own settings was not imported"),
             },
         }
     }
@@ -304,6 +324,29 @@ mod tests {
         assert_eq!(imp.skipped.len(), 1, "{:?}", imp.skipped);
         assert_eq!(imp.skipped[0].kind, "Hyper-V console");
         assert!(!format!("{imp:?}").contains("SECRET"), "{imp:?}");
+    }
+
+    /// The file's profile isn't taken for one of RDCMan's own settings, and of two that differ neither is.
+    #[test]
+    fn a_profile_that_is_not_certain_gives_no_user() {
+        let users = |file: &str| -> Vec<Option<String>> {
+            let imp = parse(file.as_bytes()).expect("import");
+            imp.entries.iter().map(|e| e.user.clone()).collect()
+        };
+        let own = r#"<profileName scope="File">ops</profileName>"#;
+        assert!(FILE.contains(own));
+        let global = FILE.replace(own, r#"<profileName scope="Global">ops</profileName>"#);
+        assert_eq!(users(&global)[1], None);
+        let other = r#"</credentialsProfile><credentialsProfile inherit="None">
+            <profileName>ops</profileName><userName>ops2</userName></credentialsProfile></credentialsProfiles>"#;
+        let twice = FILE.replacen(
+            "</credentialsProfile>\n    </credentialsProfiles>",
+            other,
+            1,
+        );
+        assert_ne!(twice, FILE);
+        assert_eq!(users(&twice)[1], None);
+        assert_eq!(users(FILE)[1].as_deref(), Some("CORP\\ops1"));
     }
 
     /// 2.2 keeps a server's name beside its sections and a group's login inside its properties.

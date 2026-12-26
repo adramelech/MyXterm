@@ -49,9 +49,17 @@ impl Mark {
         })
     }
 
-    /// `screen`: the visible text without spaces and line ends ([`squeeze`]).
-    pub fn is_on(&self, screen: &str) -> bool {
-        screen.contains(&self.head) || screen.contains(&self.tail)
+    /// How often its beginning and its end are on `screen`: the visible text without spaces and line ends ([`squeeze`]).
+    pub fn seen(&self, screen: &str) -> (usize, usize) {
+        let count = |part: &str| screen.matches(part).count();
+        (count(&self.head), count(&self.tail))
+    }
+
+    /// Whether `screen` shows it once more than `before` the paste. A password that stood there already, as a user name
+    /// for example, doesn't count.
+    pub fn came(&self, before: (usize, usize), screen: &str) -> bool {
+        let now = self.seen(screen);
+        now.0 > before.0 || now.1 > before.1
     }
 }
 
@@ -121,6 +129,18 @@ mod tests {
         assert!(worth_keeping("systemctl restart nginx\n", "root@web1:~# "));
         assert!(worth_keeping("a: 1\nb:\t2\n", ""));
         assert!(!worth_keeping("hunter2-long", "Password: "));
+        for prompt in [
+            "[sudo] Passwort für ops: ",
+            "Kennwort: ",
+            "[sudo] пароль для ops: ",
+            "[sudo] Mot de passe de ops : ",
+            "[sudo] contraseña para ops: ",
+            "[sudo] senha para ops: ",
+            "[sudo] ops 的密码：",
+            "请输入口令：",
+        ] {
+            assert!(!worth_keeping("hunter2-long", prompt), "{prompt}");
+        }
         assert!(!worth_keeping("hunter2-long", "[sudo] password for ops: "));
         assert!(!worth_keeping("export API_TOKEN=abc\nls\n", "$ "));
         assert!(!worth_keeping(
@@ -135,9 +155,14 @@ mod tests {
     #[test]
     fn a_text_is_recognized_across_wraps_and_indents_only_when_it_is_there() {
         let m = Mark::of("  interface Gi0/1\n    description uplink to core\n\n").expect("mark");
-        assert!(m.is_on(&squeeze("sw1(config)# interface\n Gi0/1")));
-        assert!(m.is_on(&squeeze("  descrip\ntion uplink to core  ~\n~")));
-        assert!(!m.is_on(&squeeze("Passcode:\n")));
+        assert!(m.came((0, 0), &squeeze("sw1(config)# interface\n Gi0/1")));
+        assert!(m.came((0, 0), &squeeze("  descrip\ntion uplink to core  ~\n~")));
+        assert!(!m.came((0, 0), &squeeze("Passcode:\n")));
+        // Already there before the paste, and nothing came.
+        let m = Mark::of("admin").expect("a mark");
+        let prompt = squeeze("[sudo] Kode for admin:");
+        assert!(!m.came(m.seen(&prompt), &prompt));
+        assert!(m.came(m.seen(&prompt), &squeeze("[sudo] Kode for admin: admin")));
         assert_eq!(Mark::of("\n \n"), None);
     }
 

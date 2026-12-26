@@ -610,12 +610,8 @@ impl Workspace {
 
     /// Whether `p` is PROD for gating: the current entry *or* the saved snapshot (never downgraded, R1 M1).
     pub(super) fn pane_prod(&self, p: &SavedPane) -> bool {
-        let now = p
-            .session
-            .as_deref()
-            .and_then(|id| self.entry_by_id(id))
-            .is_some_and(Entry::is_prod);
-        now || myxterm_sessions::is_prod_tag(p.environment.as_deref())
+        self.session_is_prod(p.session.as_deref())
+            || myxterm_sessions::is_prod_tag(p.environment.as_deref())
     }
 
     /// A saved (or imported) session by id, for what a cold tab will connect to. Unlike `entry_by_id` this skips the

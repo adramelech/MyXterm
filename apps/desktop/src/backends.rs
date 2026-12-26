@@ -170,7 +170,7 @@ pub fn telnet_spec(
                     crate::telnet_via::connect(v, &cfg)?,
                     tr!(
                         safety,
-                        "Connected through {via}. SSH protects the way to it; from there to {host} Telnet is unencrypted, passwords included.",
+                        "Through {via}: SSH protects the way to it; from there to {host} Telnet is unencrypted, passwords included.",
                         via = v.name,
                         host = cfg.host
                     ),

@@ -16,6 +16,8 @@ pub mod export;
 pub mod fd_limit;
 mod feed;
 mod filter;
+#[cfg(any(windows, test))]
+mod find_program;
 pub mod hints;
 pub mod keys;
 pub mod links;
@@ -85,6 +87,26 @@ pub struct Command {
 }
 
 /// The environment a session's child starts with, on top of MyXterm's own (the PTY layer can only add or override).
+/// The program and its arguments. Windows: the program by its full path ([`find_program`]), PowerShell when none is named.
+#[cfg(windows)]
+fn shell_of(cmd: &Command) -> std::io::Result<Option<tty::Shell>> {
+    let name = cmd.program.as_deref().unwrap_or("powershell.exe");
+    let program = find_program::quoted(name, &find_program::folders(), find_program::there)
+        .ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                format!("{name}: program not found"),
+            )
+        })?;
+    Ok(Some(tty::Shell::new(program, cmd.args.clone())))
+}
+
+#[cfg(not(windows))]
+fn shell_of(cmd: &Command) -> std::io::Result<Option<tty::Shell>> {
+    let shell = |p: &String| tty::Shell::new(p.clone(), cmd.args.clone());
+    Ok(cmd.program.as_ref().map(shell))
+}
+
 fn child_env(cmd: &Command) -> HashMap<String, String> {
     let mut env: HashMap<String, String> = cmd.env.iter().cloned().collect();
     let term = env
@@ -578,10 +600,7 @@ impl Session {
 
         let env = child_env(cmd);
         let options = tty::Options {
-            shell: cmd
-                .program
-                .as_ref()
-                .map(|p| tty::Shell::new(p.clone(), cmd.args.clone())),
+            shell: shell_of(cmd)?,
             working_directory: cmd.working_directory.clone(),
             drain_on_exit: true,
             env,

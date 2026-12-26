@@ -136,20 +136,18 @@ pub(crate) fn path_of(e: &Entry) -> String {
 /// Before a session's id, in a shortcut MyXterm made (SESS-103).
 pub(crate) const BY_ID: &str = "id:"; // l10n: not-ui command line
 
-/// The saved sessions `wanted` means: those at exactly that path, else those with exactly that name, else the one with
-/// that id ([`BY_ID`]). Letter case counts, and nothing similar is ever taken instead.
+/// The saved sessions `wanted` means: the one with that id ([`BY_ID`]), else those at exactly that path, else those with
+/// exactly that name. Letter case counts, and nothing similar is ever taken instead. After [`BY_ID`] a name never counts:
+/// a session named like another one's id would take over its shortcut.
 pub(crate) fn sessions<'a>(entries: &'a [Entry], wanted: &str) -> Vec<&'a Entry> {
+    if let Some(id) = wanted.strip_prefix(BY_ID) {
+        return entries.iter().filter(|e| e.id == id).collect();
+    }
     let at: Vec<&Entry> = entries.iter().filter(|e| path_of(e) == wanted).collect();
     if !at.is_empty() {
         return at;
     }
-    let named: Vec<&Entry> = entries.iter().filter(|e| e.name == wanted).collect();
-    match wanted.strip_prefix(BY_ID) {
-        Some(id) if named.is_empty() && !id.is_empty() => {
-            entries.iter().filter(|e| e.id == id).collect()
-        }
-        _ => named,
-    }
+    entries.iter().filter(|e| e.name == wanted).collect()
 }
 
 #[cfg(test)]

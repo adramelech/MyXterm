@@ -14245,6 +14245,11 @@ kind = "plain"
 src = "{name} got a second connection: its tab wasn't connected."
 files = ["apps/desktop/src/pane_move.rs"]
 
+[msg.846f9b8f1667835d]
+kind = "safety"
+src = "Through {via}: SSH protects the way to it; from there to {host} Telnet is unencrypted, passwords included."
+files = ["apps/desktop/src/backends.rs"]
+
 [msg.84763c38bcf2661f]
 kind = "plain"
 src = "address: {why}"
@@ -25058,11 +25063,6 @@ kind = "plain"
 ctx = "background image"
 src = "Tile"
 files = ["apps/desktop/src/term_settings.rs"]
-
-[msg.e86cafcb683f78c4]
-kind = "safety"
-src = "Connected through {via}. SSH protects the way to it; from there to {host} Telnet is unencrypted, passwords included."
-files = ["apps/desktop/src/backends.rs"]
 
 [msg.e8746039139f2ece]
 kind = "plain"

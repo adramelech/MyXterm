@@ -203,6 +203,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Large interface sizes**: in a narrow window the Workspaces page puts a row's buttons under its name instead of squeezing the name to one letter per line, the Files toolbar scrolls when the dock is too short for its rows, and the names of the side panel's tabs shorten instead of being cut off.
 
 ### Security
+- Windows: programs that MyXterm starts in a terminal tab, and libraries it loads, are looked for in the system's folders and `PATH`, never in the folder MyXterm was started from. A program path with a space is no longer cut at it.
+- A Telnet tab that goes through a PROD SSH session is PROD too.
 - Windows: the update helper never runs as administrator; when MyXterm runs as administrator, updates install at the next normal start.
 
 ## [0.1.5] - 2026-12-20

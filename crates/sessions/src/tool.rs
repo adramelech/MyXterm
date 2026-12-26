@@ -36,10 +36,27 @@ fn usual_port(kind: Kind) -> Option<u16> {
     }
 }
 
+/// A letter or digit that stays one everywhere. Older Windows programs get their arguments in the system's code page, and
+/// there some signs that count as letters (U+02BA, wide forms) turn into a quote or a dash.
+fn plain_letter(c: char) -> bool {
+    c.is_alphanumeric()
+        && match c as u32 {
+            0..=0x7f | 0xc0..=0x2af | 0x400..=0x558 | 0x561..=0x1cff | 0x1e00..=0x1fbc => true,
+            0x370..=0x3ff => !matches!(c as u32, 0x374 | 0x37a),
+            0x2c00..=0x2dff | 0x3041..=0x9fff | 0xac00..=0xd7a3 | 0x20000..=0x3ffff => true,
+            _ => false,
+        }
+}
+
 fn value(name: &str, e: &Entry) -> Result<String, Problem> {
     let strict = |key: &'static str, v: &str, signs: &str| match v {
         "" => Err(Problem::Missing(key)),
-        v if v.chars().all(|c| c.is_alphanumeric() || signs.contains(c)) => Ok(v.to_owned()),
+        v if v
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || signs.contains(c)) =>
+        {
+            Ok(v.to_owned())
+        }
         _ => Err(Problem::Unsafe(key)),
     };
     // Only labels: what can't go is left out, and the tool still starts.
@@ -47,7 +64,7 @@ fn value(name: &str, e: &Entry) -> Result<String, Problem> {
         "" => Err(Problem::Missing(key)),
         v => Ok((v.chars())
             .map(|c| match c {
-                c if c.is_alphanumeric() || "._- ".contains(c) => c,
+                c if plain_letter(c) || "._- ".contains(c) => c,
                 _ => '_',
             })
             .collect()),
@@ -81,7 +98,8 @@ pub fn fill(words: &[String], e: &Entry) -> Result<Vec<String>, Problem> {
                 (after.split_once('}')).ok_or_else(|| Problem::Unknown(format!("${{{after}")))?;
             made.push_str(before);
             let v = value(name, e)?;
-            if made.is_empty() && v.starts_with('-') {
+            // An option, a file of options, a network path.
+            if made.is_empty() && v.starts_with(['-', '@', '+', '\\']) {
                 let key = VARIABLES.into_iter().find(|k| k[2..].starts_with(name));
                 return Err(Problem::Unsafe(key.unwrap_or_default()));
             }
@@ -120,6 +138,38 @@ mod tests {
             user: Some("ACME\\admin".into()),
             folder: vec!["East".into(), "Lab".into()],
             ..Default::default()
+        }
+    }
+
+    /// Signs that count as letters and turn into a quote or a dash in a Windows code page; values that are more than text.
+    #[test]
+    fn a_value_is_never_an_option_a_quote_or_a_file() {
+        let e = Entry {
+            name: "x\u{2ba} --option \u{2ba}y \u{ff02}Ж中é٣".into(),
+            ..entry()
+        };
+        assert_eq!(
+            fill(&words(&["p", "${name}"]), &e),
+            Ok(words(&["p", "x_ --option _y _Ж中é٣"]))
+        );
+        for (host, user) in [
+            ("a\u{2ba}b", "ops"),
+            ("пример", "ops"),
+            ("h", "@file"),
+            ("h", "\\\\srv\\share"),
+            ("h", "+x"),
+            ("h", "-x"),
+        ] {
+            let e = Entry {
+                host: host.into(),
+                user: Some(user.into()),
+                ..entry()
+            };
+            let got = fill(&words(&["p", "${host}", "${user}"]), &e);
+            assert!(
+                matches!(got, Err(Problem::Unsafe(_))),
+                "{host} {user}: {got:?}"
+            );
         }
     }
 
