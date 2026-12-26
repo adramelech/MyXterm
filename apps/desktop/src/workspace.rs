@@ -7484,6 +7484,18 @@ impl Workspace {
                         .child(plate(crate::admin::APP_MARK.to_uppercase(), color::TEXT, false)),
                 )
             })
+            // Before the plates that only tell: the last ones are cut in the smallest window.
+            .when(crate::offline::on(), |d| {
+                d.child(
+                    div()
+                        .id("offline-plate")
+                        .debug_selector(|| "offline-plate".into())
+                        .flex_none()
+                        .tooltip(crate::files_panel::tip(crate::offline::plate_tip(), &[]))
+                        // l10n: not-ui plates stay English in every language
+                        .child(plate("OFFLINE".into(), color::LOCAL, false)),
+                )
+            })
             // APP-101: portable mode is always visible; hover says where the data is. Never takes focus.
             .when(myxterm_paths::is_portable(), |d| {
                 let read_only = myxterm_paths::layout().read_only().is_some();
@@ -7499,17 +7511,6 @@ impl Workspace {
                         )),
                 )
             });
-        if crate::offline::on() {
-            left = left.child(
-                div()
-                    .id("offline-plate")
-                    .debug_selector(|| "offline-plate".into())
-                    .flex_none()
-                    .tooltip(crate::files_panel::tip(crate::offline::plate_tip(), &[]))
-                    // l10n: not-ui plates stay English in every language
-                    .child(plate("OFFLINE".into(), color::LOCAL, false)),
-            );
-        }
         // MCP-001: the agents plate, whenever the master switch is on; it can't be hidden (design 7.1). It sits before
         // the host text, which is the part cut at large interface sizes.
         #[cfg(feature = "agents")]
