@@ -623,6 +623,7 @@ fn here_child(cx: &mut TestAppContext) {
     });
 }
 
+#[cfg(target_os = "macos")]
 impl Workspace {
     /// The made-up host for `picture_tests`: its "clusters", the "pods" of one, or the question to "delete" a pod.
     pub(in super::super) fn kube_for_picture(

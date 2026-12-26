@@ -506,6 +506,7 @@ fn addresses_are_read_as_people_type_them() {
     assert_eq!(address("pve:x"), Err(Wrong::Port));
 }
 
+#[cfg(target_os = "macos")]
 impl Workspace {
     /// Made-up servers and machines for `picture_tests`; nothing is asked.
     pub(in super::super) fn virt_for_picture(

@@ -131,6 +131,7 @@ fn list_child(cx: &mut TestAppContext) {
     });
 }
 
+#[cfg(target_os = "macos")]
 impl Workspace {
     /// Made-up devices for `picture_tests`.
     pub(in super::super) fn tailnet_for_picture(
