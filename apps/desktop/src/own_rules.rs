@@ -383,6 +383,7 @@ impl Render for RulesSheet {
                 div()
                     .flex()
                     .flex_none()
+                    .flex_wrap()
                     .items_center()
                     .gap_2()
                     .child(
