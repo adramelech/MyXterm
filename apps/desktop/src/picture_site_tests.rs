@@ -6,6 +6,7 @@
 //!     --run-ignored only -E 'test(picture_tests::site::draw)'
 //! ```
 //! The variables are those of `picture_tests`; `MYXTERM_PICTURE_ONLY=monitor,hosts` draws only these scenes.
+//! `background-own` needs `MYXTERM_PICTURE_BACKGROUND=<picture file>`.
 
 use super::sidebar_history::Side;
 use super::*;
@@ -28,6 +29,7 @@ const SCENES: &[(&str, Scene)] = &[
         })
     }),
     ("background", background),
+    ("background-own", background_own),
     ("background-split", background_split),
     ("background-settings", background_settings),
     ("monitor", monitor),
@@ -715,6 +717,19 @@ fn background(s: &mut Stage) {
     s.ws(|ws, w, cx| {
         ws.set_term_picture(choice(file, Strength::Strong), cx);
         tab(ws, &[("web-02", WEB_02)], Layout::Columns, w, cx);
+    });
+}
+
+/// [`background`] with the picture of `MYXTERM_PICTURE_BACKGROUND`. The sidebar is closed: more of it is seen.
+fn background_own(s: &mut Stage) {
+    let Some(file) = std::env::var_os("MYXTERM_PICTURE_BACKGROUND") else {
+        return;
+    };
+    s.ws(|ws, w, cx| {
+        ws.set_term_picture(choice(file.into(), Strength::Strong), cx);
+        tab(ws, &[("web-02", WEB_02)], Layout::Columns, w, cx);
+        ws.sidebar_open = false;
+        cx.notify();
     });
 }
 
