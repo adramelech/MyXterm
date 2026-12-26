@@ -14,6 +14,26 @@ const PROMPT_WORDS: [&str; 9] = [
     "code",
 ];
 
+/// The same in other languages, wherever they stand in the question.
+const PROMPT_PARTS: [&str; 16] = [
+    "passwort",
+    "kennwort",
+    "mot de passe",
+    "contraseña",
+    "clave",
+    "senha",
+    "парол",
+    "hasło",
+    "wachtwoord",
+    "parola",
+    "סיסמ",
+    "كلمة المرور",
+    "密码",
+    "密碼",
+    "口令",
+    "パスワード",
+];
+
 /// True when `prompt` (the text on the row before what the user typed) asks for something secret. Only the last 80
 /// characters count: a long shell prompt with a path like `~/keys` is not a question, the end of it is.
 pub fn prompt_is_secret(prompt: &str) -> bool {
@@ -27,11 +47,12 @@ pub fn prompt_is_secret(prompt: &str) -> bool {
         Some(i) if t.trim_end().len() - i <= 1 => return false,
         _ => t,
     };
-    words(&question).any(|w| {
-        PROMPT_WORDS
-            .iter()
-            .any(|p| w == *p || w.ends_with(p) && w.len() <= p.len() + 4)
-    })
+    PROMPT_PARTS.iter().any(|p| question.contains(p))
+        || words(&question).any(|w| {
+            PROMPT_WORDS
+                .iter()
+                .any(|p| w == *p || w.ends_with(p) && w.len() <= p.len() + 4)
+        })
 }
 
 /// True when the command line itself looks like it carries a secret: `-pSECRET`, `--password`, `password=`,

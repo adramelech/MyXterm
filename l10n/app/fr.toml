@@ -28067,6 +28067,11 @@ src = "Names are read as {encoding}: {names}. If they look wrong, try another en
 tgt = "Les noms sont lus en {encoding} : {names}. S’ils semblent incorrects, essayez un autre encodage."
 draft = "machine"
 
+[msg.fdd81ea9624d9a66]
+src = "This port isn't open now. Reconnect the tab first."
+tgt = "Ce port n’est pas ouvert pour l’instant. Reconnectez d’abord l’onglet."
+draft = "machine"
+
 [msg.fdd8ed90783fe79b]
 src = "This pane can't take input now (signing in, ended or locked), so it stays out of multi-input."
 tgt = "Ce volet ne peut pas recevoir de saisie pour l’instant (connexion en cours, terminé ou verrouillé) ; il reste hors de la saisie multiple."

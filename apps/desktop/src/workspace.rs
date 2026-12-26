@@ -3558,11 +3558,7 @@ impl Workspace {
 
     /// Whether pane `p` is PROD: its saved session's environment as it is now.
     fn pane_is_prod(&self, p: &Pane) -> bool {
-        p.session
-            .as_deref()
-            .and_then(|id| self.entry_by_id(id))
-            .and_then(|e| e.environment.as_deref())
-            .is_some_and(myxterm_sessions::is_prod_env)
+        self.session_is_prod(p.session.as_deref())
     }
 
     /// Whether pane `p` is an elevated local shell (issue #360): its own token says so, read when it started.
@@ -5467,13 +5463,7 @@ impl Workspace {
                     .iter()
                     .filter(|p| !p.view.read(cx).exited())
                     .collect();
-                let prod = live.iter().any(|p| {
-                    p.session
-                        .as_deref()
-                        .and_then(|id| self.entry_by_id(id))
-                        .and_then(|e| e.environment.as_deref())
-                        .is_some_and(myxterm_sessions::is_prod_env)
-                });
+                let prod = live.iter().any(|p| self.pane_is_prod(p));
                 (live.len(), prod)
             }
             Some(Tab::Rdp(v)) => {
@@ -6324,7 +6314,7 @@ impl Workspace {
     fn session_env(&self, session: Option<&str>) -> Option<String> {
         session
             .and_then(|id| self.entry_by_id(id))
-            .and_then(|e| e.environment.clone())
+            .and_then(|e| self.guarded(e).environment.clone())
     }
 
     /// The tab's environment: the most severe one across all its panes, so a split with an unfocused PROD pane still
@@ -7484,6 +7474,18 @@ impl Workspace {
                         .child(plate(crate::admin::APP_MARK.to_uppercase(), color::TEXT, false)),
                 )
             })
+            // Before the plates that only tell: the last ones are cut in the smallest window.
+            .when(crate::offline::on(), |d| {
+                d.child(
+                    div()
+                        .id("offline-plate")
+                        .debug_selector(|| "offline-plate".into())
+                        .flex_none()
+                        .tooltip(crate::files_panel::tip(crate::offline::plate_tip(), &[]))
+                        // l10n: not-ui plates stay English in every language
+                        .child(plate("OFFLINE".into(), color::LOCAL, false)),
+                )
+            })
             // APP-101: portable mode is always visible; hover says where the data is. Never takes focus.
             .when(myxterm_paths::is_portable(), |d| {
                 let read_only = myxterm_paths::layout().read_only().is_some();
@@ -7499,17 +7501,6 @@ impl Workspace {
                         )),
                 )
             });
-        if crate::offline::on() {
-            left = left.child(
-                div()
-                    .id("offline-plate")
-                    .debug_selector(|| "offline-plate".into())
-                    .flex_none()
-                    .tooltip(crate::files_panel::tip(crate::offline::plate_tip(), &[]))
-                    // l10n: not-ui plates stay English in every language
-                    .child(plate("OFFLINE".into(), color::LOCAL, false)),
-            );
-        }
         // MCP-001: the agents plate, whenever the master switch is on; it can't be hidden (design 7.1). It sits before
         // the host text, which is the part cut at large interface sizes.
         #[cfg(feature = "agents")]
@@ -11358,9 +11349,7 @@ impl Workspace {
                     Some(p) => format!("{} \u{203a} {}", e.name, p.name).into(),
                     None => e.name.as_str().into(),
                 },
-                e.environment
-                    .as_deref()
-                    .is_some_and(myxterm_sessions::is_prod_env),
+                self.session_is_prod(Some(&e.id)),
             ),
             None => (
                 format!("pane-{}", view.entity_id()).into(),
@@ -13469,10 +13458,24 @@ impl Safety {
 /// Reconnect (SSH-012): the workspace side of the pane's reconnect bar.
 impl Workspace {
     pub(super) fn session_is_prod(&self, session: Option<&str>) -> bool {
-        session
-            .and_then(|id| self.entry_by_id(id))
-            .and_then(|e| e.environment.as_deref())
+        self.session_env(session)
+            .as_deref()
             .is_some_and(myxterm_sessions::is_prod_env)
+    }
+
+    /// `e` as its pane guards it: a Telnet session that goes through an SSH session has the more severe environment of
+    /// the two. The other kinds as they are; VNC does it in its own tab.
+    fn guarded<'a>(&self, e: &'a Entry) -> std::borrow::Cow<'a, Entry> {
+        let via = (e.desktop.tunnel_via.as_deref())
+            .filter(|_| e.kind == Kind::Telnet)
+            .and_then(|id| self.entry_by_id(id))
+            .and_then(|v| v.environment.clone());
+        if via.is_none() {
+            return std::borrow::Cow::Borrowed(e);
+        }
+        let mut e = e.clone();
+        e.environment = most_severe_env([e.environment.take(), via].into_iter());
+        std::borrow::Cow::Owned(e)
     }
 
     /// Telnet / serial: the credential "Send saved password" offers in a pane of `session`. Never on PROD.
@@ -13563,7 +13566,8 @@ impl Workspace {
                                 env: v.environment().map(str::to_string),
                             }
                         };
-                        if let Some(next) = bound.now(self.entry_by_id(id)) {
+                        let entry = self.entry_by_id(id).map(|e| self.guarded(e));
+                        if let Some(next) = bound.now(entry.as_deref()) {
                             let saved = self.saved_password_for(Some(id), next.prod);
                             panes.push((
                                 p.view.clone(),
@@ -14208,7 +14212,7 @@ mod tests {
         assert!(sync.contains("self.rebind_open(cx);"));
         let rebind = body("rebind_open");
         for part in [
-            "bound.now(self.entry_by_id(id))",
+            "bound.now(entry.as_deref())",
             "v.rebind_safety(next.prod, next.env, cx);",
             "v.set_saved_password(saved);",
             "f.set_environment(env, cx)",
@@ -14219,7 +14223,9 @@ mod tests {
             assert!(rebind.contains(part), "{part}");
         }
         // Multi-input asks the saved session itself at every keystroke, so it never had a copy to go stale.
-        assert!(body("pane_is_prod").contains("self.entry_by_id(id)"));
+        assert!(body("pane_is_prod").contains("self.session_is_prod("));
+        assert!(body("session_is_prod").contains("self.session_env("));
+        assert!(body("session_env").contains("self.entry_by_id(id)"));
     }
 
     /// REG-126: an RDP tab's and a file connection's PROD rules follow the environment they are given.
@@ -16037,6 +16043,57 @@ mod reopen_dropped_ui_tests {
         cx.run_until_parked();
         assert_eq!(left(cx), 8);
         assert_eq!(down(&prod, cx), (true, 0));
+    }
+
+    #[test]
+    fn a_way_through_prod_makes_the_tab_prod() {
+        in_profile("workspace::reopen_dropped_ui_tests::way_through_prod_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_way_through_prod_makes_the_tab_prod"]
+    fn way_through_prod_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let add = |cx: &mut VisualTestContext, e: Entry| {
+            ws.update(cx, |ws, _| {
+                ws.store.as_mut().expect("store").add(e).expect("add")
+            })
+        };
+        let session = |name: &str, kind, env: Option<&str>| Entry {
+            name: name.into(),
+            host: "192.0.2.7".into(),
+            kind,
+            environment: env.map(Into::into),
+            ..Entry::default()
+        };
+        let bastion = add(cx, session("bastion", Kind::Ssh, Some("prod")));
+        let quiet = add(cx, session("jump", Kind::Ssh, None));
+        let mut ids = Vec::new();
+        for (name, via, env) in [
+            ("sw1", Some(&bastion), None),
+            ("sw2", Some(&bastion), Some("lab")),
+            ("sw3", Some(&quiet), Some("lab")),
+            ("sw4", None, None),
+        ] {
+            let mut e = session(name, Kind::Telnet, env);
+            e.desktop.tunnel_via = via.cloned();
+            ids.push(add(cx, e));
+        }
+        ws.read_with(cx, |ws, _| {
+            let env = |i: usize| ws.session_env(Some(&ids[i]));
+            assert_eq!(env(0).as_deref(), Some("prod"));
+            assert_eq!(env(1).as_deref(), Some("prod"));
+            assert_eq!(env(2).as_deref(), Some("lab"));
+            assert_eq!(env(3), None);
+            let prod: Vec<bool> = (ids.iter())
+                .map(|id| ws.session_is_prod(Some(id)))
+                .collect();
+            assert_eq!(prod, [true, true, false, false]);
+        });
+        // The pane itself.
+        reopen(&ws, &ids[0], cx);
+        let v = pane(&ws, cx);
+        assert!(v.read_with(cx, |v, _| v.link().prod()));
     }
 
     #[test]

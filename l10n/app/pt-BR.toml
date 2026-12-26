@@ -28067,6 +28067,11 @@ src = "Names are read as {encoding}: {names}. If they look wrong, try another en
 tgt = "Os nomes são lidos como {encoding}: {names}. Se parecerem errados, tente outra codificação."
 draft = "machine"
 
+[msg.fdd81ea9624d9a66]
+src = "This port isn't open now. Reconnect the tab first."
+tgt = "Esta porta não está aberta agora. Reconecte a aba primeiro."
+draft = "machine"
+
 [msg.fdd8ed90783fe79b]
 src = "This pane can't take input now (signing in, ended or locked), so it stays out of multi-input."
 tgt = "Este painel não pode receber entrada agora (entrando, encerrado ou bloqueado), então fica fora da entrada múltipla."

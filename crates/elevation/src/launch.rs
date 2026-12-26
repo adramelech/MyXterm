@@ -47,6 +47,11 @@ pub fn harden_dll_search() -> std::io::Result<()> {
     imp::harden_dll_search()
 }
 
+/// The same for MyXterm itself, which also has libraries beside it: never from the folder it was started in, nor `PATH`.
+pub fn harden_app_dll_search() -> std::io::Result<()> {
+    imp::harden_app_dll_search()
+}
+
 /// Shows `text` in a message box titled `title` (Windows); elsewhere writes it to stderr.
 pub fn tell(title: &str, text: &str) {
     imp::tell(title, text)
@@ -82,6 +87,8 @@ mod imp {
     const COINIT: u32 = 0x2 | 0x4;
     /// `LOAD_LIBRARY_SEARCH_SYSTEM32` (libloaderapi.h).
     const LOAD_LIBRARY_SEARCH_SYSTEM32: u32 = 0x0000_0800;
+    /// `LOAD_LIBRARY_SEARCH_DEFAULT_DIRS`: the program's folder, `System32`, folders added by the program.
+    const LOAD_LIBRARY_SEARCH_DEFAULT_DIRS: u32 = 0x0000_1000;
     /// `MB_OK | MB_ICONERROR | MB_SETFOREGROUND`.
     const MB_FLAGS: u32 = 0x10 | 0x0001_0000;
 
@@ -119,6 +126,7 @@ mod imp {
     #[link(name = "kernel32")]
     unsafe extern "system" {
         fn SetDefaultDllDirectories(flags: u32) -> i32;
+        fn SetDllDirectoryW(path: *const u16) -> i32;
     }
 
     #[link(name = "user32")]
@@ -207,6 +215,18 @@ mod imp {
         Ok(())
     }
 
+    pub fn harden_app_dll_search() -> std::io::Result<()> {
+        // SAFETY: the first takes a flag value only; the second an empty, NUL-terminated string.
+        let ok = unsafe {
+            SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_DEFAULT_DIRS) != 0
+                && SetDllDirectoryW([0u16].as_ptr()) != 0
+        };
+        if !ok {
+            return Err(std::io::Error::last_os_error());
+        }
+        Ok(())
+    }
+
     pub fn tell(title: &str, text: &str) {
         let (title, text) = (wide(title), wide(text));
         // SAFETY: both strings are NUL-terminated and alive for the call; no owner window.
@@ -240,6 +260,10 @@ mod imp {
     }
 
     pub fn harden_dll_search() -> std::io::Result<()> {
+        Ok(())
+    }
+
+    pub fn harden_app_dll_search() -> std::io::Result<()> {
         Ok(())
     }
 

@@ -23,6 +23,9 @@ const PICTURES: &[(&str, Prepare)] = &[
         ws.open_help(HelpAt::Licences, w, cx)
     }),
     ("settings", |ws, w, cx| ws.open_settings(w, cx)),
+    ("settings-sync", |ws, w, cx| {
+        ws.open_settings_words("sync", w, cx)
+    }),
     ("settings-ssh", |ws, w, cx| {
         ws.open_settings_words("clipboard", w, cx)
     }),

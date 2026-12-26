@@ -14245,6 +14245,11 @@ kind = "plain"
 src = "{name} got a second connection: its tab wasn't connected."
 files = ["apps/desktop/src/pane_move.rs"]
 
+[msg.846f9b8f1667835d]
+kind = "safety"
+src = "Through {via}: SSH protects the way to it; from there to {host} Telnet is unencrypted, passwords included."
+files = ["apps/desktop/src/backends.rs"]
+
 [msg.84763c38bcf2661f]
 kind = "plain"
 src = "address: {why}"
@@ -25059,11 +25064,6 @@ ctx = "background image"
 src = "Tile"
 files = ["apps/desktop/src/term_settings.rs"]
 
-[msg.e86cafcb683f78c4]
-kind = "safety"
-src = "Connected through {via}. SSH protects the way to it; from there to {host} Telnet is unencrypted, passwords included."
-files = ["apps/desktop/src/backends.rs"]
-
 [msg.e8746039139f2ece]
 kind = "plain"
 ctx = "workspaces page title"
@@ -27512,6 +27512,11 @@ files = ["apps/desktop/src/term_picture.rs"]
 kind = "plain"
 src = "Names are read as {encoding}: {names}. If they look wrong, try another encoding."
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.fdd81ea9624d9a66]
+kind = "plain"
+src = "This port isn't open now. Reconnect the tab first."
+files = ["apps/desktop/src/port_lines.rs"]
 
 [msg.fdd8ed90783fe79b]
 kind = "safety"

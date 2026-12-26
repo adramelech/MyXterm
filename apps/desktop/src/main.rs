@@ -519,6 +519,10 @@ fn crash_reports() {
 }
 
 fn main() {
+    // Before any library is loaded at run time: not from the folder this was started in.
+    if let Err(e) = myxterm_elevation::launch::harden_app_dll_search() {
+        eprintln!("myxterm: library folders: {e}"); // l10n: not-ui stderr
+    }
     // The system-OpenSSH engine's askpass helper (VAULT-101): ssh runs `myxterm "<prompt>"` with MYXTERM_ASKPASS_*
     // set. It asks the pane over its private socket, or reads ssh's own terminal; no window, no store, no logging.
     #[cfg(unix)]
@@ -627,6 +631,7 @@ fn main() {
             .skip(1)
             .filter_map(|a| a.into_string().ok()),
     );
+    platform::leave_start_folder();
     let data = myxterm_sessions::data_dir().filter(|_| std::env::var_os("MYXTERM_DEMO").is_none());
     let role = match handover::start(&asked, data.as_deref()) {
         handover::Start::Exit(code) => std::process::exit(code),

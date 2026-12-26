@@ -5184,6 +5184,11 @@ impl TerminalView {
         Some((lines, port.clone(), self.link.prod()))
     }
 
+    /// A serial tab whose port isn't open (unplugged, taken, ended).
+    pub(crate) fn serial_closed(&self) -> bool {
+        matches!(self.identity, Identity::Serial { .. }) && self.serial_port().is_none()
+    }
+
     #[cfg(all(test, target_os = "macos"))]
     pub(crate) fn port_for_picture(&self) -> Option<myxterm_terminal::Port> {
         self.session.port()

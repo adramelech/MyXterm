@@ -22,6 +22,7 @@ tells you: [SSH host keys](HOST_KEYS.md).
   be changed.
 - Pasted something a moment ago and need it again: **Paste history…** in the search box. It keeps the last 50 texts
   until you quit, never on disk. What you paste at a password prompt is not kept, nor anything the terminal didn't show.
+  In a local shell on Windows, Ctrl+V is the shell's own paste and isn't in the list; Ctrl+Shift+V is.
 - Several commands at once: [write them first, then send them](SEVERAL_LINES.md).
 - Drag a tab out of the window and it gets a window of its own; drag it back when you like. Nothing reconnects. In a
   maximized window drop it on **New window** at the right end of the tabs.

@@ -83,6 +83,29 @@ pub fn file_manager() -> &'static str {
     }
 }
 
+static START_FOLDER: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+/// Remembers the folder MyXterm was started in ([`from_start`]). Windows: also leaves it for the system's own. "Open in
+/// MyXterm" starts it in a folder with anybody's files, and Windows looks for programs in the current folder.
+pub fn leave_start_folder() {
+    if let Ok(here) = std::env::current_dir() {
+        let _ = START_FOLDER.set(here);
+    }
+    #[cfg(windows)]
+    if let Ok(system) = myxterm_elevation::shells::system_dir() {
+        let _ = std::env::set_current_dir(system);
+    }
+}
+
+/// `path` as it was meant on the command line: from the folder MyXterm was started in.
+pub fn from_start(path: &str) -> std::path::PathBuf {
+    let path = match START_FOLDER.get() {
+        Some(start) => start.join(path),
+        None => path.into(),
+    };
+    std::path::absolute(&path).unwrap_or(path)
+}
+
 /// The user's local shell: program, arguments, short display name.
 /// Unix: `$SHELL` as a login shell (`-l`, like Terminal.app), so profile and PATH load.
 /// Windows: PowerShell 7 (`pwsh.exe`) when installed, else Windows PowerShell, else `%COMSPEC%`.

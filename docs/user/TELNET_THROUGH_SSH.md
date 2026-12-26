@@ -22,3 +22,6 @@ a password. It uses the system's OpenSSH client.
 It never connects around the SSH server. If that session is deleted, uses a proxy, or asks each time who signs in, the
 Telnet session says so and stays closed. On Windows and in a portable install, an SSH session that itself uses a jump host
 can't be picked yet.
+
+If either of the two sessions is PROD, the tab is PROD. MyXterm 0.1.5 and older don't know this way: with the same session
+they connect directly.

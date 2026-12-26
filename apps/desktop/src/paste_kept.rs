@@ -31,12 +31,13 @@ impl TerminalView {
         let Some(mark) = Mark::of(text) else {
             return;
         };
+        let before = mark.seen(&self.session.screen_squeezed());
         let text: Arc<str> = text.into();
         cx.spawn(async move |this, cx| {
             for wait in LOOKS {
                 cx.background_executor().timer(wait).await;
                 let done = this.update(cx, |t, cx| {
-                    let shown = mark.is_on(&t.session.screen_squeezed());
+                    let shown = mark.came(before, &t.session.screen_squeezed());
                     if shown {
                         cx.default_global::<Kept>().0.keep(text.clone());
                     }
