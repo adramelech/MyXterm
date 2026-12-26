@@ -434,6 +434,8 @@ pub struct VncView {
     user: gpui::Entity<TextInput>,
     password: gpui::Entity<SecureInput>,
     card_error: Option<String>,
+    /// The card's place in a pane that is lower than the card.
+    card_scroll: crate::page_scroll::PageScroll,
     /// A neutral line on the card ([`asks_else`]).
     card_note: Option<&'static str>,
     /// Focus the card's default stop at the next frame.
@@ -644,6 +646,7 @@ impl VncView {
             user,
             password,
             card_error: None,
+            card_scroll: crate::page_scroll::PageScroll::new(),
             card_note: None,
             focus_card: true,
             stops: (0..9).map(|_| cx.focus_handle()).collect(),
@@ -3723,16 +3726,7 @@ impl Render for VncView {
                     .on_scroll(cx.listener(Self::scroll))
                     .child(surface)
                     .when_some(overlay, |d, card| {
-                        d.child(
-                            div()
-                                .absolute()
-                                .inset_0()
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .p_4()
-                                .child(card),
-                        )
+                        d.child(chrome::over_pane(&self.card_scroll, card))
                     }),
             )
             .children(menu)

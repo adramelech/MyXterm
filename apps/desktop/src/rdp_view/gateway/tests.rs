@@ -214,7 +214,12 @@ fn the_same_password_goes_to_both_child(cx: &mut TestAppContext) {
     );
     assert_eq!(handed(&tab, cx), ["gateway: one-pw"]);
     assert_eq!(typed(&tab, cx), (false, true), "for the next Connect");
-    view(&tab, cx, |v, cx| v.trust(cx));
+    // Trust by its button: the card that comes back has the keyboard, so Enter connects.
+    let trust = cx.debug_bounds("rdp-trust").expect("the button");
+    cx.simulate_click(trust.center(), Default::default());
+    cx.run_until_parked();
+    let on = cx.update(|window, cx| tab.read(cx).card_focus_for_test(window, cx));
+    assert_eq!(on, Some(CardStop::Password));
     start(&tab, cx).expect("ready");
     events(&tab, vec![AT_GATEWAY, ASK, limits(false, false, 0)], cx);
     events(&tab, signed_in(), cx);
@@ -544,6 +549,49 @@ fn tab_goes_through_the_gateways_fields_first(cx: &mut TestAppContext) {
     e.desktop.gateway = Some(gateway("gw.lab.example", true));
     edit(&tab, &e, cx);
     assert_eq!(stops(cx)[0], S::User);
+}
+
+/// Two logins on a PROD card are higher than a small window's pane (seen on Windows at 1280x800): the card scrolls, and
+/// Tab brings Connect into sight.
+#[gpui::test]
+fn a_card_higher_than_its_pane_scrolls(cx: &mut TestAppContext) {
+    cx.update(crate::reveal::watch_keys);
+    let (tab, cx) = card(gateway("gw.lab.example", false), cx);
+    view(&tab, cx, |v, _| {
+        v.prod = true;
+        v.focus_field = true;
+    });
+    let connect = |cx: &mut VisualTestContext| cx.debug_bounds("rdp-connect").expect("Connect");
+    let room =
+        |cx: &mut VisualTestContext| view(&tab, cx, |v, _| v.card_scroll.handle.max_offset().y);
+    cx.simulate_resize(gpui::size(px(1280.0), px(1000.0)));
+    cx.run_until_parked();
+    assert_eq!(room(cx), px(0.0), "in the middle of a high pane");
+    assert!(connect(cx).bottom() < px(900.0));
+    cx.simulate_resize(gpui::size(px(700.0), px(420.0)));
+    cx.run_until_parked();
+    assert!(room(cx) > px(0.0));
+    assert!(connect(cx).top() > px(420.0), "below the window's edge");
+    for _ in 0..20 {
+        cx.simulate_keystrokes("tab");
+        cx.run_until_parked();
+        let on = cx.update(|window, cx| tab.read(cx).card_focus_for_test(window, cx));
+        if on == Some(CardStop::Connect) {
+            break;
+        }
+    }
+    let b = connect(cx);
+    assert!(b.top() > px(0.0) && b.bottom() <= px(420.0), "{b:?}");
+}
+
+/// The strip of a long way (gateway, user, computer) keeps its last button inside the window.
+#[gpui::test]
+fn the_strips_hint_gives_way_to_its_buttons(cx: &mut TestAppContext) {
+    let (tab, cx) = card(gateway("gateway.lab.example", false), cx);
+    cx.simulate_resize(gpui::size(px(1020.0), px(700.0)));
+    view(&tab, cx, |v, _| v.phase = Phase::Connected);
+    let b = cx.debug_bounds("rdp-disconnect").expect("Disconnect");
+    assert!(b.right() <= px(1020.0) && b.size.width > px(40.0), "{b:?}");
 }
 
 fn vault(
