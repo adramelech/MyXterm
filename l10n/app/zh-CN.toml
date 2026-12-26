@@ -4860,6 +4860,11 @@ src = "The user name is asked each time, before anything connects; keys and the 
 tgt = "每次连接前都会先询问用户名；先尝试密钥和代理，然后由服务器自行提问。上面选择的凭据仍会保存，但此处不使用，也不会记住密码。隧道、AI 代理和多主机命令无法使用此会话。使用系统 OpenSSH 时，用户名相同的第二个标签页可能会复用已打开的连接。"
 draft = "machine"
 
+[msg.2d74dc47400b047e]
+src = "What uses port {port}?"
+tgt = "哪个程序占用端口 {port}？"
+draft = "machine"
+
 [msg.2d784d7fff2b8e5b]
 src = "unsaved host: never connects in bulk"
 tgt = "未保存的主机：不参与批量连接"

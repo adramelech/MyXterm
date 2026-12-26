@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **A tunnel whose port is taken** offers *What uses port 8080?*: Network tools shows the program that holds it.
 - **Compose text…** (command box, AUTO-102): write several lines first, then send them together with Ctrl+Enter (⌘Enter on macOS). They go the way of a paste, so PROD, ADMIN and multi-input say so on the card; the last line waits at the prompt for your Enter. A clipboard with several lines becomes several rows here and when you edit a paste. Esc closes the box and keeps the text in memory for the next time in that tab.
 - **Drag a tab out of its window (issue #342, APP-001)**: let go of a terminal tab outside the window and it opens in a window of its own there; let go over another MyXterm window and it moves to that one. While you drag, **New window** at the end of the tab strip does the same inside a maximized window (on Wayland it is the only way: a program doesn't learn there where its windows are). Nothing reconnects. Escape cancels, and a slip of less than 24 px over the edge does nothing. Covered by automated tests; not yet tried by hand.
 - **Serial port lines** (command box, in a serial tab): switch DTR and RTS by hand and see CTS, DSR, DCD and RI. On a PROD session a switch takes two presses.

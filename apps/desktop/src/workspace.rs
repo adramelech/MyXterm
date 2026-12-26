@@ -5786,6 +5786,19 @@ impl Workspace {
                                     t.update(cx, |t, cx| t.set_sessions(sessions, cx));
                                 }
                             }
+                            crate::tunnels_view::TunnelsEvent::WhoHolds(port) => {
+                                let port = *port;
+                                ws.in_main(cx, move |ws, window, cx| {
+                                    ws.open_nettools(window, cx);
+                                    let page = ws.tabs.iter().find_map(|t| match t {
+                                        Tab::NetTools(v) => Some(v.clone()),
+                                        _ => None,
+                                    });
+                                    if let Some(v) = page {
+                                        v.update(cx, |v, cx| v.who_holds(port, cx));
+                                    }
+                                });
+                            }
                         },
                     );
                 self._subs.push(sub);

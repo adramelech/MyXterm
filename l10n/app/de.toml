@@ -4918,6 +4918,11 @@ src = "The user name is asked each time, before anything connects; keys and the 
 tgt = "Der Benutzername wird jedes Mal abgefragt, bevor eine Verbindung aufgebaut wird; zuerst werden Schlüssel und Agent versucht, dann stellt der Server seine eigenen Fragen. Die oben gewählten Anmeldedaten bleiben gespeichert, werden hier aber nicht verwendet, und kein Passwort wird gemerkt. Tunnel, Agenten und Befehle auf mehreren Hosts können diese Sitzung nicht verwenden. Mit dem OpenSSH des Systems kann ein zweiter Tab mit demselben Namen die bereits offene Verbindung nutzen."
 draft = "machine"
 
+[msg.2d74dc47400b047e]
+src = "What uses port {port}?"
+tgt = "Was belegt Port {port}?"
+draft = "machine"
+
 [msg.2d784d7fff2b8e5b]
 src = "unsaved host: never connects in bulk"
 tgt = "nicht gespeicherter Host: verbindet nie gesammelt"
