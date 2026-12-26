@@ -5,9 +5,53 @@
   <id>tag:myxterm.org,2026:news-uk</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/uk/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news"/>
-  <updated>2026-12-22T00:00:00Z</updated>
+  <updated>2026-12-26T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0.0: що нового</title>
+    <id>tag:myxterm.org,2026-12-26:uk/news/myxterm-1-0-0</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news/myxterm-1-0-0"/>
+    <published>2026-12-26T00:00:00Z</published>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary>У MyXterm 1.0.0 з’явилися монітор хоста, сніпети, одноразові коди, FTP і S3, черга передавань, сертифікати SSH, звук у RDP та нові види імпорту.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://myxterm.org/uk/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt; для macOS, Windows і Linux — стабільний і повноцінний інструмент для щоденної роботи. Ми анонсували цю версію як 0.1.6. Одна безкоштовна програма з відкритим кодом відкриває сесії SSH, SFTP, FTP, S3, RDP, VNC, Telnet і через послідовний порт, а також показує контейнери, сесії tmux і навантаження хоста. Без платної редакції та без облікового запису. &lt;a href=&quot;https://myxterm.org/uk/features&quot;&gt;Усі функції&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;додано&quot;&gt;Додано&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Монітор сервера&lt;/strong&gt;: процесор, пам’ять, диск і мережа сервера, на якому ви працюєте, завжди на видноті внизу вікна. Клацання відкриває панель із навантаженням, усіма дисками та найненажерливішими процесами.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Сніпети та панель команд&lt;/strong&gt;: тримайте під рукою команди, які часто використовуєте (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/202&quot;&gt;#202&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Одноразові коди під час входу&lt;/strong&gt;: зберігаються у в’язці ключів вашої системи та надсилаються, коли ви натискаєте кнопку.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Імпорт з більшої кількості програм&lt;/strong&gt;: Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, KiTTY, SuperPuTTY, Remote Desktop Connection Manager і CSV-таблиці. Паролі з MobaXterm переносяться, якщо ви про це попросите.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Передавання файлів&lt;/strong&gt;: пауза, продовження та повтор, перерване завантаження через SFTP продовжується з місця зупинки, а теки з безліччю дрібних файлів копіюються набагато швидше.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;FTP, FTPS і сховище S3&lt;/strong&gt; у двопанельному Commander (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/474&quot;&gt;#474&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;На SSH-хості&lt;/strong&gt;: попередній перегляд файлів, порівняння двох тек і робота з файлами від імені root.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;SSH-сертифікати&lt;/strong&gt;, контейнери docker і podman та сесії tmux на хості.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Remote Desktop&lt;/strong&gt;: звук і спільні теки (і те, і те вимкнено, доки ви не дозволите), клавіша Windows у Windows (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/462&quot;&gt;#462&lt;/a&gt;), облікові записи без пароля (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/471&quot;&gt;#471&lt;/a&gt;) і Reconnect під час активного підключення (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/475&quot;&gt;#475&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;X-сервер для Windows&lt;/strong&gt;: експериментальний і вимкнений, доки ви не ввімкнете його для сесії. У версії з Microsoft Store його немає.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Власний вигляд&lt;/strong&gt;: фонове зображення для всіх терміналів або для однієї сесії (за PROD — ніколи), власні сполучення клавіш (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;) і власні слова для підсвічування.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;SSH-термінал із приглушеним аніме-малюнком за текстом: системний адміністратор біля нічного вікна, серверна стійка, кішка, що спить.&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Перетягніть вкладку&lt;/strong&gt; в окреме вікно (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;) або на термінал, щоб розділити екран (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/213&quot;&gt;#213&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Резервні копії&lt;/strong&gt;, нещодавно видалені сесії та необов’язкова синхронізація через теку.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;виправлено&quot;&gt;Виправлено&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;macOS і Linux: якщо закрити вкладку, поки її shell ще запускався, могла зависнути вся програма.&lt;/li&gt;
+&lt;li&gt;Портативна версія для Windows: оновлення із застосунку закривало його й нічого не змінювало (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;). Тепер має працювати, але справжнє оновлення не перевірялося: якщо нічого не станеться, завантажте 1.0.0 самостійно.&lt;/li&gt;
+&lt;li&gt;Кириличні та інші імена з MobaXterm перетворювалися на нечитабельний набір символів (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/431&quot;&gt;#431&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Чітке зображення Remote Desktop без смуг за масштабу 125, 150 і 175 % (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/354&quot;&gt;#354&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;не-перевірено&quot;&gt;Не перевірено&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Більшість випробувано у Windows 11, основні функції — у Linux. На macOS багато що перевірено лише автоматичними тестами (&lt;a href=&quot;https://myxterm.org/uk/docs/changelog#v1.0.0-limitations&quot;&gt;примітки до релізу&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;X-сервер для Windows випробувано лише з невеликими програмами, звук і спільні теки Remote Desktop — з одним комп’ютером.&lt;/li&gt;
+&lt;li&gt;Синхронізація не перевірялася ні зі справжніми хмарними програмами, ні між двома справжніми комп’ютерами.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;оновлення&quot;&gt;Оновлення&lt;/h2&gt;
+&lt;p&gt;Візьміть 1.0.0 на &lt;a href=&quot;https://myxterm.org/uk/download&quot;&gt;сторінці завантаження&lt;/a&gt;. Ваші сесії та налаштування залишаться. Після того як 1.0.0 збереже ваші сесії, 0.1.5 може не зуміти їх прочитати. Збірки для Windows і Linux ще не підписані: звірте їх із &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/uk/articles/is-myxterm-safe-to-install&quot;&gt;як це зробити&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Щось не так або чогось бракує? Напишіть у &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; або &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;створіть завдання (issue)&lt;/a&gt;. Зазвичай ми виправляємо за кілька годин або днів.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm тепер у Microsoft Store</title>
     <id>tag:myxterm.org,2026-12-22:uk/news/myxterm-in-the-microsoft-store</id>

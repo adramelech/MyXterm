@@ -5,9 +5,53 @@
   <id>tag:myxterm.org,2026:news-de</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/de/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/de/news"/>
-  <updated>2026-12-22T00:00:00Z</updated>
+  <updated>2026-12-26T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0.0: das ist neu</title>
+    <id>tag:myxterm.org,2026-12-26:de/news/myxterm-1-0-0</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/de/news/myxterm-1-0-0"/>
+    <published>2026-12-26T00:00:00Z</published>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <summary>MyXterm 1.0.0 bringt Host-Monitor, Snippets, Einmalcodes, FTP und S3, eine Übertragungswarteschlange, SSH-Zertifikate, RDP-Ton und mehr Importe.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://myxterm.org/de/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt; für macOS, Windows und Linux ist stabil und vollständig für die tägliche Arbeit. Angekündigt hatten wir die Version als 0.1.6. Ein einziges kostenloses Open-Source-Programm öffnet SSH-, SFTP-, FTP-, S3-, RDP-, VNC-, Telnet- und serielle Sessions und zeigt Container, tmux-Sessions und die Auslastung eines Hosts. Keine kostenpflichtige Edition, kein Konto. &lt;a href=&quot;https://myxterm.org/de/features&quot;&gt;Alle Funktionen&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;neu&quot;&gt;Neu&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Server-Monitor&lt;/strong&gt;: CPU, Arbeitsspeicher, Datenträger und Netzwerk des Servers, auf dem Sie arbeiten, immer sichtbar am unteren Fensterrand. Ein Klick öffnet das Panel mit der Last, allen Datenträgern und den Prozessen mit dem höchsten Verbrauch.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Snippets und eine Befehlsleiste&lt;/strong&gt;: Häufig genutzte Befehle bleiben griffbereit (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/202&quot;&gt;#202&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Einmalcodes bei der Anmeldung&lt;/strong&gt;, gespeichert im Schlüsselbund Ihres Systems und gesendet, wenn Sie die Schaltfläche drücken.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Import aus weiteren Programmen&lt;/strong&gt;: Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, KiTTY, SuperPuTTY, Remote Desktop Connection Manager und CSV-Tabellen. Passwörter aus MobaXterm werden auf Wunsch übernommen.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Dateiübertragungen&lt;/strong&gt;: anhalten, fortsetzen und erneut versuchen, ein unterbrochener SFTP-Download macht an der Abbruchstelle weiter, und Ordner mit vielen kleinen Dateien werden deutlich schneller kopiert.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;FTP, FTPS und S3-Speicher&lt;/strong&gt; im zweispaltigen Commander (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/474&quot;&gt;#474&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Auf einem SSH-Host&lt;/strong&gt;: Dateivorschau, Vergleich zweier Ordner und Dateien als root.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;SSH-Zertifikate&lt;/strong&gt;, docker- und podman-Container sowie die tmux-Sessions eines Hosts.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Remote Desktop&lt;/strong&gt;: Ton und freigegebene Ordner, beides aus, bis Sie es erlauben, die Windows-Taste unter Windows (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/462&quot;&gt;#462&lt;/a&gt;), Konten ohne Passwort (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/471&quot;&gt;#471&lt;/a&gt;) und Reconnect bei bestehender Verbindung (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/475&quot;&gt;#475&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ein X-Server für Windows&lt;/strong&gt;, experimentell und aus, bis Sie ihn für eine Session einschalten. Nicht in der Version aus dem Microsoft Store.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ihr eigenes Aussehen&lt;/strong&gt;: ein Hintergrundbild für alle Terminals oder für eine Session, nie hinter PROD, eigene Tastenkürzel (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;), eigene hervorgehobene Wörter.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Ein SSH-Terminal mit einer blassen Anime-Zeichnung hinter dem Text: eine Systemadministratorin oder ein Systemadministrator am nächtlichen Fenster, ein Server-Rack, eine schlafende Katze.&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Einen Tab ziehen&lt;/strong&gt;, in ein eigenes Fenster (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;) oder auf ein Terminal, um den Bildschirm zu teilen (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/213&quot;&gt;#213&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Sicherungen&lt;/strong&gt;, kürzlich gelöschte Sessions und optionale Synchronisation über einen Ordner.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;behoben&quot;&gt;Behoben&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;macOS und Linux: Wurde ein Tab geschlossen, während seine Shell noch startete, konnte das ganze Programm einfrieren.&lt;/li&gt;
+&lt;li&gt;Windows portable: Das Update aus der App schloss die App und änderte nichts (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;). Es sollte jetzt funktionieren, aber ein echtes Update wurde nicht ausprobiert: Passiert nichts, laden Sie 1.0.0 selbst herunter.&lt;/li&gt;
+&lt;li&gt;Kyrillische und andere Namen aus MobaXterm kamen verstümmelt an (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/431&quot;&gt;#431&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Ein scharfes Remote-Desktop-Bild ohne Linien bei 125, 150 und 175 % Skalierung (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/354&quot;&gt;#354&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;nicht-getestet&quot;&gt;Nicht getestet&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Das meiste wurde unter Windows 11 ausprobiert, die Hauptfunktionen unter Linux. Unter macOS ist vieles nur durch automatisierte Tests geprüft (&lt;a href=&quot;https://myxterm.org/de/docs/changelog#v1.0.0-limitations&quot;&gt;Release Notes&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Der X-Server für Windows wurde nur mit kleinen Programmen ausprobiert, Ton und freigegebene Ordner beim Remote Desktop mit einem Computer.&lt;/li&gt;
+&lt;li&gt;Die Synchronisation wurde weder mit echten Cloud-Programmen noch zwischen zwei echten Computern ausprobiert.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;aktualisieren&quot;&gt;Aktualisieren&lt;/h2&gt;
+&lt;p&gt;Holen Sie sich 1.0.0 von der &lt;a href=&quot;https://myxterm.org/de/download&quot;&gt;Downloadseite&lt;/a&gt;. Ihre Sessions und Einstellungen bleiben erhalten. Nachdem 1.0.0 Ihre Sessions gespeichert hat, kann 0.1.5 sie möglicherweise nicht mehr lesen. Die Builds für Windows und Linux sind noch nicht codesigniert: Prüfen Sie sie gegen &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/de/articles/is-myxterm-safe-to-install&quot;&gt;Anleitung&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Ist etwas falsch oder fehlt etwas? Schreiben Sie in den &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; oder &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;eröffnen Sie ein Issue&lt;/a&gt;. Korrekturen kommen meist innerhalb von Stunden bis Tagen.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm ist im Microsoft Store</title>
     <id>tag:myxterm.org,2026-12-22:de/news/myxterm-in-the-microsoft-store</id>

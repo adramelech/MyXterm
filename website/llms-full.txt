@@ -6,8 +6,6 @@ Generated from the HTML pages of https://myxterm.org/ by scripts/website/llms.py
 
 URL: https://myxterm.org/
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 MyXterm 1.0 opens SSH, SFTP, FTP, S3, RDP, VNC, Telnet and serial sessions as tabs in one window, on macOS, Windows and Linux. It has tunnels, containers, tmux, a host monitor, snippets, passwords in the keychain of your system and an MCP server for AI agents. It is free under Apache-2.0, with no paid edition and no account, and imports your sessions from MobaXterm, PuTTY, SecureCRT and other programs.
 
 [Other systems and versions](https://myxterm.org/download) · [What MyXterm can do](https://myxterm.org/features)
@@ -179,8 +177,6 @@ Dark, light and high-contrast themes, terminal colour schemes, your own keyboard
 ## Features: what MyXterm can do, by task, and what is missing: What MyXterm can do
 
 URL: https://myxterm.org/features · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 MyXterm 1.0 is one free, open-source program for macOS, Windows and Linux. It is stable and complete for daily work. It opens SSH, Telnet, mosh and serial terminals, SFTP, FTP and S3 files, and RDP and VNC desktops, each in a tab. It also has tunnels, containers, tmux, a host monitor, snippets, one-time codes and an MCP server for AI agents. There is one edition, with everything in it, and no account.
 
@@ -382,8 +378,6 @@ Many functions that are there do not do everything we plan for them. [Feature st
 
 URL: https://myxterm.org/faq
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 MyXterm is a free, open-source (Apache-2.0) SSH client, connection manager and terminal for macOS, Linux and Windows. v0.1.5 is the current stable release. Short answers below. If yours is missing, ask in [GitHub Discussions](https://github.com/adramelech/MyXterm/discussions) or [open an issue](https://github.com/adramelech/MyXterm/issues).
 
 ### Price and licence
@@ -447,8 +441,6 @@ Background reading: [guides to connection managers, SSH sessions and serial cons
 ## Feature status by ID: every tracked feature with its state: Feature status by ID
 
 URL: https://myxterm.org/docs/features
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 Docs menu
 
@@ -539,8 +531,6 @@ Open an area to see its features.
 
 URL: https://myxterm.org/docs/security
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 Docs menu
 
 Sources: the project engineering guide (§2, §3, §5), [docs/design/UI_SPEC.md](https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md) §3 and §5, [SECURITY.md](https://github.com/adramelech/MyXterm/blob/main/SECURITY.md) and the [changelog](https://myxterm.org/docs/changelog).
@@ -622,8 +612,6 @@ Acknowledgement within **3 business days**, an initial assessment within **10 bu
 ## MobaXterm alternative: comparison: A free, open-source MobaXterm alternative for Windows, macOS and Linux
 
 URL: https://myxterm.org/mobaxterm-alternative
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 MyXterm is a free, open-source (Apache-2.0) program of the same kind as MobaXterm: saved sessions in a sidebar, SSH terminals in tabs, an SFTP panel beside the terminal, tunnels, RDP, VNC and serial consoles. It runs on macOS and Linux as well as Windows, has no limit on sessions or tunnels, and imports your MobaXterm sessions and, if you choose, the passwords saved with them.
 
@@ -761,8 +749,6 @@ It has a mature X server, recorded macros, plugins, built-in network servers, a 
 
 URL: https://myxterm.org/termius-securecrt-alternative · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. This page puts it next to Termius, SecureCRT, Royal TS, Remote Desktop Manager, PuTTY and Tabby. What each vendor says is quoted from its own site, with the date it was read.
 
 v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux · [Known limitations](https://myxterm.org/docs/changelog#v1.0.0-limitations).
@@ -843,8 +829,6 @@ All read on 28 November 2026. Product names are trademarks of their owners; MyXt
 ## Compare: MyXterm next to twelve other SSH clients and connection managers: Alternatives to PuTTY, Termius, SecureCRT and more: SSH clients and connection managers compared
 
 URL: https://myxterm.org/alternatives · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 **MyXterm is the only one of the 14 programs compared here that is free, completely open source, runs on macOS, Windows and Linux, and opens SSH, SFTP, FTP, S3 storage, RDP, VNC, Telnet and serial connections without plugins.** That is from each program's own pages, read between 28 November and 26 December 2026; the table below shows it. Each program also has a page of its own: a comparison with sources, what it has and MyXterm lacks, and how to move your sessions.
 
@@ -988,8 +972,6 @@ Sources 1 to 14 read on 28 November 2026, 15 to 19 on 1 December 2026, 20 and 21
 
 URL: https://myxterm.org/putty-alternative · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. PuTTY calls itself a free implementation of SSH and Telnet for Windows and Unix platforms; MyXterm adds the session tree, the tabs and the file browser, and opens your PuTTY sessions and .ppk keys. [1]
 
 v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux · [Known limitations](https://myxterm.org/docs/changelog#v1.0.0-limitations).
@@ -1083,8 +1065,6 @@ Comparing other free Windows clients with tabs and an SFTP panel? See [Free SSH 
 
 URL: https://myxterm.org/termius-alternative · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. Termius is a client for desktops and phones with a free Starter plan and paid plans for sync and team vaults; in MyXterm every function is in the one free edition. [1] [2]
 
 v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux · [Known limitations](https://myxterm.org/docs/changelog#v1.0.0-limitations).
@@ -1170,8 +1150,6 @@ All read on 28 November 2026. Vendors change their pages, prices and licences; c
 ## SecureCRT alternative: A free, open-source SecureCRT alternative for network and systems engineers
 
 URL: https://myxterm.org/securecrt-alternative · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. SecureCRT is a commercial terminal client, sold per licence with one or three years of updates; MyXterm costs nothing and imports your SecureCRT sessions with their folders. [1] [2]
 
@@ -1263,8 +1241,6 @@ All read on 28 November 2026. Vendors change their pages, prices and licences; c
 
 URL: https://myxterm.org/xshell-alternative · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. Xshell is a client for Windows with a free licence for personal and educational use only; MyXterm runs on three systems and is free at work too. [2] [3]
 
 v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux · [Known limitations](https://myxterm.org/docs/changelog#v1.0.0-limitations).
@@ -1346,8 +1322,6 @@ All read on 28 November 2026. Vendors change their pages, prices and licences; c
 
 URL: https://myxterm.org/royal-ts-alternative · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. Royal TS (Windows) and Royal TSX (macOS) limit the free edition to 10 connections; MyXterm has no limit and runs on Linux too. [1]
 
 v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux · [Known limitations](https://myxterm.org/docs/changelog#v1.0.0-limitations).
@@ -1428,8 +1402,6 @@ All read on 28 November 2026. Vendors change their pages, prices and licences; c
 
 URL: https://myxterm.org/remote-desktop-manager-alternative · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. Remote Desktop Manager (RDM) from Devolutions centralises connections for teams; MyXterm is for the person who works on the servers, and none of its functions needs a licence. [1]
 
 v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux · [Known limitations](https://myxterm.org/docs/changelog#v1.0.0-limitations).
@@ -1508,8 +1480,6 @@ All read on 28 November 2026. Vendors change their pages, prices and licences; c
 ## Tabby alternative: A Tabby alternative: a native, open-source SSH client
 
 URL: https://myxterm.org/tabby-alternative · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. Tabby is also free and open source (MIT); it runs on Electron and is extended with plugins, MyXterm is a native app in Rust with the functions built in. [1]
 
@@ -1591,8 +1561,6 @@ All read on 28 November 2026. Vendors change their pages, prices and licences; c
 ## mRemoteNG alternative: An mRemoteNG alternative for macOS, Linux and Windows
 
 URL: https://myxterm.org/mremoteng-alternative · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. mRemoteNG is also free and open source (GPL-2.0) and lists Windows as its only supported system; MyXterm runs on all three and imports your mRemoteNG folders and sessions. [1]
 
@@ -1677,8 +1645,6 @@ All read on 1 December 2026. Vendors change their pages, prices and licences; ch
 
 URL: https://myxterm.org/remmina-alternative · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. Remmina is a free, copyleft (GPLv2+) remote desktop client for Linux; MyXterm puts terminals, files and remote desktops in one program, on three systems. [1]
 
 v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux · [Known limitations](https://myxterm.org/docs/changelog#v1.0.0-limitations).
@@ -1758,8 +1724,6 @@ All read on 1 December 2026. Vendors change their pages, prices and licences; ch
 ## WindTerm alternative: A WindTerm alternative that is fully open source
 
 URL: https://myxterm.org/windterm-alternative · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. WindTerm is free too, but only part of its source is published; every line of MyXterm is open, and it opens remote desktops as well. [1]
 
@@ -1842,8 +1806,6 @@ All read on 1 December 2026. Vendors change their pages, prices and licences; ch
 
 URL: https://myxterm.org/electerm-alternative · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. electerm is also free and open source (MIT); it runs on Electron, MyXterm is a native app in Rust. [1]
 
 v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux · [Known limitations](https://myxterm.org/docs/changelog#v1.0.0-limitations).
@@ -1925,8 +1887,6 @@ All read on 1 December 2026. Vendors change their pages, prices and licences; ch
 ## Free forever: no license key, no paid edition, no account: MyXterm is free forever: no license key, no paid edition
 
 URL: https://myxterm.org/free · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 MyXterm is one free, open-source (Apache-2.0) program for SSH, SFTP, FTP, S3, RDP, VNC, Telnet, serial, tunnels, containers, tmux and host monitoring on macOS, Windows and Linux. There is nothing to buy and nothing to unlock: no payments, no editions, no license keys, no accounts, no ads and no mandatory telemetry. Companies get every feature, the enterprise ones included.
 
@@ -2021,8 +1981,6 @@ No. There is no telemetry, no account and no cloud service, and it works offline
 
 URL: https://myxterm.org/mobaxterm-license-key · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 MobaXterm Professional costs $69 or 49€ per user, excluding tax; the Home Edition is free but stops at 12 sessions, 2 SSH tunnels and 4 macros, according to Mobatek's download page on 6 December 2026 [1]. If you only want to stop paying for a key, MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for Windows, macOS and Linux that needs no license key and imports your MobaXterm sessions.
 
 ### How much does MobaXterm Professional cost?
@@ -2114,8 +2072,6 @@ No. MyXterm is an independent open-source project by Pavel Stegnii and contribut
 
 URL: https://myxterm.org/securecrt-license-key · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 A SecureCRT license costs $119, or $129 with SecureFX, and includes one year of support and updates; the only free way to run it is VanDyke's 30-day evaluation, according to VanDyke's pages on 6 December 2026 [2]. Our [SecureCRT free license](https://myxterm.org/articles/securecrt-free-license) article explains the trial in detail. MyXterm is a free, open-source (Apache-2.0) SSH, Telnet and serial client for Windows, macOS and Linux that imports SecureCRT sessions.
 
 ### How much does SecureCRT cost?
@@ -2197,8 +2153,6 @@ No. MyXterm has snippets with fields, a start command per session, and becoming 
 
 URL: https://myxterm.org/xshell-license-key · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 Xshell costs $119 per user, or $139 as Xshell Plus with Xftp, and NetSarang's free license covers home and school use only, not work, according to NetSarang's pages on 6 December 2026 [1] [2]. MyXterm is a free, open-source (Apache-2.0) SSH and SFTP client for Windows, macOS and Linux that is free for commercial use too, with no license key and no registration.
 
 ### How much does Xshell cost?
@@ -2279,8 +2233,6 @@ Yes: SSH and Telnet sessions with their folders, from an `.xsh` file or Xshell's
 ## Is Termius free? Free plan limits, Pro price, alternative: Is Termius free? The Starter plan, the Pro price, and a free alternative
 
 URL: https://myxterm.org/termius-pro-free · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 Termius has a free Starter plan, and Pro costs $10 per month, paid annually, according to the Termius pricing page on 6 December 2026 [2]. If you want a desktop SSH and SFTP client with no subscription at all, MyXterm is free and open source (Apache-2.0) for Windows, macOS and Linux, with no account and no paid tier.
 
@@ -2370,8 +2322,6 @@ No mobile apps. Between computers it can sync sessions, folders, labels and snip
 
 URL: https://myxterm.org/royal-ts-license-key · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 Royal TS for Windows and Royal TSX for macOS run free in Lite mode with up to 10 connections, 10 credentials and 1 document, and a Single User license is a one-time €49 with no subscription, according to Royal Apps' feature pages on 6 December 2026 [1] [2]. MyXterm is a free, open-source (Apache-2.0) connection manager for SSH, SFTP, serial and Telnet on Windows, macOS and Linux, with no connection limit.
 
 ### How much does Royal TS cost?
@@ -2450,8 +2400,6 @@ No. The format of Royal TS documents is not published. A CSV table of your conne
 ## Remote Desktop Manager price: Free vs Team, alternative: Remote Desktop Manager price: the Free edition, Team, and an alternative
 
 URL: https://myxterm.org/remote-desktop-manager-license-key · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 Devolutions' Free edition of Remote Desktop Manager costs nothing, also for commercial use, as long as you don't share connections or credentials with a team; the Team edition is $400 per user per year, according to Devolutions' pages on 6 December 2026 [1] [2]. For SSH, SFTP, serial and Telnet work, MyXterm is a free, open-source (Apache-2.0) alternative for Windows, macOS and Linux with no license key and no account.
 
@@ -2533,8 +2481,6 @@ Not directly: RDM's export format is not published. A CSV table of your entries 
 
 URL: https://myxterm.org/download
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. See the [known limitations](https://myxterm.org/docs/changelog#v1.0.0-limitations).
 
 MyXterm is free (Apache-2.0) for Windows, Mac and Linux with every function in one edition; v0.1.5 is the current stable release. The buttons below read the [GitHub Releases](https://github.com/adramelech/MyXterm/releases) of the project when this page loads and link straight to the files there. Nothing is downloaded from this site.
@@ -2590,8 +2536,6 @@ More detail (data locations, build profiles, the developer gate): [Getting start
 ## MyXterm for Windows: free SSH and SFTP client with tabs
 
 URL: https://myxterm.org/download-windows
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for Windows 10 and 11 on x64 PCs, with tabbed terminals and SFTP. Saved hosts, jump hosts, tunnels, serial consoles, file transfers and remote desktops sit in one keyboard-first app, and it imports MobaXterm, PuTTY, SecureCRT and Xshell sessions. No account, no telemetry, no paid edition.
 
@@ -2772,8 +2716,6 @@ In Windows Credential Manager, for your user on this computer only. MyXterm neve
 
 URL: https://myxterm.org/download-macos
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for the Mac, with tabbed terminals and SFTP. It is a native app, not a Windows tool under Wine: saved hosts, jump hosts, tunnels, serial consoles, file transfers and remote desktops in one keyboard-first window, with secrets in the macOS Keychain. It imports sessions from MobaXterm, PuTTY, SecureCRT and [other programs](https://myxterm.org/features#sessions). Looking at several programs? [MobaXterm for Mac: alternatives compared](https://myxterm.org/articles/mobaxterm-for-mac).
 
 v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Developed on macOS 26, Apple silicon · Intel package not tried by hand · [Known limitations](https://myxterm.org/docs/changelog#v1.0.0-limitations).
@@ -2919,8 +2861,6 @@ Source for the MobaXterm platform statement: [MobaXterm changelog](https://mobax
 ## MyXterm for Linux: free SSH and SFTP client
 
 URL: https://myxterm.org/download-linux
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for Linux desktops on Wayland or X11, with tabbed terminals and SFTP. Saved hosts, jump hosts, tunnels, serial consoles, file transfers and remote desktops sit in one keyboard-first app, with secrets in the Secret Service. It imports MobaXterm, PuTTY, SecureCRT, Remmina and `~/.ssh/config` sessions. Packages: .deb, .rpm, AppImage and .tar.gz.
 
@@ -3087,8 +3027,6 @@ Source for the MobaXterm platform statement: [MobaXterm changelog](https://mobax
 ## Getting started: install, first connection, files, import: Getting started: build from source
 
 URL: https://myxterm.org/docs/getting-started
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 Docs menu
 
@@ -3286,8 +3224,6 @@ Some integration tests (for example `crates/files/tests/lab.rs`) run only when y
 ## How to manage hundreds of SSH and RDP sessions without losing track
 
 URL: https://myxterm.org/docs/guides/manage-many-ssh-sessions · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-01 · [All guides](https://myxterm.org/docs/guides/)
 
@@ -3487,8 +3423,6 @@ Sources 1 to 3 read on 1 December 2026; the others on the date given with each. 
 
 URL: https://myxterm.org/docs/guides/network-engineer-ssh-serial-telnet · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-01 · [All guides](https://myxterm.org/docs/guides/)
 
 **Short answer.** Network gear needs more from a terminal than servers do: a serial console with a real BREAK, Telnet for console servers and old boxes, legacy SSH algorithms switched on per device (never globally), a way to run one command on many devices that starts with a single canary, session logs that are on before you need them, and SCP when the device refuses SFTP.
@@ -3663,8 +3597,6 @@ Sources 1 to 6 read on 1 December 2026, 7 to 18 on 2 December 2026. Vendors chan
 
 URL: https://myxterm.org/articles/terminal-background-image-ssh · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-26 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** iTerm2, Windows Terminal, kitty and MyXterm can all show a picture behind the text. To tell servers apart, tie the picture to the connection: a profile per host in iTerm2 or Windows Terminal, a command-line option in kitty, or a session's own image in MyXterm. Keep it at 10 to 20 % strength and leave production plain.
@@ -3779,8 +3711,6 @@ All read on 26 December 2026. Hosts and addresses in the examples are documentat
 ## Monitor a Linux server over SSH without installing an agent
 
 URL: https://myxterm.org/articles/monitor-linux-server-over-ssh · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-26 · [All articles](https://myxterm.org/articles/)
 
@@ -3900,8 +3830,6 @@ All read on 26 December 2026. Hosts and addresses in the examples are documentat
 
 URL: https://myxterm.org/articles/x-server-windows-x11-forwarding · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-26 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** To see a server's graphical programs on Windows you need an X server on the PC and X11 forwarding in the SSH client. VcXsrv is free, X410 is paid and maintained by its vendor, WSLg covers Linux programs you run in WSL, and MyXterm 1.0.0 carries an experimental X server that is off by default. Whichever you pick, a program on the server may see and control your X windows, so forward X11 only from servers you trust.
@@ -4004,8 +3932,6 @@ All read on 26 December 2026. Hosts and addresses in the examples are documentat
 ## Move sessions from mRemoteNG, RDCMan, Remmina or Tabby to a Mac or Linux
 
 URL: https://myxterm.org/articles/move-mremoteng-rdcman-remmina-sessions · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-26 · [All articles](https://myxterm.org/articles/)
 
@@ -4119,8 +4045,6 @@ All read on 26 December 2026. Hosts and addresses in the examples are documentat
 
 URL: https://myxterm.org/articles/vnc-client-mac-windows-linux · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-26 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** TigerVNC is a free VNC viewer for all three systems, macOS has a viewer built in, and Remmina covers Linux. MyXterm shows VNC in a tab beside your SSH sessions. Plain VNC doesn't encrypt the session, so send it through SSH: `ssh -L 5901:localhost:5901 user@server`, then connect the viewer to `localhost:5901`.
@@ -4226,8 +4150,6 @@ All read on 26 December 2026. Hosts and addresses in the examples are documentat
 ## Give an AI coding agent access to servers without handing over passwords or keys
 
 URL: https://myxterm.org/articles/ai-coding-agent-ssh-access-mcp · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-26 · [All articles](https://myxterm.org/articles/)
 
@@ -4341,8 +4263,6 @@ All read on 26 December 2026. Hosts and addresses in the examples are documentat
 ## FTP, FTPS and S3 storage in the same window as your SSH sessions
 
 URL: https://myxterm.org/articles/ftp-s3-client-with-ssh · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-26 · [All articles](https://myxterm.org/articles/)
 
@@ -4463,8 +4383,6 @@ All read on 26 December 2026. Hosts and addresses in the examples are documentat
 
 URL: https://myxterm.org/articles/macos-app-is-damaged · Last updated: 2026-12-01
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-01 · [All articles](https://myxterm.org/articles/)
 
 **Short version.** Nothing in the download was damaged. Our app bundle carried only the signature the linker puts on the executable, and the bundle's resources were never sealed. `codesign` calls that an invalid signature, and for a file downloaded from the internet macOS words it as “damaged”, with no way to open it anyway. Pull request #54 signs the bundle properly (ad hoc) and fails the build if the signature doesn't verify. The real fix is a Developer ID signature and notarization, which needs a paid Apple developer account we don't have yet.
@@ -4525,8 +4443,6 @@ Read on 1 December 2026. Pull requests, commits and the lab log are in the MyXte
 ## Why our Windows build didn't start on a clean Windows
 
 URL: https://myxterm.org/articles/windows-build-did-not-start · Last updated: 2026-12-01
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-01 · [All articles](https://myxterm.org/articles/)
 
@@ -4607,8 +4523,6 @@ Read on 1 December 2026. Pull requests, commits and the lab log are in the MyXte
 ## What is a connection manager? SSH, RDP and serial in one place: What is a connection manager? SSH, RDP and serial sessions in one place
 
 URL: https://myxterm.org/articles/what-is-a-connection-manager · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-01 · [All articles](https://myxterm.org/articles/)
 
@@ -4750,8 +4664,6 @@ Sources 1 to 4 read on 1 December 2026; the others on the date given with each. 
 ## Terminals and SSH clients in late 2026: who is good at what
 
 URL: https://myxterm.org/articles/terminals-and-ssh-clients-2026 · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-02 · [All articles](https://myxterm.org/articles/)
 
@@ -4906,8 +4818,6 @@ All sources read on 2 December 2026. Projects change their pages, prices and lic
 ## Free SSH connection manager: what to look for, and 12 tools compared
 
 URL: https://myxterm.org/articles/free-ssh-connection-manager · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-02 · [All articles](https://myxterm.org/articles/)
 
@@ -5085,8 +4995,6 @@ All sources read on 2 December 2026. Vendors change their pages, prices and lice
 
 URL: https://myxterm.org/articles/is-myxterm-safe-to-install · Last updated: 2026-12-05
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-03 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** On macOS, MyXterm builds are now signed with the developer's Apple Developer ID and notarized by Apple, and you can check both in Terminal in ten seconds. On Windows, the .msi and .zip files are still unsigned, so SmartScreen may warn; MyXterm is also available in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P), and that version is signed by Microsoft. Every download has a SHA-256 checksum, the source is public under Apache-2.0, and the app has no telemetry and no account.
@@ -5217,8 +5125,6 @@ Read on 3 December 2026. MyXterm's signing details are from the build log of bui
 
 URL: https://myxterm.org/articles/ssh-flow-control · Last updated: 2026-12-03
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-03 · [All articles](https://myxterm.org/articles/)
 
 **Short version.** MyXterm's built-in SSH engine closed a channel when the server sent data faster than the app took it: a shell after 16 MiB of unread output, an X11 window after 4 MiB. The server had done nothing wrong. The real cause sat in the SSH library we use, which re-opens a channel's receive window as soon as data arrives instead of when the reader takes it. We now carry a small, checked patch to that library, and a paused channel holds one 2 MiB window and stays open. Merged on 2 December 2026 in pull request #80.
@@ -5310,8 +5216,6 @@ Read on 3 December 2026. Pull requests, commits, decision records and benchmark 
 ## Free SSH client for Windows with tabs and SFTP (2026)
 
 URL: https://myxterm.org/articles/free-ssh-client-windows · Last updated: 2026-12-06
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
@@ -5431,8 +5335,6 @@ All read on 4 December 2026. Vendors change their pages, prices and licences; ch
 
 URL: https://myxterm.org/articles/is-mobaxterm-free-for-work · Last updated: 2026-12-16
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** Partly. Mobatek's licence lets an individual use the free MobaXterm Home Edition at work, as long as that person downloaded and installed it themselves. Installing it for colleagues, deploying it across a company or sharing one installation between people is not allowed with Home; those uses are covered by the paid Professional Edition, listed at $69 / 49€ per user, excluding tax. Home is also limited to 12 saved sessions, 2 SSH tunnels and 4 macros. Checked on Mobatek's site on 4 December 2026.
@@ -5533,8 +5435,6 @@ All read on Mobatek's site on 4 December 2026. Mobatek can change its editions, 
 ## MobaXterm for Mac: no download exists, free alternatives: MobaXterm for Mac does not exist. The alternatives, compared
 
 URL: https://myxterm.org/articles/mobaxterm-for-mac · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
@@ -5650,8 +5550,6 @@ Vendor pages read on 26 December 2026. Vendors change their pages, prices and li
 ## How to move your MobaXterm sessions to a Mac or Linux: How to move your MobaXterm sessions and saved passwords to a Mac or Linux
 
 URL: https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
@@ -5775,8 +5673,6 @@ Mobatek's pages read on 26 December 2026; they can change. What MyXterm does is 
 ## Termius without an account or subscription: local-first SSH on Mac, Windows and Linux
 
 URL: https://myxterm.org/articles/termius-without-account-or-subscription · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
@@ -5910,8 +5806,6 @@ Termius pages and the electerm README read on 26 December 2026, the others on 4 
 
 URL: https://myxterm.org/articles/free-rdp-client-mac · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** The free RDP client for Mac from Microsoft is Windows App, the new name of Microsoft Remote Desktop for Mac. It is on the Mac App Store and is the one to use for Azure Virtual Desktop, Windows 365, a Remote Desktop Gateway or several monitors. FreeRDP is the free, open-source command-line option. If you spend the day in SSH and only need a Windows server's desktop now and then, MyXterm opens RDP in a tab beside your terminals, with the clipboard and, if you switch them on, sound and shared folders. It has no gateway, no Azure Virtual Desktop and no second monitor. Checked on 26 December 2026; MyXterm as of version 1.0.0.
@@ -6024,8 +5918,6 @@ Vendor pages read on 26 December 2026. Vendors change their pages and prices; th
 
 URL: https://myxterm.org/articles/securecrt-alternatives-network-engineers · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** For serial consoles, Telnet, tabs and session logs, free tools such as PuTTY, Tabby, WindTerm and MobaXterm Home cover most of what network engineers use SecureCRT for. What none of them replaces is SecureCRT's built-in Python scripting and its Command Manager. MyXterm, our free and open-source (Apache-2.0) option, adds production safety on top: PROD labels on every pane, a guard on multi-line paste and a canary-first way to run one command on many devices. It has no scripting yet, and its latest stable release is v0.1.5.
@@ -6131,8 +6023,6 @@ All read on 4 December 2026. Vendors change their pages, prices and licences; ch
 ## Cisco console from a Mac: USB serial cable, settings and a free terminal
 
 URL: https://myxterm.org/articles/cisco-console-mac-usb-serial · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
@@ -6250,8 +6140,6 @@ All read on 4 December 2026. Vendors change their pages and drivers; check the s
 ## Run one command on many servers or switches at once, safely
 
 URL: https://myxterm.org/articles/run-command-on-multiple-servers · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
@@ -6390,8 +6278,6 @@ All read on 4 December 2026. Projects change their options; check the source bef
 
 URL: https://myxterm.org/articles/move-putty-sessions-to-mac-linux · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** PuTTY keeps saved sessions in the Windows Registry, under `HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions`. To move PuTTY sessions to a Mac or Linux, export that key with `reg export`, copy the `.reg` file and your keys across, and rewrite each session as a `Host` block in `~/.ssh/config`. Convert `.ppk` keys to OpenSSH format with PuTTYgen first. There are no passwords to move: PuTTY never saved them.
@@ -6521,8 +6407,6 @@ PuTTY and OpenSSH pages read on 4 December 2026. What MyXterm does is as of vers
 
 URL: https://myxterm.org/articles/ssh-tunnel-port-forwarding-mac · Last updated: 2026-12-05
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** SSH port forwarding comes in three kinds: `-L` brings a remote port to your Mac, `-R` offers a port of your Mac to the server's side, and `-D` turns the connection into a SOCKS proxy. You can save any of them in `~/.ssh/config`, or use an app that keeps a list of tunnels with Start and Stop buttons. All three listen on the loopback address unless you say otherwise. Keep it that way.
@@ -6643,8 +6527,6 @@ All read on 4 December 2026. Addresses in the examples are documentation address
 ## "no matching host key type found. Their offer: ssh-rsa": the per-host fix: "no matching host key type found. Their offer: ssh-rsa": fixing SSH to old Cisco and network gear on macOS 26 and OpenSSH 10
 
 URL: https://myxterm.org/articles/ssh-no-matching-host-key-type-ssh-rsa · Last updated: 2026-12-04
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
@@ -6774,8 +6656,6 @@ Read on 4 December 2026. OpenSSH facts are from its release notes and manual. My
 
 URL: https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** OpenSSH 10.1 and later print this when the session key was agreed with a classic algorithm instead of a post-quantum one. Your login works and nothing is broken today. The concern is recordings: someone who stores the encrypted traffic now could decrypt it years later, once a large quantum computer exists. The real fix is on the server, where OpenSSH 9.0 or newer has a post-quantum key exchange on by default. If you can't upgrade the server, turn the warning off for that host only.
@@ -6888,8 +6768,6 @@ Read on 4 December 2026. The macOS observations are from our own test on that da
 ## PuTTY alternatives in 2026, and how not to download a fake PuTTY
 
 URL: https://myxterm.org/articles/putty-alternatives-fake-putty-downloads · Last updated: 2026-12-04
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
@@ -7015,8 +6893,6 @@ Read on 4 December 2026, except the vendor pages behind the table, read on 28 No
 
 URL: https://myxterm.org/articles/x11-forwarding-macos-26-xquartz · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** macOS has no X server of its own, so remote X11 windows need XQuartz. macOS 26 (Tahoe) broke two things in it: windows that turned black after a resize, fixed by Apple in macOS 26.5, and OpenGL programs that failed with an `Apple-DRI` error, fixed in macOS 26.6. So update macOS to 26.6 or later, install XQuartz 2.8.7, log out and back in once, and connect with `ssh -X` (or `ssh -Y` for programs that need full access to your display).
@@ -7118,8 +6994,6 @@ Read on 4 December 2026, the XQuartz releases on 26 December 2026. Dates of foru
 ## MyXterm on Windows: a free SSH client with SFTP, WSL tabs, RDP and serial ports: Set up MyXterm on Windows: install, first session, WSL, RDP and COM ports
 
 URL: https://myxterm.org/articles/myxterm-on-windows · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-06 · [All articles](https://myxterm.org/articles/)
 
@@ -7257,8 +7131,6 @@ Because the Windows files are not code-signed yet. Check the SHA-256, then choos
 ## MyXterm on Linux: a free MobaXterm alternative for Linux, with SFTP, keyring and serial ports: Set up MyXterm on Linux: install, first session, keyring and serial ports
 
 URL: https://myxterm.org/articles/myxterm-on-linux · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-06 · [All articles](https://myxterm.org/articles/)
 
@@ -7406,8 +7278,6 @@ In your desktop's Secret Service, such as GNOME Keyring, KWallet or KeePassXC. W
 
 URL: https://myxterm.org/articles/myxterm-on-macos · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-06 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** MyXterm is a free, open-source SSH client with tabs and an SFTP browser for Macs with Apple silicon or Intel, with a separate package for each. Install it from the `.dmg` or with `brew install --cask adramelech/tap/myxterm`. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, `~/.ssh/config` and agent by default, passwords go to your login keychain, shortcuts use `⌘`, and Remote Desktop opens in a tab. Updated for version 1.0.0 on 27 December 2026.
@@ -7514,8 +7384,6 @@ Yes, with its own package: pick x86_64 (Intel) instead of arm64 (Apple silicon).
 ## SSH jump hosts and ProxyJump explained: -J, ~/.ssh/config, scp through a bastion, errors: SSH jump hosts and ProxyJump explained: -J, ~/.ssh/config and the errors you meet
 
 URL: https://myxterm.org/articles/ssh-jump-host-proxyjump · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-07 · [All articles](https://myxterm.org/articles/)
 
@@ -7667,8 +7535,6 @@ All read on 7 December 2026. Addresses in the examples are documentation and pri
 
 URL: https://myxterm.org/articles/wrong-production-server-ssh · Last updated: 2026-12-16
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-14 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** Make the host impossible to miss, make production look different in words and not only in colour, and put one deliberate step between a keypress and a destructive command. In practice: a prompt that names the host, a visible production marker, no typing into several windows at once, and a check before multi-line pastes. Tools can help, but the habits matter more.
@@ -7741,8 +7607,6 @@ Read on 14 December 2026.
 ## A MobaXterm alternative for Windows: what to check (tabs, SFTP, RDP, serial, X11, portable install, import): A MobaXterm alternative for Windows: what to check before you switch
 
 URL: https://myxterm.org/articles/mobaxterm-alternative-windows · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-14 · [All articles](https://myxterm.org/articles/)
 
@@ -7866,8 +7730,6 @@ Vendor pages read on 14 December 2026. Vendors change their pages, prices and li
 
 URL: https://myxterm.org/articles/mobaxterm-professional-license-key · Last updated: 2026-12-26
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-14 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** A MobaXterm Professional license key comes only from Mobatek. After you pay, Mobatek emails you access to its customer area, where you find the download link and your license key. The licence is per user, not per computer, you may use the version you bought for ever, and 12 months of updates are included. A key from a keygen, a crack or a shared list is not a licence, and the program that comes with it can carry malware. If you don't want to pay, the MobaXterm Home Edition is free within its limits, and MyXterm needs no key at all.
@@ -7961,8 +7823,6 @@ Read on 14 December 2026. Vendors change their pages, prices and licences; check
 ## Is there a free SecureCRT license? The 30-day trial, keys on GitHub, and free open-source options: Is there a free SecureCRT license? The trial, keys on GitHub, and free options
 
 URL: https://myxterm.org/articles/securecrt-free-license · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-14 · [All articles](https://myxterm.org/articles/)
 
@@ -8058,8 +7918,6 @@ Read on 14 December 2026. Vendors change their pages, prices and licences; check
 
 URL: https://myxterm.org/articles/store-ssh-passwords-os-keychain · Last updated: 2026-12-16
 
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
-
 By Pavel Stegnii · Published 2026-12-16 · [All articles](https://myxterm.org/articles/)
 
 **Short answer.** Keep saved SSH passwords in the operating system's credential store (macOS Keychain, Windows Credential Manager, Linux Secret Service), not in a session file, a script or a notes app. Prefer SSH keys with a passphrase where the server allows them. The OS store is not a shield against malware running as you, but it keeps secrets out of backups, sync folders and files you send to a colleague.
@@ -8128,8 +7986,6 @@ Read on 16 December 2026.
 ## An SFTP side panel next to the SSH terminal: how it works, everyday workflows and safe transfers: SFTP next to your SSH terminal: a side panel for files, and how to use it safely
 
 URL: https://myxterm.org/articles/sftp-side-panel-ssh-terminal · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-21 · [All articles](https://myxterm.org/articles/)
 
@@ -8236,8 +8092,6 @@ Read on 21 December 2026, the manual pages of sftp, rsync and lftp on 26 Decembe
 ## How to export SecureCRT sessions and move them to OpenSSH or another client: How to export SecureCRT sessions and move them to another SSH client
 
 URL: https://myxterm.org/articles/move-securecrt-sessions · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-23 · [All articles](https://myxterm.org/articles/)
 
@@ -8347,8 +8201,6 @@ All read on 23 December 2026. What MyXterm does is as of version 1.0.0.
 ## Seven SSH clients compared: MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm, MyXterm
 
 URL: https://myxterm.org/articles/ssh-clients-compared · Last updated: 2026-12-26
-
-MyXterm 1.0.0 is planned for 27 December 2026. These pages already describe it. Until then you can download 0.1.5, which doesn't have everything shown here.
 
 By Pavel Stegnii · Published 2026-12-21 · [All articles](https://myxterm.org/articles/)
 
