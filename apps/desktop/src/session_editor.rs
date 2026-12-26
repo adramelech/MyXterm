@@ -313,6 +313,9 @@ enum Check {
     X11,
     Agent,
     X11Trusted,
+    /// MyXterm's own X server, and its Full mode (Windows).
+    X11Own,
+    X11Full,
     LinesOff,
     Engine,
     Favorite,
@@ -348,6 +351,8 @@ impl Check {
             Check::X11 => "o-x11",
             Check::Agent => "o-agent",
             Check::X11Trusted => "o-x11-trusted",
+            Check::X11Own => "o-x11-own",
+            Check::X11Full => "o-x11-full",
             Check::LinesOff => "o-lines-off",
             Check::Engine => "o-engine",
             Check::Favorite => "o-fav",
@@ -381,6 +386,9 @@ enum Button {
     EngineHint,
     PickKey,
     PickCertificate,
+    /// The question before Full mode of MyXterm's own X server.
+    X11FullYes,
+    X11FullNo,
     /// Bookmark page: the session's icon (issue #343).
     Icon,
     /// Local shell: the drop-down list of shells (issue #456).
@@ -427,6 +435,17 @@ impl From<Button> for Stop {
     }
 }
 
+/// MyXterm's own X server on the form, with X11 forwarding on.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum OwnXShape {
+    /// Not on this system, or the session uses the system's ssh.
+    NotOffered,
+    Off,
+    On,
+    /// On, and the question before Full mode shows.
+    Asking,
+}
+
 /// What the visible form holds beyond its type and page: everything [`tab_order`] needs, nothing else.
 #[derive(Clone, Copy, Debug)]
 struct Shape {
@@ -445,6 +464,7 @@ struct Shape {
     /// The one-time code row (OTP-001).
     code: code::CodeShape,
     x11: bool,
+    own_x: OwnXShape,
     builtin: bool,
     proxy: ProxyMode,
     folders: bool,
@@ -671,7 +691,18 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                 ]);
                 o.push(C::NoAutoReconnect.into());
                 if s.x11 {
-                    o.push(C::X11Trusted.into());
+                    if s.own_x != OwnXShape::NotOffered {
+                        o.push(C::X11Own.into());
+                    }
+                    match s.own_x {
+                        OwnXShape::NotOffered | OwnXShape::Off => o.push(C::X11Trusted.into()),
+                        OwnXShape::On => o.push(C::X11Full.into()),
+                        OwnXShape::Asking => o.extend([
+                            Stop::from(C::X11Full),
+                            B::X11FullYes.into(),
+                            B::X11FullNo.into(),
+                        ]),
+                    }
                 }
                 o.extend([
                     Stop::from(C::Engine),
@@ -1119,6 +1150,11 @@ pub struct SessionEditor {
     x11: bool,
     /// Trusted X11 forwarding (only with `x11`).
     x11_trusted: bool,
+    /// MyXterm's own X server (only with `x11`, where [`Self::own_x_offered`]).
+    x11_own: Option<myxterm_sessions::OwnXServer>,
+    /// The question before Full mode is open.
+    x11_full_asked: bool,
+    own_x_offered: bool,
     agent: bool,
     /// "Never reconnect automatically" (issue #327, Fable S2).
     no_auto_reconnect: bool,
@@ -1459,6 +1495,15 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
         myxterm_sessions::X11Forward::Untrusted => "untrusted",
         myxterm_sessions::X11Forward::Trusted => "trusted",
     };
+    let own = |e: &Entry| match e.ssh.x11_own.filter(|_| e.ssh.x11) {
+        None => "off",
+        Some(myxterm_sessions::OwnXServer::Limited) => "limited",
+        Some(myxterm_sessions::OwnXServer::Full) => "full",
+    };
+    if own(new) != "off" && own(old) != own(new) {
+        let (from, to) = (own(old), own(new));
+        out.push(format!("MyXterm's own X server: {from} → {to}")); // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
+    }
     if new.ssh.x11_mode() == myxterm_sessions::X11Forward::Trusted
         && old.ssh.x11_mode() != new.ssh.x11_mode()
     {
@@ -1931,6 +1976,9 @@ impl SessionEditor {
             compression: base.ssh.compression,
             x11: base.ssh.x11,
             x11_trusted: base.ssh.x11_trusted,
+            x11_own: base.ssh.x11_own,
+            x11_full_asked: false,
+            own_x_offered: crate::own_x::offered(),
             agent: base.ssh.agent_forwarding,
             no_auto_reconnect: base.ssh.no_auto_reconnect,
             ask_sign_in: base.ssh.ask_sign_in,
@@ -2072,6 +2120,11 @@ impl SessionEditor {
             self.env = Some("prod".into());
         }
         self.save(false, cx);
+    }
+
+    /// Only MyXterm's own SSH engine can reach it: it takes no connection from outside.
+    fn own_x_fits(&self) -> bool {
+        self.engine == Engine::Builtin
     }
 
     fn agent_notes_shown(&self) -> bool {
@@ -2562,7 +2615,14 @@ impl SessionEditor {
                 e.jump = none_if_empty(self.text(&self.jump, cx));
                 e.ssh.compression = self.compression;
                 e.ssh.x11 = self.x11;
-                e.ssh.x11_trusted = self.x11 && self.x11_trusted;
+                if self.own_x_offered {
+                    e.ssh.x11_own = self.x11_own.filter(|_| self.x11 && self.own_x_fits());
+                } else if !self.x11 {
+                    e.ssh.x11_own = None;
+                }
+                // Hidden while our own X server is on: nobody sees it, so it isn't kept for later either.
+                let ours = self.own_x_offered && e.ssh.x11_own.is_some();
+                e.ssh.x11_trusted = self.x11 && self.x11_trusted && !ours;
                 e.ssh.agent_forwarding = self.agent;
                 e.ssh.no_auto_reconnect = self.no_auto_reconnect;
                 e.ssh.ask_sign_in = self.ask_sign_in;
@@ -2842,6 +2902,12 @@ impl SessionEditor {
                 && self.engine == Engine::System,
             code: self.code_shape(cx),
             x11: self.x11,
+            own_x: match self.x11_own {
+                _ if !self.own_x_offered || !self.own_x_fits() => OwnXShape::NotOffered,
+                None => OwnXShape::Off,
+                Some(_) if self.x11_full_asked => OwnXShape::Asking,
+                Some(_) => OwnXShape::On,
+            },
             builtin: self.engine == Engine::Builtin,
             proxy: self.proxy_mode,
             folders: !self.folders.is_empty(),
@@ -3873,28 +3939,7 @@ impl SessionEditor {
                             cx,
                         )),
                 )
-                .when(self.x11, |d| {
-                    d.child(
-                        div()
-                            .pl(px(162.0))
-                            .flex()
-                            .flex_col()
-                            .child(self.checkbox(
-                                Check::X11Trusted,
-                                self.x11_trusted,
-                                tr!("Trusted X11"),
-                                Some(tr!("remote X programs get full access to your display: other windows, keystrokes, screen")),
-                                |t| t.x11_trusted = !t.x11_trusted,
-                                cx,
-                            ))
-                            .child(
-                                div()
-                                    .text_size(px(size::UI_SECONDARY))
-                                    .text_color(c(color::TEXT_TERTIARY))
-                                    .child(x11_hint()),
-                            ),
-                    )
-                })
+                .when(self.x11, |d| d.child(self.x11_group(cx)))
                 .child(
                     div()
                         .pl(px(162.0))
@@ -4925,6 +4970,115 @@ impl SessionEditor {
                 )
             })
             .children(self.code_row(cx))
+    }
+
+    /// Under "X11 forwarding": which X server and how much the remote programs may do (SSH-018).
+    fn x11_group(&self, cx: &mut Context<Self>) -> gpui::Div {
+        use myxterm_sessions::OwnXServer;
+        let line = |text: &'static str, warn: bool| {
+            div()
+                .text_size(px(size::UI_SECONDARY))
+                .text_color(c(if warn {
+                    color::WARN
+                } else {
+                    color::TEXT_TERTIARY
+                }))
+                .child(text)
+        };
+        let g = div().pl(px(162.0)).flex().flex_col();
+        let own = self
+            .x11_own
+            .filter(|_| self.own_x_offered && self.own_x_fits());
+        let g = if !self.own_x_offered {
+            g
+        } else if self.own_x_fits() {
+            g.child(self.checkbox(
+                Check::X11Own,
+                own.is_some(),
+                tr!("MyXterm's own X server (experimental)"),
+                None,
+                |t| {
+                    t.x11_full_asked = false;
+                    t.x11_own = match t.x11_own {
+                        None => Some(OwnXServer::Limited),
+                        Some(_) => None,
+                    }
+                },
+                cx,
+            ))
+        } else {
+            g.child(line(
+                tr!("MyXterm's own X server isn't offered with system ssh: that ssh would need a port open to every program on this computer. It works with MyXterm's SSH engine."),
+                false,
+            ))
+        };
+        let Some(mode) = own else {
+            return g
+                .child(self.checkbox(
+                    Check::X11Trusted,
+                    self.x11_trusted,
+                    tr!("Trusted X11"),
+                    Some(tr!("remote X programs get full access to your display: other windows, keystrokes, screen")),
+                    |t| t.x11_trusted = !t.x11_trusted,
+                    cx,
+                ))
+                .child(line(x11_hint(), false));
+        };
+        let g = g
+            .child(line(crate::own_x::warning(), true))
+            .child(self.checkbox(
+                Check::X11Full,
+                mode == OwnXServer::Full,
+                tr!("Full mode"),
+                None,
+                |t| match t.x11_own {
+                    Some(OwnXServer::Full) => t.x11_own = Some(OwnXServer::Limited),
+                    _ => t.x11_full_asked = !t.x11_full_asked,
+                },
+                cx,
+            ))
+            .child(line(
+                tr!("Off = Limited: the remote programs can't look into each other's windows, and new windows can open for 20 minutes after connecting. Some programs need Full mode."),
+                false,
+            ));
+        if !self.x11_full_asked {
+            return g;
+        }
+        g.child(line(
+            tr!(safety, "In Full mode every remote program of this connection can see and control the windows of the others, and a hostile one has more ways to attack the X server. Use Full mode?"),
+            true,
+        ))
+        .child(
+            div()
+                .flex()
+                .gap_2()
+                .pt_1()
+                .child(
+                    self.stop(
+                        Button::X11FullYes.into(),
+                        Workspace::button("x11-full-yes", "check", tr!(button, "Use Full mode"), false),
+                        cx,
+                    )
+                    .h(px(26.0))
+                    .on_click(cx.listener(|t, _, _, cx| {
+                        t.x11_own = Some(OwnXServer::Full);
+                        t.x11_full_asked = false;
+                        cx.notify();
+                    })),
+                )
+                .child(
+                    self.stop(
+                        Button::X11FullNo.into(),
+                        Workspace::button("x11-full-no", "close", tr!(button, "Stay with Limited"), false),
+                        cx,
+                    )
+                    .h(px(26.0))
+                    .on_click(cx.listener(|t, _, _, cx| {
+                        t.x11_full_asked = false;
+                        cx.notify();
+                    })),
+                ),
+        )
     }
 
     /// "Proxy" (SSH-010): None / SOCKS5 / HTTP / Command, then the fields that apply. In front of the first hop.
@@ -7338,6 +7492,7 @@ mod tests {
             engine_hint: false,
             code: (false, false, false),
             x11: false,
+            own_x: OwnXShape::NotOffered,
             builtin: true,
             proxy: ProxyMode::None,
             folders: false,
@@ -7672,6 +7827,22 @@ mod tests {
             after(&s, Stop::Check(C::Agent))[..3],
             [C::NoAutoReconnect, C::X11Trusted, C::Engine].map(Stop::Check)
         );
+        s.own_x = OwnXShape::Off;
+        assert_eq!(
+            after(&s, Stop::Check(C::NoAutoReconnect))[..3],
+            [C::X11Own, C::X11Trusted, C::Engine].map(Stop::Check)
+        );
+        s.own_x = OwnXShape::Asking;
+        assert_eq!(
+            after(&s, Stop::Check(C::NoAutoReconnect))[..5],
+            [
+                Stop::Check(C::X11Own),
+                Stop::Check(C::X11Full),
+                Stop::Button(B::X11FullYes),
+                Stop::Button(B::X11FullNo),
+                Stop::Check(C::Engine)
+            ]
+        );
 
         s.page = Page::Network;
         s.proxy = ProxyMode::Socks5;
@@ -7788,6 +7959,12 @@ mod tests {
                             engine_hint: bit(4),
                             code: (bit(3), bit(4), bit(5)),
                             x11: bit(5),
+                            own_x: [
+                                OwnXShape::NotOffered,
+                                OwnXShape::Off,
+                                OwnXShape::On,
+                                OwnXShape::Asking,
+                            ][usize::from(bit(1)) + 2 * usize::from(bit(0))],
                             builtin: bit(6),
                             proxy,
                             folders: bit(7),
@@ -7947,6 +8124,8 @@ mod tests {
                 C::X11,
                 C::Agent,
                 C::X11Trusted,
+                C::X11Own,
+                C::X11Full,
                 C::Engine,
                 C::Favorite,
                 C::LegacyKex,
@@ -7979,6 +8158,8 @@ mod tests {
                 B::EngineHint,
                 B::PickKey,
                 B::PickCertificate,
+                B::X11FullYes,
+                B::X11FullNo,
                 B::Icon,
                 B::Shell,
                 B::PickLogFolder,
@@ -8303,6 +8484,13 @@ mod tests {
         assert_eq!(
             risky_changes(&old, &x, false),
             vec!["X11 forwarding: off → trusted".to_string()]
+        );
+        let mut own = old.clone();
+        own.ssh.x11 = true;
+        own.ssh.x11_own = Some(myxterm_sessions::OwnXServer::Limited);
+        assert_eq!(
+            risky_changes(&old, &own, false),
+            vec!["MyXterm's own X server: off → limited".to_string()]
         );
         assert!(
             risky_changes(&old, &new, true).is_empty(),
@@ -9004,6 +9192,65 @@ mod env_custom_ui_tests {
         assert!(again.read_with(cx, |e, _| e.play_sound));
         ed.update(cx, |e, _| e.kind = Kind::Vnc);
         assert!(!saved(cx).play_sound, "not for VNC");
+    }
+
+    /// SSH-018: MyXterm's own X server is off by default; on it is Limited, Full only after its question; it needs our
+    /// engine, takes the place of Trusted X11, and is not there on other systems.
+    #[gpui::test]
+    fn our_own_x_server_is_limited_until_the_question_is_answered(cx: &mut TestAppContext) {
+        use myxterm_sessions::OwnXServer::{Full, Limited};
+        let mut e = myxterm_sessions::entry("web", "192.0.2.10", Some("ops"), None);
+        (e.ssh.x11, e.ssh.x11_trusted) = (true, true);
+        e.ssh.engine = Engine::Builtin;
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        cx.update(|window, _| window.activate_window());
+        ed.update(cx, |e, cx| {
+            e.page = Page::Advanced;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            let s = cx.update(|_, cx| ed.read(cx).build(cx)).expect("valid").ssh;
+            (s.x11_own, s.x11_trusted)
+        };
+        let has = |stop: Stop, cx: &mut VisualTestContext| {
+            ed.read_with(cx, |e, cx| tab_order(&e.shape(cx)))
+                .contains(&stop)
+        };
+        let press = |stop: Stop, cx: &mut VisualTestContext| {
+            focus(&ed, stop, cx);
+            cx.simulate_keystrokes("space");
+            let keystroke = gpui::Keystroke::parse("space").expect("key");
+            cx.simulate_event(gpui::KeyUpEvent { keystroke });
+            cx.run_until_parked();
+        };
+        assert_eq!(has(Check::X11Own.into(), cx), cfg!(windows));
+        ed.update(cx, |e, cx| {
+            e.own_x_offered = true;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        assert_eq!(saved(cx), (None, true), "off by default");
+        press(Check::X11Own.into(), cx);
+        assert_eq!(saved(cx), (Some(Limited), false));
+        assert!(!has(Check::X11Trusted.into(), cx));
+        press(Check::X11Full.into(), cx);
+        assert_eq!(saved(cx).0, Some(Limited), "only asked");
+        press(Button::X11FullNo.into(), cx);
+        assert_eq!(saved(cx).0, Some(Limited));
+        assert!(!has(Button::X11FullYes.into(), cx));
+        press(Check::X11Full.into(), cx);
+        press(Button::X11FullYes.into(), cx);
+        assert_eq!(saved(cx).0, Some(Full));
+        press(Check::X11Full.into(), cx);
+        assert_eq!(saved(cx).0, Some(Limited), "back without a question");
+        ed.update(cx, |e, _| e.engine = Engine::System);
+        assert_eq!(saved(cx), (None, true), "not with system ssh");
+        assert!(!has(Check::X11Own.into(), cx));
+        ed.update(cx, |e, _| (e.engine, e.x11) = (Engine::Builtin, false));
+        assert_eq!(saved(cx), (None, false), "not without X11 forwarding");
     }
 
     /// PROTO-107: a shared folder is read-only until "Allow changes" is ticked, saved for RDP only, and removed again.

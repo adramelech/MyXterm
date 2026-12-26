@@ -599,6 +599,11 @@ kind = "plain"
 src = "On: closing a tab or split pane with a connected session or a running program asks first. Off: it closes at once. PROD sessions, a running Run on hosts and quitting MyXterm always ask."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.0561880ba07851df]
+kind = "button"
+src = "Start the X server"
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.0567ffd613a97e78]
 kind = "safety"
 ctx = "identity strip: serial BREAK signal (keep BREAK)"
@@ -2622,6 +2627,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Preview the selected file"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.1aaf6411d5ac9eb2]
+kind = "button"
+src = "Don't start it"
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.1ab0bf65dcfc8899]
 kind = "plain"
@@ -4825,6 +4835,11 @@ kind = "plain"
 src = "That's more than {max} files at once. The Files panel takes any number: drop them there."
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.2e692f1ca554b334]
+kind = "button"
+src = "Use Full mode"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.2e6da5ba9c8149ec]
 kind = "plain"
 src = "Click into MyXterm to decide"
@@ -4916,6 +4931,11 @@ kind = "button"
 ctx = "files card"
 src = "Delete"
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
+
+[msg.2f8e0d2d40e7bb3c]
+kind = "safety"
+src = "In Full mode every remote program of this connection can see and control the windows of the others, and a hostile one has more ways to attack the X server. Use Full mode?"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.2f98818591e7530f]
 kind = "plain"
@@ -5634,6 +5654,11 @@ kind = "plain"
 src = "Use the selected session's host: {host}"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.376fae1265693f21]
+kind = "safety"
+src = "A program on the remote server can see this computer's screen, and could send keys to it if the X server has a flaw. Use it only for servers you trust."
+files = ["apps/desktop/src/own_x.rs"]
+
 [msg.377d38d059a2c8cb]
 kind = "safety"
 src = "Tab to choose, Enter or Space to press; destructive buttons need a second press on PROD. Esc is the safe choice."
@@ -6114,6 +6139,11 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "Slowly"
 files = ["apps/desktop/src/type_text.rs"]
+
+[msg.3bdfa8a996b92e22]
+kind = "button"
+src = "Stay with Limited"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.3be9315fa1d20e73]
 kind = "plain"
@@ -8052,6 +8082,11 @@ kind = "plain"
 src = "No earlier prompt (needs shell integration, OSC 133)"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.4cc38b9f61fda133]
+kind = "safety"
+src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Limited mode."
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.4cca47de1e1b496c]
 kind = "plain"
 src = "{size}/s"
@@ -8277,6 +8312,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "safety"
 src = "Nothing was replaced: what known_hosts records for this host is different now. Connect again to check it."
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.4ece01c0aa1619a4]
+kind = "safety"
+src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Full mode."
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.4edaee55433f67af]
 kind = "plain"
@@ -10895,6 +10935,11 @@ kind = "plain"
 src = "The password goes only to this computer after its certificate is verified, inside Network Level Authentication when the server offers it; a server without NLA gets it only after you agree for this host. Leave it empty to sign in on the server's own screen (servers without NLA)."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.681cbbc92e64fd0f]
+kind = "plain"
+src = "Full mode"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.681f86f64e591e0c]
 kind = "safety"
 src = "PROD and ADMIN panes won't receive typing until you include each one."
@@ -11536,6 +11581,12 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "button"
 src = "Start XQuartz"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.6f28779f7763f2fe]
+kind = "plain"
+ctx = "sync: this computer adds"
+src = "MyXterm's own X server"
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.6f3380b36b9a4b98]
 kind = "safety"
@@ -12536,6 +12587,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = "root files"
 files = ["apps/desktop/src/root_panel.rs"]
+
+[msg.780dfb9a7265e19e]
+kind = "plain"
+src = "Off = Limited: the remote programs can't look into each other's windows, and new windows can open for 20 minutes after connecting. Some programs need Full mode."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.7811d4831dfdc9b9]
 kind = "plain"
@@ -14467,6 +14523,11 @@ files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 kind = "plain"
 src = "Nothing there is replaced: a taken name gets a number. Then the path is typed at the prompt, without Enter."
 files = ["apps/desktop/src/paste_upload.rs"]
+
+[msg.8b8ec8a7f095ef0d]
+kind = "plain"
+src = "MyXterm's own X server (experimental)"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.8b9a84308c65d81d]
 kind = "plain"
@@ -18309,6 +18370,11 @@ kind = "plain"
 src = "Only when I ask"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.b07c5a22805e2536]
+kind = "safety"
+src = "No default: click Start, or Tab to it and press Enter · Esc: don't start it"
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.b087366d3d53dab7]
 kind = "plain"
 ctx = "drag out"
@@ -21437,6 +21503,11 @@ kind = "plain"
 src = "MobaXterm on this computer keeps its sessions here:"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.cddbfa3c949b10fe]
+kind = "plain"
+src = "MyXterm's own X server isn't offered with system ssh: that ssh would need a port open to every program on this computer. It works with MyXterm's SSH engine."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.cdeed2f8a30cea9c]
 kind = "plain"
 src = "The server refused the saved key ({reason}). The key is marked and isn't used again until you update it in Credentials."
@@ -21467,6 +21538,11 @@ files = ["apps/desktop/src/backup_page.rs"]
 kind = "plain"
 src = "Another session here is tunnelled through it."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.ce3ab0c926fbcd41]
+kind = "safety"
+src = "Start MyXterm's X server?"
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.ce439802bd5271c8]
 kind = "plain"

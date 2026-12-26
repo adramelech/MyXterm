@@ -608,6 +608,11 @@ src = "On: closing a tab or split pane with a connected session or a running pro
 tgt = "开：关闭有已连接会话或正在运行程序的标签页或拆分窗格时先询问。关：直接关闭。PROD 会话、正在运行的“在多台主机上运行”以及退出 MyXterm 始终会询问。"
 draft = "machine"
 
+[msg.0561880ba07851df]
+src = "Start the X server"
+tgt = "启动 X 服务器"
+draft = "machine"
+
 [msg.0567ffd613a97e78]
 ctx = "identity strip: serial BREAK signal (keep BREAK)"
 src = "Send BREAK"
@@ -2630,6 +2635,11 @@ draft = "machine"
 [msg.1a9dc64f7935a611]
 src = "Preview the selected file"
 tgt = "预览所选文件"
+draft = "machine"
+
+[msg.1aaf6411d5ac9eb2]
+src = "Don't start it"
+tgt = "不启动"
 draft = "machine"
 
 [msg.1ab0bf65dcfc8899]
@@ -4832,6 +4842,11 @@ src = "That's more than {max} files at once. The Files panel takes any number: d
 tgt = "一次超过了 {max} 个文件。文件面板没有数量限制：请拖放到那里。"
 draft = "machine"
 
+[msg.2e692f1ca554b334]
+src = "Use Full mode"
+tgt = "使用完全模式"
+draft = "machine"
+
 [msg.2e6da5ba9c8149ec]
 src = "Click into MyXterm to decide"
 tgt = "点击 MyXterm 窗口后再做决定"
@@ -4922,6 +4937,11 @@ draft = "machine"
 ctx = "files card"
 src = "Delete"
 tgt = "删除"
+draft = "machine"
+
+[msg.2f8e0d2d40e7bb3c]
+src = "In Full mode every remote program of this connection can see and control the windows of the others, and a hostile one has more ways to attack the X server. Use Full mode?"
+tgt = "在完全模式下，此连接的每个远程程序都可以查看和控制其他程序的窗口，恶意程序也有更多方式攻击 X 服务器。是否使用完全模式？"
 draft = "machine"
 
 [msg.2f98818591e7530f]
@@ -5640,6 +5660,11 @@ src = "Use the selected session's host: {host}"
 tgt = "使用所选会话的主机：{host}"
 draft = "machine"
 
+[msg.376fae1265693f21]
+src = "A program on the remote server can see this computer's screen, and could send keys to it if the X server has a flaw. Use it only for servers you trust."
+tgt = "远程服务器上的程序可以看到此计算机的屏幕；如果 X 服务器存在漏洞，还可能向此计算机发送按键。请仅用于您信任的服务器。"
+draft = "machine"
+
 [msg.377d38d059a2c8cb]
 src = "Tab to choose, Enter or Space to press; destructive buttons need a second press on PROD. Esc is the safe choice."
 tgt = "按 Tab 选择，按 Enter 或 Space 确认；PROD 上的破坏性按钮需要再按一次。Esc 是安全的选择。"
@@ -6119,6 +6144,11 @@ draft = "machine"
 [msg.3baad82d8084a8e7]
 src = "Slowly"
 tgt = "慢速"
+draft = "machine"
+
+[msg.3bdfa8a996b92e22]
+src = "Stay with Limited"
+tgt = "保持受限模式"
 draft = "machine"
 
 [msg.3be9315fa1d20e73]
@@ -8058,6 +8088,11 @@ src = "No earlier prompt (needs shell integration, OSC 133)"
 tgt = "没有更早的提示符（需要 Shell 集成，OSC 133）"
 draft = "machine"
 
+[msg.4cc38b9f61fda133]
+src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Limited mode."
+tgt = "{host} 上的程序想在此计算机上打开窗口。为此，MyXterm 自带的 X 服务器（实验性）将以受限模式启动。"
+draft = "machine"
+
 [msg.4cca47de1e1b496c]
 src = "{size}/s"
 tgt = "{size}/s"
@@ -8282,6 +8317,11 @@ draft = "machine"
 [msg.4ec505209e066cca]
 src = "Nothing was replaced: what known_hosts records for this host is different now. Connect again to check it."
 tgt = "未替换任何内容：known_hosts 中此主机的记录现已不同。请重新连接以进行检查。"
+draft = "machine"
+
+[msg.4ece01c0aa1619a4]
+src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Full mode."
+tgt = "{host} 上的程序想在此计算机上打开窗口。为此，MyXterm 自带的 X 服务器（实验性）将以完全模式启动。"
 draft = "machine"
 
 [msg.4edaee55433f67af]
@@ -10900,6 +10940,11 @@ src = "The password goes only to this computer after its certificate is verified
 tgt = "密码仅在其证书验证通过后发送给这台计算机；如果服务器支持，则通过网络级别身份验证传输；没有 NLA 的服务器只有在你针对此主机同意后才会收到密码。留空则在服务器自己的屏幕上登录（无 NLA 的服务器）。"
 draft = "machine"
 
+[msg.681cbbc92e64fd0f]
+src = "Full mode"
+tgt = "完全模式"
+draft = "machine"
+
 [msg.681f86f64e591e0c]
 src = "PROD and ADMIN panes won't receive typing until you include each one."
 tgt = "在您逐个加入之前，PROD 和 ADMIN 窗格不会接收输入。"
@@ -11539,6 +11584,12 @@ draft = "machine"
 [msg.6f01a193e54b49b0]
 src = "Start XQuartz"
 tgt = "启动 XQuartz"
+draft = "machine"
+
+[msg.6f28779f7763f2fe]
+ctx = "sync: this computer adds"
+src = "MyXterm's own X server"
+tgt = "MyXterm 自带的 X 服务器"
 draft = "machine"
 
 [msg.6f3380b36b9a4b98]
@@ -12538,6 +12589,11 @@ draft = "machine"
 [msg.78007c52da4348ee]
 src = "root files"
 tgt = "root 文件"
+draft = "machine"
+
+[msg.780dfb9a7265e19e]
+src = "Off = Limited: the remote programs can't look into each other's windows, and new windows can open for 20 minutes after connecting. Some programs need Full mode."
+tgt = "关闭 = 受限：远程程序无法查看彼此的窗口，并且只能在连接后 20 分钟内打开新窗口。某些程序需要完全模式。"
 draft = "machine"
 
 [msg.7811d4831dfdc9b9]
@@ -14466,6 +14522,11 @@ draft = "machine"
 [msg.8b85b8d472de31f1]
 src = "Nothing there is replaced: a taken name gets a number. Then the path is typed at the prompt, without Enter."
 tgt = "不会替换那里的任何文件：重名时会加上编号。随后路径会输入到提示符处，但不会按 Enter。"
+draft = "machine"
+
+[msg.8b8ec8a7f095ef0d]
+src = "MyXterm's own X server (experimental)"
+tgt = "MyXterm 自带的 X 服务器（实验性）"
 draft = "machine"
 
 [msg.8b9a84308c65d81d]
@@ -18309,6 +18370,11 @@ src = "Only when I ask"
 tgt = "仅在我要求时"
 draft = "machine"
 
+[msg.b07c5a22805e2536]
+src = "No default: click Start, or Tab to it and press Enter · Esc: don't start it"
+tgt = "没有默认选项：点击“启动”，或按 Tab 移到该按钮后按 Enter · Esc：不启动"
+draft = "machine"
+
 [msg.b087366d3d53dab7]
 ctx = "drag out"
 src = "The connection to {host} was lost; nothing more was saved."
@@ -21436,6 +21502,11 @@ src = "MobaXterm on this computer keeps its sessions here:"
 tgt = "此计算机上的 MobaXterm 将会话保存在此处："
 draft = "machine"
 
+[msg.cddbfa3c949b10fe]
+src = "MyXterm's own X server isn't offered with system ssh: that ssh would need a port open to every program on this computer. It works with MyXterm's SSH engine."
+tgt = "MyXterm 自带的 X 服务器不能与系统 ssh 一起使用：该 ssh 需要一个对此计算机上所有程序开放的端口。它可与 MyXterm 的 SSH 引擎一起使用。"
+draft = "machine"
+
 [msg.cdeed2f8a30cea9c]
 src = "The server refused the saved key ({reason}). The key is marked and isn't used again until you update it in Credentials."
 tgt = "服务器拒绝了已保存的密钥（{reason}）。该密钥已被标记，在“凭据”中更新之前不会再次使用。"
@@ -21465,6 +21536,11 @@ draft = "machine"
 [msg.ce381dddbd6fb971]
 src = "Another session here is tunnelled through it."
 tgt = "此处另一个会话的隧道经由它。"
+draft = "machine"
+
+[msg.ce3ab0c926fbcd41]
+src = "Start MyXterm's X server?"
+tgt = "启动 MyXterm 的 X 服务器？"
 draft = "machine"
 
 [msg.ce439802bd5271c8]

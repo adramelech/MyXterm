@@ -622,6 +622,11 @@ draft = "machine"
 src = "On: closing a tab or split pane with a connected session or a running program asks first. Off: it closes at once. PROD sessions, a running Run on hosts and quitting MyXterm always ask."
 tgt = "Вкл.: при закрытии вкладки или разделённой панели с подключённой сессией или работающей программой сначала запрашивается подтверждение. Выкл.: закрывается сразу. Сессии PROD, выполняющийся «Запуск на хостах» и выход из MyXterm всегда запрашивают подтверждение."
 
+[msg.0561880ba07851df]
+src = "Start the X server"
+tgt = "Запустить X-сервер"
+draft = "machine"
+
 [msg.0567ffd613a97e78]
 ctx = "identity strip: serial BREAK signal (keep BREAK)"
 src = "Send BREAK"
@@ -2688,6 +2693,11 @@ draft = "machine"
 [msg.1a9dc64f7935a611]
 src = "Preview the selected file"
 tgt = "Просмотр выбранного файла"
+draft = "machine"
+
+[msg.1aaf6411d5ac9eb2]
+src = "Don't start it"
+tgt = "Не запускать"
 draft = "machine"
 
 [msg.1ab0bf65dcfc8899]
@@ -4932,6 +4942,11 @@ src = "That's more than {max} files at once. The Files panel takes any number: d
 tgt = "Это больше {max} файлов за раз. Панель файлов принимает любое количество: перетащите их туда."
 draft = "machine"
 
+[msg.2e692f1ca554b334]
+src = "Use Full mode"
+tgt = "Включить полный режим"
+draft = "machine"
+
 [msg.2e6da5ba9c8149ec]
 src = "Click into MyXterm to decide"
 tgt = "Щёлкните в окне MyXterm, чтобы принять решение"
@@ -5022,6 +5037,11 @@ draft = "machine"
 ctx = "files card"
 src = "Delete"
 tgt = "Удалить"
+draft = "machine"
+
+[msg.2f8e0d2d40e7bb3c]
+src = "In Full mode every remote program of this connection can see and control the windows of the others, and a hostile one has more ways to attack the X server. Use Full mode?"
+tgt = "В полном режиме каждая удалённая программа этого подключения видит окна остальных и может ими управлять, а у враждебной больше способов атаковать X-сервер. Включить полный режим?"
 draft = "machine"
 
 [msg.2f98818591e7530f]
@@ -5750,6 +5770,11 @@ src = "Use the selected session's host: {host}"
 tgt = "Использовать хост выбранной сессии: {host}"
 draft = "machine"
 
+[msg.376fae1265693f21]
+src = "A program on the remote server can see this computer's screen, and could send keys to it if the X server has a flaw. Use it only for servers you trust."
+tgt = "Программа на удалённом сервере может видеть экран этого компьютера, а если в X-сервере есть уязвимость, то и посылать ему нажатия клавиш. Включайте только для серверов, которым доверяете."
+draft = "machine"
+
 [msg.377d38d059a2c8cb]
 src = "Tab to choose, Enter or Space to press; destructive buttons need a second press on PROD. Esc is the safe choice."
 tgt = "Tab: выбрать, Enter или Space: нажать; кнопки с необратимым действием на PROD требуют повторного нажатия. Esc: безопасный выбор."
@@ -6237,6 +6262,11 @@ draft = "machine"
 [msg.3baad82d8084a8e7]
 src = "Slowly"
 tgt = "Медленно"
+draft = "machine"
+
+[msg.3bdfa8a996b92e22]
+src = "Stay with Limited"
+tgt = "Оставить ограниченный"
 draft = "machine"
 
 [msg.3be9315fa1d20e73]
@@ -8214,6 +8244,11 @@ src = "No earlier prompt (needs shell integration, OSC 133)"
 tgt = "Нет более раннего приглашения (нужна интеграция с оболочкой, OSC 133)"
 draft = "machine"
 
+[msg.4cc38b9f61fda133]
+src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Limited mode."
+tgt = "Программа на {host} хочет открыть окно на этом компьютере. Для этого запустится собственный X-сервер MyXterm (экспериментальный) в режиме «Ограниченный»."
+draft = "machine"
+
 [msg.4cca47de1e1b496c]
 src = "{size}/s"
 tgt = "{size}/с"
@@ -8438,6 +8473,11 @@ draft = "machine"
 [msg.4ec505209e066cca]
 src = "Nothing was replaced: what known_hosts records for this host is different now. Connect again to check it."
 tgt = "Ничего не заменено: записи known_hosts для этого хоста теперь другие. Подключитесь ещё раз, чтобы проверить ключ."
+draft = "machine"
+
+[msg.4ece01c0aa1619a4]
+src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Full mode."
+tgt = "Программа на {host} хочет открыть окно на этом компьютере. Для этого запустится собственный X-сервер MyXterm (экспериментальный) в режиме «Полный»."
 draft = "machine"
 
 [msg.4edaee55433f67af]
@@ -11114,6 +11154,11 @@ src = "The password goes only to this computer after its certificate is verified
 tgt = "Пароль уходит только на этот компьютер после проверки его сертификата, внутри проверки подлинности на уровне сети, если сервер её предлагает; сервер без NLA получает его, только если вы согласитесь для этого хоста. Оставьте поле пустым, чтобы войти на собственном экране сервера (серверы без NLA)."
 draft = "machine"
 
+[msg.681cbbc92e64fd0f]
+src = "Full mode"
+tgt = "Полный режим"
+draft = "machine"
+
 [msg.681f86f64e591e0c]
 src = "PROD and ADMIN panes won't receive typing until you include each one."
 tgt = "Панели PROD и ADMIN не получат ввод, пока вы не включите каждую."
@@ -11771,6 +11816,12 @@ draft = "machine"
 [msg.6f01a193e54b49b0]
 src = "Start XQuartz"
 tgt = "Запустить XQuartz"
+draft = "machine"
+
+[msg.6f28779f7763f2fe]
+ctx = "sync: this computer adds"
+src = "MyXterm's own X server"
+tgt = "собственный X-сервер MyXterm"
 draft = "machine"
 
 [msg.6f3380b36b9a4b98]
@@ -12790,6 +12841,11 @@ draft = "machine"
 [msg.78007c52da4348ee]
 src = "root files"
 tgt = "файлы root"
+draft = "machine"
+
+[msg.780dfb9a7265e19e]
+src = "Off = Limited: the remote programs can't look into each other's windows, and new windows can open for 20 minutes after connecting. Some programs need Full mode."
+tgt = "Выключено = ограниченный: удалённые программы не видят окна друг друга, а новые окна открываются в течение 20 минут после подключения. Некоторым программам нужен полный режим."
 draft = "machine"
 
 [msg.7811d4831dfdc9b9]
@@ -14748,6 +14804,11 @@ draft = "machine"
 [msg.8b85b8d472de31f1]
 src = "Nothing there is replaced: a taken name gets a number. Then the path is typed at the prompt, without Enter."
 tgt = "Ничего там не заменяется: к занятому имени добавляется номер. Затем путь вставляется в командную строку без Enter."
+draft = "machine"
+
+[msg.8b8ec8a7f095ef0d]
+src = "MyXterm's own X server (experimental)"
+tgt = "Собственный X-сервер MyXterm (экспериментальный)"
 draft = "machine"
 
 [msg.8b9a84308c65d81d]
@@ -18677,6 +18738,11 @@ src = "Only when I ask"
 tgt = "Только по моей просьбе"
 draft = "machine"
 
+[msg.b07c5a22805e2536]
+src = "No default: click Start, or Tab to it and press Enter · Esc: don't start it"
+tgt = "Выбора по умолчанию нет: нажмите «Запустить» мышью или перейдите к кнопке клавишей Tab и нажмите Enter · Esc: не запускать"
+draft = "machine"
+
 [msg.b087366d3d53dab7]
 ctx = "drag out"
 src = "The connection to {host} was lost; nothing more was saved."
@@ -21866,6 +21932,11 @@ src = "MobaXterm on this computer keeps its sessions here:"
 tgt = "MobaXterm на этом компьютере хранит сессии здесь:"
 draft = "machine"
 
+[msg.cddbfa3c949b10fe]
+src = "MyXterm's own X server isn't offered with system ssh: that ssh would need a port open to every program on this computer. It works with MyXterm's SSH engine."
+tgt = "Собственный X-сервер MyXterm недоступен с системным ssh: тому понадобился бы порт, открытый для любой программы на этом компьютере. Он работает с движком SSH MyXterm."
+draft = "machine"
+
 [msg.cdeed2f8a30cea9c]
 src = "The server refused the saved key ({reason}). The key is marked and isn't used again until you update it in Credentials."
 tgt = "Сервер отклонил сохранённый ключ ({reason}). Ключ отмечен и не будет использоваться снова, пока вы не обновите его в разделе «Учётные данные»."
@@ -21895,6 +21966,11 @@ draft = "machine"
 [msg.ce381dddbd6fb971]
 src = "Another session here is tunnelled through it."
 tgt = "Через неё идёт туннель другой сессии здесь."
+draft = "machine"
+
+[msg.ce3ab0c926fbcd41]
+src = "Start MyXterm's X server?"
+tgt = "Запустить X-сервер MyXterm?"
 draft = "machine"
 
 [msg.ce439802bd5271c8]
