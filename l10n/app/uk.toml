@@ -405,6 +405,12 @@ src = "Data"
 tgt = "Дані"
 draft = "machine"
 
+[msg.036f60a912bf2dfa]
+ctx = "network tools form"
+src = "File"
+tgt = "Файл"
+draft = "machine"
+
 [msg.0373029e4ab4383e]
 src = "sudo on {host} ran the program, but not as root. Nothing was opened."
 tgt = "sudo на {host} запустив програму, але не від імені root. Нічого не відкрито."
@@ -1223,6 +1229,16 @@ src = "sudo on {host} didn't take the password."
 tgt = "sudo на {host} не прийняв пароль."
 draft = "machine"
 
+[msg.09f08845bde9df75]
+src = "MyXterm didn't see the program end. It may still be listening; where it ran, this shows it: pgrep -l tcpdump"
+tgt = "MyXterm не побачив, що програма завершилася. Можливо, вона ще слухає; там, де вона працювала, це покаже: pgrep -l tcpdump"
+draft = "machine"
+
+[msg.09f13e1c1396eeeb]
+src = "Show the file"
+tgt = "Показати файл"
+draft = "machine"
+
 [msg.0a080bd571b3112e]
 src = "connect timeout must be 1–3600 seconds"
 tgt = "час очікування підключення має бути від 1 до 3600 секунд"
@@ -1897,6 +1913,11 @@ src = "Ping"
 tgt = "Ping"
 draft = "machine"
 
+[msg.10f6ae8ab80b1658]
+src = "The connection of this tab has ended. Connect it again and choose the host once more."
+tgt = "З’єднання цієї вкладки завершилося. Підключіть її знову й ще раз виберіть хост."
+draft = "machine"
+
 [msg.1107457608e625ab]
 src = "Selected monitors"
 tgt = "Вибрані монітори"
@@ -2428,6 +2449,11 @@ src = "Enter: disconnect and close this tab"
 tgt = "Enter: відключитися й закрити цю вкладку"
 draft = "machine"
 
+[msg.154208aa52fd7d1a]
+src = "The capture didn't work: {m}"
+tgt = "Захоплення не вдалося: {m}"
+draft = "machine"
+
 [msg.154c509bd3fc599f]
 src = "Open folders in MyXterm"
 tgt = "Відкривати папки в MyXterm"
@@ -2700,6 +2726,11 @@ draft = "machine"
 [msg.179f6b41b91d3b43]
 src = "no such folder"
 tgt = "немає такої теки"
+draft = "machine"
+
+[msg.17ad6f0ab7a4e687]
+src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Save it where only you can read it, not in a folder that is synced to a cloud. Capture only where you are allowed to."
+tgt = "У файлі все, що йде мережею, разом із паролями незашифрованих входів. Збережіть його там, де прочитати його можете лише ви, а не в теці, яка синхронізується з хмарою. Захоплюйте лише там, де вам дозволено."
 draft = "machine"
 
 [msg.17ae156f0ad5f8f4]
@@ -3115,6 +3146,12 @@ draft = "machine"
 ctx = "protocol error"
 src = "{e}. The connection was closed."
 tgt = "{e}. Підключення закрито."
+draft = "machine"
+
+[msg.1b81ef9caba81a97]
+ctx = "network tools form"
+src = "Where"
+tgt = "Де"
 draft = "machine"
 
 [msg.1b894b0d51b45ba9]
@@ -3851,6 +3888,11 @@ draft = "machine"
 [msg.214d6955ab6afa56]
 src = "Stopped: it took too long. What was found so far:"
 tgt = "Зупинено: надто довго. Що встигли знайти:"
+draft = "machine"
+
+[msg.215210ccccf1da0a]
+src = "List cards"
+tgt = "Список карт"
 draft = "machine"
 
 [msg.21562b6848f1ac4a]
@@ -5355,6 +5397,11 @@ src = "unsaved host: never connects in bulk"
 tgt = "незбережений хост: ніколи не підключається масово"
 draft = "machine"
 
+[msg.2d8aeb01a8ba36f2]
+src = "Wireshark isn't installed on this computer. Install it from wireshark.org together with Npcap, which its installer offers."
+tgt = "На цьому комп’ютері немає Wireshark. Установіть його з wireshark.org разом із Npcap, який пропонує інсталятор."
+draft = "machine"
+
 [msg.2d8d634f2976b714]
 src = "Sessions will be closed, not suspended. They reopen as cold tabs; nothing reconnects by itself."
 tgt = "Сеанси буде закрито, а не призупинено. Вони знову відкриються як непідключені вкладки; нічого не підключиться самостійно."
@@ -5415,6 +5462,12 @@ draft = "machine"
 [msg.2ded4190b2f07659]
 src = "Replace in place"
 tgt = "Замінити на місці"
+draft = "machine"
+
+[msg.2df497574c95bc6f]
+ctx = "network tool"
+src = "Packet capture"
+tgt = "Захоплення пакетів"
 draft = "machine"
 
 [msg.2df72a550337db48]
@@ -5929,6 +5982,11 @@ src = "Receive (confirm)"
 tgt = "Отримати (підтвердити)"
 draft = "machine"
 
+[msg.32ecdee518bb70eb]
+src = "The capture ended by itself: the program or the connection stopped. The file has everything up to then."
+tgt = "Захоплення закінчилося саме: зупинилася програма або з’єднання. У файлі все, що було до того."
+draft = "machine"
+
 [msg.32ee3f1efc332d75]
 src = "baud rate"
 tgt = "швидкість передавання (бод)"
@@ -6162,6 +6220,11 @@ draft = "machine"
 [msg.355cbd71f6a85c3f]
 src = "Unlock {key} to sign in. The passphrase never leaves this computer."
 tgt = "Розблокуйте {key}, щоб увійти. Парольна фраза ніколи не залишає цей комп’ютер."
+draft = "machine"
+
+[msg.355e0b2a1dd98a9c]
+src = "empty: everything. Example: host 192.0.2.1 and port 53"
+tgt = "порожньо: усе. Приклад: host 192.0.2.1 and port 53"
 draft = "machine"
 
 [msg.356137ddb5407958]
@@ -6691,6 +6754,11 @@ src = "Require TLS"
 tgt = "Вимагати TLS"
 draft = "machine"
 
+[msg.39b20d48fc4d8643]
+src = "Your user may not capture packets. Add it to the group “wireshark” and sign in again (Debian: first dpkg-reconfigure wireshark-common). MyXterm doesn't ask for more rights by itself."
+tgt = "Вашому користувачу не можна захоплювати пакети. Додайте його до групи «wireshark» і ввійдіть у систему знову (Debian: спочатку dpkg-reconfigure wireshark-common). MyXterm сам не просить додаткових прав."
+draft = "machine"
+
 [msg.39b2653f029ef6f1]
 src = "Open this workspace when MyXterm starts, instead of the last session"
 tgt = "Відкривати цю робочу область під час запуску MyXterm замість останнього сеансу"
@@ -6721,6 +6789,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Stop sharing folders"
 tgt = "Закрити доступ до папок"
+draft = "machine"
+
+[msg.3a00ce4fb73e243e]
+src = "Not even sudo may capture packets on this host."
+tgt = "На цьому хості захоплювати пакети не може навіть sudo."
 draft = "machine"
 
 [msg.3a1ed5d3caad0a1e]
@@ -7901,6 +7974,12 @@ src = "Font size"
 tgt = "Розмір шрифту"
 draft = "machine"
 
+[msg.43d8a731979b680e]
+ctx = "network tools form"
+src = "Filter"
+tgt = "Фільтр"
+draft = "machine"
+
 [msg.43db4fc28508e77c]
 src = "No records yet."
 tgt = "Записів поки немає."
@@ -8601,6 +8680,11 @@ src = "no SSH agent, key file or saved password"
 tgt = "немає агента SSH, файлу ключа чи збереженого пароля"
 draft = "machine"
 
+[msg.4921ec469fe96f82]
+src = "Use sudo there (only without a password)"
+tgt = "Використовувати там sudo (лише без пароля)"
+draft = "machine"
+
 [msg.492751bb08af08b4]
 src = "Classic VGA colours"
 tgt = "Класичні кольори VGA"
@@ -9070,6 +9154,11 @@ src = "keyboard and Windows key captured · {chord} releases"
 tgt = "клавіатуру та клавішу Windows захоплено · {chord} — відпустити"
 draft = "machine"
 
+[msg.4cd720897559f911]
+src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it; don't save it in a folder that is synced to a cloud. Capture only where you are allowed to."
+tgt = "У файлі все, що йде мережею, разом із паролями незашифрованих входів. Прочитати його може лише ваш користувач; не зберігайте його в теці, яка синхронізується з хмарою. Захоплюйте лише там, де вам дозволено."
+draft = "machine"
+
 [msg.4cd972539f9b5d4b]
 src = "This tab is not connected: press Connect first, then split it."
 tgt = "Ця вкладка не підключена: спершу натисніть «Підключитися», потім розділіть її."
@@ -9156,6 +9245,11 @@ draft = "machine"
 ctx = "toast action"
 src = "Not now"
 tgt = "Не зараз"
+draft = "machine"
+
+[msg.4dbc5e1698db6c1d]
+src = "Your user on this host may not capture packets. Switch on sudo below if it works without a password for you, or let the host's administrator run: setcap cap_net_raw,cap_net_admin+eip /usr/sbin/tcpdump"
+tgt = "Вашому користувачу на цьому хості не можна захоплювати пакети. Увімкніть нижче sudo, якщо він працює у вас без пароля, або попросіть адміністратора хоста виконати: setcap cap_net_raw,cap_net_admin+eip /usr/sbin/tcpdump"
 draft = "machine"
 
 [msg.4dc25114bd760032]
@@ -10268,6 +10362,12 @@ src = "Multi-input will be ready, not on: press Start once each host is signed i
 tgt = "Групове введення буде готове, але не ввімкнене: натисніть «Старт», коли кожен хост увійде в систему."
 draft = "machine"
 
+[msg.56ed52a32140770c]
+ctx = "packet capture"
+src = "This computer"
+tgt = "Цей комп’ютер"
+draft = "machine"
+
 [msg.56f05756d12f9a75]
 ctx = "card button"
 src = "Connect"
@@ -10700,6 +10800,11 @@ src = "Odd"
 tgt = "Непарна"
 draft = "machine"
 
+[msg.5a9db283425ba1db]
+src = "Choose a host with an open SSH tab first."
+tgt = "Спочатку виберіть хост із відкритою вкладкою SSH."
+draft = "machine"
+
 [msg.5ab775b68139d0c6]
 src = "e.g. DC-East/Firewalls   (empty = top level)"
 tgt = "наприклад, DC-East/Firewalls   (порожньо = верхній рівень)"
@@ -11076,6 +11181,11 @@ src = "until {until}"
 tgt = "до {until}"
 draft = "machine"
 
+[msg.5e92f2d9c5116df8]
+src = "Delete this file for good? It doesn't go to the trash."
+tgt = "Видалити цей файл назавжди? До кошика він не потрапить."
+draft = "machine"
+
 [msg.5e9e0730d2167b8c]
 src = "Always"
 tgt = "Завжди"
@@ -11331,6 +11441,11 @@ draft = "machine"
 [msg.60c25a364350cee0]
 src = 'Copied the address of "{name}".'
 tgt = "Адресу «{name}» скопійовано."
+draft = "machine"
+
+[msg.60cbca9900cb48fe]
+src = "Neither tcpdump nor Wireshark's dumpcap is on this computer. Install one of them."
+tgt = "На цьому комп’ютері немає ні tcpdump, ні dumpcap із Wireshark. Установіть щось одне."
 draft = "machine"
 
 [msg.60ce23e9d74e90be]
@@ -12122,6 +12237,11 @@ src = "Sign in"
 tgt = "Увійти"
 draft = "machine"
 
+[msg.67776447b41062a9]
+src = "Delete the file"
+tgt = "Видалити файл"
+draft = "machine"
+
 [msg.67863c350b736bc5]
 src = "Name of the snippet"
 tgt = "Назва сніпета"
@@ -12312,6 +12432,11 @@ src_other = "Saved {n} lines from {label} to {place}."
 tgt_one = "Збережено {n} рядок із {label} до {place}."
 tgt_few = "Збережено {n} рядки з {label} до {place}."
 tgt_many = "Збережено {n} рядків із {label} до {place}."
+draft = "machine"
+
+[msg.6929a6dcf29abc5e]
+src = "macOS lets only administrators capture packets. Wireshark's installer has “ChmodBPF”, which allows it for your user. MyXterm doesn't ask for more rights by itself."
+tgt = "macOS дозволяє захоплювати пакети лише адміністраторам. В інсталяторі Wireshark є «ChmodBPF», він дозволить це вашому користувачу. MyXterm сам не просить додаткових прав."
 draft = "machine"
 
 [msg.69318a33e2ae880b]
@@ -12594,6 +12719,11 @@ src = "Select SSH sessions in the sidebar (⌘/Ctrl-click, Shift-click, a folder
 tgt = "Виберіть сеанси SSH на бічній панелі (⌘/Ctrl-клацання, Shift-клацання, папка) або додайте їх нижче."
 draft = "machine"
 
+[msg.6c34c98ced7b407e]
+src = "The capture is starting…"
+tgt = "Захоплення запускається…"
+draft = "machine"
+
 [msg.6c372171bd8a70b0]
 src = "Save"
 tgt = "Зберегти"
@@ -12602,6 +12732,11 @@ draft = "machine"
 [msg.6c3e1db4b38efd88]
 src = "Nothing ran, and repeating ended: {path} changed."
 tgt = "Нічого не запущено, повторення припинено: {path} змінився."
+draft = "machine"
+
+[msg.6c3e28b46d050872]
+src = "Open in Wireshark"
+tgt = "Відкрити у Wireshark"
 draft = "machine"
 
 [msg.6c42da95ddd166f3]
@@ -13256,6 +13391,12 @@ src = "Security issues: SECURITY.md (private advisories). Third-party licences: 
 tgt = "Проблеми безпеки: SECURITY.md (приватні повідомлення про вразливості). Ліцензії третіх сторін: THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1; russh, Apache-2.0, змінена копія в third_party/russh)."
 draft = "machine"
 
+[msg.71df328de1291f7d]
+ctx = "a time, or a size"
+src = "or"
+tgt = "або"
+draft = "machine"
+
 [msg.71e1d7f7ee8c68fe]
 src = "Ask for credentials on connect"
 tgt = "Запитувати облікові дані під час підключення"
@@ -13321,6 +13462,11 @@ draft = "machine"
 [msg.729c99b7aa4e8dbc]
 src = "Passphrase of the sync folder"
 tgt = "Парольна фраза папки синхронізації"
+draft = "machine"
+
+[msg.729f899bbccfd81f]
+src = "Stopped: the file has the chosen size."
+tgt = "Зупинено: файл досяг вибраного розміру."
 draft = "machine"
 
 [msg.72ac2ad88907c4d8]
@@ -14346,6 +14492,11 @@ src = "Changed by the remote computer so far: {created} created, {changed} chang
 tgt = "Змінено віддаленим комп’ютером: створено {created}, змінено {changed}, перейменовано {renamed}, видалено {deleted}."
 draft = "machine"
 
+[msg.7ae7af9fbccd225b]
+src = "{n} min"
+tgt = "{n} хв"
+draft = "machine"
+
 [msg.7b0154142b956de4]
 ctx = "session menu"
 src = "Rename"
@@ -14644,6 +14795,11 @@ src_other = "{n} sessions added"
 tgt_one = "{n} сеанс додано"
 tgt_few = "{n} сеанси додано"
 tgt_many = "{n} сеансів додано"
+draft = "machine"
+
+[msg.7d4e913fedc3acff]
+src = "Yes, delete"
+tgt = "Так, видалити"
 draft = "machine"
 
 [msg.7d4f971803af9542]
@@ -15611,6 +15767,11 @@ draft = "machine"
 ctx = "why a backup was made"
 src = "Before an import"
 tgt = "Перед імпортом"
+draft = "machine"
+
+[msg.85daac0b99602bb9]
+src = "The capture broke off: {m}. The file has the packets up to then."
+tgt = "Захоплення перервалося: {m}. У файлі пакети до цього моменту."
 draft = "machine"
 
 [msg.85dc7f9c970f603b]
@@ -16677,6 +16838,11 @@ src = "Backup history"
 tgt = "Історія резервних копій"
 draft = "machine"
 
+[msg.9058818ac765a92a]
+src = "The filter wasn't understood: {text}"
+tgt = "Фільтр не зрозуміло: {text}"
+draft = "machine"
+
 [msg.906062cb64131b21]
 src = "Waiting for quiet: you are told once, when output came and then none for {n} s"
 tgt = "Очікування тиші: вас повідомлять один раз, коли після виводу його не буде {n} с"
@@ -17477,6 +17643,11 @@ draft = "machine"
 [msg.9675be01ccb68ae0]
 src = "“{program}” is a batch file. Windows reads the arguments of a batch file as commands, and a host name could then run something. Use a program, or a script with its interpreter: powershell -File script.ps1"
 tgt = "«{program}» — пакетний файл. Windows читає аргументи пакетного файлу як команди, і ім’я хоста могло б щось запустити. Вкажіть програму або скрипт разом з його інтерпретатором: powershell -File script.ps1"
+draft = "machine"
+
+[msg.967ede9c9e84c294]
+src = "Couldn't delete {path}: {e}"
+tgt = "Не вдалося видалити {path}: {e}"
 draft = "machine"
 
 [msg.968a0d969e5888d0]
@@ -19051,6 +19222,11 @@ src = "MyXterm checks GitHub for new versions at launch and once a day."
 tgt = "MyXterm перевіряє GitHub на наявність нових версій під час запуску й раз на добу."
 draft = "machine"
 
+[msg.a4bcabf0f72dbb87]
+src = "This host doesn't say which connection is MyXterm's own, so it can't be left out. Enter a filter, such as: not port 22"
+tgt = "Цей хост не повідомляє, який сеанс належить MyXterm, тому виключити його не можна. Введіть фільтр, наприклад: not port 22"
+draft = "machine"
+
 [msg.a4c00396a4deb15b]
 src = "Type the folder on the device to upload into (for example /tmp or flash:)."
 tgt = "Введіть папку на пристрої, у яку вивантажувати (наприклад, /tmp або flash:)."
@@ -19451,6 +19627,11 @@ draft = "machine"
 [msg.a74dba490568be63]
 src = "Move divider down"
 tgt = "Пересунути роздільник вниз"
+draft = "machine"
+
+[msg.a75d67808f691a17]
+src = "There is no network card with this name. “List cards” shows them."
+tgt = "Мережевої карти з таким іменем немає. Їх покаже «Список карт»."
 draft = "machine"
 
 [msg.a76b6bfba67f647f]
@@ -20404,6 +20585,11 @@ src = "Not accepted: repeating is not allowed for this host."
 tgt = "Не прийнято: повтор для цього хоста не дозволено."
 draft = "machine"
 
+[msg.af6d3788b0af1b53]
+src = "Nothing is recorded until you press Start and choose a file."
+tgt = "Доки ви не натиснете «Запустити» й не виберете файл, нічого не записується."
+draft = "machine"
+
 [msg.af7326140d55bc80]
 src = "If you trust it, your sign-in goes there, and whoever runs it can try to guess the password from it. A gateway normally has a public certificate, so doubt an unknown one more than a computer's. Compare the fingerprint with the one the gateway's administrator sees."
 tgt = "Якщо ви йому довіритеся, дані входу підуть туди, і власник цього шлюзу зможе спробувати підібрати за ними пароль. Шлюз зазвичай має публічний сертифікат, тому невідомий має викликати більше сумнівів, ніж у комп’ютера. Порівняйте відбиток із тим, який бачить адміністратор шлюзу."
@@ -20792,6 +20978,11 @@ tgt_few = "{n} мітки середовища"
 tgt_many = "{n} міток середовища"
 draft = "machine"
 
+[msg.b2bf678c13040511]
+src = "Capture on PROD…"
+tgt = "Захопити на PROD…"
+draft = "machine"
+
 [msg.b2c076737372eb98]
 src = "Termius and other lists: save them as a CSV table."
 tgt = "Termius та інші списки: збережіть їх як таблицю CSV."
@@ -20898,6 +21089,11 @@ src_other = "{n} of {total} selected"
 tgt_one = "Виділено {n} з {total}"
 tgt_few = "Виділено {n} з {total}"
 tgt_many = "Виділено {n} з {total}"
+draft = "machine"
+
+[msg.b3c88a2334e41c42]
+src = "Only the first 128 bytes of each packet"
+tgt = "Лише перші 128 байтів кожного пакета"
 draft = "machine"
 
 [msg.b3ca3d26b7706409]
@@ -21174,6 +21370,11 @@ src = "Files"
 tgt = "Файли"
 draft = "machine"
 
+[msg.b5976f82e62b409c]
+src = "There is no tcpdump on this host. Install the package “tcpdump” there."
+tgt = "На цьому хості немає tcpdump. Установіть там пакет «tcpdump»."
+draft = "machine"
+
 [msg.b59811145d04390b]
 ctx = "notifications"
 src = "Clear all"
@@ -21206,6 +21407,12 @@ draft = "machine"
 [msg.b5d6b5a2fc5827cc]
 src = "This server's certificate was trusted until now. {address} now presents one that this computer doesn't trust, so MyXterm stopped the connection and sent nothing more."
 tgt = "Досі сертифікат цього сервера був довіреним. Тепер {address} надає сертифікат, якому цей комп’ютер не довіряє; MyXterm зупинив підключення й більше нічого не надіслав."
+draft = "machine"
+
+[msg.b5d9c27e01fbee34]
+ctx = "network tools form"
+src = "Network card"
+tgt = "Мережева карта"
 draft = "machine"
 
 [msg.b5e84a296d5ec193]
@@ -21737,6 +21944,11 @@ draft = "machine"
 ctx = "session icon"
 src = "Power (UPS, PDU)"
 tgt = "Живлення (ДБЖ, PDU)"
+draft = "machine"
+
+[msg.bb0daf11d72bab0c]
+src = "Windows doesn't let your user capture packets: Npcap was installed for administrators only. Install it again without that choice."
+tgt = "Windows не дає вашому користувачу захоплювати пакети: Npcap установлено лише для адміністраторів. Установіть його знову без цього вибору."
 draft = "machine"
 
 [msg.bb0e399bda5e0835]
@@ -27625,6 +27837,14 @@ src = "While typing"
 tgt = "Під час введення"
 draft = "machine"
 
+[msg.ea174f3ae8163ea6]
+src_one = "{n} packet, {size}"
+src_other = "{n} packets, {size}"
+tgt_one = "{n} пакет, {size}"
+tgt_few = "{n} пакети, {size}"
+tgt_many = "{n} пакетів, {size}"
+draft = "machine"
+
 [msg.ea33b970a0a81057]
 ctx = "session field"
 src = "Cursor colour"
@@ -28093,6 +28313,11 @@ src = "AI agents are off. Turn them on in Settings › AI agents."
 tgt = "ШІ-агенти вимкнені. Увімкніть їх у Налаштування › ШІ-агенти."
 draft = "machine"
 
+[msg.edf0dbd4aca548a1]
+src = "sudo on this host wants a password, doesn't allow tcpdump, or wouldn't let MyXterm end it again. Nothing was started. An administrator can allow tcpdump there without a password, and kill if that isn't enough."
+tgt = "sudo на цьому хості вимагає пароль, не дозволяє tcpdump або не дав би MyXterm його завершити. Нічого не запущено. Адміністратор може дозволити там tcpdump без пароля, а якщо цього замало, то й kill."
+draft = "machine"
+
 [msg.edfddc3a7c5f1e4f]
 src = "defaults to user@host"
 tgt = "типово user@host"
@@ -28109,6 +28334,11 @@ src_other = "Saved {n} lines from {label} to {place} (a full-screen program was 
 tgt_one = "Збережено {n} рядок із {label} до {place} (показувалася повноекранна програма: збережено лише її екран)."
 tgt_few = "Збережено {n} рядки з {label} до {place} (показувалася повноекранна програма: збережено лише її екран)."
 tgt_many = "Збережено {n} рядків із {label} до {place} (показувалася повноекранна програма: збережено лише її екран)."
+draft = "machine"
+
+[msg.ee0d4550692d9b85]
+src = "The capture ended without saying why."
+tgt = "Захоплення закінчилося без пояснення причини."
 draft = "machine"
 
 [msg.ee35e5556cd93acc]
@@ -28584,6 +28814,11 @@ draft = "machine"
 [msg.f2142839f15c2dcf]
 src = "Type its name to go on: {name}"
 tgt = "Щоб продовжити, введіть ім’я: {name}"
+draft = "machine"
+
+[msg.f2270bd0f94b28da]
+src = "Wireshark didn't start: {m}"
+tgt = "Wireshark не запустився: {m}"
 draft = "machine"
 
 [msg.f250ff78e079d489]
@@ -29134,6 +29369,11 @@ src = "the proxy signs in with a stored password"
 tgt = "проксі входить за збереженим паролем"
 draft = "machine"
 
+[msg.f664097ba060ae9e]
+src = "A host is offered while an SSH tab to it is open. Routers, switches and Windows servers are left out: they have no shell that could run tcpdump."
+tgt = "Хост пропонується, доки відкрита вкладка SSH із ним. Маршрутизаторів, комутаторів і серверів Windows тут немає: у них немає оболонки, яка запустила б tcpdump."
+draft = "machine"
+
 [msg.f66b56e5d407a0be]
 src_one = "Close “{name}” and {n} other host ({env})?"
 src_other = "Close “{name}” and {n} other hosts ({env})?"
@@ -29323,6 +29563,11 @@ draft = "machine"
 [msg.f7e8a175d6a2f46a]
 src = "Couldn't open the start folder {folder}: {why}. This is the folder the server opened."
 tgt = "Не вдалося відкрити початкову папку {folder}: {why}. Це папка, яку відкрив сервер."
+draft = "machine"
+
+[msg.f7f894ea8dce4287]
+src = "{host} is PROD. This starts a program there. Press once more to go on."
+tgt = "{host} — це PROD. Там запуститься програма. Натисніть ще раз, щоб продовжити."
 draft = "machine"
 
 [msg.f8057c160c10dbc1]
@@ -29701,6 +29946,11 @@ draft = "machine"
 [msg.fae6e906ba7253c7]
 src = "Open a terminal here (new pane on this host, in the selected or current folder)"
 tgt = "Відкрити тут термінал (нова панель на цьому хості, у вибраній або поточній папці)"
+draft = "machine"
+
+[msg.faeb8a664cefefc1]
+src = "Start…"
+tgt = "Запустити…"
 draft = "machine"
 
 [msg.faf6958159147eee]

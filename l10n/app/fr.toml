@@ -405,6 +405,12 @@ src = "Data"
 tgt = "Données"
 draft = "machine"
 
+[msg.036f60a912bf2dfa]
+ctx = "network tools form"
+src = "File"
+tgt = "Fichier"
+draft = "machine"
+
 [msg.0373029e4ab4383e]
 src = "sudo on {host} ran the program, but not as root. Nothing was opened."
 tgt = "sudo sur {host} a lancé le programme, mais pas en tant que root. Rien n’a été ouvert."
@@ -1223,6 +1229,16 @@ src = "sudo on {host} didn't take the password."
 tgt = "sudo sur {host} n’a pas accepté le mot de passe."
 draft = "machine"
 
+[msg.09f08845bde9df75]
+src = "MyXterm didn't see the program end. It may still be listening; where it ran, this shows it: pgrep -l tcpdump"
+tgt = "MyXterm n’a pas vu le programme se terminer. Il écoute peut-être encore ; là où il tournait, ceci le montre : pgrep -l tcpdump"
+draft = "machine"
+
+[msg.09f13e1c1396eeeb]
+src = "Show the file"
+tgt = "Afficher le fichier"
+draft = "machine"
+
 [msg.0a080bd571b3112e]
 src = "connect timeout must be 1–3600 seconds"
 tgt = "le délai de connexion doit être compris entre 1 et 3600 secondes"
@@ -1897,6 +1913,11 @@ src = "Ping"
 tgt = "Ping"
 draft = "machine"
 
+[msg.10f6ae8ab80b1658]
+src = "The connection of this tab has ended. Connect it again and choose the host once more."
+tgt = "La connexion de cet onglet est terminée. Reconnectez-le et choisissez l’hôte à nouveau."
+draft = "machine"
+
 [msg.1107457608e625ab]
 src = "Selected monitors"
 tgt = "Écrans sélectionnés"
@@ -2428,6 +2449,11 @@ src = "Enter: disconnect and close this tab"
 tgt = "Enter : déconnecter et fermer cet onglet"
 draft = "machine"
 
+[msg.154208aa52fd7d1a]
+src = "The capture didn't work: {m}"
+tgt = "La capture n’a pas fonctionné : {m}"
+draft = "machine"
+
 [msg.154c509bd3fc599f]
 src = "Open folders in MyXterm"
 tgt = "Ouvrir des dossiers dans MyXterm"
@@ -2700,6 +2726,11 @@ draft = "machine"
 [msg.179f6b41b91d3b43]
 src = "no such folder"
 tgt = "dossier introuvable"
+draft = "machine"
+
+[msg.17ad6f0ab7a4e687]
+src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Save it where only you can read it, not in a folder that is synced to a cloud. Capture only where you are allowed to."
+tgt = "Le fichier contient tout ce qui passe sur le câble, y compris les mots de passe des connexions non chiffrées. Enregistrez-le là où vous seul pouvez le lire, pas dans un dossier synchronisé avec un cloud. Ne capturez que là où vous en avez le droit."
 draft = "machine"
 
 [msg.17ae156f0ad5f8f4]
@@ -3115,6 +3146,12 @@ draft = "machine"
 ctx = "protocol error"
 src = "{e}. The connection was closed."
 tgt = "{e}. La connexion a été fermée."
+draft = "machine"
+
+[msg.1b81ef9caba81a97]
+ctx = "network tools form"
+src = "Where"
+tgt = "Où"
 draft = "machine"
 
 [msg.1b894b0d51b45ba9]
@@ -3851,6 +3888,11 @@ draft = "machine"
 [msg.214d6955ab6afa56]
 src = "Stopped: it took too long. What was found so far:"
 tgt = "Arrêté : cela a pris trop de temps. Trouvé jusqu’ici :"
+draft = "machine"
+
+[msg.215210ccccf1da0a]
+src = "List cards"
+tgt = "Lister les cartes"
 draft = "machine"
 
 [msg.21562b6848f1ac4a]
@@ -5355,6 +5397,11 @@ src = "unsaved host: never connects in bulk"
 tgt = "hôte non enregistré : ne se connecte jamais en masse"
 draft = "machine"
 
+[msg.2d8aeb01a8ba36f2]
+src = "Wireshark isn't installed on this computer. Install it from wireshark.org together with Npcap, which its installer offers."
+tgt = "Wireshark n’est pas installé sur cet ordinateur. Installez-le depuis wireshark.org avec Npcap, que son installateur propose."
+draft = "machine"
+
 [msg.2d8d634f2976b714]
 src = "Sessions will be closed, not suspended. They reopen as cold tabs; nothing reconnects by itself."
 tgt = "Les sessions seront fermées, pas suspendues. Elles se rouvrent en onglets à froid ; rien ne se reconnecte tout seul."
@@ -5415,6 +5462,12 @@ draft = "machine"
 [msg.2ded4190b2f07659]
 src = "Replace in place"
 tgt = "Remplacer sur place"
+draft = "machine"
+
+[msg.2df497574c95bc6f]
+ctx = "network tool"
+src = "Packet capture"
+tgt = "Capture de paquets"
 draft = "machine"
 
 [msg.2df72a550337db48]
@@ -5929,6 +5982,11 @@ src = "Receive (confirm)"
 tgt = "Recevoir (confirmer)"
 draft = "machine"
 
+[msg.32ecdee518bb70eb]
+src = "The capture ended by itself: the program or the connection stopped. The file has everything up to then."
+tgt = "La capture s’est terminée d’elle-même : le programme ou la connexion s’est arrêté. Le fichier contient tout jusque-là."
+draft = "machine"
+
 [msg.32ee3f1efc332d75]
 src = "baud rate"
 tgt = "débit en bauds"
@@ -6162,6 +6220,11 @@ draft = "machine"
 [msg.355cbd71f6a85c3f]
 src = "Unlock {key} to sign in. The passphrase never leaves this computer."
 tgt = "Déverrouillez {key} pour vous connecter. La phrase secrète ne quitte jamais cet ordinateur."
+draft = "machine"
+
+[msg.355e0b2a1dd98a9c]
+src = "empty: everything. Example: host 192.0.2.1 and port 53"
+tgt = "vide : tout. Exemple : host 192.0.2.1 and port 53"
 draft = "machine"
 
 [msg.356137ddb5407958]
@@ -6691,6 +6754,11 @@ src = "Require TLS"
 tgt = "Exiger TLS"
 draft = "machine"
 
+[msg.39b20d48fc4d8643]
+src = "Your user may not capture packets. Add it to the group “wireshark” and sign in again (Debian: first dpkg-reconfigure wireshark-common). MyXterm doesn't ask for more rights by itself."
+tgt = "Votre utilisateur ne peut pas capturer de paquets. Ajoutez-le au groupe « wireshark » et reconnectez-vous (Debian : d’abord dpkg-reconfigure wireshark-common). MyXterm ne demande pas plus de droits de lui-même."
+draft = "machine"
+
 [msg.39b2653f029ef6f1]
 src = "Open this workspace when MyXterm starts, instead of the last session"
 tgt = "Ouvrir cet espace de travail au démarrage de MyXterm, au lieu de la dernière session"
@@ -6721,6 +6789,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Stop sharing folders"
 tgt = "Arrêter le partage"
+draft = "machine"
+
+[msg.3a00ce4fb73e243e]
+src = "Not even sudo may capture packets on this host."
+tgt = "Même sudo ne peut pas capturer de paquets sur cet hôte."
 draft = "machine"
 
 [msg.3a1ed5d3caad0a1e]
@@ -7901,6 +7974,12 @@ src = "Font size"
 tgt = "Taille de police"
 draft = "machine"
 
+[msg.43d8a731979b680e]
+ctx = "network tools form"
+src = "Filter"
+tgt = "Filtre"
+draft = "machine"
+
 [msg.43db4fc28508e77c]
 src = "No records yet."
 tgt = "Aucun enregistrement pour l’instant."
@@ -8601,6 +8680,11 @@ src = "no SSH agent, key file or saved password"
 tgt = "aucun agent SSH, fichier de clé ni mot de passe enregistré"
 draft = "machine"
 
+[msg.4921ec469fe96f82]
+src = "Use sudo there (only without a password)"
+tgt = "Y utiliser sudo (seulement sans mot de passe)"
+draft = "machine"
+
 [msg.492751bb08af08b4]
 src = "Classic VGA colours"
 tgt = "Couleurs VGA classiques"
@@ -9070,6 +9154,11 @@ src = "keyboard and Windows key captured · {chord} releases"
 tgt = "clavier et touche Windows capturés · {chord} libère"
 draft = "machine"
 
+[msg.4cd720897559f911]
+src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it; don't save it in a folder that is synced to a cloud. Capture only where you are allowed to."
+tgt = "Le fichier contient tout ce qui passe sur le câble, y compris les mots de passe des connexions non chiffrées. Seul votre utilisateur peut le lire ; ne l’enregistrez pas dans un dossier synchronisé avec un cloud. Ne capturez que là où vous en avez le droit."
+draft = "machine"
+
 [msg.4cd972539f9b5d4b]
 src = "This tab is not connected: press Connect first, then split it."
 tgt = "Cet onglet n’est pas connecté : appuyez d’abord sur « Connecter », puis fractionnez-le."
@@ -9156,6 +9245,11 @@ draft = "machine"
 ctx = "toast action"
 src = "Not now"
 tgt = "Pas maintenant"
+draft = "machine"
+
+[msg.4dbc5e1698db6c1d]
+src = "Your user on this host may not capture packets. Switch on sudo below if it works without a password for you, or let the host's administrator run: setcap cap_net_raw,cap_net_admin+eip /usr/sbin/tcpdump"
+tgt = "Votre utilisateur ne peut pas capturer de paquets sur cet hôte. Activez sudo ci-dessous s’il fonctionne sans mot de passe pour vous, ou demandez à l’administrateur de l’hôte d’exécuter : setcap cap_net_raw,cap_net_admin+eip /usr/sbin/tcpdump"
 draft = "machine"
 
 [msg.4dc25114bd760032]
@@ -10268,6 +10362,12 @@ src = "Multi-input will be ready, not on: press Start once each host is signed i
 tgt = "La saisie multiple sera prête, pas active : appuyez sur Démarrer une fois chaque hôte connecté."
 draft = "machine"
 
+[msg.56ed52a32140770c]
+ctx = "packet capture"
+src = "This computer"
+tgt = "Cet ordinateur"
+draft = "machine"
+
 [msg.56f05756d12f9a75]
 ctx = "card button"
 src = "Connect"
@@ -10700,6 +10800,11 @@ src = "Odd"
 tgt = "Impaire"
 draft = "machine"
 
+[msg.5a9db283425ba1db]
+src = "Choose a host with an open SSH tab first."
+tgt = "Choisissez d’abord un hôte dont un onglet SSH est ouvert."
+draft = "machine"
+
 [msg.5ab775b68139d0c6]
 src = "e.g. DC-East/Firewalls   (empty = top level)"
 tgt = "p. ex. DC-East/Firewalls   (vide = premier niveau)"
@@ -11076,6 +11181,11 @@ src = "until {until}"
 tgt = "jusqu’à {until}"
 draft = "machine"
 
+[msg.5e92f2d9c5116df8]
+src = "Delete this file for good? It doesn't go to the trash."
+tgt = "Supprimer définitivement ce fichier ? Il ne va pas dans la corbeille."
+draft = "machine"
+
 [msg.5e9e0730d2167b8c]
 src = "Always"
 tgt = "Toujours"
@@ -11331,6 +11441,11 @@ draft = "machine"
 [msg.60c25a364350cee0]
 src = 'Copied the address of "{name}".'
 tgt = "Adresse de « {name} » copiée."
+draft = "machine"
+
+[msg.60cbca9900cb48fe]
+src = "Neither tcpdump nor Wireshark's dumpcap is on this computer. Install one of them."
+tgt = "Il n’y a ni tcpdump ni dumpcap de Wireshark sur cet ordinateur. Installez l’un des deux."
 draft = "machine"
 
 [msg.60ce23e9d74e90be]
@@ -12122,6 +12237,11 @@ src = "Sign in"
 tgt = "Se connecter"
 draft = "machine"
 
+[msg.67776447b41062a9]
+src = "Delete the file"
+tgt = "Supprimer le fichier"
+draft = "machine"
+
 [msg.67863c350b736bc5]
 src = "Name of the snippet"
 tgt = "Nom du snippet"
@@ -12312,6 +12432,11 @@ src_other = "Saved {n} lines from {label} to {place}."
 tgt_one = "{n} ligne de {label} enregistrée dans {place}."
 tgt_many = "{n} lignes de {label} enregistrées dans {place}."
 tgt_other = "{n} lignes de {label} enregistrées dans {place}."
+draft = "machine"
+
+[msg.6929a6dcf29abc5e]
+src = "macOS lets only administrators capture packets. Wireshark's installer has “ChmodBPF”, which allows it for your user. MyXterm doesn't ask for more rights by itself."
+tgt = "macOS ne laisse que les administrateurs capturer des paquets. L’installateur de Wireshark contient « ChmodBPF », qui l’autorise pour votre utilisateur. MyXterm ne demande pas plus de droits de lui-même."
 draft = "machine"
 
 [msg.69318a33e2ae880b]
@@ -12594,6 +12719,11 @@ src = "Select SSH sessions in the sidebar (⌘/Ctrl-click, Shift-click, a folder
 tgt = "Sélectionnez des sessions SSH dans la barre latérale (⌘/Ctrl-clic, Shift-clic, un dossier) ou ajoutez-les ci-dessous."
 draft = "machine"
 
+[msg.6c34c98ced7b407e]
+src = "The capture is starting…"
+tgt = "La capture démarre…"
+draft = "machine"
+
 [msg.6c372171bd8a70b0]
 src = "Save"
 tgt = "Enregistrer"
@@ -12602,6 +12732,11 @@ draft = "machine"
 [msg.6c3e1db4b38efd88]
 src = "Nothing ran, and repeating ended: {path} changed."
 tgt = "Rien n’a été exécuté et la répétition est terminée : {path} a changé."
+draft = "machine"
+
+[msg.6c3e28b46d050872]
+src = "Open in Wireshark"
+tgt = "Ouvrir dans Wireshark"
 draft = "machine"
 
 [msg.6c42da95ddd166f3]
@@ -13256,6 +13391,12 @@ src = "Security issues: SECURITY.md (private advisories). Third-party licences: 
 tgt = "Problèmes de sécurité : SECURITY.md (avis privés). Licences tierces : THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1 ; russh, Apache-2.0, copie modifiée dans third_party/russh)."
 draft = "machine"
 
+[msg.71df328de1291f7d]
+ctx = "a time, or a size"
+src = "or"
+tgt = "ou"
+draft = "machine"
+
 [msg.71e1d7f7ee8c68fe]
 src = "Ask for credentials on connect"
 tgt = "Demander les identifiants à la connexion"
@@ -13321,6 +13462,11 @@ draft = "machine"
 [msg.729c99b7aa4e8dbc]
 src = "Passphrase of the sync folder"
 tgt = "Phrase secrète du dossier de synchronisation"
+draft = "machine"
+
+[msg.729f899bbccfd81f]
+src = "Stopped: the file has the chosen size."
+tgt = "Arrêté : le fichier a atteint la taille choisie."
 draft = "machine"
 
 [msg.72ac2ad88907c4d8]
@@ -14346,6 +14492,11 @@ src = "Changed by the remote computer so far: {created} created, {changed} chang
 tgt = "Modifications de l’ordinateur distant jusqu’ici : {created} créés, {changed} modifiés, {renamed} renommés, {deleted} supprimés."
 draft = "machine"
 
+[msg.7ae7af9fbccd225b]
+src = "{n} min"
+tgt = "{n} min"
+draft = "machine"
+
 [msg.7b0154142b956de4]
 ctx = "session menu"
 src = "Rename"
@@ -14644,6 +14795,11 @@ src_other = "{n} sessions added"
 tgt_one = "{n} session ajoutée"
 tgt_many = "{n} sessions ajoutées"
 tgt_other = "{n} sessions ajoutées"
+draft = "machine"
+
+[msg.7d4e913fedc3acff]
+src = "Yes, delete"
+tgt = "Oui, supprimer"
 draft = "machine"
 
 [msg.7d4f971803af9542]
@@ -15611,6 +15767,11 @@ draft = "machine"
 ctx = "why a backup was made"
 src = "Before an import"
 tgt = "Avant une importation"
+draft = "machine"
+
+[msg.85daac0b99602bb9]
+src = "The capture broke off: {m}. The file has the packets up to then."
+tgt = "La capture s’est interrompue : {m}. Le fichier contient les paquets reçus jusque-là."
 draft = "machine"
 
 [msg.85dc7f9c970f603b]
@@ -16677,6 +16838,11 @@ src = "Backup history"
 tgt = "Historique des sauvegardes"
 draft = "machine"
 
+[msg.9058818ac765a92a]
+src = "The filter wasn't understood: {text}"
+tgt = "Le filtre n’a pas été compris : {text}"
+draft = "machine"
+
 [msg.906062cb64131b21]
 src = "Waiting for quiet: you are told once, when output came and then none for {n} s"
 tgt = "En attente du calme : vous êtes prévenu une fois, quand il y a eu une sortie puis plus rien pendant {n} s"
@@ -17477,6 +17643,11 @@ draft = "machine"
 [msg.9675be01ccb68ae0]
 src = "“{program}” is a batch file. Windows reads the arguments of a batch file as commands, and a host name could then run something. Use a program, or a script with its interpreter: powershell -File script.ps1"
 tgt = "« {program} » est un fichier batch. Windows lit les arguments d’un fichier batch comme des commandes, et un nom d’hôte pourrait alors exécuter quelque chose. Utilisez un programme, ou un script avec son interpréteur : powershell -File script.ps1"
+draft = "machine"
+
+[msg.967ede9c9e84c294]
+src = "Couldn't delete {path}: {e}"
+tgt = "Impossible de supprimer {path} : {e}"
 draft = "machine"
 
 [msg.968a0d969e5888d0]
@@ -19051,6 +19222,11 @@ src = "MyXterm checks GitHub for new versions at launch and once a day."
 tgt = "MyXterm vérifie GitHub à la recherche de nouvelles versions au lancement et une fois par jour."
 draft = "machine"
 
+[msg.a4bcabf0f72dbb87]
+src = "This host doesn't say which connection is MyXterm's own, so it can't be left out. Enter a filter, such as: not port 22"
+tgt = "Cet hôte n’indique pas quelle connexion est celle de MyXterm ; elle ne peut donc pas être exclue. Saisissez un filtre, par exemple : not port 22"
+draft = "machine"
+
 [msg.a4c00396a4deb15b]
 src = "Type the folder on the device to upload into (for example /tmp or flash:)."
 tgt = "Saisissez le dossier de l’appareil où téléverser (par exemple /tmp ou flash:)."
@@ -19451,6 +19627,11 @@ draft = "machine"
 [msg.a74dba490568be63]
 src = "Move divider down"
 tgt = "Descendre le séparateur"
+draft = "machine"
+
+[msg.a75d67808f691a17]
+src = "There is no network card with this name. “List cards” shows them."
+tgt = "Il n’y a pas de carte réseau de ce nom. « Lister les cartes » les affiche."
 draft = "machine"
 
 [msg.a76b6bfba67f647f]
@@ -20404,6 +20585,11 @@ src = "Not accepted: repeating is not allowed for this host."
 tgt = "Non accepté : la répétition n’est pas autorisée pour cet hôte."
 draft = "machine"
 
+[msg.af6d3788b0af1b53]
+src = "Nothing is recorded until you press Start and choose a file."
+tgt = "Rien n’est enregistré tant que vous n’appuyez pas sur Démarrer et ne choisissez pas un fichier."
+draft = "machine"
+
 [msg.af7326140d55bc80]
 src = "If you trust it, your sign-in goes there, and whoever runs it can try to guess the password from it. A gateway normally has a public certificate, so doubt an unknown one more than a computer's. Compare the fingerprint with the one the gateway's administrator sees."
 tgt = "Si vous lui faites confiance, votre connexion y est envoyée, et celui qui l’exploite peut essayer d’en deviner le mot de passe. Une passerelle a normalement un certificat public : méfiez-vous donc plus d’un certificat inconnu que de celui d’un ordinateur. Comparez l’empreinte avec celle que voit l’administrateur de la passerelle."
@@ -20792,6 +20978,11 @@ tgt_many = "{n} étiquettes d’environnement"
 tgt_other = "{n} étiquettes d’environnement"
 draft = "machine"
 
+[msg.b2bf678c13040511]
+src = "Capture on PROD…"
+tgt = "Capturer sur PROD…"
+draft = "machine"
+
 [msg.b2c076737372eb98]
 src = "Termius and other lists: save them as a CSV table."
 tgt = "Termius et autres listes : enregistrez-les en tableau CSV."
@@ -20898,6 +21089,11 @@ src_other = "{n} of {total} selected"
 tgt_one = "{n} sur {total} sélectionné"
 tgt_many = "{n} sur {total} sélectionnés"
 tgt_other = "{n} sur {total} sélectionnés"
+draft = "machine"
+
+[msg.b3c88a2334e41c42]
+src = "Only the first 128 bytes of each packet"
+tgt = "Seulement les 128 premiers octets de chaque paquet"
 draft = "machine"
 
 [msg.b3ca3d26b7706409]
@@ -21174,6 +21370,11 @@ src = "Files"
 tgt = "Fichiers"
 draft = "machine"
 
+[msg.b5976f82e62b409c]
+src = "There is no tcpdump on this host. Install the package “tcpdump” there."
+tgt = "Il n’y a pas de tcpdump sur cet hôte. Installez-y le paquet « tcpdump »."
+draft = "machine"
+
 [msg.b59811145d04390b]
 ctx = "notifications"
 src = "Clear all"
@@ -21206,6 +21407,12 @@ draft = "machine"
 [msg.b5d6b5a2fc5827cc]
 src = "This server's certificate was trusted until now. {address} now presents one that this computer doesn't trust, so MyXterm stopped the connection and sent nothing more."
 tgt = "Le certificat de ce serveur était approuvé jusqu’à présent. {address} en présente maintenant un auquel cet ordinateur ne fait pas confiance ; MyXterm a coupé la connexion et n’a plus rien envoyé."
+draft = "machine"
+
+[msg.b5d9c27e01fbee34]
+ctx = "network tools form"
+src = "Network card"
+tgt = "Carte réseau"
 draft = "machine"
 
 [msg.b5e84a296d5ec193]
@@ -21737,6 +21944,11 @@ draft = "machine"
 ctx = "session icon"
 src = "Power (UPS, PDU)"
 tgt = "Alimentation (onduleur, PDU)"
+draft = "machine"
+
+[msg.bb0daf11d72bab0c]
+src = "Windows doesn't let your user capture packets: Npcap was installed for administrators only. Install it again without that choice."
+tgt = "Windows ne laisse pas votre utilisateur capturer des paquets : Npcap a été installé pour les administrateurs seulement. Réinstallez-le sans cette option."
 draft = "machine"
 
 [msg.bb0e399bda5e0835]
@@ -27625,6 +27837,14 @@ src = "While typing"
 tgt = "Pendant la saisie"
 draft = "machine"
 
+[msg.ea174f3ae8163ea6]
+src_one = "{n} packet, {size}"
+src_other = "{n} packets, {size}"
+tgt_one = "{n} paquet, {size}"
+tgt_many = "{n} de paquets, {size}"
+tgt_other = "{n} paquets, {size}"
+draft = "machine"
+
 [msg.ea33b970a0a81057]
 ctx = "session field"
 src = "Cursor colour"
@@ -28093,6 +28313,11 @@ src = "AI agents are off. Turn them on in Settings › AI agents."
 tgt = "Les agents IA sont désactivés. Activez-les dans Réglages › Agents IA."
 draft = "machine"
 
+[msg.edf0dbd4aca548a1]
+src = "sudo on this host wants a password, doesn't allow tcpdump, or wouldn't let MyXterm end it again. Nothing was started. An administrator can allow tcpdump there without a password, and kill if that isn't enough."
+tgt = "Sur cet hôte, sudo demande un mot de passe, n’autorise pas tcpdump ou ne laisserait pas MyXterm y mettre fin. Rien n’a été lancé. Un administrateur peut y autoriser tcpdump sans mot de passe, et kill si cela ne suffit pas."
+draft = "machine"
+
 [msg.edfddc3a7c5f1e4f]
 src = "defaults to user@host"
 tgt = "user@host par défaut"
@@ -28109,6 +28334,11 @@ src_other = "Saved {n} lines from {label} to {place} (a full-screen program was 
 tgt_one = "{n} ligne de {label} enregistrée dans {place} (un programme plein écran était affiché : seul son écran a été enregistré)."
 tgt_many = "{n} lignes de {label} enregistrées dans {place} (un programme plein écran était affiché : seul son écran a été enregistré)."
 tgt_other = "{n} lignes de {label} enregistrées dans {place} (un programme plein écran était affiché : seul son écran a été enregistré)."
+draft = "machine"
+
+[msg.ee0d4550692d9b85]
+src = "The capture ended without saying why."
+tgt = "La capture s’est terminée sans dire pourquoi."
 draft = "machine"
 
 [msg.ee35e5556cd93acc]
@@ -28584,6 +28814,11 @@ draft = "machine"
 [msg.f2142839f15c2dcf]
 src = "Type its name to go on: {name}"
 tgt = "Tapez son nom pour continuer : {name}"
+draft = "machine"
+
+[msg.f2270bd0f94b28da]
+src = "Wireshark didn't start: {m}"
+tgt = "Wireshark n’a pas démarré : {m}"
 draft = "machine"
 
 [msg.f250ff78e079d489]
@@ -29134,6 +29369,11 @@ src = "the proxy signs in with a stored password"
 tgt = "le proxy se connecte avec un mot de passe enregistré"
 draft = "machine"
 
+[msg.f664097ba060ae9e]
+src = "A host is offered while an SSH tab to it is open. Routers, switches and Windows servers are left out: they have no shell that could run tcpdump."
+tgt = "Un hôte est proposé tant qu’un onglet SSH vers lui est ouvert. Les routeurs, les commutateurs et les serveurs Windows n’y figurent pas : ils n’ont pas de shell capable d’exécuter tcpdump."
+draft = "machine"
+
 [msg.f66b56e5d407a0be]
 src_one = "Close “{name}” and {n} other host ({env})?"
 src_other = "Close “{name}” and {n} other hosts ({env})?"
@@ -29323,6 +29563,11 @@ draft = "machine"
 [msg.f7e8a175d6a2f46a]
 src = "Couldn't open the start folder {folder}: {why}. This is the folder the server opened."
 tgt = "Impossible d’ouvrir le dossier de départ {folder} : {why}. Voici le dossier que le serveur a ouvert."
+draft = "machine"
+
+[msg.f7f894ea8dce4287]
+src = "{host} is PROD. This starts a program there. Press once more to go on."
+tgt = "{host} est PROD. Cela y démarre un programme. Appuyez encore une fois pour continuer."
 draft = "machine"
 
 [msg.f8057c160c10dbc1]
@@ -29701,6 +29946,11 @@ draft = "machine"
 [msg.fae6e906ba7253c7]
 src = "Open a terminal here (new pane on this host, in the selected or current folder)"
 tgt = "Ouvrir un terminal ici (nouveau volet sur cet hôte, dans le dossier sélectionné ou courant)"
+draft = "machine"
+
+[msg.faeb8a664cefefc1]
+src = "Start…"
+tgt = "Démarrer…"
 draft = "machine"
 
 [msg.faf6958159147eee]

@@ -5113,7 +5113,10 @@ impl Workspace {
             Tab::Help(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Credentials(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Tunnels(v) => window.focus(&v.focus_handle(cx), cx),
-            Tab::NetTools(v) => window.focus(&v.focus_handle(cx), cx),
+            Tab::NetTools(v) => {
+                window.focus(&v.focus_handle(cx), cx);
+                v.update(cx, |v, cx| v.came_up(cx));
+            }
             Tab::Keys(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::RunOn(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Settings => match &self.settings_search {
@@ -5965,7 +5968,8 @@ impl Workspace {
             self.activate(i, window, cx);
             return;
         }
-        let view = cx.new(|cx| NettoolsView::new(host, cx));
+        let targets = Self::ssh_hosts(cx);
+        let view = cx.new(|cx| NettoolsView::new(host, targets, cx));
         let sub = self.hub_subscribe(
             &view,
             cx,
@@ -6061,15 +6065,20 @@ impl Workspace {
             self.activate(i, window, cx);
             return;
         }
-        let ws = cx.weak_entity();
-        let targets: crate::keys_view::TargetSource = std::rc::Rc::new(move |cx: &App| {
-            ws.upgrade()
-                .map(|w| w.read(cx).deploy_targets(cx))
-                .unwrap_or_default()
-        });
+        let targets = Self::ssh_hosts(cx);
         let view = cx.new(|cx| KeysView::new(targets, cx));
         let i = self.push_tab(MAIN_STRIP, Tab::Keys(view));
         self.activate(i, window, cx);
+    }
+
+    /// [`Self::deploy_targets`] for a page that asks for them later. Never while this window is being changed.
+    fn ssh_hosts(cx: &mut Context<Self>) -> crate::keys_view::TargetSource {
+        let ws = cx.weak_entity();
+        std::rc::Rc::new(move |cx: &App| {
+            ws.upgrade()
+                .map(|w| w.read(cx).deploy_targets(cx))
+                .unwrap_or_default()
+        })
     }
 
     /// Open SSH panes on the built-in engine that are signed in: where a public key can be deployed over the pane's own

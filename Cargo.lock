@@ -4466,6 +4466,7 @@ dependencies = [
  "myxterm-name-of",
  "myxterm-spawn-lock",
  "sysinfo 0.40.4",
+ "tempfile",
  "tokio",
 ]
 
@@ -4747,6 +4748,7 @@ dependencies = [
  "bytes",
  "myxterm-alloc-count",
  "myxterm-files",
+ "myxterm-nettools",
  "myxterm-spawn-lock",
  "myxterm-ssh",
  "myxterm-sshterm",

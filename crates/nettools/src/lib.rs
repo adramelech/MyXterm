@@ -15,6 +15,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod capture;
 pub mod dns;
 pub mod own;
 pub mod ping;
@@ -129,6 +130,8 @@ pub enum Event {
     },
     /// The network scanner's ([`scan::scan`]).
     Scan(scan::Step),
+    /// The packet capture's ([`capture::capture`]).
+    Capture(capture::Step),
     /// A hint, or tool output MyXterm didn't parse (bounded).
     Note(String),
     /// Always the last event.

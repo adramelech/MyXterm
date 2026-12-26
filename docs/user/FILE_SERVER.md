@@ -50,10 +50,13 @@ Never handed out: anything outside the folder, links (symbolic links and junctio
 - **Port 69 on macOS**: macOS gives this port to a user only for all addresses at once, so other tools show it as open on all of
   them. MyXterm drops what wasn't sent to the address you chose. Windows gives it for one address.
 - **"Port 69 is in use by another program"**: another TFTP server runs. Network tools > Local ports shows which.
-- **The device asks and "stopped answering"**: a firewall, or a router that translates addresses (NAT), is between the two.
-  TFTP answers from a new port, which these often drop. HTTP goes through.
+- **"The device stopped answering"**: a firewall, or a router that rewrites the sender's address (NAT), is between the two. TFTP
+  answers from a new port, which firewalls often drop, and behind such a router the answer seems to come from somebody else, which
+  strict TFTP clients refuse. Use HTTP, or put this computer into the device's network.
 - **macOS didn't let the answer out**: allow MyXterm in System Settings > Privacy & Security > Local Network.
-- **Windows** asks once whether MyXterm may take connections from the network. Without that nothing arrives.
+- **Windows** asks at the first start whether MyXterm may be reached through its firewall. Without a yes no device gets in,
+  although the page says that it serves.
 
-Tried with tftp-hpa, BusyBox, curl, wget and the tftp command of macOS. Not yet tried with a real switch, and not by hand on
-Windows.
+Tried by hand: on macOS with whole downloads by TFTP (port 69) and HTTP over the network; on Windows on the computer itself, not yet
+from another one. Receiving files is covered by automatic tests; by hand only that it is refused while it is off. The servers
+were also tried with tftp-hpa, BusyBox, curl, wget and the tftp command of macOS. Not yet tried with a real switch.

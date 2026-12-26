@@ -444,6 +444,45 @@ pub fn find_program(name: &str) -> Option<std::path::PathBuf> {
     find_in(&program_dirs(), name, IS_WINDOWS, &is_executable)
 }
 
+/// Whether packets may be captured on this computer itself, or only on hosts over SSH. The Mac App Store edition sets it
+/// to `false`: the sandbox gives neither the network cards nor other programs.
+pub const CAPTURE_HERE: bool = true;
+
+/// Wireshark, if it is installed.
+pub fn wireshark() -> Option<std::path::PathBuf> {
+    let own = match () {
+        () if IS_WINDOWS => program_files()
+            .into_iter()
+            // l10n: not-ui a path
+            .map(|p| p.join(r"Wireshark\Wireshark.exe"))
+            .collect(),
+        () if cfg!(target_os = "macos") => vec![std::path::PathBuf::from(
+            "/Applications/Wireshark.app/Contents/MacOS/Wireshark",
+        )],
+        () => Vec::new(),
+    };
+    own.into_iter()
+        .find(|p| is_executable(p))
+        .or_else(|| find_program("wireshark"))
+}
+
+/// Opens a capture `file` with `program` ([`wireshark`]).
+pub fn open_in_wireshark(program: &std::path::Path, file: &std::path::Path) -> std::io::Result<()> {
+    let mut child = std::process::Command::new(program)
+        .arg("-r")
+        .arg(file)
+        // As for every other program (VAULT-102 F10).
+        .env_remove("BW_SESSION")
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn_alone()?;
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+    Ok(())
+}
+
 /// `%ProgramFiles%` and `%ProgramFiles(x86)%` (Windows; empty elsewhere).
 pub fn program_files() -> Vec<std::path::PathBuf> {
     ["ProgramFiles", "ProgramW6432", "ProgramFiles(x86)"]
