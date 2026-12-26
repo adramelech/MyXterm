@@ -17612,6 +17612,11 @@ src = "Hold every transfer of this connection. The file being copied waits where
 tgt = "Alle Übertragungen dieser Verbindung anhalten. Die gerade kopierte Datei wartet an ihrer Stelle; über FTP und SCP wird sie zuerst fertig kopiert."
 draft = "machine"
 
+[msg.a0bc4d3a8a54a03a]
+src = "The remote computer didn't change to several monitors within 10 seconds: the desktop is in one window again. If the connection is slow, press Use monitors once more."
+tgt = "Der entfernte Computer hat nicht innerhalb von 10 Sekunden auf mehrere Monitore umgestellt: Der Desktop ist wieder in einem Fenster. Bei einer langsamen Verbindung drücken Sie noch einmal „Auf Monitore“."
+draft = "machine"
+
 [msg.a0c695a600d29bdf]
 ctx = "update frequency"
 src = "Daily"
@@ -24769,6 +24774,11 @@ draft = "machine"
 [msg.df97a91fe415df03]
 src = "Import labels"
 tgt = "Labels importieren"
+draft = "machine"
+
+[msg.dfaef2ebe52531d6]
+src = "An RDP desktop can be on {n} monitors at most. Choose fewer in Edit session."
+tgt = "Ein RDP-Desktop kann höchstens auf {n} Monitoren sein. Wählen Sie unter „Sitzung bearbeiten“ weniger aus."
 draft = "machine"
 
 [msg.dfb0d27238734f10]

@@ -345,6 +345,7 @@ impl RdpView {
         if self.monitors.on() {
             // The server handed the session over: the new one gets the same monitors.
             self.monitors.layout = None;
+            self.monitors.answer = None;
             return;
         }
         if self.monitors.own.is_none() || !self.visible {
@@ -383,6 +384,15 @@ impl RdpView {
                 )
             };
             self.notice = Some((text.into(), false));
+            cx.notify();
+            return;
+        }
+        if take.len() > myxterm_rdp::monitors::MAX_MONITORS {
+            let text = tr!(
+                "An RDP desktop can be on {n} monitors at most. Choose fewer in Edit session.",
+                n = myxterm_rdp::monitors::MAX_MONITORS
+            );
+            self.notice = Some((text, false));
             cx.notify();
             return;
         }
@@ -504,7 +514,10 @@ impl RdpView {
             cx.background_executor().timer(ANSWER).await;
             let _ = this.update(cx, |v, cx| {
                 if v.monitors.layout.as_ref().map(Layout::size) != Some(v.remote) {
-                    v.monitors_refused(cx);
+                    let why = tr!(
+                        "The remote computer didn't change to several monitors within 10 seconds: the desktop is in one window again. If the connection is slow, press Use monitors once more."
+                    );
+                    v.leave_monitors(Some(why.into()), cx);
                 }
             });
         }));

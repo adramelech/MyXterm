@@ -17439,6 +17439,11 @@ kind = "plain"
 src = "Hold every transfer of this connection. The file being copied waits where it is; over FTP and SCP it is finished first."
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.a0bc4d3a8a54a03a]
+kind = "plain"
+src = "The remote computer didn't change to several monitors within 10 seconds: the desktop is in one window again. If the connection is slow, press Use monitors once more."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
+
 [msg.a0c695a600d29bdf]
 kind = "plain"
 ctx = "update frequency"
@@ -24523,6 +24528,11 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "plain"
 src = "Import labels"
 files = ["apps/desktop/src/env_labels_page.rs"]
+
+[msg.dfaef2ebe52531d6]
+kind = "plain"
+src = "An RDP desktop can be on {n} monitors at most. Choose fewer in Edit session."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
 
 [msg.dfb0d27238734f10]
 kind = "safety"

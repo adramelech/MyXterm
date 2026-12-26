@@ -348,3 +348,30 @@ fn all_monitors_can_go_at_once(cx: &mut TestAppContext) {
     let again = sent(&rdp, cx);
     assert!(again.iter().any(|c| c.starts_with("Monitors")), "{again:?}");
 }
+
+/// More monitors than a layout may have: said before a window opens.
+#[gpui::test]
+fn too_many_monitors_open_nothing(cx: &mut TestAppContext) {
+    monitors_for_test(17, cx);
+    let (rdp, _, cx) = connected(cx);
+    with(&rdp, cx, |v, cx| v.use_monitors(cx));
+    assert_eq!((windows(&rdp, cx).len(), open_windows(cx)), (0, 1));
+    assert!(with(&rdp, cx, |v, _| v.notice.is_some()));
+}
+
+/// The server hands the session over while its answer is still awaited: the old wait doesn't end the new one.
+#[gpui::test]
+fn a_handover_starts_the_wait_for_monitors_anew(cx: &mut TestAppContext) {
+    two_monitors_for_test(cx);
+    let (rdp, _, cx) = connected(cx);
+    with(&rdp, cx, |v, cx| v.use_monitors(cx));
+    settle(cx);
+    cx.executor().advance_clock(ANSWER / 2);
+    with(&rdp, cx, |v, cx| {
+        assert!(v.monitors.answer.is_some());
+        v.monitors_at_start(cx);
+    });
+    cx.executor().advance_clock(ANSWER);
+    cx.run_until_parked();
+    assert_eq!(windows(&rdp, cx).len(), 2);
+}

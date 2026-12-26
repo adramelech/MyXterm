@@ -17439,6 +17439,11 @@ src = "Hold every transfer of this connection. The file being copied waits where
 tgt = "暂停此连接的所有传输。正在复制的文件停在当前位置等待；通过 FTP 和 SCP 时会先完成该文件。"
 draft = "machine"
 
+[msg.a0bc4d3a8a54a03a]
+src = "The remote computer didn't change to several monitors within 10 seconds: the desktop is in one window again. If the connection is slow, press Use monitors once more."
+tgt = "远程计算机在 10 秒内没有切换到多显示器：桌面已回到单个窗口。如果连接较慢，请再按一次“使用多显示器”。"
+draft = "machine"
+
 [msg.a0c695a600d29bdf]
 ctx = "update frequency"
 src = "Daily"
@@ -24521,6 +24526,11 @@ draft = "machine"
 [msg.df97a91fe415df03]
 src = "Import labels"
 tgt = "导入标签"
+draft = "machine"
+
+[msg.dfaef2ebe52531d6]
+src = "An RDP desktop can be on {n} monitors at most. Choose fewer in Edit session."
+tgt = "一个 RDP 桌面最多可使用 {n} 台显示器。请在“编辑会话”中少选几台。"
 draft = "machine"
 
 [msg.dfb0d27238734f10]
