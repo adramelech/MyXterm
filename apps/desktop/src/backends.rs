@@ -23,6 +23,7 @@ pub fn line_settings(o: &SerialOptions) -> myxterm_serial::LineSettings {
             Flow::RtsCts => myxterm_serial::FlowControl::RtsCts,
             Flow::XonXoff => myxterm_serial::FlowControl::XonXoff,
         },
+        lines_off: o.lines_off,
     }
 }
 
@@ -44,6 +45,7 @@ pub fn from_line_settings(port: String, s: &myxterm_serial::LineSettings) -> Ser
             myxterm_serial::FlowControl::XonXoff => Flow::XonXoff,
         },
         break_ms: None,
+        lines_off: s.lines_off,
     }
 }
 
@@ -158,6 +160,7 @@ mod tests {
             stop_bits: 2,
             flow: Flow::RtsCts,
             break_ms: None,
+            lines_off: false,
         };
         let s = line_settings(&o);
         assert_eq!(s.summary(), "115200 7E2 RTS/CTS");

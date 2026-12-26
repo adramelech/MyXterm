@@ -9332,6 +9332,11 @@ kind = "plain"
 src = "Preferences were damaged ({why}) and couldn't be set aside ({e}). MyXterm started with defaults and won't save preferences in this run: session logging is off unless a session turns it on."
 files = ["apps/desktop/src/app_settings.rs"]
 
+[msg.5dc7ed8acbb4ae3d]
+kind = "plain"
+src = "Keep DTR and RTS off (for boards that restart when a port is opened)"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.5dcdafd061efac38]
 kind = "button"
 ctx = "agents page"

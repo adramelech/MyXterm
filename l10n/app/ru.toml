@@ -9506,6 +9506,11 @@ src = "Preferences were damaged ({why}) and couldn't be set aside ({e}). MyXterm
 tgt = "Настройки были повреждены ({why}), и повреждённый файл не удалось сохранить отдельно ({e}). MyXterm запущен с настройками по умолчанию и не будет сохранять настройки в этом запуске: запись журнала сессий выключена, если её не включит сессия."
 draft = "machine"
 
+[msg.5dc7ed8acbb4ae3d]
+src = "Keep DTR and RTS off (for boards that restart when a port is opened)"
+tgt = "Не включать DTR и RTS (для плат, которые перезагружаются при открытии порта)"
+draft = "machine"
+
 [msg.5dcdafd061efac38]
 ctx = "agents page"
 src = "Pause"

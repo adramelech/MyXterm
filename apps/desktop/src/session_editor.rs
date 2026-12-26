@@ -313,6 +313,7 @@ enum Check {
     X11,
     Agent,
     X11Trusted,
+    LinesOff,
     Engine,
     Favorite,
     LegacyKex,
@@ -347,6 +348,7 @@ impl Check {
             Check::X11 => "o-x11",
             Check::Agent => "o-agent",
             Check::X11Trusted => "o-x11-trusted",
+            Check::LinesOff => "o-lines-off",
             Check::Engine => "o-engine",
             Check::Favorite => "o-fav",
             Check::LegacyKex => "o-legacy-kex",
@@ -704,7 +706,11 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                 }
             }
         }
-        Page::Serial => o.extend([Stop::from(G::Presets), F::BreakMs.into()]),
+        Page::Serial => o.extend([
+            Stop::from(G::Presets),
+            F::BreakMs.into(),
+            C::LinesOff.into(),
+        ]),
         Page::Terminal => {
             if has_term_type(s.kind) {
                 o.push(G::TermType.into());
@@ -1105,6 +1111,8 @@ pub struct SessionEditor {
     parity: Parity,
     stop_bits: u8,
     flow: Flow,
+    /// DTR and RTS stay off (SER-104).
+    lines_off: bool,
     ports: PortScan,
     _scan: Option<Task<()>>,
     compression: bool,
@@ -1917,6 +1925,7 @@ impl SessionEditor {
             parity: base.serial.parity,
             stop_bits: base.serial.stop_bits,
             flow: base.serial.flow,
+            lines_off: base.serial.lines_off,
             ports: None,
             _scan: None,
             compression: base.ssh.compression,
@@ -2507,6 +2516,7 @@ impl SessionEditor {
                     stop_bits: self.stop_bits,
                     flow: self.flow,
                     break_ms,
+                    lines_off: self.lines_off,
                 };
                 crate::backends::line_settings(&e.serial).validate()?;
                 let short = e
@@ -3961,6 +3971,14 @@ impl SessionEditor {
                         div().w(px(96.0)).child(self.input(Field::BreakMs)),
                         Some(tr!("Send BREAK in the tab; 250 ms default")),
                     ))
+                    .child(div().pl(px(162.0)).pt_2().child(self.checkbox(
+                        Check::LinesOff,
+                        self.lines_off,
+                        tr!("Keep DTR and RTS off (for boards that restart when a port is opened)"),
+                        None,
+                        |t| t.lines_off = !t.lines_off,
+                        cx,
+                    )))
                     .child(
                         div()
                             .pl(px(162.0))

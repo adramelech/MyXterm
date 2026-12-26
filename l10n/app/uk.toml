@@ -9524,6 +9524,11 @@ src = "Preferences were damaged ({why}) and couldn't be set aside ({e}). MyXterm
 tgt = "Налаштування пошкоджено ({why}), і їх не вдалося відкласти вбік ({e}). MyXterm запущено з типовими значеннями, і він не зберігатиме налаштування під час цього запуску: журналювання сеансів вимкнено, якщо його не увімкне сеанс."
 draft = "machine"
 
+[msg.5dc7ed8acbb4ae3d]
+src = "Keep DTR and RTS off (for boards that restart when a port is opened)"
+tgt = "Не вмикати DTR і RTS (для плат, які перезавантажуються під час відкриття порту)"
+draft = "machine"
+
 [msg.5dcdafd061efac38]
 ctx = "agents page"
 src = "Pause"

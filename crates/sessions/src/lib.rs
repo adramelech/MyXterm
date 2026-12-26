@@ -218,6 +218,9 @@ pub struct SerialOptions {
     /// BREAK length in milliseconds; `None` = 250 ms.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub break_ms: Option<u32>,
+    /// Keep DTR and RTS off while the port is open (SER-104); some boards restart when they go on.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub lines_off: bool,
 }
 
 impl Default for SerialOptions {
@@ -230,6 +233,7 @@ impl Default for SerialOptions {
             stop_bits: default_stop_bits(),
             flow: Flow::None,
             break_ms: None,
+            lines_off: false,
         }
     }
 }
@@ -4138,6 +4142,7 @@ folder = "2026/december"
             stop_bits: 2,
             flow: Flow::RtsCts,
             break_ms: Some(500),
+            lines_off: false,
         };
         let fast_id = s.add(fast.clone()).expect("add");
         let mut tel = entry("term-server", "ts1.lab.example", None, None);

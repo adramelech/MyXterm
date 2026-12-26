@@ -9431,6 +9431,11 @@ src = "Preferences were damaged ({why}) and couldn't be set aside ({e}). MyXterm
 tgt = "Die Einstellungen waren beschädigt ({why}) und ließen sich nicht beiseitelegen ({e}). MyXterm wurde mit den Standardwerten gestartet und speichert in diesem Lauf keine Einstellungen: Die Sitzungsprotokollierung ist aus, sofern eine Sitzung sie nicht einschaltet."
 draft = "machine"
 
+[msg.5dc7ed8acbb4ae3d]
+src = "Keep DTR and RTS off (for boards that restart when a port is opened)"
+tgt = "DTR und RTS ausgeschaltet lassen (für Platinen, die beim Öffnen des Ports neu starten)"
+draft = "machine"
+
 [msg.5dcdafd061efac38]
 ctx = "agents page"
 src = "Pause"

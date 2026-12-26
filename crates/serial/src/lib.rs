@@ -67,6 +67,8 @@ pub struct LineSettings {
     /// 1 or 2.
     pub stop_bits: u8,
     pub flow: FlowControl,
+    /// Keep DTR and RTS off (SER-104). They are on by default, on every system.
+    pub lines_off: bool,
 }
 
 impl Default for LineSettings {
@@ -77,6 +79,7 @@ impl Default for LineSettings {
             parity: Parity::None,
             stop_bits: 1,
             flow: FlowControl::None,
+            lines_off: false,
         }
     }
 }
@@ -132,6 +135,7 @@ impl LineSettings {
                 FlowControl::RtsCts => Flow::RtsCts,
                 FlowControl::XonXoff => Flow::XonXoff,
             },
+            lines_off: self.lines_off,
             write_timeout: WRITE_TIMEOUT,
         })
     }
@@ -198,6 +202,7 @@ const CONSOLE_9600: LineSettings = LineSettings {
     parity: Parity::None,
     stop_bits: 1,
     flow: FlowControl::None,
+    lines_off: false,
 };
 
 /// Console presets (SER-001 acceptance 3). Values checked against the cited pages on 2026-11-27.
@@ -484,9 +489,17 @@ fn open_native(path: String, settings: &LineSettings) -> Result<Connection, Open
     let builder = settings
         .builder(&path)
         .map_err(OpenError::InvalidSettings)?;
-    let port = builder
+    let mut port = builder
         .open_native()
         .map_err(|e| map_open_error(&path, e))?;
+    if settings.lines_off {
+        use serialport::SerialPort;
+        // Opening raised both; a port without modem lines (a pseudo-terminal) refuses, and has nothing to lower.
+        let _ = port.write_data_terminal_ready(false);
+        if settings.flow != FlowControl::RtsCts {
+            let _ = port.write_request_to_send(false);
+        }
+    }
     attach(port, path.clone()).map_err(|e| OpenError::Other(format!("couldn't open {path}: {e}")))
 }
 
@@ -715,11 +728,13 @@ mod tests {
             parity: Parity::Even,
             stop_bits: 2,
             flow: FlowControl::RtsCts,
+            lines_off: false,
         };
         assert_eq!(s.summary(), "115200 7E2 RTS/CTS");
         let s = LineSettings {
             parity: Parity::Odd,
             flow: FlowControl::XonXoff,
+            lines_off: false,
             ..LineSettings::default()
         };
         assert_eq!(s.summary(), "9600 8O1 XON/XOFF");

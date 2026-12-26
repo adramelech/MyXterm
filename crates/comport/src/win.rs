@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 
 use windows_sys::Win32::Devices::Communication::{
     COMMTIMEOUTS, COMSTAT, ClearCommBreak, ClearCommError, DCB, GetCommState, SetCommBreak,
-    SetCommState, SetCommTimeouts,
+    SetCommState, SetCommTimeouts, SetupComm,
 };
 use windows_sys::Win32::Foundation::{
     BOOL, ERROR_IO_PENDING, ERROR_NOT_FOUND, ERROR_OPERATION_ABORTED, ERROR_SEM_TIMEOUT,
@@ -287,6 +287,9 @@ pub fn open(path: &str, cfg: &Config) -> io::Result<(Reader, Writer, Control)> {
 #[allow(unsafe_code)]
 fn configure(file: &OwnedHandle, cfg: &Config) -> io::Result<()> {
     let h = file.as_raw_handle() as HANDLE;
+    // Room for a fast line (1.5 Mbaud fills the usual 4 KiB in 27 ms). A wish: a driver may keep its own size.
+    // SAFETY: valid handle, no pointers.
+    unsafe { SetupComm(h, 64 * 1024, 4096) };
     let mut dcb = DCB {
         DCBlength: std::mem::size_of::<DCB>() as u32,
         BaudRate: 0,
@@ -314,7 +317,7 @@ fn configure(file: &OwnedHandle, cfg: &Config) -> io::Result<()> {
     }
     // Start from the driver's state (XonLim/XoffLim and the like keep the driver's defaults).
     dcb.BaudRate = cfg.baud;
-    dcb._bitfield = dcb_flags(dcb._bitfield, cfg.parity, cfg.flow);
+    dcb._bitfield = dcb_flags(dcb._bitfield, cfg.parity, cfg.flow, cfg.lines_off);
     dcb.ByteSize = cfg.data_bits;
     dcb.Parity = dcb_parity(cfg.parity);
     dcb.StopBits = dcb_stop_bits(cfg.stop_bits);
@@ -818,6 +821,7 @@ mod tests {
             parity: crate::Parity::None,
             stop_bits: 1,
             flow: crate::Flow::None,
+            lines_off: false,
             write_timeout: Duration::from_secs(5),
         };
         // NUL passes the name check, opens, and then fails GetCommState or SetCommState.

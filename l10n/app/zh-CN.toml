@@ -9338,6 +9338,11 @@ src = "Preferences were damaged ({why}) and couldn't be set aside ({e}). MyXterm
 tgt = "首选项已损坏（{why}），且无法另行保存（{e}）。MyXterm 已使用默认值启动，本次运行不会保存首选项：除非会话自行开启，否则会话日志处于关闭状态。"
 draft = "machine"
 
+[msg.5dc7ed8acbb4ae3d]
+src = "Keep DTR and RTS off (for boards that restart when a port is opened)"
+tgt = "保持 DTR 和 RTS 关闭（适用于打开端口时会重启的开发板）"
+draft = "machine"
+
 [msg.5dcdafd061efac38]
 ctx = "agents page"
 src = "Pause"
