@@ -8504,10 +8504,21 @@ pub(crate) fn quit_guarded(cx: &mut App) {
     });
 }
 
+/// Demo mode's folder. Emptied once per run: an earlier run with the same process number may have left its files here,
+/// and a lone `sessions.toml.bak` counts as an interrupted save.
+pub(crate) fn demo_dir() -> std::path::PathBuf {
+    static DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+    let dir = DIR.get_or_init(|| {
+        let dir = std::env::temp_dir().join(format!("myxterm-demo-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        dir
+    });
+    let _ = std::fs::create_dir_all(dir);
+    dir.clone()
+}
+
 fn demo_store() -> (Option<Store>, Option<String>) {
-    let dir = std::env::temp_dir().join(format!("myxterm-demo-{}", std::process::id()));
-    let _ = std::fs::create_dir_all(&dir);
-    let _ = std::fs::remove_file(dir.join("sessions.toml"));
+    let dir = demo_dir();
     match Store::load(dir.join("sessions.toml")) {
         Ok(mut s) => {
             let _ = s.import(myxterm_sessions::demo::inventory());
@@ -15174,6 +15185,26 @@ pub(crate) mod hosts_ui_tests {
         cx.simulate_resize(gpui::size(px(1024.0), px(700.0)));
         cx.run_until_parked();
         (ws, cx)
+    }
+
+    #[test]
+    fn demo_mode_starts_with_an_empty_folder() {
+        in_profile_with(
+            "workspace::hosts_ui_tests::demo_folder_child",
+            &[("MYXTERM_DEMO", "1")],
+        );
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by demo_mode_starts_with_an_empty_folder"]
+    fn demo_folder_child(cx: &mut TestAppContext) {
+        // What an earlier run with this process number can have left.
+        let dir = std::env::temp_dir().join(format!("myxterm-demo-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("folder");
+        std::fs::write(dir.join("sessions.toml.bak"), "version = 1").expect("leftover");
+        let (ws, cx) = open(cx, 0);
+        assert!(ws.read_with(cx, |ws, _| ws.store.is_some()));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

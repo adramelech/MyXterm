@@ -110,11 +110,7 @@ impl Focusable for TunnelsView {
 
 fn open_store() -> Result<TunnelStore, String> {
     let path = if std::env::var_os("MYXTERM_DEMO").is_some() {
-        Some(
-            std::env::temp_dir()
-                .join(format!("myxterm-demo-{}", std::process::id()))
-                .join("tunnels.toml"),
-        )
+        Some(crate::workspace::demo_dir().join("tunnels.toml"))
     } else {
         TunnelStore::default_path()
     };

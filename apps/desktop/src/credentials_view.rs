@@ -433,8 +433,7 @@ pub(crate) fn store_place() -> Result<(PathBuf, Box<dyn SecretStore>), String> {
         let mem = DEMO
             .get_or_init(|| Arc::new(myxterm_vault::MemoryStore::default()))
             .clone();
-        let dir = std::env::temp_dir().join(format!("myxterm-demo-{}", std::process::id()));
-        return Ok((dir, Box::new(mem)));
+        return Ok((crate::workspace::demo_dir(), Box::new(mem)));
     }
     let dir = myxterm_sessions::data_dir().ok_or_else(|| tr!("no home directory").to_string())?;
     Ok((dir, myxterm_vault::platform_store()))
