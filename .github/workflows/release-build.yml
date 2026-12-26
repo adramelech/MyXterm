@@ -55,12 +55,13 @@ on:
         required: false
         default: ""
       # Between releases: the Windows packages alone (about 20 minutes, no macOS or Linux runner), unsigned and built
-      # like a pull-request rehearsal, for testing by hand. The full set is built when everything works there.
+      # like a pull-request rehearsal, for testing by hand. `test` = the same for one Windows, Linux and Mac each: the
+      # fat LTO of the shipping profile makes a Mac job an hour long. The full set is built when everything works there.
       only:
-        description: "windows = only the unsigned Windows packages; empty = everything"
+        description: "windows = only the unsigned Windows packages; test = Windows, Linux x86-64, Mac arm64, unsigned and quick; empty = everything"
         required: false
         type: choice
-        options: ["", windows]
+        options: ["", windows, test]
         default: ""
   push:
     tags: ["v*"]
@@ -157,7 +158,11 @@ jobs:
             {"os": "macos-15-intel", "label": "macos-x86_64", "arch": "x86_64"},
             {"os": "windows-latest", "label": "windows-x86_64"}
           ]'
-          if [[ "$ONLY" == windows ]]; then filter='map(select(.label == "windows-x86_64"))'; else filter=.; fi
+          case "$ONLY" in
+            windows) filter='map(select(.label == "windows-x86_64"))' ;;
+            test) filter='map(select(.label | IN("windows-x86_64", "linux-x86_64", "macos-arm64")))' ;;
+            *) filter=. ;;
+          esac
           echo "systems=$(jq -c "$filter" <<< "$all")" | tee -a "$GITHUB_OUTPUT"
 
   # THIRD_PARTY_LICENSES.md for this commit: every crate linked into myxterm, myxterm-vnc-engine and myxterm-rdp-engine with its licence
@@ -361,7 +366,7 @@ jobs:
       # build below (the Linux container and xtask bundle-macos included). Tags, main and manual runs use the
       # Cargo.toml profiles unchanged.
       - name: Rehearsal profile (pull requests)
-        if: github.event_name == 'pull_request' || inputs.only == 'windows'
+        if: github.event_name == 'pull_request' || inputs.only != ''
         run: |
           { echo "CARGO_PROFILE_RELEASE_LTO=off"; echo "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16"; } >> "$GITHUB_ENV"
           echo "pull-request rehearsal: release profile with LTO off, 16 codegen units"
@@ -369,7 +374,7 @@ jobs:
         with:
           prefix-key: v0-release
           # Rehearsal objects (no LTO) and shipping objects (fat LTO) never share a cache.
-          key: ${{ (github.event_name == 'pull_request' || inputs.only == 'windows') && 'rehearsal' || 'full' }}
+          key: ${{ (github.event_name == 'pull_request' || inputs.only != '') && 'rehearsal' || 'full' }}
           cache-on-failure: true
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: runner.os == 'Windows' && needs.x-server.outputs.sha256 != ''
@@ -1092,7 +1097,7 @@ jobs:
   sign-macos:
     name: sign-macos ${{ matrix.arch }}
     needs: [notices, build]
-    if: inputs.only != 'windows'   # `msix` and `checksums` need these jobs, so they are skipped too
+    if: inputs.only == ''   # `msix` and `checksums` need these jobs, so they are skipped too
     runs-on: macos-15
     strategy:
       fail-fast: false
@@ -1253,7 +1258,7 @@ jobs:
   sign-windows:
     name: sign-windows
     needs: [notices, build]
-    if: inputs.only != 'windows'   # `msix` and `checksums` need these jobs, so they are skipped too
+    if: inputs.only == ''   # `msix` and `checksums` need these jobs, so they are skipped too
     runs-on: windows-latest
     timeout-minutes: 30
     environment: ${{ (github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) && 'windows-signing' || '' }}
@@ -1521,7 +1526,7 @@ jobs:
   linux-smoke:
     name: linux-smoke ${{ matrix.kind }} ${{ matrix.os }} ${{ matrix.arch }}
     needs: build
-    if: inputs.only != 'windows'   # `msix` and `checksums` need these jobs, so they are skipped too
+    if: inputs.only == ''   # `msix` and `checksums` need these jobs, so they are skipped too
     runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 20
     permissions:
@@ -1630,7 +1635,7 @@ jobs:
   # any failed or was cancelled.
   release-gate:
     # Another name when only Windows was built: such a run must never count as the required check `release-gate`.
-    name: ${{ inputs.only == 'windows' && 'windows-only' || 'release-gate' }}
+    name: ${{ inputs.only != '' && format('{0}-only', inputs.only) || 'release-gate' }}
     needs: [changes, notices, x-server, build, sign-macos, sign-windows, msix, linux-smoke, checksums]
     if: always()
     runs-on: ubuntu-24.04
@@ -1641,7 +1646,7 @@ jobs:
           echo "build needed: ${{ needs.changes.outputs.build }}"
           echo "changes=${{ needs.changes.result }} notices=${{ needs.notices.result }} x-server=${{ needs.x-server.result }} build=${{ needs.build.result }} sign-macos=${{ needs.sign-macos.result }} sign-windows=${{ needs.sign-windows.result }} msix=${{ needs.msix.result }} linux-smoke=${{ needs.linux-smoke.result }} checksums=${{ needs.checksums.result }}"
           [[ "${{ needs.changes.result }}" == success ]] || exit 1
-          if [[ "${{ inputs.only }}" == windows ]]; then [[ "${{ needs.build.result }}" == success ]]; exit; fi
+          if [[ -n "${{ inputs.only }}" ]]; then [[ "${{ needs.build.result }}" == success ]]; exit; fi
           if [[ "${{ needs.changes.outputs.build }}" == true ]]; then
             # Needed: every job must have succeeded (a skip here means something upstream failed).
             for r in "${{ needs.notices.result }}" "${{ needs.x-server.result }}" "${{ needs.build.result }}" "${{ needs.sign-macos.result }}" "${{ needs.sign-windows.result }}" "${{ needs.msix.result }}" "${{ needs.linux-smoke.result }}" "${{ needs.checksums.result }}"; do
