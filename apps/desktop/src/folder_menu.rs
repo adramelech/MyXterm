@@ -43,10 +43,11 @@ fn change(runs: Vec<Vec<String>>) -> (Entry, Option<String>) {
         .and_then(|r| explorer::run(&r, &[explorer::query()]))
         .ok())
     .and_then(|p| explorer::program_in(&p));
-    let entry = match (found, std::env::current_exe()) {
-        (None, _) => Entry::Absent,
-        (Some(f), Ok(own)) if explorer::same(&f, &plain(own)) => Entry::Ours,
-        (Some(f), _) => Entry::Other(f),
+    let own = std::env::current_exe().map(plain);
+    let entry = match found {
+        None => Entry::Absent,
+        Some(f) if own.is_ok_and(|own| explorer::same(&f, &own)) => Entry::Ours,
+        Some(f) => Entry::Other(f),
     };
     (entry, problem)
 }
