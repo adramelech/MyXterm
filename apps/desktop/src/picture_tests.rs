@@ -5,7 +5,8 @@
 //! MYXTERM_PICTURES=/some/folder cargo nextest run -p myxterm-desktop --features agents \
 //!     --run-ignored only -E 'test(picture_tests::draw)'
 //! ```
-//! `MYXTERM_PICTURE_LANG=de`, `MYXTERM_PICTURE_THEME=dark` (or `light`, `contrast`), `MYXTERM_PICTURE_SIZE=800x500`.
+//! `MYXTERM_PICTURE_LANG=de`, `MYXTERM_PICTURE_THEME=dark` (or `light`, `contrast`), `MYXTERM_PICTURE_SIZE=800x500`,
+//! `MYXTERM_PICTURE_ONLY=kube,proxmox`: only those whose names begin so.
 
 use super::*;
 use gpui::HeadlessAppContext;
@@ -48,7 +49,59 @@ const PICTURES: &[(&str, Prepare)] = &[
             v.update(cx, |v, cx| v.show_ports_for_test(cx));
         }
     }),
-    ("keys", |ws, w, cx| ws.open_keys(w, cx)),
+    ("network-scan", |ws, w, cx| {
+        ws.open_nettools(w, cx);
+        if let Some(v) = ws.nettools_page() {
+            let scan = v.update(cx, |v, cx| v.scan_for_test(w, cx));
+            scan.update(cx, |v, cx| v.show_for_test(cx));
+        }
+    }),
+    ("network-scan-asked", |ws, w, cx| {
+        ws.open_nettools(w, cx);
+        if let Some(v) = ws.nettools_page() {
+            let scan = v.update(cx, |v, cx| v.scan_for_test(w, cx));
+            scan.update(cx, |v, cx| v.ask_for_test(cx));
+        }
+    }),
+    ("packet-capture", |ws, w, cx| {
+        ws.open_nettools(w, cx);
+        if let Some(v) = ws.nettools_page() {
+            let page = v.update(cx, |v, cx| v.capture_for_test(w, cx));
+            page.update(cx, |v, cx| v.show_for_test(false, cx));
+        }
+    }),
+    ("packet-capture-saved", |ws, w, cx| {
+        ws.open_nettools(w, cx);
+        if let Some(v) = ws.nettools_page() {
+            let page = v.update(cx, |v, cx| v.capture_for_test(w, cx));
+            page.update(cx, |v, cx| v.show_for_test(true, cx));
+        }
+    }),
+    ("file-server", |ws, w, cx| {
+        ws.open_nettools(w, cx);
+        if let Some(v) = ws.nettools_page() {
+            v.update(cx, |v, cx| {
+                v.show_servers(w, cx);
+                v.serve_for_test()
+                    .update(cx, |v, cx| v.show_for_test(false, cx));
+            });
+        }
+    }),
+    ("file-server-on", |ws, _, cx| {
+        if let Some(v) = ws.nettools_page() {
+            let v = v.read(cx).serve_for_test();
+            v.update(cx, |v, cx| v.show_for_test(true, cx));
+        }
+    }),
+    ("keys", |ws, w, cx| {
+        // The mark of the file server's picture goes.
+        if let Some(v) = ws.nettools_page() {
+            let v = v.read(cx).serve_for_test();
+            let end = myxterm_net_servers::Event::Ended(myxterm_net_servers::End::Stopped);
+            v.update(cx, |v, cx| v.handle(end, cx));
+        }
+        ws.open_keys(w, cx)
+    }),
     ("run-on", |ws, w, cx| ws.open_run_on(w, cx)),
     ("commander", |ws, w, cx| ws.open_commander(w, cx)),
     ("terminal", |ws, w, cx| {
@@ -256,6 +309,23 @@ const PICTURES: &[(&str, Prepare)] = &[
         ws.files_open = true;
         ws.activate(i, w, cx)
     }),
+    ("kube-clusters", |ws, w, cx| {
+        ws.kube_for_picture("clusters", w, cx)
+    }),
+    ("kube-pods", |ws, w, cx| ws.kube_for_picture("pods", w, cx)),
+    ("kube-delete", |ws, w, cx| {
+        ws.kube_for_picture("delete", w, cx)
+    }),
+    ("proxmox-servers", |ws, w, cx| {
+        ws.virt_for_picture("servers", w, cx)
+    }),
+    ("proxmox-guests", |ws, w, cx| {
+        ws.virt_for_picture("guests", w, cx)
+    }),
+    ("proxmox-certificate", |ws, w, cx| {
+        ws.virt_for_picture("certificate", w, cx)
+    }),
+    ("tailscale", |ws, w, cx| ws.tailnet_for_picture(w, cx)),
     ("monitor", |ws, _, cx| {
         ws.toggle_side_panel(super::sidebar_history::Side::Monitor, cx)
     }),
@@ -281,7 +351,9 @@ fn draw_child() {
 /// Draws `pictures` with the profile of the test.
 pub(super) fn draw_these(pictures: &[(&str, Prepare)]) {
     let (mut cx, window) = open_headless();
-    for (name, prepare) in pictures {
+    let only = var("MYXTERM_PICTURE_ONLY");
+    let wanted = |name: &str| (only.iter()).all(|o| o.split(',').any(|w| name.starts_with(w)));
+    for (name, prepare) in pictures.iter().filter(|p| wanted(p.0)) {
         window
             .update(&mut cx, |ws, w, cx| {
                 // The last picture's sheet would lie over this one.
@@ -299,7 +371,7 @@ fn var(name: &str) -> Option<String> {
 }
 
 /// A window of the program that no screen shows, in the size, theme and language asked for.
-fn open_headless() -> (HeadlessAppContext, gpui::WindowHandle<Workspace>) {
+pub(super) fn open_headless() -> (HeadlessAppContext, gpui::WindowHandle<Workspace>) {
     if let Some(l) = var("MYXTERM_PICTURE_LANG") {
         myxterm_l10n::install(myxterm_l10n::Lang::from_code(&l).expect("a language"));
     }
@@ -343,7 +415,11 @@ fn frame(cx: &mut HeadlessAppContext, window: gpui::WindowHandle<Workspace>) {
 }
 
 /// Draws the window into `<name>.png` in MYXTERM_PICTURES, or in the temporary folder.
-fn shoot(cx: &mut HeadlessAppContext, window: gpui::WindowHandle<Workspace>, name: &str) {
+pub(super) fn shoot(
+    cx: &mut HeadlessAppContext,
+    window: gpui::WindowHandle<Workspace>,
+    name: &str,
+) {
     // The second frame has what the first one measured.
     frame(cx, window);
     frame(cx, window);

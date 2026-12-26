@@ -1,4 +1,4 @@
-//! The docker and podman containers of a host (PROTO-104, CONT-001): list them, open a shell or the log of one, start,
+//! The docker and podman containers of a host (PROTO-104, CONT-001), and the pods of a cluster ([`kube`]): list them, open a shell or the log of one, start,
 //! stop and restart one.
 //!
 //! Pure text in, text out: the caller runs [`LIST`], [`look`] or [`act`] over the session's own connection and gives
@@ -9,6 +9,8 @@
 //! it first. Names, images and ports are for showing. Every command asks first whether the engine manages this very host.
 
 #![forbid(unsafe_code)]
+
+pub mod kube;
 
 /// Most containers shown.
 pub const MAX_CONTAINERS: usize = 500;
@@ -158,11 +160,19 @@ pub enum What {
 /// A container a tab is in. The tab's command is built from this; nothing ever reads a command back.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Place {
-    pub engine: Engine,
-    pub id: Id,
+    pub inside: Inside,
     /// For showing.
     pub name: String,
     pub what: What,
+}
+
+/// Whose container it is.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum Inside {
+    /// docker's or podman's, on the host itself.
+    Engine(Engine, Id),
+    /// Of a pod in a cluster.
+    Pod(Box<kube::PodPlace>),
 }
 
 /// What can be done to a container.
@@ -395,9 +405,54 @@ pub fn parse_act(output: &[u8]) -> Done {
 }
 
 impl Place {
+    /// A container of a pod; its name starts with the cluster's.
+    pub fn in_pod(pod: kube::PodPlace, what: What) -> Place {
+        Place {
+            name: pod.label(),
+            inside: Inside::Pod(Box::new(pod)),
+            what,
+        }
+    }
+
+    /// The pod, when it is a container of one.
+    pub fn pod(&self) -> Option<&kube::PodPlace> {
+        match &self.inside {
+            Inside::Pod(p) => Some(p),
+            Inside::Engine(..) => None,
+        }
+    }
+
+    /// Tells it from another one of the same name; for showing and comparing.
+    pub fn short_id(&self) -> &str {
+        match &self.inside {
+            Inside::Engine(_, id) => id.short(),
+            Inside::Pod(p) => p.uid.as_str().get(..8).unwrap_or_default(),
+        }
+    }
+
+    /// "podman 3f…", whole: for the tooltip.
+    pub fn whole_id(&self) -> String {
+        match &self.inside {
+            Inside::Engine(e, id) => format!("{} {}", e.program(), id.as_str()),
+            Inside::Pod(p) => format!("pod {}", p.uid.as_str()),
+        }
+    }
+
+    /// The word on the tab's plate.
+    pub fn plate(&self) -> &'static str {
+        match self.inside {
+            Inside::Engine(e, _) => e.plate(),
+            Inside::Pod(_) => "K8S",
+        }
+    }
+
     /// The command a tab runs to be there. Shell: bash, else sh; a container that has neither, isn't running or is
     /// gone ends with the engine's words and a clear line.
     pub fn command(&self) -> String {
+        let (engine, id) = match &self.inside {
+            Inside::Engine(e, id) => (*e, id),
+            Inside::Pod(p) => return p.remote(self.what),
+        };
         let run = match self.what {
             // The try first tells "no shell" from a shell whose last command ended with 127.
             What::Shell => {
@@ -416,7 +471,7 @@ impl Place {
              echo \"It was removed or replaced by a new one: look at the containers of this host again.\";; esac; }}; \
              {run}' {}",
             start!(),
-            args(self.engine, &self.id)
+            args(engine, id)
         )
     }
 }

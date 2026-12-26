@@ -234,7 +234,9 @@ impl Workspace {
             let v = view.read(cx);
             (v.link().is_by_user(), v.end_kind())
         };
-        if by_user || !crate::auto_reconnect::end_of(end).may_retry() {
+        // One of them brings all windows of a tmux session back, when the user says so (TERM-113).
+        let tmux = view.read(cx).tmux().is_some();
+        if by_user || tmux || !crate::auto_reconnect::end_of(end).may_retry() {
             self.auto.scheduler.stop(pane);
             view.update(cx, |v, cx| v.set_auto(Auto::Off, cx));
             self.auto_arm(cx);

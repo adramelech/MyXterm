@@ -1,0 +1,1213 @@
+//! Tabs and panes that follow a tmux made up here. What a real one says is `crates/tmux-tabs/tests/live.rs`'s.
+
+use super::super::hosts_ui_tests::{in_profile, open};
+use super::*;
+use gpui::{TestAppContext, VisualTestContext};
+use myxterm_terminal::{Size, Stream, StreamControl, StreamSpec};
+use std::io::{Read, Write};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::mpsc::{Receiver, Sender, channel};
+use std::time::Duration;
+
+thread_local! {
+    static DRAWN: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// A tab had another room or cell size than when it was drawn before. Without an end that would draw for ever.
+pub(super) fn drawn_once() {
+    let n = DRAWN.get() + 1;
+    DRAWN.set(n);
+    assert!(n < 500, "the windows draw each other again and again");
+}
+
+const CHILD: &str = "workspace::tmux_tabs::tests::";
+
+struct Win {
+    id: u32,
+    name: String,
+    panes: Vec<u32>,
+    zoomed: Option<u32>,
+}
+
+/// A host with one tmux session of 80x24.
+struct Host {
+    windows: Mutex<Vec<Win>>,
+    /// Every line it was told, without the ones that only ask.
+    log: Mutex<Vec<String>>,
+    out: Mutex<Option<Sender<Vec<u8>>>>,
+    server: Mutex<u32>,
+    session: Mutex<(u32, &'static str)>,
+    /// How often it was connected to.
+    talks: Mutex<u32>,
+    /// The number of its next answer.
+    count: AtomicU32,
+    /// The number of the pane it opens next.
+    next: AtomicU32,
+}
+
+struct Lines(Arc<Host>, Vec<u8>);
+struct Said(Receiver<Vec<u8>>, Vec<u8>);
+struct NoControl;
+
+impl StreamControl for NoControl {
+    fn resize(&self, _: Size) {}
+    fn close(&self) {}
+}
+
+impl Read for Said {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        if self.1.is_empty() {
+            match self.0.recv() {
+                Ok(b) => self.1 = b,
+                Err(_) => return Ok(0),
+            }
+        }
+        let n = buf.len().min(self.1.len());
+        buf[..n].copy_from_slice(&self.1[..n]);
+        self.1.drain(..n);
+        Ok(n)
+    }
+}
+
+impl Write for Lines {
+    fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
+        self.1.extend_from_slice(b);
+        while let Some(at) = self.1.iter().position(|b| *b == b'\n') {
+            let line: Vec<u8> = self.1.drain(..=at).collect();
+            let line = String::from_utf8_lossy(&line);
+            for c in line.trim_end().split(" ; ") {
+                self.0.answer(c);
+            }
+        }
+        Ok(b.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+fn number(line: &str, sign: char) -> u32 {
+    let at = line.find(sign).expect("a target") + 1;
+    let end = line[at..].find(|c: char| !c.is_ascii_digit());
+    let end = end.map_or(line.len(), |e| at + e);
+    line[at..end].parse().expect("a number")
+}
+
+impl Win {
+    fn shown(&self) -> String {
+        match self.zoomed {
+            Some(p) => format!("0000,80x24,0,0,{p}"),
+            None => self.layout(),
+        }
+    }
+
+    /// Its panes side by side.
+    fn layout(&self) -> String {
+        let n = self.panes.len() as u32;
+        if n == 1 {
+            return format!("0000,80x24,0,0,{}", self.panes[0]);
+        }
+        let w = (80 - (n - 1)) / n;
+        let mut x = 0;
+        let mut all = Vec::new();
+        for (i, p) in self.panes.iter().enumerate() {
+            let w = if i as u32 == n - 1 { 80 - x } else { w };
+            all.push(format!("{w}x24,{x},0,{p}"));
+            x += w + 1;
+        }
+        format!("0000,80x24,0,0{{{}}}", all.join(","))
+    }
+}
+
+impl Host {
+    /// Windows with these panes; a window's id is ten times its first pane.
+    fn new(windows: &[&[u32]]) -> Arc<Host> {
+        let win = |p: &&[u32]| Win {
+            id: p[0] * 10,
+            name: format!("w{}", p[0]),
+            panes: p.to_vec(),
+            zoomed: None,
+        };
+        Arc::new(Host {
+            windows: Mutex::new(windows.iter().map(win).collect()),
+            log: Mutex::default(),
+            out: Mutex::default(),
+            server: Mutex::new(7),
+            session: Mutex::new((3, "work")),
+            talks: Mutex::new(0),
+            count: AtomicU32::new(1),
+            next: AtomicU32::new(91),
+        })
+    }
+
+    fn say(&self, text: &str) {
+        if let Some(o) = &*self.out.lock().unwrap() {
+            let _ = o.send(text.as_bytes().to_vec());
+        }
+    }
+
+    fn done(&self, text: &str) {
+        let n = self.count.fetch_add(1, Ordering::Relaxed);
+        self.say(&format!("%begin 1 {n} 1\n{text}%end 1 {n} 1\n"));
+    }
+
+    fn spec(self: &Arc<Self>) -> StreamSpec {
+        let host = self.clone();
+        StreamSpec {
+            connecting: None,
+            connect: Box::new(move || {
+                let (tx, rx) = channel();
+                let _ = tx.send(b"\x1bP1000p%begin 1 0 0\n%end 1 0 0\n".to_vec());
+                *host.out.lock().unwrap() = Some(tx);
+                *host.talks.lock().unwrap() += 1;
+                Ok(Stream {
+                    reader: Box::new(Said(rx, Vec::new())),
+                    writer: Box::new(Lines(host, Vec::new())),
+                    control: Arc::new(NoControl),
+                    banner: None,
+                })
+            }),
+        }
+    }
+
+    /// The connection is lost.
+    fn cut(&self) {
+        self.out.lock().unwrap().take();
+    }
+
+    fn told(&self) -> Vec<String> {
+        std::mem::take(&mut *self.log.lock().unwrap())
+    }
+
+    fn add(&self, pane: u32) {
+        self.windows.lock().unwrap().push(Win {
+            id: pane * 10,
+            name: format!("w{pane}"),
+            panes: vec![pane],
+            zoomed: None,
+        });
+        self.say(&format!("%window-add @{}\n", pane * 10));
+    }
+
+    fn end(&self, window: u32) {
+        self.windows.lock().unwrap().retain(|w| w.id != window);
+        self.say(&format!("%window-close @{window}\n"));
+    }
+
+    /// `f` changes the window that has `pane`.
+    fn change(&self, pane: u32, f: impl FnOnce(&mut Vec<u32>)) {
+        let said = {
+            let mut all = self.windows.lock().unwrap();
+            let w = (all.iter_mut().find(|w| w.panes.contains(&pane))).expect("window");
+            f(&mut w.panes);
+            format!("%layout-change @{} {} {} *\n", w.id, w.layout(), w.shown())
+        };
+        self.say(&said);
+    }
+
+    fn answer(&self, c: &str) {
+        let word = c.split(' ').next().unwrap_or_default();
+        if !["display-message", "capture-pane", "list-windows"].contains(&word) {
+            self.log.lock().unwrap().push(c.to_owned());
+        }
+        match word {
+            "display-message" if c.contains("#{version}") => {
+                let server = *self.server.lock().unwrap();
+                let (id, name) = *self.session.lock().unwrap();
+                self.done(&format!("3.4 {server} 1700000000 ${id} {name}\n"));
+            }
+            "display-message" if c.contains("history_size") => {
+                let (id, all) = (number(c, '%'), self.windows.lock().unwrap());
+                let w = all.iter().find(|w| w.panes.contains(&id));
+                let size = w.and_then(|w| {
+                    let l = myxterm_tmux::layout::parse(&w.layout())?;
+                    l.panes().into_iter().find(|p| p.0 == id)
+                });
+                drop(all);
+                let (_, w, h) = size.unwrap_or((id, 80, 24));
+                self.done(&format!(
+                    "0 {w} {h} 0 1 0 {} 0 1 0 0 0 0 1 0 0 0 0 0 0 4294967295 4294967295\n",
+                    h - 1
+                ));
+            }
+            "display-message" => {
+                let text = c.split('"').nth(1).unwrap_or_default();
+                self.done(&format!("{text}\n"));
+            }
+            "capture-pane" if c.contains("-S") || c.contains("-pe") && c.contains("qa") => {
+                self.done("")
+            }
+            "capture-pane" => {
+                let talk = *self.talks.lock().unwrap();
+                self.done(&format!("this is pane {}, talk {talk}\n", number(c, '%')));
+            }
+            "list-windows" => {
+                let mut text = String::new();
+                for (i, w) in self.windows.lock().unwrap().iter().enumerate() {
+                    let (l, v, on) = (w.layout(), w.shown(), u32::from(i == 0));
+                    text += &format!("@{} {i} {on} %{} {l} {v} {}\n", w.id, w.panes[0], w.name);
+                }
+                self.done(&text);
+            }
+            "split-window" => {
+                let from = number(c, '%');
+                let new = self.next.fetch_add(1, Ordering::Relaxed);
+                let window = {
+                    let all = self.windows.lock().unwrap();
+                    all.iter().find(|w| w.panes.contains(&from)).expect("w").id
+                };
+                self.done(&format!("@{window} %{new}\n"));
+                self.change(from, |p| p.push(new));
+            }
+            "new-window" => {
+                let new = self.next.fetch_add(1, Ordering::Relaxed);
+                self.done(&format!("@{} %{new}\n", new * 10));
+                self.add(new);
+            }
+            "resize-pane" if c.contains("-Z") => {
+                let id = number(c, '%');
+                self.done("");
+                for w in &mut *self.windows.lock().unwrap() {
+                    if w.panes.contains(&id) {
+                        w.zoomed = if w.zoomed.is_some() { None } else { Some(id) };
+                    }
+                }
+                self.change(id, |_| {});
+            }
+            "kill-pane" => {
+                let id = number(c, '%');
+                self.done("");
+                self.change(id, |p| p.retain(|p| *p != id));
+            }
+            "kill-window" => {
+                self.done("");
+                self.end(number(c, '@'));
+            }
+            "rename-window" => {
+                let (id, name) = (number(c, '@'), c.split('"').nth(1).unwrap_or_default());
+                for w in &mut *self.windows.lock().unwrap() {
+                    if w.id == id {
+                        w.name = name.to_owned();
+                    }
+                }
+                self.done("");
+                self.say(&format!("%window-renamed @{id} {name}\n"));
+            }
+            _ => self.done(""),
+        }
+    }
+}
+
+fn target() -> SshTarget {
+    let mut t = SshTarget {
+        host: "web.example.test".into(),
+        user: Some("ops".into()),
+        ..Default::default()
+    };
+    t.options.remote_command =
+        myxterm_tmux::control(&myxterm_tmux::Target::Name("work".to_owned()));
+    t
+}
+
+fn start(ws: &Entity<Workspace>, host: &Arc<Host>, cx: &mut VisualTestContext) {
+    let spec = host.spec();
+    ws.update_in(cx, |ws, window, cx| open_with(ws, spec, None, window, cx));
+    cx.run_until_parked();
+}
+
+/// As `ssh_pane_inner` opens it, with `spec` in place of the SSH connection. In front.
+fn open_with(
+    ws: &mut Workspace,
+    spec: StreamSpec,
+    session: Option<String>,
+    window: &mut Window,
+    cx: &mut Context<Workspace>,
+) {
+    let target = target();
+    let client = (ws.tmux_opening(&target, session.clone(), cx)).expect("control mode");
+    let gate = client.gateway(spec);
+    let view = TerminalView::open_stream(gate, Identity::Ssh(target), cx).expect("view");
+    view.update(cx, |v, cx| v.set_tmux(client, None, None, cx));
+    ws.tmux.last_mut().expect("group").first = view.downgrade();
+    let pane = ws.wire_pane(view, session, window, cx);
+    let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(TermTab::single(pane, cx)));
+    ws.activate(i, window, cx);
+}
+
+/// Until `f`: the connection has its own threads, which wake the window as they do in the program.
+fn until(
+    ws: &Entity<Workspace>,
+    cx: &mut VisualTestContext,
+    what: &str,
+    f: impl Fn(&Workspace, &App) -> bool,
+) {
+    for _ in 0..500 {
+        cx.run_until_parked();
+        if ws.read_with(cx, |ws, cx| f(ws, cx)) {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    panic!("never: {what}; {:?}", tabs(ws, cx));
+}
+
+/// The panes of each tab, and which one has the keyboard: `1 2* | 3`; the tab in front in brackets.
+fn drawn(ws: &Workspace, cx: &App) -> String {
+    let front = ws.active_of(MAIN_STRIP);
+    let tab = |(i, t): (usize, &Tab)| {
+        let Tab::Terminal(t) = t else {
+            return String::new();
+        };
+        let one = |(j, p): (usize, &Pane)| {
+            let v = p.view.read(cx);
+            let id = v.tmux_pane().map_or("-".to_owned(), |p| p.to_string());
+            let (here, over) = (j == t.focused && t.panes.len() > 1, v.exited());
+            format!(
+                "{id}{}{}",
+                if here { "*" } else { "" },
+                if over { "!" } else { "" }
+            )
+        };
+        let s = t.panes.iter().enumerate().map(one).collect::<Vec<_>>();
+        let s = s.join(" ");
+        if i == front { format!("[{s}]") } else { s }
+    };
+    // Before them is the Home tab: the first of ours is tab 1.
+    let v: Vec<_> = ws.tabs.iter().enumerate().skip(1).map(tab).collect();
+    v.join(" | ")
+}
+
+fn tabs(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> String {
+    ws.read_with(cx, drawn)
+}
+
+fn has(want: &'static str) -> impl Fn(&Workspace, &App) -> bool {
+    move |ws, cx| drawn(ws, cx) == want
+}
+
+fn act(
+    ws: &Entity<Workspace>,
+    cx: &mut VisualTestContext,
+    f: impl FnOnce(&mut Workspace, &mut Window, &mut Context<Workspace>),
+) {
+    ws.update_in(cx, f);
+    cx.run_until_parked();
+}
+
+/// Until the host was told `want`: everything it was told before, too.
+fn heard(host: &Host, want: &str) -> Vec<String> {
+    for _ in 0..500 {
+        let log = host.log.lock().unwrap();
+        if log.iter().any(|l| l.starts_with(want)) {
+            return log.clone();
+        }
+        drop(log);
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    panic!("never told {want}: {:?}", host.told());
+}
+
+/// The keyboard is in the focused pane of the tab in front.
+fn keyboard(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> bool {
+    ws.update_in(cx, |ws, window, cx| {
+        let Some(t) = ws.term_tab(ws.active_of(MAIN_STRIP)) else {
+            return false;
+        };
+        t.pane().view.focus_handle(cx).is_focused(window)
+    })
+}
+
+#[test]
+fn reg_280_windows_are_tabs_and_panes_their_split() {
+    in_profile(&format!("{CHILD}windows_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by reg_280_windows_are_tabs_and_panes_their_split"]
+fn windows_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    // The connection has threads of its own.
+    cx.executor().allow_parking();
+    let host = Host::new(&[&[1, 2], &[3], &[4, 5, 6]]);
+    start(&ws, &host, cx);
+    until(&ws, cx, "three tabs", has("[1* 2] | 3 | 4* 5 6"));
+    assert!(keyboard(&ws, cx), "stays where it was");
+    // Every pane says whose it is, and shows what tmux has.
+    until(&ws, cx, "the pictures", |ws, cx| {
+        ws.tabs[1..].iter().all(|t| match t {
+            Tab::Terminal(t) => t.panes.iter().all(|p| {
+                let v = p.view.read(cx);
+                let id = v.tmux_pane().expect("a pane");
+                v.text_for_test().contains(&format!("this is pane {id}"))
+            }),
+            _ => false,
+        })
+    });
+    ws.read_with(cx, |ws, cx| {
+        for i in 0..3 {
+            let t = ws.term_tab(i + 1).expect("tab");
+            for p in &t.panes {
+                let id = p.view.read(cx).identity().clone();
+                assert!(matches!(id, Identity::Ssh(t) if t.host == "web.example.test"));
+            }
+            let title = ws.title_as(&ws.tabs[i + 1], Default::default(), cx);
+            assert!(
+                title.ends_with(&format!("work:{i} w{}", [1, 3, 4][i])),
+                "{title}"
+            );
+        }
+    });
+    assert!(cx.debug_bounds("tmux-grid").is_some());
+    assert!(cx.debug_bounds("tmux-line-0").is_some());
+
+    // Changes on the other side: a tab, a pane; the keyboard stays.
+    host.add(8);
+    until(&ws, cx, "a new tab", has("[1* 2] | 3 | 4* 5 6 | 8"));
+    host.change(1, |p| *p = vec![9, 1, 2]);
+    until(&ws, cx, "a new pane", has("[9 1* 2] | 3 | 4* 5 6 | 8"));
+    assert!(keyboard(&ws, cx));
+    // The pane with the keyboard ends: a neighbour takes it.
+    host.change(1, |p| *p = vec![9, 2]);
+    until(&ws, cx, "one less", has("[9* 2] | 3 | 4* 5 6 | 8"));
+    assert!(keyboard(&ws, cx));
+    // Windows end: a tab behind goes, the one in front stays and says so.
+    host.end(30);
+    until(&ws, cx, "a tab less", has("[9* 2] | 4* 5 6 | 8"));
+    host.end(10);
+    until(&ws, cx, "ended in front", has("[9*! 2!] | 4* 5 6 | 8"));
+    let sent = host.told().join("\n");
+    assert!(!sent.contains("kill"), "{sent}");
+}
+
+#[test]
+fn reg_281_closing_a_tab_leaves_the_window_running() {
+    in_profile(&format!("{CHILD}close_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by reg_281_closing_a_tab_leaves_the_window_running"]
+fn close_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    // The connection has threads of its own.
+    cx.executor().allow_parking();
+    let host = Host::new(&[&[1], &[2, 3], &[4]]);
+    start(&ws, &host, cx);
+    until(&ws, cx, "three tabs", has("[1] | 2* 3 | 4"));
+    act(&ws, cx, |ws, window, cx| {
+        ws.request_close(vec![2], window, cx)
+    });
+    ws.read_with(cx, |ws, cx| {
+        assert!(ws.pending_close.is_none(), "nothing ends: no question");
+        assert_eq!(drawn(ws, cx), "[1] | 4");
+        assert!(ws.toasts.iter().any(|t| t.text.contains("keeps running")));
+        assert!(ws.closed_tabs() == 0, "it is tmux that keeps it");
+    });
+    // It doesn't come back by itself, whatever happens there.
+    host.add(5);
+    until(&ws, cx, "another one", has("[1] | 4 | 5"));
+    // The list of sessions brings it back.
+    act(&ws, cx, |ws, window, cx| {
+        assert!(
+            !ws.tmux_show_again(&target(), 4, window, cx),
+            "another session"
+        );
+        assert!(ws.tmux_show_again(&target(), 3, window, cx));
+    });
+    until(&ws, cx, "all of them", has("[1] | 2* 3 | 4 | 5"));
+    let sent = host.told().join("\n");
+    assert!(!sent.contains("kill") && !sent.contains("detach"), "{sent}");
+    // The last tab leaves the session.
+    act(&ws, cx, |ws, window, cx| {
+        ws.request_close(vec![1, 2, 3, 4], window, cx)
+    });
+    ws.read_with(cx, |ws, _| {
+        assert!(
+            ws.tabs.len() == 1 && ws.tmux.is_empty(),
+            "{}",
+            ws.tabs.len()
+        )
+    });
+    assert!(!host.told().join("\n").contains("kill"));
+}
+
+#[test]
+fn reg_282_ending_a_pane_or_window_asks_first() {
+    in_profile(&format!("{CHILD}end_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by reg_282_ending_a_pane_or_window_asks_first"]
+fn end_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    // The connection has threads of its own.
+    cx.executor().allow_parking();
+    let host = Host::new(&[&[1, 2], &[3]]);
+    start(&ws, &host, cx);
+    until(&ws, cx, "two tabs", has("[1* 2] | 3"));
+    host.told();
+    // Also with "ask before closing" switched off: that is about tabs here, this is a program there.
+    act(&ws, cx, |ws, window, cx| {
+        ws.confirm_close = false;
+        let view = ws.term_tab(1).expect("tab").panes[1].view.clone();
+        ws.request_close_pane(view, window, cx);
+    });
+    let sheet = |ws: &Workspace, cx: &App| ws.tmux_sheet(&[1], cx).map(|s| s.title);
+    ws.read_with(cx, |ws, cx| {
+        assert_eq!(sheet(ws, cx).as_deref(), Some("End this tmux pane?"));
+        assert_eq!(drawn(ws, cx), "[1* 2] | 3");
+    });
+    assert!(host.told().is_empty(), "not before the answer");
+    act(&ws, cx, |ws, window, cx| ws.confirm_pending(window, cx));
+    until(&ws, cx, "one pane", has("[1] | 3"));
+    heard(&host, "kill-pane -t %2");
+    host.told();
+
+    act(&ws, cx, |ws, window, cx| ws.request_tmux_kill(window, cx));
+    ws.read_with(cx, |ws, cx| {
+        assert_eq!(
+            sheet(ws, cx).as_deref(),
+            Some("End the tmux window \u{201c}w1\u{201d}?")
+        );
+    });
+    // Escape: nothing, and the next question is not about it.
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    ws.read_with(cx, |ws, _| assert!(!ws.pending_tmux_kill));
+    assert!(host.told().is_empty());
+    act(&ws, cx, |ws, window, cx| ws.request_tmux_kill(window, cx));
+    act(&ws, cx, |ws, window, cx| ws.confirm_pending(window, cx));
+    until(&ws, cx, "it ended", has("[1!] | 3"));
+    heard(&host, "kill-window -t @10");
+}
+
+#[test]
+fn reg_283_splits_tabs_and_names_are_asked_of_tmux() {
+    in_profile(&format!("{CHILD}ask_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by reg_283_splits_tabs_and_names_are_asked_of_tmux"]
+fn ask_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    // The connection has threads of its own.
+    cx.executor().allow_parking();
+    let host = Host::new(&[&[1], &[2]]);
+    start(&ws, &host, cx);
+    until(&ws, cx, "two tabs", has("[1] | 2"));
+    host.told();
+    act(&ws, cx, |ws, window, cx| {
+        ws.split(Layout::Columns, window, cx)
+    });
+    until(&ws, cx, "split", has("[1 91*] | 2"));
+    assert!(keyboard(&ws, cx), "the new pane, as asked");
+    assert!(host.told()[0].starts_with("split-window -d -h -t %1 "));
+    // Panes of tmux stay together.
+    act(&ws, cx, |ws, window, cx| {
+        ws.pane_to_new_tab(1, window, cx);
+        assert!(ws.banner.is_some());
+        assert!(ws.join_targets(1, cx).is_empty());
+    });
+    assert_eq!(tabs(&ws, cx), "[1 91*] | 2");
+    // A line moved by the keyboard and by the mouse; equal sizes; the next arrangement.
+    act(&ws, cx, |ws, _, cx| {
+        ws.nudge_split(MAIN_STRIP, Dir::Right, cx);
+        ws.equal_splits(MAIN_STRIP, cx);
+        ws.cycle_layout(MAIN_STRIP, cx);
+    });
+    heard(&host, "resize-pane -t %91 -R 4");
+    heard(&host, "select-layout -E -t @10");
+    heard(&host, "next-layout -t @10");
+    host.told();
+    act(&ws, cx, |_, _, cx| cx.notify());
+    let line = cx.debug_bounds("tmux-line-0").expect("a line").center();
+    let to = line - gpui::point(px(100.0), px(0.0));
+    cx.simulate_mouse_down(line, MouseButton::Left, gpui::Modifiers::none());
+    cx.simulate_mouse_move(
+        line - gpui::point(px(20.0), px(0.0)),
+        MouseButton::Left,
+        gpui::Modifiers::none(),
+    );
+    cx.simulate_mouse_move(to, MouseButton::Left, gpui::Modifiers::none());
+    assert!(
+        !host.told().iter().any(|s| s.starts_with("resize-pane")),
+        "not while it moves"
+    );
+    cx.simulate_mouse_up(to, MouseButton::Left, gpui::Modifiers::none());
+    cx.run_until_parked();
+    let sent = heard(&host, "resize-pane");
+    let moved: Vec<_> = sent
+        .iter()
+        .filter(|s| s.starts_with("resize-pane -t %1 -x "))
+        .collect();
+    assert_eq!(moved.len(), 1, "{sent:?}");
+    // Zoomed there: one pane is drawn, and the next one brings all of them back.
+    let drawn_panes = |ws: &Workspace| {
+        let s = ws.term_tab(1).and_then(|t| t.tmux.as_ref());
+        s.map_or(0, |s| s.shown.panes().len())
+    };
+    act(&ws, cx, |ws, window, cx| ws.tmux_zoom(window, cx));
+    until(&ws, cx, "zoomed", |ws, _| drawn_panes(ws) == 1);
+    assert!(cx.debug_bounds("tmux-line-0").is_none());
+    act(&ws, cx, |ws, window, cx| ws.focus_pane(1, window, cx));
+    until(&ws, cx, "all again", |ws, _| drawn_panes(ws) == 2);
+    until(&ws, cx, "the other one", has("[1* 91] | 2"));
+
+    // A name, a new tab.
+    act(&ws, cx, |ws, _, cx| {
+        assert!(ws.tmux_rename(2, Some("logs"), cx))
+    });
+    until(&ws, cx, "the name", |ws, cx| {
+        ws.title_as(&ws.tabs[2], Default::default(), cx)
+            .ends_with("work:1 logs")
+    });
+    act(&ws, cx, |ws, window, cx| ws.duplicate_tab(1, window, cx));
+    until(&ws, cx, "the new tab in front", has("1* 91 | 2 | [92]"));
+    assert!(keyboard(&ws, cx));
+    // Meanwhile the user went elsewhere: it opens, and that is all.
+    act(&ws, cx, |ws, window, cx| {
+        ws.split(Layout::Rows, window, cx);
+        ws.activate(2, window, cx);
+    });
+    until(&ws, cx, "split behind", has("1* 91 | [2] | 92 93*"));
+    assert!(keyboard(&ws, cx));
+}
+
+/// Whether pane `id` has the keyboard of the window that shows it.
+fn focused(ws: &Entity<Workspace>, id: u32, cx: &mut VisualTestContext) -> bool {
+    let found = ws.read_with(cx, |ws, cx| {
+        (0..ws.tabs.len()).find_map(|i| {
+            let p =
+                (ws.term_tab(i)?.panes.iter()).find(|p| p.view.read(cx).tmux_pane() == Some(id))?;
+            Some((p.view.clone(), ws.strips[ws.strip_of(i)].handle?))
+        })
+    });
+    let Some((view, window)) = found else {
+        return false;
+    };
+    cx.cx.update(|app| {
+        (window.update(app, |_, w, cx| view.focus_handle(cx).is_focused(w))).expect("window")
+    })
+}
+
+#[test]
+fn what_happens_on_the_host_never_takes_the_keyboard() {
+    in_profile(&format!("{CHILD}keyboard_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by what_happens_on_the_host_never_takes_the_keyboard"]
+fn keyboard_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    // The connection has threads of its own.
+    cx.executor().allow_parking();
+    let host = Host::new(&[&[1, 2, 3], &[4, 5, 6]]);
+    start(&ws, &host, cx);
+    until(&ws, cx, "two tabs", has("[1* 2 3] | 4* 5 6"));
+    // The user types in a field beside the terminals, and the focused pane ends.
+    let field = ws.read_with(cx, |ws, _| ws.side_filter.clone());
+    cx.update(|w, cx| w.focus(&field.focus_handle(cx), cx));
+    cx.simulate_input("we");
+    host.change(1, |p| *p = vec![2, 3]);
+    until(&ws, cx, "a pane less", has("[2* 3] | 4* 5 6"));
+    cx.simulate_input("b");
+    assert_eq!(field.read_with(cx, |f, _| f.text()), "web");
+    assert!(!focused(&ws, 2, cx));
+
+    // Something asked for comes late: the user has typed on, or is in the field.
+    act(&ws, cx, |ws, window, cx| {
+        ws.activate(1, window, cx);
+        ws.split(Layout::Columns, window, cx);
+        let v = ws.term_tab(1).expect("tab").pane().view.clone();
+        v.update(cx, |v, cx| v.type_for_test(b"x", cx));
+    });
+    until(&ws, cx, "split behind", has("[2* 3 91] | 4* 5 6"));
+    assert!(focused(&ws, 2, cx));
+    act(&ws, cx, |ws, window, cx| {
+        ws.duplicate_tab(1, window, cx);
+        window.focus(&field.focus_handle(cx), cx);
+    });
+    until(&ws, cx, "a tab behind", has("[2* 3 91] | 4* 5 6 | 92"));
+    cx.simulate_input("2");
+    assert_eq!(field.read_with(cx, |f, _| f.text()), "web2");
+
+    // The other tab in a window of its own, the user in the main one.
+    act(&ws, cx, |ws, window, cx| {
+        ws.move_tab_to_new_window(2, window, cx)
+    });
+    let main = ws.read_with(cx, |ws, _| ws.main);
+    act(&ws, cx, |ws, window, cx| {
+        window.activate_window();
+        ws.activate(1, window, cx);
+    });
+    let front = |cx: &mut VisualTestContext| cx.cx.update(|app| app.active_window());
+    assert_eq!(front(cx), Some(main));
+    assert!(focused(&ws, 2, cx) && focused(&ws, 4, cx), "one each");
+    host.change(4, |p| *p = vec![5, 6]);
+    until(&ws, cx, "a pane less there", |ws, cx| {
+        drawn(ws, cx).contains("5* 6") && !drawn(ws, cx).contains('4')
+    });
+    assert_eq!(front(cx), Some(main), "no window comes forward");
+    assert!(focused(&ws, 2, cx), "the main window's stays");
+    assert!(focused(&ws, 5, cx), "the neighbour, in its own window");
+}
+
+#[test]
+fn two_windows_with_one_session_come_to_rest() {
+    in_profile(&format!("{CHILD}windows_rest_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by two_windows_with_one_session_come_to_rest"]
+fn windows_rest_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    // The connection has threads of its own.
+    cx.executor().allow_parking();
+    let host = Host::new(&[&[1, 2], &[3, 4], &[5]]);
+    start(&ws, &host, cx);
+    until(&ws, cx, "three tabs", has("[1* 2] | 3* 4 | 5"));
+    act(&ws, cx, |ws, window, cx| {
+        ws.move_tab_to_new_window(2, window, cx)
+    });
+    let other = ws.read_with(cx, |ws, _| ws.strips[1].handle.expect("window"));
+    let w = VisualTestContext::from_window(other, cx);
+    w.simulate_resize(gpui::size(px(700.0), px(420.0)));
+    w.run_until_parked();
+    cx.simulate_resize(gpui::size(px(1300.0), px(800.0)));
+    cx.run_until_parked();
+    // Everything is drawn anew, twice: nothing is new to anybody.
+    let (before, sizes) = (DRAWN.get(), |ws: &Workspace| ws.tmux_wanted_sizes(0));
+    let had = ws.read_with(cx, |ws, _| sizes(ws));
+    for _ in 0..2 {
+        ws.update(cx, |_, cx| cx.notify());
+        cx.run_until_parked();
+    }
+    assert_eq!(DRAWN.get(), before);
+    assert_eq!(ws.read_with(cx, |ws, _| sizes(ws)), had);
+    // Each has the room of its own window, and the tab nobody sees that of the one in front of it.
+    let size = |id: u32| had.iter().find(|s| s.0 == id).expect("a size").1;
+    assert!(size(10).0 > size(30).0 + 20, "{had:?}");
+    assert!(size(50).0 > size(30).0 + 20, "{had:?}");
+}
+
+#[test]
+fn another_session_in_place_of_this_one_is_said() {
+    in_profile(&format!("{CHILD}other_session_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by another_session_in_place_of_this_one_is_said"]
+fn other_session_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    // The connection has threads of its own.
+    cx.executor().allow_parking();
+    let host = Host::new(&[&[1], &[2]]);
+    start(&ws, &host, cx);
+    until(&ws, cx, "two tabs", has("[1] | 2"));
+    let why = |ws: &Entity<Workspace>, cx: &mut VisualTestContext| {
+        ws.read_with(cx, |ws, _| {
+            let end = ws.tmux[0].client.model().end.clone();
+            end.map_or(String::new(), |e| e.text)
+        })
+    };
+    // Another name is the same session.
+    *host.session.lock().unwrap() = (3, "web");
+    host.say("%session-renamed $3 web\n%session-changed $3 web\n");
+    until(&ws, cx, "the name", |ws, cx| {
+        let title = ws.title_as(&ws.tabs[1], Default::default(), cx);
+        title.contains("web:0")
+    });
+    // tmux moves this client when its session ends and others are there.
+    *host.session.lock().unwrap() = (5, "private");
+    host.say("%session-changed $5 private\n");
+    until(&ws, cx, "all ended", has("[1!] | 2!"));
+    assert!(why(&ws, cx).contains("gone over to another session"));
+    assert!(!host.told().join("\n").contains("kill"));
+
+    // tmux was started anew, and number 3 is somebody else's session now.
+    *host.session.lock().unwrap() = (3, "private");
+    *host.server.lock().unwrap() = 8;
+    act(&ws, cx, |ws, _, cx| {
+        let view = ws.term_tab(1).expect("tab").panes[0].view.clone();
+        let id = view.read(cx).identity().clone();
+        let spec = ws.tmux_reconnect(&view, &id, host.spec(), None, cx);
+        let done = view.update(cx, |v, cx| v.restart(Launch::Stream(spec), id, cx));
+        done.expect("restart");
+    });
+    until(&ws, cx, "ended again", |ws, _| {
+        ws.tmux[0].client.model().end.is_some()
+    });
+    until(&ws, cx, "all say so", has("[-!] | 2!"));
+    assert!(why(&ws, cx).contains("started anew"));
+}
+
+#[test]
+fn a_tab_closed_while_it_connects_leaves_nothing() {
+    in_profile(&format!("{CHILD}early_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_tab_closed_while_it_connects_leaves_nothing"]
+fn early_child(cx: &mut TestAppContext) {
+    struct Told(Arc<AtomicU32>);
+    impl StreamControl for Told {
+        fn resize(&self, _: Size) {}
+        fn close(&self) {
+            self.0.fetch_add(1, Ordering::Relaxed);
+        }
+    }
+    let (ws, cx) = open(cx, 1);
+    // The connection has threads of its own.
+    cx.executor().allow_parking();
+    let (go, wait) = channel::<()>();
+    let closed = Arc::new(AtomicU32::new(0));
+    let c = closed.clone();
+    let spec = StreamSpec {
+        connecting: None,
+        connect: Box::new(move || {
+            let _ = wait.recv();
+            Ok(Stream {
+                reader: Box::new(std::io::empty()),
+                writer: Box::new(std::io::sink()),
+                control: Arc::new(Told(c)),
+                banner: None,
+            })
+        }),
+    };
+    ws.update_in(cx, |ws, window, cx| open_with(ws, spec, None, window, cx));
+    cx.run_until_parked();
+    assert_eq!(ws.read_with(cx, |ws, _| ws.tmux.len()), 1);
+    act(&ws, cx, |ws, window, cx| ws.close_now(vec![1], window, cx));
+    assert_eq!(ws.read_with(cx, |ws, _| ws.tmux.len()), 0, "forgotten");
+    // Signed in at last: that connection is closed at once.
+    go.send(()).expect("the connection waits");
+    for _ in 0..500 {
+        if closed.load(Ordering::Relaxed) > 0 {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    panic!("still open");
+}
+
+#[test]
+fn reg_284_a_lost_connection_and_the_same_tabs_again() {
+    in_profile(&format!("{CHILD}again_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by reg_284_a_lost_connection_and_the_same_tabs_again"]
+fn again_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 1);
+    // The connection has threads of its own.
+    cx.executor().allow_parking();
+    let host = Host::new(&[&[1, 2], &[3], &[4]]);
+    start(&ws, &host, cx);
+    until(&ws, cx, "three tabs", has("[1* 2] | 3 | 4"));
+    host.cut();
+    until(&ws, cx, "all ended", has("[1*! 2!] | 3! | 4!"));
+    // Meanwhile a window ended and another opened there.
+    host.windows.lock().unwrap().retain(|w| w.id != 40);
+    host.add(5);
+    let try_with = |spec, ws: &Entity<Workspace>, ti: usize, cx: &mut VisualTestContext| {
+        act(ws, cx, |ws, _, cx| {
+            let view = ws.term_tab(ti).expect("tab").panes[0].view.clone();
+            assert!(!ws.tmux_reopen_window(&view, cx), "the connection is gone");
+            let id = view.read(cx).identity().clone();
+            let spec = ws.tmux_reconnect(&view, &id, spec, None, cx);
+            let done = view.update(cx, |v, cx| v.restart(Launch::Stream(spec), id, cx));
+            done.expect("restart");
+        });
+    };
+    let again =
+        |ws: &Entity<Workspace>, ti, cx: &mut VisualTestContext| try_with(host.spec(), ws, ti, cx);
+    // The host is still away, and once it hangs up before tmux answers. No tab waits for that for ever.
+    let away = || StreamSpec {
+        connecting: None,
+        connect: Box::new(|| Err(std::io::Error::other("no route to host"))),
+    };
+    let mute = || StreamSpec {
+        connecting: None,
+        connect: Box::new(|| {
+            Ok(Stream {
+                reader: Box::new(std::io::empty()),
+                writer: Box::new(std::io::sink()),
+                control: Arc::new(NoControl),
+                banner: None,
+            })
+        }),
+    };
+    for spec in [away(), mute()] {
+        try_with(spec, &ws, 2, cx);
+        until(&ws, cx, "that failed", |ws, cx| {
+            drawn(ws, cx) == "[1*! 2!] | -! | 4!" && ws.tmux[0].client.model().end.is_some()
+        });
+    }
+    // From the tab in the middle: every tab goes on, that one with its own window.
+    again(&ws, 2, cx);
+    until(&ws, cx, "all again", has("[1* 2] | 3 | 5"));
+    until(&ws, cx, "the picture", |ws, cx| {
+        let t = ws.term_tab(1).expect("tab");
+        let text = t.panes[1].view.read(cx).text_for_test();
+        text.contains("this is pane 2, talk 2")
+    });
+    assert_eq!(ws.read_with(cx, |ws, _| ws.tmux.len()), 1);
+
+    // Another tmux server: its numbers mean other windows.
+    host.cut();
+    until(&ws, cx, "all ended", has("[1*! 2!] | 3! | 5!"));
+    *host.server.lock().unwrap() = 8;
+    *host.windows.lock().unwrap() = Host::new(&[&[1], &[2]])
+        .windows
+        .lock()
+        .unwrap()
+        .drain(..)
+        .collect();
+    again(&ws, 1, cx);
+    until(&ws, cx, "the new ones", |ws, cx| {
+        let s = drawn(ws, cx);
+        s == "[1] | 2"
+    });
+}
+
+/// The whole of it against a real tmux, drawn into pictures; nothing is compared but what the panes say.
+///
+/// `MXT_SSH`: a program that runs its last argument on the host (`ssh` with a key); `MXT_IN`: what to put before every
+/// command there, `MXT_TTY`: the same with a terminal. A session `mxapp` is made there and removed.
+///
+/// `MXT_SSH=… MYXTERM_PICTURES=… cargo test -p myxterm-desktop --features agents live_tmux -- --ignored`; `MXT_PROD=1`: as a PROD host.
+#[cfg(target_os = "macos")]
+mod live {
+    use super::super::super::hosts_ui_tests::{in_profile_with, profile};
+    use super::super::super::picture_tests::{open_headless, shoot};
+    use super::*;
+    use gpui::HeadlessAppContext;
+    use std::process::{Child, Command, Stdio};
+
+    fn var(name: &str) -> String {
+        std::env::var(name).unwrap_or_default()
+    }
+
+    struct Killer(Mutex<Child>);
+
+    impl StreamControl for Killer {
+        fn resize(&self, _: Size) {}
+        fn close(&self) {
+            let _ = self.0.lock().unwrap().kill();
+        }
+    }
+
+    /// The running connections, to cut them.
+    type Pids = Arc<Mutex<Vec<u32>>>;
+
+    fn spec(pids: &Pids) -> StreamSpec {
+        let target = myxterm_tmux::Target::Name("mxapp".into());
+        let mut cmd = myxterm_tmux::control(&target).unwrap();
+        if !var("MXT_TTY").is_empty() {
+            cmd = format!("{} {}", var("MXT_TTY"), cmd.trim_start_matches("exec "));
+        }
+        let pids = pids.clone();
+        StreamSpec {
+            connecting: None,
+            connect: Box::new(move || {
+                let mut c = Command::new(var("MXT_SSH"))
+                    .args(["-tt", &cmd])
+                    .stdin(Stdio::piped())
+                    .stdout(Stdio::piped())
+                    .stderr(Stdio::null())
+                    .spawn()?;
+                pids.lock().unwrap().push(c.id());
+                Ok(Stream {
+                    reader: Box::new(c.stdout.take().unwrap()),
+                    writer: Box::new(c.stdin.take().unwrap()),
+                    control: Arc::new(Killer(Mutex::new(c))),
+                    banner: None,
+                })
+            }),
+        }
+    }
+
+    fn there(cmd: &str) -> String {
+        let out = Command::new(var("MXT_SSH"))
+            .arg(format!("{} {cmd}", var("MXT_IN")))
+            .stdin(Stdio::null())
+            .output()
+            .expect("MXT_SSH");
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    }
+
+    struct Stage {
+        cx: HeadlessAppContext,
+        window: gpui::WindowHandle<Workspace>,
+    }
+
+    impl Stage {
+        fn ws<R>(
+            &mut self,
+            f: impl FnOnce(&mut Workspace, &mut Window, &mut Context<Workspace>) -> R,
+        ) -> R {
+            let r = self.window.update(&mut self.cx, f).expect("window");
+            self.cx.run_until_parked();
+            r
+        }
+
+        fn frame(&mut self) {
+            let w = self.window.into();
+            let drawn = self.cx.update_window(w, |_, window, cx| {
+                window.refresh();
+                window.draw(cx).clear(cx);
+            });
+            drawn.expect("draw");
+            self.cx.run_until_parked();
+        }
+
+        /// Drawing as it goes: the sizes come from there.
+        fn until(&mut self, what: &str, f: impl Fn(&Workspace, &App) -> bool) {
+            for _ in 0..400 {
+                self.frame();
+                self.cx.advance_clock(Duration::from_millis(50));
+                if self.ws(|ws, _, cx| f(ws, cx)) {
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            let now = self.ws(|ws, _, cx| {
+                let text = ws.term_tab(ws.active_of(MAIN_STRIP));
+                let text = text.map(|t| t.pane().view.read(cx).text_for_test());
+                (drawn(ws, cx), text)
+            });
+            panic!("never: {what}; {now:?}");
+        }
+
+        fn shoot(&mut self, name: &str) {
+            for _ in 0..8 {
+                self.frame();
+                self.cx.advance_clock(Duration::from_millis(100));
+                std::thread::sleep(Duration::from_millis(100));
+            }
+            shoot(&mut self.cx, self.window, name);
+        }
+    }
+
+    fn says(tab: usize, pane: usize, want: &'static str) -> impl Fn(&Workspace, &App) -> bool {
+        move |ws, cx| {
+            let v = ws.term_tab(tab).and_then(|t| t.panes.get(pane));
+            v.is_some_and(|p| p.view.read(cx).text_for_test().contains(want))
+        }
+    }
+
+    fn shape(want: &'static [usize]) -> impl Fn(&Workspace, &App) -> bool {
+        move |ws, cx| {
+            let got: Vec<_> = (ws.tabs.iter())
+                .filter_map(|t| match t {
+                    Tab::Terminal(t) => Some(t),
+                    _ => None,
+                })
+                .filter(|t| t.panes.iter().all(|p| !p.view.read(cx).exited()))
+                .map(|t| t.panes.len())
+                .collect();
+            got == want
+        }
+    }
+
+    #[test]
+    #[ignore = "needs a host with tmux: see above"]
+    fn live_tmux() {
+        in_profile_with(
+            "workspace::tmux_tabs::tests::live::live_child",
+            &[("MYXTERM_DEMO", "1")],
+        );
+    }
+
+    #[test]
+    #[ignore = "started by live_tmux"]
+    fn live_child() {
+        profile(12);
+        there("tmux kill-session -t mxapp 2>/dev/null");
+        there("tmux new-session -d -x 120 -y 35 -s mxapp -n logs");
+        there("tmux split-window -h -t mxapp:0");
+        there("tmux split-window -v -t mxapp:0.1");
+        there("tmux new-window -d -t mxapp -n editor");
+        there(
+            "tmux send-keys -t mxapp:0.0 'for i in $(seq 60); do echo line $i; done; uname -s' Enter",
+        );
+        there("tmux send-keys -t mxapp:0.1 'top || htop' Enter");
+        there(
+            "tmux send-keys -t mxapp:0.2 'printf \"\\346\\274\\242\\345\\255\\227 \\320\\266\\n\"' Enter",
+        );
+        // As somebody left it who scrolled back there: typing must leave that first.
+        std::thread::sleep(Duration::from_millis(500));
+        there("tmux copy-mode -t mxapp:0.0");
+        let (cx, window) = open_headless();
+        let mut s = Stage { cx, window };
+        s.cx.allow_parking();
+        let pids = Pids::default();
+        let first = spec(&pids);
+        s.ws(|ws, window, cx| {
+            let prod = var("MXT_PROD") == "1";
+            let session = (ws.store.as_ref()).and_then(|s| {
+                let wanted = |e: &&Entry| {
+                    e.kind == Kind::Ssh && (e.environment.as_deref() == Some("prod")) == prod
+                };
+                Some(s.entries().iter().find(wanted)?.id.clone())
+            });
+            open_with(ws, first, session, window, cx);
+        });
+        s.until("two windows", shape(&[3, 1]));
+        s.until("the scrollback", says(1, 0, "line 3\n"));
+        s.until("top", says(1, 1, "PID"));
+        s.until("wide characters", says(1, 2, "\u{6f22}\u{5b57} \u{436}"));
+        s.shoot("tmux-tabs");
+
+        // Typing, as it comes from the keyboard.
+        let typed = |s: &mut Stage, tab: usize, pane: usize, text: &'static str| {
+            s.ws(|ws, _, cx| {
+                let v = ws.term_tab(tab).expect("tab").panes[pane].view.clone();
+                v.update(cx, |v, cx| v.type_for_test(text.as_bytes(), cx));
+            })
+        };
+        typed(&mut s, 1, 0, "echo typed-$((40+2))\r");
+        s.until("typing", says(1, 0, "typed-42"));
+        s.ws(|ws, window, cx| ws.split(Layout::Rows, window, cx));
+        s.until("a pane more", shape(&[4, 1]));
+        assert_eq!(there("tmux list-panes -t mxapp:0 -F x").lines().count(), 4);
+        s.ws(|ws, window, cx| ws.duplicate_tab(1, window, cx));
+        s.until("a window more", shape(&[4, 1, 1]));
+        s.ws(|ws, _, cx| assert!(ws.tmux_rename(2, Some("build #1"), cx)));
+        s.until("its name", |ws, cx| {
+            ws.title_as(&ws.tabs[2], Default::default(), cx)
+                .ends_with("build #1")
+        });
+        assert!(there("tmux list-windows -t mxapp -F '#W'").contains("build #1"));
+
+        // The connection is cut; everything there goes on.
+        let pid = pids.lock().unwrap().pop().expect("a connection");
+        let _ = Command::new("kill").arg(pid.to_string()).status();
+        s.until("the end", |ws, cx| drawn(ws, cx).matches('!').count() == 6);
+        s.shoot("tmux-tabs-lost");
+        there("tmux send-keys -t mxapp:0.0 'echo meanwhile-$((1+1))' Enter");
+        let again = spec(&pids);
+        s.ws(|ws, _, cx| {
+            let view = ws.term_tab(1).expect("tab").panes[1].view.clone();
+            let id = view.read(cx).identity().clone();
+            let spec = ws.tmux_reconnect(&view, &id, again, None, cx);
+            let done = view.update(cx, |v, cx| v.restart(Launch::Stream(spec), id, cx));
+            done.expect("restart");
+        });
+        s.until("all of it again", shape(&[4, 1, 1]));
+        s.until("what came meanwhile", says(1, 0, "meanwhile-2"));
+
+        // Closing all tabs leaves the session running.
+        s.ws(|ws, window, cx| ws.request_close(vec![1, 2, 3], window, cx));
+        assert_eq!(s.ws(|ws, _, _| ws.tmux.len()), 0);
+        for _ in 0..50 {
+            if there("tmux list-clients -t mxapp").trim().is_empty() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        assert_eq!(there("tmux list-clients -t mxapp").trim(), "");
+        assert_eq!(there("tmux list-windows -t mxapp -F x").lines().count(), 3);
+        there("tmux kill-session -t mxapp");
+    }
+}

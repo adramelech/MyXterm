@@ -358,6 +358,9 @@ impl TerminalView {
             Identity::Serial { .. } => Some(tr!(
                 "A serial line carries only the terminal, so nothing was uploaded. If the device has ZMODEM, run `rz` there and choose the file."
             )),
+            Identity::Pod { .. } => Some(tr!(
+                "MyXterm can't put files into a pod, so nothing was uploaded."
+            )),
             Identity::Mosh { .. } => Some(tr!(
                 "Mosh carries only the terminal, so nothing was uploaded. Open an SSH session to this host to send files."
             )),

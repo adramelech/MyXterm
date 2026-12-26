@@ -56,7 +56,10 @@ impl TerminalView {
         }
         let pace = pace(&self.options);
         if !pace.is_on() {
-            return self.session.paste(text);
+            if !self.tmux_paste(text) {
+                self.session.paste(text);
+            }
+            return;
         }
         let now = cx.background_executor().now();
         self.line_buf.poison();

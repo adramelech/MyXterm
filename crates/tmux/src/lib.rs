@@ -9,6 +9,11 @@
 
 #![forbid(unsafe_code)]
 
+pub mod command;
+pub mod control;
+pub mod layout;
+pub mod paint;
+
 /// Most sessions shown.
 pub const MAX_SESSIONS: usize = 200;
 /// Most bytes of the answer to read.
@@ -81,7 +86,8 @@ pub fn usable_name(name: &str) -> bool {
         })
 }
 
-fn shown(name: &str) -> String {
+/// A name as it is shown: no control or direction characters, at most 100 characters.
+pub fn shown(name: &str) -> String {
     name.chars()
         .filter(|c| {
             !c.is_control()
@@ -178,6 +184,19 @@ pub fn attach(target: &Target) -> Option<String> {
     ))
 }
 
+/// The command that shows `target` through control mode (TERM-113): its windows as tabs, over one connection.
+pub fn control(target: &Target) -> Option<String> {
+    Some(attach(target)?.replace("exec tmux -u attach", "exec tmux -u -CC attach"))
+}
+
+/// Whether `command` is [`control`]'s: only MyXterm's own reader understands what such a tab prints.
+pub fn is_control(command: &str) -> bool {
+    target_of(command).is_some_and(|t| {
+        control(&t).is_some_and(|c| c == command)
+            || matches!(&t, Target::Name(n) if create_control(n).is_some_and(|c| c == command))
+    })
+}
+
 /// The command a tab runs to open the session called `name`, new if there is none.
 pub fn create(name: &str) -> Option<String> {
     usable_name(name).then(|| {
@@ -186,6 +205,11 @@ pub fn create(name: &str) -> Option<String> {
             path!()
         )
     })
+}
+
+/// [`create`] through control mode.
+pub fn create_control(name: &str) -> Option<String> {
+    Some(create(name)?.replace("exec tmux -u new", "exec tmux -u -CC new"))
 }
 
 /// The session a tab's command opens, if it is one of ours: such a tab may open it again after a reconnect.
@@ -200,7 +224,11 @@ pub fn target_of(command: &str) -> Option<Target> {
     };
     // Exactly what this module writes, or it is somebody else's command.
     let ours = attach(&target).is_some_and(|c| c == command)
-        || matches!(&target, Target::Name(n) if create(n).is_some_and(|c| c == command));
+        || control(&target).is_some_and(|c| c == command)
+        || matches!(&target, Target::Name(n) if [create(n), create_control(n)]
+            .iter()
+            .flatten()
+            .any(|c| c == command));
     ours.then_some(target)
 }
 
@@ -221,7 +249,9 @@ mod tests {
             LIST.to_string(),
             attach(&Target::Name("a".into())).unwrap(),
             attach(&Target::Id(3)).unwrap(),
+            control(&Target::Name("a".into())).unwrap(),
             create("a").unwrap(),
+            create_control("a").unwrap(),
         ] {
             let program = c
                 .strip_prefix("exec sh -c '")
@@ -236,6 +266,30 @@ mod tests {
             !LIST.lines().any(|l| l.starts_with(MARK)),
             "sent back, it is no answer"
         );
+    }
+
+    #[test]
+    fn control_mode_is_known_by_its_own_command_only() {
+        let t = Target::Name("web 1".into());
+        for c in [
+            control(&t),
+            create_control("web 1"),
+            control(&Target::Id(3)),
+        ] {
+            let c = c.unwrap();
+            assert!(is_control(&c) && target_of(&c).is_some(), "{c}");
+            assert!(c.contains("tmux -u -CC "), "{c}");
+            assert!(!is_control(&format!("{c} ")), "somebody else's");
+        }
+        assert_eq!(
+            target_of(&create_control("web 1").unwrap()),
+            Some(t.clone())
+        );
+        for c in [attach(&t), create("web 1")] {
+            assert!(!is_control(&c.unwrap()));
+        }
+        assert!(!is_control("tmux -CC attach"));
+        assert_eq!(create_control("a:b"), None);
     }
 
     #[test]

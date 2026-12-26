@@ -83,7 +83,7 @@ impl TerminalView {
     /// Sessions whose output can't be filtered (local shells on Windows) get none.
     pub(super) fn attach_zmodem(&mut self, cx: &mut Context<Self>) {
         self.zm = None;
-        if !self.session.can_filter_output() {
+        if !self.session.can_filter_output() || self.tmux().is_some() {
             return;
         }
         let (tx, mut rx) = futures::channel::mpsc::unbounded::<()>();

@@ -190,8 +190,8 @@ The Store package carries `myxterm-admin-shell.exe` too, and MyXterm offers the 
 said "disabled in the Store package until tested there".
 
 What was measured on Windows Server 2025 (the CI runner), with a test-signed copy of the package. The runner's processes
-are elevated already, so **no consent prompt was shown and no token changed there**; that path is a test by hand on
-Windows 11 (non-elevated user, real prompt), and the row stays on in a release only if it passed:
+are elevated already, so **no consent prompt was shown and no token changed there**. That path was tried by hand on
+Windows 11 on 2026-12-26 (test-signed package, results below); without it the row would not have stayed on:
 
 - `C:\Program Files\WindowsApps` and the package's folder belong to `TrustedInstaller` or `SYSTEM`, and `BUILTIN\Users` can only
   read and run. The folder check (M3) passes without a change to its rule.
@@ -207,6 +207,19 @@ consent prompt, the clean environment. The manifest has no new capability. Micro
 allowing "auto-elevation, either at launch or during runtime"; whether the Store asks for it in a case like ours is not
 known. If certification refuses the program, `msix.ps1 -WithoutAdminShell` makes the same package without it, and the
 menu row then says that it isn't in the Store version.
+
+**By hand on Windows 11 (build 26300, a preview build; consent prompt on the secure desktop), 1.0.0-rc.9 signed with a
+test certificate:**
+
+- An administrator's account with a non-elevated MyXterm: the row is offered; the prompt names `myxterm-admin-shell.exe`,
+  publisher unknown, and with details the path below `C:\Program Files\WindowsApps\PavelStegnii.MyXterm_…`. *Yes* opens
+  the ADMIN window at High integrity. *No* gives the calm note, nothing is retried, and MyXterm goes on working.
+- Writes of a shell in that window were real, checked from outside: `HKCU`, `HKLM`, roaming and local `AppData`,
+  `C:\Windows\Temp`, `C:\Program Files` and the profile folder. Nothing landed in the package's own copies, so the shell
+  needs no breakaway from the package.
+- A standard user is asked for an administrator's name and password; the refusal is as calm. Signing in with another
+  account there, and Administrator protection, were not tried.
+- `Start-Process -Verb RunAs` on the program's path from outside the package: "Access is denied".
 
 Still open: a user who is not an administrator can make Windows swap the package for another genuine version of it
 (an update, or a repair). The folder check runs again in the elevated program, on the files it was started from.

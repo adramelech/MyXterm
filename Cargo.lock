@@ -4175,10 +4175,12 @@ dependencies = [
  "myxterm-keymap",
  "myxterm-l10n",
  "myxterm-local-endpoint",
+ "myxterm-local-tool",
  "myxterm-mac-sandbox",
  "myxterm-mcp",
  "myxterm-moba-secrets",
  "myxterm-monitor",
+ "myxterm-net-servers",
  "myxterm-nettools",
  "myxterm-open-running",
  "myxterm-output-watch",
@@ -4203,15 +4205,18 @@ dependencies = [
  "myxterm-sshterm",
  "myxterm-suggest",
  "myxterm-sync",
+ "myxterm-tailnet",
  "myxterm-telnet",
  "myxterm-terminal",
  "myxterm-title-bar",
  "myxterm-tlstrust",
  "myxterm-tmux",
+ "myxterm-tmux-tabs",
  "myxterm-tunnels",
  "myxterm-ui-scale",
  "myxterm-update",
  "myxterm-vault",
+ "myxterm-virt",
  "myxterm-vnc",
  "myxterm-webview",
  "myxterm-win-key",
@@ -4384,6 +4389,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-local-tool"
+version = "0.1.0"
+dependencies = [
+ "myxterm-paths",
+ "myxterm-spawn-lock",
+ "nix 0.31.4",
+ "tempfile",
+ "win32job",
+]
+
+[[package]]
 name = "myxterm-local-volume"
 version = "0.1.0"
 dependencies = [
@@ -4437,10 +4453,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-name-of"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "myxterm-net-servers"
+version = "0.1.0"
+dependencies = [
+ "httparse",
+ "myxterm-rdp",
+ "myxterm-rdp-folders",
+ "nix 0.31.4",
+ "socket2",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "myxterm-nettools"
 version = "0.1.0"
 dependencies = [
+ "myxterm-name-of",
  "myxterm-spawn-lock",
+ "sysinfo 0.40.4",
+ "tempfile",
  "tokio",
 ]
 
@@ -4722,6 +4762,7 @@ dependencies = [
  "bytes",
  "myxterm-alloc-count",
  "myxterm-files",
+ "myxterm-nettools",
  "myxterm-spawn-lock",
  "myxterm-ssh",
  "myxterm-sshterm",
@@ -4760,6 +4801,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-tailnet"
+version = "0.1.0"
+dependencies = [
+ "myxterm-local-tool",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "myxterm-telnet"
 version = "0.1.0"
 
@@ -4795,6 +4845,18 @@ dependencies = [
 [[package]]
 name = "myxterm-tmux"
 version = "0.1.0"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
+name = "myxterm-tmux-tabs"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "myxterm-terminal",
+ "myxterm-tmux",
+]
 
 [[package]]
 name = "myxterm-tunnels"
@@ -4892,6 +4954,27 @@ name = "myxterm-vault-format-floor-check"
 version = "0.1.0"
 dependencies = [
  "myxterm-vault-format",
+]
+
+[[package]]
+name = "myxterm-virt"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "getrandom 0.3.4",
+ "hyper",
+ "hyper-util",
+ "myxterm-paths",
+ "myxterm-tlstrust",
+ "rcgen",
+ "rustls",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-rustls",
+ "toml 0.9.12+spec-1.1.0",
+ "zeroize",
 ]
 
 [[package]]

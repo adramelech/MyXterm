@@ -1,0 +1,23 @@
+[package]
+name = "myxterm-local-tool"
+version = "0.1.0"
+publish = false
+description = "MyXterm: finds a command-line program of this computer (kubectl, tailscale) at known places and asks it something, bounded in time and size; no shell, no UI"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-paths = { path = "../paths" }
+myxterm-spawn-lock = { path = "../spawn-lock" }
+
+[target.'cfg(unix)'.dependencies]
+# Safe killpg(2) for the program and what it started. The same version as myxterm-tunnels.
+nix = { version = "0.31", default-features = false, features = ["signal"] }
+
+[target.'cfg(windows)'.dependencies]
+# The same in a kill-on-close job object. The same pinned version as myxterm-tunnels.
+win32job = "=2.1.0"
+
+[dev-dependencies]
+tempfile = "3"

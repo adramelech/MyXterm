@@ -224,6 +224,7 @@ mod web_ui_tests {
                 auto_dock: false,
                 member: Member::IDLE,
                 guard: Guard::None,
+                prod_cluster: false,
             };
             ws.push_tab(MAIN_STRIP, Tab::Terminal(TermTab::single(pane, cx)));
             let i = ws.tabs.len() - 1;

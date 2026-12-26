@@ -1560,6 +1560,27 @@ jobs:
           archive: false
           retention-days: ${{ env.MSIX_RETENTION }}
           if-no-files-found: error
+      # Kept for the case that the Store's certification refuses the administrator window (docs/release/MICROSOFT_STORE.md):
+      # the same package without its program. Never submitted by itself, and never holds up a release.
+      - name: "Second .msix without the administrator window: made and tested"
+        id: plain
+        continue-on-error: true
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force without-admin-window | Out-Null
+          $out = Join-Path (Resolve-Path without-admin-window) (Split-Path $env:PKG_MSIX -Leaf)
+          $more = @{}; if ('${{ steps.without.outputs.without_x }}' -eq 'yes') { $more.WithoutXServer = $true }
+          ./scripts/release/msix.ps1 -AppDir $env:MSIX_APP_DIR -Version $env:MSIX_VER -Identity packaging/msix/store-identity.json -Out $out -WithoutAdminShell @more
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          ./scripts/release/msix-test.ps1 -Msix $out -ExpectVersion $env:MYXTERM_VERSION -WithoutAdminShell
+      - name: "Upload the second .msix"
+        if: steps.plain.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-package-without-admin-window
+          path: without-admin-window
+          retention-days: ${{ env.MSIX_RETENTION }}
+          if-no-files-found: error
 
   # BUG-018 / REG-084: every Linux package starts as a desktop user would start it and shows its window, on a virtual
   # X display (Xvfb, Mesa's software Vulkan), in clean Ubuntu 24.04, Ubuntu 26.04 and Debian 12 containers. The

@@ -69,7 +69,7 @@ fn previews_help() -> &'static str {
 }
 
 /// How often checks run, in words. By the typed value, never by the crate's English label.
-fn frequency_label(f: Frequency) -> &'static str {
+pub(crate) fn frequency_label(f: Frequency) -> &'static str {
     match f {
         Frequency::LaunchAndDaily => tr!("At launch and daily"),
         Frequency::Daily => tr!(ctx = "update frequency", "Daily"),
@@ -145,6 +145,9 @@ impl Workspace {
                 myxterm_update::boot::mark_started(&l);
             })
             .detach();
+        }
+        if cfg!(test) {
+            return; // a test that moves its clock on would send a real question to GitHub, on a real thread
         }
         let seed = std::process::id() as u64 ^ myxterm_update::now_secs() as u64;
         let delay = myxterm_update::schedule::launch_delay(seed);

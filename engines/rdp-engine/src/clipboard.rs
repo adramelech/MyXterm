@@ -94,6 +94,8 @@ pub struct Shared {
     to_app: Vec<Event>,
     /// The channel finished its handshake.
     ready: bool,
+    /// What was offered to the server's clipboard and not answered yet: keys wait for it (BUG-303).
+    pub offers: crate::hold::Offers,
     /// The app said its clipboard holds text, and the remote hasn't copied since.
     local_text: bool,
     /// The NeedText the app still has to answer: (id, deadline).
@@ -429,6 +431,10 @@ impl CliprdrBackend for Bridge {
             };
             s.actions.push(Action::Advertise(formats));
         });
+    }
+
+    fn on_format_list_response(&mut self, _ok: bool) {
+        self.with(|s| s.offers.answered());
     }
 
     fn on_process_negotiated_capabilities(&mut self, _: ClipboardGeneralCapabilityFlags) {}

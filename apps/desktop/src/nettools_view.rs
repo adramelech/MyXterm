@@ -7,13 +7,17 @@
 //! Idle cost is zero: no timers, no animation; the RTT bars and the sparkline are static shapes.
 
 use crate::assets::icon;
+use crate::keys_view::TargetSource;
+use crate::nettools_capture::CaptureView;
+use crate::nettools_scan::{ScanOpen, ScanView};
+use crate::nettools_serve::{ServeChanged, ServeView};
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
 use crate::workspace::{Workspace, keycap};
 use futures::StreamExt;
 use gpui::{
-    App, ClipboardItem, Context, Entity, FocusHandle, Focusable, FontWeight, KeyDownEvent, Task,
-    Window, div, prelude::*, px,
+    App, ClipboardItem, Context, Entity, EventEmitter, FocusHandle, Focusable, FontWeight,
+    KeyDownEvent, Task, Window, div, prelude::*, px,
 };
 use myxterm_l10n::{tr, trn};
 use myxterm_nettools::{
@@ -33,11 +37,14 @@ enum Tool {
     Trace,
     Wol,
     Sockets,
+    Scan,
+    Capture,
+    Serve,
 }
 
 /// Each tool: its name (a function, so it is looked up in the language shown when it is drawn) and its icon.
 type ToolName = fn() -> &'static str;
-const TOOLS: [(Tool, ToolName, &str); 6] = [
+const TOOLS: [(Tool, ToolName, &str); 9] = [
     (Tool::Ping, || tr!(ctx = "network tool", "Ping"), "clock"),
     (
         Tool::Ports,
@@ -60,6 +67,21 @@ const TOOLS: [(Tool, ToolName, &str); 6] = [
         || tr!(ctx = "network tool", "Local ports"),
         "list",
     ),
+    (
+        Tool::Scan,
+        || tr!(ctx = "network tool", "Network scan"),
+        "search",
+    ),
+    (
+        Tool::Capture,
+        || tr!(ctx = "network tool", "Packet capture"),
+        "pulse",
+    ),
+    (
+        Tool::Serve,
+        || tr!(ctx = "network tool", "File server"),
+        "folder",
+    ),
 ];
 
 impl Tool {
@@ -74,6 +96,11 @@ impl Tool {
 
     fn name(self) -> &'static str {
         (TOOLS[self.index()].1)()
+    }
+
+    /// The tool has a view of its own.
+    fn own_page(self) -> bool {
+        matches!(self, Tool::Scan | Tool::Capture | Tool::Serve)
     }
 }
 
@@ -132,7 +159,10 @@ pub struct NettoolsView {
     /// The page's scroll position and scrollbar (BUG-110).
     pub(crate) scroll: crate::page_scroll::PageScroll,
     tool: Tool,
-    states: [ToolState; 6],
+    states: [ToolState; 9],
+    scan: Entity<ScanView>,
+    capture: Entity<CaptureView>,
+    serve: Entity<ServeView>,
     target: Entity<TextInput>,
     count: Entity<TextInput>,
     ports: Entity<TextInput>,
@@ -148,6 +178,16 @@ pub struct NettoolsView {
     copied: bool,
     focus: FocusHandle,
 }
+
+/// What the window has to know.
+pub enum NettoolsEvent {
+    /// A server started or stopped.
+    Serving,
+    /// A found port is to be opened as a session.
+    Open(ScanOpen),
+}
+
+impl EventEmitter<NettoolsEvent> for NettoolsView {}
 
 impl Focusable for NettoolsView {
     fn focus_handle(&self, _: &App) -> FocusHandle {
@@ -166,8 +206,13 @@ fn fmt_ms(v: f64) -> String {
 }
 
 impl NettoolsView {
-    /// `prefill`: a host to put in the target field (the selected session's host). Nothing runs.
-    pub fn new(prefill: Option<String>, cx: &mut Context<Self>) -> NettoolsView {
+    /// `prefill`: a host to put in the target field (the selected session's host). `hosts`: those with an SSH tab, where
+    /// packets can be captured too. Nothing runs.
+    pub fn new(
+        prefill: Option<String>,
+        hosts: TargetSource,
+        cx: &mut Context<Self>,
+    ) -> NettoolsView {
         let field = |placeholder: &str, value: &str, max: usize, cx: &mut Context<Self>| {
             let (p, v) = (placeholder.to_string(), value.to_string());
             cx.new(move |cx| {
@@ -177,10 +222,29 @@ impl NettoolsView {
                     .max_len(max)
             })
         };
+        let serve = cx.new(ServeView::new);
+        // The mark of a running server is drawn by the window, not by this page.
+        cx.subscribe(&serve, |_, _, _: &ServeChanged, cx| {
+            cx.emit(NettoolsEvent::Serving);
+            cx.notify();
+        })
+        .detach();
+        let scan = cx.new(ScanView::new);
+        cx.subscribe(&scan, |_, _, e: &ScanOpen, cx| {
+            cx.emit(NettoolsEvent::Open(*e));
+        })
+        .detach();
+        // The dot of a running scan is on this page.
+        cx.observe(&scan, |_, _, cx| cx.notify()).detach();
+        let capture = cx.new(|cx| CaptureView::new(hosts, cx));
+        cx.observe(&capture, |_, _, cx| cx.notify()).detach();
         NettoolsView {
             scroll: crate::page_scroll::PageScroll::new(),
             tool: Tool::Ping,
             states: Default::default(),
+            scan,
+            capture,
+            serve,
             target: field(
                 tr!("host name or IP, e.g. 192.0.2.10 or switch01.lab.example"),
                 prefill.as_deref().unwrap_or(""),
@@ -199,6 +263,53 @@ impl NettoolsView {
             copied: false,
             focus: cx.focus_handle(),
         }
+    }
+
+    /// Whether files are being handed out to the network, and where.
+    pub fn serving(&self, cx: &App) -> Option<String> {
+        self.serve.read(cx).serving()
+    }
+
+    /// Transfers with devices going on: closing the tab would break them off.
+    pub fn handing_out(&self, cx: &App) -> usize {
+        self.serve.read(cx).busy()
+    }
+
+    /// Shows the page of the servers.
+    pub fn show_servers(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.select(Tool::Serve, window, cx);
+    }
+
+    #[cfg(all(test, target_os = "macos"))]
+    pub(crate) fn scan_for_test(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Entity<ScanView> {
+        self.select(Tool::Scan, window, cx);
+        self.scan.clone()
+    }
+
+    #[cfg(all(test, target_os = "macos"))]
+    pub(crate) fn capture_for_test(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Entity<CaptureView> {
+        self.select(Tool::Capture, window, cx);
+        self.capture.clone()
+    }
+
+    /// The tab is in front again: other tabs may have connected or gone meanwhile.
+    pub fn came_up(&mut self, cx: &mut Context<Self>) {
+        if self.tool == Tool::Capture {
+            self.capture.update(cx, |v, cx| v.shown(cx));
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn serve_for_test(&self) -> Entity<ServeView> {
+        self.serve.clone()
     }
 
     #[cfg(test)]
@@ -237,6 +348,24 @@ impl NettoolsView {
             Tool::Wol => &self.mac,
             Tool::Sockets => &self.holder,
             Tool::Ping | Tool::Ports | Tool::Dns | Tool::Trace => &self.target,
+            Tool::Scan => {
+                self.scan.update(cx, |v, cx| v.shown(cx));
+                window.focus(&self.focus, cx);
+                cx.notify();
+                return;
+            }
+            Tool::Capture => {
+                self.capture.update(cx, |v, cx| v.shown(cx));
+                window.focus(&self.focus, cx);
+                cx.notify();
+                return;
+            }
+            Tool::Serve => {
+                self.serve.update(cx, |v, cx| v.shown(cx));
+                window.focus(&self.focus, cx);
+                cx.notify();
+                return;
+            }
         };
         window.focus(&field.focus_handle(cx), cx);
         cx.notify();
@@ -278,6 +407,7 @@ impl NettoolsView {
             Tool::Trace => nt::traceroute(&target, self.resolve_names, notify),
             Tool::Wol => nt::wake_on_lan(&text(&self.mac, cx), &text(&self.broadcast, cx), notify),
             Tool::Sockets => nt::list_sockets(&text(&self.holder, cx), self.connections, notify),
+            Tool::Scan | Tool::Capture | Tool::Serve => return,
         };
         match started {
             Err(e) => self.error = Some(e),
@@ -351,8 +481,8 @@ impl NettoolsView {
                     st.push(Row::Port { port, state: None });
                 }
             }
-            // Another tool's (`reach_view`).
-            Event::Host { .. } => {}
+            // Those of `reach_view` and of the pages of the scan and the capture.
+            Event::Host { .. } | Event::Scan(_) | Event::Capture(_) => {}
             Event::Port(r) => {
                 if let Some(Row::Port { state, .. }) = st
                     .rows
@@ -441,6 +571,8 @@ impl NettoolsView {
             return;
         }
         match k.key.as_str() {
+            // A page of its own: nothing there starts or stops by a key pressed somewhere on it.
+            "enter" | "escape" if self.tool.own_page() => return,
             "enter" if self.state().run.is_none() => self.start(cx),
             "escape" if self.state().run.is_some() => self.stop(cx),
             "tab" if k.modifiers.shift => window.focus_prev(cx),
@@ -451,42 +583,8 @@ impl NettoolsView {
     }
 
     fn form(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
-        let row = |label: &'static str, control: gpui::AnyElement| {
-            div()
-                .flex()
-                // Too narrow for both: the label goes above, never a column of single letters (BUG-256).
-                .flex_wrap()
-                .items_center()
-                .gap_x_3()
-                .min_h(px(32.0))
-                .child(
-                    div()
-                        .w(px(110.0))
-                        .flex_none()
-                        .when(label.is_empty(), |d| d.h_0())
-                        .text_color(c(color::TEXT_SECONDARY))
-                        .child(label),
-                )
-                .child(div().flex_1().min_w(px(200.0)).child(control))
-        };
-        let caption = |text: &'static str| {
-            div()
-                .debug_selector(|| "nt-caption".into())
-                .min_w_0()
-                .max_w_full()
-                .text_size(px(size::UI_SECONDARY))
-                .text_color(c(color::TEXT_TERTIARY))
-                .child(text)
-        };
-        let mut d = div()
-            .p_4()
-            .rounded(px(crate::theme::size::R_LG))
-            .bg(c(color::SURFACE))
-            .border_1()
-            .border_color(c(color::BORDER))
-            .flex()
-            .flex_col()
-            .gap_2();
+        let row = form_row;
+        let mut d = form_card();
         if !matches!(self.tool, Tool::Wol | Tool::Sockets) {
             d = d.child(row(
                 tr!(ctx = "network tools form", "Target"),
@@ -612,6 +710,7 @@ impl NettoolsView {
                             .into_any_element(),
                     ));
             }
+            Tool::Scan | Tool::Capture | Tool::Serve => {}
         }
         let running = self.state().run.is_some();
         let has_rows = !self.state().rows.is_empty();
@@ -963,8 +1062,56 @@ impl NettoolsView {
     }
 }
 
+/// The card a tool's fields stand in.
+pub(crate) fn form_card() -> gpui::Div {
+    div()
+        .p_4()
+        .rounded(px(crate::theme::size::R_LG))
+        .bg(c(color::SURFACE))
+        .border_1()
+        .border_color(c(color::BORDER))
+        .flex()
+        .flex_col()
+        .gap_2()
+}
+
+/// One field with its label.
+pub(crate) fn form_row(label: &'static str, control: gpui::AnyElement) -> gpui::Div {
+    div()
+        .flex()
+        // Too narrow for both: the label goes above, never a column of single letters (BUG-256).
+        .flex_wrap()
+        .items_center()
+        .gap_x_3()
+        .min_h(px(32.0))
+        .child(
+            div()
+                .w(px(110.0))
+                .flex_none()
+                .when(label.is_empty(), |d| d.h_0())
+                .text_color(c(color::TEXT_SECONDARY))
+                .child(label),
+        )
+        .child(div().flex_1().min_w(px(200.0)).child(control))
+}
+
+/// A quiet explanation.
+pub(crate) fn caption(text: impl Into<gpui::SharedString>) -> gpui::Div {
+    div()
+        .debug_selector(|| "nt-caption".into())
+        .min_w_0()
+        .max_w_full()
+        .text_size(px(size::UI_SECONDARY))
+        .text_color(c(color::TEXT_TERTIARY))
+        .child(text.into())
+}
+
 /// A check box with its label to come.
-fn check_box(id: &'static str, on: bool, label: &'static str) -> gpui::Stateful<gpui::Div> {
+pub(crate) fn check_box(
+    id: &'static str,
+    on: bool,
+    label: &'static str,
+) -> gpui::Stateful<gpui::Div> {
     crate::workspace::focusable_flat(div().id(id))
         .flex()
         .items_center()
@@ -1138,13 +1285,19 @@ impl Render for NettoolsView {
                         .text_color(c(color::TEXT))
                         .child(tr!(ctx = "network tools page", "Network tools")),
                 )
-                .child(
-                    div()
-                        .text_size(px(size::UI_SECONDARY))
-                        .text_color(c(color::TEXT_TERTIARY))
-                        .child(tr!(
-                            "Runs on this computer. Nothing is sent until you press Run."
-                        )),
+                // The others say on their own page what they do, and where: a capture may run on a host.
+                .when(
+                    !matches!(self.tool, Tool::Scan | Tool::Capture | Tool::Serve),
+                    |d| {
+                        d.child(
+                            div()
+                                .text_size(px(size::UI_SECONDARY))
+                                .text_color(c(color::TEXT_TERTIARY))
+                                .child(tr!(
+                                    "Runs on this computer. Nothing is sent until you press Run."
+                                )),
+                        )
+                    },
                 ),
         );
         // DES-007 §5.12: the tool picker is one segmented control.
@@ -1164,7 +1317,12 @@ impl Render for NettoolsView {
                 continue;
             }
             let on = self.tool == tool;
-            let busy = self.states[i].run.is_some();
+            let busy = match tool {
+                Tool::Scan => self.scan.read(cx).running(),
+                Tool::Capture => self.capture.read(cx).running(),
+                Tool::Serve => self.serve.read(cx).running(),
+                _ => self.states[i].run.is_some(),
+            };
             segments = segments.child(
                 crate::workspace::focusable_flat(div().id(("nt-tool", i)))
                     .h(px(28.0))
@@ -1228,8 +1386,12 @@ impl Render for NettoolsView {
                     .gap_4()
                     .child(header)
                     .child(segments)
-                    .child(self.form(cx))
-                    .child(self.results()),
+                    .map(|d| match self.tool {
+                        Tool::Scan => d.child(self.scan.clone()),
+                        Tool::Capture => d.child(self.capture.clone()),
+                        Tool::Serve => d.child(self.serve.clone()),
+                        _ => d.child(self.form(cx)).child(self.results()),
+                    }),
             );
         // BUG-110: the scroll position and the scrollbar.
         self.scroll.wrap(page)
@@ -1324,7 +1486,8 @@ mod tests {
     /// BUG-256: at the smallest width, beside the sessions, a label or an explanation was a column of single letters.
     #[gpui::test]
     fn a_narrow_form_keeps_its_texts_readable(cx: &mut gpui::TestAppContext) {
-        let (v, cx) = cx.add_window_view(|_, cx| NettoolsView::new(None, cx));
+        let (v, cx) = cx
+            .add_window_view(|_, cx| NettoolsView::new(None, std::rc::Rc::new(|_| Vec::new()), cx));
         cx.simulate_resize(gpui::size(px(280.0), px(600.0)));
         for (tool, _, name) in TOOLS {
             v.update(cx, |v, cx| {

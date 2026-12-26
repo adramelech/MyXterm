@@ -422,6 +422,9 @@ impl Workspace {
     /// Keyboard resize: moves the focused pane's divider one 5 % step.
     pub(super) fn nudge_split(&mut self, s: usize, dir: Dir, cx: &mut Context<Self>) {
         let ti = self.active_of(s);
+        if self.tmux_nudge(ti, dir, cx) {
+            return;
+        }
         let before = self.any_narrow(ti, cx);
         let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) else {
             return;
@@ -446,6 +449,9 @@ impl Workspace {
         let Some(ti) = self.tab_by_uid(uid) else {
             return;
         };
+        if self.tmux_equal(ti, cx) {
+            return;
+        }
         if let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) {
             t.fit_splits();
             if !t.splits.is_equal() {
@@ -513,8 +519,10 @@ impl Workspace {
 
     /// "Confirm closing live sessions" off (issue #227): a live split pane closes without the sheet unless its session
     /// is PROD.
-    fn pane_closes_unasked(&self, view: &Entity<TerminalView>) -> bool {
+    /// A pane of tmux always asks: its program ends on the host.
+    fn pane_closes_unasked(&self, view: &Entity<TerminalView>, cx: &App) -> bool {
         !self.confirm_close
+            && view.read(cx).tmux().is_none()
             && !self.tabs.iter().any(|t| {
                 matches!(t, Tab::Terminal(tt) if tt.panes.iter().any(|p| &p.view == view && self.pane_is_prod(p)))
             })
@@ -546,7 +554,7 @@ impl Workspace {
         };
         if !split {
             self.request_close(vec![ti], window, cx);
-        } else if view.read(cx).exited() || idle_shell() || self.pane_closes_unasked(&view) {
+        } else if view.read(cx).exited() || idle_shell() || self.pane_closes_unasked(&view, cx) {
             self.close_pane_of(&view, window, cx);
         } else if !self.sheet_taken_elsewhere(window, cx) {
             self.claim_sheet(window);

@@ -219,6 +219,8 @@ fn mas_plist(version: &str, build: &str, id: &str) -> String {
             out += &format!("  <key>CFBundleVersion</key><string>{build}</string>\n");
         } else if line.contains("<key>NSAppleEventsUsageDescription</key>") {
             out += MAS_KEYS;
+        } else if line.contains("<key>NSLocalNetworkUsageDescription</key>") {
+            // MAS_KEYS has its own: no program runs in a tab there.
         } else {
             out += line;
             out.push('\n');
@@ -341,6 +343,7 @@ fn info_plist(version: &str, commit: &str) -> String {
   <key>NSHighResolutionCapable</key><true/>
   <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
   <key>NSAppleEventsUsageDescription</key><string>A program you started in a MyXterm tab wants to control another app.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>MyXterm connects to servers and devices in your network: for your sessions and the programs in your tabs, for the network scan and for the file server.</string>
   <key>NSHumanReadableCopyright</key><string>© 2026 Pavel Stegnii and MyXterm contributors. Apache-2.0. Free and open source forever.</string>
 {ATS}</dict>
 </plist>
@@ -369,20 +372,36 @@ mod tests {
         );
         assert!(p.contains("<key>CFBundleVersion</key><string>57.1</string>"));
         assert!(p.contains("<key>CFBundleShortVersionString</key><string>1.2.3</string>"));
-        assert!(p.contains("<key>NSLocalNetworkUsageDescription</key>"));
+        assert_eq!(
+            p.matches("<key>NSLocalNetworkUsageDescription</key>")
+                .count(),
+            1
+        );
+        assert!(!p.contains("programs in your tabs"));
         assert!(p.contains("<key>NSDownloadsFolderUsageDescription</key>"));
         assert!(!p.contains("NSAppleEventsUsageDescription"));
         assert!(p.trim_end().ends_with("</dict>\n</plist>"));
         // The website edition's stays as it was.
         let site = info_plist("1.2.3", "abc1234");
         assert!(site.contains("NSAppleEventsUsageDescription"));
-        assert!(!site.contains("NSLocalNetworkUsageDescription"));
         for ok in ["1", "57.1", "2026.12.26"] {
             assert!(build_number_ok(ok), "{ok}");
         }
         for bad in ["", "1.2.3.4", "1.2+abc", "1..2", "v1", "1234567890"] {
             assert!(!build_number_ok(bad), "{bad}");
         }
+    }
+
+    /// Without this text macOS asks about the local network without saying what for.
+    #[test]
+    fn the_plist_says_why_the_local_network() {
+        let plist = info_plist("1.2.3", "abc1234");
+        let why = plist
+            .split("<key>NSLocalNetworkUsageDescription</key><string>")
+            .nth(1)
+            .and_then(|r| r.split("</string>").next())
+            .expect("the text");
+        assert!(why.contains("your network") && why.ends_with('.'), "{why}");
     }
 
     #[test]

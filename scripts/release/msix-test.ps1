@@ -28,6 +28,7 @@ param(
   [Parameter(Mandatory = $true)][string]$Msix,
   [Parameter(Mandatory = $true)][string]$ExpectVersion,
   [string]$Work = '',
+  [switch]$WithoutAdminShell,   # a package made with msix.ps1 -WithoutAdminShell
   [switch]$ThrowawayMachine
 )
 $ErrorActionPreference = 'Stop'
@@ -182,9 +183,10 @@ try {
   foreach ($c in @('runFullTrust', 'unvirtualizedResources')) { if ($caps -notcontains $c) { Fail "capability $c missing" } }
   $dir = $pkg.InstallLocation
   Get-ChildItem $dir | Format-Table Name, Length | Out-String | Write-Output
-  foreach ($f in @('myxterm.exe', 'myxterm-rdp-engine.exe', 'myxterm-vnc-engine.exe', 'myxterm-admin-shell.exe', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_LICENSES.md', 'resources.pri')) {
+  foreach ($f in @('myxterm.exe', 'myxterm-rdp-engine.exe', 'myxterm-vnc-engine.exe', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_LICENSES.md', 'resources.pri')) {
     if (-not (Test-Path (Join-Path $dir $f))) { Fail "missing $f in $dir" }
   }
+  if ((Test-Path (Join-Path $dir 'myxterm-admin-shell.exe')) -eq [bool]$WithoutAdminShell) { Fail 'the administrator window''s program is not as expected (-WithoutAdminShell)' }
   if (Test-Path (Join-Path $dir 'MyXterm.portable')) { Fail 'the package carries the portable marker' }
 
   Step 'app execution alias: --version'
@@ -221,8 +223,10 @@ try {
   $code = $LASTEXITCODE
   Write-Output $check
   if ($code -ne 0) { Fail "--self-check failed (exit $code)" }
-  if ($check -notmatch '(?m)^administrator shell: offered') { Fail 'the packaged app does not offer the administrator shell (its folder check)' }
+  $offer = if ($WithoutAdminShell) { 'Administrator shells are not available in the Microsoft Store version' } else { 'offered' }
+  if ($check -notmatch ('(?m)^administrator shell: ' + $offer)) { Fail 'the packaged app says something else about the administrator shell than expected' }
 
+  if (-not $WithoutAdminShell) {
   Step 'the administrator window, started from inside the package (ADR-0015 amendment 4)'
   # As MyXterm starts it: by its path, with the verb runas. This runner is elevated already, so Windows asks nothing;
   # the window opens only when the program finds itself elevated and its folder in WindowsApps passes its own check.
@@ -244,6 +248,7 @@ try {
   & tasklist.exe /apps /fo csv | Select-String 'admin-shell|cmd.exe|MyXterm' | ForEach-Object { Write-Output "package: $_" }
   & taskkill.exe /T /F /PID $adm.Id | Out-Null
   if (-not $adm.WaitForExit(10000)) { Fail 'the administrator window did not end' }
+  }
 
   Step 'where the files landed (the two MyXterm folders are excluded from MSIX virtualization)'
   $private = Join-Path $env:LOCALAPPDATA ("Packages\" + $pkg.PackageFamilyName)

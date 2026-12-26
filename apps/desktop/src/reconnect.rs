@@ -365,6 +365,7 @@ pub fn same_destination(a: &Identity, b: &Identity) -> bool {
         (Identity::Local { .. }, Identity::Local { .. }) => true,
         (Identity::Ssh(x), Identity::Ssh(y)) => ssh_key(x) == ssh_key(y),
         (Identity::Mosh { label: x, .. }, Identity::Mosh { label: y, .. }) => x == y,
+        (Identity::Pod { place: x }, Identity::Pod { place: y }) => x == y,
         (Identity::Serial { port: x, .. }, Identity::Serial { port: y, .. }) => x == y,
         (
             Identity::Telnet {
@@ -388,6 +389,7 @@ fn describe(id: &Identity) -> String {
         Identity::Local { shell } => format!("local {shell}"),
         Identity::Ssh(t) => t.place(),
         Identity::Mosh { label, .. } => format!("mosh {label}"),
+        Identity::Pod { place } => place.name.clone(),
         Identity::Serial { port, .. } => port.clone(),
         Identity::Telnet { host, port, via } => match via {
             Some(v) => format!(
@@ -492,6 +494,10 @@ pub fn plan(
                 cmd: cmd.clone(),
                 identity: Identity::Mosh { label, launch: cmd },
             }
+        }
+        // By now another pod may have the name; only the list asks for its UID.
+        (Identity::Pod { .. }, _) => {
+            return Err(tr!("open it again from the list of pods").into());
         }
         (Identity::Mosh { launch, .. }, None) => Relaunch::Pty {
             cmd: launch.clone(),

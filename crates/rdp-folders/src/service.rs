@@ -75,6 +75,13 @@ pub struct Opened {
     folder: Folder,
 }
 
+impl Opened {
+    /// The open folder itself, for the TFTP and HTTP servers (SRV-001).
+    pub fn into_folder(self) -> Folder {
+        self.folder
+    }
+}
+
 impl std::fmt::Debug for Opened {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "Opened({:?}, changes: {})", self.place, self.changes)

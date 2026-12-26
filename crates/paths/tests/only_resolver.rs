@@ -66,6 +66,11 @@ const ALLOWED: &[(&str, &str, &str)] = &[
         "finds per-user installed programs (Git Bash, WSL) to offer as local shells; read-only",
     ),
     (
+        "crates/local-tool/src/lib.rs",
+        "\"LOCALAPPDATA\"",
+        "where winget links the programs it installed (kubectl); read-only",
+    ),
+    (
         "apps/desktop/src/desktop_shortcut.rs",
         "\"LOCALAPPDATA\"",
         "where Windows keeps the start command of a Store app, for a shortcut to it; read-only",

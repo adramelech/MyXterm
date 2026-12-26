@@ -117,6 +117,18 @@ impl Default for State {
     }
 }
 
+impl State {
+    /// The scrollback holds `limit` rows from now on. Places counted from its oldest row mean nothing any more.
+    pub(crate) fn set_limit(&mut self, limit: usize) {
+        self.limit = limit;
+        (self.hold, self.cut, self.block) = (None, None, None);
+    }
+
+    pub(crate) fn limit(&self) -> usize {
+        self.limit
+    }
+}
+
 /// One line of the view: these rows of the grid.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Joined {

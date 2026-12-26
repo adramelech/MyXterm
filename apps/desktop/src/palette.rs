@@ -147,6 +147,15 @@ fn search_words(id: &str) -> Option<&'static str> {
             "sftp scp ftp upload download transfer browser"
         ),
         "a-creds" => tr!(ctx = "palette search words", "password login secret vault"),
+        "a-kube" => tr!(
+            ctx = "palette search words",
+            "k8s kubectl cluster containers"
+        ),
+        "a-virt" => tr!(
+            ctx = "palette search words",
+            "pve hypervisor vm lxc start stop"
+        ),
+        "a-tailnet" => tr!(ctx = "palette search words", "tailnet vpn network machines"),
         "a-keys" => tr!(
             ctx = "palette search words",
             "fingerprint host key private key ssh-agent"
@@ -175,7 +184,7 @@ fn search_words(id: &str) -> Option<&'static str> {
         "a-monitor-panel" => tr!(ctx = "palette search words", "cpu memory disk load top"),
         "a-nettools" => tr!(
             ctx = "palette search words",
-            "ping port scan traceroute dns"
+            "ping port scan traceroute dns tftp http file server firmware"
         ),
         "a-connect" => tr!(ctx = "palette search words", "quick connect ssh telnet"),
         "a-new" => tr!(
@@ -998,12 +1007,49 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Containers of this host\u{2026}"),
             HostContainers
         ),
+        // Palette only: the Tools menu is full.
+        p!(
+            "a-kube",
+            TOOLS,
+            "dev-container",
+            tr!("Kubernetes pods\u{2026}"),
+            KubePods
+        ),
+        p!(
+            "a-virt",
+            TOOLS,
+            "server",
+            tr!("Proxmox virtual machines\u{2026}"),
+            VirtualMachines
+        ),
+        p!(
+            "a-tailnet",
+            TOOLS,
+            "globe",
+            tr!("Tailscale devices\u{2026}"),
+            TailnetDevices
+        ),
         p!(
             "a-tmux",
             TOOLS,
             "terminal",
             tr!("tmux sessions of this host\u{2026}"),
             TmuxSessions
+        ),
+        // TERM-113: for a tab that shows a tmux window; anywhere else they say so.
+        p!(
+            "a-tmux-zoom",
+            TOOLS,
+            "terminal",
+            tr!("tmux: zoom pane on or off"),
+            TmuxZoom
+        ),
+        p!(
+            "a-tmux-end",
+            TOOLS,
+            "terminal",
+            tr!("tmux: end this window\u{2026}"),
+            TmuxEndWindow
         ),
         // SSH-002: palette only, for the same reason.
         p!(

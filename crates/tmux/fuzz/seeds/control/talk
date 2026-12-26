@@ -1,0 +1,8 @@
+x%begin 1 2 1
+answer
+%end 1 2 1
+%output %5 a\015\012b
+%extended-output %5 12 : c\033[1m
+%pause %5
+%layout-change @1 b25d,80x24,0,0,5 b25d,80x24,0,0,5 *
+%exit

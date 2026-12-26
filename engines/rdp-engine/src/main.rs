@@ -40,6 +40,7 @@ mod gateway;
 mod gfx;
 #[cfg(test)]
 mod gfx_tests;
+mod hold;
 mod jitter;
 mod no_sound;
 mod rdpdr;
@@ -1672,7 +1673,17 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
     let mut sound_due: Option<Instant> = None;
     folders_start(&mut s, out);
     let mut idle = Idle(Instant::now());
+    let mut hold = hold::Hold::default();
     loop {
+        let mut keys_wait = lock_clip(&s).offers.until(Instant::now());
+        while let Some(c) = hold.next(keys_wait.is_some()) {
+            if let Err(f) = input(&mut s, &mut db, c, out).await {
+                return out.fail(f);
+            }
+        }
+        if hold.is_empty() {
+            keys_wait = None; // nothing to wake up for
+        }
         let idle_deadline = idle.deadline(s.leg.idle);
         let deadline = closing.map(|t| t + Duration::from_secs(2));
         let clip_deadline = lock_clip(&s).deadline();
@@ -1714,6 +1725,7 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
                             Some(next) => {
                                 s = next;
                                 db = Database::new();
+                                hold.clear();
                                 stale = false;
                                 folders_start(&mut s, out);
                                 if s.leg.devices.sound.is_some() {
@@ -1754,6 +1766,7 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
                     Command::Disconnect => {
                         // Whatever was queued in front of this was dropped, the pane's own key releases included:
                         // no key or button stays down in the session that is left behind.
+                        hold.clear();
                         let _ = input(&mut s, &mut db, Command::ReleaseAll, out).await;
                         let _ = shutdown(&mut s).await;
                         closing = Some(Instant::now());
@@ -1806,7 +1819,13 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
                         folders_flush(&mut s, out);
                         Ok(())
                     }
-                    other => input(&mut s, &mut db, other, out).await,
+                    other => {
+                        let wait = lock_clip(&s).offers.until(Instant::now()).is_some();
+                        match hold.pass(other, wait) {
+                            Some(c) => input(&mut s, &mut db, c, out).await,
+                            None => Ok(()),
+                        }
+                    }
                 };
                 if let Err(f) = r {
                     return out.fail(f);
@@ -1818,6 +1837,7 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
                     return out.fail(f);
                 }
             }
+            _ = sleep_until(keys_wait), if closing.is_none() => {} // the top of the loop sends them
             _ = sleep_until(folder_deadline), if closing.is_none() => {
                 if let Some(f) = &s.leg.devices.folders {
                     f.expire(Instant::now());
@@ -2051,6 +2071,7 @@ async fn clip_flush(s: &mut Session, out: &mut Out) -> Result<(), Fail> {
         else {
             break;
         };
+        let offer = matches!(a, Action::Advertise(_) | Action::OfferFiles(_));
         let messages = match a {
             Action::Advertise(f) => c.initiate_copy(&f),
             Action::Fetch(id) => c.initiate_paste(id),
@@ -2063,6 +2084,9 @@ async fn clip_flush(s: &mut Session, out: &mut Out) -> Result<(), Fail> {
         let Ok(frame) = s.stage.process_svc_processor_messages(messages) else {
             continue;
         };
+        if offer {
+            lock_clip(s).offers.sent(Instant::now());
+        }
         s.framed
             .write_all(&frame)
             .await

@@ -24,6 +24,7 @@ fn what(id: &str) -> &'static str {
         "last-used" => tr!("When each saved session was last used"),
         "tunnels" => tr!("Tunnels you saved"),
         "snippets" => tr!("Snippets you saved"),
+        "virtual-hosts" => tr!("Proxmox servers you added: addresses and token IDs, no secret"),
         "credentials" => tr!("The list of saved passwords: names only, no password"),
         "one-time-codes" => tr!("The list of one-time codes: names only, no key"),
         "vault" => tr!("The encrypted password file, if you made one"),
