@@ -401,14 +401,16 @@ impl ReplayView {
                     .debug_selector(|| "replay-plate".into()),
             )
             .child(
+                // The name is the last to be cut.
                 div()
-                    .min_w_0()
+                    .flex_none()
+                    .max_w(relative(0.5))
                     .truncate()
                     .font_family(theme::MONO_FONT)
                     .text_color(c(color::TEXT))
                     .child(self.label(st)),
             )
-            .child(div().flex_none().child(facts.join(" \u{b7} ")))
+            .child(div().min_w_0().truncate().child(facts.join(" \u{b7} ")))
             .child(div().flex_1())
             .child(
                 div()

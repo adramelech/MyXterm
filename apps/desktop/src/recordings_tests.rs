@@ -311,6 +311,12 @@ fn replay_child(cx: &mut TestAppContext) {
     cx.run_until_parked();
     let marked = view.read_with(cx, |v, _| v.marked_for_test());
     assert_eq!(marked.as_deref(), Some("first words"), "{grid:?}");
+    // The toast of a new profile covers the end of the bar.
+    ws.update(cx, |ws, cx| {
+        ws.toasts.clear();
+        cx.notify();
+    });
+    cx.run_until_parked();
     click("replay-copy", cx);
     assert_eq!(clip(cx), "first words");
 

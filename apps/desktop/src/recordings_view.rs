@@ -432,29 +432,36 @@ impl Render for RecordingsView {
                             )),
                     )
                     .child(
-                        Workspace::button_kind(
-                            "recordings-import",
-                            "import",
-                            tr!("Import\u{2026}"),
-                            ButtonKind::Secondary,
-                        )
-                        .tooltip(tip(
-                            tr!("Copies recordings made with asciinema (.cast files) into this list"),
-                            &[],
-                        ))
-                        .on_click(cx.listener(|v, _, _, cx| v.pick(cx))),
-                    )
-                    .when_some(folder, |d, f| {
-                        d.child(
-                            Workspace::button_kind(
-                                "recordings-folder",
-                                "folder",
-                                tr!("Open folder"),
-                                ButtonKind::Ghost,
+                        // The two stay side by side.
+                        div()
+                            .flex_none()
+                            .flex()
+                            .gap_2()
+                            .child(
+                                Workspace::button_kind(
+                                    "recordings-import",
+                                    "import",
+                                    tr!("Import\u{2026}"),
+                                    ButtonKind::Secondary,
+                                )
+                                .tooltip(tip(
+                                    tr!("Copies recordings made with asciinema (.cast files) into this list"),
+                                    &[],
+                                ))
+                                .on_click(cx.listener(|v, _, _, cx| v.pick(cx))),
                             )
-                            .on_click(move |_, _, cx| cx.open_with_system(&f)),
-                        )
-                    }),
+                            .when_some(folder, |d, f| {
+                                d.child(
+                                    Workspace::button_kind(
+                                        "recordings-folder",
+                                        "folder",
+                                        tr!("Open folder"),
+                                        ButtonKind::Ghost,
+                                    )
+                                    .on_click(move |_, _, cx| cx.open_with_system(&f)),
+                                )
+                            }),
+                    ),
             )
             .when_some(self.note.clone(), |d, (text, bad)| {
                 d.child(

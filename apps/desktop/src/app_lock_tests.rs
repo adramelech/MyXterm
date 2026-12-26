@@ -123,6 +123,12 @@ fn locked_child(cx: &mut TestAppContext) {
     // The window's own close button.
     let closes = ws.update_in(cx, |ws, w, cx| ws.request_quit(w, cx));
     assert!(!closes, "a passer-by can't end the connections");
+    ws.read_with(cx, |ws, _| {
+        assert!(
+            ws.pending_close.is_none() && !ws.pending_quit,
+            "nor is anything asked behind the card"
+        )
+    });
 
     // No, then nothing, then yes.
     for (a, open) in [

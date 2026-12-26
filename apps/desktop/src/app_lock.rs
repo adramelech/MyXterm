@@ -14,7 +14,7 @@
 //! It keeps out somebody who passes by. It is no protection from somebody who can use the account (docs/user/APP_LOCK.md).
 
 use super::*;
-use gpui::{AnyWindowHandle, Bounds, FocusHandle, Role, canvas};
+use gpui::{AnyWindowHandle, Bounds, FocusHandle, Pixels, Role, Task, canvas};
 use myxterm_app_lock::{Answer, AppLock, CHOICES, Idle, Said, Why, minutes};
 use myxterm_os_unlock::{NoWay, Way};
 use std::cell::Cell;
@@ -60,13 +60,14 @@ impl System for Here {
     }
 }
 
+/// Asks nobody; says that it could, or not.
 #[cfg(test)]
-struct Nobody;
+struct Nobody(Result<Way, NoWay>);
 
 #[cfg(test)]
 impl System for Nobody {
     fn way(&self) -> Result<Way, NoWay> {
-        Err(NoWay::NotHere)
+        self.0.clone()
     }
     fn ask(&self, _: &str, _: Option<isize>) -> Answer {
         Answer::No
@@ -112,7 +113,7 @@ impl Locking {
         #[cfg(not(test))]
         let system: Arc<dyn System> = Arc::new(Here);
         #[cfg(test)]
-        let system: Arc<dyn System> = Arc::new(Nobody);
+        let system: Arc<dyn System> = Arc::new(Nobody(Err(NoWay::NotHere)));
         Locking {
             // The time starts when it is known that the system can be asked (`lock_start`).
             core: AppLock::new(0, now),
@@ -562,6 +563,7 @@ impl Workspace {
             div()
                 .debug_selector(move || id.into())
                 .max_w(px(360.0))
+                .px_1()
                 .text_size(px(size::CAPTION))
                 .text_color(c(tone))
                 .child(text)
@@ -569,7 +571,7 @@ impl Workspace {
         div()
             .flex()
             .flex_col()
-            .items_end()
+            .items_start()
             .gap_2()
             .child(self.segments_with(
                 "set-app-lock",
@@ -738,8 +740,18 @@ impl Workspace {
     }
 
     #[cfg(test)]
-    pub(super) fn lock_for_picture(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn lock_for_picture(&mut self, stuck: bool, cx: &mut Context<Self>) {
         self.lock_with(Why::Hand, cx);
+        if stuck && let Some(asked) = self.lock.core.ask() {
+            let now = cx.background_executor().now();
+            (self.lock.core).answered(asked, Answer::NoWay(String::new()), now);
+        }
+    }
+
+    #[cfg(test)]
+    pub(super) fn lock_setting_for_picture(&mut self) {
+        self.lock.system = Arc::new(Nobody(Ok(Way::MacOwner)));
+        self.lock.minutes = 10;
     }
 }
 

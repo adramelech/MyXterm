@@ -5586,6 +5586,7 @@ impl SessionEditor {
     pub(crate) fn show_logging_for_picture(&mut self, cx: &mut Context<Self>) {
         self.page = Page::Logging;
         self.record = true;
+        self.body_scroll.handle.scroll_to_bottom();
         cx.notify();
     }
 

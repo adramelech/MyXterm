@@ -307,16 +307,22 @@ const PICTURES: &[(&str, Prepare)] = &[
         ws.play_recording(folder.join("broken.cast"), w, cx);
         std::thread::sleep(std::time::Duration::from_millis(300));
     }),
-    ("lock-setting", |ws, w, cx| {
+    ("lock-setting-no-way", |ws, w, cx| {
         ws.open_settings_words("inactivity", w, cx)
     }),
-    ("lock", |ws, _, cx| ws.lock_for_picture(cx)),
+    ("lock-setting", |ws, w, cx| {
+        ws.lock_setting_for_picture();
+        ws.open_settings_words("inactivity", w, cx)
+    }),
     ("editor-logging", |ws, w, cx| {
         ws.open_editor(None, Vec::new(), w, cx);
         if let Some(ed) = &ws.editor {
             ed.update(cx, |ed, cx| ed.show_logging_for_picture(cx));
         }
     }),
+    // Last: nothing else is drawn any more.
+    ("lock", |ws, _, cx| ws.lock_for_picture(false, cx)),
+    ("lock-stuck", |ws, _, cx| ws.lock_for_picture(true, cx)),
 ];
 
 /// What the recordings of the pictures play.
