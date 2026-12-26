@@ -411,6 +411,8 @@ pub struct AuthPane {
     card_scroll: crate::page_scroll::PageScroll,
     /// For each field of the visible card: its row in the scrolled body (as last drawn), to scroll it into view.
     field_rows: Vec<usize>,
+    /// The row of the drawn card's buttons where they scroll with it ([`CardParts::one_page`]).
+    button_row: Option<usize>,
     /// A field to scroll into view at the next frame (the first field of a new card).
     scroll_field: Option<usize>,
     /// Drawn in the page's flow (a tunnel row on the Tunnels page, TUN-004) instead of over a terminal.
@@ -475,6 +477,7 @@ impl AuthPane {
             terminal_focus,
             card_scroll: crate::page_scroll::PageScroll::new(),
             field_rows: Vec::new(),
+            button_row: None,
             scroll_field: None,
             inline: false,
             _task: task,
@@ -1067,9 +1070,13 @@ impl AuthPane {
                     (None, _) => 0,
                 };
                 window.focus(&stops[next], cx);
-                // A field the keyboard moves to is scrolled into view (the controls are pinned, always visible).
+                // A field the keyboard moves to is scrolled into view; the controls are pinned, always visible, but
+                // on a card that scrolls as a whole.
                 if next < n_fields {
                     self.scroll_field_into_view(next, cx);
+                } else if let Some(row) = self.button_row {
+                    self.card_scroll.handle.scroll_to_item(row);
+                    cx.notify();
                 }
             }
             _ => return,
@@ -1179,6 +1186,9 @@ struct CardParts {
     footer: Vec<gpui::AnyElement>,
     /// For each field of the card, in order: its index in `body`.
     field_rows: Vec<usize>,
+    /// Header, body and footer scroll as one page. Only for a card whose words are all MyXterm's: in a low pane the
+    /// buttons then come after the warning instead of leaving no room for it (BUG-267).
+    one_page: bool,
 }
 
 impl CardParts {
@@ -1188,7 +1198,18 @@ impl CardParts {
             body: Vec::new(),
             footer: Vec::new(),
             field_rows: Vec::new(),
+            one_page: false,
         }
+    }
+
+    fn one_page(mut self) -> CardParts {
+        self.one_page = true;
+        self
+    }
+
+    /// Where the footer's first row is among the children of the scrolled page, if it scrolls.
+    fn button_row(&self) -> Option<usize> {
+        self.one_page.then(|| 1 + self.body.len())
     }
 
     fn body(mut self, el: impl IntoElement) -> CardParts {
@@ -1469,7 +1490,7 @@ impl AuthPane {
     }
 
     fn buttons(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let row = div().flex().justify_end().gap_2().pt_1();
+        let row = div().flex().flex_wrap().justify_end().gap_2().pt_1();
         let Some(a) = &self.active else { return row };
         let default = self.has_default(cx);
         // Each button is a Tab stop with its own focus handle, in the order drawn.
@@ -1849,7 +1870,8 @@ impl AuthPane {
                 .footer(hint(
                     tr!(safety, "No default: click Start, or Tab to it and press Enter · Esc: don't start it")
                         .into(),
-                )),
+                ))
+                .one_page(),
             Ask::ConfirmProxyRelease {
                 proxy,
                 user,
@@ -1884,7 +1906,19 @@ impl AuthPane {
 
     /// An answerable card ([`CardParts`]) in its frame: the header pinned at the top, the footer at the bottom, only
     /// the body between them scrolls (BUG-180, Fable M2). The frame is never taller than the pane.
-    fn pinned_card(&self, parts: CardParts, prod: bool, alert: bool) -> gpui::Div {
+    /// A card of MyXterm's own words alone scrolls as a whole ([`CardParts::one_page`]).
+    fn pinned_card(&self, mut parts: CardParts, prod: bool, alert: bool) -> gpui::Div {
+        let (mut header, mut footer) = (Some(parts.header), parts.footer);
+        if parts.one_page {
+            let top = header.take().map(|h| {
+                h.flex_none()
+                    .flex_wrap()
+                    .debug_selector(|| "auth-card-header".into())
+                    .into_any_element()
+            });
+            parts.body = top.into_iter().chain(parts.body).collect();
+            parts.body.append(&mut footer);
+        }
         let page = div()
             .id("auth-card-scroll")
             .size_full()
@@ -1899,22 +1933,19 @@ impl AuthPane {
             .when(alert && !prod, |d| d.border_color(c(color::ERROR)))
             .min_h_0()
             .debug_selector(|| "auth-card-frame".into())
-            .child(
-                parts
-                    .header
-                    .flex_none()
-                    .debug_selector(|| "auth-card-header".into()),
-            )
+            .children(header.map(|h| h.flex_none().debug_selector(|| "auth-card-header".into())))
             .child(self.card_scroll.wrap_in(div().w_full().min_h_0(), page))
-            .child(
-                div()
-                    .flex_none()
-                    .flex()
-                    .flex_col()
-                    .gap_2()
-                    .children(parts.footer)
-                    .debug_selector(|| "auth-card-footer".into()),
-            )
+            .when(!footer.is_empty(), |d| {
+                d.child(
+                    div()
+                        .flex_none()
+                        .flex()
+                        .flex_col()
+                        .gap_2()
+                        .children(footer)
+                        .debug_selector(|| "auth-card-footer".into()),
+                )
+            })
     }
 
     /// Scrolls the card's body by a page or by a line (BUG-180, Fable M4: a keyboard-only user can read a long
@@ -2258,6 +2289,7 @@ impl Render for AuthPane {
         };
         if let Some(p) = &parts {
             self.field_rows = p.field_rows.clone();
+            self.button_row = p.button_row();
             if let Some(i) = self.scroll_field.take()
                 && let Some(&row) = self.field_rows.get(i)
             {
@@ -2269,7 +2301,8 @@ impl Render for AuthPane {
         // buttons out of a short pane, Fable S5); otherwise it shows under the progress line or the failure.
         let parts = parts.map(|p| match self.banner_view() {
             // Server text never sits inside the card that decides about a host key.
-            Some(b) if !stopped => p.body(b),
+            // Nor inside one that scrolls as a whole: it could push the buttons away.
+            Some(b) if !stopped && !p.one_page => p.body(b),
             _ => p,
         });
         let card = match parts {
@@ -2983,6 +3016,55 @@ mod ui_tests {
         let note = cx.debug_bounds("auth-note-text").expect("the note");
         assert!(note.right() <= card.right(), "{note:?} in {card:?}");
         assert!(note.size.height > px(30.0), "more than one line: {note:?}");
+    }
+
+    /// BUG-267: in a pane too low for the whole card the warning comes first, inside the pane and its width, and the
+    /// buttons after it; Tab brings them into view, the safe one first.
+    #[gpui::test]
+    fn in_a_low_pane_the_x_servers_warning_comes_before_its_buttons(cx: &mut TestAppContext) {
+        for (w, h) in [(560.0, 800.0), (420.0, 160.0), (240.0, 120.0)] {
+            let ask = Ask::StartXServer {
+                hop: hop(),
+                full: false,
+            };
+            let (pane, mut reply, cx) = open(&mut *cx, true, ask);
+            cx.simulate_resize(gpui::size(px(w), px(h)));
+            cx.run_until_parked();
+            let at = |s: &'static str, cx: &mut VisualTestContext| cx.debug_bounds(s).expect(s);
+            let frame = at("auth-card-frame", cx);
+            assert!(frame.bottom() <= px(h), "{w}x{h}: {frame:?}");
+            let seen = pane.read_with(cx, |p, _| p.card_scroll.handle.bounds());
+            assert!(
+                seen.size.height >= px(60.0),
+                "{w}x{h}: room to read: {seen:?}"
+            );
+            let note = at("auth-note-text", cx);
+            assert!(note.right() <= frame.right(), "{w}x{h}: {note:?}");
+            for button in ["xs-start", "xs-no"] {
+                let b = at(button, cx);
+                assert!(
+                    b.top() >= note.bottom(),
+                    "{w}x{h}: {button} {b:?} after {note:?}"
+                );
+                assert!(
+                    b.left() >= frame.left() && b.right() <= frame.right(),
+                    "{w}x{h}: {button} {b:?} in {frame:?}"
+                );
+            }
+            wait(cx, 1_000);
+            cx.simulate_keystrokes("tab");
+            cx.run_until_parked();
+            let no = at("xs-no", cx);
+            assert!(
+                no.top() >= seen.top() && no.bottom() <= seen.bottom(),
+                "{w}x{h}: {no:?} in {seen:?}"
+            );
+            cx.simulate_click(no.center(), Modifiers::none());
+            assert!(
+                matches!(reply.try_recv(), Ok(Reply::Confirm(false))),
+                "{w}x{h}"
+            );
+        }
     }
 
     #[gpui::test]

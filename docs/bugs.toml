@@ -6448,3 +6448,16 @@ status = "fixed"
 # Root cause: the opening Telnet offers were written to an ssh that had already ended, and the write's error hid the reason that
 # the read gives.
 notes = "Test: telnet_runs_over_the_carried_stream (ssh gone before the first write)."
+
+[[bug]]
+id = "BUG-267"
+title = "The question before MyXterm's X server starts showed its buttons but hardly any of the warning in a low or narrow pane"
+source = "Lab test of the release candidate on Windows 11 (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the card pinned its header and buttons and let only the text shrink. That order protects the buttons from a
+# server's text; this card has none, so it scrolls as a whole now and the buttons come after the warning.
+notes = "Test: in_a_low_pane_the_x_servers_warning_comes_before_its_buttons. To be seen on Windows."
