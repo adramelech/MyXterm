@@ -1855,11 +1855,6 @@ src = "Reading the file…"
 tgt = "Читання файлу…"
 draft = "machine"
 
-[msg.10b671a43bd3f4ec]
-src = "In Proxmox: Datacenter > Permissions > API Tokens. Give the token only what it is to do here: PVEAuditor to look, VM.PowerMgmt to start and stop."
-tgt = "У Proxmox: Датацентр > Дозволи > API-токени. Дайте токену лише те, що потрібно тут: PVEAuditor, щоб дивитися, VM.PowerMgmt, щоб запускати й зупиняти."
-draft = "machine"
-
 [msg.10cce85cd2f2b07b]
 ctx = "field named in an error"
 src = "connect timeout"
@@ -2818,6 +2813,12 @@ draft = "machine"
 [msg.1923a33e7cc51f70]
 src = "{n} saved"
 tgt = "Збережено: {n}"
+draft = "machine"
+
+[msg.192b6a05c1d8ce1b]
+ctx = "button: {name} is a saved session"
+src = "Open {name}"
+tgt = "Відкрити {name}"
 draft = "machine"
 
 [msg.192bb93620a0e248]
@@ -3882,6 +3883,11 @@ draft = "machine"
 [msg.221958035fc02025]
 src = "A jump host has characters a shell would misread"
 tgt = "У jump-хості є символи, які оболонка може неправильно інтерпретувати"
+draft = "machine"
+
+[msg.221ad58dad5aa7f8]
+src = "The server's certificate isn't trusted: nothing was sent. Refresh the list."
+tgt = "Сертифікат сервера не є довіреним: нічого не надіслано. Оновіть список."
 draft = "machine"
 
 [msg.222a3236f7deb668]
@@ -9323,6 +9329,11 @@ src = "Sign in to the gateway as the same user as on the computer"
 tgt = "Входити на шлюз тим самим користувачем, що й на комп’ютер"
 draft = "machine"
 
+[msg.50baa151037c8a16]
+src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop."
+tgt = "У Proxmox: Датацентр > Дозволи > API-токени. Залиште Privilege Separation увімкненим, не беріть root@pam і дайте токену лише те, що потрібно тут: роль PVEAuditor, щоб дивитися, та окрему роль із VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt, щоб запускати й зупиняти."
+draft = "machine"
+
 [msg.50d25db99c9c50ac]
 ctx = "toast action"
 src = "Later"
@@ -10015,11 +10026,6 @@ draft = "machine"
 [msg.563c2678cd379d51]
 src = "Replace “{name}”"
 tgt = "Замінити «{name}»"
-draft = "machine"
-
-[msg.564a3127372baf05]
-src = "This number belongs to another machine now. Nothing was done; look at the list again."
-tgt = "Цей номер тепер має інша машина. Нічого не зроблено; перегляньте список ще раз."
 draft = "machine"
 
 [msg.564b67bcfc7503c2]
@@ -18731,11 +18737,6 @@ src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password 
 tgt = "Паролів до видалення: {n}. Сеансів, які їх зараз використовують: {used}. Пароль, надісланий через RDP без NLA або через Telnet, ніколи не підтверджується, навіть якщо він правильний."
 draft = "machine"
 
-[msg.a47e5e1764f15949]
-src = "If the server really got a new certificate, remove its old line (it begins with “proxmox”) from cert_pins.txt in MyXterm's data folder, then connect again."
-tgt = "Якщо в сервера справді новий сертифікат, видаліть його старий рядок (він починається з «proxmox») із cert_pins.txt у теці даних MyXterm і підключіться знову."
-draft = "machine"
-
 [msg.a47f077a44b67138]
 src = "↩ reverts when you quit · tab, then space to revert now · esc cancels"
 tgt = "↩ відкотити під час виходу · Tab, потім пробіл — відкотити зараз · Esc — скасувати"
@@ -20072,11 +20073,6 @@ draft = "machine"
 ctx = "saved histories"
 src = "Delete"
 tgt = "Видалити"
-draft = "machine"
-
-[msg.af4d97e9855a02f0]
-src = "The token sees no virtual machines: it needs the right VM.Audit."
-tgt = "Токен не бачить віртуальних машин: йому потрібне право VM.Audit."
 draft = "machine"
 
 [msg.af515045982041c0]
@@ -24521,6 +24517,11 @@ src = "Line {line} goes: {key}"
 tgt = "Рядок {line} вилучається: {key}"
 draft = "machine"
 
+[msg.d460523d9c9e874a]
+src = "No virtual machines here, or the token may not see them (VM.Audit)."
+tgt = "Тут немає віртуальних машин, або токену не дозволено їх бачити (VM.Audit)."
+draft = "machine"
+
 [msg.d470a0d01214401d]
 src = "Credential “{label}” of session “{session}”."
 tgt = "Облікові дані «{label}» сеансу «{session}»."
@@ -25381,6 +25382,11 @@ draft = "machine"
 [msg.dc4d23c0e5529d52]
 src = "The terminal works as usual."
 tgt = "Термінал працює як звичайно."
+draft = "machine"
+
+[msg.dc55c22ca36ceb93]
+src = "If the server really got a new certificate, remove its old line (it begins with “proxmox {address}”) from cert_pins.txt in MyXterm's data folder, then connect again."
+tgt = "Якщо в сервера справді новий сертифікат, видаліть його старий рядок (він починається з «proxmox {address}») із cert_pins.txt у теці даних MyXterm і підключіться знову."
 draft = "machine"
 
 [msg.dc5d75c08427409b]
@@ -27230,6 +27236,11 @@ draft = "machine"
 [msg.eacfecb3fff07a87]
 src = "The server refused the login: {reason}"
 tgt = "Сервер відхилив вхід: {reason}"
+draft = "machine"
+
+[msg.eacff0ad5c67e2cc]
+src = "This machine isn't there any more under this number and name. Nothing was done; refresh the list."
+tgt = "Машини з таким номером і назвою більше немає. Нічого не зроблено; оновіть список."
 draft = "machine"
 
 [msg.ead658c5dcf0155d]

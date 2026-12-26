@@ -2561,7 +2561,7 @@ fn engine_missing_card() -> Card {
 /// §5).
 const VIA_PLATE_CHARS: usize = 24;
 
-fn cut(s: &str, n: usize) -> String {
+pub(crate) fn cut(s: &str, n: usize) -> String {
     if s.chars().count() > n {
         s.chars().take(n - 1).collect::<String>() + "\u{2026}"
     } else {

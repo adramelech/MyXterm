@@ -1830,11 +1830,6 @@ src = "Reading the file…"
 tgt = "Datei wird gelesen…"
 draft = "machine"
 
-[msg.10b671a43bd3f4ec]
-src = "In Proxmox: Datacenter > Permissions > API Tokens. Give the token only what it is to do here: PVEAuditor to look, VM.PowerMgmt to start and stop."
-tgt = "In Proxmox: Rechenzentrum > Berechtigungen > API-Token. Geben Sie dem Token nur, was es hier tun soll: PVEAuditor zum Ansehen, VM.PowerMgmt zum Starten und Stoppen."
-draft = "machine"
-
 [msg.10cce85cd2f2b07b]
 ctx = "field named in an error"
 src = "connect timeout"
@@ -2781,6 +2776,12 @@ draft = "machine"
 [msg.1923a33e7cc51f70]
 src = "{n} saved"
 tgt = "{n} gespeichert"
+draft = "machine"
+
+[msg.192b6a05c1d8ce1b]
+ctx = "button: {name} is a saved session"
+src = "Open {name}"
+tgt = "{name} öffnen"
 draft = "machine"
 
 [msg.192bb93620a0e248]
@@ -3839,6 +3840,11 @@ draft = "machine"
 [msg.221958035fc02025]
 src = "A jump host has characters a shell would misread"
 tgt = "Ein Jump-Host enthält Zeichen, die eine Shell falsch deuten würde"
+draft = "machine"
+
+[msg.221ad58dad5aa7f8]
+src = "The server's certificate isn't trusted: nothing was sent. Refresh the list."
+tgt = "Dem Zertifikat des Servers wird nicht vertraut: Es wurde nichts gesendet. Aktualisieren Sie die Liste."
 draft = "machine"
 
 [msg.222a3236f7deb668]
@@ -9232,6 +9238,11 @@ src = "Sign in to the gateway as the same user as on the computer"
 tgt = "Am Gateway als derselbe Benutzer anmelden wie am Computer"
 draft = "machine"
 
+[msg.50baa151037c8a16]
+src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop."
+tgt = "In Proxmox: Rechenzentrum > Berechtigungen > API-Token. Lassen Sie Privilege Separation eingeschaltet, nehmen Sie nicht root@pam und geben Sie dem Token nur, was es hier tun soll: die Rolle PVEAuditor zum Ansehen, eine eigene Rolle mit VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt zum Starten und Stoppen."
+draft = "machine"
+
 [msg.50d25db99c9c50ac]
 ctx = "toast action"
 src = "Later"
@@ -9916,11 +9927,6 @@ draft = "machine"
 [msg.563c2678cd379d51]
 src = "Replace “{name}”"
 tgt = "„{name}“ ersetzen"
-draft = "machine"
-
-[msg.564a3127372baf05]
-src = "This number belongs to another machine now. Nothing was done; look at the list again."
-tgt = "Diese Nummer gehört jetzt zu einer anderen Maschine. Es wurde nichts getan; sehen Sie die Liste noch einmal an."
 draft = "machine"
 
 [msg.564b67bcfc7503c2]
@@ -18555,11 +18561,6 @@ src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password 
 tgt = "Zu entfernende Passwörter: {n}. Sitzungen, die sie jetzt verwenden: {used}. Ein Passwort, das über RDP ohne NLA oder über Telnet gesendet wird, wird nie bestätigt, auch wenn es stimmt."
 draft = "machine"
 
-[msg.a47e5e1764f15949]
-src = "If the server really got a new certificate, remove its old line (it begins with “proxmox”) from cert_pins.txt in MyXterm's data folder, then connect again."
-tgt = "Wenn der Server wirklich ein neues Zertifikat hat, entfernen Sie seine alte Zeile (sie beginnt mit „proxmox“) aus cert_pins.txt im Datenordner von MyXterm und verbinden Sie sich dann erneut."
-draft = "machine"
-
 [msg.a47f077a44b67138]
 src = "↩ reverts when you quit · tab, then space to revert now · esc cancels"
 tgt = "↩ setzt beim Beenden zurück · Tab, dann Leertaste zum sofortigen Zurücksetzen · Esc bricht ab"
@@ -19875,11 +19876,6 @@ draft = "machine"
 ctx = "saved histories"
 src = "Delete"
 tgt = "Löschen"
-draft = "machine"
-
-[msg.af4d97e9855a02f0]
-src = "The token sees no virtual machines: it needs the right VM.Audit."
-tgt = "Das Token sieht keine virtuellen Maschinen: Es braucht das Recht VM.Audit."
 draft = "machine"
 
 [msg.af515045982041c0]
@@ -24282,6 +24278,11 @@ src = "Line {line} goes: {key}"
 tgt = "Zeile {line} entfällt: {key}"
 draft = "machine"
 
+[msg.d460523d9c9e874a]
+src = "No virtual machines here, or the token may not see them (VM.Audit)."
+tgt = "Hier gibt es keine virtuellen Maschinen, oder das Token darf sie nicht sehen (VM.Audit)."
+draft = "machine"
+
 [msg.d470a0d01214401d]
 src = "Credential “{label}” of session “{session}”."
 tgt = "Zugangsdaten „{label}“ der Sitzung „{session}“."
@@ -25132,6 +25133,11 @@ draft = "machine"
 [msg.dc4d23c0e5529d52]
 src = "The terminal works as usual."
 tgt = "Das Terminal funktioniert wie gewohnt."
+draft = "machine"
+
+[msg.dc55c22ca36ceb93]
+src = "If the server really got a new certificate, remove its old line (it begins with “proxmox {address}”) from cert_pins.txt in MyXterm's data folder, then connect again."
+tgt = "Wenn der Server wirklich ein neues Zertifikat hat, entfernen Sie seine alte Zeile (sie beginnt mit „proxmox {address}“) aus cert_pins.txt im Datenordner von MyXterm und verbinden Sie sich dann erneut."
 draft = "machine"
 
 [msg.dc5d75c08427409b]
@@ -26961,6 +26967,11 @@ draft = "machine"
 [msg.eacfecb3fff07a87]
 src = "The server refused the login: {reason}"
 tgt = "Der Server hat die Anmeldung abgelehnt: {reason}"
+draft = "machine"
+
+[msg.eacff0ad5c67e2cc]
+src = "This machine isn't there any more under this number and name. Nothing was done; refresh the list."
+tgt = "Diese Maschine gibt es unter dieser Nummer und diesem Namen nicht mehr. Es wurde nichts getan; aktualisieren Sie die Liste."
 draft = "machine"
 
 [msg.ead658c5dcf0155d]

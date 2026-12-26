@@ -103,6 +103,13 @@ fn wait(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
+fn says(ip: &str, inner: bool) -> virt::Address {
+    virt::Address {
+        ip: ip.parse().expect("an address"),
+        inner,
+    }
+}
+
 fn posts(host: &Fake) -> Vec<String> {
     let mut v = host.asked();
     v.retain(|a| a.starts_with("POST"));
@@ -286,12 +293,208 @@ fn form_child(cx: &mut TestAppContext) {
 }
 
 #[test]
+fn nothing_of_one_server_is_shown_for_another() {
+    in_profile(&format!("{CHILD}two_servers_child"));
+}
+
+/// Review M1: two servers with the same node name and numbers. What the first one answers late, its list or its
+/// addresses, never gets into the list of the second.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by nothing_of_one_server_is_shown_for_another"]
+fn two_servers_child(cx: &mut TestAppContext) {
+    use std::sync::atomic::{AtomicU8, Ordering::SeqCst};
+    cx.executor().allow_parking();
+    // What `a` holds back: 1 its list, 2 its addresses. It counts what it sent after that.
+    let (holds, sent) = (Arc::new(AtomicU8::new(2)), Arc::new(AtomicU8::new(0)));
+    let slow = {
+        let (holds, sent) = (holds.clone(), sent.clone());
+        move |bit: u8| {
+            if holds.load(SeqCst) & bit != 0 {
+                while holds.load(SeqCst) & bit != 0 {
+                    std::thread::sleep(Duration::from_millis(2));
+                }
+                sent.fetch_add(1, SeqCst);
+            }
+        }
+    };
+    let guest = |name: &str| {
+        let row = format!(
+            r#"{{"type":"qemu","node":"pve","vmid":100,"name":"{name}","status":"running"}}"#
+        );
+        (200, format!(r#"{{"data":[{row}]}}"#))
+    };
+    let a = fake(move |what| {
+        if what.starts_with(LIST) {
+            slow(1);
+            return guest("of-a");
+        }
+        slow(2);
+        let ip = r#"{"ip-address":"192.0.2.7"}"#;
+        (
+            200,
+            format!(r#"{{"data":{{"result":[{{"name":"eth0","ip-addresses":[{ip}]}}]}}}}"#),
+        )
+    });
+    let b = fake(move |what| match what.starts_with(LIST) {
+        true => guest("of-b"),
+        false => (500, String::new()),
+    });
+    let (ws, cx) = open(cx, 0);
+    let file = myxterm_sessions::data_dir().expect("a profile").join(FILE);
+    let mut store = virt::Store::load(&file).expect("read");
+    store.add(server("a", None)).expect("saved");
+    store.add(server("b", Some("prod"))).expect("saved");
+    let v = start(&ws, cx);
+    let connect = |name: &str, host: &Fake, cx: &mut VisualTestContext| {
+        let pins = crate::rdp_view::pins_path().expect("a pin file");
+        let mut p = PinStore::open(&pins).expect("pins");
+        p.replace(PIN_SCOPE, HOST, PROXMOX_PORT, host.pin)
+            .expect("pinned");
+        v.update(cx, |v, _| v.s.test = Some((host.addr, SECRET.into())));
+        let at = v.read_with(cx, |v, _| v.s.servers.iter().position(|s| s.name == name));
+        v.update_in(cx, |v, window, cx| {
+            Virt::press(v, "virt-connect", at, window, cx)
+        });
+        cx.run_until_parked();
+    };
+    let names = |v: &View| -> Vec<String> {
+        (v.s.inventory.guests.iter())
+            .map(|g| g.name.clone())
+            .collect()
+    };
+    let shown = |cx: &mut VisualTestContext| {
+        v.read_with(cx, |v, _| {
+            (v.s.lines("").iter())
+                .map(|l| {
+                    l.cells
+                        .iter()
+                        .map(|c| c.text.clone())
+                        .collect::<Vec<_>>()
+                        .join("|")
+                })
+                .collect::<Vec<_>>()
+        })
+    };
+    // The late answer goes out, and there is time for it to arrive.
+    let let_go = |n: u8, cx: &mut VisualTestContext| {
+        holds.store(0, SeqCst);
+        for _ in 0..1000 {
+            if sent.load(SeqCst) == n {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert_eq!(sent.load(SeqCst), n, "the late answer was sent");
+        for _ in 0..30 {
+            std::thread::sleep(Duration::from_millis(10));
+            cx.run_until_parked();
+        }
+    };
+
+    // Its addresses come while the list of servers is shown.
+    connect("a", &a, cx);
+    until(&v, cx, |v| names(v) == ["of-a"]);
+    for _ in 0..1000 {
+        if a.asked().iter().any(|w| w.contains("/agent/")) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    press("virt-servers", cx);
+    let_go(1, cx);
+    v.read_with(cx, |v, _| assert!(v.s.addresses.is_empty()));
+    connect("b", &b, cx);
+    until(&v, cx, |v| names(v) == ["of-b"]);
+    assert_eq!(shown(cx), ["VM 100|of-b|running|pve|"]);
+
+    // Its list comes while the list of servers is shown, and after the other one was opened.
+    for early in [true, false] {
+        press("virt-servers", cx);
+        holds.store(1, SeqCst);
+        connect("a", &a, cx);
+        let before = sent.load(SeqCst);
+        std::thread::sleep(Duration::from_millis(300));
+        press("virt-servers", cx);
+        if early {
+            let_go(before + 1, cx);
+            v.read_with(cx, |v, _| assert_eq!(names(v), [""; 0]));
+        }
+        connect("b", &b, cx);
+        assert!(shown(cx).iter().all(|l| l.contains("of-b")));
+        if !early {
+            let_go(before + 1, cx);
+        }
+        until(&v, cx, |v| names(v) == ["of-b"]);
+        assert_eq!(shown(cx), ["VM 100|of-b|running|pve|"]);
+        v.read_with(cx, |v, cx| {
+            assert_eq!(v.s.whose(cx).0.as_deref(), Some("prod"))
+        });
+    }
+}
+
+#[test]
+fn a_machine_opens_only_the_session_of_its_shown_address() {
+    in_profile(&format!("{CHILD}claims_child"));
+}
+
+/// Review S1 and L1: a guest may claim any address. Only the shown one opens a session, whose name is on the button;
+/// a saved production session makes it PROD by any of them; and a guest without a name has its number typed.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_machine_opens_only_the_session_of_its_shown_address"]
+fn claims_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    ws.update(cx, |ws, _| {
+        for (name, host, env) in [
+            ("shop", "192.0.2.7", None),
+            ("db", "192.0.2.8", Some("prod")),
+            ("bridge", "172.17.0.1", None),
+        ] {
+            let mut e = myxterm_sessions::entry(name, host, None, None);
+            e.environment = env.map(str::to_owned);
+            ws.store.as_mut().expect("store").add(e).expect("saved");
+        }
+    });
+    let v = start(&ws, cx);
+    v.update(cx, |v, _| {
+        v.s.page = Page::Guests;
+        v.s.server = Some(server("lab", None));
+        v.s.inventory = myxterm_virt::fake::inventory(
+            r#"{"data":[{"type":"qemu","node":"pve","vmid":100,"name":"","status":"running"}]}"#,
+        );
+    });
+    let of = |ips: &[(&str, bool)], cx: &mut VisualTestContext| {
+        v.update(cx, |v, _| {
+            let g = v.s.inventory.guests[0].clone();
+            let ips = ips.iter().map(|(ip, inner)| says(ip, *inner)).collect();
+            v.s.addresses.insert(g.id.clone(), ips);
+            let first = v.s.of_row(0).remove(0);
+            let env = v.s.env(&server("lab", None), &g);
+            (first.id, first.label, env.is_some())
+        })
+    };
+    let open = |cx: &mut _| of(&[("192.0.2.7", false)], cx);
+    assert_eq!(open(cx), ("virt-saved", "Open shop".into(), false));
+    let (id, _, prod) = of(&[("192.0.2.9", false), ("192.0.2.8", false)], cx);
+    assert_eq!((id, prod), ("virt-ssh", true), "claimed, not shown");
+    assert_eq!(
+        of(&[("172.17.0.1", true)], cx).0,
+        "virt-ssh",
+        "of its containers"
+    );
+    v.read_with(cx, |v, _| {
+        let g = &v.s.inventory.guests[0];
+        assert_eq!((named(g), what(g)), ("VM 100".into(), "VM 100".into()));
+    });
+}
+
+#[test]
 fn addresses_are_read_as_people_type_them() {
     let a = |t: &str| address(t).map(|(h, p)| format!("{h} {p}"));
     for (typed, read) in [
         ("pve.example.test", "pve.example.test 8006"),
         (" pve.example.test:443 ", "pve.example.test 443"),
         ("https://192.0.2.1:8006/#v1:0", "192.0.2.1 8006"),
+        ("http://pve:8006", "pve 8006"),
         ("2001:db8::1", "2001:db8::1 8006"),
         ("[2001:db8::1]:9000", "2001:db8::1 9000"),
         ("https://[2001:db8::1]/", "2001:db8::1 8006"),
@@ -328,7 +531,7 @@ impl Workspace {
                             {"type":"lxc","node":"pve-1","vmid":166,"name":"dns","status":"stopped","tags":"lab;prod"}]}"#,
                         );
                         let web = s.inventory.guests[0].id.clone();
-                        s.addresses.insert(web, vec!["192.0.2.7".parse().expect("one")]);
+                        s.addresses.insert(web, vec![says("192.0.2.7", false)]);
                     }
                     "certificate" => {
                         s.page = Page::Certificate;

@@ -131,7 +131,8 @@ fn shown(text: &str, most: usize) -> String {
     let hidden = |c: char| {
         c.is_control()
             || matches!(c, '\u{00AD}' | '\u{061C}' | '\u{180E}' | '\u{200B}'..='\u{200F}' | '\u{2028}'..='\u{202E}'
-                | '\u{2060}'..='\u{206F}' | '\u{FEFF}' | '\u{FFF9}'..='\u{FFFB}' | '\u{E0000}'..='\u{E007F}')
+                | '\u{2060}'..='\u{206F}' | '\u{FEFF}' | '\u{FFF9}'..='\u{FFFB}' | '\u{E0000}'..='\u{E01EF}'
+                | '\u{FE00}'..='\u{FE0F}' | '\u{115F}' | '\u{1160}' | '\u{3164}' | '\u{FFA0}')
     };
     let clean: String = text.chars().filter(|c| !hidden(*c)).take(most).collect();
     clean.trim().to_owned()
@@ -241,7 +242,7 @@ pub enum Trouble {
     Token,
     /// The token may not do this. The server's words.
     NotAllowed(String),
-    /// The number belongs to nobody, or to another guest than the one shown.
+    /// The number belongs to another guest than the one shown.
     NotTheSame,
     /// No connection. The system's words.
     NoServer(String),
@@ -251,6 +252,14 @@ pub enum Trouble {
     Unsure,
     /// The server said no. Its words.
     Refused(String),
+}
+
+/// An address that a guest says it has. Nobody checks that: it may claim any.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Address {
+    pub ip: IpAddr,
+    /// Of a network inside the guest (its containers), so mostly of no use from outside.
+    pub inner: bool,
 }
 
 /// How to reach a server.
@@ -286,7 +295,7 @@ impl Client {
 
     /// Asks for the addresses of running `guests` and gives them to `found` one by one; those that say nothing (no
     /// guest agent) are left out. Ends after a limited time, whatever is missing.
-    pub fn addresses(&self, guests: &[GuestId], found: impl FnMut(&GuestId, Vec<IpAddr>)) {
+    pub fn addresses(&self, guests: &[GuestId], found: impl FnMut(&GuestId, Vec<Address>)) {
         match self.at.kind {
             Kind::Proxmox => proxmox::addresses(&self.at, &self.token, guests, found),
         }

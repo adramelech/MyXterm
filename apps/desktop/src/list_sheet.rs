@@ -282,6 +282,11 @@ impl<S: Source> ListSheet<S> {
         self.changed(cx);
     }
 
+    /// What was asked no longer matters: its answer isn't taken.
+    pub fn forget(&mut self) {
+        self.asking = gpui::Task::ready(());
+    }
+
     /// The things, or the search, changed.
     pub fn changed(&mut self, cx: &mut Context<Self>) {
         let keep = (self.shown.get(self.at)).map(|&i| std::mem::take(&mut self.lines[i].key));
@@ -380,7 +385,8 @@ impl<S: Source> ListSheet<S> {
     fn may_go(&self, cx: &App) -> bool {
         self.question.as_ref().is_some_and(|q| {
             q.checked == Some(Ok(()))
-                && (!self.s.prod(&q.q.act, cx) || q.typed.read(cx).text().trim() == q.q.name)
+                && (!self.s.prod(&q.q.act, cx)
+                    || !q.q.name.is_empty() && q.typed.read(cx).text().trim() == q.q.name)
         })
     }
 

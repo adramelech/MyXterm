@@ -39,6 +39,7 @@ const LIST: &str = r#"{"data":[
  {"type":"qemu","node":"pve-1","vmid":900,"name":"tpl","status":"stopped","template":1},
  {"type":"qemu","node":"../x","vmid":102,"name":"a","status":"running"},
  {"type":"qemu","node":"pve-1","vmid":7,"name":"b","status":"running"},
+ {"type":"qemu","node":"pve-1","vmid":165.9,"name":"b","status":"running"},{"type":"qemu","node":"pve-1","vmid":"+168","name":"b"},
  {"type":"qemu","node":"pve-1","vmid":"1/../","name":"b","status":"running"},
  {"type":"qemu","node":"pve-1","vmid":167,"name":"x\u202e\u001b[2Jy","status":"od\u0007d"},
  {"type":3}, null]}"#;
@@ -88,15 +89,28 @@ fn the_list_is_read_and_odd_rows_are_not() {
 fn addresses_somebody_can_connect_to_come_first() {
     let qemu = r#"[{"name":"lo","ip-addresses":[{"ip-address":"127.0.0.1"},{"ip-address":"::1"}]},
       {"name":"docker0","ip-addresses":[{"ip-address":"172.17.0.1"}]},{"name":"x"},
-      {"name":"eth0","ip-addresses":[{"ip-address":"fe80::1"},{"ip-address":"2001:db8::5"},{"ip-address":"192.0.2.5"},{"ip-address":"-oProxyCommand=x"}]}]"#;
+      {"name":"eth0","ip-addresses":[{"ip-address":"fe80::1"},{"ip-address":"2001:db8::5"},{"ip-address":"192.0.2.5"},{"ip-address":"-oProxyCommand=x"},
+       {"ip-address":"::ffff:127.0.0.1"},{"ip-address":"::ffff:169.254.1.1"},{"ip-address":"255.255.255.255"},{"ip-address":"224.0.0.1"},
+       {"ip-address":"ff02::1"},{"ip-address":"0.0.0.1"},{"ip-address":"::ffff:192.0.2.5"}]}]"#;
     let ips: Vec<_> = (proxmox::usable_for_tests(qemu).iter())
-        .map(ToString::to_string)
+        .map(|a| (a.ip.to_string(), a.inner))
         .collect();
-    assert_eq!(ips, ["192.0.2.5", "2001:db8::5", "172.17.0.1"]);
+    let of = |ip: &str, inner| (ip.to_owned(), inner);
+    assert_eq!(
+        ips,
+        [
+            of("192.0.2.5", false),
+            of("2001:db8::5", false),
+            of("172.17.0.1", true)
+        ]
+    );
     let old = r#"[{"name":"lo","inet":"127.0.0.1/8"},{"name":"eth0","inet":"192.0.2.7/24","inet6":"fe80::2/64"}]"#;
     assert_eq!(
         proxmox::usable_for_tests(old),
-        ["192.0.2.7".parse::<IpAddr>().unwrap()]
+        [Address {
+            ip: "192.0.2.7".parse().unwrap(),
+            inner: false
+        }]
     );
 }
 
@@ -211,6 +225,33 @@ fn an_act_is_for_the_guest_that_was_shown_and_is_sent_once() {
     );
 }
 
+/// Review S3 and S4: after the request was sent nothing says "not done" that can't know; before it, a refusal keeps the
+/// server's own words.
+#[test]
+fn an_answer_that_cannot_be_read_is_not_told_as_not_done() {
+    let of = |now: (u16, &'static str), post: (u16, &'static str)| {
+        let f = fake(move |w| {
+            let (status, body) = if w.starts_with("POST ") { post } else { now };
+            (status, body.into())
+        });
+        let r = (f.client(Some(f.pin))).act(&guest("pve-1", Form::Machine, 165), "web", Act::Stop);
+        let posts = f.asked().iter().filter(|w| w.starts_with("POST")).count();
+        (r, posts)
+    };
+    let web = (200, r#"{"data":{"name":"web","vmid":165}}"#);
+    for body in ["<html>", r#"{"data":7}"#, "{}", ""] {
+        assert_eq!(of(web, (200, body)), (Ok(Done::StillAtIt), 1), "{body}");
+    }
+    for status in [302, 404] {
+        assert_eq!(of(web, (status, "")), (Err(Trouble::Unsure), 1));
+    }
+    let gone = (500, r#"{"message":"Configuration file does not exist\n"}"#);
+    let refused = Trouble::Refused("Configuration file does not exist".into());
+    assert_eq!(of(gone, web), (Err(refused), 0));
+    let other = (200, r#"{"data":{"name":"web","vmid":"166"}}"#);
+    assert_eq!(of(other, web), (Err(Trouble::NotTheSame), 0));
+}
+
 #[test]
 fn guests_without_an_agent_do_not_hold_up_the_others() {
     let f = fake(|w| match w {
@@ -236,7 +277,7 @@ fn guests_without_an_agent_do_not_hold_up_the_others() {
     ];
     let mut got = Vec::new();
     f.client(Some(f.pin))
-        .addresses(&ids, |g, ips| got.push((g.number(), ips[0].to_string())));
+        .addresses(&ids, |g, ips| got.push((g.number(), ips[0].ip.to_string())));
     got.sort();
     assert_eq!(
         got,

@@ -1796,11 +1796,6 @@ kind = "plain"
 src = "Reading the file…"
 files = ["apps/desktop/src/agent_tab_view/file_block.rs", "apps/desktop/src/preview_view.rs"]
 
-[msg.10b671a43bd3f4ec]
-kind = "plain"
-src = "In Proxmox: Datacenter > Permissions > API Tokens. Give the token only what it is to do here: PVEAuditor to look, VM.PowerMgmt to start and stop."
-files = ["apps/desktop/src/virt_view.rs"]
-
 [msg.10cce85cd2f2b07b]
 kind = "plain"
 ctx = "field named in an error"
@@ -2736,6 +2731,12 @@ files = ["apps/desktop/src/add_many.rs"]
 kind = "plain"
 src = "{n} saved"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.192b6a05c1d8ce1b]
+kind = "plain"
+ctx = "button: {name} is a saved session"
+src = "Open {name}"
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.192bb93620a0e248]
 kind = "plain"
@@ -3789,6 +3790,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "A jump host has characters a shell would misread"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.221ad58dad5aa7f8]
+kind = "plain"
+src = "The server's certificate isn't trusted: nothing was sent. Refresh the list."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.222a3236f7deb668]
 kind = "plain"
@@ -7935,7 +7941,7 @@ files = ["apps/desktop/src/sync_page.rs"]
 [msg.46cfd0ea17b93cf6]
 kind = "plain"
 src = "Open the session"
-files = ["apps/desktop/src/tailnet_view.rs", "apps/desktop/src/virt_view.rs"]
+files = ["apps/desktop/src/tailnet_view.rs"]
 
 [msg.46d2d476dbea0309]
 kind = "plain"
@@ -9135,6 +9141,11 @@ kind = "plain"
 src = "Sign in to the gateway as the same user as on the computer"
 files = ["apps/desktop/src/session_editor/gateway.rs"]
 
+[msg.50baa151037c8a16]
+kind = "plain"
+src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.50d25db99c9c50ac]
 kind = "plain"
 ctx = "toast action"
@@ -9812,11 +9823,6 @@ files = ["apps/desktop/src/command_bar.rs"]
 kind = "button"
 src = "Replace “{name}”"
 files = ["apps/desktop/src/workspaces_view.rs"]
-
-[msg.564a3127372baf05]
-kind = "plain"
-src = "This number belongs to another machine now. Nothing was done; look at the list again."
-files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.564b67bcfc7503c2]
 kind = "plain"
@@ -18379,11 +18385,6 @@ kind = "plain"
 src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
 files = ["apps/desktop/src/credentials_view.rs"]
 
-[msg.a47e5e1764f15949]
-kind = "safety"
-src = "If the server really got a new certificate, remove its old line (it begins with “proxmox”) from cert_pins.txt in MyXterm's data folder, then connect again."
-files = ["apps/desktop/src/virt_view.rs"]
-
 [msg.a47f077a44b67138]
 kind = "plain"
 src = "↩ reverts when you quit · tab, then space to revert now · esc cancels"
@@ -19679,11 +19680,6 @@ kind = "button"
 ctx = "saved histories"
 src = "Delete"
 files = ["apps/desktop/src/tab_history.rs"]
-
-[msg.af4d97e9855a02f0]
-kind = "plain"
-src = "The token sees no virtual machines: it needs the right VM.Audit."
-files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.af515045982041c0]
 kind = "safety"
@@ -24044,6 +24040,11 @@ kind = "safety"
 src = "Line {line} goes: {key}"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.d460523d9c9e874a]
+kind = "plain"
+src = "No virtual machines here, or the token may not see them (VM.Audit)."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.d470a0d01214401d]
 kind = "plain"
 src = "Credential “{label}” of session “{session}”."
@@ -24885,6 +24886,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "The terminal works as usual."
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.dc55c22ca36ceb93]
+kind = "safety"
+src = "If the server really got a new certificate, remove its old line (it begins with “proxmox {address}”) from cert_pins.txt in MyXterm's data folder, then connect again."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.dc5d75c08427409b]
 kind = "plain"
@@ -26694,6 +26700,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "The server refused the login: {reason}"
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.eacff0ad5c67e2cc]
+kind = "plain"
+src = "This machine isn't there any more under this number and name. Nothing was done; refresh the list."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.ead658c5dcf0155d]
 kind = "plain"

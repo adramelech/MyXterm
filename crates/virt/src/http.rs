@@ -19,8 +19,11 @@ use zeroize::Zeroizing;
 
 const CONNECT: Duration = Duration::from_secs(8);
 const ANSWER: Duration = Duration::from_secs(15);
-/// A cluster of 5,000 guests is about 3 MB.
-const MAX_ANSWER: usize = 16 * 1024 * 1024;
+/// The one question whose answer names everything the server has.
+pub(crate) const LIST: &str = "/api2/json/cluster/resources";
+/// Most bytes of its answer, and of every other one.
+const MAX_LIST: usize = 16 * 1024 * 1024;
+const MAX_ANSWER: usize = 512 * 1024;
 const MAX_WORDS: usize = 300;
 
 struct NoBody;
@@ -121,6 +124,10 @@ impl<'a> Link<'a> {
             .header(AUTHORIZATION, pass)
             .body(NoBody)
             .map_err(|_| Trouble::NotUnderstood)?;
+        let most = match path {
+            LIST => MAX_LIST,
+            _ => MAX_ANSWER,
+        };
         let answer = async {
             let r = send.send_request(request).await.map_err(|e| {
                 if e.is_parse() {
@@ -132,7 +139,7 @@ impl<'a> Link<'a> {
             let status = r.status();
             Ok(Answer {
                 status,
-                body: read(r.into_body()).await?,
+                body: read(r.into_body(), most).await?,
             })
         };
         let answer = timeout(ANSWER, answer)
@@ -203,7 +210,7 @@ async fn connect(addrs: Vec<SocketAddr>) -> std::io::Result<TcpStream> {
     Err(last)
 }
 
-async fn read(mut body: Incoming) -> Result<Vec<u8>, Trouble> {
+async fn read(mut body: Incoming, most: usize) -> Result<Vec<u8>, Trouble> {
     let mut all = Vec::new();
     loop {
         let next = std::future::poll_fn(|cx| Pin::new(&mut body).poll_frame(cx)).await;
@@ -212,7 +219,7 @@ async fn read(mut body: Incoming) -> Result<Vec<u8>, Trouble> {
             Some(Err(_)) => return Err(Trouble::Unsure),
             Some(Ok(f)) => {
                 if let Ok(data) = f.into_data() {
-                    if all.len() + data.len() > MAX_ANSWER {
+                    if all.len() + data.len() > most {
                         return Err(Trouble::NotUnderstood);
                     }
                     all.extend_from_slice(&data);

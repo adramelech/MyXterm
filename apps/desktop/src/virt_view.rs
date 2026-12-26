@@ -48,6 +48,8 @@ pub(super) enum Change {
 #[derive(Debug)]
 enum No {
     Words(String),
+    /// The thread that asked is gone: nobody knows what came of it.
+    Lost,
     Certificate {
         trusted: Option<[u8; 32]>,
         now: Box<CertInfo>,
@@ -85,7 +87,7 @@ pub(super) struct Virt {
     servers: Vec<Server>,
     server: Option<Server>,
     inventory: Inventory,
-    addresses: HashMap<GuestId, Vec<IpAddr>>,
+    addresses: HashMap<GuestId, Vec<virt::Address>>,
     stopped: Option<Stopped>,
     form: Option<Form>,
     asking: bool,
@@ -145,7 +147,7 @@ fn words(t: Trouble) -> No {
         }
         Trouble::NotAllowed(w) => said(tr!("The token may not do that."), w),
         Trouble::NotTheSame => tr!(
-            "This number belongs to another machine now. Nothing was done; look at the list again."
+            "This machine isn't there any more under this number and name. Nothing was done; refresh the list."
         )
         .into(),
         Trouble::NoServer(w) => said(tr!("The server doesn't answer."), w),
@@ -163,6 +165,11 @@ impl No {
     fn words(self) -> String {
         match self {
             No::Words(w) => w,
+            No::Lost => tr!("The server doesn't answer.").into(),
+            No::Certificate { trusted: None, .. } => {
+                tr!("The server's certificate isn't trusted: nothing was sent. Refresh the list.")
+                    .into()
+            }
             No::Certificate { .. } => {
                 tr!("The server's certificate changed: nothing was sent. Refresh the list.").into()
             }
@@ -261,6 +268,21 @@ fn number(g: &Guest) -> String {
     format!("{form} {}", g.id.number())
 }
 
+/// Its name, or its number when it has none: what is on the button, and what is typed on PROD.
+fn named(g: &Guest) -> String {
+    match g.name.is_empty() {
+        true => number(g),
+        false => g.name.clone(),
+    }
+}
+
+fn what(g: &Guest) -> String {
+    match g.name.is_empty() {
+        true => number(g),
+        false => format!("{} \u{201c}{}\u{201d}", number(g), g.name),
+    }
+}
+
 fn state(g: &Guest) -> String {
     let s = match &g.state {
         State::Running => tr!(ctx = "a virtual machine", "running").to_owned(),
@@ -294,18 +316,27 @@ impl Virt {
                 .and_then(|c| f(c).map_err(words))
             })
             .await
-            .unwrap_or_else(|| Err(No::Words(tr!("The server doesn't answer.").into())))
+            .unwrap_or(Err(No::Lost))
         }
     }
 
     fn addresses(&self, g: &Guest) -> Vec<String> {
         (self.addresses.get(&g.id).into_iter().flatten())
-            .map(|a| a.to_string())
+            .map(|a| a.ip.to_string())
             .collect()
     }
 
+    /// What is saved for the address that the row shows. The guest says itself which ones it has, so no other one of
+    /// them opens a session, and none of a network inside it (every computer with containers has the same).
     fn kept(&self, g: &Guest) -> Kept {
-        self.known.of(self.addresses(g).iter().map(String::as_str))
+        let first = self.addresses.get(&g.id).and_then(|a| a.first());
+        let ip = first.filter(|a| !a.inner).map(|a| a.ip.to_string());
+        self.known.of(ip.as_deref())
+    }
+
+    /// Whether the list of this server is what the sheet shows: an answer for another one comes too late.
+    fn shows(&self, server: &Server) -> bool {
+        self.page == Page::Guests && self.server.as_ref().is_some_and(|s| s.id == server.id)
     }
 
     /// [`guest_env`], or that of a saved session of the guest when that one is production.
@@ -315,7 +346,10 @@ impl Virt {
         if prod(&env) {
             return env;
         }
-        Some(self.kept(g).environment).filter(prod).unwrap_or(env)
+        // By any of its addresses: to take too much for production is the safe side.
+        let all = self.addresses(g);
+        let saved = self.known.of(all.iter().map(String::as_str)).environment;
+        Some(saved).filter(prod).unwrap_or(env)
     }
 
     fn load(&mut self) {
@@ -335,12 +369,17 @@ impl Virt {
 }
 
 fn turn(v: &mut View, page: Page, window: &mut Window, cx: &mut Context<View>) {
+    // Two servers may both have a node "pve" with a VM 100: nothing of the one before stays or still comes. (A server
+    // that is being saved is no list: its answer still counts.)
+    if v.s.page != Page::Form {
+        v.forget();
+    }
+    v.s.inventory = Inventory::default();
+    v.s.addresses.clear();
     v.s.page = page;
     (v.s.trouble, v.s.stopped, v.s.form) = (None, None, None);
     if page == Page::Servers {
         v.s.server = None;
-        v.s.inventory = Inventory::default();
-        v.s.addresses.clear();
     }
     v.turned(window, cx);
     Virt::refresh(v, cx);
@@ -386,6 +425,9 @@ impl Source for Virt {
         v.ask(
             asked,
             move |v, r, cx| {
+                if !v.s.shows(&server) {
+                    return;
+                }
                 v.s.asking = false;
                 match r {
                     Ok(i) => {
@@ -405,8 +447,10 @@ impl Source for Virt {
                         });
                         v.ask(
                             asked,
-                            |v, r, _| {
-                                if let Ok(found) = r {
+                            move |v, r, _| {
+                                if let Ok(found) = r
+                                    && v.s.shows(&server)
+                                {
                                     v.s.addresses = found;
                                 }
                             },
@@ -414,10 +458,10 @@ impl Source for Virt {
                         );
                     }
                     Err(No::Certificate { trusted, now }) => stop(v, trusted, now, cx),
-                    Err(No::Words(w)) => {
+                    Err(no) => {
                         // What was listed before may no longer be so.
                         v.s.inventory = Inventory::default();
-                        v.s.trouble = Some(w);
+                        v.s.trouble = Some(no.words());
                     }
                 }
             },
@@ -523,8 +567,19 @@ impl Source for Virt {
             return Vec::new();
         };
         let mut v = Vec::new();
-        if self.kept(g).ssh.is_some() {
-            v.push(Press::new("virt-saved", tr!("Open the session"), Primary));
+        if let Kept {
+            ssh: Some(_),
+            name: Some(name),
+            ..
+        } = self.kept(g)
+        {
+            // By its name: the address it was found by is only what the machine says.
+            let open = tr!(
+                ctx = "button: {name} is a saved session",
+                "Open {name}",
+                name = crate::vnc_view::cut(&name, 24)
+            );
+            v.push(Press::new("virt-saved", open, Primary));
         }
         // l10n: not-ui names of protocols
         v.push(Press::new("virt-ssh", "SSH\u{2026}", Secondary));
@@ -667,7 +722,7 @@ impl Source for Virt {
                 if self.inventory.guests.is_empty() {
                     v.push((
                         false,
-                        tr!("The token sees no virtual machines: it needs the right VM.Audit.")
+                        tr!("No virtual machines here, or the token may not see them (VM.Audit).")
                             .into(),
                     ));
                 }
@@ -729,7 +784,7 @@ impl Source for Virt {
                 v.carry_out(busy, work, cx);
             }
             Change::Guest { server, guest, act } => {
-                let what = format!("{} \u{201c}{}\u{201d}", number(&guest), guest.name);
+                let what = what(&guest);
                 let busy = match act {
                     Act::Start => tr!("Starting {what}\u{2026}", what = what),
                     Act::Shutdown => tr!("Shutting down {what}\u{2026}", what = what),
@@ -769,6 +824,11 @@ impl Source for Virt {
                                 server = server,
                                 why = why
                             ),
+                        ),
+                        // It may have been sent before the thread was lost.
+                        Err(No::Lost) => (
+                            true,
+                            format!("{what} \u{b7} {server}: {}", words(Trouble::Unsure).words()),
                         ),
                         Err(no) => (true, format!("{what} \u{b7} {server}: {}", no.words())),
                     }
@@ -917,7 +977,7 @@ fn new_session(v: &mut View, i: usize, kind: Kind, cx: &mut Context<View>) {
     let host = ips.first().map_or("", String::as_str);
     let mut e = myxterm_sessions::entry(&g.name, host, None, None);
     e.kind = kind;
-    e.environment = guest_env(s, g);
+    e.environment = v.s.env(s, g);
     v.close_and(move |ws, window, cx| ws.open_prefilled(e, window, cx), cx);
 }
 
@@ -926,8 +986,9 @@ fn ask_power(v: &mut View, i: usize, act: Act, window: &mut Window, cx: &mut Con
     else {
         return;
     };
-    let what = format!("{} \u{201c}{}\u{201d}", number(&guest), guest.name);
+    let what = what(&guest);
     let node = guest.id.node().to_owned();
+    let named = named(&guest);
     let (title, go, then) = match act {
         Act::Start => (
             tr!("Start {what} on the node {node}?", what = what, node = node),
@@ -935,7 +996,7 @@ fn ask_power(v: &mut View, i: usize, act: Act, window: &mut Window, cx: &mut Con
                 button,
                 ctx = "button: a virtual machine",
                 "Start {name}",
-                name = guest.name
+                name = named
             ),
             tr!("It starts as if its power button was pressed."),
         ),
@@ -949,7 +1010,7 @@ fn ask_power(v: &mut View, i: usize, act: Act, window: &mut Window, cx: &mut Con
                 button,
                 ctx = "button: a virtual machine",
                 "Shut down {name}",
-                name = guest.name
+                name = named
             ),
             tr!(
                 "Its system is asked to shut down; everybody who works on it loses the connection."
@@ -961,7 +1022,7 @@ fn ask_power(v: &mut View, i: usize, act: Act, window: &mut Window, cx: &mut Con
                 button,
                 ctx = "button: a virtual machine",
                 "Stop {name}",
-                name = guest.name
+                name = named
             ),
             tr!("This cuts its power: what isn't saved is lost, and its disks may need a repair."),
         ),
@@ -991,7 +1052,7 @@ fn ask_power(v: &mut View, i: usize, act: Act, window: &mut Window, cx: &mut Con
             then.into(),
         ],
         go,
-        name: guest.name.clone(),
+        name: named,
         act: Change::Guest { server, guest, act },
     };
     v.question(q, look, window, cx);
@@ -1071,9 +1132,9 @@ fn certificate(server: &Server, s: &Stopped, _: &App) -> gpui::AnyElement {
             .child(text(
                 tr!(
                     safety,
-                    "If the server really got a new certificate, remove its old line (it begins with \u{201c}proxmox\u{201d}) from cert_pins.txt in MyXterm's data folder, then connect again."
-                )
-                .into(),
+                    "If the server really got a new certificate, remove its old line (it begins with \u{201c}proxmox {address}\u{201d}) from cert_pins.txt in MyXterm's data folder, then connect again.",
+                    address = address
+                ),
             ))
             .child(
                 text(crate::vnc_view::trusted(&virt::fingerprint_hex(old)))
@@ -1121,7 +1182,8 @@ fn open_form(v: &mut View, window: &mut Window, cx: &mut Context<View>) {
 /// "pve.example.test", "pve.example.test:8006", "[2001:db8::1]:8006", also as an address copied from the browser.
 fn address(text: &str) -> Result<(String, u16), Wrong> {
     let t = text.trim();
-    let t = t.strip_prefix("https://").unwrap_or(t);
+    // Asked over TLS whatever was typed.
+    let t = (t.strip_prefix("https://").or(t.strip_prefix("http://"))).unwrap_or(t);
     let t = t.split(['/', '#', '?']).next().unwrap_or(t);
     let bare = |h: &str| h.trim_matches(['[', ']']).to_owned();
     // An IPv6 address without brackets has no port.
@@ -1242,7 +1304,7 @@ fn form(f: &Form, saving: bool) -> gpui::AnyElement {
         .flex_col()
         .gap_3()
         .child(note(
-            tr!("In Proxmox: Datacenter > Permissions > API Tokens. Give the token only what it is to do here: PVEAuditor to look, VM.PowerMgmt to start and stop.")
+            tr!("In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop.")
                 .into(),
             color::TEXT_SECONDARY,
         ))

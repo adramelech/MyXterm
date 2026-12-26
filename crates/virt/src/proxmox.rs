@@ -1,8 +1,9 @@
 //! Proxmox VE's API (`/api2/json`) with an API token.
 
-use crate::http::{Answer, Link, block};
+use crate::http::{Answer, LIST, Link, block};
 use crate::{
-    Act, At, Done, Form, Guest, GuestId, Inventory, MAX_GUESTS, Node, State, Token, Trouble, shown,
+    Act, Address, At, Done, Form, Guest, GuestId, Inventory, MAX_GUESTS, Node, State, Token,
+    Trouble, shown,
 };
 use hyper::StatusCode;
 use serde::Deserialize;
@@ -123,10 +124,15 @@ struct Resource {
 }
 
 /// A number that some versions write as text.
+fn whole(v: &serde_json::Value) -> Option<u64> {
+    let digits = |s: &&str| s.bytes().all(|b| b.is_ascii_digit());
+    (v.as_u64()).or_else(|| v.as_str().filter(digits)?.parse().ok())
+}
+
+/// The same for amounts, where a fraction doesn't matter.
 fn number(v: &serde_json::Value) -> u64 {
-    (v.as_u64())
+    (whole(v))
         .or_else(|| v.as_f64().map(|f| f as u64))
-        .or_else(|| v.as_str().and_then(|s| s.parse().ok()))
         .unwrap_or(0)
 }
 
@@ -142,7 +148,7 @@ fn state(word: &str) -> State {
 
 pub(crate) fn inventory(at: &At, token: &Token) -> Result<Inventory, Trouble> {
     block(async {
-        let a = (Link::new(at, token).get("/api2/json/cluster/resources")).await?;
+        let a = (Link::new(at, token).get(LIST)).await?;
         let list: Vec<serde_json::Value> = data(&a)?.ok_or(Trouble::NotUnderstood)?;
         Ok(read(list))
     })
@@ -169,10 +175,9 @@ fn read(list: Vec<serde_json::Value>) -> Inventory {
             "lxc" => Form::Container,
             _ => continue,
         };
-        // Proxmox's own range.
-        let Some(vmid) =
-            (u32::try_from(number(&r.vmid)).ok()).filter(|n| (100..1_000_000_000).contains(n))
-        else {
+        // Whole, and in Proxmox's own range: this one is the guest.
+        let vmid = whole(&r.vmid).and_then(|n| u32::try_from(n).ok());
+        let Some(vmid) = vmid.filter(|n| (100..1_000_000_000).contains(n)) else {
             continue;
         };
         if number(&r.template) == 1 {
@@ -212,7 +217,7 @@ struct Interface {
     #[serde(default)]
     name: String,
     #[serde(rename = "ip-addresses", default)]
-    list: Option<Vec<Address>>,
+    list: Option<Vec<Listed>>,
     // Containers of older versions: one of each, with its prefix.
     #[serde(default)]
     inet: Option<String>,
@@ -221,7 +226,7 @@ struct Interface {
 }
 
 #[derive(Deserialize)]
-struct Address {
+struct Listed {
     #[serde(rename = "ip-address")]
     ip: String,
 }
@@ -233,8 +238,8 @@ struct Agent {
 }
 
 /// The addresses somebody could connect to: IPv4 first, the ones of container bridges last.
-fn usable(list: Vec<Interface>) -> Vec<IpAddr> {
-    let mut all: Vec<(bool, bool, IpAddr)> = Vec::new();
+fn usable(list: Vec<Interface>) -> Vec<Address> {
+    let mut all: Vec<Address> = Vec::new();
     for i in list.into_iter().take(200) {
         let inner = [
             "docker", "br-", "veth", "cni", "flannel", "virbr", "podman", "cali",
@@ -245,27 +250,31 @@ fn usable(list: Vec<Interface>) -> Vec<IpAddr> {
             .chain(i.inet)
             .chain(i.inet6);
         for ip in ips.filter_map(|t| t.split('/').next()?.parse::<IpAddr>().ok()) {
-            let local = match ip {
-                IpAddr::V4(v) => v.is_loopback() || v.is_link_local() || v.is_unspecified(),
-                IpAddr::V6(v) => v.is_loopback() || v.is_unicast_link_local() || v.is_unspecified(),
-            };
-            if !local && !all.iter().any(|(_, _, have)| *have == ip) {
-                all.push((inner, ip.is_ipv6(), ip));
+            // `::ffff:127.0.0.1` is this computer too.
+            let ip = ip.to_canonical();
+            // Nobody is behind these, or this computer itself.
+            let no = ip.is_loopback()
+                || ip.is_unspecified()
+                || ip.is_multicast()
+                || match ip {
+                    IpAddr::V4(v) => v.is_link_local() || v.is_broadcast() || v.octets()[0] == 0,
+                    IpAddr::V6(v) => v.is_unicast_link_local(),
+                };
+            if !no && !all.iter().any(|a| a.ip == ip) {
+                all.push(Address { ip, inner });
             }
         }
     }
-    all.sort_by_key(|(inner, six, _)| (*inner, *six));
-    all.into_iter()
-        .map(|(_, _, ip)| ip)
-        .take(MAX_ADDRESSES)
-        .collect()
+    all.sort_by_key(|a| (a.inner, a.ip.is_ipv6()));
+    all.truncate(MAX_ADDRESSES);
+    all
 }
 
 pub(crate) fn addresses(
     at: &At,
     token: &Token,
     guests: &[GuestId],
-    mut found: impl FnMut(&GuestId, Vec<IpAddr>),
+    mut found: impl FnMut(&GuestId, Vec<Address>),
 ) {
     let left = Arc::new(Mutex::new((
         guests.iter().rev().cloned().collect::<Vec<_>>(),
@@ -283,7 +292,9 @@ pub(crate) fn addresses(
                     let ips = match one {
                         Ok(Ok(ips)) => ips,
                         // The guest says nothing: the next one.
-                        Ok(Err(Trouble::Refused(_) | Trouble::NotAllowed(_))) => continue,
+                        Ok(Err(
+                            Trouble::Refused(_) | Trouble::NotAllowed(_) | Trouble::NotUnderstood,
+                        )) => continue,
                         Err(_) => {
                             link = Link::new(&at, &token);
                             continue;
@@ -308,7 +319,7 @@ pub(crate) fn addresses(
     });
 }
 
-async fn one_address(link: &mut Link<'_>, g: &GuestId) -> Result<Vec<IpAddr>, Trouble> {
+async fn one_address(link: &mut Link<'_>, g: &GuestId) -> Result<Vec<Address>, Trouble> {
     Ok(usable(match g.form {
         Form::Machine => {
             let a = link
@@ -334,6 +345,8 @@ pub(crate) fn act(
     struct Now {
         #[serde(default)]
         name: Option<String>,
+        #[serde(default)]
+        vmid: serde_json::Value,
     }
     #[derive(Deserialize)]
     struct Task {
@@ -344,12 +357,10 @@ pub(crate) fn act(
     block(async {
         let mut link = Link::new(at, token);
         let now = link.get(&format!("{}/status/current", g.path())).await?;
-        // Gone, or on another node: Proxmox says "configuration file … does not exist".
-        let now: Now = match data(&now) {
-            Err(Trouble::Refused(_)) => return Err(Trouble::NotTheSame),
-            other => other?.ok_or(Trouble::NotUnderstood)?,
-        };
-        if shown(now.name.as_deref().unwrap_or_default(), 100) != name {
+        // Gone, on another node, or its node is silent: refused in the server's own words, and nothing was done.
+        let now: Now = data(&now)?.ok_or(Trouble::NotUnderstood)?;
+        let other = whole(&now.vmid).is_some_and(|n| n != u64::from(g.number));
+        if other || shown(now.name.as_deref().unwrap_or_default(), 100) != name {
             return Err(Trouble::NotTheSame);
         }
         let word = match act {
@@ -357,9 +368,18 @@ pub(crate) fn act(
             Act::Shutdown => "shutdown",
             Act::Stop => "stop",
         };
-        let a = link.post(&format!("{}/status/{word}", g.path())).await?;
-        // From here on it was carried out, or refused in words.
-        let task: Option<String> = data(&a)?;
+        // It was sent: an answer that can't be read doesn't say that nothing happened.
+        let sent = |t: Trouble| match t {
+            Trouble::NotUnderstood => Trouble::Unsure,
+            t => t,
+        };
+        let a = link.post(&format!("{}/status/{word}", g.path())).await;
+        let a = a.map_err(sent)?;
+        let task = match data::<serde_json::Value>(&a) {
+            Err(Trouble::NotUnderstood) if a.status == StatusCode::OK => None,
+            other => other.map_err(sent)?,
+        };
+        let task = task.as_ref().and_then(|t| t.as_str());
         let Some(task) = task.filter(|t| is_task(t)) else {
             return Ok(Done::StillAtIt);
         };
@@ -403,6 +423,6 @@ pub(crate) fn read_for_tests(text: &str) -> Inventory {
 }
 
 #[cfg(test)]
-pub(crate) fn usable_for_tests(text: &str) -> Vec<IpAddr> {
+pub(crate) fn usable_for_tests(text: &str) -> Vec<Address> {
     usable(serde_json::from_str(text).unwrap())
 }
