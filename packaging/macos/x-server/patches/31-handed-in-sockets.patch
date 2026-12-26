@@ -1,0 +1,387 @@
+For: xorg-server-26.1.0
+The Unix version of Windows patch 16: no listener, no lock file, no arguments. Everything comes over one unnamed socket on standard input. XTEST only for MyXterm's own connection, and the server ends with it.
+
+--- a/os/handed.c
++++ b/os/handed.c
+@@ -0,0 +1,206 @@
++/* handed.c : MyXterm: this server takes its clients from the program that started it and never listens (Unix version).
++   Standard input is one end of an unnamed pair of Unix sockets, and the only descriptor we keep. First comes the start
++   block with one descriptor (SCM_RIGHTS), MyXterm's own connection, which draws the windows; then the compiled keymap;
++   then the clients, each as one byte with one descriptor, answered with one byte: taken or not. When the parent closes
++   its end or its own connection ends, we end too. */
++#include <dix-config.h>
++#include <X11/X.h>
++#include <X11/extensions/securproto.h>
++#include <errno.h>
++#include <fcntl.h>
++#include <poll.h>
++#include <stdio.h>
++#include <sys/ioctl.h>
++#include <sys/socket.h>
++#include <unistd.h>
++#include "misc.h"
++#include "os.h"
++#include "osdep.h"
++#include "opaque.h"
++#include "dix.h"
++#include "dixstruct.h"
++#include "extnsionst.h"
++#include "securitysrv.h"
++#include "handed.h"
++
++#define HANDED_MAGIC 0x3258484d         /* "MHX2" */
++#define HANDED_KEYMAP_MAX 32768
++#define CONTROL 0               /* standard input */
++
++static struct {
++    unsigned int magic, size, mode, keymapSize, build, width, height;
++    char viewer[16], client[16];        /* two cookies: ours, and the one the remote programs get */
++} start;
++static char *keymap;
++static int viewerSocket = -1;
++static ClientPtr viewer;
++
++static void
++Refuse(const char *why, int code)
++{
++    dprintf(2, "myxterm-xserver: %s\n", why);
++    _exit(code);
++}
++
++static void
++ReadAll(void *to, size_t size)
++{
++    size_t got = 0;
++    ssize_t n;
++
++    while (got < size && ((n = read(CONTROL, (char *) to + got, size - got)) > 0 || (n < 0 && errno == EINTR)))
++        got += n > 0 ? n : 0;
++    if (got != size)
++        Refuse("the start block is cut", 2);
++}
++
++/* One read of at most size bytes; *fd is the descriptor that came with it, or -1. */
++static ssize_t
++Receive(void *to, size_t size, int *fd)
++{
++    union { struct cmsghdr h; char space[CMSG_SPACE(sizeof(int))]; } u;
++    struct iovec v = { to, size };
++    struct msghdr m = { .msg_iov = &v, .msg_iovlen = 1, .msg_control = u.space, .msg_controllen = sizeof(u.space) };
++    struct cmsghdr *h;
++    ssize_t n = recvmsg(CONTROL, &m, 0);
++
++    *fd = -1;
++    if (n > 0 && (h = CMSG_FIRSTHDR(&m)) && h->cmsg_level == SOL_SOCKET && h->cmsg_type == SCM_RIGHTS &&
++        h->cmsg_len == CMSG_LEN(sizeof(int)))
++        memcpy(fd, CMSG_DATA(h), sizeof(*fd));
++    if (*fd >= 0)
++        fcntl(*fd, F_SETFD, FD_CLOEXEC);
++    return n;
++}
++
++void
++HandedStartBlock(int argc)
++{
++    int t = 0, i;
++    socklen_t l = sizeof(t);
++    struct sockaddr_storage a;
++    socklen_t al = sizeof(a);
++    ssize_t n;
++
++    NoListenAll = TRUE;         /* before dix takes a lock file for the display number */
++    if (argc > 1)
++        Refuse("this program takes no arguments", 2);
++    if (getsockopt(CONTROL, SOL_SOCKET, SO_TYPE, &t, &l) != 0 || t != SOCK_STREAM ||
++        getsockname(CONTROL, (struct sockaddr *) &a, &al) != 0 || a.ss_family != AF_UNIX)
++        Refuse("this program is started by MyXterm only", 2);
++    for (i = 3; i < 1024; i++)  /* nothing else that the parent had open is ours */
++        close(i);
++    n = Receive(&start, sizeof(start), &viewerSocket);
++    if (n <= 0)
++        Refuse("the start block is cut", 2);
++    if (n < sizeof(start))
++        ReadAll((char *) &start + n, sizeof(start) - n);
++    if (start.magic != HANDED_MAGIC || start.size != sizeof(start) || viewerSocket < 0 ||
++        (start.mode != HANDED_LIMITED && start.mode != HANDED_FULL) ||
++        start.keymapSize == 0 || start.keymapSize > HANDED_KEYMAP_MAX ||
++        start.width < 64 || start.width > 8192 || start.height < 64 || start.height > 8192 ||
++        memcmp(start.viewer, start.client, 16) == 0)
++        Refuse("no valid start block", 2);
++    if (start.build != HANDED_BUILD)
++        Refuse("this program file belongs to another MyXterm", 3);
++    if (!(keymap = malloc(start.keymapSize)))
++        Refuse("no memory", 2);
++    ReadAll(keymap, start.keymapSize);
++}
++
++static void
++ControlReady(int fd, int ready, void *data)
++{
++    for (;;) {
++        char c, ok;
++        int s;
++        ssize_t n = Receive(&c, 1, &s);
++
++        if (n < 0 && (errno == EAGAIN || errno == EINTR))
++            return;
++        if (n <= 0) {
++            ErrorF("handed: the parent is gone\n");
++            RemoveNotifyFd(fd);
++            GiveUp(0);
++            return;
++        }
++        ok = (s >= 0 && AddHandedClient(s)) ? 1 : 0;
++        (void) !write(fd, &ok, 1);
++    }
++}
++
++/* XTEST and everything else that is ours hangs on this one client and never on the number of its descriptor, which a
++   remote program could get after it. Without it nobody sees the windows, so the server ends. */
++static void
++ViewerState(CallbackListPtr *list, void *closure, void *data)
++{
++    NewClientInfoRec *i = data;
++
++    if (viewer && i->client == viewer && (viewer->clientState == ClientStateGone || viewer->clientState == ClientStateRetained)) {
++        viewer = NULL;
++        ErrorF("handed: MyXterm's own connection is gone\n");
++        GiveUp(0);
++    }
++}
++
++/* "limited": the clients' cookie belongs to untrusted clients. Not before the SECURITY extension has made its resource
++   type: a cookie registered earlier is not found later, and then its clients count as trusted. */
++static Bool
++AddOwnClients(ClientPtr client, void *closure)
++{
++    if (!MitAddCookie(16, start.viewer, FakeClientID(0)))
++        FatalError("handed: no cookie\n");
++    if (start.mode == HANDED_FULL) {
++        if (!MitAddCookie(16, start.client, FakeClientID(0)))
++            FatalError("handed: no cookie\n");
++    }
++    else {
++        SecurityAuthorizationPtr p = calloc(1, sizeof(SecurityAuthorizationRec));
++
++        if (!p || !SecurityAuthorizationResType)
++            FatalError("handed: no SECURITY extension\n");
++        p->id = FakeClientID(0);
++        p->trustLevel = XSecurityClientUntrusted;
++        p->refcnt = 1;          /* it must not expire */
++        if (!MitAddCookie(16, start.client, p->id) || !AddResource(p->id, SecurityAuthorizationResType, p))
++            FatalError("handed: no cookie for untrusted clients\n");
++    }
++    if (!AddCallback(&ClientStateCallback, ViewerState, NULL) || !(viewer = AddHandedClient(viewerSocket)))
++        FatalError("handed: no connection for MyXterm\n");
++    SetNotifyFd(CONTROL, ControlReady, X_NOTIFY_READ, NULL);
++    return TRUE;
++}
++
++void
++HandedInit(void)
++{
++    fcntl(CONTROL, F_SETFL, O_NONBLOCK);
++    if (!QueueWorkProc(AddOwnClients, NULL, NULL))
++        FatalError("handed: no memory\n");
++}
++
++Bool
++HandedIsViewer(ClientPtr client)
++{
++    return viewer && client == viewer;
++}
++
++/* The extensions a client may see: XTEST is ours alone. */
++Bool
++HandedHides(ClientPtr client, const char *extension)
++{
++    return !HandedIsViewer(client) && strcmp(extension, "XTEST") == 0;
++}
++
++int HandedMode(void) { return start.mode; }
++int HandedWidth(void) { return start.width; }
++int HandedHeight(void) { return start.height; }
++
++FILE *
++HandedKeymap(void)
++{
++    FILE *f = keymap ? fmemopen(keymap, start.keymapSize, "rb") : NULL;
++
++    keymap = NULL;              /* read once; the memory stays, the stream reads from it */
++    return f;
++}
+--- a/os/handed.h
++++ b/os/handed.h
+@@ -0,0 +1,16 @@
++#ifndef MYXTERM_HANDED_H
++#define MYXTERM_HANDED_H
++#include <stdio.h>
++#define HANDED_LIMITED 1
++#define HANDED_FULL 2
++#define HANDED_BUILD 1
++void HandedStartBlock(int argc);        /* first line of main(); ends the process when there is no valid block */
++void HandedInit(void);                  /* takes the sockets of the start block; there is no listener */
++int HandedMode(void);
++int HandedWidth(void);
++int HandedHeight(void);
++Bool HandedIsViewer(ClientPtr client);  /* our own connection: MyXterm's side that draws the windows */
++FILE *HandedKeymap(void);               /* once */
++ClientPtr AddHandedClient(int fd);     /* takes the descriptor in every case */
++Bool HandedHides(ClientPtr client, const char *extension);
++#endif
+--- a/os/connection.c	2026-12-16 19:12:44
++++ b/os/connection.c	2026-12-26 23:08:29
+@@ -99,6 +99,7 @@
+ #endif                          /* WIN32 */
+ #include "misc.h"               /* for typedef of pointer */
+ #include "osdep.h"
++#include "os/handed.h"
+ #include "opaque.h"
+ #include "dixstruct.h"
+ #include "xace.h"
+@@ -237,6 +238,9 @@
+     /* display is initialized to "0" by main(). It is then set to the display
+      * number if specified on the command line. */
+ 
++    HandedInit();               /* MyXterm: the parent hands every client in, there is no listener */
++    NoListenAll = TRUE;
++
+     if (NoListenAll) {
+         ListenTransCount = 0;
+     }
+@@ -1076,6 +1080,42 @@
+     }
+ 
+     return TRUE;
++}
++
++/* MyXterm: like AddClientOnOpenFD, but a normal remote client: it needs a cookie and is not "local" */
++ClientPtr
++AddHandedClient(int fd)
++{
++    XtransConnInfo ciptr;
++    ClientPtr client;
++    char port[20];
++    struct sockaddr_in *a;
++
++    snprintf(port, sizeof(port), ":%d", atoi(display));
++    ciptr = _XSERVTransReopenCOTSServer(6 /* inet */, fd, port);
++    if (ciptr == NULL) {
++        close(fd);
++        return NULL;
++    }
++    a = calloc(1, sizeof(*a));
++    if (a == NULL) {
++        _XSERVTransClose(ciptr);
++        return NULL;
++    }
++    a->sin_family = AF_INET;
++    a->sin_addr.s_addr = htonl(INADDR_LOOPBACK);
++    free(ciptr->peeraddr);
++    ciptr->peeraddr = (char *) a;
++    ciptr->peeraddrlen = sizeof(*a);
++    ciptr->family = AF_INET;
++    ciptr->flags = 0;
++    _XSERVTransSetOption(ciptr, TRANS_NONBLOCKING, 1);
++    if (!(client = AllocNewConnection(ciptr, fd, GetTimeInMillis()))) {
++        ErrorConnMax(ciptr);
++        _XSERVTransClose(ciptr);
++        return NULL;
++    }
++    return client;
+ }
+ 
+ Bool
+--- a/os/auth.c	2026-12-26 23:27:55
++++ b/os/auth.c	2026-12-26 22:56:09
+@@ -39,6 +39,7 @@
+ #include   <X11/Xauth.h>
+ #include   "misc.h"
+ #include   "osdep.h"
++#include   "os/handed.h"
+ #include   "dixstruct.h"
+ #include   <sys/types.h>
+ #include   <sys/stat.h>
+@@ -109,6 +110,8 @@
+     int count = 0;
+ 
+     ShouldLoadAuth = FALSE;
++    return 1;                   /* MyXterm: two cookies from the start block (handed.c), and no file */
++
+     if (!authorization_file)
+         return 0;
+ 
+--- a/dix/stubmain.c	2026-12-16 19:12:44
++++ b/dix/stubmain.c	2026-12-26 22:56:09
+@@ -23,6 +23,11 @@
+ 
+ ******************************************************************/
+ 
++#include <dix-config.h>
++#include "misc.h"
++#include "dix.h"
++#include "os/handed.h"
++
+ int dix_main(int argc, char *argv[], char *envp[]);
+ 
+ /*
+@@ -31,5 +36,11 @@
+ int
+ main(int argc, char *argv[], char *envp[])
+ {
+-    return dix_main(argc, argv, envp);
++    /* MyXterm: the command line is part of the program. The parent decides only what is in the start block. */
++    static char *fixed[] = {
++        "myxterm-xserver", ":0", "-noreset", "-maxclients", "64", "-fp", "built-ins", "-s", "0", "-br", NULL
++    };
++
++    HandedStartBlock(argc);
++    return dix_main(ARRAY_SIZE(fixed) - 1, fixed, envp);
+ }
+--- a/dix/extension.c	2026-12-16 19:12:44
++++ b/dix/extension.c	2026-12-26 23:08:29
+@@ -59,6 +59,7 @@
+ #include "privates.h"
+ #include "registry.h"
+ #include "xace.h"
++#include "../os/handed.h"
+ 
+ #define LAST_ERROR 255
+ 
+@@ -215,7 +216,7 @@
+ {
+     if (XaceHookExtAccess(client, ext) != Success)
+         return FALSE;
+-    if (!ext->base)
++    if (!ext->base || HandedHides(client, ext->name))
+         return FALSE;
+     return TRUE;
+ }
+--- a/Xext/xtest.c	2026-12-16 19:12:44
++++ b/Xext/xtest.c	2026-12-26 22:56:09
+@@ -59,6 +59,7 @@
+ #include "inpututils.h"
+ 
+ #include "extinit.h"
++#include "os/handed.h"
+ 
+ /* XTest events are sent during request processing and may be interrupted by
+  * a SIGIO. We need a separate event list to avoid events overwriting each
+@@ -478,6 +479,8 @@
+ ProcXTestDispatch(ClientPtr client)
+ {
+     REQUEST(xReq);
++    if (!HandedIsViewer(client))        /* MyXterm: remote programs can't make input, in "full" neither */
++        return BadAccess;
+     switch (stuff->data) {
+     case X_XTestGetVersion:
+         return ProcXTestGetVersion(client);
+@@ -552,6 +555,8 @@
+ SProcXTestDispatch(ClientPtr client)
+ {
+     REQUEST(xReq);
++    if (!HandedIsViewer(client))
++        return BadAccess;
+     switch (stuff->data) {
+     case X_XTestGetVersion:
+         return SProcXTestGetVersion(client);
