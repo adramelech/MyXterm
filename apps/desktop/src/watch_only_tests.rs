@@ -26,7 +26,7 @@ fn on(
 }
 
 /// Every way from the app to a pane's program. A new one belongs here (`the_ways_are_all_listed` finds it).
-const WAYS: [Way; 11] = [
+const WAYS: [Way; 12] = [
     ("a key", true, |_, cx| cx.simulate_keystrokes("enter")),
     ("a letter", true, |_, cx| cx.simulate_input("q")),
     ("a paste", true, |t, cx| {
@@ -66,13 +66,19 @@ const WAYS: [Way; 11] = [
         cx.simulate_mouse_down(at, gpui::MouseButton::Left, Modifiers::default());
         cx.simulate_mouse_up(at, gpui::MouseButton::Left, Modifiers::default());
     }),
+    ("the focus", false, |t, cx| {
+        cx.update(|w, cx| w.blur(cx));
+        cx.run_until_parked();
+        cx.update(|w, cx| t.read(cx).focus.clone().focus(w, cx));
+    }),
 ];
 
 #[gpui::test]
 fn no_way_leads_to_a_locked_program(cx: &mut TestAppContext) {
     cx.executor().allow_parking();
     let (term, wire, mut feed, cx) = pane_fed(cx, b"");
-    feed.write_all(b"$ \x1b[?1000h\x1b[?1006h").expect("feed");
+    feed.write_all(b"$ \x1b[?1000h\x1b[?1006h\x1b[?1004h")
+        .expect("feed");
     settle(cx);
     sent(&wire);
     for (name, says, act) in WAYS {
@@ -153,6 +159,7 @@ fn the_ways_are_all_listed() {
     found.sort();
     found.dedup();
     let known = [
+        "focus_report.rs tell_focus write(",
         "slow_paste.rs paste_now paste(",
         "slow_paste.rs slow_step offer(",
         "slow_paste.rs stop_slow write(",

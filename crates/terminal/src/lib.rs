@@ -1046,6 +1046,11 @@ impl Session {
         }
     }
 
+    /// Whether the program asked to hear when the terminal gets or loses the keyboard (DEC mode 1004).
+    pub fn wants_focus(&self) -> bool {
+        self.term.lock().mode().contains(TermMode::FOCUS_IN_OUT)
+    }
+
     /// Whether the program asked for bracketed pastes.
     pub fn bracketed_paste(&self) -> bool {
         self.term.lock().mode().contains(TermMode::BRACKETED_PASTE)

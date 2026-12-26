@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Focus events (TERM-114)**: vim, tmux and other programs that ask for it are told when their terminal gets or loses the keyboard, so vim reloads a changed file when you come back to it.
 - **“Open in MyXterm” for a folder (APP-109)**: on Windows, *Open folders in MyXterm…* in the command box adds it to Explorer's right-click menu of folders and drives, and takes it away again. On every system `myxterm --folder <path>` opens a local terminal there.
 - **Import from Remote Desktop Connection Manager (SESS-120)**: Hosts > Import > *Other programs…* takes an `.rdg` file. Groups become folders; port, user and domain set on a group reach its servers. Saved passwords are only counted.
 - **A tunnel whose port is taken** offers *What uses port 8080?*: Network tools shows the program that holds it.
@@ -136,6 +137,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- The question before a paste of several lines, and Compose text, stay inside a low pane (four panes, or 200 %) and scroll there. Before, their lower part was cut off. (BUG-259)
 - **Type clipboard as keys…** is in the right-click menu of a connected RDP or VNC tab too, and its sheet says how long a long text takes.
 - The paste card stays inside its pane in a narrow split.
 - The command box and the shortcut list scroll with the wheel and have a scroll bar. Neither changes the selected row.
