@@ -20,7 +20,7 @@ pub fn offered() -> bool {
 pub fn warning() -> &'static str {
     tr!(
         safety,
-        "A program on the remote server can see this computer's screen, and could send keys to it if the X server has a flaw. Use it only for servers you trust."
+        "A program on the remote server can see this computer's screen. It can also open a window without a title that covers the whole screen and looks like the Windows sign-in, and it gets the password you type there. If the X server has a flaw, it could send keys to this computer. Use it only for servers you trust."
     )
 }
 
@@ -93,6 +93,27 @@ fn allowed(record: &Path, build: u32) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Gate R2, M4: what needs no flaw at all stands in the warning (a window without a title over the whole screen that
+    /// looks like the Windows sign-in), and the user page says the same words.
+    #[test]
+    fn the_warning_names_the_faked_sign_in_and_the_user_page_agrees() {
+        let w = warning();
+        for said in [
+            "see this computer's screen",
+            "without a title that covers the whole screen",
+            "looks like the Windows sign-in",
+            "gets the password you type",
+        ] {
+            assert!(w.contains(said), "{said}");
+        }
+        let page = include_str!("../../../docs/user/X11_FORWARDING.md");
+        let page: Vec<&str> = page
+            .lines()
+            .flat_map(|l| l.trim_start_matches('>').split_whitespace())
+            .collect();
+        assert!(page.join(" ").contains(w), "docs/user/X11_FORWARDING.md");
+    }
 
     /// The program is there and the signed entry names its build: it must not start.
     #[test]

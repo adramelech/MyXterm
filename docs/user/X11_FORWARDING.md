@@ -61,8 +61,12 @@ Your desktop session already has an X server (Xorg or XWayland).
 Instead of VcXsrv or X410, a session can use an X server that belongs to MyXterm. It is **off** until you switch it on
 for that session: Edit session > Advanced > **X11 forwarding**, then **MyXterm's own X server (experimental)**.
 
-> A program on the remote server can see this computer's screen, and could send keys to it if the X server has a flaw.
-> Use it only for servers you trust.
+> A program on the remote server can see this computer's screen. It can also open a window without a title that covers
+> the whole screen and looks like the Windows sign-in, and it gets the password you type there. If the X server has a
+> flaw, it could send keys to this computer. Use it only for servers you trust.
+
+If a Windows sign-in or lock screen appears while such a session is open and you didn't lock the computer, press
+Ctrl+Alt+Del before you type anything. Only Windows itself answers that; a remote window can't.
 
 The X server runs as a separate program that Windows keeps away from your files, your clipboard, your registry, other
 programs and the network. **That does not protect the screen**: a program that shows windows can also see what else is
@@ -74,9 +78,12 @@ shown.
   connection can't, because each has its own X server.
 - It starts when the first remote program opens a window and ends with the connection. Each connection has its own.
 - Every window title begins with the server's name and `[X11]`, on a PROD session also with `PROD`. A program that wants
-  the full screen gets a maximised window with that title. Menus and tooltips have no title.
-- A **PROD** session asks in the tab, on every connection, before the X server starts. An automatic reconnect with nobody
-  there doesn't start it.
+  the full screen gets a maximised window with that title. **Windows without a frame have none of this.** Menus and
+  tooltips are such windows, but a program can make one of any size, up to the whole screen, and nothing in it shows that
+  it comes from the server. A program can also move a window so that its title lies outside the screen.
+- A **PROD** session asks in the tab, on every connection, before the X server starts.
+- After an automatic reconnect it stays off, PROD or not, because nobody may be there. The tab says so and has a
+  **Reconnect** button: that ends the connection and makes it again by hand.
 - If the X server stops, its windows close and the terminal goes on. Reconnect the tab to use X11 again.
 - An import never switches it on, and sync never carries it to another computer.
 - It needs MyXterm's SSH engine. With system OpenSSH it isn't offered: that ssh would need a port that every program on
@@ -88,7 +95,8 @@ shown.
   way.
 
 Not verified yet: nobody has used it by hand on a visible Windows desktop, and only the server program itself was tested
-on Windows 10, not MyXterm together with it. Sound, the clipboard, 3D (OpenGL) and other keyboard layouts than US, UK,
+on Windows 10, not MyXterm together with it. It is also not tested whether a remote program can read what is typed in
+the windows of other programs on this computer. Sound, the clipboard, 3D (OpenGL) and other keyboard layouts than US, UK,
 German and French are not there.
 
 ## Untrusted or trusted

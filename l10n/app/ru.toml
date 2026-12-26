@@ -5770,11 +5770,6 @@ src = "Use the selected session's host: {host}"
 tgt = "Использовать хост выбранной сессии: {host}"
 draft = "machine"
 
-[msg.376fae1265693f21]
-src = "A program on the remote server can see this computer's screen, and could send keys to it if the X server has a flaw. Use it only for servers you trust."
-tgt = "Программа на удалённом сервере может видеть экран этого компьютера, а если в X-сервере есть уязвимость, то и посылать ему нажатия клавиш. Включайте только для серверов, которым доверяете."
-draft = "machine"
-
 [msg.377d38d059a2c8cb]
 src = "Tab to choose, Enter or Space to press; destructive buttons need a second press on PROD. Esc is the safe choice."
 tgt = "Tab: выбрать, Enter или Space: нажать; кнопки с необратимым действием на PROD требуют повторного нажатия. Esc: безопасный выбор."
@@ -19570,6 +19565,11 @@ src = "OpenSSH format, encrypted with aes256-ctr and bcrypt-pbkdf (24 rounds) li
 tgt = "Формат OpenSSH, шифрование aes256-ctr и bcrypt-pbkdf (24 раунда), как в ssh-keygen. Существующие файлы никогда не перезаписываются. Экспорт в PuTTY (.ppk) пока недоступен."
 draft = "machine"
 
+[msg.b84ac8ffae44b1fd]
+src = "This tab has other live connections. Disconnect it in the tab menu, then press R in this pane."
+tgt = "В этой вкладке есть другие активные подключения. Отключите её в меню вкладки, затем нажмите R в этой панели."
+draft = "machine"
+
 [msg.b84d523353847b14]
 src = "Move tab left"
 tgt = "Переместить вкладку влево"
@@ -25128,6 +25128,11 @@ draft = "machine"
 [msg.e9279ab87208f881]
 src = "Grant ends at {time}"
 tgt = "Разрешение заканчивается в {time}"
+draft = "machine"
+
+[msg.e954adca289908f1]
+src = "A program on the remote server can see this computer's screen. It can also open a window without a title that covers the whole screen and looks like the Windows sign-in, and it gets the password you type there. If the X server has a flaw, it could send keys to this computer. Use it only for servers you trust."
+tgt = "Программа на удалённом сервере может видеть экран этого компьютера. Ещё она может открыть окно без заголовка, которое закрывает весь экран и выглядит как вход в Windows, и получит пароль, который вы там введёте. Если в X-сервере есть уязвимость, она могла бы посылать этому компьютеру нажатия клавиш. Включайте только для серверов, которым доверяете."
 draft = "machine"
 
 [msg.e95de6fd8f19e2f0]
