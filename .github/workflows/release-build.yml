@@ -1426,6 +1426,14 @@ jobs:
           7z l "out/$PKG" | grep -E '(UN)?SIGNED\.txt'
           rm -rf final && 7z x -y -ofinal "out/$PKG" > /dev/null
           scripts/release/x-server-pair.sh "final/$PKG_DIR"
+      # The zip never carries the administrator shell, so it goes to the Store package on its own (ADR-0015).
+      - name: Upload the administrator shell (to msix)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-admin-shell
+          path: work/admin/myxterm-admin-shell.exe
+          retention-days: 7
+          if-no-files-found: error
       - name: Upload .zip
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -1442,7 +1450,7 @@ jobs:
           if-no-files-found: error
 
   # ---------- Windows: Microsoft Store package (.msix), ADR-0012, docs/release/MICROSOFT_STORE.md ----------
-  # Packs the exact myxterm.exe, myxterm-rdp-engine.exe, myxterm-vnc-engine.exe and, when the release has it, the X server
+  # Packs the exact myxterm.exe, myxterm-rdp-engine.exe, myxterm-vnc-engine.exe, the administrator shell and, when the release has it, the X server
   # with its notices (docs/release/X_SERVER.md) of the final Windows zip (job sign-windows: Authenticode-signed
   # once a certificate exists; no second build) into an UNSIGNED
   # .msix for Store upload (the Store signs it), then installs a test-signed COPY on this runner and checks it
@@ -1498,6 +1506,10 @@ jobs:
           path: dist
           merge-multiple: true
           skip-decompress: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: store-admin-shell
+          path: admin
       - name: Unpack the Windows zip
         run: |
           ls -l dist
@@ -1509,6 +1521,7 @@ jobs:
           # The MSIX packs this folder: its notices must be the generated file (msix.ps1 and msix-test.ps1 check that
           # the package and the installed app carry THIRD_PARTY_LICENSES.md).
           scripts/release/check-notices.sh "$app/THIRD_PARTY_LICENSES.md"
+          cp admin/myxterm-admin-shell.exe "$app/"
           echo "MSIX_APP_DIR=$(cygpath -w "$app")" >> "$GITHUB_ENV"
       - name: .msix (unsigned, for Store upload)
         shell: pwsh

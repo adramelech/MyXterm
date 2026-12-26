@@ -222,7 +222,9 @@ the certificate nor the signed copy is uploaded):
 3. `--self-check --keep --registry-probe` inside the package: exe is the package's own file; it is a valid OpenSSH
    `ProxyCommand` program; the app relaunches itself (`--version`) and through `--proxy-exec`; the RDP helper starts;
    config and cache folders written and read back; a Credential Manager entry stored and read back; `reg.exe` started
-   by the app (as a shell in a tab would be) writes `HKCU\Software\MyXtermSelfCheck`.
+   by the app (as a shell in a tab would be) writes `HKCU\Software\MyXtermSelfCheck`; the administrator shell is offered.
+   Then the administrator window is started from inside the package as MyXterm starts it, and must open with its Command
+   Prompt (ADR-0015 amendment 4). The runner is elevated already: the consent prompt itself is checked by hand.
 4. From outside the package: the test files are in the real `%APPDATA%\MyXterm` and `%LOCALAPPDATA%\MyXterm` and **not**
    in `%LOCALAPPDATA%\Packages\<family>\LocalCache`; the credential and the HKCU key are visible; `myxterm.exe` in the
    package folder starts when run directly by its full path (what a system OpenSSH `ProxyCommand` does), and

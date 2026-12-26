@@ -1,5 +1,6 @@
 # Builds MyXterm's Microsoft Store package (.msix, UNSIGNED: the Store signs it), ADR-0012.
 # Input: the folder of the release zip (myxterm.exe, myxterm-rdp-engine.exe, myxterm-vnc-engine.exe, LICENSE, NOTICE, THIRD_PARTY_LICENSES.md,
+# with myxterm-admin-shell.exe put beside them, which the zip itself never carries (ADR-0015),
 # and, when packaging/windows/x-server/in-release and in-store both say yes, myxterm-xserver.exe with X-SERVER-NOTICES.txt).
 # Steps: stage the files, write the logo images (scripts/release/msix_assets.py), fill in packaging/msix/AppxManifest.xml.in,
 # index the images with makepri (resources.pri) and pack with makeappx, which also validates the manifest against the
@@ -63,6 +64,7 @@ $files = [ordered]@{
   'myxterm.exe'             = 'myxterm.exe'
   'myxterm-rdp-engine.exe'  = 'myxterm-rdp-engine.exe'
   'myxterm-vnc-engine.exe'  = 'myxterm-vnc-engine.exe'
+  'myxterm-admin-shell.exe' = 'myxterm-admin-shell.exe'
   'LICENSE'                 = 'LICENSE.txt'
   'NOTICE'                  = 'NOTICE.txt'
   'THIRD_PARTY_LICENSES.md' = 'THIRD_PARTY_LICENSES.md'
@@ -117,13 +119,11 @@ try {
   $entries = @($zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
 } finally { $zip.Dispose() }
 $entries | Sort-Object | ForEach-Object { Write-Output "  $_" }
-foreach ($must in @('AppxManifest.xml', 'AppxBlockMap.xml', 'resources.pri', 'myxterm.exe', 'myxterm-rdp-engine.exe', 'myxterm-vnc-engine.exe', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_LICENSES.md', 'Assets/Square44x44Logo.scale-100.png')) {
+foreach ($must in @('AppxManifest.xml', 'AppxBlockMap.xml', 'resources.pri', 'myxterm.exe', 'myxterm-rdp-engine.exe', 'myxterm-vnc-engine.exe', 'myxterm-admin-shell.exe', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_LICENSES.md', 'Assets/Square44x44Logo.scale-100.png')) {
   if ($entries -notcontains $must) { Fail "$must is not in the package" }
 }
 if ($entries -contains 'AppxSignature.p7x') { Fail 'the Store upload must be unsigned' }
 if ($entries | Where-Object { $_ -match 'MyXterm\.portable' }) { Fail 'the package carries the portable marker' }
-# The administrator shell (TERM-112, ADR-0015) is MSI-only: never in the Store package.
-if ($entries | Where-Object { $_ -match 'myxterm-admin-shell' }) { Fail 'the package carries the administrator shell' }
 # The X server is in the package exactly when it should be.
 foreach ($f in $xserver) {
   if ($withX -and $entries -notcontains $f) { Fail "$f is not in the package" }

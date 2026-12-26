@@ -10,9 +10,9 @@
 //! - **Off the UI thread** (M7): the prompt blocks until the user answers, so the call runs on its own thread with
 //!   the window as owner, and the result comes back as a toast.
 //! - **Only from a safe install** (M3): offered when the program folder can't be changed by non-administrators
-//!   (MSI under Program Files). Portable, plain zip and Scoop copies show why instead of a prompt; the Microsoft
-//!   Store package shows that it isn't available there yet. The folder is checked again right before the launch,
-//!   and a third time by the elevated program itself.
+//!   (MSI under Program Files, the Microsoft Store package under WindowsApps). Portable, plain zip and Scoop copies
+//!   show why instead of a prompt. The folder is checked again right before the launch, and a third time by the
+//!   elevated program itself.
 //! - **The shell** comes from the fixed list (`myxterm_elevation::shells`), matched by name only; the elevated side
 //!   finds the program itself. A PowerShell 7 that isn't in Program Files becomes Windows PowerShell.
 //! - Windows only: the rows are hidden on macOS and Linux (`sudo` in a terminal there).
@@ -54,11 +54,6 @@ pub fn writable_text() -> &'static str {
     )
 }
 
-/// The Microsoft Store package: not tested there yet (ADR-0015).
-pub fn store_text() -> &'static str {
-    tr!("Administrator shells are not available in the Microsoft Store version yet.")
-}
-
 /// The elevated program is not beside MyXterm.
 pub fn missing_text() -> &'static str {
     tr!(
@@ -77,7 +72,6 @@ pub fn offer(
         return None;
     }
     Some(match kind {
-        InstallKind::MicrosoftStore => Offer::Explain(store_text()),
         InstallKind::WindowsPortable { .. }
         | InstallKind::WindowsZip { .. }
         | InstallKind::Scoop { .. } => Offer::Explain(writable_text()),
@@ -257,9 +251,8 @@ mod tests {
         ))
     }
 
-    /// Install-kind gating: MSI (and any install whose folder passes) is offered; portable, zip and Scoop explain;
-    /// the Store package says not yet; a missing program says so; a failed folder check explains; macOS and Linux
-    /// hide the rows.
+    /// Install-kind gating: MSI and the Store package (any install whose folder passes) are offered; portable, zip and
+    /// Scoop explain; a missing program says so; a failed folder check explains; macOS and Linux hide the rows.
     #[test]
     fn the_offer_follows_the_install() {
         let pass = ok();
@@ -301,10 +294,17 @@ mod tests {
                 "{kind:?}: an explanation, never a prompt, even when the folder happens to pass"
             );
         }
-        assert_eq!(
-            offer(true, &InstallKind::MicrosoftStore, Some(&pass)),
-            Some(Offer::Explain(store_text()))
-        );
+        // The Store package is judged like the MSI: by its folder, never by its kind alone.
+        for (helper, want) in [
+            (Some(&pass), Offer::Ready),
+            (Some(&fail), Offer::Explain(writable_text())),
+            (None, Offer::Explain(missing_text())),
+        ] {
+            assert_eq!(
+                offer(true, &InstallKind::MicrosoftStore, helper),
+                Some(want)
+            );
+        }
         for kind in [
             InstallKind::WindowsMsi,
             InstallKind::Deb,

@@ -15,6 +15,7 @@
 #      child's new file in %APPDATA%); when the package has the X server, --self-check --x-server before it: the server
 #      in its cage, and what a killed MyXterm leaves. A failure of this part alone doesn't end the test: it is said
 #      loudly, and the job gets x=failed and makes the package again without the server;
+#      the administrator window started as MyXterm starts it, from inside the package (ADR-0015 amendment 4);
 #      by the full path too: --paths (identity of a process started by path, as OpenSSH starts a ProxyCommand);
 #   4. where the test files landed: the real %APPDATA%\MyXterm / %LOCALAPPDATA%\MyXterm, not the package's private
 #      LocalCache (the two folders are excluded from MSIX virtualization); the child's HKCU key and %APPDATA% file are
@@ -181,11 +182,10 @@ try {
   foreach ($c in @('runFullTrust', 'unvirtualizedResources')) { if ($caps -notcontains $c) { Fail "capability $c missing" } }
   $dir = $pkg.InstallLocation
   Get-ChildItem $dir | Format-Table Name, Length | Out-String | Write-Output
-  foreach ($f in @('myxterm.exe', 'myxterm-rdp-engine.exe', 'myxterm-vnc-engine.exe', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_LICENSES.md', 'resources.pri')) {
+  foreach ($f in @('myxterm.exe', 'myxterm-rdp-engine.exe', 'myxterm-vnc-engine.exe', 'myxterm-admin-shell.exe', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_LICENSES.md', 'resources.pri')) {
     if (-not (Test-Path (Join-Path $dir $f))) { Fail "missing $f in $dir" }
   }
   if (Test-Path (Join-Path $dir 'MyXterm.portable')) { Fail 'the package carries the portable marker' }
-  if (Test-Path (Join-Path $dir 'myxterm-admin-shell.exe')) { Fail 'the package carries the administrator shell (MSI only)' }
 
   Step 'app execution alias: --version'
   $alias = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\myxterm.exe'
@@ -221,6 +221,27 @@ try {
   $code = $LASTEXITCODE
   Write-Output $check
   if ($code -ne 0) { Fail "--self-check failed (exit $code)" }
+  if ($check -notmatch '(?m)^administrator shell: offered') { Fail 'the packaged app does not offer the administrator shell (its folder check)' }
+
+  Step 'the administrator window, started from inside the package (ADR-0015 amendment 4)'
+  # As MyXterm starts it: by its path, with the verb runas. This runner is elevated already, so Windows asks nothing;
+  # the window opens only when the program finds itself elevated and its folder in WindowsApps passes its own check.
+  $admin = Join-Path $dir 'myxterm-admin-shell.exe'
+  $ask = "-NoProfile -Command `"Start-Process -FilePath '$admin' -ArgumentList cmd -Verb RunAs`""
+  Invoke-CommandInDesktopPackage -PackageFamilyName $pkg.PackageFamilyName -AppId MyXterm -Command powershell.exe -Args $ask
+  $title = ''
+  foreach ($i in 1..30) {
+    Start-Sleep -Seconds 1
+    $adm = Get-Process -Name myxterm-admin-shell -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($adm) { $title = $adm.MainWindowTitle }
+    if ($title) { break }
+  }
+  Write-Output "window: '$title'"
+  if ($title -notlike 'Administrator: ADMIN*Command Prompt*') { Fail "the administrator window did not open ('$title')" }
+  $shell = @(Get-CimInstance Win32_Process -Filter "ParentProcessId = $($adm.Id)" | Where-Object { $_.Name -eq 'cmd.exe' })
+  if ($shell.Count -ne 1) { Fail 'the administrator window has no Command Prompt' }
+  & taskkill.exe /T /F /PID $adm.Id | Out-Null
+  if (-not $adm.WaitForExit(10000)) { Fail 'the administrator window did not end' }
 
   Step 'where the files landed (the two MyXterm folders are excluded from MSIX virtualization)'
   $private = Join-Path $env:LOCALAPPDATA ("Packages\" + $pkg.PackageFamilyName)

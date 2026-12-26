@@ -142,6 +142,13 @@ pub fn main(args: &[String]) -> i32 {
             "no"
         }
     );
+    if let Some(offer) = crate::admin_launch::current() {
+        // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
+        println!(
+            "administrator shell: {}",
+            offer.row().map_or_else(|why| why, |()| "offered")
+        );
+    }
     println!("data: {}", myxterm_paths::layout().summary());
 
     // l10n: not-ui command-line diagnostic output that the release job reads: English in every language

@@ -78,13 +78,13 @@ which MyXterm's bar doesn't see.
 
 ## Which copies of MyXterm offer it
 
-Only MyXterm installed with the **MSI installer** (in `C:\Program Files\MyXterm`). Before every launch, and again in the
-administrator window itself, MyXterm checks that only administrators can change that folder. If they can't, a file
-someone placed there could run with administrator rights.
+MyXterm installed with the **MSI installer** (in `C:\Program Files\MyXterm`) and the **Microsoft Store version**
+(which Windows keeps in `C:\Program Files\WindowsApps`). Before every launch, and again in the administrator window
+itself, MyXterm checks that nobody but administrators and Windows can change that folder. Otherwise a file someone
+placed there could run with administrator rights.
 
 - **Portable and zip copies, and Scoop installs**: the menu item is greyed and says why. These folders can be changed
   without administrator rights.
-- **Microsoft Store version**: not available yet.
 - **macOS and Linux**: there is no such menu item. Use `sudo` in a terminal.
 
 ## Why a separate window and not a tab

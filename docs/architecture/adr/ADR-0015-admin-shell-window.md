@@ -183,3 +183,29 @@ feature.
 
 **Release gate:** M6 (lab checks L1–L5, L7, L9, L10 and T14–T17 on Windows 10 and 11) is the owner's and the lab's.
 Until it passes, the release notes say "not verified on Windows" for this feature by name.
+
+## Amendment 4 (2026-12-26): the Microsoft Store package
+
+The Store package carries `myxterm-admin-shell.exe` too, and MyXterm offers the two menu rows there. The Decision above
+said "disabled in the Store package until tested there".
+
+What was measured on Windows Server 2025 (the CI runner), with a test-signed copy of the package:
+
+- `C:\Program Files\WindowsApps` and the package's folder belong to `TrustedInstaller` or `SYSTEM`, and `BUILTIN\Users` can only
+  read and run. The folder check (M3) passes without a change to its rule.
+- `ShellExecuteExW` with the verb `runas` on the program's path works for a process **inside** the package: the window
+  opens, elevated, with its shell.
+- The same call from **outside** the package fails with "Access is denied": Windows starts only the package's declared
+  application from outside. So, unlike with the MSI, another program can't start this one by its path.
+
+What stays as it was: the same program file, the same checks in both processes, a user gesture for every launch, the
+consent prompt, the clean environment. The manifest has no new capability: `allowElevation` is for a package that
+elevates its own declared application, and MyXterm's never runs elevated by itself.
+
+- **Who can offer it is decided by the folder, not by the kind of installation.** A package moved to a drive whose
+  folders others can change gets the explanation instead.
+- **The program travels beside the zip in the release workflow**, which still never carries it (`store-admin-shell`,
+  from the signing job to the package's job).
+- **CI:** the package's test requires that the installed app offers it (`--self-check`), then starts the window from
+  inside the package and requires its title and its Command Prompt.
+
