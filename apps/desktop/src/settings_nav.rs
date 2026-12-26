@@ -256,9 +256,11 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let handle = &self.settings_scroll.handle;
+        // The wheel may have asked for more than there is: the page is held at its end only when it is laid out.
+        let scrolled = (-handle.offset().y).min(handle.max_offset().y);
         let down = sticky(
             self.settings_nav.head.get(),
-            -f32::from(handle.offset().y),
+            f32::from(scrolled),
             f32::from(handle.bounds().size.height),
         );
         let mut list = focusable_flat(div().id("settings-sections"))
@@ -277,7 +279,9 @@ impl Workspace {
                     cx.stop_propagation();
                 }
             }))
-            .mt(px(down))
+            // Not a margin: that made the page longer, and scrolling went on into nothing (BUG-274).
+            .relative()
+            .top(px(down))
             .p(px(2.0))
             .rounded(px(size::R_MD))
             .flex()

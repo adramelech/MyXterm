@@ -148,6 +148,31 @@ fn list_child(cx: &mut TestAppContext) {
         )
     });
 
+    // BUG-274: turning the wheel on at the end, by more than a window at once, doesn't scroll into nothing.
+    for (w, h) in [(1440.0, 900.0), (1180.0, 760.0)] {
+        cx.simulate_resize(gpui::size(px(w), px(h)));
+        cx.run_until_parked();
+        let view = ws.read_with(cx, |ws, _| ws.settings_scroll.handle.bounds());
+        let mut end = None;
+        for _ in 0..12 {
+            cx.simulate_event(gpui::ScrollEvent {
+                position: view.center(),
+                delta: gpui::ScrollDelta::Pixels(gpui::point(px(0.0), px(-900.0))),
+                ..Default::default()
+            });
+            cx.run_until_parked();
+            let max = ws.read_with(cx, |ws, _| ws.settings_scroll.handle.max_offset().y);
+            assert_eq!(*end.get_or_insert(max), max, "the page doesn't grow");
+        }
+        let list = at("settings-sections", cx).expect("the list");
+        assert!(
+            list.top() >= view.top() && list.bottom() <= view.bottom(),
+            "{list:?} in {view:?}"
+        );
+    }
+    cx.simulate_resize(gpui::size(px(1440.0), px(900.0)));
+    cx.run_until_parked();
+
     // Keyboard only: one stop, the arrows choose, Tab goes on to the section's first control.
     ws.update_in(cx, |ws, window, cx| {
         ws.show_settings_section("Appearance", cx);

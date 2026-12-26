@@ -6540,3 +6540,17 @@ status = "fixed"
 # another and brought it forward; and a window manager ignores the place a new window asks for. Now a focus lost within
 # 400 ms counts as in front, and the window is moved once it is mapped (crates/quick-terminal/src/x11.rs).
 notes = "Test: where_a_window_cannot_hide_it_closes_and_the_tabs_stay. Moving the window has no automatic test: by hand on Linux."
+
+[[bug]]
+id = "BUG-274"
+title = "Settings: scrolling on at the end of a long section went past it into an empty page"
+source = "Mac round of 1.0.0-rc.6 (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the list of sections follows the page by a top margin, taken from a scroll position that wasn't yet held at the
+# end. The margin made the page longer, so there was more to scroll, and so on. Now the position is held at the end and the
+# list is moved without changing the page's length.
+notes = "Test: list_child (settings_nav_tests.rs)."
