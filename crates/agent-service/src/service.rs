@@ -2554,8 +2554,17 @@ impl Inner {
         None
     }
 
-    /// The command was sent: Connecting → Running, and the window the human asked for opens, bound to the file read
-    /// in this run.
+    /// The command goes out now: Connecting → Running. Before the server's word for it, or a question in between would
+    /// be answered with "didn't run" (BUG-260).
+    fn sending(&self, request_id: &str) {
+        let mut st = lock(&self.state);
+        if let Some(r) = (st.requests.get_mut(request_id)).filter(|r| r.phase == Phase::Connecting)
+        {
+            r.phase = Phase::Running;
+        }
+    }
+
+    /// The server took the command: the window the human asked for opens, bound to the file read in this run.
     fn running(&self, request_id: &str) {
         let mut st = lock(&self.state);
         let st = &mut *st;
@@ -2566,11 +2575,10 @@ impl Inner {
         let Some(r) = st
             .requests
             .get_mut(request_id)
-            .filter(|r| r.phase == Phase::Connecting)
+            .filter(|r| r.phase == Phase::Running)
         else {
             return;
         };
-        r.phase = Phase::Running;
         let Some(len) = r.repeat.take().filter(|_| allowed) else {
             return;
         };
@@ -2652,11 +2660,13 @@ impl Inner {
         let this2 = this.clone();
         let rid = request_id.to_string();
         let p2 = progress.clone();
-        let outcome = exec::run(with, req, file, approval, cancel, move || {
-            this2.running(&rid);
+        let sending = move || {
+            this2.sending(&rid);
             p2(Status::Running);
-        })
-        .await;
+        };
+        let (this2, rid) = (this.clone(), request_id.to_string());
+        let running = move || this2.running(&rid);
+        let outcome = exec::run(with, req, file, approval, cancel, sending, running).await;
         let owner = lock(&this.state)
             .requests
             .get(request_id)

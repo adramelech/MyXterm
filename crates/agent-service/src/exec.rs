@@ -233,13 +233,14 @@ pub async fn run(
     file: Option<FileStep>,
     approval: DecisionRecorded,
     cancel: watch::Receiver<bool>,
+    on_sending: impl FnOnce() + Send,
     on_running: impl FnOnce() + Send,
 ) -> ExecOutcome {
     let started = Instant::now();
     let mut out = if *cancel.borrow() {
         ExecOutcome::new(Status::Cancelled)
     } else {
-        run_inner(with, req, file, cancel, on_running).await
+        run_inner(with, req, file, cancel, on_sending, on_running).await
     };
     out.duration = started.elapsed();
     out.approval_seq = approval.seq();
@@ -328,6 +329,7 @@ async fn run_inner(
     req: ExecRequest,
     file: Option<FileStep>,
     cancel: watch::Receiver<bool>,
+    on_sending: impl FnOnce() + Send,
     on_running: impl FnOnce() + Send,
 ) -> ExecOutcome {
     let needles = with.rel.needles.clone();
@@ -363,6 +365,8 @@ async fn run_inner(
             return ExecOutcome::new(Status::NotStarted);
         }
     }
+    // From here on the server may have it, whether it has said so or not.
+    on_sending();
     let exec = tokio::select! {
         r = send(&conn, &req.command, read_file) => r,
         () = cancelled(cancel.clone()) => {

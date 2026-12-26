@@ -668,6 +668,10 @@ impl server::Handler for Handler {
             session.channel_failure(channel)?;
             return Ok(());
         }
+        if cmd == "no answer" {
+            // Got the command, and the word about it is still on its way.
+            return Ok(());
+        }
         session.channel_success(channel)?;
         if cmd == "hang-after-exit" {
             // Like sshd with a background child holding the pipes: the exit status arrives, the channel stays open.

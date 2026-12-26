@@ -1492,7 +1492,8 @@ impl Render for TunnelsView {
                             .when_some(
                                 self.last_log
                                     .get(&id3)
-                                    .filter(|_| !matches!(state, State::Up))
+                                    // Stopped by hand: "Listening on …" isn't true any more.
+                                    .filter(|_| !matches!(state, State::Up | State::Stopped))
                                     .cloned(),
                                 |d, l| {
                                     d.child(

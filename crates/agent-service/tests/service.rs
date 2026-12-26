@@ -946,12 +946,19 @@ async fn repeat_windows_take_only_the_fixed_lengths() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cancel_and_timeout_report_what_may_have_happened() {
+    // The second one has reached the server, which hasn't said so yet (BUG-260).
+    for command in ["hang", "no answer"] {
+        cancel_reports_what_may_have_happened(command).await;
+    }
+}
+
+async fn cancel_reports_what_may_have_happened(command: &str) {
     let r = rig();
-    let id = call(&r, run("hang", 0)).await.request_id.unwrap();
+    let id = call(&r, run(command, 0)).await.request_id.unwrap();
     approve(&r, &id).await;
     // Wait until it runs, then cancel the running command.
     for _ in 0..100 {
-        if r.server.events().iter().any(|e| e == "exec:hang") {
+        if r.server.count("exec:") == 1 {
             break;
         }
         tokio::time::sleep(Duration::from_millis(20)).await;
