@@ -517,6 +517,11 @@ src = "Right-click paste is allowed in PROD (Settings > Terminal)"
 tgt = "Einfügen per Rechtsklick ist in PROD erlaubt (Einstellungen > Terminal)"
 draft = "machine"
 
+[msg.04b2cd24d0d79f50]
+src = "it takes data"
+tgt = "es nimmt Daten an"
+draft = "machine"
+
 [msg.04c92ac7e5ba7d86]
 src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
 tgt = "Wenn der Eigentümer des Hosts die Änderung bestätigt hat: Extras → SSH-Schlüssel und bekannte Hosts"
@@ -1656,6 +1661,11 @@ src = "This binds the code to the keys shown now. If a sign-in said that the hos
 tgt = "Damit wird der Code an die jetzt angezeigten Schlüssel gebunden. Falls bei einer Anmeldung stand, dass sich der Hostschlüssel geändert hat, prüfen Sie diese Fingerabdrücke zuerst mit dem Administrator des Servers."
 draft = "machine"
 
+[msg.101eefd2864040b6]
+src = "Switch on"
+tgt = "Einschalten"
+draft = "machine"
+
 [msg.101ffb7291e254ba]
 src = "Press Enter on the pane's multi-input control, then again after half a second, to include it."
 tgt = "Drücken Sie die Eingabetaste auf dem Mehrfacheingabe-Schalter des Bereichs und nach einer halben Sekunde erneut, um ihn einzubeziehen."
@@ -1967,6 +1977,11 @@ src = "The paste stopped inside line {line} of {lines}. The start of that line w
 tgt = "Das Einfügen hielt in Zeile {line} von {lines} an. Der Anfang dieser Zeile wurde gesendet."
 draft = "machine"
 
+[msg.132cda802ba86da7]
+src = "it is ready"
+tgt = "es ist bereit"
+draft = "machine"
+
 [msg.132e23b545821180]
 src = "Restarting stops what is running"
 tgt = "Ein Neustart beendet, was gerade läuft"
@@ -2198,6 +2213,12 @@ draft = "machine"
 [msg.156bb8c1ff0300df]
 src = "The remote copied text; the VNC tab doesn't take the remote clipboard yet."
 tgt = "Der Remotecomputer hat Text kopiert; der VNC-Tab übernimmt die Zwischenablage des Remotecomputers noch nicht."
+draft = "machine"
+
+[msg.1571a8f9647dc15e]
+ctx = "serial line"
+src = "off"
+tgt = "aus"
 draft = "machine"
 
 [msg.158585b6fe3c808a]
@@ -3140,6 +3161,11 @@ src = "Edit in local editor: {why}"
 tgt = "Im lokalen Editor bearbeiten: {why}"
 draft = "machine"
 
+[msg.1e3d54df7a338cbf]
+src = "Serial port lines"
+tgt = "Leitungen der seriellen Schnittstelle"
+draft = "machine"
+
 [msg.1e3eed04ee6714eb]
 src = "Local tabs keep the shared command history: the folder for their own can’t be used ({e})."
 tgt = "Lokale Tabs behalten den gemeinsamen Befehlsverlauf: Der Ordner für eigene Verläufe ist nicht nutzbar ({e})."
@@ -3362,6 +3388,11 @@ draft = "machine"
 [msg.20027408465b6395]
 src = "ZMODEM: stopping…"
 tgt = "ZMODEM: Wird gestoppt…"
+draft = "machine"
+
+[msg.200884fc963c35ee]
+src = "That terminal is closed."
+tgt = "Dieses Terminal ist geschlossen."
 draft = "machine"
 
 [msg.200c97029822ac3f]
@@ -3825,6 +3856,11 @@ draft = "machine"
 [msg.23cf79e8bac207d4]
 src = "disconnected by you"
 tgt = "von Ihnen getrennt"
+draft = "machine"
+
+[msg.23da9da9d617e9c7]
+src = "the flow control drives it"
+tgt = "die Flusssteuerung bedient sie"
 draft = "machine"
 
 [msg.23dc62de5c73f794]
@@ -5342,6 +5378,11 @@ src_one = "{n} line of keys.toml can't be used; that command keeps its usual sho
 src_other = "{n} lines of keys.toml can't be used; those commands keep their usual shortcuts: {ids}"
 tgt_one = "{n} Zeile in keys.toml ist unbrauchbar; dieser Befehl behält sein übliches Tastenkürzel: {ids}"
 tgt_other = "{n} Zeilen in keys.toml sind unbrauchbar; diese Befehle behalten ihre üblichen Tastenkürzel: {ids}"
+draft = "machine"
+
+[msg.320f1e6608f7ebd2]
+src = "The lines can't be read: {e}"
+tgt = "Die Leitungen können nicht gelesen werden: {e}"
 draft = "machine"
 
 [msg.321e74cf349494e0]
@@ -9553,6 +9594,11 @@ src = "Template saved to {path}. Fill it in, then import it here."
 tgt = "Vorlage in {path} gespeichert. Füllen Sie sie aus und importieren Sie sie dann hier."
 draft = "machine"
 
+[msg.5837ec2aa93afa0b]
+src = "it has a carrier"
+tgt = "es hat ein Trägersignal"
+draft = "machine"
+
 [msg.584fc683eb980112]
 ctx = "setting search words"
 src = "ai, agent, agents, mcp, claude, opencode, llm, assistant, automation"
@@ -9585,6 +9631,11 @@ draft = "machine"
 ctx = "session field"
 src = "Proxy user"
 tgt = "Proxy-Benutzer"
+draft = "machine"
+
+[msg.588f7fff4b1ca1bd]
+src = "{line} can't be switched: {e}"
+tgt = "{line} kann nicht umgeschaltet werden: {e}"
 draft = "machine"
 
 [msg.5897fe6a233c01f2]
@@ -12954,6 +13005,11 @@ src = "The RDP engine ({engine}) isn't installed next to MyXterm. Use Open in sy
 tgt = "Die RDP-Engine ({engine}) ist nicht neben MyXterm installiert. Verwenden Sie „Im System-Client öffnen“."
 draft = "machine"
 
+[msg.78468c3ae3103c59]
+src = "Serial port lines…"
+tgt = "Serielle Leitungen…"
+draft = "machine"
+
 [msg.7854f6d45c33ade0]
 src = "No file transfers here: open Files in an SSH tab first."
 tgt = "Hier gibt es keine Dateiübertragungen: Öffnen Sie zuerst Dateien in einem SSH-Tab."
@@ -14610,6 +14666,11 @@ draft = "machine"
 [msg.8845923e463612e1]
 src = "It may be used without encryption with {host} (http)"
 tgt = "Er darf mit {host} unverschlüsselt verwendet werden (http)"
+draft = "machine"
+
+[msg.884ce3a84cfe6d1d]
+src = "PROD: press again"
+tgt = "PROD: noch einmal drücken"
 draft = "machine"
 
 [msg.886ee2ba00885350]
@@ -17502,6 +17563,11 @@ src = "Nothing was uploaded"
 tgt = "Es wurde nichts hochgeladen"
 draft = "machine"
 
+[msg.a4ed42ba1f44cdf8]
+src = "Switch off"
+tgt = "Ausschalten"
+draft = "machine"
+
 [msg.a4f95d4a204bd280]
 src = "No command matches."
 tgt = "Kein Befehl passt."
@@ -17802,6 +17868,11 @@ src = "Queued: {n} of {of}"
 tgt = "In Warteschlange: {n} von {of}"
 draft = "machine"
 
+[msg.a72bf6854cee358d]
+src = "That terminal can't take input right now: nothing was switched."
+tgt = "Dieses Terminal nimmt gerade keine Eingaben an: nichts wurde umgeschaltet."
+draft = "machine"
+
 [msg.a72dfb0704c4de6a]
 src_one = "{n} item was changed here."
 src_other = "{n} items were changed here."
@@ -18041,6 +18112,11 @@ draft = "machine"
 ctx = "where a shortcut works"
 src = "in a web tab"
 tgt = "in einem Web-Tab"
+draft = "machine"
+
+[msg.a95b57f6354aef9d]
+src = "this computer is ready"
+tgt = "dieser Computer ist bereit"
 draft = "machine"
 
 [msg.a977818aaf00dfb1]
@@ -18729,6 +18805,11 @@ src = "Copied. Paste the lines at the end of ~/.zshrc, then open a new tab."
 tgt = "Kopiert. Fügen Sie die Zeilen am Ende von ~/.zshrc ein und öffnen Sie dann einen neuen Tab."
 draft = "machine"
 
+[msg.af89596d5904cc33]
+src = "it rings"
+tgt = "es klingelt"
+draft = "machine"
+
 [msg.af89971abcaa1289]
 src = "Not running: ↩ again shows its logs."
 tgt = "Läuft nicht: ↩ noch einmal zeigt das Log."
@@ -19289,6 +19370,12 @@ src = "PROD and ADMIN"
 tgt = "PROD und ADMIN"
 draft = "machine"
 
+[msg.b48bfe498c4babe4]
+ctx = "serial line"
+src = "on"
+tgt = "an"
+draft = "machine"
+
 [msg.b49fdbf8aa698f0d]
 src = "Plain text (printable output)"
 tgt = "Reiner Text (druckbare Ausgabe)"
@@ -19795,6 +19882,11 @@ draft = "machine"
 [msg.ba0f942a4df00ff6]
 src = "MyXterm has no private folder for ssh's control socket"
 tgt = "MyXterm hat keinen privaten Ordner für den Control-Socket von ssh"
+draft = "machine"
+
+[msg.ba17fbaa8880ba75]
+src = "this computer asks to send"
+tgt = "dieser Computer möchte senden"
 draft = "machine"
 
 [msg.ba204890f5604162]
@@ -20945,6 +21037,11 @@ src = "Back"
 tgt = "Zurück"
 draft = "machine"
 
+[msg.c3a614007ed45c65]
+src = "Set by this computer"
+tgt = "Von diesem Computer gesetzt"
+draft = "machine"
+
 [msg.c3a6c9f41b6070b4]
 ctx = "modified column"
 src = "now"
@@ -21742,6 +21839,11 @@ draft = "machine"
 [msg.caaeea05437f1815]
 src = "{note} Allowed hosts are required for password managers."
 tgt = "{note} Für Passwortmanager sind erlaubte Hosts erforderlich."
+draft = "machine"
+
+[msg.cac5dbb67d37c1b2]
+src = "Open a serial session first."
+tgt = "Öffnen Sie zuerst eine serielle Sitzung."
 draft = "machine"
 
 [msg.cad43459b8dec9b8]
@@ -23691,6 +23793,11 @@ src = "Insert, not run"
 tgt = "Einfügen, nicht ausführen"
 draft = "machine"
 
+[msg.dc9ea5ea3a49fad5]
+src = "DTR off hangs up a modem, and many boards restart when DTR or RTS changes. An adapter without these lines shows them as off."
+tgt = "DTR aus lässt ein Modem auflegen, und viele Platinen starten neu, wenn sich DTR oder RTS ändert. Ein Adapter ohne diese Leitungen zeigt sie als aus."
+draft = "machine"
+
 [msg.dca62a1454475932]
 src = "Name, e.g. Disk use"
 tgt = "Name, z. B. Speicherplatz"
@@ -24359,6 +24466,11 @@ src_one = "{n} grant has expired and reaches nothing."
 src_other = "{n} grants have expired and reach nothing."
 tgt_one = "{n} Freigabe ist abgelaufen und erreicht nichts."
 tgt_other = "{n} Freigaben sind abgelaufen und erreichen nichts."
+draft = "machine"
+
+[msg.e27a094e01c7b28f]
+src = "Set by the device"
+tgt = "Vom Gerät gesetzt"
 draft = "machine"
 
 [msg.e27b156342d35d62]

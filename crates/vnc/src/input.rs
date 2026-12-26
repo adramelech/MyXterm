@@ -6,8 +6,8 @@
 //!
 //! - Text without Ctrl/Alt/Cmd (and AltGr text: Ctrl+Alt with a printable character) is left by the pane to the OS
 //!   text-input system ([`is_text_key`]); what it commits ([`Keyboard::text`]) goes character by character as the
-//!   character's keysym: Latin-1 characters as themselves, everything else as a Unicode keysym (`0x0100_0000 +
-//!   code point`), which current servers (TigerVNC, x11vnc, wayvnc, QEMU) map to a key themselves. Shift stays as
+//!   character's keysym: Latin-1 characters as themselves, letters with an older keysym (Cyrillic, Greek, Latin-2)
+//!   as that one, everything else as a Unicode keysym (`0x0100_0000 + code point`), which current servers (TigerVNC, x11vnc, wayvnc, QEMU) map to a key themselves. Shift stays as
 //!   the user holds it; Ctrl, Alt and Cmd are released first, so text is never read as a chord.
 //! - Named keys (Enter, Tab, arrows, F-keys) and every chord with Ctrl, Alt or Cmd go as the key's keysym with the
 //!   local modifiers held. A chord on a letter uses the lower-case letter (`Ctrl+c`), as X clients expect.
@@ -21,6 +21,7 @@
 //! button mask (bit 0 left, 1 middle, 2 right), and the wheel as press + release of buttons 4/5 (vertical) and
 //! 6/7 (horizontal), one pair per notch.
 
+use crate::keysyms::OLD;
 use crate::proto::Command;
 pub use myxterm_remote_display::fit::Fit;
 
@@ -53,7 +54,8 @@ pub mod keysym {
     pub const UNICODE: u32 = 0x0100_0000;
 }
 
-/// The keysym for a character: Latin-1 as itself, anything else as a Unicode keysym. `None` for control characters.
+/// The keysym for a character: Latin-1 as itself, a letter with a keysym of its own as that ([`crate::keysyms`]),
+/// anything else as a Unicode keysym. `None` for control characters.
 pub fn char_keysym(ch: char) -> Option<u32> {
     if ch.is_control() {
         return None;
@@ -61,7 +63,10 @@ pub fn char_keysym(ch: char) -> Option<u32> {
     let cp = u32::from(ch);
     Some(match cp {
         0x20..=0x7e | 0xa0..=0xff => cp,
-        _ => keysym::UNICODE | cp,
+        _ => match OLD.binary_search_by_key(&ch, |(c, _)| *c) {
+            Ok(i) => u32::from(OLD[i].1),
+            Err(_) => keysym::UNICODE | cp,
+        },
     })
 }
 
@@ -464,6 +469,18 @@ mod tests {
         platform: false,
     };
 
+    /// BUG-255: Xvnc made "Привет" into "ПРИВЕТ" from Unicode keysyms.
+    #[test]
+    fn letters_with_an_older_keysym_go_as_that() {
+        assert!(OLD.windows(2).all(|w| w[0].0 < w[1].0), "sorted");
+        let sent: Vec<_> = "Прґ№čΩא€".chars().filter_map(char_keysym).collect();
+        assert_eq!(
+            sent,
+            [0x6f0, 0x6d2, 0x6ad, 0x6b0, 0x1e8, 0x7d9, 0xce0, 0x20ac]
+        );
+        assert_eq!(char_keysym('中'), Some(0x0100_4e2d));
+    }
+
     #[test]
     fn keysym_table() {
         assert_eq!(keysym("a"), Some(0x61));
@@ -475,8 +492,8 @@ mod tests {
         assert_eq!(keysym("f25"), None);
         assert_eq!(keysym("delete"), Some(0xffff));
         assert_eq!(keysym("é"), Some(0xe9), "Latin-1 as itself");
-        assert_eq!(keysym("ж"), Some(0x0100_0436), "Unicode keysym");
-        assert_eq!(char_keysym('€'), Some(0x0100_20ac));
+        assert_eq!(keysym("ж"), Some(0x06d6), "a keysym of its own");
+        assert_eq!(char_keysym('€'), Some(0x20ac));
         assert_eq!(char_keysym('\n'), None);
         assert_eq!(keysym("nonsense"), None);
     }
@@ -486,12 +503,7 @@ mod tests {
         let mut k = Keyboard::new();
         assert_eq!(
             keys(&k.text("aж")),
-            vec![
-                (0x61, true),
-                (0x61, false),
-                (0x0100_0436, true),
-                (0x0100_0436, false)
-            ]
+            vec![(0x61, true), (0x61, false), (0x06d6, true), (0x06d6, false)]
         );
         assert_eq!(
             keys(&k.modifiers_changed(SHIFT)),

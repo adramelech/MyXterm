@@ -6266,3 +6266,42 @@ status = "fixed"
 # Root cause: the check for the picture used the tint's rule, which leaves local panes out.
 # Fix: for the picture the mark alone counts.
 notes = "Test: a_picture_is_never_behind_production covers it for both kinds. Not covered: seen by hand on Windows with the fix."
+
+[[bug]]
+id = "BUG-253"
+title = "At 200 % in a small window the sheets Your own highlighting and Type the clipboard as keys were pressed together: fields a line high, the list gone, no way to scroll"
+source = "Hand test on Windows 11 at 200 % (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: a sheet is at most 85 % of the window high, and its parts shrank to fit.
+# Fix: the parts keep their height and the sheet scrolls, with a bar.
+notes = "Test: a_sheet_in_a_small_window_scrolls. Not covered: seen by hand on Windows with the fix."
+
+[[bug]]
+id = "BUG-254"
+title = "Type the clipboard as keys: Esc didn't stop the typing when it was started with the button; only the Stop button did"
+source = "Hand test on Windows 11 (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: the pressed button held the keyboard and is not drawn while it types, so no key reached the sheet.
+# Fix: the sheet takes the keyboard when the typing starts.
+notes = "Test: a_prod_host_needs_the_button starts with a click and stops with Esc. Not covered: tried by hand with the fix."
+
+[[bug]]
+id = "BUG-255"
+title = "VNC: small Cyrillic letters could arrive as capitals on a TigerVNC server (typed, and with Type the clipboard as keys)"
+source = "Hand test on Windows 11 (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.3 .. 0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: letters outside Latin-1 went as Unicode keysyms; Xvnc adds keys for them and could take the capital of the pair.
+# Fix: a letter that has an older X11 keysym (Cyrillic, Greek, Hebrew, Latin-2 to Latin-9) goes as that, as other viewers do.
+notes = "Test: letters_with_an_older_keysym_go_as_that. Seen on a real Xvnc with a bare client: the same text and speed gave capitals with Unicode keysyms and the right letters with the older ones. Not covered: seen in MyXterm by hand with the fix; affected versions taken from the code, not tried one by one."

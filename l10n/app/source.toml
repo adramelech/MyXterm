@@ -501,6 +501,11 @@ kind = "safety"
 src = "Right-click paste is allowed in PROD (Settings > Terminal)"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.04b2cd24d0d79f50]
+kind = "plain"
+src = "it takes data"
+files = ["apps/desktop/src/port_lines.rs"]
+
 [msg.04c92ac7e5ba7d86]
 kind = "safety"
 src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
@@ -1624,6 +1629,11 @@ kind = "safety"
 src = "This binds the code to the keys shown now. If a sign-in said that the host key changed, check these fingerprints with the server's administrator first."
 files = ["apps/desktop/src/session_editor/code.rs"]
 
+[msg.101eefd2864040b6]
+kind = "plain"
+src = "Switch on"
+files = ["apps/desktop/src/port_lines.rs"]
+
 [msg.101ffb7291e254ba]
 kind = "safety"
 src = "Press Enter on the pane's multi-input control, then again after half a second, to include it."
@@ -1928,6 +1938,11 @@ kind = "plain"
 src = "The paste stopped inside line {line} of {lines}. The start of that line was sent."
 files = ["apps/desktop/src/slow_paste.rs"]
 
+[msg.132cda802ba86da7]
+kind = "plain"
+src = "it is ready"
+files = ["apps/desktop/src/port_lines.rs"]
+
 [msg.132e23b545821180]
 kind = "safety"
 src = "Restarting stops what is running"
@@ -2159,6 +2174,12 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "The remote copied text; the VNC tab doesn't take the remote clipboard yet."
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.1571a8f9647dc15e]
+kind = "plain"
+ctx = "serial line"
+src = "off"
+files = ["apps/desktop/src/port_lines.rs"]
 
 [msg.158585b6fe3c808a]
 kind = "plain"
@@ -2946,7 +2967,7 @@ files = ["apps/desktop/src/platform.rs"]
 kind = "button"
 ctx = "typing keys"
 src = "Close"
-files = ["apps/desktop/src/type_text.rs"]
+files = ["apps/desktop/src/port_lines.rs", "apps/desktop/src/type_text.rs"]
 
 [msg.1ce4a66fb7214489]
 kind = "button"
@@ -3092,6 +3113,11 @@ files = ["apps/desktop/src/password_change.rs"]
 kind = "plain"
 src = "Edit in local editor: {why}"
 files = ["apps/desktop/src/files_panel.rs", "apps/desktop/src/root_panel.rs"]
+
+[msg.1e3d54df7a338cbf]
+kind = "plain"
+src = "Serial port lines"
+files = ["apps/desktop/src/port_lines.rs"]
 
 [msg.1e3eed04ee6714eb]
 kind = "plain"
@@ -3315,6 +3341,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "ZMODEM: stopping…"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.200884fc963c35ee]
+kind = "plain"
+src = "That terminal is closed."
+files = ["apps/desktop/src/port_lines.rs"]
 
 [msg.200c97029822ac3f]
 kind = "plain"
@@ -3774,6 +3805,11 @@ files = ["apps/desktop/src/cold.rs"]
 kind = "plain"
 src = "disconnected by you"
 files = ["apps/desktop/src/reconnect.rs"]
+
+[msg.23da9da9d617e9c7]
+kind = "plain"
+src = "the flow control drives it"
+files = ["apps/desktop/src/port_lines.rs"]
 
 [msg.23dc62de5c73f794]
 kind = "plain"
@@ -5276,6 +5312,11 @@ kind = "plain"
 src_one = "{n} line of keys.toml can't be used; that command keeps its usual shortcut: {ids}"
 src_other = "{n} lines of keys.toml can't be used; those commands keep their usual shortcuts: {ids}"
 files = ["apps/desktop/src/keybinds.rs"]
+
+[msg.320f1e6608f7ebd2]
+kind = "plain"
+src = "The lines can't be read: {e}"
+files = ["apps/desktop/src/port_lines.rs"]
 
 [msg.321e74cf349494e0]
 kind = "plain"
@@ -9450,6 +9491,11 @@ kind = "plain"
 src = "Template saved to {path}. Fill it in, then import it here."
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.5837ec2aa93afa0b]
+kind = "plain"
+src = "it has a carrier"
+files = ["apps/desktop/src/port_lines.rs"]
+
 [msg.584fc683eb980112]
 kind = "plain"
 ctx = "setting search words"
@@ -9482,6 +9528,11 @@ kind = "plain"
 ctx = "session field"
 src = "Proxy user"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.588f7fff4b1ca1bd]
+kind = "plain"
+src = "{line} can't be switched: {e}"
+files = ["apps/desktop/src/port_lines.rs"]
 
 [msg.5897fe6a233c01f2]
 kind = "plain"
@@ -12815,6 +12866,11 @@ kind = "plain"
 src = "The RDP engine ({engine}) isn't installed next to MyXterm. Use Open in system client."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.78468c3ae3103c59]
+kind = "plain"
+src = "Serial port lines…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.7854f6d45c33ade0]
 kind = "plain"
 src = "No file transfers here: open Files in an SSH tab first."
@@ -14461,6 +14517,11 @@ files = ["apps/desktop/src/paste_upload.rs"]
 kind = "safety"
 src = "It may be used without encryption with {host} (http)"
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.884ce3a84cfe6d1d]
+kind = "plain"
+src = "PROD: press again"
+files = ["apps/desktop/src/port_lines.rs"]
 
 [msg.886ee2ba00885350]
 kind = "plain"
@@ -16781,6 +16842,11 @@ ctx = "keys section"
 src = "Keys"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.9fb75855d4b9af02]
+kind = "safety"
+src = "That terminal is watch only: nothing was switched."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.9fbf41c0edc34a96]
 kind = "plain"
 src = "Enter: send · Tab: next field · Esc: cancel this connection"
@@ -17334,6 +17400,11 @@ kind = "plain"
 src = "Nothing was uploaded"
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.a4ed42ba1f44cdf8]
+kind = "plain"
+src = "Switch off"
+files = ["apps/desktop/src/port_lines.rs"]
+
 [msg.a4f95d4a204bd280]
 kind = "plain"
 src = "No command matches."
@@ -17628,6 +17699,11 @@ kind = "plain"
 src = "Queued: {n} of {of}"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.a72bf6854cee358d]
+kind = "plain"
+src = "That terminal can't take input right now: nothing was switched."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.a72dfb0704c4de6a]
 kind = "plain"
 src_one = "{n} item was changed here."
@@ -17865,6 +17941,11 @@ kind = "plain"
 ctx = "where a shortcut works"
 src = "in a web tab"
 files = ["apps/desktop/src/keys_page.rs"]
+
+[msg.a95b57f6354aef9d]
+kind = "plain"
+src = "this computer is ready"
+files = ["apps/desktop/src/port_lines.rs"]
 
 [msg.a977818aaf00dfb1]
 kind = "plain"
@@ -18541,6 +18622,11 @@ kind = "plain"
 src = "Copied. Paste the lines at the end of ~/.zshrc, then open a new tab."
 files = ["apps/desktop/src/tab_history.rs"]
 
+[msg.af89596d5904cc33]
+kind = "plain"
+src = "it rings"
+files = ["apps/desktop/src/port_lines.rs"]
+
 [msg.af89971abcaa1289]
 kind = "plain"
 src = "Not running: ↩ again shows its logs."
@@ -19096,6 +19182,12 @@ kind = "safety"
 src = "PROD and ADMIN"
 files = ["apps/desktop/src/admin.rs"]
 
+[msg.b48bfe498c4babe4]
+kind = "plain"
+ctx = "serial line"
+src = "on"
+files = ["apps/desktop/src/port_lines.rs"]
+
 [msg.b49fdbf8aa698f0d]
 kind = "plain"
 src = "Plain text (printable output)"
@@ -19599,6 +19691,11 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "MyXterm has no private folder for ssh's control socket"
 files = ["apps/desktop/src/ssh_tab.rs"]
+
+[msg.ba17fbaa8880ba75]
+kind = "plain"
+src = "this computer asks to send"
+files = ["apps/desktop/src/port_lines.rs"]
 
 [msg.ba204890f5604162]
 kind = "plain"
@@ -20735,6 +20832,11 @@ ctx = "host key stop"
 src = "Back"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.c3a614007ed45c65]
+kind = "plain"
+src = "Set by this computer"
+files = ["apps/desktop/src/port_lines.rs"]
+
 [msg.c3a6c9f41b6070b4]
 kind = "plain"
 ctx = "modified column"
@@ -21526,6 +21628,11 @@ files = ["apps/desktop/src/paste_upload.rs"]
 kind = "plain"
 src = "{note} Allowed hosts are required for password managers."
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.cac5dbb67d37c1b2]
+kind = "plain"
+src = "Open a serial session first."
+files = ["apps/desktop/src/port_lines.rs"]
 
 [msg.cad43459b8dec9b8]
 kind = "button"
@@ -23453,6 +23560,11 @@ kind = "plain"
 src = "Insert, not run"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.dc9ea5ea3a49fad5]
+kind = "plain"
+src = "DTR off hangs up a modem, and many boards restart when DTR or RTS changes. An adapter without these lines shows them as off."
+files = ["apps/desktop/src/port_lines.rs"]
+
 [msg.dca62a1454475932]
 kind = "plain"
 src = "Name, e.g. Disk use"
@@ -24115,6 +24227,11 @@ kind = "plain"
 src_one = "{n} grant has expired and reaches nothing."
 src_other = "{n} grants have expired and reach nothing."
 files = ["apps/desktop/src/agents_ws.rs"]
+
+[msg.e27a094e01c7b28f]
+kind = "plain"
+src = "Set by the device"
+files = ["apps/desktop/src/port_lines.rs"]
 
 [msg.e27b156342d35d62]
 kind = "plain"

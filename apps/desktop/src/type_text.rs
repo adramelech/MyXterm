@@ -104,11 +104,13 @@ impl TypeSheet {
         }
     }
 
-    fn start(&mut self, cx: &mut Context<Self>) {
+    fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.typing.is_some() || self.problem(cx).is_some() {
             return;
         }
         (self.sent, self.stopped) = (0, false);
+        // The button that was pressed goes away, and with it the keyboard: Esc must still get here (BUG-254).
+        window.focus(&self.focus, cx);
         let pause = if self.slow { SLOW } else { NORMAL };
         self.typing = Some(cx.spawn(async move |this, cx| {
             loop {
@@ -194,12 +196,14 @@ impl Render for TypeSheet {
             Workspace::button(id, if on { "check" } else { "" }, label, false).aria_selected(on)
         };
         super::notices::sheet_frame("type-sheet", title, &self.focus, 560.0)
-            .on_key_down(cx.listener(|v, ev: &KeyDownEvent, _, cx| {
+            .on_key_down(cx.listener(|v, ev: &KeyDownEvent, window, cx| {
                 let k = &ev.keystroke;
                 match k.key.as_str() {
                     "escape" => v.escape(cx),
                     // To a PROD host only the button starts it, never the Enter still down from the menu.
-                    "enter" if !v.prod && !ev.is_held && !k.modifiers.modified() => v.start(cx),
+                    "enter" if !v.prod && !ev.is_held && !k.modifiers.modified() => {
+                        v.start(window, cx)
+                    },
                     _ if v.typing.is_some() => {}
                     _ => return,
                 }
@@ -256,7 +260,7 @@ impl Render for TypeSheet {
                     .text_color(c(color::TEXT_TERTIARY))
                     .child(tr!("Click the field on the remote screen first. If letters come out wrong, set the same keyboard layout there.")),
             )
-            .child(
+            .footer(
                 div()
                     .flex()
                     .flex_none()
@@ -306,7 +310,7 @@ impl Render for TypeSheet {
                                 true,
                             )
                             .debug_selector(|| "type-start".into())
-                            .on_click(cx.listener(|v, _, _, cx| v.start(cx))),
+                            .on_click(cx.listener(|v, _, window, cx| v.start(window, cx))),
                         )
                     }),
             )

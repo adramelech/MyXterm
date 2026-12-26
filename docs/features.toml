@@ -3417,10 +3417,10 @@ id = "SER-102"
 name = "Serial line mode and modem lines: local line editing with history, custom (non-standard) baud rates, manual RTS/DTR toggles and live CTS/DSR/DCD indicators"
 area = "serial"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "docs/research/USER_WANTS_2026-11-30.md"
-notes = "User research 2026-11-30: Embedded/network users ask for it (tabby #10808, #10949, HN 45274323); SER-001 covers settings, not these"
+notes = "2026-12-26: points 2 and 3 are there: any speed in the session editor; Serial port lines (command box) switches DTR and RTS and shows CTS, DSR, DCD and RI, read four times a second while it is open and never otherwise (macOS has no event for them). Tested with a stand-in port, not with a real adapter or a virtual pair. Open: line mode. User research 2026-11-30: Embedded/network users ask for it (tabby #10808, #10949, HN 45274323); SER-001 covers settings, not these"
 acceptance = '''
 1. Line mode buffers input locally with history and sends on Enter (CR/LF/CRLF selectable). [all]
 2. Arbitrary baud accepted where the OS driver supports it, with a clear error otherwise. [all]

@@ -49,7 +49,10 @@ pub use search::{
     FindStatus, GridPoint, MAX_MATCHES, MAX_QUERY_LEN, SearchError, SearchMatch, SearchOptions,
     SearchResults, build_pattern,
 };
-pub use stream::{INPUT_QUEUE, NoControl, READ_BUFFER, Stream, StreamControl, StreamSpec};
+pub use stream::{
+    INPUT_QUEUE, NoControl, OwnLine, Port, PortLines, READ_BUFFER, Stream, StreamControl,
+    StreamSpec,
+};
 pub use tee::{InputLock, OutputSink};
 pub use times::{LineTimes, RowTime};
 
@@ -936,9 +939,17 @@ impl Session {
         matches!(self.io, Io::Stream(_))
     }
 
-    /// Sends a serial BREAK of `duration` after any input already queued. Returns at once; fails on PTY sessions,
-    /// on transports without BREAK (reported when the writer runs it) and when the session is closed.
-    pub fn send_break(&self, duration: Duration) -> std::io::Result<()> {
+    /// The control lines of the session's port (SER-102); `None` for a PTY.
+    pub fn port(&self) -> Option<Port> {
+        match &self.io {
+            Io::Pty { .. } => None,
+            Io::Stream(h) => Some(h.port()),
+        }
+    }
+
+    /// Whether the user may act on the line itself now (BREAK, DTR, RTS): not while a file transfer has it, nor while
+    /// the input is locked.
+    pub fn may_switch_lines(&self) -> std::io::Result<()> {
         if self.gate.blocks(0) {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::ResourceBusy,
@@ -951,6 +962,13 @@ impl Session {
                 "the session's input is locked",
             ));
         }
+        Ok(())
+    }
+
+    /// Sends a serial BREAK of `duration` after any input already queued. Returns at once; fails on PTY sessions,
+    /// on transports without BREAK (reported when the writer runs it) and when the session is closed.
+    pub fn send_break(&self, duration: Duration) -> std::io::Result<()> {
+        self.may_switch_lines()?;
         match &self.io {
             Io::Pty { .. } => Err(std::io::Error::new(
                 std::io::ErrorKind::Unsupported,

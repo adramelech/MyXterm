@@ -191,7 +191,7 @@ AppImage, tar.gz, built and smoke-tested on GitHub ARM runners (`ubuntu-24.04-ar
 | M07 Sessions | 10k-session store, linked TOML folders, importers (MobaXterm hero flow), workspaces · templates + bulk add, custom fields, connect with options, recently deleted, external tools (P1) · RDCMan/iTerm2/.rdp imports (P2) | P0 (extras P1/P2) |
 | M08 Files | SFTP engine, transfer engine, Files panel, external-editor safe save | P0 (built-in editor P1) |
 | M09 Tunnels/Serial | tunnel manager, serial console → **v1.0 release candidate** | P0 (snippets, Run-on-N, broadcast, login scripts P1) |
-| M10 Protocols | Telnet, mosh (P1) · RDP/VNC, X11, FTP/FTPS/S3 (P2) | P1/P2 |
+| M10 Protocols | Telnet, mosh (P1) · RDP/VNC, X11, FTP/FTPS/S3 (P2) · an X server that comes with MyXterm on Windows (P2, 0.1.7 to 0.1.8: first an optional one, off by default; then one that draws into MyXterm's own tabs) | P1/P2 |
 | M11 Toolbox/Ops | network toolbox, log viewer, unified search, appliance profiles (P1) · monitoring, servers, incident workspace, mDNS service browser (P2) | P1/P2 |
 | M12 Enterprise | policy file, automation CLI, plugins | P1/P2 |
 | M13 Hardening/Release | security audit, perf/soak, packaging, update installer, design audit, public release | each tier |

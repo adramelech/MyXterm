@@ -142,6 +142,10 @@ const PICTURES: &[(&str, Prepare)] = &[
         ));
         ws.type_clipboard_for_picture(w, cx)
     }),
+    ("port-lines", |ws, w, cx| {
+        ws.sheet = None;
+        ws.port_lines_for_picture(w, cx)
+    }),
     ("palette", |ws, w, cx| {
         ws.sheet = None;
         ws.open_palette(w, cx)

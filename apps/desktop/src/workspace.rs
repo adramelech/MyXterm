@@ -136,6 +136,8 @@ pub(crate) mod notices;
 mod own_rules;
 #[path = "paste_history.rs"]
 mod paste_history;
+#[path = "port_lines.rs"]
+mod port_lines;
 #[path = "saved_search.rs"]
 mod saved_search;
 #[path = "tmux_view.rs"]
@@ -8006,6 +8008,9 @@ impl Workspace {
             }))
             .on_action(
                 cx.listener(|ws, _: &TmuxSessions, window, cx| ws.open_tmux_picker(window, cx)),
+            )
+            .on_action(
+                cx.listener(|ws, _: &SerialLines, window, cx| ws.open_port_lines(window, cx)),
             )
             .on_action(
                 cx.listener(|ws, _: &PasteHistory, window, cx| ws.open_paste_history(window, cx)),

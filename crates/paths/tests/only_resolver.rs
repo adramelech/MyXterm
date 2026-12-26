@@ -61,6 +61,11 @@ const ALLOWED: &[(&str, &str, &str)] = &[
         "finds per-user installed programs (Git Bash, WSL) to offer as local shells; read-only",
     ),
     (
+        "apps/desktop/src/desktop_shortcut.rs",
+        "\"LOCALAPPDATA\"",
+        "where Windows keeps the start command of a Store app, for a shortcut to it; read-only",
+    ),
+    (
         "crates/elevation/src/env.rs",
         "\"USERPROFILE\"",
         "builds the clean environment block of the elevated administrator shell (ADR-0015): the user's own profile \

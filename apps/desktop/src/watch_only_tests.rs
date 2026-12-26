@@ -133,7 +133,14 @@ fn the_ways_are_all_listed() {
                     let rest = &t[head.len() + 3..];
                     in_fn = rest.split(['(', '<']).next().unwrap_or("").into();
                 }
-                for call in ["write(", "paste(", "offer(", "send_break(", "raw_writer("] {
+                for call in [
+                    "write(",
+                    "paste(",
+                    "offer(",
+                    "send_break(",
+                    "raw_writer(",
+                    "may_switch_lines(",
+                ] {
                     let broken = before.ends_with("session") && t.starts_with(&format!(".{call}"));
                     if broken || t.contains(&format!("session.{call}")) {
                         found.push(format!("{name} {in_fn} {call}"));
@@ -149,6 +156,7 @@ fn the_ways_are_all_listed() {
         "slow_paste.rs paste_now paste(",
         "slow_paste.rs slow_step offer(",
         "slow_paste.rs stop_slow write(",
+        "terminal_view.rs may_switch_lines may_switch_lines(",
         "terminal_view.rs scroll_wheel write(",
         "terminal_view.rs send_break send_break(",
         "terminal_view.rs send_input write(",

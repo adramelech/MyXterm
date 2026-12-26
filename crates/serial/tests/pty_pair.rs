@@ -126,3 +126,12 @@ mod by_path {
         drop(first);
     }
 }
+
+/// SER-102: a pseudo-terminal has no control lines: reading and switching them fails, and what was set stays as it was.
+#[test]
+fn a_port_without_control_lines_says_so() {
+    let (_master, conn) = pair();
+    assert!(conn.control.lines().is_err());
+    assert!(conn.control.set_dtr(false).is_err());
+    assert!(conn.control.set_rts(false).is_err());
+}

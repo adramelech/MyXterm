@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Serial port lines** (command box, in a serial tab): switch DTR and RTS by hand and see CTS, DSR, DCD and RI. On a PROD session a switch takes two presses.
 - **Desktop shortcut…** (command box): a file on your desktop that opens one saved session by a double-click, on Windows, macOS and Linux.
 - **Paste history** (command box): the last texts you pasted into terminals, to paste one again. In memory only, gone when you quit, and nothing typed at a password prompt.
 - **Telnet through an SSH server**: a Telnet session can go through one of your saved SSH sessions, for equipment behind a jump server. No tunnel to set up and no port opened on your computer; it signs in there with a key, and never connects around that server.
@@ -130,6 +131,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- VNC: small Cyrillic letters no longer arrive as capitals on some servers.
 - **Small window or large interface size**: Network tools no longer run past the right edge (the Run button was out of reach), and Help shows either its list or a page there, so a page keeps the whole width.
 - **Lists show a scroll bar when there is more below (BUG-250)**: files, command history, snippets, containers, known hosts and the short lists inside windows could be scrolled with the wheel only, and nothing showed that they went on. The bar can be dragged, as on the pages of Settings.
 - **Serial: a disconnected tab lets go of the port (SER-103).** After the adapter was unplugged the tab kept the port, so the same port could be "in use" until the tab was closed.

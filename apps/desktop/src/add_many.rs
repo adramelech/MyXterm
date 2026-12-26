@@ -368,7 +368,7 @@ impl Render for AddMany {
                     .text_color(c(color::ERROR))
                     .child(p)
             }))
-            .child(
+            .footer(
                 div()
                     .flex()
                     .flex_none()

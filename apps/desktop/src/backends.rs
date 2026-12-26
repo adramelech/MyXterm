@@ -64,6 +64,23 @@ impl StreamControl for SerialCtl {
     fn send_break(&self, duration: Duration) -> std::io::Result<()> {
         self.0.send_break(duration)
     }
+    fn lines(&self) -> std::io::Result<myxterm_terminal::PortLines> {
+        let l = self.0.lines()?;
+        Ok(myxterm_terminal::PortLines {
+            dtr: l.dtr,
+            rts: l.rts,
+            cts: l.cts,
+            dsr: l.dsr,
+            dcd: l.dcd,
+            ri: l.ri,
+        })
+    }
+    fn set_line(&self, line: myxterm_terminal::OwnLine, on: bool) -> std::io::Result<()> {
+        match line {
+            myxterm_terminal::OwnLine::Dtr => self.0.set_dtr(on),
+            myxterm_terminal::OwnLine::Rts => self.0.set_rts(on),
+        }
+    }
     fn close(&self) {
         self.0.close()
     }

@@ -32,6 +32,31 @@ pub const READ_BUFFER: usize = 64 * 1024;
 /// fill, further input is dropped and counted ([`crate::Session::dropped_input`]) instead of blocking the UI.
 pub const INPUT_QUEUE: usize = 4096;
 
+/// The control lines of a serial port (SER-102).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct PortLines {
+    /// What this side set last.
+    pub dtr: bool,
+    /// The same; `None` while the port's flow control drives it.
+    pub rts: Option<bool>,
+    /// What the device sets.
+    pub cts: bool,
+    pub dsr: bool,
+    pub dcd: bool,
+    pub ri: bool,
+}
+
+/// The lines this side sets.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OwnLine {
+    Dtr,
+    Rts,
+}
+
+fn no_lines() -> io::Error {
+    io::Error::new(ErrorKind::Unsupported, "only a serial port has these lines")
+}
+
 /// Transport-specific controls of a stream backend. Every method has a do-nothing default.
 ///
 /// `resize` and `send_break` run on the session's writer thread (they may block briefly); `set_read_timeout` runs
@@ -46,6 +71,14 @@ pub trait StreamControl: Send + Sync {
             ErrorKind::Unsupported,
             "BREAK is only available on serial sessions",
         ))
+    }
+    /// The port's control lines now. May block briefly: not for the UI thread.
+    fn lines(&self) -> io::Result<PortLines> {
+        Err(no_lines())
+    }
+    /// Sets a line of this side. May block briefly: not for the UI thread.
+    fn set_line(&self, _line: OwnLine, _on: bool) -> io::Result<()> {
+        Err(no_lines())
     }
     /// Bounds the next reads (`Some`) or makes them block again (`None`). The reader uses it only while a
     /// synchronized update (DEC mode 2026) is open, so its timeout can fire on a quiet stream. Readers that already
@@ -118,6 +151,30 @@ impl Shared {
     }
 }
 
+/// The control lines of a session's port, for a view that shows them. It keeps nothing open: after the session's end
+/// every call fails (SER-103).
+#[derive(Clone)]
+pub struct Port(std::sync::Weak<Shared>);
+
+impl Port {
+    fn control(&self) -> io::Result<Arc<dyn StreamControl>> {
+        let shared = self.0.upgrade();
+        let open = shared.filter(|s| !s.closed.load(Ordering::Acquire));
+        (open.and_then(|s| s.control().clone()))
+            .ok_or_else(|| io::Error::new(ErrorKind::NotConnected, "the port is closed"))
+    }
+
+    /// See [`StreamControl::lines`].
+    pub fn lines(&self) -> io::Result<PortLines> {
+        self.control()?.lines()
+    }
+
+    /// See [`StreamControl::set_line`]. Whether the user may, [`crate::Session::may_switch_lines`] says.
+    pub fn set(&self, line: OwnLine, on: bool) -> io::Result<()> {
+        self.control()?.set_line(line, on)
+    }
+}
+
 /// The session's side of a stream backend.
 pub(crate) struct Handle {
     tx: SyncSender<Out>,
@@ -158,6 +215,10 @@ impl Handle {
         self.shared.resize_pending.store(true, Ordering::Release);
         // If the queue is full the writer applies the pending size after its next message anyway.
         let _ = self.tx.try_send(Out::Resize);
+    }
+
+    pub(crate) fn port(&self) -> Port {
+        Port(Arc::downgrade(&self.shared))
     }
 
     pub(crate) fn send_break(&self, duration: Duration) -> io::Result<()> {
