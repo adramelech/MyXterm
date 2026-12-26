@@ -136,15 +136,12 @@ fn desktop() -> Option<String> {
 }
 
 fn cage_in(dir: &Path) -> Cage {
-    Cage {
-        folder: dir.into(),
-        owners: dir.join("data"),
-        may_start: Box::new(|_| Ok(())),
-        sum: None,
-        keymap: None,
-        desktop: desktop(),
-        log: |l| SAID.lock().unwrap().push(l.into()),
-    }
+    let mut cage = Cage::beside(&dir.join("myxterm.exe"), dir, Box::new(|_| Ok(())));
+    cage.owners = dir.join("data");
+    cage.any_program = true;
+    cage.desktop = desktop();
+    cage.log = |l| SAID.lock().unwrap().push(l.into());
+    cage
 }
 
 /// A folder with the stand-in and `script`.
@@ -342,6 +339,43 @@ fn files_network_programs_and_new_code_are_closed_to_the_server() {
     assert_eq!(said, closed);
     assert!(!file.with_extension("new").exists());
     soon("the profile is removed", || owner_files(&cage) == 0);
+}
+
+/// `MYXTERM_FAT` is a folder on a FAT or exFAT drive.
+#[test]
+#[ignore = "needs a FAT or exFAT drive"]
+fn nothing_starts_from_a_drive_without_permissions() {
+    let _one = one();
+    let fat = std::path::PathBuf::from(std::env::var_os("MYXTERM_FAT").expect("MYXTERM_FAT"));
+    std::fs::write(fat.join("secret.txt"), b"secret").unwrap();
+    // Why: a server in the cage, started from a good drive, gets at the files there.
+    let look = format!("look|{}|0", fat.join("secret.txt").display());
+    let (_dir, cage) = bench(&look);
+    let (sockets, _ours) = sockets();
+    cage.launch(&with(sockets))
+        .unwrap()
+        .gone
+        .blocking_recv()
+        .unwrap();
+    let said = |what: &str| SAID.lock().unwrap().iter().any(|l| l.contains(what));
+    soon("the look", || said("code "));
+    eprintln!(
+        "on this drive the cage leaves reading {}, writing {}",
+        said("reading open"),
+        said("writing open")
+    );
+
+    for (folder, owners) in [(&fat, None), (&cage.folder, Some(fat.join("data")))] {
+        let mut on_fat = cage_in(folder);
+        std::fs::copy(std::env::current_exe().unwrap(), folder.join(PROGRAM)).unwrap();
+        on_fat.owners = owners.unwrap_or(cage.owners.clone());
+        let (sockets, _ours) = self::sockets();
+        assert_eq!(
+            on_fat.launch(&with(sockets)).err().as_deref(),
+            Some(crate::NO_RIGHTS)
+        );
+    }
+    assert!(!fat.join("data").exists(), "nothing was prepared");
 }
 
 #[test]

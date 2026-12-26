@@ -227,17 +227,25 @@ jobs:
     if: needs.changes.outputs.build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    outputs:
+      sha256: ${{ steps.build.outputs.sha256 }}   # empty: this release goes out without the X server
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Build
+        id: build
         run: |
           mkdir -p x-server-out
+          # "no" there and nothing is built or packed: a server that can't be built must not hold up a release.
+          if [[ "$(cat packaging/windows/x-server/in-release)" != yes ]]; then echo "left out" | tee x-server-out/LEFT-OUT.txt; exit 0; fi
           docker run --rm -v "$PWD/packaging/windows/x-server:/s/packaging/windows/x-server:ro" \
             -v "$PWD/crates/x-launch/keymaps:/s/crates/x-launch/keymaps:ro" -v "$PWD/x-server-out:/out" \
             "$X_SERVER_BUILD_IMAGE" bash /s/packaging/windows/x-server/build.sh /out
           ls -l x-server-out
+          sum=$(sha256sum x-server-out/myxterm-xserver.exe | cut -d' ' -f1)
+          [[ "$sum" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::no SHA-256 of the X server"; exit 1; }
+          echo "sha256=$sum" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: x-server-windows
@@ -364,18 +372,19 @@ jobs:
           key: ${{ (github.event_name == 'pull_request' || inputs.only == 'windows') && 'rehearsal' || 'full' }}
           cache-on-failure: true
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && needs.x-server.outputs.sha256 != ''
         with:
           name: x-server-windows
           path: ${{ runner.temp }}/x-server
       - name: X server of this run (its SHA-256 goes into the app)
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && needs.x-server.outputs.sha256 != ''
+        env:
+          SUM: ${{ needs.x-server.outputs.sha256 }}   # from the job itself, not from the artifact
         run: |
           dir="$(cygpath -u "$RUNNER_TEMP")/x-server"
           (cd "$dir" && sha256sum --check --strict SHA256SUMS)
-          sum=$(sha256sum "$dir/myxterm-xserver.exe" | cut -d' ' -f1)
-          [[ "$sum" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::no SHA-256 of the X server"; exit 1; }
-          echo "MYXTERM_X_SERVER_SHA256=$sum" >> "$GITHUB_ENV"
+          echo "$SUM  $dir/myxterm-xserver.exe" | sha256sum --check --strict
+          echo "MYXTERM_X_SERVER_SHA256=$SUM" >> "$GITHUB_ENV"
           mkdir -p target/release
           cp "$dir/myxterm-xserver.exe" "$dir/X-SERVER-NOTICES.txt" target/release/
       - name: Build (release profile)
@@ -570,9 +579,10 @@ jobs:
               # VNC helper (PROTO-004): built with the app, so it must exist.
               cp target/release/myxterm-vnc-engine.exe "$PKG_DIR/"
               # The X server (SSH-018) and the notices of what is in it. The app must know this very file.
-              grep -a -q "$MYXTERM_X_SERVER_SHA256" target/release/myxterm.exe || { echo "::error::myxterm.exe doesn't carry the X server's SHA-256"; exit 1; }
-              echo "$MYXTERM_X_SERVER_SHA256  target/release/myxterm-xserver.exe" | sha256sum --check
-              cp target/release/myxterm-xserver.exe target/release/X-SERVER-NOTICES.txt "$PKG_DIR/"
+              if [[ -n "${MYXTERM_X_SERVER_SHA256:-}" ]]; then
+                cp target/release/myxterm-xserver.exe target/release/X-SERVER-NOTICES.txt "$PKG_DIR/"
+              fi
+              scripts/release/x-server-pair.sh "$PKG_DIR"
               # The administrator shell is never in the zip (TERM-112, ADR-0015): a portable folder can be changed
               # without administrator rights. The .msi alone carries it; the .msix, made from this zip, doesn't either.
               if [ -e "$PKG_DIR/myxterm-admin-shell.exe" ]; then echo "::error::the zip must not carry myxterm-admin-shell.exe"; exit 1; fi
@@ -1403,6 +1413,8 @@ jobs:
           fi
           ls -l out
           7z l "out/$PKG" | grep -E '(UN)?SIGNED\.txt'
+          rm -rf final && 7z x -y -ofinal "out/$PKG" > /dev/null
+          scripts/release/x-server-pair.sh "final/$PKG_DIR"
       - name: Upload .zip
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

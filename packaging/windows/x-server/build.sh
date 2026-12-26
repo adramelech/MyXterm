@@ -21,7 +21,8 @@ dnf -q -y --setopt=install_weak_deps=False --setopt=tsflags= install ucrt64-gcc 
   ucrt64-winpthreads-static ucrt64-zlib-static gcc meson ninja-build make pkgconf-pkg-config flex bison python3 xz \
   diffutils patch file m4 xkbcomp xorg-x11-util-macros findutils tar curl > "$W/log/dnf.log" 2>&1 \
   || { tail -20 "$W/log/dnf.log"; exit 1; }
-rpm -q ucrt64-gcc ucrt64-crt ucrt64-binutils ucrt64-zlib-static ucrt64-winpthreads-static xkbcomp
+rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE}.%{ARCH} %{SIGPGP:pgpsig}\n' | sort > "$OUT/BUILD-PACKAGES.txt"
+grep -E '^(ucrt64-|xkbcomp )' "$OUT/BUILD-PACKAGES.txt" | cut -d' ' -f1,2
 
 echo "== sources"
 grep -v '^#' "$HERE/sources.txt" | while read -r sum url; do
@@ -53,7 +54,7 @@ ac() {
 me() {
   local n=$1; shift
   echo "== $n"
-  (meson setup "$W/build/libs/$n" "$W/src/$n" --cross-file "$W/build/cross.txt" --prefix "$SYS" --libdir lib \
+  (meson setup --wrap-mode=nodownload "$W/build/libs/$n" "$W/src/$n" --cross-file "$W/build/cross.txt" --prefix "$SYS" --libdir lib \
     --default-library static "$@" && ninja "-j$JOBS" -C "$W/build/libs/$n" install) > "$W/log/$n.log" 2>&1 \
     || { tail -30 "$W/log/$n.log"; exit 1; }
 }
@@ -106,7 +107,7 @@ off=(xorg xephyr xnest xvfb xquartz glx glamor xdmcp xdm-auth-1 ipv6 listen_tcp 
 off=("${off[@]/#/-D}")
 off=("${off[@]/%/=false}")
 (unset CFLAGS CPPFLAGS LDFLAGS
-  meson setup "$B" "$W/src/xorg-server-26.1.0" --cross-file "$W/build/cross.txt" --prefix /xs \
+  meson setup --wrap-mode=nodownload "$B" "$W/src/xorg-server-26.1.0" --cross-file "$W/build/cross.txt" --prefix /xs \
     --buildtype debugoptimized --prefer-static -Dxwin=true -Dxcsecurity=true -Dsha1=CryptoAPI "${off[@]}" \
     -Dc_args="$CF -DFD_SETSIZE=512" \
     -Dc_link_args="-static -static-libgcc -L$SYS/lib -Wl,--no-insert-timestamp -Wl,-Map=$B/server.map" \
@@ -121,7 +122,7 @@ python3 -I "$HERE/notices.py" "$W" "$B/server.map" "$B/compile_commands.json" "$
 
 echo "== keymaps"
 kept=$HERE/../../../crates/x-launch/keymaps
-meson setup "$W/build/xkb" "$W/src/xkeyboard-config-2.48" --prefix "$W/build/xkbdata" > "$W/log/xkb.log" 2>&1 \
+meson setup --wrap-mode=nodownload "$W/build/xkb" "$W/src/xkeyboard-config-2.48" --prefix "$W/build/xkbdata" > "$W/log/xkb.log" 2>&1 \
   && ninja -C "$W/build/xkb" install >> "$W/log/xkb.log" 2>&1 || { tail -20 "$W/log/xkb.log"; exit 1; }
 for l in us gb de fr; do
   echo "xkb_keymap { xkb_keycodes { include \"evdev+aliases(qwerty)\" }; xkb_types { include \"complete\" };
