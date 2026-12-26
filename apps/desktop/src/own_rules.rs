@@ -7,6 +7,15 @@ use crate::app_settings::HighlightRule;
 use gpui::{HighlightStyle, Role as Aria, StyledText};
 use myxterm_highlight::{Highlighter, MAX_OWN, Role, Rule, Span};
 
+/// What a screen reader says for the pencil and the cross of a list.
+pub(super) fn edit_label(text: &str) -> String {
+    tr!("Edit “{text}”", text = text)
+}
+
+pub(super) fn remove_label(text: &str) -> String {
+    tr!("Remove “{text}”", text = text)
+}
+
 fn colour_name(role: Role) -> &'static str {
     match role {
         Role::Error => tr!(ctx = "highlight colour", "Red"),
@@ -175,8 +184,8 @@ impl RulesSheet {
         let role = Role::parse(&r.colour);
         let works = role.is_some_and(|role| Rule::own(role, &r.text, r.pattern).is_ok());
         let name = role.map_or("?", colour_name);
-        let edit = tr!("Edit “{text}”", text = r.text);
-        let remove = tr!("Remove “{text}”", text = r.text);
+        let edit = edit_label(&r.text);
+        let remove = remove_label(&r.text);
         div()
             .id(("own-rule", i))
             .debug_selector(move || format!("own-rule-{i}"))

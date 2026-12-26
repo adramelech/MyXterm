@@ -107,6 +107,29 @@ const PICTURES: &[(&str, Prepare)] = &[
         .into();
         ws.open_own_rules_for_picture(w, cx)
     }),
+    ("external-tools", |ws, w, cx| {
+        ws.sheet = None;
+        ws.external_tools = [
+            ("Ping", "ping ${host}", true),
+            ("Wireshark", "wireshark -k -f \"host ${host}\"", false),
+            ("WinSCP", "winscp sftp://${user}@${host}:${port}/", false),
+        ]
+        .map(
+            |(name, command, in_tab)| crate::app_settings::ExternalTool {
+                name: name.into(),
+                command: command.into(),
+                in_tab,
+            },
+        )
+        .into();
+        let entry = Entry {
+            name: "fw-edge-01".into(),
+            host: "192.0.2.1".into(),
+            environment: Some("prod".into()),
+            ..Default::default()
+        };
+        ws.open_tools_for(entry, w, cx)
+    }),
     ("add-many", |ws, w, cx| {
         ws.sheet = None;
         ws.open_add_many_for_picture(w, cx)
@@ -135,6 +158,19 @@ const PICTURES: &[(&str, Prepare)] = &[
             .as_ref()
             .and_then(|s| Some(s.entries().first()?.id.clone()));
         ws.open_editor(id, Vec::new(), w, cx)
+    }),
+    ("editor-picture", |ws, _, cx| {
+        // A picture of its own: bands of color, so that cuts and stretching show.
+        let file = std::env::temp_dir().join("myxterm-editor-picture.png");
+        let bands = |x: u32, y: u32| match (x / 80 + y / 80) % 3 {
+            0 => image::Rgba([230, 60, 60, 255]),
+            1 => image::Rgba([60, 160, 230, 255]),
+            _ => image::Rgba([240, 220, 90, 255]),
+        };
+        let _ = image::RgbaImage::from_fn(960, 540, bands).save(&file);
+        if let Some(ed) = &ws.editor {
+            ed.update(cx, |ed, cx| ed.show_picture_for_test(file, cx));
+        }
     }),
     ("menu-session", |ws, _, cx| {
         ws.editor = None;

@@ -24,7 +24,17 @@ impl TerminalView {
         &self.options
     }
 
-    pub(crate) fn set_options(&mut self, options: myxterm_sessions::terminal::TerminalOptions) {
+    pub(crate) fn set_options(
+        &mut self,
+        options: myxterm_sessions::terminal::TerminalOptions,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(p) = &options.picture {
+            crate::term_picture::retry(p, cx);
+        }
+        if self.options.picture != options.picture {
+            cx.notify();
+        }
         self.options = options;
     }
 

@@ -888,6 +888,7 @@ impl Workspace {
                 self.menu = None;
                 self.open_editor(Some(id.to_string()), Vec::new(), window, cx);
             }
+            "x" if myxterm_sessions::bulk::fits(e.kind) => self.open_tools_for(e, window, cx),
             "k" if has_host => {
                 self.menu = None;
                 self.check_hosts_with(id, cx);

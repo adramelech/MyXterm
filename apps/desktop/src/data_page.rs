@@ -218,6 +218,10 @@ impl HelpView {
                     .to_owned(),
             ),
             title(tr!("Files and folders"), 15.0),
+            text(
+                tr!("Beside some of these files are two more with the same name: one ending in .bak, the version before the last change, and one ending in .lock, which is empty and keeps two windows from writing at once.")
+                    .to_owned(),
+            ),
         ];
         out.extend((self.data.iter().enumerate()).map(|(i, d)| self.data_row(i, d, cx)));
         out

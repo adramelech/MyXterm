@@ -21,7 +21,7 @@ use myxterm_file_login::{Problem, Target, typed_server};
 use myxterm_l10n::tr;
 use myxterm_sessions::s3::{S3Addressing, S3Options, S3Problem, S3Security, S3Service};
 use myxterm_sessions::terminal::{
-    BellMode, PASTE_BLOCK_MAX, PASTE_PAUSE_MAX, PasteWait, TerminalOptions,
+    BellMode, PASTE_BLOCK_MAX, PASTE_PAUSE_MAX, PasteWait, Picture, TerminalOptions,
 };
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -110,6 +110,14 @@ enum TermPick {
 enum TintPick {
     Environment,
     Plain,
+    Own,
+}
+
+/// "Background image" on the Terminal page (APP-123).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum PicturePick {
+    Settings,
+    Nothing,
     Own,
 }
 
@@ -251,6 +259,9 @@ enum Group {
     Folders,
     FilesAuto,
     Tint,
+    Picture,
+    PictureFit,
+    PictureStrength,
     Bell,
     PasteWait,
     /// FTP sessions: FTPS or plain FTP.
@@ -292,6 +303,9 @@ impl Group {
             Group::LogStamps => "g-log-stamps",
             Group::Folders => "g-folders",
             Group::Tint => "g-tint",
+            Group::Picture => "g-picture",
+            Group::PictureFit => "g-picture-fit",
+            Group::PictureStrength => "g-picture-strength",
             Group::Bell => "g-bell",
             Group::PasteWait => "g-paste-wait",
             Group::FtpMode => "g-ftp-mode",
@@ -386,6 +400,8 @@ enum Button {
     /// Local shell: the drop-down list of shells (issue #456).
     Shell,
     PickLogFolder,
+    /// Terminal page: the session's own background image.
+    PickPicture,
     LogPutty,
     /// RDP: "Add folder…", and "Remove" of a shared folder by its place in the list (PROTO-107).
     ShareAdd,
@@ -464,6 +480,8 @@ struct Shape {
     term_other: bool,
     /// Terminal page: the tint is the session's own colour, so its field shows.
     tint_own: bool,
+    /// Terminal page: the session has its own background image, so its file, size and strength show.
+    picture_own: bool,
     /// SSH, with AI agents on: "Notes for AI agents" shows (MCP-001).
     agent_notes: bool,
     /// FTP: anonymous, so no user name and no "Sign in with".
@@ -722,9 +740,16 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
             if s.tint_own {
                 o.push(F::TintColour.into());
             }
+            o.extend([Stop::from(F::CursorColour), G::Picture.into()]);
+            if s.picture_own {
+                o.extend([
+                    Stop::from(B::PickPicture),
+                    G::PictureFit.into(),
+                    G::PictureStrength.into(),
+                ]);
+            }
             o.extend([
-                Stop::from(F::CursorColour),
-                G::Bell.into(),
+                Stop::from(G::Bell),
                 F::PasteLine.into(),
                 F::PasteBlock.into(),
                 F::PastePause.into(),
@@ -1041,6 +1066,9 @@ pub struct SessionEditor {
     tint: TintPick,
     tint_text: Entity<TextInput>,
     cursor_text: Entity<TextInput>,
+    /// Terminal page (APP-123): the picture is kept while another choice is picked.
+    picture_pick: PicturePick,
+    picture: Picture,
     /// Terminal page (TERM-109); `None`: as in Settings.
     bell: Option<BellMode>,
     /// A slow paste (TERM-104).
@@ -1868,6 +1896,12 @@ impl SessionEditor {
             tint,
             tint_text,
             cursor_text,
+            picture_pick: match &e.terminal.picture {
+                None => PicturePick::Settings,
+                Some(p) if p.file.is_empty() => PicturePick::Nothing,
+                Some(_) => PicturePick::Own,
+            },
+            picture: e.terminal.picture.clone().unwrap_or_default(),
             bell: e.terminal.bell,
             paste_line,
             paste_block,
@@ -2113,6 +2147,17 @@ impl SessionEditor {
             )?,
             paste_block_ms: number(pause, &self.paste_pause, PASTE_PAUSE_MAX)?,
             paste_wait: self.paste_wait,
+            picture: match self.picture_pick {
+                PicturePick::Settings => None,
+                PicturePick::Nothing => Some(Picture::default()),
+                PicturePick::Own if self.picture.file.is_empty() => {
+                    return Err(tr!(
+                        "Choose the image file, or pick As in Settings for the background image."
+                    )
+                    .into());
+                }
+                PicturePick::Own => Some(self.picture.clone()),
+            },
         })
     }
 
@@ -2854,6 +2899,7 @@ impl SessionEditor {
             tls_forget: self.tls_forget_shown(cx),
             term_other: self.term_pick == TermPick::Other,
             tint_own: self.tint == TintPick::Own,
+            picture_own: self.picture_pick == PicturePick::Own,
             agent_notes: self.agent_notes_shown(),
             anonymous: self.ftp_anonymous,
             s3_server: self.s3.service == S3Service::Custom,
@@ -4083,6 +4129,7 @@ impl SessionEditor {
                     .child(Self::hint_line(tr!(
                         "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
                     )))
+                    .child(self.picture_rows(cx))
                     .child(Self::row(
                         tr!(ctx = "setting name", "Bell"),
                         self.chip_row(Group::Bell, &bells, self.bell, |this, v| this.bell = v, cx),
@@ -5188,6 +5235,142 @@ impl SessionEditor {
     }
 
     /// A `#RRGGBB` field with a sample of the typed colour, and what is wrong with it.
+    /// The session's own background image (APP-123).
+    fn picture_rows(&self, cx: &mut Context<Self>) -> gpui::Div {
+        use myxterm_sessions::terminal::{PictureFit, PictureStrength};
+        let picks = [
+            (PicturePick::Settings, tr!("As in Settings")),
+            (PicturePick::Nothing, tr!(ctx = "background image", "None")),
+            (PicturePick::Own, tr!(ctx = "background image", "Own image")),
+        ];
+        let choice = self.chip_row(
+            Group::Picture,
+            &picks,
+            self.picture_pick,
+            |this, v| this.picture_pick = v,
+            cx,
+        );
+        let rows = div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(Self::row(
+                tr!(ctx = "session editor", "Background image"),
+                choice,
+                None,
+            ))
+            .child(Self::hint_line(tr!(
+                "Behind this session's text, in every tab and pane. Never for production sessions, on a tinted background or in high contrast."
+            )));
+        if self.picture_pick != PicturePick::Own {
+            return rows;
+        }
+        let name = std::path::Path::new(&self.picture.file)
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| tr!("No file chosen").to_string());
+        let pick = Workspace::button(
+            "pick-picture",
+            "folder",
+            tr!(ctx = "session editor", "Choose\u{2026}"),
+            false,
+        );
+        let pick = self
+            .stop(Button::PickPicture.into(), pick, cx)
+            .h(px(28.0))
+            .on_click(cx.listener(|this, _, _, cx| this.choose_picture(cx)));
+        let ready = crate::term_picture::own(&self.picture, cx);
+        let problem = crate::term_picture::own_problem(&self.picture, cx);
+        let fits: Vec<_> = (PictureFit::ALL.into_iter())
+            .zip(crate::workspace::picture_fit_labels())
+            .collect();
+        let strengths: Vec<_> = (PictureStrength::ALL.into_iter())
+            .zip(crate::workspace::picture_strength_labels())
+            .collect();
+        let fit = self.chip_row(
+            Group::PictureFit,
+            &fits,
+            self.picture.fit,
+            |this, v| this.picture.fit = v,
+            cx,
+        );
+        let strength = self.chip_row(
+            Group::PictureStrength,
+            &strengths,
+            self.picture.strength,
+            |this, v| this.picture.strength = v,
+            cx,
+        );
+        rows.child(Self::row(
+            tr!(ctx = "background image", "Image file"),
+            div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .child(div().max_w(px(260.0)).truncate().child(name))
+                .child(pick),
+            None,
+        ))
+        .children(problem.map(|p| {
+            Self::hint_line(crate::term_picture::problem_text(p)).text_color(c(color::ERROR))
+        }))
+        .child(Self::row(tr!(ctx = "background image", "Size"), fit, None))
+        .child(Self::row(
+            tr!(ctx = "background image", "Strength"),
+            strength,
+            None,
+        ))
+        // As it will look: the picture is already mixed into the scheme's background.
+        .children(ready.map(|r| {
+            Self::row(
+                "",
+                gpui::canvas(
+                    |_, _, _| (),
+                    move |b, (), window, _| crate::term_picture::paint(&r, b, window),
+                )
+                .w(px(240.0))
+                .h(px(135.0)),
+                None,
+            )
+        }))
+    }
+
+    #[cfg(all(test, target_os = "macos"))]
+    pub(crate) fn show_picture_for_test(
+        &mut self,
+        file: std::path::PathBuf,
+        cx: &mut Context<Self>,
+    ) {
+        self.page = Page::Terminal;
+        self.picture_pick = PicturePick::Own;
+        self.picture.file = file.display().to_string();
+        cx.notify();
+    }
+
+    fn choose_picture(&mut self, cx: &mut Context<Self>) {
+        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some(tr!(ctx = "file dialog", "Use this image").into()),
+        });
+        cx.spawn(async move |this, cx| {
+            let Ok(Ok(Some(paths))) = rx.await else {
+                return;
+            };
+            let Some(path) = paths.into_iter().next() else {
+                return;
+            };
+            let _ = this.update(cx, |this, cx| {
+                this.picture.file = path.display().to_string();
+                crate::term_picture::retry(&this.picture, cx);
+                this.error = None;
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
     fn colour_row(&self, label: &'static str, f: Field, cx: &Context<Self>) -> gpui::Div {
         let typed = typed_colour(&self.entity(f).map(|i| self.text(i, cx)).unwrap_or_default());
         let bad = typed.as_ref().err().cloned();
@@ -7351,6 +7534,7 @@ mod tests {
             shares: Some((0, 0)),
             term_other: false,
             tint_own: false,
+            picture_own: false,
             agent_notes: false,
             anonymous: false,
             s3_server: true,
@@ -7803,6 +7987,7 @@ mod tests {
                             // Only the Terminal page reads it (RDP/VNC, which use bit 1, have no such page).
                             term_other: bit(1),
                             tint_own: bit(0),
+                            picture_own: bit(0),
                             // Only the Bookmark page of SSH reads it; pw_fields is not on that page.
                             agent_notes: bit(3),
                             // Only FTP reads it; via_search is not on that form.
@@ -7922,6 +8107,9 @@ mod tests {
                 G::Folders,
                 G::FilesAuto,
                 G::Tint,
+                G::Picture,
+                G::PictureFit,
+                G::PictureStrength,
                 G::Bell,
                 G::PasteWait,
             ]
@@ -7982,6 +8170,7 @@ mod tests {
                 B::Icon,
                 B::Shell,
                 B::PickLogFolder,
+                B::PickPicture,
                 B::LogPutty,
                 B::ShareAdd,
                 B::ShareRemove(0),
@@ -8724,6 +8913,48 @@ mod env_custom_ui_tests {
         assert_eq!(saved(cx).bell, Some(BellMode::Sound));
         cx.simulate_keystrokes("home");
         assert!(saved(cx).is_default());
+    }
+
+    /// APP-123: a session's own picture: as in Settings, none, or a file, with its size and strength.
+    #[gpui::test]
+    fn a_session_picks_its_own_picture(cx: &mut TestAppContext) {
+        let e = myxterm_sessions::entry("sw1", "192.0.2.7", None, None);
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        ed.update(cx, |e, cx| {
+            e.page = Page::Terminal;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            cx.update(|_, cx| ed.read(cx).build(cx))
+                .map(|e| e.terminal.picture)
+        };
+        assert_eq!(saved(cx), Ok(None));
+        focus(&ed, Stop::Group(Group::Picture), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), Ok(Some(Picture::default())), "none here");
+        cx.simulate_keystrokes("right");
+        assert!(saved(cx).is_err(), "no file yet");
+        let file = std::env::temp_dir().join("myxterm-no-such-picture.png");
+        let file = file.display().to_string();
+        ed.update(cx, |e, cx| {
+            e.picture.file = file.clone();
+            cx.notify();
+        });
+        cx.run_until_parked();
+        focus(&ed, Stop::Group(Group::PictureFit), cx);
+        cx.simulate_keystrokes("end");
+        focus(&ed, Stop::Group(Group::PictureStrength), cx);
+        cx.simulate_keystrokes("home");
+        let own = saved(cx).expect("valid").expect("own");
+        assert_eq!(own.file, file);
+        assert_eq!(own.fit, crate::term_picture::Fit::Tile);
+        assert_eq!(own.strength, crate::term_picture::Strength::Faint);
+        focus(&ed, Stop::Group(Group::Picture), cx);
+        cx.simulate_keystrokes("home");
+        assert_eq!(saved(cx), Ok(None));
     }
 
     /// Issue #330: Edit session > Terminal > Background tint: Follow environment by default; None is saved in the

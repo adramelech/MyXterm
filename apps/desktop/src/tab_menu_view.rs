@@ -381,7 +381,7 @@ impl Workspace {
     }
 
     /// The saved session a tab shows: the focused pane's, or the RDP tab's.
-    fn tab_session(&self, tab: &Tab) -> Option<String> {
+    pub(super) fn tab_session(&self, tab: &Tab) -> Option<String> {
         match tab {
             Tab::Terminal(t) => t.pane().session.clone(),
             Tab::Rdp(v) => self.rdp_ids.get(&v.entity_id()).cloned(),

@@ -1976,6 +1976,11 @@ src = "Timestamps"
 tgt = "Marcas de tiempo"
 draft = "machine"
 
+[msg.131782a99c71d66e]
+src = "Beside some of these files are two more with the same name: one ending in .bak, the version before the last change, and one ending in .lock, which is empty and keeps two windows from writing at once."
+tgt = "Junto a algunos de estos archivos hay otros dos con el mismo nombre: uno terminado en .bak, la versión anterior al último cambio, y otro terminado en .lock, vacío, que evita que dos ventanas escriban a la vez."
+draft = "machine"
+
 [msg.1323fff674d65316]
 ctx = "web"
 src = "Back"
@@ -2954,6 +2959,12 @@ src = "{keys} already does something in MyXterm's forms, file lists or remote de
 tgt = "{keys} ya hace algo en los formularios, las listas de archivos o los escritorios remotos de MyXterm."
 draft = "machine"
 
+[msg.1c765b465153e5ba]
+ctx = "session menu"
+src = "External tools…"
+tgt = "Herramientas externas…"
+draft = "machine"
+
 [msg.1c7945f11833974d]
 ctx = "setting search words"
 src = "tint, background, colour, color, environment, prod, production, staging, lab, red, wash"
@@ -3115,6 +3126,12 @@ draft = "machine"
 [msg.1da1285ff1aecdca]
 src = "{key} copy off in PROD:"
 tgt = "Copia con {key} desactivada en PROD:"
+draft = "machine"
+
+[msg.1db7b43f10ced241]
+ctx = "background image"
+src = "Own image"
+tgt = "Imagen propia"
 draft = "machine"
 
 [msg.1de5f88e2347c05b]
@@ -4445,6 +4462,11 @@ src = "Host keys MyXterm checks against, from {path}. A changed key is always re
 tgt = "Claves de host contra las que MyXterm comprueba, de {path}. Una clave modificada siempre se rechaza al conectar. Para aceptar una clave nueva, use «Reemplazar clave…» en la tarjeta de esa conexión."
 draft = "machine"
 
+[msg.2983586dd778b5d3]
+src = "Behind this session's text, in every tab and pane. Never for production sessions, on a tinted background or in high contrast."
+tgt = "Detrás del texto de esta sesión, en cada pestaña y panel. Nunca en sesiones de producción, sobre un fondo teñido ni en alto contraste."
+draft = "machine"
+
 [msg.2993b6853753dc52]
 ctx = "identity strip"
 src = "certificate only"
@@ -5194,6 +5216,12 @@ src = "Files isn't connected; nothing can be saved."
 tgt = "Archivos no está conectado; no se puede guardar nada."
 draft = "machine"
 
+[msg.30b51e906d402035]
+ctx = "background image"
+src = "Image file"
+tgt = "Archivo de imagen"
+draft = "machine"
+
 [msg.30bab35dc862af3a]
 src = "Open at start"
 tgt = "Abrir al iniciar"
@@ -5840,6 +5868,11 @@ src = "this Mac"
 tgt = "este Mac"
 draft = "machine"
 
+[msg.37b9d98c73c425e8]
+src = "No program."
+tgt = "Sin programa."
+draft = "machine"
+
 [msg.37c8453eac0e023a]
 src = "Forget it? Click again"
 tgt = "¿Olvidarlo? Haga clic de nuevo"
@@ -5941,6 +5974,11 @@ draft = "machine"
 [msg.387ff91e7c695f86]
 src = "no user name: set Username in the session"
 tgt = "sin nombre de usuario: indique Usuario en la sesión"
+draft = "machine"
+
+[msg.38800cc659c6013f]
+src = "Couldn't start “{program}”: {e}"
+tgt = "No se pudo iniciar «{program}»: {e}"
 draft = "machine"
 
 [msg.3886ad14008c730e]
@@ -6225,6 +6263,11 @@ draft = "machine"
 ctx = "page title"
 src = "Credentials"
 tgt = "Credenciales"
+draft = "machine"
+
+[msg.3b396025f5f4df0f]
+src = "External tools…"
+tgt = "Herramientas externas…"
 draft = "machine"
 
 [msg.3b4089a9ea71f1b3]
@@ -8515,6 +8558,11 @@ src = "Why"
 tgt = "Motivo"
 draft = "machine"
 
+[msg.4efdd14310e1a4e0]
+src = "This session's {variable} has characters that aren't passed on."
+tgt = "{variable} de esta sesión tiene caracteres que no se pasan."
+draft = "machine"
+
 [msg.4f03fe044d25afd7]
 src = "user: at most 256 characters, no control or invisible characters"
 tgt = "usuario: como máximo 256 caracteres, sin caracteres de control ni invisibles"
@@ -8631,6 +8679,12 @@ draft = "machine"
 ctx = "duration"
 src = "{s} s"
 tgt = "{s} s"
+draft = "machine"
+
+[msg.507b110ac91ef085]
+ctx = "background image"
+src = "Strength"
+tgt = "Intensidad"
 draft = "machine"
 
 [msg.507df13f65837fbc]
@@ -9045,6 +9099,12 @@ src = "the secret-store task stopped unexpectedly; nothing was saved anywhere el
 tgt = "la tarea del almacén de secretos se detuvo inesperadamente; no se guardó nada en ningún otro sitio"
 draft = "machine"
 
+[msg.5446174d3df3e901]
+ctx = "session editor"
+src = "Background image"
+tgt = "Imagen de fondo"
+draft = "machine"
+
 [msg.54648eb9e6f3eeec]
 src = "Add to favorites"
 tgt = "Agregar a favoritos"
@@ -9064,6 +9124,11 @@ draft = "machine"
 [msg.548e2a30830297b8]
 src = "Sessions sidebar"
 tgt = "Barra lateral Sesiones"
+draft = "machine"
+
+[msg.549e77862e95090a]
+src = "The program itself can't hold a variable."
+tgt = "El programa en sí no puede contener una variable."
 draft = "machine"
 
 [msg.54bbea253a3d184d]
@@ -10076,6 +10141,11 @@ src = "Pause"
 tgt = "Pausar"
 draft = "machine"
 
+[msg.5deffc140ec7ef57]
+src = "Choose the image file, or pick As in Settings for the background image."
+tgt = "Elija el archivo de imagen o use la opción de Ajustes para la imagen de fondo."
+draft = "machine"
+
 [msg.5e1025f418bb7f21]
 ctx = "settings"
 src = "Allow"
@@ -10230,6 +10300,12 @@ src = "Octal"
 tgt = "Octal"
 draft = "machine"
 
+[msg.5fd5fed6bea93020]
+ctx = "external tools"
+src = "Add"
+tgt = "Añadir"
+draft = "machine"
+
 [msg.5fe90ab9dd73becb]
 src = "Delete {what}, counting…"
 tgt = "Eliminar {what}, contando…"
@@ -10238,6 +10314,11 @@ draft = "machine"
 [msg.5fea35ee82307810]
 src = "No folder of this computer is shared in this tab. Open the session again to share."
 tgt = "En esta pestaña no se comparte ninguna carpeta de este equipo. Abra la sesión de nuevo para compartir."
+draft = "machine"
+
+[msg.5ff0c5b78a59e245]
+src = "This session has nothing for {variable}."
+tgt = "Esta sesión no tiene valor para {variable}."
 draft = "machine"
 
 [msg.5ff593bac6a1bf73]
@@ -10395,6 +10476,11 @@ draft = "machine"
 ctx = "tooltip of the identity strip: the key was in known_hosts"
 src = "host key verified"
 tgt = "clave de host verificada"
+draft = "machine"
+
+[msg.61477103c2c4d7d7]
+src = "There are {n} tools, the most there can be."
+tgt = "Hay {n} herramientas, el máximo posible."
 draft = "machine"
 
 [msg.615294d6a41db35c]
@@ -10604,6 +10690,11 @@ draft = "machine"
 [msg.62f478a5d06ef0d7]
 src = "From the keyboard: command palette, “Multi-input: not now”"
 tgt = "Desde el teclado: paleta de comandos, «Entrada múltiple: ahora no»"
+draft = "machine"
+
+[msg.63031693e7fab191]
+src = "A program of yours, started on this computer for the selected session. These are filled in: {variables}. Passwords are never passed on."
+tgt = "Un programa suyo, iniciado en este equipo para la sesión elegida. Se rellenan: {variables}. Las contraseñas nunca se pasan."
 draft = "machine"
 
 [msg.6310672dc9496883]
@@ -12600,6 +12691,11 @@ src = "local terminal"
 tgt = "terminal local"
 draft = "machine"
 
+[msg.7601d66f9040bb14]
+src = "For example:"
+tgt = "Por ejemplo:"
+draft = "machine"
+
 [msg.76092a7b5f8ae83c]
 src = "The certificate is checked before the key is used."
 tgt = "El certificado se comprueba antes de usar la clave."
@@ -12653,6 +12749,11 @@ draft = "machine"
 [msg.765cfe0435d32d21]
 src = "This sign-in travels unencrypted (HTTP)."
 tgt = "Este inicio de sesión viaja sin cifrar (HTTP)."
+draft = "machine"
+
+[msg.766650e257285f3b]
+src = "“{program}” wasn't found. Give its full path, in double quotes if it has spaces."
+tgt = "No se encontró «{program}». Indique la ruta completa, entre comillas dobles si tiene espacios."
 draft = "machine"
 
 [msg.766b3b39e96d7991]
@@ -16851,6 +16952,11 @@ src = "the host took too long."
 tgt = "el host tardó demasiado."
 draft = "machine"
 
+[msg.9f80af7e52cf2a39]
+src = "External tools"
+tgt = "Herramientas externas"
+draft = "machine"
+
 [msg.9f99df73da100cf6]
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: 3 automatic sign-ins to this server in 10 minutes. Press R."
@@ -17288,6 +17394,12 @@ draft = "machine"
 [msg.a32d19f474527b4a]
 src = "Both"
 tgt = "Ambos"
+draft = "machine"
+
+[msg.a34c0ba81617dc39]
+ctx = "external tools"
+src = "Change"
+tgt = "Cambiar"
 draft = "machine"
 
 [msg.a36418a084ac01c5]
@@ -17992,6 +18104,11 @@ draft = "machine"
 [msg.a9b5a1f38bcd3c80]
 src = "If the server's certificate was replaced on purpose, remove the line “{line}” from {file} and connect again."
 tgt = "Si el certificado del servidor se reemplazó a propósito, elimine la línea «{line}» de {file} y vuelva a conectarse."
+draft = "machine"
+
+[msg.a9ba54540b26f87d]
+src = "{variable} isn't a variable."
+tgt = "{variable} no es una variable."
 draft = "machine"
 
 [msg.a9cb5b95e460cf31]
@@ -19251,6 +19368,12 @@ src = "Copy last command output"
 tgt = "Copiar la salida del último comando"
 draft = "machine"
 
+[msg.b4d4cc76ffcf7555]
+ctx = "background image"
+src = "Size"
+tgt = "Tamaño"
+draft = "machine"
+
 [msg.b4f53d0f455574db]
 src = "Couldn't start the tunnel: {e}"
 tgt = "No se pudo iniciar el túnel: {e}"
@@ -20000,6 +20123,11 @@ src = "None changed"
 tgt = "Sin cambios"
 draft = "machine"
 
+[msg.bc17041650b00c95]
+src = "Select a session in the list, or open one, first."
+tgt = "Primero elija una sesión en la lista o abra una."
+draft = "machine"
+
 [msg.bc2130693a0cf8a1]
 src = "Retry"
 tgt = "Reintentar"
@@ -20592,6 +20720,11 @@ src = "No session tabs to save"
 tgt = "No hay pestañas de sesión que guardar"
 draft = "machine"
 
+[msg.c15126caa5c7a162]
+src = "A session's own image must be a file on this computer, not on a network share."
+tgt = "La imagen propia de una sesión debe ser un archivo de este equipo, no de un recurso de red."
+draft = "machine"
+
 [msg.c153b934049f5d5d]
 ctx = "tab menu"
 src = "Copy SSH command"
@@ -20644,6 +20777,11 @@ draft = "machine"
 [msg.c1d0fee86c81a496]
 src = "No RDP app is installed on this computer, so the session opens in a MyXterm tab."
 tgt = "No hay ninguna aplicación RDP instalada en este equipo, por lo que la sesión se abre en una pestaña de MyXterm."
+draft = "machine"
+
+[msg.c1d28eb6908086de]
+src = "Show it in a terminal tab"
+tgt = "Mostrar en una pestaña de terminal"
 draft = "machine"
 
 [msg.c1d9631009fdf045]
@@ -21856,6 +21994,11 @@ draft = "machine"
 [msg.ccb239611e510504]
 src = "MyXterm's program path isn't absolute; use the built-in SSH engine for proxies"
 tgt = "La ruta del programa de MyXterm no es absoluta; use el motor SSH integrado para los proxies"
+draft = "machine"
+
+[msg.ccb8896655d64c6e]
+src = "Program and arguments, e.g. ping {host}"
+tgt = "Programa y argumentos, p. ej. ping {host}"
 draft = "machine"
 
 [msg.ccd6e021a2814741]
@@ -23119,6 +23262,11 @@ src_other = "{n} are open now: their tabs stay open and become unsaved."
 tgt_one = "{n} está abierta ahora: su pestaña sigue abierta y queda sin guardar."
 tgt_many = "{n} están abiertas ahora: sus pestañas siguen abiertas y quedan sin guardar."
 tgt_other = "{n} están abiertas ahora: sus pestañas siguen abiertas y quedan sin guardar."
+draft = "machine"
+
+[msg.d7541470a9c037be]
+src = "Run “{name}”"
+tgt = "Ejecutar «{name}»"
 draft = "machine"
 
 [msg.d754a00e50662962]
@@ -25521,6 +25669,18 @@ src = "Use a saved session instead"
 tgt = "Usar una sesión guardada en su lugar"
 draft = "machine"
 
+[msg.ec702852521d0d57]
+ctx = "external tools"
+src = "Close"
+tgt = "Cerrar"
+draft = "machine"
+
+[msg.ec73f3d67c84e946]
+ctx = "external tools"
+src = "Run"
+tgt = "Ejecutar"
+draft = "machine"
+
 [msg.ec9000037d86fd05]
 ctx = "session tree"
 src = "Heading (empty: none)"
@@ -25931,6 +26091,11 @@ draft = "machine"
 [msg.f0ac801c5f5ab177]
 src = "Opens the folder with the copies; they stay until you delete them"
 tgt = "Abre la carpeta con las copias; permanecen hasta que las elimine"
+draft = "machine"
+
+[msg.f0b0a43e0073683a]
+src = "No file chosen"
+tgt = "Ningún archivo elegido"
 draft = "machine"
 
 [msg.f0ce2ccbf1b358f3]
@@ -26940,6 +27105,11 @@ draft = "machine"
 [msg.f95e0fa30b6148da]
 src = "“{name}” on {host} was started."
 tgt = "«{name}» en {host} se inició."
+draft = "machine"
+
+[msg.f973d72af3bc81ba]
+src = "Name of the tool, e.g. Wireshark"
+tgt = "Nombre de la herramienta, p. ej. Wireshark"
 draft = "machine"
 
 [msg.f975e263aee68671]

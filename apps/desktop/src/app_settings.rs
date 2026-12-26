@@ -253,6 +253,17 @@ fn is_default_terminal_font_size(v: &u8) -> bool {
     *v == default_terminal_font_size()
 }
 
+/// A program of the user's, started for a session (`myxterm_sessions::tool`). `command` is as typed.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ExternalTool {
+    pub name: String,
+    pub command: String,
+    /// In a terminal tab, for programs that print.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub in_tab: bool,
+}
+
 /// One rule of the user's own highlighting. `colour` is a `myxterm_highlight::Role` by name.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -338,6 +349,9 @@ pub struct Settings {
     /// The user's own highlighting (HL-001).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub highlight_rules: Vec<HighlightRule>,
+    /// The user's external tools (SESS-115).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub external_tools: Vec<ExternalTool>,
     /// Session logging (TERM-014), the `[logging]` table.
     #[serde(default)]
     pub logging: LogSettings,
@@ -829,6 +843,7 @@ impl Default for Settings {
             highlight_output: true,
             highlight_rich: false,
             highlight_rules: Vec::new(),
+            external_tools: Vec::new(),
             recent: Vec::new(),
             home_recent: home_recent(),
             logging: LogSettings::default(),

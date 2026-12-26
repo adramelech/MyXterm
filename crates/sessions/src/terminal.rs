@@ -69,6 +69,65 @@ pub const PASTE_PAUSE_MAX: u32 = 10_000;
 /// The most characters of a slow paste sent at once.
 pub const PASTE_BLOCK_MAX: u32 = 1000;
 
+/// How a background picture fills a pane (APP-123).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PictureFit {
+    /// Fills the pane, cut where it doesn't fit.
+    #[default]
+    Cover,
+    /// Whole, with the background around it.
+    Contain,
+    Tile,
+}
+
+impl PictureFit {
+    pub const ALL: [PictureFit; 3] = [PictureFit::Cover, PictureFit::Contain, PictureFit::Tile];
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PictureStrength {
+    Faint,
+    #[default]
+    Medium,
+    Strong,
+}
+
+impl PictureStrength {
+    pub const ALL: [PictureStrength; 3] = [
+        PictureStrength::Faint,
+        PictureStrength::Medium,
+        PictureStrength::Strong,
+    ];
+}
+
+/// A picture behind a terminal's text. An empty `file`: none.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Picture {
+    pub file: String,
+    pub fit: PictureFit,
+    pub strength: PictureStrength,
+}
+
+impl Picture {
+    /// Whether the file is on this computer by its path alone. A session can come from somebody else's file, and on
+    /// Windows opening `\\\\server\\share\\x.png` signs in to that server with the user's account.
+    pub fn is_local(&self, windows: bool) -> bool {
+        let b = self.file.as_bytes();
+        let slash = |c: Option<&u8>| matches!(c, Some(b'/' | b'\\'));
+        match windows {
+            true => {
+                b.first().is_some_and(u8::is_ascii_alphabetic)
+                    && b.get(1) == Some(&b':')
+                    && slash(b.get(2))
+            }
+            false => b.first() == Some(&b'/') && !slash(b.get(1)),
+        }
+    }
+}
+
 /// `[session.terminal]`. A field left out follows Settings.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(deny_unknown_fields)]
@@ -86,6 +145,9 @@ pub struct TerminalOptions {
     pub paste_block_ms: Option<u32>,
     #[serde(default, skip_serializing_if = "is_nothing")]
     pub paste_wait: PasteWait,
+    /// The session's own background picture (APP-123); one without a file: none here, whatever Settings say.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub picture: Option<Picture>,
 }
 
 fn is_nothing(w: &PasteWait) -> bool {
@@ -140,5 +202,54 @@ mod tests {
             assert_eq!(of(t, None), "web-1");
         }
         assert_eq!(of(TabTitle::Both, Some("web-1")), "web-1");
+    }
+
+    #[test]
+    fn a_picture_stays_with_its_session() {
+        let mut e = Entry {
+            id: "1".into(),
+            name: "sw1".into(),
+            host: "192.0.2.7".into(),
+            ..Entry::default()
+        };
+        let own = Picture {
+            file: "/home/me/lab.png".into(),
+            fit: PictureFit::Tile,
+            strength: PictureStrength::Faint,
+        };
+        for p in [Picture::default(), own] {
+            e.terminal.picture = Some(p);
+            let text = toml::to_string(&e).expect("write");
+            assert_eq!(toml::from_str::<Entry>(&text).expect("read"), e, "{text}");
+        }
+    }
+
+    #[test]
+    fn a_picture_on_another_computer_is_never_opened() {
+        let at = |file: &str, windows| {
+            let file = file.into();
+            Picture {
+                file,
+                ..Picture::default()
+            }
+            .is_local(windows)
+        };
+        for ok in [r"C:\pictures\a.png", "d:/a.png"] {
+            assert!(at(ok, true), "{ok}");
+        }
+        for bad in [
+            r"\\server\share\a.png",
+            "//server/share/a.png",
+            r"\\?\UNC\server\share\a.png",
+            r"\??\UNC\server\share\a.png",
+            r"\a.png",
+            "C:a.png",
+            "a.png",
+            "",
+        ] {
+            assert!(!at(bad, true), "{bad}");
+        }
+        assert!(at("/home/me/a.png", false));
+        assert!(!at("//server/a.png", false) && !at("a.png", false));
     }
 }

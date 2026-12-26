@@ -243,11 +243,12 @@ fn bell_child(cx: &mut TestAppContext) {
     ring(&t.b, cx);
     assert_eq!(sounds(cx), 1);
     later(cx);
-    t.a.update(cx, |v, _| {
-        v.set_options(myxterm_sessions::terminal::TerminalOptions {
+    t.a.update(cx, |v, cx| {
+        let options = myxterm_sessions::terminal::TerminalOptions {
             bell: Some(BellMode::Off),
             ..Default::default()
-        })
+        };
+        v.set_options(options, cx)
     });
     ring(&t.a, cx);
     assert_eq!(sounds(cx), 1);
