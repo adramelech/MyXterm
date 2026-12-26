@@ -146,6 +146,9 @@ impl Workspace {
             })
             .detach();
         }
+        if cfg!(test) {
+            return; // a test that moves its clock on would send a real question to GitHub, on a real thread
+        }
         let seed = std::process::id() as u64 ^ myxterm_update::now_secs() as u64;
         let delay = myxterm_update::schedule::launch_delay(seed);
         self.upd_timer = Some(cx.spawn(async move |ws, cx| {

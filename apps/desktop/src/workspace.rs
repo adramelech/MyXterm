@@ -16844,6 +16844,10 @@ mod update_disclosure_ui_tests {
         let (ws, cx) = open(cx, 0);
         let _term = terminal_tab(&ws, cx);
         assert!(disclosure_shows(&ws, cx));
+        // Tests arm no launch check of their own; one that waits stands in for it.
+        ws.update(cx, |ws, cx| {
+            ws.upd_timer = Some(cx.spawn(async |_, _| std::future::pending::<()>().await));
+        });
         click(cx, "toast-action-Turn off");
         assert!(!disclosure_shows(&ws, cx), "Turn off ends it");
         ws.read_with(cx, |ws, _| {
