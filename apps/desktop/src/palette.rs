@@ -28,7 +28,7 @@ const MENU_GROUPS: &[&[&str]] = &[
     &["a-reconnect"],
     &["a-close"],
     // Edit
-    &["a-copy", "a-paste", "a-copy-output"],
+    &["a-copy", "a-paste", "a-type-clipboard", "a-copy-output"],
     &["a-find", "a-prev-prompt", "a-next-prompt", "a-links"],
     &["a-save-out", "a-save-html"],
     &["a-clear"],
@@ -67,8 +67,8 @@ const MENU_GROUPS: &[&[&str]] = &[
     &["a-save-ws", "a-workspaces"],
     &["a-settings"],
     // Help
-    &["a-shortcuts", "a-change-keys"],
-    &["a-updates", "a-check-updates"],
+    &["a-help", "a-shortcuts", "a-change-keys", "a-my-data"],
+    &["a-notices", "a-updates", "a-check-updates"],
     &["a-about"],
 ];
 
@@ -404,6 +404,21 @@ pub fn commands() -> Vec<Cmd> {
         ),
         c!("a-copy", EDIT, "copy", tr!("Copy"), Copy),
         c!("a-paste", EDIT, "file", tr!("Paste"), Paste),
+        p!(
+            "a-own-highlighting",
+            EDIT,
+            "pencil",
+            tr!("Your own highlighting…"),
+            OwnHighlighting
+        ),
+        // TERM-121: for a remote desktop's sign-in screen and consoles, where no paste arrives.
+        c!(
+            "a-type-clipboard",
+            EDIT,
+            "keyboard",
+            tr!("Type clipboard as keys…"),
+            TypeClipboard
+        ),
         c!("a-find", EDIT, "search", tr!("Find in scrollback"), Find),
         // TERM-014: save the output on demand, right above Clear scrollback (people save, then clear; R1 Q7).
         c!(
@@ -426,6 +441,20 @@ pub fn commands() -> Vec<Cmd> {
             "download",
             tr!("Save visible screen to file…"),
             SaveScreen
+        ),
+        p!(
+            "a-save-ansi",
+            EDIT,
+            "download",
+            tr!("Save output with colours…"),
+            SaveOutputAnsi
+        ),
+        p!(
+            "a-save-selection",
+            EDIT,
+            "download",
+            tr!("Save selection to file…"),
+            SaveSelection
         ),
         c!(
             "a-prev-prompt",
@@ -452,15 +481,38 @@ pub fn commands() -> Vec<Cmd> {
         p!(
             "a-line-times",
             EDIT,
-            "history",
+            "clock",
             tr!("Line times in this pane"),
             ToggleLineTimes
+        ),
+        // SAFE-002: the menus are full; the plate on the strip unlocks too.
+        p!(
+            "a-watch",
+            EDIT,
+            "lock",
+            tr!("Watch only (lock input)"),
+            ToggleWatchOnly
+        ),
+        // TERM-117.
+        p!(
+            "a-copy-mode",
+            EDIT,
+            "copy",
+            tr!(ctx = "command", "Copy mode"),
+            CopyMode
+        ),
+        p!(
+            "a-pick-text",
+            EDIT,
+            "copy",
+            tr!("Pick text on the screen"),
+            PickText
         ),
         // TERM-147: the menus are full.
         p!(
             "a-suggest",
             EDIT,
-            "history",
+            "clock",
             tr!("Suggest a command"),
             SuggestCommand
         ),
@@ -816,6 +868,14 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Tab actions…"),
             TabActions
         ),
+        // TERM-110: palette only, the menus are full.
+        p!(
+            "a-lock-title",
+            PANE,
+            "file",
+            tr!("Lock tab title"),
+            ToggleTitleLock
+        ),
         // Palette only (the Pane menu is full at 12 rows): also in the tab menu and on their shortcuts.
         p!(
             "a-tab-left",
@@ -1006,6 +1066,21 @@ pub fn commands() -> Vec<Cmd> {
             "refresh",
             tr!("Check for updates"),
             CheckForUpdates
+        ),
+        c!("a-help", HELP, "file", tr!("Help pages"), OpenHelp),
+        c!(
+            "a-notices",
+            HELP,
+            "info",
+            crate::workspace::notices::title(),
+            ShowNotices
+        ),
+        c!(
+            "a-my-data",
+            HELP,
+            "folder",
+            tr!("Where is my data?"),
+            OpenMyData
         ),
         c!(
             "a-shortcuts",
@@ -1449,6 +1524,36 @@ pub fn items_with(query: &str, src: &Sources, hosts: &HostHits) -> (Vec<Item>, u
     (out, total)
 }
 
+/// The rows a list `height` px high shows, as (first, how many): rows are 34 px, a caption where the group changes
+/// (`groups`, one per row) 24 px. The selected row is always one of them, whole; at most 12, at least 1.
+pub fn rows_in_view(
+    groups: &[Option<&'static str>],
+    selected: usize,
+    height: f32,
+) -> (usize, usize) {
+    const MOST: usize = 12;
+    let fits = |first: usize| {
+        let (mut left, mut last, mut n) = (height, None, 0);
+        for g in groups.iter().skip(first).take(MOST) {
+            left -= 34.0;
+            if g.is_some() && *g != last {
+                last = *g;
+                left -= 24.0;
+            }
+            if left < 0.0 {
+                break;
+            }
+            n += 1;
+        }
+        n
+    };
+    let selected = selected.min(groups.len().saturating_sub(1));
+    (selected.saturating_sub(MOST - 1)..=selected)
+        .map(|first| (first, fits(first).max(1)))
+        .find(|(first, n)| selected < first + n)
+        .unwrap_or((selected, 1))
+}
+
 /// The open-tab list behind the tab bar's "N open" button (APP_REVIEW_R1 #6): only tabs, never hosts or commands,
 /// so Enter can only switch tabs. Empty query: every tab in tab-bar order. Typed: the tabs whose title, host or
 /// environment match, best first (ties keep tab-bar order). Uncapped: the list scrolls with the selection.
@@ -1836,6 +1941,27 @@ mod tests {
     }
 
     #[test]
+    fn the_selected_row_is_always_in_view() {
+        let g = |t: &'static str, n: usize| vec![Some(t); n];
+        let all = [g("Open tabs", 2), g("Commands", 7), g("Settings", 9)].concat();
+        // The usual window: 12 rows don't fit under three captions.
+        let (first, n) = rows_in_view(&all, 0, 428.0);
+        assert_eq!((first, n), (0, 10));
+        for height in [428.0, 377.0, 200.0, 40.0] {
+            for selected in 0..all.len() {
+                let (first, n) = rows_in_view(&all, selected, height);
+                assert!(
+                    (first..first + n).contains(&selected),
+                    "{height} {selected}"
+                );
+                assert!(n == 1 || n as f32 * 34.0 + 24.0 <= height);
+            }
+        }
+        assert_eq!(rows_in_view(&[None; 40], 39, 428.0), (28, 12));
+        assert_eq!(rows_in_view(&[], 0, 428.0), (0, 1));
+    }
+
+    #[test]
     fn tab_inventory_lists_every_tab_in_bar_order_and_filters_only_tabs() {
         let mut tabs: Vec<TabRow> = (1..=30)
             .rev()
@@ -2209,7 +2335,13 @@ mod tests {
     fn save_output_commands_are_in_edit_and_the_palette() {
         let cmds = commands();
         let get = |id: &str| cmds.iter().find(|c| c.id == id).expect(id);
-        for id in ["a-save-out", "a-save-html", "a-save-screen"] {
+        for id in [
+            "a-save-out",
+            "a-save-html",
+            "a-save-screen",
+            "a-save-ansi",
+            "a-save-selection",
+        ] {
             assert_eq!(get(id).section, "Edit", "{id}");
         }
         assert!(get("a-save-out").menu && get("a-save-html").menu);

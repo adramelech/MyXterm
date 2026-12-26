@@ -289,6 +289,20 @@ impl Keyboard {
         out
     }
 
+    /// One character typed by MyXterm itself ("Type the clipboard"): like [`Self::text`], and Enter and Tab as keys.
+    pub fn typed(&mut self, ch: char) -> Vec<Command> {
+        self.sent_as_key = None;
+        let sym = match ch {
+            '\n' => keysym::RETURN,
+            '\t' => keysym::TAB,
+            _ => return self.text(ch.encode_utf8(&mut [0; 4])),
+        };
+        let mut out = Vec::new();
+        self.sync(Mods::default(), &mut out);
+        tap(&mut out, sym);
+        out
+    }
+
     /// One key-up. Sends the press when the platform dropped this key's key-down; chords are never replayed.
     pub fn key_up(&mut self, key: &str, m: Mods) -> Vec<Command> {
         if !self.pairing.up(key) || m.control || m.alt || m.platform {

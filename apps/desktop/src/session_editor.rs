@@ -20,6 +20,9 @@ use gpui::{
 use myxterm_file_login::{Problem, Target, typed_server};
 use myxterm_l10n::tr;
 use myxterm_sessions::s3::{S3Addressing, S3Options, S3Problem, S3Security, S3Service};
+use myxterm_sessions::terminal::{
+    BellMode, PASTE_BLOCK_MAX, PASTE_PAUSE_MAX, PasteWait, TerminalOptions,
+};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -70,7 +73,7 @@ enum Page {
     Network,
     /// Serial sessions: BREAK length and vendor presets.
     Serial,
-    /// Terminal sessions: the terminal type (TERM-126).
+    /// Terminal sessions: the terminal type (TERM-126), colours, the bell.
     Terminal,
     /// Terminal sessions: this session's log (TERM-014).
     Logging,
@@ -79,12 +82,20 @@ enum Page {
 
 /// Session types whose terminal type can be set: what SSH and mosh send as TERM, telnet answers to TTYPE, and local
 /// shells get as TERM (not on Windows, where ConPTY programs don't read TERM).
-fn has_terminal_page(k: Kind) -> bool {
+fn has_term_type(k: Kind) -> bool {
     match k {
         Kind::Ssh | Kind::Mosh | Kind::Telnet => true,
         Kind::Local => !cfg!(windows),
         Kind::Serial | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => false,
     }
+}
+
+/// Session types with a terminal: they can log, and have the Terminal page.
+fn has_terminal_page(k: Kind) -> bool {
+    matches!(
+        k,
+        Kind::Ssh | Kind::Mosh | Kind::Telnet | Kind::Serial | Kind::Local
+    )
 }
 
 /// The Terminal page's choice: one of [`myxterm_sessions::TERM_CHOICES`] or a typed name.
@@ -151,14 +162,6 @@ fn term_of_pick(pick: TermPick, typed: &str) -> Result<Option<String>, String> {
     Ok((t != DEFAULT_TERM).then_some(t))
 }
 
-/// Session types with a terminal, which can log.
-fn logs(k: Kind) -> bool {
-    matches!(
-        k,
-        Kind::Ssh | Kind::Mosh | Kind::Telnet | Kind::Serial | Kind::Local
-    )
-}
-
 /// The editor's text fields, as Tab stops.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 enum Field {
@@ -206,6 +209,9 @@ enum Field {
     ProxyPort,
     ProxyUser,
     BreakMs,
+    PasteLine,
+    PasteBlock,
+    PastePause,
     TermOther,
     TintColour,
     CursorColour,
@@ -245,6 +251,8 @@ enum Group {
     Folders,
     FilesAuto,
     Tint,
+    Bell,
+    PasteWait,
     /// FTP sessions: FTPS or plain FTP.
     FtpMode,
     /// S3 sessions: Amazon's or another server.
@@ -284,6 +292,8 @@ impl Group {
             Group::LogStamps => "g-log-stamps",
             Group::Folders => "g-folders",
             Group::Tint => "g-tint",
+            Group::Bell => "g-bell",
+            Group::PasteWait => "g-paste-wait",
             Group::FtpMode => "g-ftp-mode",
             Group::S3Service => "g-s3-service",
             Group::S3Security => "g-s3-security",
@@ -303,6 +313,7 @@ enum Check {
     X11,
     Agent,
     X11Trusted,
+    LinesOff,
     Engine,
     Favorite,
     LegacyKex,
@@ -337,6 +348,7 @@ impl Check {
             Check::X11 => "o-x11",
             Check::Agent => "o-agent",
             Check::X11Trusted => "o-x11-trusted",
+            Check::LinesOff => "o-lines-off",
             Check::Engine => "o-engine",
             Check::Favorite => "o-fav",
             Check::LegacyKex => "o-legacy-kex",
@@ -694,17 +706,30 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                 }
             }
         }
-        Page::Serial => o.extend([Stop::from(G::Presets), F::BreakMs.into()]),
+        Page::Serial => o.extend([
+            Stop::from(G::Presets),
+            F::BreakMs.into(),
+            C::LinesOff.into(),
+        ]),
         Page::Terminal => {
-            o.push(G::TermType.into());
-            if s.term_other {
-                o.push(F::TermOther.into());
+            if has_term_type(s.kind) {
+                o.push(G::TermType.into());
+                if s.term_other {
+                    o.push(F::TermOther.into());
+                }
             }
             o.push(G::Tint.into());
             if s.tint_own {
                 o.push(F::TintColour.into());
             }
-            o.push(F::CursorColour.into());
+            o.extend([
+                Stop::from(F::CursorColour),
+                G::Bell.into(),
+                F::PasteLine.into(),
+                F::PasteBlock.into(),
+                F::PastePause.into(),
+                G::PasteWait.into(),
+            ]);
         }
         Page::Logging => {
             o.extend([
@@ -750,8 +775,6 @@ fn pages_for(kind: Kind) -> Vec<(Page, &'static str)> {
     }
     if has_terminal_page(kind) {
         v.push((Page::Terminal, tr!("Terminal")));
-    }
-    if logs(kind) {
         v.push((Page::Logging, tr!("Logging")));
     }
     v.push((Page::Bookmark, tr!("Bookmark")));
@@ -1018,6 +1041,13 @@ pub struct SessionEditor {
     tint: TintPick,
     tint_text: Entity<TextInput>,
     cursor_text: Entity<TextInput>,
+    /// Terminal page (TERM-109); `None`: as in Settings.
+    bell: Option<BellMode>,
+    /// A slow paste (TERM-104).
+    paste_line: Entity<TextInput>,
+    paste_block: Entity<TextInput>,
+    paste_pause: Entity<TextInput>,
+    paste_wait: PasteWait,
     /// Bookmark page (issue #343): the icon id as stored (one this build doesn't draw is kept as it is).
     icon: Option<String>,
     /// The icon picker, while open.
@@ -1081,6 +1111,8 @@ pub struct SessionEditor {
     parity: Parity,
     stop_bits: u8,
     flow: Flow,
+    /// DTR and RTS stay off (SER-104).
+    lines_off: bool,
     ports: PortScan,
     _scan: Option<Task<()>>,
     compression: bool,
@@ -1132,7 +1164,7 @@ pub struct SessionEditor {
     copied: bool,
     focus: FocusHandle,
     /// The scrolling body between the header and the footer (Tab keeps the focused field in view).
-    body_scroll: gpui::ScrollHandle,
+    body_scroll: crate::page_scroll::PageScroll,
     /// Focus handles of the stops that aren't text fields (made on first use).
     handles: RefCell<HashMap<Stop, FocusHandle>>,
     /// The stops the last render drew, in paint order: Tab never moves to one that isn't on screen.
@@ -1701,6 +1733,15 @@ impl SessionEditor {
             cx,
         );
         let break_ms = field("250", &num(e.serial.break_ms), true, 4, cx);
+        let paste_line = field("0", &num(e.terminal.paste_line_ms), true, 5, cx);
+        let paste_block = field(
+            tr!(ctx = "placeholder, slow paste", "whole line"),
+            &num(e.terminal.paste_block),
+            true,
+            4,
+            cx,
+        );
+        let paste_pause = field("0", &num(e.terminal.paste_block_ms), true, 5, cx);
         let (term_pick, typed_term) = term_pick_of(e.term.as_deref());
         let tint = if e.look.tint_off() {
             TintPick::Plain
@@ -1827,6 +1868,11 @@ impl SessionEditor {
             tint,
             tint_text,
             cursor_text,
+            bell: e.terminal.bell,
+            paste_line,
+            paste_block,
+            paste_pause,
+            paste_wait: e.terminal.paste_wait,
             icon: icon_id,
             icon_picker: None,
             telnet_port,
@@ -1879,6 +1925,7 @@ impl SessionEditor {
             parity: base.serial.parity,
             stop_bits: base.serial.stop_bits,
             flow: base.serial.flow,
+            lines_off: base.serial.lines_off,
             ports: None,
             _scan: None,
             compression: base.ssh.compression,
@@ -1941,7 +1988,7 @@ impl SessionEditor {
             app_log: crate::app_settings::LogSettings::default(),
             copied: false,
             focus,
-            body_scroll: gpui::ScrollHandle::new(),
+            body_scroll: crate::page_scroll::PageScroll::new(),
             handles: RefCell::default(),
             rendered: RefCell::default(),
             stop_bounds: Rc::default(),
@@ -2046,6 +2093,29 @@ impl SessionEditor {
     }
 
     /// The Logging page's settings, validated (the template at Save, not at connect: R1 S4).
+    fn build_terminal(&self, cx: &App) -> Result<TerminalOptions, String> {
+        let number = |what: &str, input, max| match parse_num(what, &self.text(input, cx))? {
+            Some(0) | None => Ok(None),
+            Some(n) if n > max => Err(tr!("{what}: at most {max}", what = what, max = max)),
+            n => Ok(n),
+        };
+        let (line, pause) = (
+            tr!("Pause after each line (ms)"),
+            tr!("Pause after them (ms)"),
+        );
+        Ok(TerminalOptions {
+            bell: self.bell,
+            paste_line_ms: number(line, &self.paste_line, PASTE_PAUSE_MAX)?,
+            paste_block: number(
+                tr!("Characters at once"),
+                &self.paste_block,
+                PASTE_BLOCK_MAX,
+            )?,
+            paste_block_ms: number(pause, &self.paste_pause, PASTE_PAUSE_MAX)?,
+            paste_wait: self.paste_wait,
+        })
+    }
+
     fn build_log(&self, cx: &App) -> Result<LogOptions, String> {
         let folder = none_if_empty(self.text(&self.log_folder, cx).trim().to_string());
         if let Some(f) = &folder
@@ -2236,8 +2306,8 @@ impl SessionEditor {
         e.environment = self.env.clone();
         e.credential = self.credential.clone();
         e.favorite = self.favorite;
-        // A type without the Terminal page keeps nothing (a Windows local shell keeps what another computer set).
-        e.term = if has_terminal_page(self.kind) {
+        // A type without the choice keeps nothing (a Windows local shell keeps what another computer set).
+        e.term = if has_term_type(self.kind) {
             term_of_pick(self.term_pick, &self.text(&self.term_text, cx))?
         } else if self.kind == Kind::Local {
             e.term.take()
@@ -2256,6 +2326,11 @@ impl SessionEditor {
             e.look
                 .set_cursor(typed_colour(&self.text(&self.cursor_text, cx))?);
         }
+        e.terminal = if has_terminal_page(self.kind) {
+            self.build_terminal(cx)?
+        } else {
+            TerminalOptions::default()
+        };
         e.look.set_icon(self.icon.as_deref());
         e.notes = none_if_empty(self.text(&self.notes, cx));
         if self.agent_notes_shown() {
@@ -2268,7 +2343,7 @@ impl SessionEditor {
             .filter(|s| !s.is_empty())
             .map(str::to_string)
             .collect();
-        e.log = if logs(self.kind) {
+        e.log = if has_terminal_page(self.kind) {
             self.build_log(cx)?
         } else {
             LogOptions::default()
@@ -2441,6 +2516,7 @@ impl SessionEditor {
                     stop_bits: self.stop_bits,
                     flow: self.flow,
                     break_ms,
+                    lines_off: self.lines_off,
                 };
                 crate::backends::line_settings(&e.serial).validate()?;
                 let short = e
@@ -3029,6 +3105,9 @@ impl SessionEditor {
             Field::ProxyPort => &self.proxy_port,
             Field::ProxyUser => &self.proxy_user,
             Field::BreakMs => &self.break_ms,
+            Field::PasteLine => &self.paste_line,
+            Field::PasteBlock => &self.paste_block,
+            Field::PastePause => &self.paste_pause,
             Field::TermOther => &self.term_text,
             Field::TintColour => &self.tint_text,
             Field::CursorColour => &self.cursor_text,
@@ -3168,9 +3247,9 @@ impl SessionEditor {
         let Some(field) = bounds else {
             return;
         };
-        let view = self.body_scroll.bounds();
-        let offset = self.body_scroll.offset();
-        let max = self.body_scroll.max_offset().y;
+        let view = self.body_scroll.handle.bounds();
+        let offset = self.body_scroll.handle.offset();
+        let max = self.body_scroll.handle.max_offset().y;
         let y = crate::reveal::offset_for(
             f32::from(offset.y),
             f32::from(max),
@@ -3178,7 +3257,9 @@ impl SessionEditor {
             (f32::from(field.top()), f32::from(field.bottom())),
         );
         if y != f32::from(offset.y) {
-            self.body_scroll.set_offset(gpui::point(offset.x, px(y)));
+            self.body_scroll
+                .handle
+                .set_offset(gpui::point(offset.x, px(y)));
             cx.notify();
         }
     }
@@ -3516,7 +3597,7 @@ impl SessionEditor {
         self.kind = kind;
         self.error = None;
         // Switching type while on the Logging page stays there when the new type logs too.
-        let keep = self.page == Page::Logging && logs(kind);
+        let keep = self.page == Page::Logging && has_terminal_page(kind);
         match kind {
             Kind::Local => {
                 if !keep {
@@ -3548,11 +3629,7 @@ impl SessionEditor {
         }
         // The Terminal page stays only for types that have it.
         if self.page == Page::Terminal && !has_terminal_page(kind) {
-            self.page = if kind == Kind::Serial {
-                Page::Serial
-            } else {
-                Page::Bookmark
-            };
+            self.page = Page::Bookmark;
         }
     }
 
@@ -3894,6 +3971,14 @@ impl SessionEditor {
                         div().w(px(96.0)).child(self.input(Field::BreakMs)),
                         Some(tr!("Send BREAK in the tab; 250 ms default")),
                     ))
+                    .child(div().pl(px(162.0)).pt_2().child(self.checkbox(
+                        Check::LinesOff,
+                        self.lines_off,
+                        tr!("Keep DTR and RTS off (for boards that restart when a port is opened)"),
+                        None,
+                        |t| t.lines_off = !t.lines_off,
+                        cx,
+                    )))
                     .child(
                         div()
                             .pl(px(162.0))
@@ -3922,6 +4007,11 @@ impl SessionEditor {
                     |this, v| this.term_pick = v,
                     cx,
                 );
+                let bells: Vec<_> = std::iter::once((None, tr!("As in Settings")))
+                    .chain(
+                        (BellMode::ALL.into_iter().map(Some)).zip(crate::workspace::settings_page::bell_labels()),
+                    )
+                    .collect();
                 let other = self.term_pick == TermPick::Other;
                 let typed = self.text(&self.term_text, cx);
                 let bad = other
@@ -3946,23 +4036,25 @@ impl SessionEditor {
                         "Sent to the server when the session opens. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
                     ),
                 };
-                body.child(Self::row(tr!(ctx = "session editor", "Terminal type"), chips, None))
-                    .when(other, |d| {
-                        d.child(Self::row(
-                            tr!("Type name"),
-                            div().w(px(220.0)).child(self.input(Field::TermOther)),
-                            None,
-                        ))
-                    })
-                    .when(bad, |d| {
-                        d.child(
-                            Self::hint_line(
-                                tr!("Letters, digits and . _ + - only, up to 64 characters, starting with a letter or digit."),
+                body.when(has_term_type(self.kind), |d| {
+                    d.child(Self::row(tr!(ctx = "session editor", "Terminal type"), chips, None))
+                        .when(other, |d| {
+                            d.child(Self::row(
+                                tr!("Type name"),
+                                div().w(px(220.0)).child(self.input(Field::TermOther)),
+                                None,
+                            ))
+                        })
+                        .when(bad, |d| {
+                            d.child(
+                                Self::hint_line(
+                                    tr!("Letters, digits and . _ + - only, up to 64 characters, starting with a letter or digit."),
+                                )
+                                .text_color(c(color::ERROR)),
                             )
-                            .text_color(c(color::ERROR)),
-                        )
-                    })
-                    .child(Self::hint_line(hint))
+                        })
+                        .child(Self::hint_line(hint))
+                })
                     .child(Self::row(
                         tr!("Background tint"),
                         self.chip_row(
@@ -3990,6 +4082,47 @@ impl SessionEditor {
                     .child(self.colour_row(tr!("Cursor colour"), Field::CursorColour, cx))
                     .child(Self::hint_line(tr!(
                         "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
+                    )))
+                    .child(Self::row(
+                        tr!(ctx = "setting name", "Bell"),
+                        self.chip_row(Group::Bell, &bells, self.bell, |this, v| this.bell = v, cx),
+                        None,
+                    ))
+                    .child(Self::hint_line(tr!(
+                        "What happens when a program rings the bell, at most once a second."
+                    )))
+                    .child(Self::row(
+                        tr!("Pause after each line (ms)"),
+                        div().w(px(96.0)).child(self.input(Field::PasteLine)),
+                        Some(tr!("Slow paste, for consoles that lose pasted text")),
+                    ))
+                    .child(Self::row(
+                        tr!("Characters at once"),
+                        div().w(px(96.0)).child(self.input(Field::PasteBlock)),
+                        None,
+                    ))
+                    .child(Self::row(
+                        tr!("Pause after them (ms)"),
+                        div().w(px(96.0)).child(self.input(Field::PastePause)),
+                        None,
+                    ))
+                    .child(Self::row(
+                        tr!("Next line waits for"),
+                        self.chip_row(
+                            Group::PasteWait,
+                            &[
+                                (PasteWait::Nothing, tr!(ctx = "slow paste", "Nothing")),
+                                (PasteWait::Echo, tr!(ctx = "slow paste", "The echo")),
+                                (PasteWait::Prompt, tr!(ctx = "slow paste", "The prompt")),
+                            ],
+                            self.paste_wait,
+                            |this, v| this.paste_wait = v,
+                            cx,
+                        ),
+                        None,
+                    ))
+                    .child(Self::hint_line(tr!(
+                        "The echo: the device shows the line before Enter is sent. The prompt: it also asks for the next command. If that doesn't come in 10 seconds, the paste stops and waits for you."
                     )))
                     .into_any_element()
             }
@@ -6786,53 +6919,57 @@ impl Render for SessionEditor {
                     // Everything between the header and the footer scrolls, so Save and Cancel stay visible
                     // on a short window (owner finding: the buttons were cut off until the window was resized).
                     .child(
-                        div()
-                            .id("ed-body")
-                            .flex_1()
-                            .min_h_0()
-                            .overflow_y_scroll()
-                            .track_scroll(&self.body_scroll)
-                            .flex()
-                            .flex_col()
-                            // Owner review 2026-11-30: the wheel didn't move the body and the Advanced page's last
-                            // hint hid behind the footer. The settings block had `min_h(200)`, which replaced its
-                            // content-based minimum, so the column shrank it to fit and nothing was left to scroll.
-                            // Every block of the body keeps its full height (`flex_none`); the body scrolls instead.
-                            // Session type row
-                            .child(kind_row)
-                            .child(
-                                div()
-                                    .flex_none()
-                                    .mx_5()
-                                    .mt(px(6.0))
-                                    .text_size(px(size::UI_SECONDARY))
-                                    .text_color(c(color::TEXT_TERTIARY))
-                                    .child(kind_blurb(self.kind)),
-                            )
-                            // Basic settings: no inner panel (DES-007 §5.9), just the fields.
-                            .child(
-                                div()
-                                    .flex_none()
-                                    .mx_5()
-                                    .mt_4()
-                                    .flex()
-                                    .flex_col()
-                                    .gap_2()
-                                    .child(basic),
-                            )
-                            // Settings pages
-                            .child(
-                                div()
-                                    .flex_none()
-                                    .px_5()
-                                    .pt_3()
-                                    .pb_3()
-                                    .min_h(px(200.0))
-                                    .flex()
-                                    .flex_col()
-                                    .child(tabs)
-                                    .child(self.page_body(cx)),
-                            ),
+                        self.body_scroll.wrap_in(
+                            // The sheet is as tall as its content up to its limit: heights in % mean nothing here.
+                            div().flex_1().min_h_0().flex().flex_col(),
+                            div()
+                                .id("ed-body")
+                                .w_full()
+                                .flex_1()
+                                .min_h_0()
+                                .overflow_y_scroll()
+                                .flex()
+                                .flex_col()
+                                // Owner review 2026-11-30: the wheel didn't move the body and the Advanced page's last
+                                // hint hid behind the footer. The settings block had `min_h(200)`, which replaced its
+                                // content-based minimum, so the column shrank it to fit and nothing was left to scroll.
+                                // Every block of the body keeps its full height (`flex_none`); the body scrolls instead.
+                                // Session type row
+                                .child(kind_row)
+                                .child(
+                                    div()
+                                        .flex_none()
+                                        .mx_5()
+                                        .mt(px(6.0))
+                                        .text_size(px(size::UI_SECONDARY))
+                                        .text_color(c(color::TEXT_TERTIARY))
+                                        .child(kind_blurb(self.kind)),
+                                )
+                                // Basic settings: no inner panel (DES-007 §5.9), just the fields.
+                                .child(
+                                    div()
+                                        .flex_none()
+                                        .mx_5()
+                                        .mt_4()
+                                        .flex()
+                                        .flex_col()
+                                        .gap_2()
+                                        .child(basic),
+                                )
+                                // Settings pages
+                                .child(
+                                    div()
+                                        .flex_none()
+                                        .px_5()
+                                        .pt_3()
+                                        .pb_3()
+                                        .min_h(px(200.0))
+                                        .flex()
+                                        .flex_col()
+                                        .child(tabs)
+                                        .child(self.page_body(cx)),
+                                ),
+                        ),
                     )
                     // Footer: preview / error, actions
                     .child(
@@ -6844,6 +6981,8 @@ impl Render for SessionEditor {
                             .border_t_1()
                             .border_color(c(color::SEPARATOR))
                             .bg(c(color::APP))
+                            // Clipping is square: the sheet's round corners need a round footer.
+                            .rounded_b(px(size::R_XL - 1.0))
                             .flex()
                             .flex_col()
                             .gap_2()
@@ -7367,6 +7506,7 @@ mod tests {
                     g(G::Pages),
                     g(G::Presets),
                     f(F::BreakMs),
+                    c(C::LinesOff),
                 ]),
             ),
             (
@@ -7475,18 +7615,19 @@ mod tests {
                 "{k:?}"
             );
         }
-        for k in [Kind::Serial, Kind::Rdp, Kind::Vnc] {
+        for k in [Kind::Rdp, Kind::Vnc] {
             assert!(
                 !pages_for(k).iter().any(|(p, _)| *p == Page::Terminal),
                 "{k:?}"
             );
         }
-        assert_eq!(
-            pages_for(Kind::Local)
-                .iter()
-                .any(|(p, _)| *p == Page::Terminal),
-            !cfg!(windows)
-        );
+        assert_eq!(has_term_type(Kind::Local), !cfg!(windows));
+        // Serial has the page without the type: nothing asks for one there.
+        let mut serial = new_shape(Kind::Serial);
+        serial.page = Page::Terminal;
+        let o = tab_order(&serial);
+        assert!(o.contains(&Stop::Group(Group::Bell)));
+        assert!(!o.contains(&Stop::Group(Group::TermType)));
         // In tab order: the chips, then the typed name while "Other…" is picked.
         let mut s = new_shape(Kind::Ssh);
         s.page = Page::Terminal;
@@ -7734,6 +7875,9 @@ mod tests {
             F::ProxyPort,
             F::ProxyUser,
             F::BreakMs,
+            F::PasteLine,
+            F::PasteBlock,
+            F::PastePause,
             F::TermOther,
             F::TintColour,
             F::CursorColour,
@@ -7778,6 +7922,8 @@ mod tests {
                 G::Folders,
                 G::FilesAuto,
                 G::Tint,
+                G::Bell,
+                G::PasteWait,
             ]
             .map(Stop::Group),
         )
@@ -7812,6 +7958,7 @@ mod tests {
                 C::NoAutoReconnect,
                 C::AskSignIn,
                 C::Blank,
+                C::LinesOff,
                 C::Anonymous,
             ]
             .map(Stop::Check),
@@ -7879,7 +8026,7 @@ mod tests {
         );
         assert!(!o.contains(&Stop::Group(Group::SignIn)));
         assert!(!o.contains(&Stop::Field(Field::Host)));
-        assert!(!has_terminal_page(Kind::Web) && !logs(Kind::Web));
+        assert!(!has_terminal_page(Kind::Web));
     }
 
     /// PROTO-008: a PROD web session's address change is confirmed like a host change, shown without its query.
@@ -8003,7 +8150,7 @@ mod tests {
         let start = src.find(".id(\"ed-body\")").unwrap();
         let end = start + src[start..].find("// Footer").unwrap();
         let body = &src[start..end];
-        assert!(body.contains(".track_scroll(&self.body_scroll)"));
+        assert!(src.contains("self.body_scroll.wrap_in("));
         assert_eq!(
             body.matches(".child(\n").count(),
             body.matches(".flex_none()").count(),
@@ -8526,6 +8673,57 @@ mod env_custom_ui_tests {
             !cx.update(|_, cx| ed.read(cx).tls_forget_shown(cx)),
             "never for a saved PROD session"
         );
+    }
+
+    /// TERM-109: a serial session has the page too, and its own bell is saved only when it is chosen.
+    #[gpui::test]
+    fn a_session_picks_its_own_bell(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("console", "", None, None);
+        e.kind = Kind::Serial;
+        e.serial.port = "/dev/ttyUSB0".into();
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        ed.update(cx, |e, cx| {
+            e.page = Page::Terminal;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            cx.update(|_, cx| ed.read(cx).build(cx))
+                .expect("the form is valid")
+                .terminal
+        };
+        assert!(saved(cx).is_default());
+        // TERM-104: numbers with a limit; 0 is nothing.
+        let type_in = |f: Field, text: &str, cx: &mut VisualTestContext| {
+            ed.update(cx, |e, cx| {
+                e.entity(f)
+                    .expect("shown")
+                    .clone()
+                    .update(cx, |i, cx| i.set_text(text, cx))
+            });
+        };
+        type_in(Field::PasteLine, "250", cx);
+        type_in(Field::PasteBlock, "0", cx);
+        type_in(Field::PastePause, "10001", cx);
+        let err = cx
+            .update(|_, cx| ed.read(cx).build(cx))
+            .expect_err("too long");
+        assert_eq!(err, "Pause after them (ms): at most 10000");
+        type_in(Field::PastePause, "", cx);
+        assert_eq!(
+            (saved(cx).paste_line_ms, saved(cx).paste_block),
+            (Some(250), None)
+        );
+        type_in(Field::PasteLine, "", cx);
+        focus(&ed, Stop::Group(Group::Bell), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx).bell, Some(BellMode::Off));
+        cx.simulate_keystrokes("end");
+        assert_eq!(saved(cx).bell, Some(BellMode::Sound));
+        cx.simulate_keystrokes("home");
+        assert!(saved(cx).is_default());
     }
 
     /// Issue #330: Edit session > Terminal > Background tint: Follow environment by default; None is saved in the

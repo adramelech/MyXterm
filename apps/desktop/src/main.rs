@@ -54,6 +54,7 @@ mod files_menu;
 mod files_panel;
 mod handover;
 mod held_key;
+mod help_view;
 mod host_index;
 #[cfg(test)]
 mod host_index_reference;
@@ -71,6 +72,7 @@ mod multi_input;
 #[cfg(test)]
 mod multi_input_tests;
 mod nettools_view;
+mod offline;
 mod one_time_codes;
 mod open_split;
 mod openssh_changed;
@@ -104,6 +106,7 @@ mod splits;
 mod ssh_tab;
 mod strip_fit;
 mod strip_trust;
+mod sync_disk;
 mod tab_fit;
 mod tab_look;
 mod tab_menu;
@@ -139,6 +142,12 @@ actions!(
         NextTab,
         PrevTab,
         OpenAbout,
+        /// The built-in help pages (APP-108).
+        OpenHelp,
+        OpenMyData,
+        ShowNotices,
+        TypeClipboard,
+        OwnHighlighting,
         ShowShortcuts,
         ChangeShortcuts,
         QuickConnect,
@@ -205,6 +214,7 @@ actions!(
         ShowOpenTabs,
         TabActions,
         RenameTab,
+        ToggleTitleLock,
         MoveTabLeft,
         MoveTabRight,
         OpenTunnels,
@@ -238,6 +248,8 @@ actions!(
         SaveOutput,
         SaveOutputHtml,
         SaveScreen,
+        SaveOutputAnsi,
+        SaveSelection,
         OpenSettings,
         FocusSessionFilter,
         NewFolder,
@@ -251,6 +263,9 @@ actions!(
         NextPrompt,
         CopyLastOutput,
         ToggleLineTimes,
+        ToggleWatchOnly,
+        CopyMode,
+        PickText,
         ToggleLongLines,
         ScrollLeft,
         ScrollRight,

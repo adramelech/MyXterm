@@ -101,8 +101,8 @@ name = "Status bar, notification center, non-blocking toasts"
 area = "app"
 tier = "P0"
 status = "partial"
-notes = "2026-11-29 sync: status bar and toasts shipped (CHANGELOG 'Toasts (APP-005, partial)'); no notification center yet."
-test_status = "none"
+notes = "2026-11-29 sync: status bar and toasts shipped (CHANGELOG 'Toasts (APP-005, partial)'); no notification center yet. 2026-12-26: notification center built (`apps/desktop/src/notices.rs`): the toasts and banners of the run, up to 100, keyboard only possible."
+test_status = "partial"
 source = "DES-001 R1 §2.44"
 acceptance = '''
 1. Status bar is 24 px (Compact, Comfortable) / 26 px (Spacious), has no clock, and causes 0 frames while idle (budget "Idle, 1 tab, blink off"). [all]
@@ -158,7 +158,7 @@ tier = "P0"
 status = "partial"
 test_status = "none"
 source = "DES-002 §9; PROJECT_INFO.md"
-notes = "v0.1: About tab with developer credit, links, copy version info; no licence viewer yet"
+notes = "v0.1: About tab with developer credit, links, copy version info. 0.1.6: licence viewer (help tab), the generated file of the release build inside the program"
 acceptance = '''
 1. About opens as a tool tab (on macOS the app-menu "About" item opens the tab, not a sheet) and shows name, version, build commit and date, and update status; values equal docs/PROJECT_INFO.md and build metadata (generated-value test). [all]
 2. Credit "Developed by Pavel Stegnii", e-mail and https://myxterm.org are visible text with Copy; links open only on explicit click; the credit is still shown with a policy fixture that tries to hide it. [all]
@@ -210,14 +210,18 @@ id = "APP-011"
 name = "Offline / air-gapped mode (zero network calls) and \"Where is my data?\" page"
 area = "app"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "passing"
 mobaxterm = "both"
 source = "DES-001 R2 §2h; mandate §27"
 acceptance = '''
 1. With offline mode on, an OS-level socket/DNS capture over a scripted full-feature run shows zero connections or DNS queries not initiated by an explicit user connect to a session host (ambiguity: "zero network calls" read as zero app-initiated calls; user-initiated session connections are allowed, otherwise the mode is unusable on air-gapped LANs). [all]
 2. An offline indicator is visible in the title row whenever offline mode is on; update checks, "Check for updates" and notes_url links are disabled. [all]
 3. "Where is my data?" lists config, session store, logs, keychain usage and what leaves the device; a test compares every listed path with the paths the app actually opens on that OS (REG-023); opening the page makes zero network connections. [all]
+Built 2026-12-26: Settings > Security > Offline mode (`apps/desktop/src/offline.rs`), the OFFLINE plate in the status bar beside
+PORTABLE (not in the title row), no update checks or downloads, own links copy their address; the CI zero-network run covers it.
+"Where is my data?" in the help tab (`data_page.rs`, `crates/paths/src/places.rs`), a test compares the list with the file names in the
+sources. Open: a socket capture over a full-feature run (criterion 1); certificate validity checks by Windows and macOS stay.
 Regression requirements: REG-023
 '''
 wave = 2
@@ -1473,16 +1477,17 @@ id = "SAFE-002"
 name = "Input lock / observe mode"
 area = "safety"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "UI_SPEC §5"
 acceptance = '''
-1. Cmd+Shift+R (macOS) / Ctrl+Shift+R (Win/Linux) toggles input lock on the focused pane; while locked, keystrokes, paste and dropped text send 0 bytes to the PTY/channel (byte capture at the fixture). [all]
+1. Cmd+Option+L (macOS; Cmd+Shift+R is Rename tab) / Ctrl+Shift+R (Win/Linux) toggles input lock on the focused pane; while locked, keystrokes, paste and dropped text send 0 bytes to the PTY/channel (byte capture at the fixture). [all]
 2. A LOCKED tag shows in the strip and tab while locked; output keeps rendering; selection, copy and search still work. [all]
-3. Unlock needs an explicit action and the lock survives moving or detaching the pane (ambiguity: whether unlock needs a confirmation not specified). [all]
+3. Unlock needs an explicit action and the lock survives moving or detaching the pane; it survives a reconnect too, and unlocking a PROD or ADMIN pane takes two presses. [all]
 '''
 wave = 2
+notes = "2026-12-26: closed at one place, Session::admits (crates/terminal/src/lib.rs); apps/desktop/src/watch_only.rs is the switch, the plate and the note; watch_only_tests.rs lists every way that writes to a pane and fails when the sources have a new one. The terminal's own replies and a transfer that already runs go on. Not kept over a restart of the app. Not tried by hand."
 
 # ---------- P1 ----------
 [[feature]]
@@ -1716,10 +1721,15 @@ id = "HL-001"
 name = "Graphical keyword-highlighting rules editor"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "DES-001 R2 §1.1"
+notes = "2026-12-26: 'Your own highlighting' (Settings > Terminal, command box; apps/desktop/src/own_rules.rs, myxterm_highlight Rule::own): words, phrases and patterns in seven colours, a sample line, at most 50 rules, before the built-in ones. Not there: rules per session, turning single built-in rules off, import of other programs' keyword lists."
+acceptance = '''
+1. A rule added, changed or removed shows in open terminals at once and survives a restart. [all]
+2. A pattern that can't be compiled is refused with its reason. [all]
+'''
 
 # ---------- P2 ----------
 [[feature]]
@@ -2029,11 +2039,18 @@ id = "APP-108"
 name = "Offline built-in help and documentation viewer (no network)"
 area = "app"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#5_4"
 notes = "MobaXterm -doc / Ctrl+Shift+H embedded help; Quick-connect 'Help' (26.0)."
+acceptance = '''
+1. Help > Help pages opens a tab with every page of docs/user, without a network connection; a page added there appears without a change in the code. [all] (tested)
+2. The search finds pages with all words typed, best page first, and shows the place; no hit says so and leaves what was read on screen. [all] (tested)
+3. Every link between pages leads to an existing page and heading; web links open the browser only on a click. [all] (tested)
+4. The keyboard reaches everything: search box, list, links, copy buttons, scrolling. [all] (not tried by hand)
+5. The pages exist in the languages of the interface. (not started: English only)
+'''
 
 [[feature]]
 id = "APP-109"
@@ -2108,8 +2125,8 @@ id = "TERM-104"
 name = "Paste pacing for slow devices: per-line / per-chunk delay and wait-for-echo mode"
 area = "terminal"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#4_9"
 acceptance = '''
@@ -2120,7 +2137,7 @@ acceptance = '''
 Regression requirements: REG-036
 '''
 wave = 2
-notes = "MobaXterm 'Paste delay' per session (docs §4.9, changelog 9.2). Critical for serial consoles and network gear."
+notes = "MobaXterm 'Paste delay' per session (docs §4.9, changelog 9.2). Critical for serial consoles and network gear. 2026-12-25: crates/terminal/src/paced.rs decides (no clock, no session; bytes not taken are offered again, a pause begins when the bytes left), apps/desktop/src/slow_paste.rs has the timer and the card; `[session.terminal] paste_line_ms, paste_block, paste_block_ms, paste_wait`. Echo or prompt missing for 10 s: it waits for the user, never goes on by itself. Typing is held back (a key in the middle of a line would corrupt it), Esc and Ctrl+C stop it, keys go through while a program asks something. After a stop nothing more is sent, except the closing mark of a bracketed paste. Not tried on a real console."
 
 [[feature]]
 id = "TERM-105"
@@ -2145,11 +2162,17 @@ id = "TERM-106"
 name = "Save/export scrollback or selection to file (plain, ANSI, HTML) and print"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#5_3"
-notes = "MobaXterm Ctrl+Shift+S save terminal text, Ctrl+Shift+P print (docs §5.3)."
+acceptance = '''
+1. The scrollback, the visible screen or the selection (a block too) is saved as plain text, as text with SGR colours or as HTML; the file name's extension decides the format. [all]
+2. Lines that the terminal wrapped are one line in every format; the text is what Copy gives. [all]
+3. The ANSI file played back into a terminal gives the same cells and has no escape sequence but SGR; the HTML file has no script, no link and loads nothing. [all]
+4. The file is created 0600 next to its target and renamed over it; a link at the target is replaced, never followed. [macOS, Linux]
+'''
+notes = "MobaXterm Ctrl+Shift+S save terminal text, Ctrl+Shift+P print (docs §5.3). 2026-12-25: TERM-014 had text and HTML of the scrollback and the screen; added the selection, text with SGR colours, the format by the name's extension, wrapped lines joined in HTML. The cells are copied once under one lock (bounded by the scrollback limit; a copy in parts would tear, SESSION_LOGGING_R1 Q6) and encoded line by line into the file. No printing: the HTML file prints from a browser."
 
 [[feature]]
 id = "TERM-107"
@@ -2186,8 +2209,8 @@ id = "TERM-109"
 name = "Bell handling: visual/audible/badge/notification per session, rate-limited, never steals focus"
 area = "terminal"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://blog.mobatek.net/post/mobaxterm-configuration-settings/"
 acceptance = '''
@@ -2197,18 +2220,24 @@ acceptance = '''
 Regression requirements: REG-038
 '''
 wave = 2
-notes = "MobaXterm BellSound/BellFlash INI keys (blog: configuration settings). UI_SPEC §8 lists bell 2.15 in P0 but features.toml had no row. 2026-12-25 (TERM-145): a bell in a background tab marks it (one event per wake-up, however many BELs) and can send a system notification; it never moves the focus. Still planned: a visual and an audible bell and the choice per session."
+notes = "MobaXterm BellSound/BellFlash INI keys (blog: configuration settings). UI_SPEC §8 lists bell 2.15 in P0 but features.toml had no row. 2026-12-25 (TERM-145): a bell in a background tab marks it (one event per wake-up, however many BELs) and can send a system notification; it never moves the focus. 2026-12-25 (TERM-109): Settings > Terminal > Bell: Off, Mark, Mark and flash, Mark and sound; a session's own choice in the session editor (`[session.terminal] bell`, crates/sessions/src/terminal.rs). apps/desktop/src/pane_bell.rs: one bell a second per pane, the notice is re-armed only after that, so a flood wakes nothing. The lit edge is steady, not blinking (no reduced-motion switch needed) and only drawn where the pane is shown; one sound a second for all panes. Not tried by hand: the system sound on macOS, Windows and Linux."
 
 [[feature]]
 id = "TERM-110"
 name = "Tab-title policy: session name vs remote OSC title, lock title, rate-limit title updates"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#4_11"
-notes = "MobaXterm 'Lock terminal title' (docs §4.11) and title-flood fix CVE-2021-28847 (21.0). Identity strip stays authoritative regardless of title."
+acceptance = '''
+1. Settings > Workspaces > Tab title: session name (default), the program's title, or both; without a title from the program a tab shows the session's name. [all]
+2. "Lock tab title" keeps the title shown now for one tab, whatever arrives later; again, it follows. [all]
+3. A title from the other side has no control, direction or invisible characters, at most 256 characters, and reaches the window at most four times a second, the last one always. [all]
+4. The identity strip and the tooltip show the real session whatever the title says. [all]
+'''
+notes = "MobaXterm 'Lock terminal title' (docs §4.11) and title-flood fix CVE-2021-28847 (21.0). Identity strip stays authoritative regardless of title. 2026-12-26: apps/desktop/src/pane_title.rs, TabTitle in crates/sessions/src/terminal.rs. The setting is for all sessions, not per session."
 
 [[feature]]
 id = "TERM-111"
@@ -2694,11 +2723,17 @@ id = "TOOL-103"
 name = "Local listening ports and connections view with owning process (helps tunnel conflicts)"
 area = "toolbox"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#2_3"
 notes = "MobaXterm MobaListPorts (docs §2.3); Customizer can disable it (24.3)."
+acceptance = '''
+Built 2026-12-26: Network tools > Local ports lists listening TCP and UDP ports, on request connections too, with program
+and process number; a search by port, program or number (crates/nettools/src/sockets.rs). macOS lsof, Windows netstat
+and tasklist, Linux /proc. A test finds its own port on the system it runs on.
+Open: not tried by hand on Windows and Linux; a tunnel whose port is taken doesn't lead here yet.
+'''
 
 [[feature]]
 id = "EDIT-101"
@@ -2827,9 +2862,14 @@ id = "SFTP-103"
 name = "Directory compare and synchronize with dry-run preview (one/two-way, deletes opt-in, PROD confirms host+path)"
 area = "files"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
+acceptance = '''
+Built 2026-12-26: Compare (Shift+F2) in the Commander marks what is missing or older on the other side, for the two open
+folders (crates/files/src/compare.rs); unit and window tests on macOS. Copying is F5 with its usual questions.
+Open: sub-folders, a preview of a whole synchronization, deleting what is gone, not tried by hand.
+'''
 
 [[feature]]
 id = "SFTP-104"
@@ -2889,13 +2929,16 @@ id = "TERM-117"
 name = "Keyboard copy mode (vi-style selection) and on-screen hints to pick IPs, URLs, hashes, paths (entered via Leader)"
 area = "terminal"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "passing"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
 acceptance = '''
 1. Copy mode is entered via Leader only (no Ctrl/Alt letter chord); h/j/k/l, w/b, v/V and y move, select and copy; Esc leaves copy mode without leaving the terminal. [all]
 2. While in copy mode zero bytes reach the PTY (byte capture). [all]
 3. Hints label IPs, URLs, hashes and paths on the visible screen; typing a label copies that item (ambiguity: copy vs open; narrower = copy). [all]
+Built 2026-12-26: copy mode (Ctrl+Shift+Space, free to change) and labels, `crates/terminal/src/{copy_mode,hints}.rs`,
+`apps/desktop/src/copy_view.rs`, docs/user/COPY_MODE.md. Open: the Leader key (there is none yet, so criterion 1 is met with a
+shortcut without a letter); not tried by hand on any system.
 Regression requirements: REG-040
 '''
 wave = 3
@@ -3027,17 +3070,23 @@ acceptance = '''
 4. Nothing is checked without the user's action: no timer, no background polling. [all]
 5. The last connection and its result per session are kept on this computer only, never in the session file. [all]
 '''
-notes = "2026-12-25: 1 to 4 built (crates/nettools hosts_check, reach_view.rs), unit and window tests against loopback on macOS, not tried by hand; 5 not started. No background polling (ENGINEERING_RULES §4 idle 0 %); check only on user action or on connect; metadata is local, never in shared/linked files."
+notes = "2026-12-25: 1 to 5 built (crates/nettools hosts_check, reach_view.rs; crates/sessions last.rs, last_view.rs), unit and window tests on macOS, not tried by hand; system OpenSSH, FTP, Telnet, Mosh and web sessions only say when they were opened. No background polling (ENGINEERING_RULES §4 idle 0 %); check only on user action or on connect; metadata is local, never in shared/linked files."
 
 [[feature]]
 id = "SESS-113"
 name = "Saved searches / smart folders (tag, environment, kind, text, health) in the sidebar and the box"
 area = "sessions"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "none"
 source = "iTerm2 taggable searchable profiles (iterm2.com/features.html); owner request 'how connections are organized'"
+acceptance = '''
+Built 2026-12-26: the session filter takes `field:value`, quotes and `-` (`crates/sessions/src/query.rs`), the star keeps a
+search as a button below the field (`apps/desktop/src/saved_search.rs`, docs/user/FIND_SESSIONS.md); unit and window tests
+on macOS. Open: by health (the host check's result), in the command box, tags, not tried by hand.
+'''
+
 
 [[feature]]
 id = "SESS-114"
@@ -3319,10 +3368,10 @@ id = "TERM-121"
 name = "Type clipboard as keystrokes into RDP/VNC/terminal (paced, with preview and character-set check)"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "docs/research/USER_WANTS_2026-11-30.md"
-notes = "User research 2026-11-30: Needed for iLO/iDRAC/VM consoles and RDP pre-login screens; single strong source; cheap given TERM-104 pacing"
+notes = "2026-12-26: built for RDP and VNC tabs (apps/desktop/src/type_text.rs; two speeds; a terminal has the slow paste, TERM-104), window tests on macOS, not tried against a real console. User research 2026-11-30: Needed for iLO/iDRAC/VM consoles and RDP pre-login screens; single strong source; cheap given TERM-104 pacing"
 acceptance = '''
 1. Preview shows the exact text and length; non-typeable characters are flagged. [all]
 2. Per-character pacing adjustable; cancel stops at once. [all]
@@ -3364,10 +3413,10 @@ id = "SER-103"
 name = "Serial: a disconnected tab releases the port at once"
 area = "serial"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "PR #234 review (BUG-106 follow-up, finding F10)"
-notes = "When the reader ends (device gone, remote end closed) it calls close(), but the writer thread stays in rx.recv() holding the writer half, and with it the port handle, until the session object is dropped. A Disconnected serial tab therefore keeps the COM port open; on Windows a stale handle across a USB replug is a classic cause of 'port in use'. Same before PR #234. Fix: the reader's exit path sends Out::Shutdown (crates/terminal/src/stream.rs)."
+notes = "2026-12-26: built, the stream lets go of reader, writer and control when it ends (crates/terminal/src/stream.rs, unit test with a stand-in device); not tried with a real adapter. When the reader ends (device gone, remote end closed) it calls close(), but the writer thread stays in rx.recv() holding the writer half, and with it the port handle, until the session object is dropped. A Disconnected serial tab therefore keeps the COM port open; on Windows a stale handle across a USB replug is a classic cause of 'port in use'. Same before PR #234. Fix: the reader's exit path sends Out::Shutdown (crates/terminal/src/stream.rs)."
 acceptance = '''
 1. After the reader reports a disconnect, the writer thread ends and the port handle is closed without closing the tab; reopening the same port from another tab succeeds. [all; pty pair on macOS/Linux, named-pipe stand-in on Windows]
 '''
@@ -3377,10 +3426,10 @@ id = "SER-104"
 name = "Serial line control at open: per-session DTR/RTS (default asserted) and true RTS/CTS handshake on Windows"
 area = "serial"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "PR #234 review (BUG-106 follow-up, finding F11)"
-notes = "Inherited from serialport and kept unchanged by PR #234: on Windows DTR is forced off and, without RTS/CTS, RTS too, while opening a tty on macOS/Linux raises both (PuTTY raises both on Windows), so devices that wait for DTR or draw power from the control lines stay silent on Windows only. RTS/CTS uses RTS_CONTROL_ENABLE (outbound flow control only), not RTS_CONTROL_HANDSHAKE; at 1.5 Mbaud inbound data relies on the driver's default receive buffer. Proposed: a per-session DTR/RTS setting defaulting to asserted on every OS; RTS_CONTROL_HANDSHAKE plus SetupComm with a larger receive buffer for RTS/CTS. Needs hardware checks (CDC-ACM board, FTDI, CP210x, CH340)."
+notes = "2026-12-26: built, DTR and RTS on by default on Windows too, RTS_CONTROL_HANDSHAKE with RTS/CTS, 64 KiB receive queue asked for, a session setting keeps both off (unit tests of the flags); not tried with a real adapter. Inherited from serialport and kept unchanged by PR #234: on Windows DTR is forced off and, without RTS/CTS, RTS too, while opening a tty on macOS/Linux raises both (PuTTY raises both on Windows), so devices that wait for DTR or draw power from the control lines stay silent on Windows only. RTS/CTS uses RTS_CONTROL_ENABLE (outbound flow control only), not RTS_CONTROL_HANDSHAKE; at 1.5 Mbaud inbound data relies on the driver's default receive buffer. Proposed: a per-session DTR/RTS setting defaulting to asserted on every OS; RTS_CONTROL_HANDSHAKE plus SetupComm with a larger receive buffer for RTS/CTS. Needs hardware checks (CDC-ACM board, FTDI, CP210x, CH340)."
 acceptance = '''
 1. A per-session DTR/RTS setting, default asserted, gives the same line state on macOS, Linux and Windows (checked on a virtual pair and one USB adapter per OS). [all]
 2. With RTS/CTS on Windows, RTS drops when the receive buffer fills (RTS_CONTROL_HANDSHAKE); no overruns streaming at 1.5 Mbaud on an FTDI adapter. [windows]
@@ -3692,10 +3741,18 @@ id = "SYNC-001"
 name = "Optional end-to-end encrypted sync of sessions and settings on storage the user chooses (never an account of ours)"
 area = "sync"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "Planned, no date. Key derived from a user passphrase and never stored beside the data (ADR-0008 rules apply). Off by default."
+notes = "2026-12-25 (partial): Settings > Sync, off by default: sessions, folders, environment labels and snippets through a folder the person chooses (crates/sync, ADR-0019, docs/user/SYNC.md). Encrypted with the vault file format, passphrase made by MyXterm, key in the OS keychain. Changes that move a session or weaken a guard wait. Independent reviews of the design (13 conditions met) and of the code (5 conditions met). Open: settings, workspaces, WebDAV, git, portable mode, a signing key per computer. Not verified: real cloud apps between two computers, Windows, Linux."
+acceptance = '''
+1. Off by default; nothing is written before the preview is confirmed, and a backup is made before the first merge. [all]
+2. Two computers end with the same sessions, folders, labels and snippets, whatever the order of edits and passes; a crash at any step loses and reverts nothing. [all]
+3. The files, the state file and the settings hold neither the passphrase nor the key; secrets, trust, forwards and commands never leave a computer (every field is in a table, a test fails for a new one). [all]
+4. A change of the route, a weaker guard, a loss of PROD, an easily mistaken name or a new snippet text waits for the person; an open tab keeps the place it was opened with. [all]
+5. No pass, timer or write while nothing changes. [all]
+6. Tried between two computers with iCloud Drive, OneDrive, Dropbox and Syncthing. [all]
+'''
 
 [[feature]]
 id = "XFER-104"

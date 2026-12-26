@@ -16,7 +16,7 @@ same reason a restore never turns AI agents on or off.
 ## When a backup is made
 
 - Shortly after MyXterm starts, and after changes at most every 30 minutes.
-- Before an import of sessions or environment labels, and before a restore.
+- Before an import of sessions or environment labels, before a restore, and once a day before [sync](SYNC.md) changes something.
 - When you press **Back up now**.
 
 If nothing has changed since the newest backup, no new one is made. The newest 20 stay, and one a day for 30 more days;
@@ -50,7 +50,8 @@ passwords in it, but anyone who has the file can read host names, user names, no
 works like a restore from the list. Do it only with a file you trust: a backup can hold commands and programs that MyXterm
 runs, for example an editor or a snippet.
 
-Backups with passwords, encrypted backups and sync are not available yet.
+Backups with passwords and encrypted backups are not available yet. To keep several computers the same, use
+[sync](SYNC.md).
 
 ## Sessions as a table (CSV)
 

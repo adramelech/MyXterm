@@ -1,5 +1,5 @@
-//! "Save output to file…" (TERM-014): a copy of the scrollback or the visible screen, written as plain text or as a
-//! self-contained HTML page with the colours.
+//! "Save output to file…" (TERM-014, TERM-106): a copy of the scrollback, the visible screen or the selection, written as
+//! plain text, as text with ANSI colours or as a self-contained HTML page.
 //!
 //! The copy is taken in one go under the terminal lock (a torn copy is worse than a short stall; review
 //! SESSION_LOGGING_R1 Q6): the buffers are sized before the lock is taken and only raw cells are copied under it,
@@ -30,6 +30,85 @@ pub enum Scope {
     Scrollback,
     /// The rows the pane shows now (scrolled back or live).
     Screen,
+    /// The selected cells; nothing without a selection.
+    Selection,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Format {
+    Text,
+    /// Text with SGR colour codes: `cat` and `less -R` show it as the terminal did.
+    Ansi,
+    Html,
+}
+
+impl Format {
+    /// The file extensions of the format, the usual one first.
+    pub fn extensions(self) -> &'static [&'static str] {
+        match self {
+            Format::Text => &["txt", "log"],
+            Format::Ansi => &["ansi", "ans"],
+            Format::Html => &["html", "htm"],
+        }
+    }
+
+    pub fn of_extension(ext: &str) -> Option<Format> {
+        [Format::Text, Format::Ansi, Format::Html]
+            .into_iter()
+            .find(|f| f.extensions().iter().any(|x| ext.eq_ignore_ascii_case(x)))
+    }
+}
+
+/// The cells of one grid row that are copied.
+pub(crate) struct Piece {
+    pub row: i32,
+    pub from: usize,
+    /// The first column that isn't.
+    pub to: usize,
+    /// The next piece goes on in the same line.
+    pub joined: bool,
+}
+
+/// The rows from `top` to `bottom`, whole.
+pub(crate) fn whole<T>(t: &Term<T>, top: i32, bottom: i32) -> Vec<Piece> {
+    let cols = t.columns();
+    (top..=bottom)
+        .map(|row| Piece {
+            row,
+            from: 0,
+            to: cols,
+            joined: wraps(t, row),
+        })
+        .collect()
+}
+
+fn wraps<T>(t: &Term<T>, row: i32) -> bool {
+    let last = t.last_column();
+    t.grid()[Line(row)][last].flags.contains(Flags::WRAPLINE)
+}
+
+/// The selection as Copy takes it.
+fn selected<T>(t: &Term<T>) -> Vec<Piece> {
+    let Some(r) = t.selection.as_ref().and_then(|s| s.to_range(t)) else {
+        return Vec::new();
+    };
+    let (first, last) = (r.start.line.0, r.end.line.0);
+    (first.max(t.topmost_line().0)..=last.min(t.bottommost_line().0))
+        .map(|row| Piece {
+            row,
+            from: if r.is_block || row == first {
+                r.start.column.0
+            } else {
+                0
+            },
+            to: if r.is_block || row == last {
+                (r.end.column.0 + 1).min(t.columns())
+            } else {
+                t.columns()
+            },
+            joined: !r.is_block && row != last && wraps(t, row),
+        })
+        .collect()
 }
 
 /// Largest HTML file written; a bigger one is refused with a message (text has no such limit).
@@ -53,6 +132,13 @@ pub struct Span {
     pub bold: bool,
     pub italic: bool,
     pub underline: bool,
+}
+
+impl Span {
+    fn same_style(&self, o: &Span) -> bool {
+        let style = |s: &Span| (s.fg, s.bg, s.bold, s.italic, s.underline);
+        style(self) == style(o)
+    }
 }
 
 /// One grid row of a capture.
@@ -80,51 +166,56 @@ pub fn capture<T>(term: &FairMutex<Term<T>>, scope: Scope, palette: &Palette) ->
     capture_view(term, scope, palette, |_| None)
 }
 
-/// [`capture`] where the screen shows other rows than the grid's own window: `view` names the first and the last one.
+/// [`capture`] where the screen or the selection is made of other cells than the grid's own: `view` names them.
 pub(crate) fn capture_view<T>(
     term: &FairMutex<Term<T>>,
     scope: Scope,
     palette: &Palette,
-    view: impl FnOnce(&mut Term<T>) -> Option<(i32, i32)>,
+    view: impl FnOnce(&mut Term<T>) -> Option<Vec<Piece>>,
 ) -> Capture {
     let (rows_hint, cols_hint) = {
         let t = term.lock();
         let rows = match scope {
             Scope::Scrollback => t.grid().history_size() + t.screen_lines(),
-            Scope::Screen => t.screen_lines(),
+            Scope::Screen | Scope::Selection => t.screen_lines(),
         };
         (rows, t.columns())
     };
     // Room for some output arriving between the two locks; more simply grows the vectors.
     let mut cells: Vec<RawCell> = Vec::with_capacity((rows_hint + 64) * cols_hint);
-    let mut wraps: Vec<bool> = Vec::with_capacity(rows_hint + 64);
+    // Where each piece ends in `cells`, and whether the next one goes on in its line.
+    let mut ends: Vec<(usize, bool)> = Vec::with_capacity(rows_hint + 64);
     let mut zero_width: Vec<(usize, char)> = Vec::new();
-    let (colors, alt_screen, cols): (Colors, bool, usize);
+    let (colors, alt_screen): (Colors, bool);
     {
         let mut t = term.lock();
-        let shown = (scope == Scope::Screen).then(|| view(&mut t)).flatten();
+        let shown = (scope != Scope::Scrollback).then(|| view(&mut t)).flatten();
         colors = *t.colors();
         alt_screen = t.mode().contains(TermMode::ALT_SCREEN);
-        cols = t.columns();
         let screen = i32::try_from(t.screen_lines()).unwrap_or(i32::MAX);
-        let (top, bottom) = match (scope, shown) {
-            (Scope::Scrollback, _) => (
-                -i32::try_from(t.grid().history_size()).unwrap_or(i32::MAX),
-                screen - 1,
-            ),
-            (Scope::Screen, Some(rows)) => rows,
+        let pieces = match (scope, shown) {
+            (Scope::Scrollback, _) => {
+                let history = i32::try_from(t.grid().history_size()).unwrap_or(i32::MAX);
+                whole(&t, -history, screen - 1)
+            }
+            (_, Some(pieces)) => pieces,
+            (Scope::Selection, None) => selected(&t),
             (Scope::Screen, None) => {
                 // Never past the history (see feed::clamp_display_offset; sessions without our feeder aren't clamped
                 // until their next frame).
                 let off = t.grid().display_offset().min(t.grid().history_size());
                 let off = i32::try_from(off).unwrap_or(0);
-                (-off, screen - 1 - off)
+                whole(&t, -off, screen - 1 - off)
             }
         };
         let grid = t.grid();
-        for line in top..=bottom {
-            let row = &grid[Line(line)];
-            for col in 0..cols {
+        for p in &pieces {
+            let row = &grid[Line(p.row)];
+            // A piece that begins in the second half of a wide character has the whole of it, as Copy does.
+            let half = p.from > 0
+                && p.from < p.to
+                && row[Column(p.from)].flags.contains(Flags::WIDE_CHAR_SPACER);
+            for col in p.from - usize::from(half)..p.to {
                 let cell = &row[Column(col)];
                 if let Some(z) = cell.zerowidth() {
                     // Command-mark sentinels (OSC 133) ride on cells as zero-width extras: never saved.
@@ -139,24 +230,24 @@ pub(crate) fn capture_view<T>(
                     flags: cell.flags,
                 });
             }
-            wraps.push(cols > 0 && row[Column(cols - 1)].flags.contains(Flags::WRAPLINE));
+            ends.push((cells.len(), p.joined));
         }
     }
     let mut out = Capture {
-        rows: Vec::with_capacity(wraps.len()),
+        rows: Vec::with_capacity(ends.len()),
         alt_screen,
         foreground: palette.foreground,
         background: palette.background,
     };
     let mut z = zero_width.iter().peekable();
-    for (r, wrapped) in wraps.iter().enumerate() {
+    let mut from = 0;
+    for (end, wrapped) in ends {
         let mut row = Row {
-            text: String::with_capacity(cols),
+            text: String::with_capacity(end - from),
             spans: Vec::new(),
-            wrapped: *wrapped,
+            wrapped,
         };
-        for (i, cell) in cells[r * cols..(r + 1) * cols].iter().enumerate() {
-            let idx = r * cols + i;
+        for (idx, cell) in (from..end).zip(&cells[from..end]) {
             if cell
                 .flags
                 .intersects(Flags::WIDE_CHAR_SPACER | Flags::LEADING_WIDE_CHAR_SPACER)
@@ -195,16 +286,12 @@ pub(crate) fn capture_view<T>(
                 underline: cell.flags.intersects(Flags::ALL_UNDERLINES),
             };
             match row.spans.last_mut() {
-                Some(last)
-                    if (last.fg, last.bg, last.bold, last.italic, last.underline)
-                        == (span.fg, span.bg, span.bold, span.italic, span.underline) =>
-                {
-                    last.len += span.len
-                }
+                Some(last) if last.same_style(&span) => last.len += span.len,
                 _ => row.spans.push(span),
             }
         }
         out.rows.push(row);
+        from = end;
     }
     out
 }
@@ -255,20 +342,107 @@ impl Capture {
         lines.into_iter()
     }
 
-    /// Writes the plain text (`\n` line ends). Returns the number of lines.
-    pub fn write_text(&self, w: &mut impl Write) -> io::Result<usize> {
-        let mut n = 0;
-        for l in self.text_lines() {
-            w.write_all(l.as_bytes())?;
-            w.write_all(b"\n")?;
-            n += 1;
+    /// Hands the same lines to `f` one by one, each as its styled pieces. Returns their number. Only the longest line
+    /// is held.
+    fn each_line<'a>(
+        &'a self,
+        mut f: impl FnMut(&[(&'a str, &'a Span)]) -> io::Result<()>,
+    ) -> io::Result<usize> {
+        let (mut lines, mut empty) = (0, 0);
+        let mut line: Vec<(&str, &Span)> = Vec::new();
+        for (i, row) in self.rows.iter().enumerate() {
+            let mut rest = row.text.as_str();
+            for s in &row.spans {
+                let (piece, after) = rest.split_at_checked(s.len).unwrap_or((rest, ""));
+                line.push((piece, s));
+                rest = after;
+            }
+            if row.wrapped && i + 1 < self.rows.len() {
+                continue;
+            }
+            while let Some((piece, _)) = line.last_mut() {
+                *piece = piece.trim_end_matches(' ');
+                if !piece.is_empty() {
+                    break;
+                }
+                line.pop();
+            }
+            if line.is_empty() {
+                // Told only when another line follows.
+                empty += 1;
+                continue;
+            }
+            for _ in 0..std::mem::take(&mut empty) {
+                f(&[])?;
+                lines += 1;
+            }
+            f(&line)?;
+            lines += 1;
+            line.clear();
         }
-        Ok(n)
+        Ok(lines)
     }
 
-    /// Writes a self-contained HTML page: one `<pre>` row per grid row (soft wraps are not joined), colours and
-    /// bold/italic/underline as inline styles. `title` is escaped. Refuses output larger than [`MAX_HTML_BYTES`].
-    /// Returns the number of rows.
+    /// Writes `format`; `title` is only for HTML. Returns the number of lines.
+    pub fn write(&self, format: Format, title: &str, w: &mut impl Write) -> io::Result<usize> {
+        match format {
+            Format::Text => self.write_text(w),
+            Format::Ansi => self.write_ansi(w),
+            Format::Html => self.write_html(title, w),
+        }
+    }
+
+    /// Writes the plain text (`\n` line ends). Returns the number of lines.
+    pub fn write_text(&self, w: &mut impl Write) -> io::Result<usize> {
+        self.each_line(|line| {
+            for (piece, _) in line {
+                w.write_all(piece.as_bytes())?;
+            }
+            w.write_all(b"\n")
+        })
+    }
+
+    /// Writes the text with SGR codes: 24-bit colours, bold, italic and underline, and no other escape sequence. Text
+    /// in the terminal's own colours carries none, so it takes those of the terminal it is shown in. Every line stands
+    /// alone (`head`, `grep` and a pager can cut anywhere). Returns the number of lines.
+    pub fn write_ansi(&self, w: &mut impl Write) -> io::Result<usize> {
+        self.each_line(|line| {
+            let mut styled = false;
+            let mut last: Option<&Span> = None;
+            for (piece, s) in line {
+                // The same style goes on in the next row of a wrapped line.
+                if last.replace(s).is_some_and(|l| l.same_style(s)) {
+                    w.write_all(piece.as_bytes())?;
+                    continue;
+                }
+                if std::mem::replace(&mut styled, !self.is_plain(s)) {
+                    w.write_all(b"\x1b[0m")?;
+                }
+                for (on, code) in [(s.bold, 1), (s.italic, 3), (s.underline, 4)] {
+                    if on {
+                        write!(w, "\x1b[{code}m")?;
+                    }
+                }
+                let fg = (s.fg != self.foreground).then_some(s.fg);
+                for (ground, colour) in [(38, fg), (48, s.bg)] {
+                    if let Some(c) = colour {
+                        let (r, g, b) = ((c >> 16) & 0xff, (c >> 8) & 0xff, c & 0xff);
+                        write!(w, "\x1b[{ground};2;{r};{g};{b}m")?;
+                    }
+                }
+                w.write_all(piece.as_bytes())?;
+            }
+            w.write_all(if styled { b"\x1b[0m\n" } else { b"\n" })
+        })
+    }
+
+    /// Drawn in the terminal's own colours without any style.
+    fn is_plain(&self, s: &Span) -> bool {
+        s.fg == self.foreground && s.bg.is_none() && !(s.bold || s.italic || s.underline)
+    }
+
+    /// Writes a self-contained HTML page: colours and bold/italic/underline as inline styles. `title` is escaped.
+    /// Refuses output larger than [`MAX_HTML_BYTES`]. Returns the number of lines.
     pub fn write_html(&self, title: &str, w: &mut impl Write) -> io::Result<usize> {
         self.write_html_capped(title, w, MAX_HTML_BYTES)
     }
@@ -278,10 +452,6 @@ impl Capture {
             inner: w,
             written: 0,
         };
-        let mut rows = self.rows.len();
-        while rows > 0 && self.rows[rows - 1].text.trim_end_matches(' ').is_empty() {
-            rows -= 1;
-        }
         write!(
             w,
             "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n\
@@ -298,25 +468,9 @@ impl Capture {
             bg = hex(self.background),
             fg = hex(self.foreground)
         )?;
-        for r in &self.rows[..rows] {
-            let text = r.text.trim_end_matches(' ');
-            let mut at = 0;
-            for s in &r.spans {
-                if at >= text.len() {
-                    break;
-                }
-                let mut end = (at + s.len).min(text.len());
-                while !text.is_char_boundary(end) {
-                    end += 1;
-                }
-                let piece = &text[at..end];
-                at = end;
-                let plain = s.fg == self.foreground
-                    && s.bg.is_none()
-                    && !s.bold
-                    && !s.italic
-                    && !s.underline;
-                if plain {
+        let lines = self.each_line(|line| {
+            for (piece, s) in line {
+                if self.is_plain(s) {
                     escape(&mut w, piece)?;
                     continue;
                 }
@@ -347,9 +501,10 @@ impl Capture {
                     cap.div_ceil(1024 * 1024)
                 )));
             }
-        }
+            Ok(())
+        })?;
         w.write_all(b"</pre>\n</body>\n</html>\n")?;
-        Ok(rows)
+        Ok(lines)
     }
 }
 
@@ -511,6 +666,90 @@ mod tests {
             c.write_html("t", &mut html).expect("html");
             let html = String::from_utf8(html).expect("utf8");
             assert!(!html.chars().any(crate::marks::is_sentinel));
+        }
+    }
+
+    fn saved(c: &Capture, f: Format) -> String {
+        let mut v = Vec::new();
+        c.write(f, "t", &mut v).expect("write");
+        String::from_utf8(v).expect("utf8")
+    }
+
+    /// Played back into a terminal, the file gives the same cells: text, colours and styles.
+    #[test]
+    fn ansi_plays_back_as_it_was() {
+        let feed = "plain\r\n\x1b[1;31mred\x1b[0m and \x1b[3;4;38;5;208;48;2;1;2;3mmore\x1b[0m\r\n\r\n\
+                    \x1b[7ma very long line in reverse\x1b[27m end\r\n\u{4e16}\u{754c} e\u{301}\r\n";
+        let palette = Palette::default();
+        let c = capture(&term(16, 9, feed.as_bytes()), Scope::Scrollback, &palette);
+        let file = saved(&c, Format::Ansi);
+        assert!(file.starts_with("plain\n\x1b[1m\x1b[38;2;"), "{file:?}");
+        assert!(
+            file.contains("line in reverse\x1b[0m end\n"),
+            "joined: {file:?}"
+        );
+        assert_eq!(file.matches('\n').count(), 5);
+        let again = term(16, 9, file.replace('\n', "\r\n").as_bytes());
+        assert_eq!(capture(&again, Scope::Scrollback, &palette).rows, c.rows);
+        // Nothing in the file but colours: every sequence is an SGR one.
+        for seq in file.split('\x1b').skip(1) {
+            let end = seq.find(|c: char| !matches!(c, '[' | ';' | '0'..='9'));
+            assert_eq!(&seq[end.expect("end")..][..1], "m", "{seq:?}");
+        }
+    }
+
+    #[test]
+    fn wrapped_lines_are_one_line_in_every_format() {
+        let c = capture(
+            &term(10, 6, b"0123456789\x1b[32mabcdefghijkl\x1b[0m\r\nend\r\n"),
+            Scope::Scrollback,
+            &Palette::default(),
+        );
+        assert_eq!(saved(&c, Format::Text), "0123456789abcdefghijkl\nend\n");
+        let html = saved(&c, Format::Html);
+        assert!(
+            html.contains("abcdefghijkl</span>\nend\n</pre>")
+                || html.contains("kl</span>\nend\n</pre>"),
+            "{html}"
+        );
+        assert!(!html.contains("0123456789\n"));
+        assert_eq!(saved(&c, Format::Ansi).matches('\n').count(), 2);
+    }
+
+    /// The selection is saved as Copy gives it.
+    #[test]
+    fn a_selection_is_saved_as_it_is_copied() {
+        use alacritty_terminal::index::{Point, Side};
+        use alacritty_terminal::selection::{Selection, SelectionType};
+        let t = term(
+            10,
+            6,
+            "one two\r\n0123456789wrapped\r\n\u{4e16}\u{754c}xy\r\n".as_bytes(),
+        );
+        assert!(
+            capture(&t, Scope::Selection, &Palette::default())
+                .rows
+                .is_empty()
+        );
+        for (ty, from, to) in [
+            (SelectionType::Simple, (0, 4), (2, 2)),
+            (SelectionType::Simple, (1, 3), (1, 5)),
+            (SelectionType::Lines, (1, 3), (3, 0)),
+            (SelectionType::Block, (0, 1), (3, 4)),
+        ] {
+            let mut s = Selection::new(ty, Point::new(Line(from.0), Column(from.1)), Side::Left);
+            s.update(Point::new(Line(to.0), Column(to.1)), Side::Right);
+            let mut term = t.lock();
+            term.selection = Some(s);
+            let copied = term.selection_to_string().expect("text");
+            drop(term);
+            let c = capture(&t, Scope::Selection, &Palette::default());
+            let lines: Vec<&str> = copied
+                .trim_end_matches('\n')
+                .lines()
+                .map(str::trim_end)
+                .collect();
+            assert_eq!(text(&c).lines().collect::<Vec<_>>(), lines, "{ty:?}");
         }
     }
 

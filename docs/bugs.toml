@@ -6212,3 +6212,17 @@ status = "fixed"
 # Fix: the tab remembers what it couldn't remove (64 at most, exact names with a random tag) and its next connection removes it:
 # only regular files with the batch's names, owner and size; anything else in the folder stays, and the folder with it. Not as root.
 notes = "Tests: myxterm-files what_couldnt_be_removed_goes_with_the_next_connection. Not covered: MyXterm closed before the tab connected again."
+
+[[bug]]
+id = "BUG-249"
+title = "Reconnect in an open Remote Desktop tab used the session's old settings after it was edited"
+source = "Hands-on test on Windows (build 8e79fc2a, 2026-12-26): shared folder changed to 'allow changes', Reconnect in the same tab still shared it read-only"
+report_date = "2026-12-26"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: an edited session reached an open RDP tab only with its environment; VNC, files and web tabs took all of it.
+# Fix: the tab keeps the edited session until its attempt is over and then takes it over; a password typed for another computer or
+# user is wiped, changed folders ask for consent again.
+notes = "Test: rdp_view reconnect_uses_the_edited_session. Not covered: tried by hand on Windows."

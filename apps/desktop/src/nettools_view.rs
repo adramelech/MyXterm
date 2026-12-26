@@ -1,5 +1,5 @@
 //! Network tools tab (TOOL-001): ping, TCP port check, DNS lookup, traceroute and Wake-on-LAN, run from this
-//! computer through `myxterm-nettools`.
+//! computer through `myxterm-nettools`; and which program holds which of its ports (TOOL-103).
 //!
 //! Nothing runs until the user presses Run (or ↩). Each run lives on its own worker thread; this view only receives
 //! its events, so the UI never waits on the network. Every tool keeps its own last result, and switching tools never
@@ -17,7 +17,7 @@ use gpui::{
 };
 use myxterm_l10n::{tr, trn};
 use myxterm_nettools::{
-    self as nt, Event, Hop, Outcome, PingEvent, PingOptions, PingSummary, PortState, Run,
+    self as nt, Event, Hop, Outcome, PingEvent, PingOptions, PingSummary, PortState, Run, Socket,
 };
 
 /// Most result rows kept per tool (the engine already bounds every tool below this).
@@ -32,11 +32,12 @@ enum Tool {
     Dns,
     Trace,
     Wol,
+    Sockets,
 }
 
 /// Each tool: its name (a function, so it is looked up in the language shown when it is drawn) and its icon.
 type ToolName = fn() -> &'static str;
-const TOOLS: [(Tool, ToolName, &str); 5] = [
+const TOOLS: [(Tool, ToolName, &str); 6] = [
     (Tool::Ping, || tr!(ctx = "network tool", "Ping"), "clock"),
     (
         Tool::Ports,
@@ -53,6 +54,11 @@ const TOOLS: [(Tool, ToolName, &str); 5] = [
         Tool::Wol,
         || tr!(ctx = "network tool", "Wake-on-LAN"),
         "bolt",
+    ),
+    (
+        Tool::Sockets,
+        || tr!(ctx = "network tool", "Local ports"),
+        "list",
     ),
 ];
 
@@ -87,6 +93,7 @@ enum Row {
     Timing(f64),
     Hop(Hop),
     Wol(String),
+    Socket(Socket),
 }
 
 #[derive(Default)]
@@ -120,12 +127,15 @@ pub struct NettoolsView {
     /// The page's scroll position and scrollbar (BUG-110).
     pub(crate) scroll: crate::page_scroll::PageScroll,
     tool: Tool,
-    states: [ToolState; 5],
+    states: [ToolState; 6],
     target: Entity<TextInput>,
     count: Entity<TextInput>,
     ports: Entity<TextInput>,
     mac: Entity<TextInput>,
     broadcast: Entity<TextInput>,
+    /// Which of this computer's ports to list: a port, a program or nothing.
+    holder: Entity<TextInput>,
+    connections: bool,
     resolve_names: bool,
     /// The selected session's host, offered as a one-click target when it isn't the current one.
     suggestion: Option<String>,
@@ -176,6 +186,8 @@ impl NettoolsView {
             ports: field(tr!("e.g. 22,80,443,3389,8000-8010"), "22,80,443", 200, cx),
             mac: field(tr!("e.g. 00:11:22:33:44:55 or 0011.2233.4455"), "", 32, cx),
             broadcast: field("255.255.255.255", "", 15, cx),
+            holder: field(tr!("a port or a program, or empty for all"), "", 64, cx),
+            connections: false,
             resolve_names: false,
             suggestion: None,
             error: None,
@@ -199,10 +211,10 @@ impl NettoolsView {
         self.tool = tool;
         self.error = None;
         self.copied = false;
-        let field = if tool == Tool::Wol {
-            &self.mac
-        } else {
-            &self.target
+        let field = match tool {
+            Tool::Wol => &self.mac,
+            Tool::Sockets => &self.holder,
+            Tool::Ping | Tool::Ports | Tool::Dns | Tool::Trace => &self.target,
         };
         window.focus(&field.focus_handle(cx), cx);
         cx.notify();
@@ -243,6 +255,7 @@ impl NettoolsView {
             Tool::Dns => nt::dns_lookup(&target, notify),
             Tool::Trace => nt::traceroute(&target, self.resolve_names, notify),
             Tool::Wol => nt::wake_on_lan(&text(&self.mac, cx), &text(&self.broadcast, cx), notify),
+            Tool::Sockets => nt::list_sockets(&text(&self.holder, cx), self.connections, notify),
         };
         match started {
             Err(e) => self.error = Some(e),
@@ -264,6 +277,29 @@ impl NettoolsView {
             }
         }
         cx.notify();
+    }
+
+    /// The list of ports as a run on another computer would fill it.
+    #[cfg(all(test, target_os = "macos"))]
+    pub(crate) fn show_ports_for_test(&mut self, cx: &mut Context<Self>) {
+        self.tool = Tool::Sockets;
+        let s = |port, addr: &str, program: &str| Socket {
+            port,
+            proto: nt::sockets::Proto::Tcp,
+            addr: addr.parse().expect("address"),
+            remote: None,
+            pid: Some(4120),
+            program: Some(program.into()),
+        };
+        let list = vec![
+            s(22, "0.0.0.0", "sshd"),
+            s(5432, "127.0.0.1", "postgres"),
+            s(8080, "::", "a-program-with-a-very-long-name-indeed.exe"),
+            s(9443, "192.0.2.17", "nginx"),
+        ];
+        self.handle(Tool::Sockets, Event::Started("lsof -nP".into()), cx);
+        self.handle(Tool::Sockets, Event::Sockets { list, cut: false }, cx);
+        self.handle(Tool::Sockets, Event::Finished(Outcome::Done), cx);
     }
 
     fn stop(&mut self, cx: &mut Context<Self>) {
@@ -320,6 +356,22 @@ impl NettoolsView {
                 st.push(Row::Timing(a.elapsed_ms));
             }
             Event::Hop(h) => st.push(Row::Hop(h)),
+            Event::Sockets { list, cut } => {
+                // Windows names nearly all of them; the other two only this user's.
+                let unnamed = cfg!(target_os = "macos") || list.iter().any(|s| s.program.is_none());
+                if list.is_empty() {
+                    st.push(Row::Note(tr!("Nothing found.").into()));
+                }
+                for s in list {
+                    st.push(Row::Socket(s));
+                }
+                st.truncated |= cut;
+                if unnamed && !cfg!(windows) {
+                    st.push(Row::Note(
+                        tr!("Programs of other users are missing or have no name here: only an administrator sees them.").into(),
+                    ));
+                }
+            }
             Event::WolSent { mac, to, copies } => st.push(Row::Wol(trn!(
                 n = copies,
                 one = "Sent {n} magic packet for {mac} to {to}. The computer should wake within a few seconds if Wake-on-LAN is enabled on it.",
@@ -407,7 +459,7 @@ impl NettoolsView {
             .flex()
             .flex_col()
             .gap_2();
-        if self.tool != Tool::Wol {
+        if !matches!(self.tool, Tool::Wol | Tool::Sockets) {
             d = d.child(row(
                 tr!(ctx = "network tools form", "Target"),
                 self.target.clone().into_any_element(),
@@ -480,27 +532,11 @@ impl NettoolsView {
                         .flex_col()
                         .gap_1()
                         .child(
-                            div()
-                                .id("nt-resolve")
-                                .flex()
-                                .items_center()
-                                .gap_2()
-                                .cursor_pointer()
+                            check_box("nt-resolve", on)
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     this.resolve_names = !this.resolve_names;
                                     cx.notify();
                                 }))
-                                .child(
-                                    div()
-                                        .size(px(16.0))
-                                        .flex()
-                                        .items_center()
-                                        .justify_center()
-                                        .rounded(px(4.0))
-                                        .border_1()
-                                        .border_color(c(if on { color::ACCENT } else { color::CONTROL_BORDER }))
-                                        .when(on, |d| d.bg(c(color::ACCENT)).child(icon("check", 12.0, color::ON_FILL))),
-                                )
                                 .child(tr!("Resolve hop names (slower)")),
                         )
                         .child(caption(tr!("Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's traceroute.")))
@@ -520,6 +556,32 @@ impl NettoolsView {
                     .child(row(
                         "",
                         caption(tr!("Sends 3 magic packets to UDP port 9. Reaches the local network (or a directed broadcast such as 192.0.2.255 that your router forwards)."))
+                            .into_any_element(),
+                    ));
+            }
+            Tool::Sockets => {
+                d = d
+                    .child(row(
+                        tr!(ctx = "network tools form", "Find"),
+                        self.holder.clone().into_any_element(),
+                    ))
+                    .child(row(
+                        "",
+                        div()
+                            .flex()
+                            .flex_col()
+                            .gap_1()
+                            .child(
+                                check_box("nt-connections", self.connections)
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.connections = !this.connections;
+                                        cx.notify();
+                                    }))
+                                    .child(tr!("Show open connections too")),
+                            )
+                            .child(caption(tr!(
+                                "Which program on this computer holds which port. Nothing is sent to the network."
+                            )))
                             .into_any_element(),
                     ));
             }
@@ -825,7 +887,83 @@ impl NettoolsView {
                 .text_color(c(color::OK))
                 .child(text.clone())
                 .into_any_element(),
+            Row::Socket(s) => line()
+                .child(cell(80.0, socket_port(s), color::TEXT))
+                .child(
+                    div()
+                        .w(px(230.0))
+                        .flex_none()
+                        .truncate()
+                        .child(s.program.clone().unwrap_or_else(|| "?".into())),
+                )
+                .child(cell(
+                    64.0,
+                    s.pid.map_or_else(String::new, |p| p.to_string()),
+                    color::TEXT_TERTIARY,
+                ))
+                .child(
+                    div()
+                        .min_w_0()
+                        .truncate()
+                        .text_color(c(if s.remote.is_none() && s.addr.is_unspecified() {
+                            color::WARN
+                        } else {
+                            color::TEXT_SECONDARY
+                        }))
+                        .child(socket_where(s)),
+                )
+                .into_any_element(),
         }
+    }
+}
+
+/// A check box with its label to come.
+fn check_box(id: &'static str, on: bool) -> gpui::Stateful<gpui::Div> {
+    crate::workspace::focusable_flat(div().id(id))
+        .flex()
+        .items_center()
+        .gap_2()
+        .cursor_pointer()
+        .child(
+            div()
+                .size(px(16.0))
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(px(4.0))
+                .border_1()
+                .border_color(c(if on {
+                    color::ACCENT
+                } else {
+                    color::CONTROL_BORDER
+                }))
+                .when(on, |d| {
+                    d.bg(c(color::ACCENT))
+                        .child(icon("check", 12.0, color::ON_FILL))
+                }),
+        )
+}
+
+fn socket_port(s: &Socket) -> String {
+    format!("{}/{}", s.port, s.proto.name())
+}
+
+/// Who can reach a listening port, or whom a connection leads to.
+fn socket_where(s: &Socket) -> String {
+    let ip = |a: std::net::IpAddr| match a {
+        std::net::IpAddr::V4(a) => a.to_string(),
+        std::net::IpAddr::V6(a) => format!("[{a}]"),
+    };
+    match s.remote {
+        Some((a, p)) => format!("\u{2192} {}:{p}", ip(a)),
+        None if s.addr.is_unspecified() => {
+            let v = if s.addr.is_ipv4() { "IPv4" } else { "IPv6" };
+            tr!("open on every address ({v})", v = v)
+        }
+        None if s.addr.is_loopback() => {
+            tr!("this computer only ({ip})", ip = ip(s.addr))
+        }
+        None => tr!("on {ip}", ip = ip(s.addr)),
     }
 }
 
@@ -927,6 +1065,13 @@ fn row_text(row: &Row) -> String {
             hop_rtts(h)
         ),
         Row::Wol(t) => t.clone(),
+        Row::Socket(s) => format!(
+            "{:<10} {:<24} {:<8} {}",
+            socket_port(s),
+            s.program.as_deref().unwrap_or("?"),
+            s.pid.map_or_else(String::new, |p| p.to_string()),
+            socket_where(s)
+        ),
     }
 }
 
@@ -1092,6 +1237,36 @@ mod tests {
             note: None,
         };
         assert!(row_text(&Row::Hop(hop)).contains("* no answer"));
+    }
+
+    #[test]
+    fn a_port_says_who_can_reach_it() {
+        let s = |addr: &str, remote: Option<&str>| Socket {
+            port: 8080,
+            proto: nt::sockets::Proto::Tcp,
+            addr: addr.parse().expect("address"),
+            remote: remote.map(|r| (r.parse().expect("address"), 443)),
+            pid: Some(42),
+            program: Some("java".into()),
+        };
+        let said = |s: Socket| row_text(&Row::Socket(s));
+        let words = |t: String| t.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert_eq!(
+            words(said(s("0.0.0.0", None))),
+            "8080/tcp java 42 open on every address (IPv4)"
+        );
+        assert_eq!(
+            words(said(s("::1", None))),
+            "8080/tcp java 42 this computer only ([::1])"
+        );
+        assert_eq!(
+            words(said(s("192.0.2.1", None))),
+            "8080/tcp java 42 on 192.0.2.1"
+        );
+        assert_eq!(
+            words(said(s("192.0.2.1", Some("2001:db8::1")))),
+            "8080/tcp java 42 \u{2192} [2001:db8::1]:443"
+        );
     }
 
     #[test]

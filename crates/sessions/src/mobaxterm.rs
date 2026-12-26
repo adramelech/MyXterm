@@ -645,6 +645,7 @@ fn serial_options(fields: &[&str]) -> Result<SerialOptions, String> {
             _ => return Err("DSR/DTR flow control can't be set in MyXterm".into()),
         },
         break_ms: None,
+        lines_off: false,
     })
 }
 

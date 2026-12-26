@@ -466,6 +466,13 @@ impl SecureInput {
         self.take_with(cx, |s| Zeroizing::new(String::from(s)))
     }
 
+    #[cfg(test)]
+    pub(crate) fn set_for_test(&mut self, text: &str, cx: &mut Context<Self>) {
+        self.buf.clear();
+        self.buf.insert(text);
+        cx.notify();
+    }
+
     /// Wipes the field (a closed or cancelled form).
     pub fn clear(&mut self, cx: &mut Context<Self>) {
         self.buf.clear();

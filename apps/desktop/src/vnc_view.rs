@@ -740,6 +740,16 @@ impl VncView {
         }
     }
 
+    /// For the list of last connections (SESS-112).
+    pub(crate) fn link_now(&self) -> crate::workspace::last_view::LinkNow {
+        use crate::workspace::last_view::LinkNow;
+        match self.phase {
+            Phase::Connected => LinkNow::Up,
+            Phase::Ended { .. } => LinkNow::Broken,
+            _ => LinkNow::Quiet,
+        }
+    }
+
     /// Whether a helper runs for this tab (every state that holds one: closing asks first).
     pub fn is_live(&self) -> bool {
         self.session.is_some() && !matches!(self.phase, Phase::Start | Phase::Ended { .. })
@@ -2354,6 +2364,21 @@ impl VncView {
             let out = self.keyboard.modifiers_changed(mods(&ev.modifiers));
             self.send(&out);
         }
+    }
+
+    /// "Type the clipboard" may send keys here now (never to a view-only tab).
+    pub(crate) fn can_type(&self) -> bool {
+        self.input_on()
+    }
+
+    /// One character as key presses, whoever has the keyboard. False: not sent.
+    pub(crate) fn type_char(&mut self, ch: char) -> bool {
+        let ok = self.can_type();
+        if ok {
+            let out = self.keyboard.typed(ch);
+            self.send(&out);
+        }
+        ok
     }
 
     fn takes_text(&self) -> bool {

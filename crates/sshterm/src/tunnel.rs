@@ -107,6 +107,8 @@ struct Run {
     state: Arc<Mutex<State>>,
     /// Became PROD while running (code review S1): no automatic attempt from now on.
     prod: Arc<AtomicBool>,
+    /// Its session leads to another place now: the same (SYNC-001).
+    moved: Arc<AtomicBool>,
     task: JoinHandle<()>,
 }
 
@@ -171,10 +173,12 @@ impl Runner {
         let (stop, stop_rx) = watch::channel(false);
         let state = Arc::new(Mutex::new(State::Starting { attempt: 1 }));
         let prod = Arc::new(AtomicBool::new(false));
+        let moved = Arc::new(AtomicBool::new(false));
         let ctx = Ctx {
             tunnel: t.clone(),
             policy,
             prod_now: prod.clone(),
+            moved: moved.clone(),
             notify: self.notify.clone(),
             state: state.clone(),
         };
@@ -186,6 +190,7 @@ impl Runner {
                 stop,
                 state,
                 prod,
+                moved,
                 task,
             },
         );
@@ -197,6 +202,13 @@ impl Runner {
     pub fn set_prod(&self, id: &str, prod: bool) {
         if prod && let Some(r) = self.runs.get(id) {
             r.prod.store(true, Ordering::SeqCst);
+        }
+    }
+
+    /// The tunnel's session leads to another place now (SYNC-001): it makes no automatic attempt until it is started again.
+    pub fn set_moved(&self, id: &str) {
+        if let Some(r) = self.runs.get(id) {
+            r.moved.store(true, Ordering::SeqCst);
         }
     }
 
@@ -248,6 +260,7 @@ fn stopped_run(task: JoinHandle<()>) -> Run {
         stop,
         state: Arc::new(Mutex::new(State::Stopped)),
         prod: Arc::new(AtomicBool::new(false)),
+        moved: Arc::new(AtomicBool::new(false)),
         task,
     }
 }
@@ -276,6 +289,7 @@ struct Ctx {
     tunnel: Tunnel,
     policy: Policy,
     prod_now: Arc<AtomicBool>,
+    moved: Arc<AtomicBool>,
     notify: Notify,
     state: Arc<Mutex<State>>,
 }
@@ -284,6 +298,11 @@ impl Ctx {
     /// PROD when started, or marked PROD since.
     fn prod(&self) -> bool {
         self.policy.prod || self.prod_now.load(Ordering::SeqCst)
+    }
+
+    /// Nobody may connect it by itself any more.
+    fn held(&self) -> bool {
+        self.prod() || self.moved.load(Ordering::SeqCst)
     }
 
     fn set(&self, s: State) {
@@ -444,9 +463,11 @@ async fn supervise(
                     );
                     return;
                 }
-                if was_up && (!ctx.policy.reconnects() || ctx.prod()) {
+                if was_up && (!ctx.policy.reconnects() || ctx.held()) {
                     let why = if ctx.prod() {
                         "PROD tunnels never reconnect by themselves"
+                    } else if ctx.held() {
+                        "its session leads to another place now"
                     } else if ctx.policy.wildcard_listener {
                         "tunnels that listen on every network interface never reconnect by themselves"
                     } else {
@@ -458,7 +479,7 @@ async fn supervise(
                 let policy = &ctx.policy.reconnect;
                 if permanent
                     || !policy.enabled
-                    || ctx.prod()
+                    || ctx.held()
                     || failures >= policy.max_attempts.max(1)
                 {
                     ctx.set(State::Failed {

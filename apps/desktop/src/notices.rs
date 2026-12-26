@@ -1,0 +1,495 @@
+//! The notification center (APP-005): what the toasts and banners of this run said, newest first, for a message that
+//! went away before it was read. In memory only. The status bar shows its button once there is something in it, with
+//! the number of problems not looked at yet; nothing here opens by itself or takes the keyboard.
+
+use super::*;
+use gpui::Role;
+use std::collections::VecDeque;
+use strips::WinId;
+use toasts::Severity;
+
+/// Notes kept; the oldest go first.
+const MAX: usize = 100;
+
+pub(crate) struct Note {
+    pub id: u64,
+    pub text: String,
+    pub severity: Severity,
+    /// The same text again right after counts up instead of filling the list.
+    pub times: u32,
+    at: jiff::Timestamp,
+}
+
+impl Note {
+    fn clock(&self) -> String {
+        let zone = jiff::tz::TimeZone::system();
+        let (at, now) = (
+            self.at.to_zoned_datetime(zone.clone()),
+            jiff::Timestamp::now().to_zoned_datetime(zone),
+        );
+        let day = at.date() == now.date();
+        at.strftime(if day { "%H:%M" } else { "%Y-%m-%d %H:%M" })
+            .to_string()
+    }
+}
+
+/// The notes of this run, the oldest first.
+#[derive(Default)]
+pub(crate) struct Notices {
+    notes: VecDeque<Note>,
+    seq: u64,
+    /// Problems since the list was last open.
+    pub unseen: usize,
+}
+
+impl gpui::Global for Notices {}
+
+impl Notices {
+    pub(crate) fn add(&mut self, text: &str, severity: Severity) {
+        let at = jiff::Timestamp::now();
+        match self.notes.back_mut() {
+            Some(n) if n.text == text && n.severity == severity => {
+                n.times += 1;
+                n.at = at;
+            }
+            _ => {
+                self.seq += 1;
+                self.notes.push_back(Note {
+                    id: self.seq,
+                    text: text.to_owned(),
+                    severity,
+                    times: 1,
+                    at,
+                });
+                if self.notes.len() > MAX {
+                    self.notes.pop_front();
+                }
+            }
+        }
+        if severity == Severity::Warning {
+            self.unseen = (self.unseen + 1).min(MAX);
+        }
+    }
+
+    pub(crate) fn len(&self) -> usize {
+        self.notes.len()
+    }
+
+    /// The `i`th from the newest.
+    fn get(&self, i: usize) -> Option<&Note> {
+        self.notes.iter().rev().nth(i)
+    }
+
+    fn remove(&mut self, id: u64) {
+        self.notes.retain(|n| n.id != id);
+    }
+}
+
+pub(crate) fn title() -> &'static str {
+    tr!(ctx = "messages of this run", "Notifications")
+}
+
+pub(crate) struct Closed;
+
+pub(crate) struct NoticesSheet {
+    selected: usize,
+    copied: Option<u64>,
+    focus: FocusHandle,
+    scroll: gpui::ScrollHandle,
+}
+
+impl gpui::EventEmitter<Closed> for NoticesSheet {}
+
+impl NoticesSheet {
+    fn new(cx: &mut Context<Self>) -> Self {
+        NoticesSheet {
+            selected: 0,
+            copied: None,
+            focus: cx.focus_handle(),
+            scroll: gpui::ScrollHandle::new(),
+        }
+    }
+
+    fn remove(&mut self, id: u64, cx: &mut Context<Self>) {
+        let notices = cx.default_global::<Notices>();
+        notices.remove(id);
+        self.selected = self.selected.min(notices.len().saturating_sub(1));
+        cx.notify();
+    }
+
+    fn copy(&mut self, id: u64, cx: &mut Context<Self>) {
+        let text = (cx.default_global::<Notices>().notes.iter())
+            .find(|n| n.id == id)
+            .map(|n| n.text.clone());
+        if let Some(text) = text {
+            cx.write_to_clipboard(gpui::ClipboardItem::new_string(text));
+            self.copied = Some(id);
+            cx.notify();
+        }
+    }
+
+    fn on_key(&mut self, ev: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
+        let m = ev.keystroke.modifiers;
+        let notices = cx.default_global::<Notices>();
+        let last = notices.len().saturating_sub(1);
+        let id = notices.get(self.selected).map(|n| n.id);
+        match ev.keystroke.key.as_str() {
+            "escape" => cx.emit(Closed),
+            "down" => self.selected = (self.selected + 1).min(last),
+            "up" => self.selected = self.selected.saturating_sub(1),
+            "home" => self.selected = 0,
+            "end" => self.selected = last,
+            "delete" | "backspace" => id.into_iter().for_each(|id| self.remove(id, cx)),
+            "c" if m.secondary(cx) && !m.shift && !m.alt => {
+                id.into_iter().for_each(|id| self.copy(id, cx))
+            }
+            _ => return,
+        }
+        self.scroll.scroll_to_item(self.selected);
+        cx.stop_propagation();
+        cx.notify();
+    }
+
+    fn row(&self, i: usize, n: &Note, cx: &Context<Self>) -> gpui::AnyElement {
+        let (id, warn) = (n.id, n.severity == Severity::Warning);
+        let on = i == self.selected;
+        let copied = self.copied == Some(id);
+        let small = |name: &'static str, glyph: &'static str, label: &'static str| {
+            focusable_flat(div().id((name, id as usize)))
+                .role(Role::Button)
+                .aria_label(label)
+                .p_1()
+                .flex_none()
+                .rounded(px(size::R_SM))
+                .cursor_pointer()
+                .hover(|s| s.bg(c(color::HOVER)))
+                .tooltip(crate::files_panel::tip(label, &[]))
+                .child(icon(glyph, 14.0, color::TEXT_SECONDARY))
+        };
+        let kind = if warn {
+            tr!(ctx = "notice kind", "Problem")
+        } else {
+            tr!(ctx = "notice kind", "Message")
+        };
+        div()
+            .id(("notice", id as usize))
+            .debug_selector(move || format!("notice-{i}"))
+            .role(Role::ListItem)
+            .aria_label(format!("{kind}, {}: {}", n.clock(), n.text))
+            .aria_selected(on)
+            .flex_none()
+            .px_2()
+            .py_1()
+            .flex()
+            .items_start()
+            .gap_2()
+            .rounded(px(size::R_MD))
+            .when(on, |d| d.bg(c(color::SELECTED)))
+            .on_click(cx.listener(move |v, _, window, cx| {
+                v.selected = i;
+                window.focus(&v.focus, cx);
+                cx.notify();
+            }))
+            .child(div().pt(px(3.0)).flex_none().child(icon(
+                if warn { "warning" } else { "info" },
+                14.0,
+                if warn {
+                    color::WARN
+                } else {
+                    color::TEXT_TERTIARY
+                },
+            )))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .text_color(c(color::TEXT))
+                    .child(n.text.clone()),
+            )
+            .when(n.times > 1, |d| {
+                d.child(
+                    div()
+                        .flex_none()
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(format!("×{}", n.times)),
+                )
+            })
+            .child(
+                div()
+                    .flex_none()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT_TERTIARY))
+                    .child(n.clock()),
+            )
+            .child(
+                small(
+                    "notice-copy",
+                    if copied { "check" } else { "copy" },
+                    tr!("Copy this text"),
+                )
+                .on_click(cx.listener(move |v, _, _, cx| {
+                    cx.stop_propagation();
+                    v.copy(id, cx)
+                })),
+            )
+            .child(
+                small("notice-remove", "close", tr!("Remove from the list")).on_click(cx.listener(
+                    move |v, _, _, cx| {
+                        cx.stop_propagation();
+                        v.remove(id, cx)
+                    },
+                )),
+            )
+            .into_any_element()
+    }
+}
+
+impl Render for NoticesSheet {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let rows: Vec<gpui::AnyElement> = {
+            let notes = cx.try_global::<Notices>().map(|n| n.notes.iter().rev());
+            (notes.into_iter().flatten().enumerate())
+                .map(|(i, n)| self.row(i, n, cx))
+                .collect()
+        };
+        let empty = rows.is_empty();
+        sheet_frame("notices-sheet", title(), &self.focus, 620.0)
+                    .on_key_down(cx.listener(Self::on_key))
+                    .child(if empty {
+                        div()
+                            .h(px(80.0))
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .text_color(c(color::TEXT_TERTIARY))
+                            .child(tr!("Nothing yet. Messages that went away by themselves are kept here until MyXterm quits."))
+                            .into_any_element()
+                    } else {
+                        div()
+                            .id("notices-list")
+                            .role(Role::List)
+                            .min_h_0()
+                            .max_h(px(380.0))
+                            .overflow_y_scroll()
+                            .track_scroll(&self.scroll)
+                            .flex()
+                            .flex_col()
+                            .children(rows)
+                            .into_any_element()
+                    })
+                    .child(
+                        div()
+                            .flex()
+                            .flex_none()
+                            .items_center()
+                            .gap_2()
+                            .when(!empty, |d| {
+                                d.child(
+                                    Workspace::button("notices-clear", "trash", tr!(button, ctx = "notifications", "Clear all"), false)
+                                        .on_click(cx.listener(|v, _, _, cx| {
+                                            cx.default_global::<Notices>().notes.clear();
+                                            v.selected = 0;
+                                            cx.notify();
+                                        })),
+                                )
+                            })
+                            .child(div().flex_1())
+                            .child(
+                                Workspace::button("notices-close", "", tr!(button, ctx = "notifications", "Close"), false)
+                                    .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed))),
+                            ),
+                    )
+            .finish()
+    }
+}
+
+/// An open sheet: the window that draws it, and what had the keyboard before.
+pub(super) struct OpenSheet {
+    pub win: WinId,
+    pub view: gpui::AnyView,
+    back: Option<FocusHandle>,
+}
+
+/// The dimmed window with a card in it; the caller adds the keys and what is below the title.
+pub(super) fn sheet_frame(
+    id: &'static str,
+    title: &'static str,
+    focus: &FocusHandle,
+    width: f32,
+) -> Sheet {
+    Sheet(
+        div()
+            .id(id)
+            .debug_selector(move || id.into())
+            .track_focus(focus)
+            .role(Role::Dialog)
+            .aria_label(title)
+            .w(px(width))
+            .max_w(gpui::relative(0.92))
+            .max_h(gpui::relative(0.85))
+            .p_4()
+            .bg(c(color::SURFACE))
+            .border_1()
+            .border_color(c(color::SEPARATOR_STRONG))
+            .rounded(px(size::R_XL))
+            .shadow(crate::theme::elevation(3))
+            .flex()
+            .flex_col()
+            .gap_3()
+            .text_size(px(size::UI_TEXT))
+            .child(
+                div()
+                    .flex_none()
+                    .text_size(px(14.0))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(c(color::TEXT))
+                    .child(title),
+            ),
+    )
+}
+
+/// See [`sheet_frame`].
+pub(super) struct Sheet(gpui::Stateful<gpui::Div>);
+
+impl Sheet {
+    pub fn on_key_down(self, f: impl Fn(&KeyDownEvent, &mut Window, &mut App) + 'static) -> Sheet {
+        Sheet(self.0.on_key_down(f))
+    }
+
+    pub fn child(self, child: impl IntoElement) -> Sheet {
+        Sheet(self.0.child(child))
+    }
+
+    pub fn children(self, children: impl IntoIterator<Item = impl IntoElement>) -> Sheet {
+        Sheet(self.0.children(children))
+    }
+
+    pub fn finish(self) -> gpui::Div {
+        div()
+            .absolute()
+            .inset_0()
+            .flex()
+            .items_center()
+            .justify_center()
+            .bg(crate::theme::scrim())
+            .occlude()
+            .child(self.0)
+    }
+}
+
+impl Workspace {
+    /// Keeps `text` in the list. A banner is kept once, when it appears ([`Self::keep_banners`]).
+    pub(super) fn keep_note(&mut self, text: &str, severity: Severity, cx: &mut Context<Self>) {
+        cx.default_global::<Notices>().add(text, severity);
+    }
+
+    /// Banners are set in many places, so what is about to be drawn is compared with what was drawn last.
+    pub(super) fn keep_banners(&mut self, cx: &mut Context<Self>) {
+        let now = [self.data_notice.clone(), self.banner.clone()];
+        for (was, is) in self.banners_kept.iter().zip(&now) {
+            if let Some(text) = is.as_ref().filter(|_| was != is) {
+                cx.default_global::<Notices>().add(text, Severity::Warning);
+            }
+        }
+        self.banners_kept = now;
+    }
+
+    pub(super) fn open_notices(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // Looked at: the button's number goes.
+        cx.default_global::<Notices>().unseen = 0;
+        let sheet = cx.new(NoticesSheet::new);
+        let focus = sheet.read(cx).focus.clone();
+        self.open_sheet(sheet, &focus, window, cx);
+    }
+
+    /// Shows `view` over the window until it says [`Closed`]; one at a time.
+    pub(super) fn open_sheet<V: Render + gpui::EventEmitter<Closed>>(
+        &mut self,
+        view: Entity<V>,
+        focus: &FocusHandle,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.sheet.is_some() {
+            return;
+        }
+        (self.menu, self.palette) = (None, None);
+        let back = window.focused(cx).filter(|h| *h != self.menu_focus);
+        let win = self.strips[self.strip_in(window)].win;
+        window.focus(focus, cx);
+        let sub = self.hub_subscribe(&view, cx, |ws, _, _: &Closed, window, cx| {
+            match ws.sheet.take().and_then(|n| n.back) {
+                Some(f) => window.focus(&f, cx),
+                None => ws.refocus_active(window, cx),
+            }
+            cx.notify();
+        });
+        self._subs.push(sub);
+        self.sheet = Some(OpenSheet {
+            win,
+            view: view.into(),
+            back,
+        });
+        cx.notify();
+    }
+
+    pub(super) fn sheet_in(&self, win: WinId) -> Option<gpui::AnyView> {
+        (self.sheet.as_ref())
+            .filter(|n| n.win == win)
+            .map(|n| n.view.clone())
+    }
+
+    /// The status bar's button: there once something was said, with the number of problems not looked at.
+    pub(super) fn notices_button(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
+        let (len, unseen) = cx
+            .try_global::<Notices>()
+            .map_or((0, 0), |n| (n.len(), n.unseen));
+        if len == 0 {
+            return None;
+        }
+        let name: gpui::SharedString = if unseen == 0 {
+            title().into()
+        } else {
+            trn!(
+                n = unseen,
+                one = "Notifications: {n} new problem",
+                other = "Notifications: {n} new problems"
+            )
+            .into()
+        };
+        Some(
+            focusable_flat(div().id("notices-button"))
+                .debug_selector(|| "notices-button".into())
+                .role(Role::Button)
+                .aria_label(name.clone())
+                .h(px(20.0))
+                .px_1()
+                .flex()
+                .flex_none()
+                .items_center()
+                .gap_1()
+                .rounded(px(size::R_SM))
+                .cursor_pointer()
+                .hover(|s| s.bg(c(color::HOVER)))
+                .tooltip(crate::files_panel::tip(name, &[]))
+                .on_click(cx.listener(|ws, _, window, cx| ws.open_notices(window, cx)))
+                .child(icon(
+                    if unseen == 0 { "list" } else { "warning" },
+                    12.0,
+                    if unseen == 0 {
+                        color::TEXT_TERTIARY
+                    } else {
+                        color::WARN
+                    },
+                ))
+                .when(unseen > 0, |d| {
+                    d.child(div().text_color(c(color::WARN)).child(unseen.to_string()))
+                })
+                .into_any_element(),
+        )
+    }
+}
+
+#[cfg(test)]
+#[path = "notices_tests.rs"]
+mod tests;

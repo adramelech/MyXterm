@@ -19,11 +19,13 @@ pub mod icon;
 #[cfg(test)]
 mod import_tests;
 pub mod kitty;
+pub mod last;
 pub mod look;
 pub mod moba_saved;
 pub mod mobaxterm;
 pub mod mremoteng;
 pub mod putty;
+pub mod query;
 pub mod rdp_file;
 pub mod remmina;
 pub mod removed;
@@ -32,6 +34,7 @@ pub mod securecrt;
 pub mod ssh_config;
 pub mod superputty;
 pub mod tabby;
+pub mod terminal;
 pub mod web;
 pub mod windterm;
 pub mod workspaces;
@@ -215,6 +218,9 @@ pub struct SerialOptions {
     /// BREAK length in milliseconds; `None` = 250 ms.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub break_ms: Option<u32>,
+    /// Keep DTR and RTS off while the port is open (SER-104); some boards restart when they go on.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub lines_off: bool,
 }
 
 impl Default for SerialOptions {
@@ -227,6 +233,7 @@ impl Default for SerialOptions {
             stop_bits: default_stop_bits(),
             flow: Flow::None,
             break_ms: None,
+            lines_off: false,
         }
     }
 }
@@ -1196,6 +1203,9 @@ pub struct Entry {
     /// Terminal sessions: this session's logging (TERM-014). Default = follow Settings → Logging.
     #[serde(default, skip_serializing_if = "LogOptions::is_default")]
     pub log: LogOptions,
+    /// Terminal sessions: `[session.terminal]`, written only when set.
+    #[serde(default, skip_serializing_if = "terminal::TerminalOptions::is_default")]
+    pub terminal: terminal::TerminalOptions,
     /// Terminal sessions (SSH, Mosh, Telnet, local shells outside Windows): the terminal type told to the server, as
     /// `TERM` or the SSH pty-req / telnet TTYPE answer (TERM-126). `None` = [`DEFAULT_TERM`]. Only the name sent
     /// changes; MyXterm always emulates xterm. Checked by [`valid_term`]; written only when set.
@@ -1458,35 +1468,17 @@ impl Entry {
         s
     }
 
-    /// Case-insensitive match against name, host, user, folder and environment (the sidebar filter).
-    pub fn matches(&self, query: &str) -> bool {
-        let q = query.trim().to_lowercase();
-        if q.is_empty() {
-            return true;
-        }
-        search_text_matches(&self.search_text(), &q)
+    /// Whether the session fits a filter ([`query`]): words of its name, host, user, folder and environment, and
+    /// `field:value`, in any case.
+    pub fn matches(&self, filter: &str) -> bool {
+        query::Query::parse(filter).fits(&self.search_text())
     }
 
-    /// The lower-cased text [`Entry::matches`] searches. A list that filters many entries per keystroke keeps
-    /// this per entry and calls [`search_text_matches`], instead of building it again for every entry.
+    /// The text [`query::Query::fits`] searches. A list that filters many entries per keystroke keeps this per entry
+    /// instead of building it again.
     pub fn search_text(&self) -> String {
-        format!(
-            "{} {} {} {} {} {}",
-            self.name,
-            self.host,
-            self.serial.port,
-            self.user.as_deref().unwrap_or(""),
-            self.folder.join("/"),
-            self.environment.as_deref().unwrap_or("")
-        )
-        .to_lowercase()
+        query::search_text(self)
     }
-}
-
-/// Whether every word of `query` occurs in `search_text` (from [`Entry::search_text`]). `query` is already
-/// trimmed and lower-cased; an empty one matches everything.
-pub fn search_text_matches(search_text: &str, query: &str) -> bool {
-    query.split_whitespace().all(|w| search_text.contains(w))
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -2009,6 +2001,61 @@ impl Store {
             return Err(e);
         }
         Ok(n)
+    }
+
+    /// Changes sessions, explicit folders and folder looks in any way with **one** write (SYNC-001). When another MyXterm
+    /// wrote the file meanwhile, its state is taken over first, so `f` sees what is on the disk. Nothing is changed when
+    /// the save is refused.
+    pub fn rewrite<T>(
+        &mut self,
+        f: impl FnOnce(&mut Vec<Entry>, &mut Vec<Vec<String>>, &mut Vec<(Vec<String>, look::Look)>) -> T,
+    ) -> Result<T, Error> {
+        self.writable()?;
+        let bytes =
+            myxterm_paths::store::read(&self.path).map_err(|e| Error::Io(self.path.clone(), e))?;
+        let now = myxterm_paths::store::Fingerprint::of(bytes.as_deref());
+        let lost = bytes.is_none() && now != self.disk;
+        if let Some(b) = bytes.filter(|_| now != self.disk) {
+            let file = parse_file(&self.path, &b)?;
+            if file.version > FILE_VERSION {
+                return Err(Error::ReadOnly(self.path.clone()));
+            }
+            self.on_disk = Some((file_state(file), now));
+            self.adopt_disk();
+        }
+        let before = (
+            self.entries.clone(),
+            self.folders.clone(),
+            self.looks.clone(),
+        );
+        let out = f(&mut self.entries, &mut self.folders, &mut self.looks);
+        for e in &mut self.entries {
+            web_host_from_url(e);
+            e.origin = Origin::Saved;
+        }
+        self.looks.retain(|(_, l)| !l.is_empty());
+        self.looks.sort_by(|a, b| a.0.cmp(&b.0));
+        (self.folders).extend(self.looks.iter().map(|(p, _)| p.clone()));
+        self.folders.retain(|p| !p.is_empty());
+        self.folders.sort();
+        self.folders.dedup();
+        // A file that is gone is written also without a change: these sessions are the only copy of it.
+        if !lost && (&self.entries, &self.folders, &self.looks) == (&before.0, &before.1, &before.2)
+        {
+            return Ok(out);
+        }
+        self.revision = next_revision();
+        if let Err(e) = self.save() {
+            (self.entries, self.folders, self.looks) = before;
+            self.adopt_disk();
+            return Err(e);
+        }
+        Ok(out)
+    }
+
+    /// The folders with a record of their own, sorted; [`Store::folders`] adds those that sessions imply.
+    pub fn explicit_folders(&self) -> &[Vec<String>] {
+        &self.folders
     }
 
     /// Copies a session as "<name> (copy)" next to the original. Returns the new id.
@@ -4082,6 +4129,47 @@ folder = "2026/december"
         );
     }
 
+    /// SYNC-001: many changes, one write, on top of what another MyXterm saved meanwhile.
+    #[test]
+    fn rewrite_changes_everything_with_one_write() {
+        let path = tmp("rewrite");
+        let mut a = Store::load(&path).expect("load");
+        a.add(entry("one", "192.0.2.1", None, None)).expect("add");
+        let mut b = Store::load(&path).expect("load");
+        a.add(entry("two", "192.0.2.2", None, None)).expect("add");
+        let saves = myxterm_paths::store::read(&path).expect("read");
+        let look = look::Look {
+            icon: Some("cloud".into()),
+            ..Default::default()
+        };
+        let n = b
+            .rewrite(|entries, _, looks| {
+                entries[0].host = "192.0.2.9".into();
+                entries.push(Entry {
+                    id: "s-new".into(),
+                    ..entry("three", "192.0.2.3", None, None)
+                });
+                looks.push((vec!["Lab".into()], look.clone()));
+                entries.len()
+            })
+            .expect("rewrite");
+        assert_eq!(n, 3, "it saw the one added in the other window");
+        assert_ne!(saves, myxterm_paths::store::read(&path).expect("read"));
+        let c = Store::load(&path).expect("load");
+        assert_eq!(c.entries().len(), 3);
+        assert_eq!(c.entries()[0].host, "192.0.2.9");
+        assert_eq!(c.explicit_folders(), [vec!["Lab".to_owned()]]);
+        assert_eq!(c.folder_looks()[0].1, look);
+        // The file is gone: what is in memory is written, also without a change.
+        std::fs::remove_file(&path).expect("remove");
+        b.rewrite(|_, _, _| ()).expect("rewrite");
+        assert_eq!(Store::load(&path).expect("load").entries().len(), 3);
+        // Refused: nothing changes in memory either.
+        b.lock("read-only");
+        assert!(b.rewrite(|e, _, _| e.clear()).is_err());
+        assert_eq!(b.entries().len(), 3);
+    }
+
     #[test]
     fn update_duplicate_and_folder_ops() {
         let p = tmp("folders");
@@ -4150,6 +4238,7 @@ folder = "2026/december"
             stop_bits: 2,
             flow: Flow::RtsCts,
             break_ms: Some(500),
+            lines_off: false,
         };
         let fast_id = s.add(fast.clone()).expect("add");
         let mut tel = entry("term-server", "ts1.lab.example", None, None);

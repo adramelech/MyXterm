@@ -253,6 +253,17 @@ fn is_default_terminal_font_size(v: &u8) -> bool {
     *v == default_terminal_font_size()
 }
 
+/// One rule of the user's own highlighting. `colour` is a `myxterm_highlight::Role` by name.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HighlightRule {
+    pub text: String,
+    pub colour: String,
+    /// `text` is a regular expression.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub pattern: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Settings {
     #[serde(default)]
@@ -324,6 +335,9 @@ pub struct Settings {
     /// The Rich profile (ENV_COLOUR_R1 §4.2): also addresses, interface names, URLs and generic success words.
     #[serde(default)]
     pub highlight_rich: bool,
+    /// The user's own highlighting (HL-001).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub highlight_rules: Vec<HighlightRule>,
     /// Session logging (TERM-014), the `[logging]` table.
     #[serde(default)]
     pub logging: LogSettings,
@@ -331,6 +345,9 @@ pub struct Settings {
     /// `sessions.toml` (SESSION_TREE_R1 §1.1). `None` until the user first collapses or expands a folder.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub collapsed_folders: Option<Vec<Vec<String>>>,
+    /// Saved searches of the Sessions list (SESS-113), as typed.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub saved_searches: Vec<String>,
     /// "Lock arrangement" (SESSION_TREE_R1 §2.3): no drag, cut/paste, rename or delete in the Sessions tree.
     #[serde(default)]
     pub lock_arrangement: bool,
@@ -426,7 +443,10 @@ pub struct Settings {
     pub drop_terminal_width: u8,
     #[serde(default = "drop_height", skip_serializing_if = "is_drop_height")]
     pub drop_terminal_height: u8,
-    /// "Mark the tab when a long command ends" (TERM-145), also for a program's messages and the bell.
+    /// "Bell" (TERM-109). A session can have its own.
+    #[serde(default)]
+    pub bell: myxterm_sessions::terminal::BellMode,
+    /// "Mark the tab when a long command ends" (TERM-145), also for a program's messages.
     #[serde(default = "yes")]
     pub alert_mark: bool,
     /// "Long means", in seconds: one of `pane_alerts::LONG_CHOICES`.
@@ -453,6 +473,9 @@ pub struct Settings {
     /// fingerprint on every host, not only on PROD ones. Off by default.
     #[serde(default)]
     pub always_type_fingerprint: bool,
+    /// Offline mode (APP-011): MyXterm connects to nothing by itself. Off by default.
+    #[serde(default)]
+    pub offline: bool,
     /// Settings → Terminal → Font (TERM-126): a family installed on this computer; `None` = the bundled JetBrains
     /// Mono. Kept as written even while that family isn't installed (the bundled one is drawn and the row says so),
     /// so a settings file copied between computers works again where the font exists.
@@ -516,6 +539,9 @@ pub struct Settings {
     /// "Tab width" (issue #358). Normal by default.
     #[serde(default, skip_serializing_if = "is_default")]
     pub tab_width: TabWidth,
+    /// "Tab title" (TERM-110). The session's name by default.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub tab_title: myxterm_sessions::terminal::TabTitle,
     /// The one-time note "MyXterm is running as administrator" was shown (issue #360 M6): once per install.
     #[serde(default, skip_serializing_if = "is_default")]
     pub elevated_note_shown: bool,
@@ -802,10 +828,12 @@ impl Default for Settings {
             sidebar_right: false,
             highlight_output: true,
             highlight_rich: false,
+            highlight_rules: Vec::new(),
             recent: Vec::new(),
             home_recent: home_recent(),
             logging: LogSettings::default(),
             collapsed_folders: None,
+            saved_searches: Vec::new(),
             lock_arrangement: false,
             show_ssh_config: true,
             rdp_client: RdpClient::Builtin,
@@ -833,6 +861,7 @@ impl Default for Settings {
             drop_terminal_key: drop_key(),
             drop_terminal_width: drop_width(),
             drop_terminal_height: drop_height(),
+            bell: Default::default(),
             alert_mark: true,
             alert_after: alert_after(),
             alert_notify: false,
@@ -841,6 +870,7 @@ impl Default for Settings {
             auto_reconnect: false,
             ask_quick_user: true,
             always_type_fingerprint: false,
+            offline: false,
             terminal_font: None,
             terminal_font_size: default_terminal_font_size(),
             terminal_scheme: TerminalScheme::Auto,
@@ -859,6 +889,7 @@ impl Default for Settings {
             plus_session: None,
             vnc_viewer: String::new(),
             tab_width: TabWidth::Normal,
+            tab_title: Default::default(),
             elevated_note_shown: false,
             agents_enabled: false,
             ui_scale: default_ui_scale(),

@@ -257,6 +257,7 @@ fn serial(
                 Flow::None
             },
             break_ms: None,
+            lines_off: false,
         })
     })();
     let Some(serial) = line.filter(|_| fine) else {

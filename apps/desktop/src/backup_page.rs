@@ -118,6 +118,7 @@ fn reason_text(r: Reason) -> &'static str {
         Reason::Automatic => tr!(ctx = "why a backup was made", "Automatic"),
         Reason::BeforeImport => tr!(ctx = "why a backup was made", "Before an import"),
         Reason::BeforeRestore => tr!(ctx = "why a backup was made", "Before a restore"),
+        Reason::BeforeSync => tr!(ctx = "why a backup was made", "Before a sync"),
         Reason::Manual => tr!(ctx = "why a backup was made", "Backed up by you"),
     }
 }

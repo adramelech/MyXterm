@@ -52,10 +52,10 @@ impl LongLines {
         self.on.store(on, Ordering::Relaxed);
     }
 
-    /// Whether lines are joined now: on, and no program has the whole screen or the mouse.
+    /// Whether lines are joined now: on, no program has the whole screen or the mouse, and copy mode is off.
     #[inline]
     pub fn active(&self, mode: &TermMode) -> bool {
-        self.on() && !mode.intersects(TermMode::ALT_SCREEN | TermMode::MOUSE_MODE)
+        self.on() && !mode.intersects(TermMode::ALT_SCREEN | TermMode::MOUSE_MODE | TermMode::VI)
     }
 
     /// Lock order: the terminal, the find state, then this.
@@ -707,6 +707,29 @@ pub(crate) fn block_text<T>(t: &Term<T>, r: Rect, before: impl Fn(i32) -> String
     }
 }
 
+/// The cells of a block selection, for a file.
+pub(crate) fn block_pieces<T>(t: &Term<T>, r: Rect) -> Vec<crate::export::Piece> {
+    let mut out: Vec<crate::export::Piece> = Vec::new();
+    let mut first = r.top;
+    while first <= r.bottom {
+        let last = last_row(t, r.cut, first);
+        let mut at = 0;
+        for row in first..=last {
+            let n = cells(t, row);
+            let to = n.min((r.right + 1).saturating_sub(at));
+            out.push(crate::export::Piece {
+                row,
+                from: r.left.saturating_sub(at).min(to),
+                to,
+                joined: row < last,
+            });
+            at += n;
+        }
+        first = last + 1;
+    }
+    out
+}
+
 /// The whole line under a cell of the screen, and the column of that cell in it.
 pub(crate) fn line_at<T>(t: &Term<T>, v: &View, col: usize, row: usize) -> Option<(String, usize)> {
     let line = *v.lines.get(row)?;
@@ -819,6 +842,7 @@ impl Session {
                 offset: view.x,
                 total: view.total,
             }),
+            copy_mode: false,
         }
     }
 

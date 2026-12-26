@@ -8,6 +8,7 @@ use crate::session_tree::{self as st, Group, Index, Key, Row};
 use gpui::{ScrollStrategy, UniformListScrollHandle};
 use myxterm_l10n::{tr, trn};
 use myxterm_sessions::Op;
+use myxterm_sessions::query::{LOCAL_SHELL, Query};
 use std::collections::HashSet;
 
 /// "Open all" never opens more than this at once.
@@ -304,7 +305,8 @@ impl Workspace {
         let local = f.is_empty()
             || "local terminal".contains(&f) // l10n: not-ui search word (English always matches)
             || tr!(ctx = "session tree search word", "local terminal").contains(&f)
-            || shell_name().contains(&f);
+            || shell_name().contains(&f)
+            || Query::parse(&f).fits(LOCAL_SHELL);
         let new_in = match self.tree.edit.as_ref().map(|e| &e.target) {
             Some(EditTarget::NewFolder(p)) => Some(p.clone()),
             _ => None,
@@ -1769,6 +1771,16 @@ impl Workspace {
             Some((_, _, what)) => format!("{tip}  ·  {what}"),
             None => tip,
         };
+        // SYNC-001 M10: came from another computer and nobody has looked at it here.
+        let new = (self.sync_mark(myxterm_sync::item::What::Session, &id)).map(str::to_owned);
+        let tip = match &new {
+            Some(from) => format!("{tip}  ·  {}", sync_run::new_from(from)),
+            None => tip,
+        };
+        let tip = match self.last.row(&id) {
+            Some(last) => format!("{tip}  ·  {last}"),
+            None => tip,
+        };
         let selected = selected || self.row_in_selection(i);
         let cut = self.row_cut(i);
         let draggable = draggable && !renaming && self.arrangement_locked().is_none();
@@ -1911,6 +1923,7 @@ impl Workspace {
             .when_some(reach, |d, (glyph, colour, _)| {
                 d.child(icon(glyph, 14.0, colour))
             })
+            .children(new.filter(|_| !renaming).map(|f| sync_run::new_mark(&f)))
             // B-M1: the protocol of a session whose own icon replaced its type's glyph, before the marker column.
             .when_some(mark.filter(|_| !renaming), |d, mark| {
                 d.child(crate::session_icons::protocol_tag(mark))

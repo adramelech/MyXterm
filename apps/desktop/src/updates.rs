@@ -764,7 +764,7 @@ impl Updater {
 
     pub fn env(&self) -> Environment {
         Environment {
-            offline: false,
+            offline: crate::offline::on(),
             policy_off: self.policy.checks.as_deref() == Some("off"),
             unavailable: self.unavailable.is_some(),
             default_on: !self.preset,
@@ -3110,11 +3110,10 @@ mod tests {
     /// `strace -f -e trace=connect,mkdir` with a fresh HOME and HTTPS_PROXY set to a closed loopback port (ci.yml,
     /// "Zero network before the launch check"), through the app's real start-up path (`early_start`,
     /// `Updater::new`) and the call the GUI's launch and daily timers make (`start_check`). Start-up connects to
-    /// nothing; an explicit Off, a policy that turns checks off, and a preset install (deb, rpm, Flatpak, Store, Scoop)
+    /// nothing; an explicit Off, offline mode (APP-011), a policy that turns checks off, and a preset install (deb, rpm, Flatpak, Store, Scoop)
     /// never connect. The harness fails the job if any connect() happens before the LAUNCH-MARKER folder is created
     /// (standing for the launch timer, 10–60 s after the first frame), or none after it (the default-on launch check
-    /// as the positive control). Offline mode has no switch in the app yet; `Environment::offline` is covered by the
-    /// schedule tests.
+    /// as the positive control).
     #[cfg(feature = "update-checker")]
     #[test]
     #[ignore = "run by the zero-network harness in CI (strace)"]
@@ -3151,6 +3150,13 @@ mod tests {
             "policy off: manual too"
         );
         u.policy.checks = None;
+        crate::offline::apply(true);
+        none(&mut u, "offline mode");
+        assert!(
+            u.start_check(Trigger::Manual).is_none(),
+            "offline mode: manual too"
+        );
+        crate::offline::apply(false);
         // A package manager's copy: not on by default.
         u.preset = true;
         none(&mut u, "preset install");

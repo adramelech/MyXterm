@@ -231,6 +231,43 @@ impl TunnelsView {
         cx.notify();
     }
 
+    /// Sync sent these sessions to another place (SYNC-001, code review N4). A person took that, and decided nothing about
+    /// the tunnels through them: they no longer start or reconnect by themselves, and accept only this computer. One that
+    /// is up goes on, where it was. `Err`: that couldn't be saved.
+    pub fn rerouted(&mut self, sessions: &[String], cx: &mut Context<Self>) -> Result<(), String> {
+        let store = self.store.as_mut().map_err(|e| e.clone())?;
+        let ids = store.rerouted(sessions).map_err(|e| e.to_string())?;
+        for id in ids {
+            // Its Start was pressed for the old place.
+            if self.reading.remove(&id)
+                && let Some(t) = self.store.as_ref().ok().and_then(|s| s.get(&id))
+            {
+                self.notice = Some(tr!(
+                    "\u{201c}{name}\u{201d} changed while its sign-in was read; it wasn't started. Start it again.",
+                    name = t.name.as_str()
+                ));
+            }
+            self.runner.hold_reconnect(&id);
+            self.builtin.set_moved(&id);
+            for (state, builtin) in [
+                (self.runner.state(&id), false),
+                (self.builtin.state(&id), true),
+            ] {
+                // It is on its way to the old place, or would go again.
+                if state.is_active() && state != State::Up {
+                    if builtin {
+                        self.builtin.stop(&id);
+                    } else {
+                        self.runner.stop(&id);
+                    }
+                }
+            }
+        }
+        self.armed = None;
+        cx.notify();
+        Ok(())
+    }
+
     /// Which tunnels are PROD by their carrier or any hop (Fable M3).
     fn refresh_prod(&mut self) {
         let Ok(store) = self.store.as_ref() else {

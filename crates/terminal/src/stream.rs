@@ -22,7 +22,7 @@ use std::borrow::Cow;
 use std::io::{self, ErrorKind, Read, Write};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, TrySendError};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 /// Size of the reader's single buffer (one allocation per session).
@@ -81,6 +81,8 @@ pub struct StreamSpec {
 
 pub(crate) enum Out {
     Bytes(Cow<'static, [u8]>),
+    /// Bytes whose sender wants to know when they left ([`Handle::sent_out`]).
+    Offered(Cow<'static, [u8]>),
     Break(Duration),
     /// Wakes the writer so it applies a pending resize.
     Resize,
@@ -89,12 +91,31 @@ pub(crate) enum Out {
 
 pub(crate) struct Shared {
     closed: AtomicBool,
-    control: OnceLock<Arc<dyn StreamControl>>,
+    /// Until the stream ends: it may own the device (a serial port), and a Disconnected tab must not hold that.
+    control: Mutex<Option<Arc<dyn StreamControl>>>,
     size: Mutex<Size>,
     resize_pending: AtomicBool,
     /// Why it ended, and how (issue #327, Fable M8). First writer wins.
     exit: Mutex<Option<(String, EndKind)>>,
     dropped: AtomicU64,
+    /// [`Out::Offered`] bytes are still on their way.
+    leaving: AtomicBool,
+}
+
+impl Shared {
+    fn control(&self) -> std::sync::MutexGuard<'_, Option<Arc<dyn StreamControl>>> {
+        self.control.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// The stream is over: closes it and ends the writer, so nothing of it stays open until the tab closes (SER-103).
+    fn release(&self, stop: &SyncSender<Out>) {
+        self.closed.store(true, Ordering::Release);
+        if let Some(c) = self.control().take() {
+            c.close();
+        }
+        // A full queue has the writer awake already; it looks at `closed` before the next message.
+        let _ = stop.try_send(Out::Shutdown);
+    }
 }
 
 /// The session's side of a stream backend.
@@ -109,6 +130,22 @@ impl Handle {
         if let Err(TrySendError::Full(_)) = self.tx.try_send(Out::Bytes(bytes)) {
             self.shared.dropped.fetch_add(n, Ordering::Relaxed);
         }
+    }
+
+    /// Queues `bytes` unless the last offered ones are still on their way; whether they were taken.
+    pub(crate) fn offer(&self, bytes: Cow<'static, [u8]>) -> bool {
+        if self.shared.leaving.swap(true, Ordering::AcqRel) {
+            return false;
+        }
+        let taken = self.tx.try_send(Out::Offered(bytes)).is_ok();
+        if !taken {
+            self.shared.leaving.store(false, Ordering::Release);
+        }
+        taken
+    }
+
+    pub(crate) fn sent_out(&self) -> bool {
+        !self.shared.leaving.load(Ordering::Acquire)
     }
 
     /// The writer queue, for protocol bytes ([`crate::RawWriter`]).
@@ -168,7 +205,7 @@ impl Handle {
     pub(crate) fn shutdown(&self) {
         self.shared.closed.store(true, Ordering::Release);
         let _ = self.tx.try_send(Out::Shutdown);
-        if let Some(c) = self.shared.control.get() {
+        if let Some(c) = self.shared.control().clone() {
             c.close();
         }
     }
@@ -197,13 +234,14 @@ pub(crate) fn start(
 ) -> io::Result<Handle> {
     let shared = Arc::new(Shared {
         closed: AtomicBool::new(false),
-        control: OnceLock::new(),
+        control: Mutex::new(None),
         size: Mutex::new(size),
         resize_pending: AtomicBool::new(true),
         exit: Mutex::new(None),
         dropped: AtomicU64::new(0),
+        leaving: AtomicBool::new(false),
     });
-    let reader_shared = shared.clone();
+    let (reader_shared, stop) = (shared.clone(), tx.clone());
     std::thread::Builder::new()
         .name("myxterm-stream-read".into())
         .spawn(move || {
@@ -212,12 +250,10 @@ pub(crate) fn start(
             // this thread, and none is left looking alive with nobody reading.
             let (s, l) = (reader_shared.clone(), listener.clone());
             let run = std::panic::AssertUnwindSafe(|| {
-                reader(spec, term, listener, reader_shared, rx, out);
+                reader(spec, term, listener, reader_shared, (&stop, rx), out);
             });
             if std::panic::catch_unwind(run).is_err() {
-                if let Some(control) = s.control.get() {
-                    control.close();
-                }
+                s.release(&stop);
                 finish(&s, &l, Some((ENGINE_ERROR.to_string(), EndKind::Failed)));
             }
         })?;
@@ -265,7 +301,7 @@ fn reader(
     term: Arc<FairMutex<Term<Listener>>>,
     listener: Listener,
     shared: Arc<Shared>,
-    rx: Receiver<Out>,
+    (stop, rx): (&SyncSender<Out>, Receiver<Out>),
     out: OutputSide,
 ) {
     let OutputSide {
@@ -303,7 +339,7 @@ fn reader(
         control,
         banner,
     } = stream;
-    let _ = shared.control.set(control.clone());
+    *shared.control() = Some(control.clone());
     if shared.closed.load(Ordering::Acquire) {
         // The tab was closed while connecting.
         control.close();
@@ -404,7 +440,8 @@ fn reader(
     };
     let ours = shared.closed.load(Ordering::Acquire);
     shared.closed.store(true, Ordering::Release);
-    control.close();
+    shared.release(stop);
+    drop((control, reader));
     if !ours {
         // A write failure recorded by the writer explains the disconnect better than the reader's view of it.
         let earlier = shared
@@ -456,6 +493,11 @@ fn write_loop(
         }
         let result = match msg {
             Out::Bytes(b) => writer.write_all(&b).and_then(|()| writer.flush()),
+            Out::Offered(b) => {
+                let done = writer.write_all(&b).and_then(|()| writer.flush());
+                shared.leaving.store(false, Ordering::Release);
+                done
+            }
             Out::Break(d) => {
                 // A failed BREAK doesn't end the session: if the port is gone, the reader reports it.
                 let _ = control.send_break(d);
@@ -700,6 +742,28 @@ mod tests {
         assert!(!String::from_utf8_lossy(&seen.lock().expect("seen")).contains("later"));
     }
 
+    /// SAFE-002: nothing of ours reaches the stream while the pane is watch only, and the terminal still answers.
+    #[test]
+    fn watch_only_closes_every_way_out_but_the_terminals_own_replies() {
+        let r = rig();
+        let sent = || String::from_utf8_lossy(&r.sink.0.lock().expect("sink")).into_owned();
+        let running = r.session.raw_writer();
+        r.session.set_watch_only(true);
+        assert!(r.session.input_dropped());
+        r.session.write(b"typed".to_vec());
+        r.session.paste("pasted");
+        assert!(!r.session.offer(b"offered".to_vec()));
+        assert!(r.session.send_break(Duration::from_millis(1)).is_err());
+        assert!(r.session.raw_writer().send(b"started".to_vec()).is_err());
+        running.send(b"(end)".to_vec()).expect("it ends in order");
+        r.feed(b"\x1b[6n");
+        wait("the reply", || sent().contains("\x1b["));
+        assert!(sent().starts_with("(end)\x1b["), "{:?}", sent());
+        r.session.set_watch_only(false);
+        r.session.write(b"typed".to_vec());
+        wait("typing", || sent().ends_with("typed"));
+    }
+
     #[test]
     fn bytes_in_become_grid_text() {
         let r = rig();
@@ -790,6 +854,10 @@ mod tests {
             screen(&r.session).contains("Disconnected: closed by the remote end")
         });
         assert!(*r.control.closed.lock().expect("closed"));
+        // SER-103: reader, writer and control are gone although the tab is still open.
+        wait("everything released", || {
+            Arc::strong_count(&r.control) == 1 && Arc::strong_count(&r.sink.0) == 1
+        });
         // Writing after the end is a no-op, not a panic.
         r.session.write(b"ignored".to_vec());
         assert!(r.session.send_break(Duration::from_millis(10)).is_err());
@@ -915,6 +983,8 @@ mod tests {
         }
         assert!(t.elapsed() < Duration::from_secs(2), "write never blocks");
         assert!(s.dropped_input() > 0, "overflow is counted");
+        // A paced paste is told so instead: nothing it offers is lost unnoticed.
+        assert!(!s.offer(b"line\r".to_vec()));
         // The stalled writer thread sleeps past the test; the test process ends with it.
         std::mem::forget(s);
     }

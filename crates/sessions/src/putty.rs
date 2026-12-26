@@ -478,6 +478,7 @@ fn serial_options(f: &Fields) -> Result<SerialOptions, String> {
             _ => return Err("DSR/DTR flow control can't be set in MyXterm".into()),
         },
         break_ms: None,
+        lines_off: false,
     })
 }
 
@@ -1253,6 +1254,7 @@ mod tests {
                 parity: Parity::Even,
                 flow: Flow::RtsCts,
                 break_ms: None,
+                lines_off: false,
             }
         );
         // PuTTY's own defaults when a value is missing.

@@ -871,9 +871,15 @@ fn a_drop_while_signing_in_by_hand_is_never_retried_by_itself() {
     assert!(!events.debug().contains(RIGHT));
 }
 
-/// Code review S1: a tunnel whose session became PROD while it was up doesn't reconnect by itself after a drop.
+/// Code review S1: a tunnel whose session became PROD while it was up doesn't reconnect by itself after a drop. The same for
+/// one whose session sync sent to another place (SYNC-001, code review N4).
 #[test]
 fn a_tunnel_that_became_prod_while_up_does_not_reconnect() {
+    held_while_up(|r| r.set_prod("t-1", true), "PROD tunnels");
+    held_while_up(|r| r.set_moved("t-1"), "leads to another place");
+}
+
+fn held_while_up(hold: impl Fn(&Runner), why: &str) {
     let key = ed25519(22);
     let server = TestServer::start(
         6,
@@ -895,7 +901,7 @@ fn a_tunnel_that_became_prod_while_up_does_not_reconnect() {
         .start(&tunnel, policy(), None, automatic(&t, seen))
         .unwrap();
     wait_for("up", || runner.state("t-1") == State::Up);
-    runner.set_prod("t-1", true);
+    hold(&runner);
     relay.cut();
     wait_for("waiting", || {
         matches!(
@@ -906,6 +912,10 @@ fn a_tunnel_that_became_prod_while_up_does_not_reconnect() {
             }
         )
     });
+    let State::Waiting { reason, .. } = events.last() else {
+        panic!("waits");
+    };
+    assert!(reason.contains(why), "{reason}");
     std::thread::sleep(Duration::from_millis(500));
     assert_eq!(relay.connections(), 1, "no automatic reconnect");
 }

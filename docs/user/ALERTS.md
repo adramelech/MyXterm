@@ -17,7 +17,11 @@ switches tabs, moves the keyboard or brings a window forward.
 
 Settings > Terminal:
 
-- **Mark the tab when a long command ends**: on. It also covers messages and the bell.
+- **Bell**: what a program's bell (the BEL character) does. **Off**: nothing. **Mark** (at first): the sign on the tab.
+  **Mark and flash**: also the edge of the pane, lit for about a second while you see the pane; it doesn't blink.
+  **Mark and sound**: also your system's alert sound. One session can have its own choice: Edit session > Terminal >
+  **Bell**. A bell counts once a second at most, and several panes that ring together make one sound.
+- **Mark the tab when a long command ends**: on. It also covers messages.
 - **Long means**: 5, 10, 30 or 60 seconds. 10 at first. The time counts from Enter to the end of the command.
 - **Also send a system notification**: off. Only while no MyXterm window is in front. A click on the notification opens
   that tab. One pane sends at most one in 5 seconds, all together at most 10 a minute; the signs on the tabs are always

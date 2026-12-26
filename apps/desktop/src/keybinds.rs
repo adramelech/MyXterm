@@ -122,6 +122,8 @@ fn table(mac: bool) -> Vec<Def> {
         def!("save-output", "a-save-out", [], [], SaveOutput),
         def!("save-output-html", "a-save-html", [], [], SaveOutputHtml),
         def!("save-screen", "a-save-screen", [], [], SaveScreen),
+        def!("save-output-ansi", "a-save-ansi", [], [], SaveOutputAnsi),
+        def!("save-selection", "a-save-selection", [], [], SaveSelection),
         // Shell-integration prompts (TERM-010): ⌘↑/⌘↓ like Terminal.app and iTerm2; Ctrl+Shift+PgUp/PgDn elsewhere
         // (Ghostty's choice: Ctrl+Shift+↑/↓ scroll by line in Windows Terminal and GNOME Terminal; Ctrl+PgUp/PgDn
         // switch tabs here).
@@ -211,6 +213,7 @@ fn table(mac: bool) -> Vec<Def> {
         // Rename the active tab from anywhere (owner test 2026-12-01: F2 is brightness on a Mac keyboard and belongs to
         // the remote program inside a terminal). Shift-qualified, so a terminal never loses a chord (UI_SPEC §6).
         def!("rename-tab", "a-rename-tab", ["cmd-shift-r"], ["ctrl-shift-f2"], RenameTab),
+        def!("lock-tab-title", "a-lock-title", [], [], ToggleTitleLock),
         def!("tab-actions", "a-tab-actions", [], [], TabActions),
         // ⌘1…⌘9 on macOS; Alt+1…Alt+9 on Windows/Linux (GNOME Terminal, Konsole).
         def!("tab-1", "", ["cmd-1"], ["alt-1"], SelectTab1),
@@ -224,6 +227,11 @@ fn table(mac: bool) -> Vec<Def> {
         def!("last-tab", "", ["cmd-9"], ["alt-9"], SelectTab9),
         // Serial BREAK (SER-001). Off macOS a Ctrl+Shift function key: never a shell chord, AltGr text or a key pressed
         // by accident, and no Alt+Shift (BUG-048).
+        // SAFE-002. ⌘⇧R is "Rename tab" on macOS since 2026-12-01.
+        def!("watch-only", "a-watch", ["cmd-alt-l"], ["ctrl-shift-r"], ToggleWatchOnly, TERMINAL),
+        // TERM-117. No letter: Ctrl and Alt with one belong to shells (UI_SPEC §6).
+        def!("copy-mode", "a-copy-mode", ["ctrl-shift-space"], ["ctrl-shift-space"], CopyMode, TERMINAL),
+        def!("pick-text", "a-pick-text", [], [], PickText, TERMINAL),
         def!("send-break", "", ["cmd-alt-b"], ["ctrl-shift-f9"], SendBreak, TERMINAL),
         // Telnet / serial "Send saved password" (VAULT_R1 §5): one press, one send; never automatic.
         def!("send-saved-password", "", ["cmd-alt-p"], ["ctrl-shift-f8"], SendSavedPassword, TERMINAL),
@@ -231,6 +239,9 @@ fn table(mac: bool) -> Vec<Def> {
         // region" key; ⌘L / Ctrl+L is the browsers' "to the address bar". Both are reserved before the page.
         def!("web-tab-controls", "", ["f6", "cmd-l"], ["f6", "ctrl-l"], FocusWebControls, WEB),
         // Tools menu.
+        def!("own-highlighting", "a-own-highlighting", [], [], OwnHighlighting),
+        def!("type-clipboard", "a-type-clipboard", [], [], TypeClipboard),
+        def!("notifications", "a-notices", [], [], ShowNotices),
         def!("command-history", "a-history", [], [], CommandHistory),
         def!("credentials", "a-creds", [], [], OpenCredentials),
         def!("ssh-keys", "a-keys", [], [], OpenSshKeys),
@@ -255,6 +266,8 @@ fn table(mac: bool) -> Vec<Def> {
         def!("check-for-updates", "a-check-updates", [], [], CheckForUpdates),
         def!("keyboard-shortcuts", "a-shortcuts", [], [], ShowShortcuts),
         def!("change-shortcuts", "a-change-keys", [], [], ChangeShortcuts),
+        def!("help", "a-help", [], [], OpenHelp),
+        def!("my-data", "a-my-data", [], [], OpenMyData),
         def!("about", "a-about", [], [], OpenAbout),
         // The Sessions tree (SESSION_TREE_R1 §1.8): its own keys while it has focus, never in a terminal. Some are also a
         // command's everywhere else (⌘F, ⌘V): the tree's win in the tree.

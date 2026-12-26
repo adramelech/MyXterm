@@ -73,6 +73,8 @@ pub struct Config {
     /// 1 or 2.
     pub stop_bits: u8,
     pub flow: Flow,
+    /// DTR and RTS stay off while the port is open.
+    pub lines_off: bool,
     /// Longest time the driver may take to accept one write (flow control held: XOFF or CTS low).
     pub write_timeout: Duration,
 }
@@ -137,7 +139,9 @@ const F_ERROR_CHAR: u32 = 1 << 10;
 const F_NULL: u32 = 1 << 11;
 const F_RTS_CONTROL: u32 = 0b11 << 12;
 const F_ABORT_ON_ERROR: u32 = 1 << 14;
+const DTR_CONTROL_ENABLE: u32 = 1 << 4;
 const RTS_CONTROL_ENABLE: u32 = 1 << 12;
+const RTS_CONTROL_HANDSHAKE: u32 = 2 << 12;
 /// Bits this crate sets explicitly; the rest (fTXContinueOnXoff, the reserved fDummy2) keep the driver's value.
 const OWNED: u32 = F_BINARY
     | F_PARITY
@@ -154,18 +158,24 @@ const OWNED: u32 = F_BINARY
 
 /// The DCB flag word for `parity` and `flow`, starting from the driver's current flags (`previous`).
 ///
-/// The same line behaviour the app had with `serialport` on Windows, so this change alters only how I/O is issued:
-/// binary mode; DTR off and DSR ignored; no error-character replacement and NUL bytes kept; `fAbortOnError` off (a
+/// Binary mode; DTR and RTS on like on macOS and Linux and in PuTTY (SER-104: devices that wait for DTR or take their
+/// power from the lines stayed silent on Windows only), unless `lines_off`; DSR ignored; no error-character replacement and NUL bytes kept; `fAbortOnError` off (a
 /// framing or parity error must not stall every later read and write until someone calls `ClearCommError`).
-/// RTS/CTS waits for CTS before sending and holds RTS on; XON/XOFF handles both directions.
-pub fn dcb_flags(previous: u32, parity: Parity, flow: Flow) -> u32 {
+/// RTS/CTS waits for CTS before sending and lowers RTS while the receive buffer is nearly full; XON/XOFF handles both directions.
+pub fn dcb_flags(previous: u32, parity: Parity, flow: Flow, lines_off: bool) -> u32 {
     let mut f = (previous & !OWNED) | F_BINARY;
     if parity != Parity::None {
         f |= F_PARITY;
     }
+    if !lines_off {
+        f |= DTR_CONTROL_ENABLE;
+        if flow != Flow::RtsCts {
+            f |= RTS_CONTROL_ENABLE;
+        }
+    }
     match flow {
         Flow::None => {}
-        Flow::RtsCts => f |= F_OUTX_CTS_FLOW | RTS_CONTROL_ENABLE,
+        Flow::RtsCts => f |= F_OUTX_CTS_FLOW | RTS_CONTROL_HANDSHAKE,
         Flow::XonXoff => f |= F_OUTX | F_INX,
     }
     debug_assert_eq!(f & F_TX_CONTINUE_ON_XOFF, previous & F_TX_CONTINUE_ON_XOFF);
@@ -237,27 +247,31 @@ mod tests {
     #[test]
     fn dcb_flags_match_the_documented_bit_layout() {
         // From a zeroed DCB: binary mode only.
-        assert_eq!(dcb_flags(0, Parity::None, Flow::None), 0b1);
-        assert_eq!(dcb_flags(0, Parity::Even, Flow::None), 0b11);
-        // RTS/CTS: fOutxCtsFlow (bit 2) and fRtsControl = RTS_CONTROL_ENABLE (bits 12-13 = 01).
+        assert_eq!(dcb_flags(0, Parity::None, Flow::None, true), 0b1);
+        assert_eq!(dcb_flags(0, Parity::Even, Flow::None, true), 0b11);
+        // RTS/CTS: fOutxCtsFlow (bit 2) and fRtsControl = RTS_CONTROL_HANDSHAKE (bits 12-13 = 10).
         assert_eq!(
-            dcb_flags(0, Parity::None, Flow::RtsCts),
-            0b1 | 1 << 2 | 1 << 12
+            dcb_flags(0, Parity::None, Flow::RtsCts, true),
+            0b1 | 1 << 2 | 2 << 12
         );
         // XON/XOFF: fOutX (bit 8) and fInX (bit 9).
         assert_eq!(
-            dcb_flags(0, Parity::None, Flow::XonXoff),
+            dcb_flags(0, Parity::None, Flow::XonXoff, true),
             0b1 | 1 << 8 | 1 << 9
         );
+        // SER-104: DTR (bits 4-5 = 01) and RTS are on by default; with RTS/CTS the driver moves RTS.
+        let on = |flow| dcb_flags(0, Parity::None, flow, false);
+        assert_eq!(on(Flow::None), 0b1 | 1 << 4 | 1 << 12);
+        assert_eq!(on(Flow::RtsCts), 0b1 | 1 << 2 | 1 << 4 | 2 << 12);
     }
 
     #[test]
     fn dcb_flags_clear_what_another_program_left_behind() {
         // Every flag set (as a previous program might leave them): everything owned is reset, fTXContinueOnXoff and
         // the reserved bits are kept.
-        let f = dcb_flags(u32::MAX, Parity::None, Flow::None);
+        let f = dcb_flags(u32::MAX, Parity::None, Flow::None, true);
         assert_eq!(f & F_ABORT_ON_ERROR, 0, "fAbortOnError off");
-        assert_eq!(f & F_DTR_CONTROL, 0, "DTR off, as before");
+        assert_eq!(f & F_DTR_CONTROL, 0, "DTR off");
         assert_eq!(f & F_RTS_CONTROL, 0);
         assert_eq!(f & (F_OUTX | F_INX | F_OUTX_CTS_FLOW | F_OUTX_DSR_FLOW), 0);
         assert_eq!(
@@ -268,7 +282,7 @@ mod tests {
         assert_eq!(f & F_TX_CONTINUE_ON_XOFF, F_TX_CONTINUE_ON_XOFF);
         assert_eq!(f >> 15, u32::MAX >> 15, "reserved bits untouched");
         assert_eq!(
-            dcb_flags(0, Parity::None, Flow::None) & F_TX_CONTINUE_ON_XOFF,
+            dcb_flags(0, Parity::None, Flow::None, true) & F_TX_CONTINUE_ON_XOFF,
             0
         );
     }

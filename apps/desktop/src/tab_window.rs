@@ -187,6 +187,7 @@ impl Workspace {
         }
         // A list that floats over a detached window gives the keyboard back, and opens its tab, there.
         let floating = [
+            self.sheet.as_ref().map(|n| (n.win, n.view.entity_id())),
             self.containers
                 .as_ref()
                 .map(|p| (p.win, p.panel.entity_id())),
@@ -681,6 +682,7 @@ impl Workspace {
             .child(self.status_bar(window, cx))
             .children(edges)
             .when_some(self.history_sheet_in(win), |d, h| d.child(h))
+            .children(self.sheet_in(win))
             .when_some(self.snippet_sheet_in(win), |d, h| d.child(h))
             .when(self.sheet_win == win, |d| d.children(self.close_box(cx)))
             .children(self.edits_guard_box(win, cx))
@@ -810,6 +812,9 @@ impl Workspace {
             // The sheet that window drew, or one about closing it: nothing is left to ask there.
             self.drop_pending_close();
             self.sheet_win = WinId::MAIN;
+        }
+        if self.sheet.as_ref().is_some_and(|n| n.win == win) {
+            self.sheet = None;
         }
         if self.history_win == win {
             self.history_sheet = None;

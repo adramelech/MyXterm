@@ -93,6 +93,8 @@ pub enum Reason {
     BeforeImport,
     /// Before a restore: the way back.
     BeforeRestore,
+    /// Before changes from the user's other computers go in (SYNC-001).
+    BeforeSync,
     /// The user asked for it.
     Manual,
 }

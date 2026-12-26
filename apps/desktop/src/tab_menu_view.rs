@@ -1401,7 +1401,7 @@ impl Workspace {
             .tab_names
             .get(&key)
             .cloned()
-            .unwrap_or_else(|| self.tab_title(&self.tabs[i], cx));
+            .unwrap_or_else(|| self.shown_title(&self.tabs[i], cx));
         let input = cx.new(|cx| {
             TextInput::new(tr!("Tab name"), &current, cx)
                 .bare()
@@ -1436,7 +1436,7 @@ impl Workspace {
             return;
         };
         if commit && let Some(i) = self.tab_index(r.key) {
-            let auto = self.tab_title(&self.tabs[i], cx);
+            let auto = self.shown_title(&self.tabs[i], cx);
             match tab_menu::custom_title(&r.input.read(cx).text()) {
                 Some(t) if t != auto => {
                     self.tab_names.insert(r.key, t);
@@ -1459,6 +1459,22 @@ impl Workspace {
         self.tab_names
             .get(&tab.key())
             .cloned()
-            .unwrap_or_else(|| self.tab_title(tab, cx))
+            .unwrap_or_else(|| self.shown_title(tab, cx))
+    }
+
+    /// "Lock tab title" (TERM-110): the tab keeps the title it shows now as a name of its own, whatever the program
+    /// sets. Again, or an empty name in "Rename tab…": it follows its session again.
+    pub(super) fn toggle_title_lock(&mut self, i: usize, cx: &mut Context<Self>) {
+        let Some(tab @ Tab::Terminal(_)) = self.tabs.get(i) else {
+            return;
+        };
+        let key = tab.key();
+        if self.tab_names.remove(&key).is_none()
+            && let Some(name) = tab_menu::custom_title(&self.shown_title(tab, cx))
+        {
+            self.tab_names.insert(key, name);
+        }
+        self.tabs_changed(cx);
+        cx.notify();
     }
 }

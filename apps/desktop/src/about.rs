@@ -62,8 +62,10 @@ pub fn install_kind_label() -> &'static str {
 pub fn updates_line() -> &'static str {
     if myxterm_paths::is_store_build() {
         myxterm_update::target::STORE_UPDATES
+    } else if crate::offline::on() {
+        tr!("Offline mode is on: MyXterm doesn't look for updates.")
     } else {
-        tr!("Arrive with the first public release: opt-in, signed, no tracking")
+        tr!("From GitHub, signed, no tracking: Help > Updates")
     }
 }
 
@@ -136,12 +138,14 @@ fn macos_version() -> String {
 
 pub struct AboutView {
     copied: bool,
+    ws: gpui::WeakEntity<crate::workspace::Workspace>,
     pub(crate) scroll: crate::page_scroll::PageScroll,
 }
 
 impl AboutView {
-    pub fn new() -> AboutView {
+    pub fn new(ws: gpui::WeakEntity<crate::workspace::Workspace>) -> AboutView {
         AboutView {
+            ws,
             copied: false,
             scroll: crate::page_scroll::PageScroll::new(),
         }
@@ -168,6 +172,8 @@ fn row(label: &'static str, value: impl IntoElement, last: bool) -> impl IntoEle
         .child(div().flex_1().min_w_0().child(value))
 }
 
+const ISSUES: &str = "https://github.com/adramelech/MyXterm/issues";
+
 fn link(id: &'static str, text: &'static str, url: &'static str) -> impl IntoElement {
     crate::workspace::focusable_flat(div().id(id))
         .px(px(4.0))
@@ -176,7 +182,11 @@ fn link(id: &'static str, text: &'static str, url: &'static str) -> impl IntoEle
         .text_color(c(color::ACCENT))
         .cursor_pointer()
         .hover(|s| s.underline())
-        .on_click(move |_, _, cx| cx.open_url(url))
+        .tooltip(crate::files_panel::tip(
+            crate::offline::own_link_tip(url),
+            &[],
+        ))
+        .on_click(move |_, _, cx| crate::offline::open_own(url, cx))
         .child(text)
 }
 
@@ -367,8 +377,19 @@ impl Render for AboutView {
                                 })),
                             )
                             .child(
+                                Workspace::button_kind("about-licences", "file", gpui::SharedString::new_static(tr!(button, "Third-party licenses")), ButtonKind::Ghost)
+                                    .on_click(cx.listener(|this, _, window, cx| {
+                                        // The workspace draws this page: it opens the other one once that is done.
+                                        let ws = this.ws.clone();
+                                        window.defer(cx, move |window, cx| {
+                                            let _ = ws.update(cx, |ws, cx| ws.open_help(crate::help_view::HelpAt::Licences, window, cx));
+                                        });
+                                    })),
+                            )
+                            .child(
                                 Workspace::button_kind("about-issues", "status-error", gpui::SharedString::new_static(tr!(button, "Report an issue")), ButtonKind::Ghost)
-                                    .on_click(|_, _, cx| cx.open_url("https://github.com/adramelech/MyXterm/issues")),
+                                    .tooltip(crate::files_panel::tip(crate::offline::own_link_tip(ISSUES), &[]))
+                                    .on_click(|_, _, cx| crate::offline::open_own(ISSUES, cx)),
                             ),
                     )
                     // What "Copy version info" copied, shown once it has (R2 #17): a plain mono paragraph, no third

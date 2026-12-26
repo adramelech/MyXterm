@@ -1,0 +1,217 @@
+//! Pictures of the program for a person to look at, drawn by the real renderer and fonts into files: no screen, no
+//! window, no permission to record the screen. Not a check: nothing is compared.
+//!
+//! ```sh
+//! MYXTERM_PICTURES=/some/folder cargo nextest run -p myxterm-desktop --features agents \
+//!     --run-ignored only -E 'test(picture_tests::draw)'
+//! ```
+//! `MYXTERM_PICTURE_LANG=de`, `MYXTERM_PICTURE_THEME=dark` (or `light`, `contrast`), `MYXTERM_PICTURE_SIZE=800x500`.
+
+use super::*;
+use gpui::HeadlessAppContext;
+use std::sync::Arc;
+
+pub(super) type Prepare = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
+
+/// What is drawn, by file name. Each starts from what the one before left, with its tab in front.
+const PICTURES: &[(&str, Prepare)] = &[
+    ("hosts", |_, _, _| {}),
+    ("about", |ws, w, cx| ws.open_about(w, cx)),
+    ("help", |ws, w, cx| ws.open_help(HelpAt::Pages, w, cx)),
+    ("my-data", |ws, w, cx| ws.open_help(HelpAt::Data, w, cx)),
+    ("licences", |ws, w, cx| {
+        ws.open_help(HelpAt::Licences, w, cx)
+    }),
+    ("settings", |ws, w, cx| ws.open_settings(w, cx)),
+    ("settings-ssh", |ws, w, cx| {
+        ws.open_settings_words("clipboard", w, cx)
+    }),
+    ("updates", |ws, w, cx| ws.open_updates(w, cx)),
+    ("workspaces", |ws, w, cx| ws.open_workspaces_page(w, cx)),
+    ("credentials", |ws, w, cx| ws.open_credentials(w, cx)),
+    ("tunnels", |ws, w, cx| ws.open_tunnels(w, cx)),
+    ("nettools", |ws, w, cx| ws.open_nettools(w, cx)),
+    ("ports", |ws, w, cx| {
+        ws.open_nettools(w, cx);
+        let page = ws.tabs.iter().find_map(|t| match t {
+            Tab::NetTools(v) => Some(v.clone()),
+            _ => None,
+        });
+        if let Some(v) = page {
+            v.update(cx, |v, cx| v.show_ports_for_test(cx));
+        }
+    }),
+    ("keys", |ws, w, cx| ws.open_keys(w, cx)),
+    ("run-on", |ws, w, cx| ws.open_run_on(w, cx)),
+    ("commander", |ws, w, cx| ws.open_commander(w, cx)),
+    ("terminal", |ws, w, cx| {
+        let out = b"$ ls -l\r\ntotal 2\r\n-rw-r--r-- 1 me me 120 notes.txt\r\n\x1b[32m$\x1b[0m ";
+        let a = super::pane_menu_ui_tests::parked(out, cx);
+        let b = super::pane_menu_ui_tests::parked(b"second pane\r\n$ ", cx);
+        let pa = ws.wire_pane(a, None, w, cx);
+        let pb = ws.wire_pane(b, None, w, cx);
+        let tab = TermTab::new(next_tab_uid(cx), vec![pa, pb], 0, Layout::Columns);
+        let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
+        ws.activate(i, w, cx);
+    }),
+    ("copy-mode", |ws, w, cx| {
+        let out = b"$ ip -br address\r\neth0  UP  192.0.2.17/24 2001:db8::17/64\r\n$ git log --oneline -2\r\n5743623e Fix the build\r\n47c408e3 See https://example.org/issues/12\r\n$ tail /var/log/syslog\r\n";
+        let pane =
+            |ws: &mut Workspace, labels: bool, w: &mut Window, cx: &mut Context<Workspace>| {
+                let v = super::pane_menu_ui_tests::parked(out, cx);
+                v.update(cx, |v, cx| v.copy_mode_for_test(labels, cx));
+                ws.wire_pane(v, None, w, cx)
+            };
+        let panes = vec![pane(ws, false, w, cx), pane(ws, true, w, cx)];
+        let tab = TermTab::new(next_tab_uid(cx), panes, 0, Layout::Columns);
+        let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
+        ws.activate(i, w, cx);
+    }),
+    ("saved-searches", |ws, _, cx| {
+        for f in [
+            "env:prod kind:ssh",
+            "folder:\"Demo hosts\" -env:lab",
+            "is:favorite",
+            "kind:rdp",
+        ] {
+            ws.set_filter(f.into(), cx);
+            ws.toggle_saved_search(cx);
+        }
+        ws.set_filter("env:prod kind:ssh".into(), cx)
+    }),
+    ("notices", |ws, w, cx| {
+        ws.set_filter(String::new(), cx);
+        ws.saved_searches.clear();
+        for i in 0..5 {
+            ws.push_toast(
+                format!("Session host{i}.example.net saved in Lab / Racks"),
+                cx,
+            );
+        }
+        ws.push_lasting_toast("The network folder with the sessions can't be written: changes are kept only until MyXterm quits.".into(), cx);
+        ws.toasts.clear();
+        ws.open_notices(w, cx)
+    }),
+    ("own-rules", |ws, w, cx| {
+        ws.sheet = None;
+        ws.highlight_rules = [
+            ("BGP", "address"),
+            ("customer-7", "warning"),
+            ("flap(ping|ped)", "error"),
+        ]
+        .map(|(text, colour)| crate::app_settings::HighlightRule {
+            text: text.into(),
+            colour: colour.into(),
+            pattern: text.contains('('),
+        })
+        .into();
+        ws.open_own_rules_for_picture(w, cx)
+    }),
+    ("type-clipboard", |ws, w, cx| {
+        ws.sheet = None;
+        cx.write_to_clipboard(gpui::ClipboardItem::new_string(
+            "configure terminal\ninterface Gi0/1\n description uplink to core-sw-1\n no shutdown\nend".into(),
+        ));
+        ws.type_clipboard_for_picture(w, cx)
+    }),
+    ("palette", |ws, w, cx| {
+        ws.sheet = None;
+        ws.open_palette(w, cx)
+    }),
+    ("palette-find", |ws, w, cx| {
+        ws.open_palette_with(palette_placeholder(), "file", w, cx)
+    }),
+    ("editor", |ws, w, cx| {
+        ws.palette = None;
+        ws.open_editor(None, Vec::new(), w, cx)
+    }),
+    ("editor-saved", |ws, w, cx| {
+        let id = ws
+            .store
+            .as_ref()
+            .and_then(|s| Some(s.entries().first()?.id.clone()));
+        ws.open_editor(id, Vec::new(), w, cx)
+    }),
+    ("menu-session", |ws, _, cx| {
+        ws.editor = None;
+        if let Some(id) = ws
+            .store
+            .as_ref()
+            .and_then(|s| Some(s.entries().first()?.id.clone()))
+        {
+            ws.open_menu(
+                MenuTarget::Session(id),
+                gpui::point(px(120.0), px(240.0)),
+                cx,
+            )
+        }
+    }),
+];
+
+/// Starts itself again with a throw-away profile, so the user's sessions are never drawn.
+#[test]
+#[ignore = "draws pictures into MYXTERM_PICTURES"]
+fn draw() {
+    super::hosts_ui_tests::in_profile_with(
+        "workspace::picture_tests::draw_child",
+        &[("MYXTERM_DEMO", "1")],
+    );
+}
+
+#[test]
+#[ignore = "started by draw"]
+fn draw_child() {
+    super::hosts_ui_tests::profile(12);
+    draw_these(PICTURES);
+}
+
+/// Draws `pictures` with the profile of the test.
+pub(super) fn draw_these(pictures: &[(&str, Prepare)]) {
+    let to = std::path::PathBuf::from(std::env::var_os("MYXTERM_PICTURES").expect("a folder"));
+    let var = |name: &str| std::env::var(name).ok();
+    if let Some(l) = var("MYXTERM_PICTURE_LANG") {
+        myxterm_l10n::install(myxterm_l10n::Lang::from_code(&l).expect("a language"));
+    }
+    let size = var("MYXTERM_PICTURE_SIZE")
+        .and_then(|s| {
+            let (w, h) = s.split_once('x')?;
+            Some((w.parse().ok()?, h.parse().ok()?))
+        })
+        .unwrap_or((1100.0, 720.0));
+    let look = var("MYXTERM_PICTURE_THEME").map(|t| match t.as_str() {
+        "light" => theme::Theme::Light,
+        "dark" => theme::Theme::Dark,
+        _ => theme::Theme::HighContrast,
+    });
+    let mut cx = HeadlessAppContext::with_platform(
+        Arc::new(gpui_apple::AppleTextSystem::new()),
+        Arc::new(crate::assets::Assets),
+        gpui_platform::current_headless_renderer,
+    );
+    cx.update(|cx| {
+        (cx.text_system().add_fonts(crate::assets::fonts())).expect("fonts");
+    });
+    let window = cx
+        .open_window(gpui::size(px(size.0), px(size.1)), |window, cx| {
+            cx.new(|cx| Workspace::new(window, cx))
+        })
+        .expect("a window");
+    if let Some(look) = look {
+        theme::set_theme(look);
+    }
+    for (name, prepare) in pictures {
+        window.update(&mut cx, prepare).expect("prepare");
+        cx.run_until_parked();
+        // The second frame has what the first one measured.
+        for _ in 0..2 {
+            cx.update_window(window.into(), |_, window, cx| {
+                window.refresh();
+                window.draw(cx).clear(cx);
+            })
+            .expect("draw");
+            cx.run_until_parked();
+        }
+        let picture = cx.capture_screenshot(window.into()).expect("a picture");
+        picture.save(to.join(format!("{name}.png"))).expect("save");
+    }
+}

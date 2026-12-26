@@ -130,6 +130,29 @@ impl Store {
         })
     }
 
+    /// Changes many snippets with one write (SYNC-001). One that breaks the rules of [`clean`], or more than
+    /// [`MAX_SNIPPETS`], refuses it all.
+    pub fn rewrite(&mut self, step: impl FnOnce(&mut Vec<Snippet>)) -> Result<(), Error> {
+        let path = self.path.clone();
+        self.change(|list| {
+            let before = list.clone();
+            step(list);
+            if list.len() > MAX_SNIPPETS && list.len() > before.len() {
+                return Err(Error::Full);
+            }
+            match list.iter().find(|s| {
+                clean(&s.name, &s.text).ok().as_ref() != Some(&(s.name.clone(), s.text.clone()))
+                    && !before.contains(s)
+            }) {
+                Some(s) => Err(Error::Damaged(
+                    path,
+                    format!("snippet \u{201c}{}\u{201d}", s.id),
+                )),
+                None => Ok(()),
+            }
+        })
+    }
+
     /// Ids of the snippets whose name or text holds every word of `filter`, whatever the case; names first.
     pub fn matches(&self, filter: &str) -> Vec<&Snippet> {
         let filter = filter.to_lowercase();
@@ -239,6 +262,22 @@ mod tests {
 
     fn names(s: &Store) -> Vec<&str> {
         s.all().iter().map(|s| s.name.as_str()).collect()
+    }
+
+    #[test]
+    fn many_at_once_or_none() {
+        let dir = tempfile::tempdir().expect("dir");
+        let mut a = Store::load(dir.path().join("snippets.toml")).expect("load");
+        let one = |id: &str, text: &str| Snippet {
+            id: id.into(),
+            name: id.into(),
+            text: text.into(),
+        };
+        a.rewrite(|l| l.extend([one("b", "df"), one("a", "id")]))
+            .expect("rewrite");
+        assert_eq!(names(&a), ["a", "b"]);
+        assert!(a.rewrite(|l| l[0].text = "x\u{1b}[2J".into()).is_err());
+        assert_eq!(a.get("a").map(|s| s.text.as_str()), Some("id"));
     }
 
     #[test]

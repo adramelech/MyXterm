@@ -548,13 +548,18 @@ fn both_ways(host: &Host, n: usize) {
         drop(lost);
         // Files clears up behind a lost connection, on this computer.
         let start = Instant::now();
-        let left = || {
-            let mut names = read_all(&l).into_keys();
-            names.find(|p| p.rsplit('/').next().is_some_and(is_temp_name))
-        };
-        while let Some(name) = left() {
-            assert!(start.elapsed() < Duration::from_secs(20), "left: {name}");
-            std::thread::sleep(Duration::from_millis(50));
+        // What had arrived before the cut is still being written for a moment: over is when nothing changes.
+        let mut seen = read_all(&l);
+        loop {
+            std::thread::sleep(Duration::from_millis(500));
+            let now = read_all(&l);
+            let mut names = now.keys();
+            let left = names.find(|p| p.rsplit('/').next().is_some_and(is_temp_name));
+            if left.is_none() && now == seen {
+                break;
+            }
+            assert!(start.elapsed() < Duration::from_secs(20), "left: {left:?}");
+            seen = now;
         }
         let mut there = if up {
             tab.sums(&format!("{r}/t"))

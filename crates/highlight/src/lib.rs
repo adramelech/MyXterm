@@ -53,6 +53,19 @@ impl Role {
         matches!(self, Role::Address | Role::Interface | Role::Url)
     }
 
+    /// The word [`Role::parse`] reads back.
+    pub fn name(self) -> &'static str {
+        match self {
+            Role::Error => "error",
+            Role::Warning => "warning",
+            Role::Success => "success",
+            Role::Address => "address",
+            Role::Interface => "interface",
+            Role::Url => "url",
+            Role::Muted => "muted",
+        }
+    }
+
     pub fn parse(s: &str) -> Option<Role> {
         Some(match s.to_ascii_lowercase().as_str() {
             "error" | "err" | "red" => Role::Error,
@@ -95,11 +108,14 @@ enum Tier {
 use Tier::{Rich as R, Standard as S};
 
 pub const MAX_RULES: usize = 256;
+/// Rules a user makes: each costs a search per visible line and frame.
+pub const MAX_OWN: usize = 50;
 pub const MAX_PATTERN: usize = 512;
 pub const MAX_LINE: usize = 4096;
 /// Compiled-size cap per rule (a pathological pattern is an error, not a memory spike).
 const SIZE_LIMIT: usize = 1 << 20;
 
+#[derive(Clone)]
 pub struct Rule {
     role: Role,
     re: Regex,
@@ -128,6 +144,27 @@ impl Rule {
             re,
             rich_only: role.rich_only(),
         })
+    }
+
+    /// A rule of the user's: a word or phrase as it is, or a pattern, in any case, drawn in every profile. A word
+    /// stands alone ("BGP" isn't found in "BGPv4x"); for a part of a word there are patterns.
+    pub fn own(role: Role, text: &str, pattern: bool) -> Result<Rule, String> {
+        let re = if pattern {
+            format!("(?i){text}")
+        } else {
+            let edge = |c: Option<char>| {
+                let word = c.is_some_and(|c| c.is_alphanumeric() || c == '_');
+                if word { r"\b" } else { "" }
+            };
+            let (a, b) = (edge(text.chars().next()), edge(text.chars().next_back()));
+            format!("(?i){a}{}{b}", regex::escape(text))
+        };
+        if text.is_empty() {
+            return Err("empty pattern".into());
+        }
+        let mut rule = Rule::new(role, &re)?;
+        rule.rich_only = false;
+        Ok(rule)
     }
 
     pub fn role(&self) -> Role {
@@ -350,6 +387,19 @@ impl Highlighter {
                 .collect(),
             Profile::Rich => sets.into_iter().flat_map(|s| s.rules).collect(),
         };
+        rules.truncate(MAX_RULES);
+        Highlighter { rules }
+    }
+
+    /// `own` first, so they win, then what `profile` draws of `sets`.
+    pub fn with_own(
+        own: Vec<Rule>,
+        sets: impl IntoIterator<Item = RuleSet>,
+        profile: Profile,
+    ) -> Highlighter {
+        let mut rules = own;
+        rules.truncate(MAX_OWN);
+        rules.extend(Highlighter::with_profile(sets, profile).rules);
         rules.truncate(MAX_RULES);
         Highlighter { rules }
     }
@@ -805,5 +855,43 @@ mod tests {
             roles(&h, "2026-11-28T09:14:02Z ready")[0],
             ("2026-11-28T09:14:02Z".into(), Role::Muted)
         );
+    }
+
+    /// HL-001: the user's rules win, in any case, whole words, and in the Standard profile too.
+    #[test]
+    fn own_rules_come_first() {
+        let own = vec![
+            Rule::own(Role::Success, "connection refused", false).expect("phrase"),
+            Rule::own(Role::Address, "BGP", false).expect("word"),
+            Rule::own(Role::Muted, r"rack\d+", true).expect("pattern"),
+            Rule::own(Role::Url, "a+b (x)", false).expect("signs"),
+        ];
+        let h = Highlighter::with_own(own, [RuleSet::network()], Profile::Standard);
+        let found = |line: &str| {
+            let mut out = Vec::new();
+            h.spans(line, &mut out);
+            (out.iter())
+                .map(|s| (line[s.start..s.end].to_owned(), s.role))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            found("bgp: Connection Refused by RACK12"),
+            [
+                ("bgp".to_owned(), Role::Address),
+                ("Connection Refused".to_owned(), Role::Success),
+                ("RACK12".to_owned(), Role::Muted)
+            ]
+        );
+        assert!(found("ebgpx").is_empty());
+        assert_eq!(
+            found("see a+b (x) here"),
+            [("a+b (x)".to_owned(), Role::Url)]
+        );
+        assert!(Rule::own(Role::Error, "", false).is_err());
+        assert!(Rule::own(Role::Error, "x*", true).is_err());
+        assert!(Rule::own(Role::Error, "(", true).is_err());
+        for role in Role::ALL {
+            assert_eq!(Role::parse(role.name()), Some(role));
+        }
     }
 }

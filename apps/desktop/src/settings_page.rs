@@ -39,6 +39,25 @@ fn mouse_paste_labels() -> [&'static str; crate::app_settings::MousePaste::ALL.l
     ]
 }
 
+/// The "Tab title" choices, in `TabTitle::ALL` order (checked when compiling).
+fn tab_title_labels() -> [&'static str; myxterm_sessions::terminal::TabTitle::ALL.len()] {
+    [
+        tr!(ctx = "tab title setting", "Session name"),
+        tr!(ctx = "tab title setting", "Program's title"),
+        tr!(ctx = "tab title setting", "Both"),
+    ]
+}
+
+/// The "Bell" choices, in `BellMode::ALL` order (checked when compiling); the session editor has them too.
+pub(crate) fn bell_labels() -> [&'static str; myxterm_sessions::terminal::BellMode::ALL.len()] {
+    [
+        tr!(ctx = "setting value", "Off"),
+        tr!(ctx = "bell", "Mark"),
+        tr!(ctx = "bell", "Mark and flash"),
+        tr!(ctx = "bell", "Mark and sound"),
+    ]
+}
+
 /// The "Sharp RDP picture on scaled displays" choices, in [`crate::app_settings::RdpSharp::ALL`] order (checked when
 /// compiling).
 fn rdp_sharp_labels() -> [&'static str; crate::app_settings::RdpSharp::ALL.len()] {
@@ -167,7 +186,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 77] = [
+pub(crate) const SETTINGS: [SettingDef; 81] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -757,18 +776,34 @@ pub(crate) const SETTINGS: [SettingDef; 77] = [
         }),
         needs: Needs::Now,
     },
+    // TERM-109.
+    SettingDef {
+        id: "bell",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!(ctx = "setting name", "Bell").into()),
+        help: Msg(|| {
+            tr!("What a program's bell does: a mark on its tab while the tab is in the background; also the edge of the pane, lit for a second while you see it; or also your system's sound. At most once a second, however often it rings, and it never switches tabs or moves the keyboard. A session can have its own choice: Edit session > Terminal.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "bell, beep, sound, noise, mute, silent, visual bell, flash, BEL, alert"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // TERM-145.
     SettingDef {
         id: "alert_mark",
         section: "Terminal", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Mark the tab when a long command ends").into()),
         help: Msg(|| {
-            tr!("A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message or rang the bell. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is \"Tell me when it goes quiet\" in the command box.").into()
+            tr!("A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is \"Tell me when it goes quiet\" in the command box.").into()
         }),
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
-                "alert, done, finished, failed, bell, beep, badge, activity, waiting, notify"
+                "alert, done, finished, failed, badge, activity, waiting, notify"
             )
         }),
         needs: Needs::Now,
@@ -1060,6 +1095,21 @@ pub(crate) const SETTINGS: [SettingDef; 77] = [
         needs: Needs::Now,
     },
     SettingDef {
+        id: crate::sync_disk::POLICY,
+        section: "Sync", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Sync through a folder").into()),
+        help: Msg(|| {
+            tr!("Keeps sessions, folders, environment labels and snippets the same on all your computers, through a folder that you choose and a cloud app or a share carries. The files are encrypted before they are written. No account, no server of ours.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "sync, cloud, icloud, dropbox, onedrive, syncthing, share, other computer, laptop, devices, encrypted"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
         id: "rdp_client",
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("RDP client").into()),
@@ -1184,6 +1234,22 @@ pub(crate) const SETTINGS: [SettingDef; 77] = [
         }),
         needs: Needs::Now,
     },
+    // TERM-110.
+    SettingDef {
+        id: "tab_title",
+        section: "Workspaces", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!(ctx = "setting name", "Tab title").into()),
+        help: Msg(|| {
+            tr!("What a terminal tab is called: the session's name, the title that the program or the server sets, or both. A server can set any title, so the strip above the terminal and the tab's tooltip always say where you really are. One tab can keep its title: \"Lock tab title\" in the command box.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "tab, title, name, rename, OSC, window title, program, lock, host"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // WS-001 / SESS-102 (WORKSPACES_R1): PROD never connects by itself; that is not a setting.
     SettingDef {
         id: "restore_last_session",
@@ -1273,6 +1339,22 @@ pub(crate) const SETTINGS: [SettingDef; 77] = [
             tr!(
                 ctx = "setting search words",
                 "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // APP-011: a policy that locks it turns it on (offline.rs).
+    SettingDef {
+        id: crate::offline::SETTING,
+        section: "Security", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Offline mode").into()),
+        help: Msg(|| {
+            tr!("MyXterm connects to nothing by itself: no look for updates, and its own web links copy the address. Connections you open work as always.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "air-gapped, no internet, network, updates, privacy, telemetry"
             )
         }),
         needs: Needs::Now,
@@ -1376,7 +1458,7 @@ pub(crate) const SETTINGS: [SettingDef; 77] = [
 ];
 
 /// Sections in page order (the English names are the keys; the titles shown are [`section_title`]).
-const SECTIONS: [&str; 12] = [
+const SECTIONS: [&str; 13] = [
     "Appearance", // l10n: not-ui section key
     "Terminal",   // l10n: not-ui section key
     keys_page::SECTION,
@@ -1385,6 +1467,7 @@ const SECTIONS: [&str; 12] = [
     "Hosts",          // l10n: not-ui section key
     "Workspaces",     // l10n: not-ui section key
     "Backups",        // l10n: not-ui section key
+    "Sync",           // l10n: not-ui section key
     "Remote desktop", // l10n: not-ui section key
     "Security",       // l10n: not-ui section key
     "Updates",        // l10n: not-ui section key
@@ -1428,6 +1511,7 @@ pub(super) fn section_title(section: &'static str) -> &'static str {
         "Hosts" => tr!(ctx = "settings section", "Hosts"),     // l10n: not-ui key
         "Workspaces" => tr!(ctx = "settings section", "Workspaces"), // l10n: not-ui key
         "Backups" => tr!(ctx = "settings section", "Backups"), // l10n: not-ui key
+        "Sync" => tr!(ctx = "settings section", "Sync"),       // l10n: not-ui key
         "Remote desktop" => tr!(ctx = "settings section", "Remote desktop"), // l10n: not-ui key
         "Security" => tr!(ctx = "settings section", "Security"), // l10n: not-ui key
         "Updates" => tr!(ctx = "settings section", "Updates"), // l10n: not-ui key
@@ -1512,6 +1596,7 @@ impl Workspace {
         self.env_labels_init(cx);
         self.backups_refresh(cx);
         self.removed_refresh(cx);
+        self.sync_page_init(cx);
         self.keys_page_init(cx);
         self.term_settings_init(window, cx);
         if self.settings_search.is_none() {
@@ -1637,10 +1722,12 @@ impl Workspace {
             "restore_last_session" => self.restore_last != d.restore_last_session,
             "plus_opens" => self.plus_opens != d.plus_opens || self.plus_session != d.plus_session,
             "tab_width" => self.tab_width != d.tab_width,
+            "tab_title" => self.title_from != d.tab_title,
             "option_as_meta" => self.option_as_meta != d.option_as_meta,
             "connect_restored" => self.connect_restored != d.connect_restored,
             tab_history::SETTING => self.tab_history != d.tab_history,
             drop_terminal::SETTING => self.drop_changed(&d),
+            "bell" => self.bell != d.bell,
             "alert_mark" => self.alert_mark != d.alert_mark,
             "alert_after" => self.alert_after != d.alert_after,
             "alert_notify" => self.alert_notify != d.alert_notify,
@@ -1650,6 +1737,7 @@ impl Workspace {
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint != d.always_type_fingerprint
             }
+            crate::offline::SETTING => self.offline != d.offline,
             sidebar_monitor::SETTING => self.monitor_prod != d.monitor_prod,
             status_monitor::SETTING => self.monitor_bar != d.monitor_bar,
             "terminal_font" => self.term_look.font != d.terminal_font,
@@ -1756,6 +1844,7 @@ impl Workspace {
                 self.tab_history = d.tab_history;
                 self.sync_tab_history(cx);
             }
+            "bell" => self.set_bell(d.bell, cx),
             "alert_mark" => {
                 self.alert_mark = d.alert_mark;
                 self.alert_mark_changed();
@@ -1770,6 +1859,10 @@ impl Workspace {
             crate::host_key_rule::SETTING => {
                 self.always_type_fingerprint = d.always_type_fingerprint;
                 self.sync_host_key_rule(cx);
+            }
+            crate::offline::SETTING => {
+                self.offline = d.offline;
+                crate::offline::apply(self.offline);
             }
             // These save and apply themselves.
             "terminal_font" => return self.set_term_font(d.terminal_font, cx),
@@ -1795,6 +1888,7 @@ impl Workspace {
                 self.plus_session = d.plus_session;
             }
             "tab_width" => self.tab_width = d.tab_width,
+            "tab_title" => self.title_from = d.tab_title,
             "log_sessions" => self.log_settings.enabled = d.logging.enabled,
             "log_folder" | "log_template" => {
                 let folder = id == "log_folder";
@@ -1884,7 +1978,7 @@ impl Workspace {
                             ),
                     )
                     .child(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(
-                        "Saved on this computer in settings.toml. No account, nothing synced."
+                        "Saved on this computer in settings.toml. No account needed."
                     ))),
             )
             .children(self.settings_search.clone().map(|s| {
@@ -1920,6 +2014,8 @@ impl Workspace {
                 .flex()
                 .flex_col();
             let backups_row = section != POLICY && rows.iter().any(|d| d.id == "backups");
+            let sync_row =
+                section != POLICY && rows.iter().any(|d| d.id == crate::sync_disk::POLICY);
             let labels_row = section != POLICY && rows.iter().any(|d| d.id == "environment_labels");
             for (i, def) in rows.into_iter().enumerate() {
                 let row = self.setting_row(def, i + 1 == n, searching, &policy, cx);
@@ -1964,6 +2060,7 @@ impl Workspace {
                                 .child(r)
                             })
                     })
+                    .when(sync_row, |d| d.child(self.sync_card(cx)))
                     .when(section == keys_page::SECTION && self.keys_shown(cx), |d| {
                         d.child(self.keys_card(cx))
                     }),
@@ -2112,8 +2209,8 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
-            "highlight_output" => self
-                .switch(
+            "highlight_output" => {
+                let switch = self.switch(
                     "set-highlight",
                     self.highlight,
                     locked.is_none(),
@@ -2125,8 +2222,24 @@ impl Workspace {
                         w.refresh();
                         cx.notify();
                     },
-                )
-                .into_any_element(),
+                );
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(
+                        Self::button(
+                            "own-highlighting",
+                            "",
+                            tr!(button, "Your own words…"),
+                            false,
+                        )
+                        .debug_selector(|| "own-highlighting".into())
+                        .on_click(cx.listener(|ws, _, window, cx| ws.open_own_rules(window, cx))),
+                    )
+                    .child(switch)
+                    .into_any_element()
+            }
             "highlight_rich" => self
                 .switch(
                     "set-highlight-rich",
@@ -2588,6 +2701,24 @@ impl Workspace {
                 .into_any_element(),
             tab_history::SETTING => self.tab_history_control(locked.is_none(), cx),
             drop_terminal::SETTING => self.drop_control(locked.is_none(), cx),
+            "bell" => {
+                use myxterm_sessions::terminal::BellMode;
+                self.segments_live(
+                    "set-bell",
+                    &bell_labels(),
+                    (BellMode::ALL.iter())
+                        .position(|m| *m == self.bell)
+                        .unwrap_or(1),
+                    locked.is_none(),
+                    cx,
+                    |ws, i, _, cx| {
+                        ws.set_bell(BellMode::ALL.get(i).copied().unwrap_or_default(), cx);
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element()
+            }
             "alert_mark" => self
                 .switch(
                     "set-alert-mark",
@@ -2661,6 +2792,24 @@ impl Workspace {
                     |ws, _, cx| {
                         ws.always_type_fingerprint = !ws.always_type_fingerprint;
                         ws.sync_host_key_rule(cx);
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            crate::offline::SETTING => self
+                .switch(
+                    "set-offline",
+                    crate::offline::on(),
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.offline = !ws.offline;
+                        crate::offline::apply(ws.offline);
+                        if ws.offline {
+                            // A check or download under way ends too.
+                            (ws.upd.cancel).store(true, std::sync::atomic::Ordering::SeqCst);
+                        }
                         ws.save_settings();
                         cx.notify();
                     },
@@ -2763,6 +2912,21 @@ impl Workspace {
                     locked.is_none(),
                     cx,
                     |ws, i| ws.tab_width = TabWidth::ALL.get(i).copied().unwrap_or_default(),
+                )
+                .into_any_element()
+            }
+            "tab_title" => {
+                use myxterm_sessions::terminal::TabTitle;
+                let choice = (TabTitle::ALL.iter())
+                    .position(|t| *t == self.title_from)
+                    .unwrap_or(0);
+                self.segments(
+                    "set-tab-title",
+                    &tab_title_labels(),
+                    choice,
+                    locked.is_none(),
+                    cx,
+                    |ws, i| ws.title_from = TabTitle::ALL.get(i).copied().unwrap_or_default(),
                 )
                 .into_any_element()
             }
@@ -3077,6 +3241,10 @@ impl Workspace {
             "backups" => div()
                 .text_color(c(color::TEXT_SECONDARY))
                 .child(self.backups_status())
+                .into_any_element(),
+            crate::sync_disk::POLICY => div()
+                .text_color(c(color::TEXT_SECONDARY))
+                .child(self.sync_status())
                 .into_any_element(),
             "terminal_font" => self.term_font_control(locked.is_none(), cx),
             "terminal_font_size" => self.term_size_control(locked.is_none(), cx),
@@ -3681,7 +3849,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 77] = [
+const SETTING_RESET_IDS: [&str; 81] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3719,6 +3887,7 @@ const SETTING_RESET_IDS: [&str; 77] = [
     "reset-ctrl-v-pastes",
     "reset-option-meta",
     "reset-command-suggestions",
+    "reset-bell",
     "reset-alert-mark",
     "reset-alert-after",
     "reset-alert-notify",
@@ -3739,6 +3908,7 @@ const SETTING_RESET_IDS: [&str; 77] = [
     "reset-prod-socks",
     "reset-ask-quick-user",
     "reset-backups",
+    "reset-sync",
     "reset-rdp-tab",
     "reset-vnc-client",
     "reset-vnc-viewer",
@@ -3747,12 +3917,14 @@ const SETTING_RESET_IDS: [&str; 77] = [
     "reset-rdp-sharp",
     "reset-plus",
     "reset-tab-width",
+    "reset-tab-title",
     "reset-restore-last",
     "reset-tab-history",
     "reset-connect-restored",
     "reset-auto-reconnect",
     "reset-open-cold",
     "reset-always-type-fingerprint",
+    "reset-offline",
     "reset-monitor-prod",
     "reset-data-location",
     "reset-saved-passwords",

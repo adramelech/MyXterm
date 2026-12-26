@@ -1,0 +1,15 @@
+[package]
+name = "myxterm-help"
+version = "0.1.0"
+publish = false
+description = "MyXterm built-in help: the user pages and the third-party licences as blocks to show, with search"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+# Already in the graph (pure Rust): the licence list is 1.6 MB of text and 75 KB packed.
+miniz_oxide = { version = "0.9", features = ["with-alloc"] }
+
+[build-dependencies]
+miniz_oxide = { version = "0.9", features = ["with-alloc"] }

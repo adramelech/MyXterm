@@ -177,7 +177,7 @@ impl Workspace {
 
     /// Settings at the row `words` name (`MYXTERM_OPEN=settings:<words>`): one with them in its name, else the first
     /// found; with none, the words are left in the search field.
-    pub(super) fn open_settings_words(
+    pub(crate) fn open_settings_words(
         &mut self,
         words: &str,
         window: &mut Window,
