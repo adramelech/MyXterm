@@ -86,7 +86,7 @@ use ironrdp_pdu::rdp::suppress_output::SuppressOutputPdu;
 use ironrdp_session::image::DecodedImage;
 use ironrdp_session::{ActiveStage, ActiveStageBuilder, ActiveStageOutput};
 use myxterm_rdp::framebuffer::check_size;
-use myxterm_rdp::monitors::Layout;
+use myxterm_rdp::monitors::{Layout, Monitor};
 use myxterm_rdp::negotiation::{self, NlaPolicy, Path, Refusal};
 use myxterm_rdp::proto::{
     self, Command, ConnectRequest, Event, FailKind, FailPhase, PointerShape, SoundMode, SoundState,
@@ -2096,9 +2096,9 @@ enum Wanted {
 }
 
 /// The layout as Display Control has it.
-fn monitor_layout(layout: &Layout) -> ironrdp_core::EncodeResult<DisplayControlMonitorLayout> {
-    let mut all = Vec::with_capacity(layout.monitors().len());
-    for m in layout.monitors() {
+fn monitor_layout(monitors: &[Monitor]) -> ironrdp_core::EncodeResult<DisplayControlMonitorLayout> {
+    let mut all = Vec::with_capacity(monitors.len());
+    for m in monitors {
         let (w, h, scale) = (u32::from(m.w), u32::from(m.h), u32::from(m.scale));
         let entry = if m.is_primary() {
             MonitorLayoutEntry::new_primary(w, h)?
@@ -2117,6 +2117,19 @@ fn monitor_layout(layout: &Layout) -> ironrdp_core::EncodeResult<DisplayControlM
         );
     }
     DisplayControlMonitorLayout::new(&all)
+}
+
+/// The request for several monitors. Whatever can't be asked for is a refusal: a wish for monitors never ends the
+/// session.
+fn monitors_frame<E>(
+    fits: bool,
+    monitors: &[Monitor],
+    encode: impl FnOnce(&DisplayControlMonitorLayout) -> Option<Result<Vec<u8>, E>>,
+) -> Option<Vec<u8>> {
+    if !fits {
+        return None;
+    }
+    encode(&monitor_layout(monitors).ok()?)?.ok()
 }
 
 /// Asks the server for `want`. Given back: it has to wait, the channel isn't open yet. `late`: it won't open any more.
@@ -2139,16 +2152,16 @@ async fn resize(
             // Asked here: IronRDP would leave out the monitors that are too many.
             Some(c) => {
                 let (w, h) = layout.size();
-                if (c.max_num_monitors() as usize) < layout.monitors().len()
-                    || c.max_monitor_area() < u64::from(w) * u64::from(h)
-                {
+                let fits = c.max_num_monitors() as usize >= layout.monitors().len()
+                    && c.max_monitor_area() >= u64::from(w) * u64::from(h);
+                let ask = |l: &_| s.stage.encode_monitor_layout(l);
+                let frame = monitors_frame(fits, layout.monitors(), ask);
+                if frame.is_none() {
                     let _ = out.event(&Event::MonitorsUnavailable);
                     let _ = out.flush();
                     return Ok(None);
                 }
-                let layout = monitor_layout(layout)
-                    .map_err(|e| (FailKind::Protocol, FailPhase::Session, e.to_string()))?;
-                s.stage.encode_monitor_layout(&layout)
+                frame.map(Ok)
             }
         },
     };
@@ -2610,6 +2623,29 @@ mod tests {
 
     /// BUG-139: a pointer change over a still window comes with no picture update, so it must reach the app at once
     /// instead of waiting in the buffer for the next frame (seen on the lab: the shape lagged by several moves).
+    /// PROTO-105: what the encoder refuses is a refusal of the monitors, not the end of the session.
+    #[test]
+    fn monitors_that_cant_be_asked_for_are_refused() {
+        let m = |x, w| Monitor {
+            x,
+            y: 0,
+            w,
+            h: 1080,
+            scale: 100,
+        };
+        let sent = |_: &DisplayControlMonitorLayout| Some(Ok::<_, ()>(vec![1]));
+        let good = [m(0, 1920), m(1920, 1920)];
+        assert_eq!(monitors_frame(true, &good, sent), Some(vec![1]));
+        assert_eq!(monitors_frame(false, &good, sent), None);
+        assert_eq!(monitors_frame(true, &good, |_| Some(Err(()))), None);
+        assert_eq!(monitors_frame(true, &good, |_| None::<Result<_, ()>>), None);
+        assert_eq!(
+            monitors_frame(true, &[m(0, 1921), m(1921, 1920)], sent),
+            None
+        );
+        assert_eq!(monitors_frame(true, &[m(1920, 1920)], sent), None);
+    }
+
     #[test]
     fn a_pointer_change_reaches_the_app_without_a_frame() {
         let sink = Shared::default();
