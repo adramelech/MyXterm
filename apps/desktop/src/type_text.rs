@@ -359,7 +359,7 @@ impl Workspace {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, target_os = "macos"))]
 impl Workspace {
     pub(super) fn type_clipboard_for_picture(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         let nowhere = Target::Rdp(gpui::WeakEntity::new_invalid());

@@ -280,7 +280,7 @@ impl NettoolsView {
     }
 
     /// The list of ports as a run on another computer would fill it.
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))]
     pub(crate) fn show_ports_for_test(&mut self, cx: &mut Context<Self>) {
         self.tool = Tool::Sockets;
         let s = |port, addr: &str, program: &str| Socket {

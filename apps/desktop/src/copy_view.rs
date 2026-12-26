@@ -237,7 +237,7 @@ impl TerminalView {
         cx.notify();
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))]
     pub(crate) fn copy_mode_for_test(&mut self, labels: bool, cx: &mut Context<Self>) {
         self.begin_copy_mode(cx);
         if labels {
