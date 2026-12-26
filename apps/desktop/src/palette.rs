@@ -79,7 +79,11 @@ fn group(id: &str) -> Option<usize> {
 
 /// The rows of a menu (one of [`MENUS`]), in the order shown. A command without a group comes last.
 pub fn menu_rows(menu: &str) -> Vec<Cmd> {
-    let mut rows: Vec<Cmd> = (commands().into_iter())
+    menu_rows_of(commands(), menu)
+}
+
+pub(crate) fn menu_rows_of(all: Vec<Cmd>, menu: &str) -> Vec<Cmd> {
+    let mut rows: Vec<Cmd> = (all.into_iter())
         .filter(|c| c.section == menu && c.menu)
         // macOS has Settings… in the app menu.
         .filter(|c| !(crate::platform::IS_MAC && c.id == "a-settings"))
@@ -242,6 +246,11 @@ fn english_search_words(id: &str) -> Option<&'static str> {
 /// Every app command, grouped by `section` (one of [`MENUS`]) in menu order. The command bar, the menus, the macOS
 /// menu bar and the palette are all built from this one list.
 pub fn commands() -> Vec<Cmd> {
+    commands_of(crate::edition::STORE)
+}
+
+/// The commands of one edition (a parameter, so the App Store edition's list is tested in every build).
+pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
     macro_rules! c {
         ($id:literal, $sec:expr, $icon:literal, $label:expr, $action:expr) => {
             Cmd {
@@ -1181,8 +1190,8 @@ pub fn commands() -> Vec<Cmd> {
     if !crate::platform::IS_MAC {
         v.retain(|c| c.id != "a-xquartz");
     }
-    v.retain(|c| crate::edition::has_command(crate::edition::STORE, c.id));
-    if crate::edition::STORE {
+    v.retain(|c| crate::edition::has_command(store, c.id));
+    if store {
         let about = v.iter().position(|c| c.id == "a-about").unwrap_or(v.len());
         v.insert(
             about,
@@ -1284,13 +1293,14 @@ const MAX_SETTINGS: usize = 6;
 
 /// The settings whose name matches `lowered`, or that have a search word starting with it. Their long help is not
 /// searched here: Settings' own search does that. Only those that Settings shows on this computer (BUG-304).
-fn setting_rows(
+pub(crate) fn setting_rows(
+    store: bool,
     lowered: &str,
     all: &[crate::workspace::settings_page::SettingDef],
 ) -> Vec<(i32, Item)> {
     let word = lowered.trim();
     let mut out: Vec<(i32, Item)> = (all.iter().enumerate())
-        .filter(|(_, d)| crate::workspace::settings_page::shown_here(d))
+        .filter(|(_, d)| crate::workspace::settings_page::shown_in(store, d))
         .filter_map(|(i, d)| {
             let (label, en) = (d.label.t(), d.label.en());
             let named = fuzzy_lowered(lowered, &label);
@@ -1538,7 +1548,7 @@ pub fn items_with(query: &str, src: &Sources, hosts: &HostHits) -> (Vec<Item>, u
         .collect();
     snippets.sort_by_key(|a| std::cmp::Reverse(a.0));
     scored.extend(snippets);
-    scored.extend(setting_rows(&lowered, src.settings));
+    scored.extend(setting_rows(crate::edition::STORE, &lowered, src.settings));
     // Workspaces after every tab, command and host, so typing a host name never puts "open a workspace" first.
     let mut ws: Vec<(i32, Item)> = src
         .workspaces
@@ -1771,7 +1781,7 @@ mod tests {
                 d.label.en(),
                 words.split(',').next().unwrap_or("").into(),
             ] {
-                for (_, item) in setting_rows(&q.to_lowercase(), &SETTINGS) {
+                for (_, item) in setting_rows(crate::edition::STORE, &q.to_lowercase(), &SETTINGS) {
                     let Item::Setting(i) = item else {
                         panic!("not a setting");
                     };

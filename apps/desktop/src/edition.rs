@@ -34,7 +34,7 @@ const NOT_IN_STORE: [&str; 8] = [
 ];
 
 /// Settings about them.
-const NO_SETTING_IN_STORE: [&str; 7] = [
+const NO_SETTING_IN_STORE: [&str; 8] = [
     "updates",
     "files_edit_with",
     "rdp_client",
@@ -42,6 +42,8 @@ const NO_SETTING_IN_STORE: [&str; 7] = [
     "vnc_viewer",
     "show_ssh_config",
     crate::workspace::DROP_SETTING,
+    // Local tabs only.
+    crate::workspace::HISTORY_SETTING,
 ];
 
 /// Whether command `id` (`palette::commands`) exists in this edition.
@@ -235,6 +237,71 @@ mod tests {
                 "{id}"
             );
         }
+    }
+
+    /// BUG-304, REG-309: nothing that can be picked in the App Store edition leads to a function it doesn't have: not in the
+    /// palette, the menus (the app's own included), the shortcuts, nor what a search in the settings finds.
+    #[test]
+    fn nothing_in_the_store_edition_leads_to_what_it_has_not() {
+        use crate::workspace::settings_page::{SETTINGS, shown_in};
+        use crate::{keybinds, palette};
+        let all = palette::commands_of(false);
+        let gone: Vec<&str> = (all.iter())
+            .filter(|c| NOT_IN_STORE.contains(&c.id))
+            .map(|c| (c.action)().name())
+            .collect();
+        assert!(gone.len() >= NOT_IN_STORE.len() - 1, "{gone:?}");
+        let ok = |place: &str, action: &str| assert!(!gone.contains(&action), "{place}: {action}");
+        assert!(
+            gone.contains(&gpui::Action::name(&crate::OpenUpdates)),
+            "the names compare"
+        );
+
+        let cmds = palette::commands_of(true);
+        assert!(cmds.len() > 100);
+        for c in &cmds {
+            ok(c.id, (c.action)().name());
+        }
+        for menu in palette::MENUS {
+            for c in palette::menu_rows_of(palette::commands_of(true), menu) {
+                ok(menu, (c.action)().name());
+            }
+        }
+        let mut items = 0;
+        for item in crate::app_menu(true) {
+            if let gpui::MenuItem::Action { action, .. } = item {
+                ok("app menu", action.name());
+                items += 1;
+            }
+        }
+        assert!(items > 4);
+        for mac in [true, false] {
+            for d in keybinds::table_of(true, mac) {
+                ok(d.id, d.action());
+            }
+        }
+
+        // Every setting by its name and by each of its search words.
+        let mut found = std::collections::HashSet::new();
+        for d in &SETTINGS {
+            let words = d.synonyms.into_iter().map(str::to_string);
+            for q in words.chain([d.label.en().to_string()]) {
+                for (_, item) in palette::setting_rows(true, &q.to_lowercase(), &SETTINGS) {
+                    let palette::Item::Setting(i) = item else {
+                        panic!("not a setting");
+                    };
+                    found.insert(SETTINGS[i].id);
+                }
+            }
+        }
+        for id in NO_SETTING_IN_STORE {
+            assert!(!found.contains(id), "{id} is found");
+        }
+        assert!(found.iter().all(|id| has_setting(true, id)));
+        let shown = SETTINGS.iter().filter(|d| shown_in(true, d)).count();
+        assert!(found.len() * 10 > shown * 9, "{} of {shown}", found.len());
+        // The words of the hand test.
+        assert!(palette::setting_rows(true, "check for updates", &SETTINGS).is_empty());
     }
 
     #[test]

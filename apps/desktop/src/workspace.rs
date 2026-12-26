@@ -99,6 +99,7 @@ pub(crate) use sidebar_tree::folders_n;
 #[path = "status_monitor.rs"]
 mod status_monitor;
 pub(crate) use drop_terminal::{SETTING as DROP_SETTING, SWITCH as DROP_SWITCH};
+pub(crate) use tab_history::SETTING as HISTORY_SETTING;
 #[path = "strips.rs"]
 pub(crate) mod strips;
 #[path = "sync_page.rs"]

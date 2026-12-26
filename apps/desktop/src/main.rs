@@ -341,44 +341,44 @@ fn menus(cx: &mut App) {
         .try_global::<MenuChecks>()
         .map(|c| c.0.clone())
         .unwrap_or_default();
-    let updates =
-        (!edition::STORE).then(|| MenuItem::action(tr!("Check for Updates…"), CheckForUpdates));
-    let mut menus = vec![
-        Menu::new("MyXterm").items(
-            [
-                Some(MenuItem::action(
-                    tr!(ctx = "app menu", "About MyXterm"),
-                    OpenAbout,
-                )),
-                updates,
-                Some(MenuItem::separator()),
-                // macOS convention: Settings… (⌘,) lives in the app menu, too (it stays in Tools for the other OSes' menus).
-                Some(MenuItem::action(
-                    tr!(ctx = "app menu", "Settings…"),
-                    OpenSettings,
-                )),
-                Some(MenuItem::separator()),
-                Some(MenuItem::os_submenu(
-                    tr!("Services"),
-                    SystemMenuType::Services,
-                )),
-                Some(MenuItem::separator()),
-                edition::STORE.then(|| MenuItem::action(tr!("Hide MyXterm"), HideApp)),
-                edition::STORE.then(|| MenuItem::action(tr!("Hide Others"), HideOthers)),
-                edition::STORE
-                    .then(|| MenuItem::action(tr!(ctx = "app menu", "Show All"), ShowAll)),
-                edition::STORE.then(MenuItem::separator),
-                Some(MenuItem::action(tr!("Quit MyXterm"), Quit)),
-            ]
-            .into_iter()
-            .flatten(),
-        ),
-    ];
+    let mut menus = vec![Menu::new("MyXterm").items(app_menu(edition::STORE))];
     for name in palette::MENUS {
         menus.push(Menu::new(palette::menu_title(name)).items(menu_items(name, &checked)));
     }
     menus.push(Menu::new(tr!("Window")).items(window_menu()));
     cx.set_menus(menus);
+}
+
+/// The menu with the app's name.
+pub(crate) fn app_menu(store: bool) -> Vec<MenuItem> {
+    let updates = (!store).then(|| MenuItem::action(tr!("Check for Updates…"), CheckForUpdates));
+    [
+        Some(MenuItem::action(
+            tr!(ctx = "app menu", "About MyXterm"),
+            OpenAbout,
+        )),
+        updates,
+        Some(MenuItem::separator()),
+        // macOS convention: Settings… (⌘,) lives in the app menu, too (it stays in Tools for the other OSes' menus).
+        Some(MenuItem::action(
+            tr!(ctx = "app menu", "Settings…"),
+            OpenSettings,
+        )),
+        Some(MenuItem::separator()),
+        Some(MenuItem::os_submenu(
+            tr!("Services"),
+            SystemMenuType::Services,
+        )),
+        Some(MenuItem::separator()),
+        store.then(|| MenuItem::action(tr!("Hide MyXterm"), HideApp)),
+        store.then(|| MenuItem::action(tr!("Hide Others"), HideOthers)),
+        store.then(|| MenuItem::action(tr!(ctx = "app menu", "Show All"), ShowAll)),
+        store.then(MenuItem::separator),
+        Some(MenuItem::action(tr!("Quit MyXterm"), Quit)),
+    ]
+    .into_iter()
+    .flatten()
+    .collect()
 }
 
 /// The commands that are on in the window in front: they carry a check in the macOS menu bar, as they do in the menu

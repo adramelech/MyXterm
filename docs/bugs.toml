@@ -6614,3 +6614,16 @@ status = "fixed"
 # it notwithstanding; its log said "Delaying prompt" for a program in the background, and opendir didn't return until then. The
 # offer to choose a folder was drawn only after an error.
 notes = "Only in builds with the feature mac-app-store. The panel starts in the folder chosen last or offers to choose one; the button is there while a read hangs, too; Downloads is opened by a button. Copy, compare and New folder say that a folder is needed. Tests: REG-308 the_store_edition_offers_a_folder_while_none_is_open (commander_drives_tests.rs), the_last_folder_is_the_newest_that_is_a_folder_and_there (mac-sandbox)."
+
+[[bug]]
+id = "BUG-304"
+title = "The command palette offers settings that don't exist on this computer or in this edition"
+source = "Hand test of the sandbox build (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the palette searched the whole table of settings; the Settings page leaves out the rows that mean nothing here
+# (shown_here). Enter then opened Settings without the row.
+notes = "In the App Store edition the word update found Check for updates; on every Mac the Windows key in RDP tabs and Ctrl+PgUp for tabs were found. Tests: a_setting_that_is_not_shown_here_is_not_offered (palette.rs), REG-309 nothing_in_the_store_edition_leads_to_what_it_has_not (edition.rs): palette, menus, app menu, shortcuts and every search word of every setting. The Updates page itself doesn't open in that edition."

@@ -417,6 +417,9 @@ impl Workspace {
     }
 
     pub(super) fn open_updates(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if crate::edition::STORE {
+            return; // the App Store updates this edition; nothing here leads to the page
+        }
         self.menu = None;
         let i = match self.tabs.iter().position(|t| matches!(t, Tab::Updates)) {
             Some(i) => i,

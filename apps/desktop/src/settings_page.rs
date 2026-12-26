@@ -3869,7 +3869,11 @@ impl Workspace {
 /// Rows that mean nothing on this platform stay out of the page: on macOS Ctrl+PgUp / Ctrl+PgDn switch no tabs, and
 /// ⌘C / ⌘V copy and paste while Ctrl+C / Ctrl+V always reach the program (TERM-127).
 pub(crate) fn shown_here(d: &SettingDef) -> bool {
-    if !crate::edition::has_setting(crate::edition::STORE, d.id) {
+    shown_in(crate::edition::STORE, d)
+}
+
+pub(crate) fn shown_in(store: bool, d: &SettingDef) -> bool {
+    if !crate::edition::has_setting(store, d.id) {
         return false;
     }
     if d.id == "agents_enabled" {

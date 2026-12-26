@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::rc::{Rc, Weak};
 
 /// The setting's id (settings_page.rs): a policy that locks it turns it off, never on.
-pub(super) const SETTING: &str = "tab_history";
+pub(crate) const SETTING: &str = "tab_history";
 
 /// The tab's history file, for the lines in the user's rc file.
 const VAR: &str = "MYXTERM_HISTORY";
