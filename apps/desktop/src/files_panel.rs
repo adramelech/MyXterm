@@ -6451,8 +6451,8 @@ pub(crate) fn text_without_a_key(text: &str, cx: &mut gpui::VisualTestContext) {
     cx.run_until_parked();
 }
 
-/// A panel with a folder in it and no engine behind it, for the picture tool.
-#[cfg(test)]
+/// A panel with a folder in it and no engine behind it, for the picture tool, which is built on macOS only.
+#[cfg(all(test, target_os = "macos"))]
 pub(crate) fn panel_for_picture(cx: &mut App) -> Entity<FilesPanel> {
     let copies = std::env::temp_dir().join("myxterm-files-picture.noindex");
     let fc = cx.new(|_| FileConn::for_test("ops@web-1.example.test", None, Conn::Ready, copies));
