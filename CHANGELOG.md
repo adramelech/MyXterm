@@ -140,6 +140,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Fixed
 - The questions before an import (*Choose file…*, *Import*) had a red button, as if something was about to be deleted. It is an ordinary blue one now, and in a low window the text of such a question scrolls instead of pushing the buttons out of the window (BUG-270).
+- The password card of a saved session with *Ask for credentials on connect* no longer says that the session should be saved; it says why the password isn't remembered (BUG-272).
 - The Monitor panel's scroll bar no longer lies over the figures in a low sidebar (BUG-271).
 - Long notes in sign-in cards wrap instead of being cut off at the edge. (BUG-265)
 - In a narrow window, long texts, tabs and buttons in the session form wrap instead of being cut off.

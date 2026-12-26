@@ -1835,11 +1835,28 @@ fn a_failed_sign_in_remembers_nothing() {
 
 #[test]
 fn without_a_saved_session_the_card_says_why_it_cant_remember() {
+    says_why_not(false, "no-remember:Save this connection as a session");
+}
+
+/// BUG-272: it told the user to save a session that was saved.
+#[test]
+fn a_session_that_asks_on_every_connect_isnt_told_to_be_saved() {
+    says_why_not(
+        true,
+        "no-remember:This session asks for its credentials on every connect",
+    );
+}
+
+fn says_why_not(asks: bool, why: &str) {
     let server = password_server(RIGHT);
     let dir = tempfile::tempdir().unwrap();
     let t = target(&server, "alice", known_hosts(dir.path(), &server));
     let store = empty_vault(dir.path());
-    let (broker, rx) = UiBroker::with_sign_in(&t, SignIn::default(), Some(store.clone()));
+    let sign_in = SignIn {
+        asks,
+        ..SignIn::default()
+    };
+    let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(store.clone()));
     let log = pane(rx, |card| match &card.ask {
         // Even a pane that sends "remember" stores nothing when it wasn't offered.
         Ask::Ssh(p) if p.kind == PromptKind::Password => {
@@ -1850,10 +1867,7 @@ fn without_a_saved_session_the_card_says_why_it_cant_remember() {
     connect(&t, broker).expect("typed");
     std::thread::sleep(Duration::from_millis(200));
     let cards = log.cards();
-    assert!(
-        cards[0].contains("no-remember:Save this connection as a session"),
-        "{cards:?}"
-    );
+    assert!(cards[0].contains(why), "{cards:?}");
     assert!(log.remembered().is_empty());
     assert!(store.lock().unwrap().list().is_empty());
 }

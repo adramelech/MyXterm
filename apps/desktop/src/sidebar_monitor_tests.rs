@@ -419,11 +419,12 @@ fn the_scroll_bar_has_its_own_room_beside_the_figures() {
 #[ignore = "runs in a throw-away profile, started by the_scroll_bar_has_its_own_room_beside_the_figures"]
 fn low_child(cx: &mut TestAppContext) {
     let (ws, cx) = open(cx, 2);
-    cx.simulate_resize(gpui::size(px(1024.0), px(420.0)));
     let (_, _host) = tab(&ws, "one", None, cx);
     ws.update(cx, |ws, cx| ws.toggle_side_panel(Side::Monitor, cx));
     cx.run_until_parked();
+    // Pressed while the window is high: in the low one the button is below the fold.
     click("monitor-start", cx);
+    cx.simulate_resize(gpui::size(px(1024.0), px(420.0)));
     pass(6, cx);
     let scrolls = ws.read_with(cx, |ws, _| ws.monitor.scroll.max_offset().y);
     assert!(scrolls > px(0.0), "the panel is low enough to scroll");

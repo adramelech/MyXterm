@@ -6513,3 +6513,16 @@ severity = "low"
 status = "fixed"
 # Root cause: the panel had 4 px at its right edge where the bar needs page_scroll::ROOM.
 notes = "Test: the_scroll_bar_has_its_own_room_beside_the_figures."
+
+[[bug]]
+id = "BUG-272"
+title = "The password card told the user to save a session that was already saved"
+source = "First-start round on Windows 11 (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: a session that asks for its credentials on every connect has no place to remember a password, and the card
+# took "no place" for "not saved". The sign-in data now says which of the two it is (`SignIn::asks`).
+notes = "Test: a_session_that_asks_on_every_connect_isnt_told_to_be_saved."

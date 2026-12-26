@@ -345,6 +345,7 @@ pub(crate) fn sign_in(
     let mut s = SignIn {
         target: plan,
         prod,
+        asks: entry.is_some_and(|e| !e.id.is_empty() && e.ssh.ask_sign_in),
         ..SignIn::default()
     };
     // Stored one-time codes of the hops that are saved sessions (OTP-001). A session that asks for its credentials
@@ -481,6 +482,7 @@ pub fn system_sign_in(
     let mut plan = SignIn {
         target: entry.and_then(plan_for),
         prod,
+        asks: entry.is_some_and(|e| !e.id.is_empty() && e.ssh.ask_sign_in),
         ..SignIn::default()
     };
     if let Some(e) = entry.filter(|e| remembers(e)) {
