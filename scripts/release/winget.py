@@ -82,8 +82,8 @@ PackageName: MyXterm
 PackageUrl: https://myxterm.org
 License: Apache-2.0
 LicenseUrl: {REPO}/blob/main/LICENSE
-ShortDescription: "Free, open-source terminal, SSH and SFTP workstation for network and systems engineers."
-Description: "MyXterm is a free, open-source (Apache-2.0) remote-infrastructure workstation for macOS, Windows and Linux: terminals, SSH, SFTP, tunnels, serial consoles, Telnet, RDP/VNC launchers and network tools, showing which host your keystrokes go to. No accounts, no telemetry."
+ShortDescription: "Free, open-source SSH, SFTP, RDP, VNC and serial workstation with saved sessions, split panes and tunnels."
+Description: "MyXterm is a free, open-source (Apache-2.0) remote-infrastructure workstation for macOS, Windows and Linux: SSH, SFTP, RDP, VNC, Telnet, serial, FTP and S3 in tabs and split panes, with saved sessions, jump hosts and tunnels, a host monitor and command snippets, always showing which host your keystrokes go to. No accounts, no telemetry."
 Moniker: myxterm
 Tags:
   - ssh

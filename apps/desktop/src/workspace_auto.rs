@@ -775,5 +775,36 @@ mod tests {
         press(&one[0], cx);
         assert_eq!(one[0].read_with(cx, |v, _| v.link().attempts()), 1);
         assert!(!ws.read_with(cx, |ws, _| ws.pending_disconnect));
+
+        // BUG-268: where the Disconnect asks first (here made to, as an open Files panel does), agreeing connects again.
+        let ask = |v: &Entity<TerminalView>, cx: &mut VisualTestContext| {
+            let bind = |id: Option<&str>, cx: &mut VisualTestContext| {
+                ws.update(cx, |ws, _| {
+                    if let Some(Tab::Terminal(t)) = ws.tabs.iter_mut().last() {
+                        t.panes[0].session = id.map(Into::into);
+                    }
+                })
+            };
+            bind(Some("live"), cx);
+            press(v, cx);
+            bind(None, cx);
+            assert!(ws.read_with(cx, |ws, _| ws.pending_disconnect));
+        };
+        let shared = open_tab(1, false, cx);
+        ask(&shared[0], cx);
+        ws.update_in(cx, |ws, window, cx| ws.confirm_pending(window, cx));
+        cx.run_until_parked();
+        assert_eq!(shared[0].read_with(cx, |v, _| v.link().attempts()), 1);
+        // Cancel: nothing ends, and a later plain Disconnect stays a Disconnect.
+        let kept = open_tab(1, false, cx);
+        ask(&kept[0], cx);
+        ws.update(cx, |ws, _| {
+            ws.drop_pending_close();
+            assert!(ws.reconnect_after.is_none());
+        });
+        assert_eq!(tries(&kept[0], cx), (false, 0));
+        ws.update(cx, |ws, cx| ws.disconnect_now(ws.tabs.len() - 1, cx));
+        cx.run_until_parked();
+        assert_eq!(tries(&kept[0], cx), (true, 0));
     }
 }

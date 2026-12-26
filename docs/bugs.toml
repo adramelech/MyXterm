@@ -6461,3 +6461,16 @@ status = "fixed"
 # Root cause: the card pinned its header and buttons and let only the text shrink. That order protects the buttons from a
 # server's text; this card has none, so it scrolls as a whole now and the buttons come after the warning.
 notes = "Test: in_a_low_pane_the_x_servers_warning_comes_before_its_buttons. To be seen on Windows."
+
+[[bug]]
+id = "BUG-268"
+title = "The Reconnect button of a live pane's note only disconnected when a question came first: Reconnect had to be pressed again"
+source = "Lab test of the release candidate on Windows 11 (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: with the Files panel open the Disconnect asks first, and nobody remembered that a Reconnect had led to it. A PROD
+# pane still waits for its own press.
+notes = "Test: the_note_of_a_live_pane_reconnects_it."

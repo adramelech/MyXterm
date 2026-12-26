@@ -33,7 +33,7 @@
     <DisplayName>MyXterm</DisplayName>
     <PublisherDisplayName>@PUBLISHER_DISPLAY_NAME@</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
-    <Description>Remote infrastructure workstation: terminals, SSH, SFTP and tunnels. Free and open source forever. No accounts. No telemetry.</Description>
+    <Description>SSH, SFTP, RDP, VNC and serial workstation with saved sessions, split panes and tunnels. Free and open source forever. No accounts. No telemetry.</Description>
     <virtualization:FileSystemWriteVirtualization>
       <virtualization:ExcludedDirectories>
         <virtualization:ExcludedDirectory>$(KnownFolder:RoamingAppData)\MyXterm</virtualization:ExcludedDirectory>
@@ -54,7 +54,7 @@
     <Application Id="MyXterm" Executable="myxterm.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="MyXterm"
-        Description="Remote infrastructure workstation: terminals, SSH, SFTP and tunnels"
+        Description="SSH, SFTP, RDP, VNC and serial workstation with saved sessions"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">

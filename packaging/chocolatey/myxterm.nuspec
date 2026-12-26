@@ -20,14 +20,16 @@
     <projectSourceUrl>https://github.com/adramelech/MyXterm</projectSourceUrl>
     <docsUrl>https://myxterm.org/docs/</docsUrl>
     <bugTrackerUrl>https://github.com/adramelech/MyXterm/issues</bugTrackerUrl>
-    <tags>ssh sftp rdp serial terminal mobaxterm</tags>
-    <summary>Free, open-source terminal, SSH and SFTP workstation for network and systems engineers.</summary>
+    <tags>ssh sftp rdp vnc serial telnet ftp terminal mobaxterm putty</tags>
+    <summary>Free, open-source SSH, SFTP, RDP, VNC and serial workstation with saved sessions, split panes and tunnels.</summary>
     <description><![CDATA[MyXterm is a free, open-source (Apache-2.0) remote-infrastructure workstation for Windows, macOS and Linux.
 
 ## Features
 
-- Terminals, SSH and SFTP in tabs, with a saved-sessions sidebar and a file panel bound to the host you are connected to
-- SSH tunnels, serial consoles, Telnet, RDP and VNC, and a network toolbox
+- SSH, RDP, VNC, Telnet, serial and local shells in tabs and split panes, with saved sessions in folders
+- An SFTP panel bound to the host you are connected to, a two-panel commander, FTP, FTPS and S3
+- Jump hosts and tunnels, SSH certificates, one-time codes, a Linux host monitor and command snippets
+- Imports sessions from MobaXterm, PuTTY, SecureCRT, Xshell, mRemoteNG and other programs
 - A non-hideable identity strip on every remote pane, so you always see which host your keystrokes go to
 - No accounts, no telemetry, no paid editions: every feature is free
 

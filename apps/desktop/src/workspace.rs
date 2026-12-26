@@ -1011,6 +1011,8 @@ pub struct Workspace {
     )>,
     /// The close sheet is a Disconnect confirmation for the one tab in `pending_close` (the tab stays).
     pending_disconnect: bool,
+    /// The pane whose Reconnect button asked for that Disconnect: it connects again once the user agreed (BUG-268).
+    reconnect_after: Option<Entity<TerminalView>>,
     /// Where each drawn tab pill is (for the keyboard route: the menu opens under the tab).
     tab_bounds:
         std::rc::Rc<std::cell::RefCell<std::collections::HashMap<u64, gpui::Bounds<gpui::Pixels>>>>,
@@ -1557,6 +1559,7 @@ impl Workspace {
             banners_kept: Default::default(),
             sheet: None,
             pending_disconnect: false,
+            reconnect_after: None,
             tab_bounds: Default::default(),
             tab_names: std::collections::HashMap::new(),
             new_output: Default::default(),
@@ -5605,6 +5608,7 @@ impl Workspace {
             self.close_refocus = true;
         }
         self.pending_disconnect = false;
+        self.reconnect_after = None;
         self.pending_quit = false;
         self.pending_pane = None;
         self.pending_window = None;
@@ -13885,6 +13889,8 @@ impl Workspace {
         self.request_disconnect(ti, window, cx);
         if view.read(cx).link().is_down() {
             view.update(cx, |v, cx| v.press(crate::reconnect::Ask::Reconnect, cx));
+        } else if self.pending_disconnect {
+            self.reconnect_after = Some(view.clone());
         }
     }
 

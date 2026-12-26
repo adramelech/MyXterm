@@ -97,6 +97,8 @@ In `opencode.json` (your project) or `~/.config/opencode/opencode.json`:
 }
 ```
 
+OpenCode 2 reads this too. Its own way to write it puts the entry under `mcp.servers` and has no `enabled`.
+
 ### Claude Code
 
 ```sh
