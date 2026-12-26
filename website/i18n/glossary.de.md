@@ -94,5 +94,5 @@ The `banned` list in website/i18n/de.toml enforces the first two groups; `keep` 
 
 - Quotes „…“ (inner ‚…‘); `<q>` elements get German quotes from `lang="de"` automatically.
 - Numbers: 10.000, 9,9 MB, dates 28.11.2026 (long form 28. November 2026); prices as the vendor publishes them
-  ($10, €49).
+  ($10, €65).
 - Formal „Sie“ throughout, capitalised (Sie, Ihr, Ihnen).

@@ -755,13 +755,13 @@ v0.1.5 is the current stable release. macOS builds are signed and notarized; Win
 
 ### The tools at a glance
 
-Licences and prices as each vendor publishes them, read on 28 November 2026. Prices change; check the source before you decide.
+Licences and prices as each vendor publishes them, read on 28 November 2026; Royal TS's free edition and price on 26 December 2026. Prices change; check the source before you decide.
 
 | Tool | What it is | Platforms | Licence and price, as published |
 |---|---|---|---|
 | Termius | Describes itself as a modern SSH client [1] | macOS, Windows, Linux, iOS, Android | Commercial. Free Starter plan (local vault, SSH and SFTP, port forwarding); Pro $10 per month, Team $20 and Business $30 per seat per month, billed annually; Enterprise on request [2] |
 | SecureCRT | VanDyke's Telnet and SSH client: terminal emulation, session management, file transfer, scripting [3] | Windows, macOS, Linux | Commercial licence: $119 with 1 year of updates, $190 with 3 years; 30-day evaluation [4] |
-| Royal TS / TSX | A remote management solution for RDP, VNC, SSH and more [5] | Windows (Royal TS), macOS (Royal TSX), iOS, Android | Commercial. Free Lite mode up to 10 connections, 10 credentials and 1 document; Single User €49, no subscription [5] |
+| Royal TS / TSX | A remote management solution for RDP, VNC, SSH and more [5] | Windows (Royal TS), macOS (Royal TSX), iOS, Android | Commercial. Free edition with 1 open document and 2 open connections; Single User from €65, subscription or perpetual [5] |
 | Remote Desktop Manager | Devolutions' app for remote connections of every kind [6] | Windows, macOS, Linux, iOS, Android | Commercial. Free (Solo) edition, free also for commercial use, for people who don't share connections with a team; paid Team edition [6] |
 | PuTTY | A free SSH and Telnet implementation [7] | Windows and Unix | Free; licence conditions on its site [7] |
 | Tabby | A configurable terminal emulator, SSH and serial client with a connection manager [8] | Windows, macOS, Linux | Open source, MIT licence [8] |
@@ -808,7 +808,7 @@ For terminals and files it can. For work that is mostly remote desktops it lacks
 
 ### Sources
 
-All read on 28 November 2026. Product names are trademarks of their owners; MyXterm is not affiliated with any of them.
+All read on 28 November 2026; Royal TS's free edition and price on 26 December 2026. Product names are trademarks of their owners; MyXterm is not affiliated with any of them.
 
 1. Termius home page: [termius.com](https://termius.com/)
 2. Termius pricing: [termius.com/pricing](https://termius.com/pricing)
@@ -836,7 +836,7 @@ v0.1.5 is the current stable release. macOS builds are signed and notarized; Win
 
 ### The tools at a glance
 
-Descriptions, platforms and prices as each vendor publishes them, read on 28 November 2026 (MobaXterm also on 27 November for its full comparison; mRemoteNG, Remmina, WindTerm and electerm on 1 December 2026; Tabby, electerm and NyaTerm again on 26 December 2026). Prices change; check the source before you decide. Each tool name links to its own comparison page.
+Descriptions, platforms and prices as each vendor publishes them, read on 28 November 2026 (MobaXterm also on 27 November for its full comparison; mRemoteNG, Remmina, WindTerm and electerm on 1 December 2026; Tabby, electerm, NyaTerm and Royal TS's free edition and price again on 26 December 2026). Prices change; check the source before you decide. Each tool name links to its own comparison page.
 
 | Tool | What it is, platforms | Imports into MyXterm | Licence and price, as published |
 |---|---|---|---|
@@ -845,7 +845,7 @@ Descriptions, platforms and prices as each vendor publishes them, read on 28 Nov
 | [Termius](https://myxterm.org/termius-alternative) | Modern SSH client [5]. Runs on Mac, Windows, Linux, iOS, Android [5] | Through a CSV table | Free Starter; Pro $10 per month; Team $20, Business $30 per seat per month, billed annually [6] |
 | [SecureCRT](https://myxterm.org/securecrt-alternative) | Terminal emulation with session management and scripting [7]. Runs on Windows, macOS, Linux [7] | Yes: SSH and Telnet sessions with folders | $119 with 1 year of updates, $190 with 3 years [8] |
 | [Xshell](https://myxterm.org/xshell-alternative) | SSH client with SFTP, Telnet and RDP [9]. Runs on Windows [10] | Yes: SSH and Telnet sessions with folders | $119 perpetual, 1 year of maintenance; free for non-commercial use [9] [11] |
-| [Royal TS / TSX](https://myxterm.org/royal-ts-alternative) | Multi-protocol remote management [12]. Runs on Windows, macOS, iOS, Android [12] | Through a CSV table | Free Lite (10 connections); Single User €49, no subscription [12] |
+| [Royal TS / TSX](https://myxterm.org/royal-ts-alternative) | Multi-protocol remote management [12]. Runs on Windows, macOS, iOS, Android [12] | Through a CSV table | Free edition (2 open connections); Single User from €65, subscription or perpetual [12] |
 | [Remote Desktop Manager](https://myxterm.org/remote-desktop-manager-alternative) | Centralised remote connections for teams [13]. Runs on Windows, macOS, Linux, iOS, Android [13] | Through a CSV table | Free edition for individual use; paid Team edition [13] |
 | [Tabby](https://myxterm.org/tabby-alternative) | Configurable terminal, SSH and serial client [14]. Runs on Windows, macOS, Linux [14] | Yes: SSH and Telnet profiles with groups and jump hosts | Free, MIT licence [14] |
 | [mRemoteNG](https://myxterm.org/mremoteng-alternative) | Multi-protocol, tabbed remote connections manager: RDP, VNC, SSH, Telnet and more [15]. Runs on Windows [15] | Yes: SSH, Telnet, RDP, VNC and web entries with folders | Free, GPL-2.0 [15] |
@@ -947,7 +947,7 @@ Sources 1 to 14 read on 28 November 2026, 15 to 19 on 1 December 2026, 20 and 21
 9. Xshell product page with prices: [netsarang.com/en/xshell](https://www.netsarang.com/en/xshell/)
 10. Xshell features and specs: [netsarang.com/en/xshell-all-features](https://www.netsarang.com/en/xshell-all-features/)
 11. NetSarang free licence for home and school: [netsarang.com/en/free-for-home-school](https://www.netsarang.com/en/free-for-home-school/)
-12. Royal TS for Windows, features and editions: [royalapps.com/ts/win/features](https://www.royalapps.com/ts/win/features)
+12. Royal TS for Windows, features and editions: [royalapps.com/ts/win/features](https://www.royalapps.com/ts/win/features) (free edition and price read 26 December 2026)
 13. Remote Desktop Manager product page: [devolutions.net/remote-desktop-manager](https://devolutions.net/remote-desktop-manager/)
 14. Tabby repository and README: [github.com/Eugeny/tabby](https://github.com/Eugeny/tabby)
 15. mRemoteNG repository and README: [github.com/mRemoteNG/mRemoteNG](https://github.com/mRemoteNG/mRemoteNG)
@@ -1322,18 +1322,18 @@ All read on 28 November 2026. Vendors change their pages, prices and licences; c
 
 URL: https://myxterm.org/royal-ts-alternative · Last updated: 2026-12-26
 
-MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. Royal TS (Windows) and Royal TSX (macOS) limit the free edition to 10 connections; MyXterm has no limit and runs on Linux too. [1]
+MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. Royal TS (Windows) and Royal TSX (macOS) open two connections at a time in their free edition; MyXterm has no such limit and runs on Linux too. [1]
 
 v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux · [Known limitations](https://myxterm.org/docs/changelog#v1.0.0-limitations).
 
 ### Royal TS and MyXterm at a glance
 
-Royal TS column: Royal Apps' feature pages for Windows and macOS, read on 28 November 2026.
+Royal TS column: Royal Apps' feature pages for Windows and macOS, read on 28 November 2026; the free edition and the price on 26 December 2026.
 
 | Area | Royal TS / TSX (per Royal Apps) | MyXterm |
 |---|---|---|
 | Apps | Royal TS for Windows, Royal TSX for macOS, Royal TSi for iOS, Royal TSD for Android; documents interchangeable between them [1] | One desktop app for macOS, Windows and Linux |
-| Price | Free Lite mode: up to 10 connections, 10 credentials, 1 document. Single User €49, no subscription [1] | Free, Apache-2.0, no connection limit |
+| Price | Free edition: unlimited stored items, 1 open document, 2 open connections. Single User from €65, as a subscription or perpetual license [1]; the shop lists €65 a year per seat, excluding VAT [3] | Free, Apache-2.0, no connection limit |
 | Connection types | RDP, SSH and Telnet, VNC, web, FTP/SFTP/SCP, TeamViewer, VMware, Hyper-V, Windows events, services and processes, Terminal Services, PowerShell [1]; on macOS, Performance View and External Apps are Windows-only for now [2] | SSH, SFTP, Telnet, serial, mosh, local shells, FTP, FTPS and S3; web pages in a tab on macOS only. RDP and VNC in a tab, or in the program of your system. RDP has clipboard, and sound and shared folders when you switch them on; VNC has no clipboard and no file transfer yet |
 | Terminal engine | Royal TSX: SSH and Telnet based on iTerm2; RDP based on FreeRDP [2] | Its own terminal, SSH engine and SFTP client, the same on every system |
 | Credentials | Built-in credential management, inherited from folders; LastPass and KeePass integration [1] | Named sign-ins in the OS keychain that many sessions share; folders do not pass a sign-in on to their sessions |
@@ -1343,7 +1343,7 @@ Royal TS column: Royal Apps' feature pages for Windows and macOS, read on 28 Nov
 
 - **Terminal-first.** Tabs and split panes, a Files dock on the SSH tab's own connection, a two-panel Commander, serial consoles with vendor presets, keyword highlighting and session logging.
 - **Linux included.** The same app on Linux workstations, where Royal Apps lists no desktop app.
-- **No limits and no licence.** No 10-connection cap, no paid tier, nothing to activate. Every feature is in the one edition.
+- **No limits and no licence.** No two-connection cap, no paid tier, nothing to activate. Every feature is in the one edition.
 - **Production safety.** An identity strip on every remote pane, PROD marked in words, a hard stop on a changed host key, and a second confirmation before opening an RDP or VNC session tagged PROD.
 - **Secrets only in the OS keychain.** No document file holds them.
 
@@ -1377,7 +1377,7 @@ No. The format of Royal TS documents is not published. A CSV table of your conne
 
 #### Is there a free alternative to Royal TSX on Mac?
 
-For SSH and SFTP, and for RDP and VNC in tabs, MyXterm is free on macOS with no connection limit. Royal TSX has a free Lite mode limited to 10 connections, 10 credentials and 1 document.
+For SSH and SFTP, and for RDP and VNC in tabs, MyXterm is free on macOS with no connection limit. Royal TSX has a free edition with 1 open document and 2 open connections.
 
 #### Does MyXterm run on Linux?
 
@@ -1385,10 +1385,11 @@ Yes, on x64 and 64-bit ARM, as .deb, .rpm, AppImage and .tar.gz. Releases are tr
 
 ### Sources
 
-All read on 28 November 2026. Vendors change their pages, prices and licences; check the source before you decide. MyXterm's side describes version 1.0.0. [Feature status by ID](https://myxterm.org/docs/features) says how far each function is.
+All read on 28 November 2026; Royal Apps' free edition and price on 26 December 2026. Vendors change their pages, prices and licences; check the source before you decide. MyXterm's side describes version 1.0.0. [Feature status by ID](https://myxterm.org/docs/features) says how far each function is.
 
 1. Royal TS for Windows, features and editions: [royalapps.com/ts/win/features](https://www.royalapps.com/ts/win/features)
 2. Royal TSX for macOS, features: [royalapps.com/ts/mac/features](https://www.royalapps.com/ts/mac/features)
+3. Royal Apps shop, license prices: [my.royalapps.com/shop](https://my.royalapps.com/shop)
 
 ### More
 
@@ -1939,10 +1940,10 @@ Several good terminal tools have a free option and paid editions. If you came he
 | [SecureCRT](https://myxterm.org/securecrt-license-key) | $119 per license with one year of updates; free 30-day evaluation [VanDyke](https://www.vandyke.com/pricing/) |
 | [Xshell](https://myxterm.org/xshell-license-key) | $119 per user, perpetual license; free only for home and school [NetSarang](https://www.netsarang.com/en/xshell/) |
 | [Termius](https://myxterm.org/termius-pro-free) | Starter free; Pro $10 per month, paid annually; Team $20 and Business $30 per seat per month [Termius](https://termius.com/pricing) |
-| [Royal TS](https://myxterm.org/royal-ts-license-key) | Lite free up to 10 connections; Single User €49, no subscription [Royal Apps](https://www.royalapps.com/ts/win/features) |
+| [Royal TS](https://myxterm.org/royal-ts-license-key) | Free edition with 2 open connections; Single User from €65, subscription or perpetual (26 December 2026) [Royal Apps](https://www.royalapps.com/ts/win/features) |
 | [Remote Desktop Manager](https://myxterm.org/remote-desktop-manager-license-key) | Free edition for individuals; Team $400 per user per year [Devolutions](https://devolutions.net/remote-desktop-manager/) |
 
-Read on the vendors' own pages on 6 December 2026. Prices change; each product page links its sources. All products named here are trademarks of their owners, and MyXterm is not affiliated with any of them.
+Read on the vendors' own pages on 6 December 2026, Royal TS again on 26 December 2026. Prices change; each product page links its sources. All products named here are trademarks of their owners, and MyXterm is not affiliated with any of them.
 
 For side-by-side comparisons without the price angle, see [all alternatives compared](https://myxterm.org/alternatives), the [MobaXterm alternative](https://myxterm.org/mobaxterm-alternative) and [Is MobaXterm free for work?](https://myxterm.org/articles/is-mobaxterm-free-for-work)
 
@@ -2318,24 +2319,25 @@ No mobile apps. Between computers it can sync sessions, folders, labels and snip
 
 - [Termius alternative: the full comparison](https://myxterm.org/termius-alternative) and [Termius without an account or subscription](https://myxterm.org/articles/termius-without-account-or-subscription)
 
-## Royal TS and Royal TSX price, free limits, free alternative: Royal TS and Royal TSX price: the free Lite limits and a free alternative
+## Royal TS and Royal TSX price, free limits, free alternative: Royal TS and Royal TSX price: the free edition’s limits and a free alternative
 
 URL: https://myxterm.org/royal-ts-license-key · Last updated: 2026-12-26
 
-Royal TS for Windows and Royal TSX for macOS run free in Lite mode with up to 10 connections, 10 credentials and 1 document, and a Single User license is a one-time €49 with no subscription, according to Royal Apps' feature pages on 6 December 2026 [1] [2]. MyXterm is a free, open-source (Apache-2.0) connection manager for SSH, SFTP, serial and Telnet on Windows, macOS and Linux, with no connection limit.
+Royal TS for Windows and Royal TSX for macOS have a free edition that stores any number of items but opens 1 document and 2 connections at a time, and a Single User license starts at €65, as a subscription or perpetual, according to Royal Apps' feature pages on 26 December 2026 [1] [2]. MyXterm is a free, open-source (Apache-2.0) connection manager for SSH, SFTP, serial and Telnet on Windows, macOS and Linux, with no limit on open connections.
 
 ### How much does Royal TS cost?
 
-From Royal Apps' feature pages for Royal TS (Windows) and Royal TSX (macOS), read on 6 December 2026 [1] [2]. Check the source before you buy.
+From Royal Apps' feature pages for Royal TS (Windows) and Royal TSX (macOS), and from the Royal Apps shop, read on 26 December 2026 [1] [2] [3]. Check the source before you buy.
 
 | Edition | Price | What it covers |
 |---|---|---|
-| Lite | Free | Up to 10 connections, 10 credentials and 1 document [1] [2] |
-| Single User | €49 [1] [2] | No subscription and no annual fees |
+| Free edition | Free | Unlimited stored items, 1 open document, 2 open connections [1] [2] |
+| Single User | Starting at €65 [1] [2] | Available as a subscription or perpetual license [1] [2] |
+| Desktop Individual License in the shop | €65 a year per seat, excluding VAT [3] | Updates and support included; the shop shows no perpetual price [3] |
 
 ### Is there a free Royal TS alternative with no connection limit?
 
-For SSH and SFTP work, yes. MyXterm has no Lite mode to grow out of: the one free edition is the whole app, with no cap on connections.
+For SSH and SFTP work, yes. MyXterm has no free tier to grow out of: the one free edition is the whole app, with no cap on open connections.
 
 MyXterm is not affiliated with Royal Apps. Why it has no paid edition and never will: [Free forever](https://myxterm.org/free).
 
@@ -2378,11 +2380,11 @@ v0.1.5 runs on Windows, macOS and Linux; what it can't do yet is in the [release
 
 #### How much does Royal TS cost?
 
-Royal Apps lists a free Lite mode with up to 10 connections, 10 credentials and 1 document, and a Single User license at €49 with no subscription, as checked on 6 December 2026.
+Royal Apps lists a free edition with unlimited stored items, 1 open document and 2 open connections, and a Single User license starting at €65, as a subscription or perpetual, as checked on 26 December 2026.
 
 #### Is there a connection limit in MyXterm?
 
-No. MyXterm has no Lite mode and no caps; its session tree is designed for 10,000 saved sessions.
+No. MyXterm has no limit on saved or open connections; its session tree is designed for 10,000 saved sessions.
 
 #### Can MyXterm import Royal TS documents?
 
@@ -2392,6 +2394,7 @@ No. The format of Royal TS documents is not published. A CSV table of your conne
 
 1. Royal TS for Windows, features and editions: [royalapps.com/ts/win/features](https://www.royalapps.com/ts/win/features)
 2. Royal TSX for macOS, features and editions: [royalapps.com/ts/mac/features](https://www.royalapps.com/ts/mac/features)
+3. Royal Apps shop, license prices: [my.royalapps.com/shop](https://my.royalapps.com/shop)
 
 ### More
 
@@ -4581,7 +4584,7 @@ The twelve tools people most often weigh against each other, sorted into the kin
 | [Tabby](https://myxterm.org/tabby-alternative) | SSH-focused client, terminal first | Windows, macOS and Linux, also as a web app [11] | Free, MIT licence [11] | SSH2, Telnet, serial and local shells [11] |
 | [Remmina](https://myxterm.org/remmina-alternative) | Remote desktop client | Linux, and FreeBSD from source [13] | Free, GPLv2+ [13] | RDP, VNC, SPICE, X2Go, SSH, WWW and EXEC [13] |
 | [MobaXterm](https://myxterm.org/mobaxterm-alternative) | Multi-protocol workstation | Windows [12] | Free Home edition with limits; Professional edition paid per user [12] | SSH, Telnet, RDP, VNC, XDMCP, FTP, SFTP, serial, Mosh and more [12] |
-| [Royal TS / TSX](https://myxterm.org/royal-ts-alternative) | Multi-protocol workstation | Windows, macOS, iOS and Android [14] | Free Lite mode (10 connections); paid licence, no subscription [14] | RDP, VNC, SSH, Telnet, web, FTP/SFTP/SCP, Hyper-V, PowerShell and more [14] |
+| [Royal TS / TSX](https://myxterm.org/royal-ts-alternative) | Multi-protocol workstation | Windows, macOS, iOS and Android [14] | Free edition (2 open connections); paid licence, subscription or perpetual [14] | RDP, VNC, SSH, Telnet, web, FTP/SFTP/SCP, Hyper-V, PowerShell and more [14] |
 | [Remote Desktop Manager](https://myxterm.org/remote-desktop-manager-alternative) | Multi-protocol workstation for teams | Windows, macOS, Linux, iOS and Android [15] | Free edition for individual use; paid Team edition [15] | 150+ protocols listed [15] |
 | [mRemoteNG](https://myxterm.org/mremoteng-alternative) | Multi-protocol workstation | Windows [4] | Free, GPL-2.0 [4] | RDP, VNC, SSH, Telnet, HTTP/HTTPS, rlogin, raw sockets and more [4] |
 | [electerm](https://myxterm.org/electerm-alternative) | Multi-protocol client, terminal first | Windows, macOS, Linux, Android and iOS [16] | Free, MIT licence [16] | SSH, SFTP, FTP, Telnet, serial, RDP, VNC and Spice [16] |
@@ -4657,7 +4660,7 @@ Sources 1 to 4 read on 1 December 2026; the others on the date given with each. 
 11. Tabby repository and README, read 28 November 2026: [github.com/Eugeny/tabby](https://github.com/Eugeny/tabby)
 12. MobaXterm home, download and documentation pages, read 27 November 2026: [mobaxterm.mobatek.net](https://mobaxterm.mobatek.net/), [mobaxterm.mobatek.net/download.html](https://mobaxterm.mobatek.net/download.html), [mobaxterm.mobatek.net/documentation.html](https://mobaxterm.mobatek.net/documentation.html)
 13. Remmina repository and install guide, read 1 December 2026: [gitlab.com/Remmina/Remmina](https://gitlab.com/Remmina/Remmina), [remmina.org/how-to-install-remmina](https://remmina.org/how-to-install-remmina/)
-14. Royal TS for Windows, features and editions, read 28 November 2026: [royalapps.com/ts/win/features](https://www.royalapps.com/ts/win/features)
+14. Royal TS for Windows, features and editions, read 28 November 2026, the free edition and licence again 26 December 2026: [royalapps.com/ts/win/features](https://www.royalapps.com/ts/win/features)
 15. Remote Desktop Manager product page, read 28 November 2026: [devolutions.net/remote-desktop-manager](https://devolutions.net/remote-desktop-manager/)
 16. electerm repository and README, read 1 December 2026: [github.com/electerm/electerm](https://github.com/electerm/electerm)
 
@@ -4823,7 +4826,7 @@ By Pavel Stegnii · Published 2026-12-02 · [All articles](https://myxterm.org/a
 
 **Short answer.** A good SSH connection manager keeps hundreds of saved sessions in folders, opens them in tabs, puts SFTP next to the terminal, stores passwords in the system keychain instead of a file, and gets through jump hosts without hand-written config. Price, accounts and platforms are where the twelve tools below differ most. MyXterm is our free, open-source one (Apache-2.0; macOS, Windows, Linux). This page also says where the others are ahead.
 
-We build MyXterm, so we aren't neutral. To keep this fair, every statement about another tool was read on its own site or repository on 2 December 2026 and links there. Where a vendor's page doesn't say, the table says "not mentioned" instead of guessing. What MyXterm has is in our [feature list](https://myxterm.org/docs/features).
+We build MyXterm, so we aren't neutral. To keep this fair, every statement about another tool was read on its own site or repository on 2 December 2026 (Royal's free edition and price again on 26 December) and links there. Where a vendor's page doesn't say, the table says "not mentioned" instead of guessing. What MyXterm has is in our [feature list](https://myxterm.org/docs/features).
 
 Why "connection manager" and not just "SSH client"? Because `ssh` in a terminal is already a fine client. The trouble starts at about fifty hosts: which one was the staging database, which user, through which bastion? Remembering that is the manager's job. The background is in [What is a connection manager?](https://myxterm.org/articles/what-is-a-connection-manager)
 
@@ -4835,7 +4838,7 @@ Nine things, roughly in the order they start to hurt. Under each one: what to ch
 
 Count your hosts, then multiply by three, because inventories only grow. Ask three things of any tool. Can sessions live in nested folders? Can a folder set the user, key and jump host for everything inside it? Can you find a host by typing a piece of its name?
 
-Check for a hard cap too. MobaXterm's free Home edition stops at 12 saved sessions [2], and the free Lite tier of Royal TSX at 10 connections [6]. PuTTY keeps its saved sessions in the Windows Registry [7], and KiTTY, a fork of it, adds a session filter on top [8].
+Check for a hard cap too. MobaXterm's free Home edition stops at 12 saved sessions [2], and the free edition of Royal TSX at 2 open connections [6]. PuTTY keeps its saved sessions in the Windows Registry [7], and KiTTY, a fork of it, adds a session filter on top [8].
 
 **MyXterm:** a session tree with folders, favourites and environment tags (PROD, STG, LAB), in a store built for 10,000+ hosts with a filter that matches as you type. It imports `~/.ssh/config` and SSH sessions with their folders from MobaXterm, PuTTY and SecureCRT. The guide [Managing hundreds of SSH sessions](https://myxterm.org/docs/guides/manage-many-ssh-sessions) shows a folder layout that holds up.
 
@@ -4873,7 +4876,7 @@ Mixed teams are the rule. MobaXterm, Xshell, mRemoteNG and KiTTY are Windows pro
 
 #### 7. Price, subscription and account
 
-Three questions: what does it cost, does the cost come back every year, and do you have to sign in? Termius is free to start and $10 a month for Pro when paid annually; sync between devices is in the paid plans, and the app also works locally without an account [3] [4]. SecureCRT is $119 with a year of updates [5]. Xshell is $119 as a perpetual licence and free for personal and educational, non-commercial use [11]. Royal TSX is €49 for one user today, and Royal Apps has announced that annual subscriptions are coming, with a perpetual licence that costs more upfront than a subscription [6]. PuTTY, mRemoteNG, Tabby, electerm, Remmina and Ásbrú are open source and free for everyone.
+Three questions: what does it cost, does the cost come back every year, and do you have to sign in? Termius is free to start and $10 a month for Pro when paid annually; sync between devices is in the paid plans, and the app also works locally without an account [3] [4]. SecureCRT is $119 with a year of updates [5]. Xshell is $119 as a perpetual licence and free for personal and educational, non-commercial use [11]. Royal TSX starts at €65 for one user, as a subscription or perpetual licence; the Royal Apps shop lists €65 a year per seat, excluding VAT, with updates and support, and no perpetual price [6]. PuTTY, mRemoteNG, Tabby, electerm, Remmina and Ásbrú are open source and free for everyone.
 
 **MyXterm:** free under Apache-2.0, in one edition, companies included. There is no account to create, no licence key and no telemetry. That is a rule of the project, not a launch offer.
 
@@ -4891,14 +4894,14 @@ Most SSH people still look after a few Windows servers. MobaXterm, Royal TS, mRe
 
 ### Twelve tools and MyXterm, side by side
 
-Read on each vendor's site or repository on 2 December 2026; the numbers lead to the Sources. "Not mentioned" and "none mentioned" mean the pages we read don't say, not that the feature is missing; no open-source tool in the table asks for an account as far as its pages show. Prices and licences change, so check the source before you decide. Tool names link to a longer comparison with MyXterm.
+Read on each vendor's site or repository on 2 December 2026, Royal's free edition and price on 26 December 2026; the numbers lead to the Sources. "Not mentioned" and "none mentioned" mean the pages we read don't say, not that the feature is missing; no open-source tool in the table asks for an account as far as its pages show. Prices and licences change, so check the source before you decide. Tool names link to a longer comparison with MyXterm.
 
 | Tool | Price, as published | Runs on | Open source | SFTP | RDP / VNC | Sync | Account |
 |---|---|---|---|---|---|---|---|
 | [MobaXterm](https://myxterm.org/mobaxterm-alternative) | Free Home edition (12 sessions, 2 SSH tunnels, 4 macros); Professional $69 / 49€ per user [2] | Windows [1] | No | Yes, a browser in the sidebar of an SSH session [1] | Both built in [1] | None mentioned | None mentioned |
 | [Termius](https://myxterm.org/termius-alternative) | Free Starter; Pro $10 per month, Team $20 and Business $30 per seat per month, paid annually [3] | Mac, Windows, Linux, iOS, Android [3] | No licence published on its site | Yes, also in the free plan [4] | Not mentioned | Vendor cloud, paid plans only [4] | Optional: works locally without one [4] |
 | [SecureCRT](https://myxterm.org/securecrt-alternative) | $119 with 1 year of updates, $190 with 3 years [5] | Windows, macOS, Linux [5] | No | An SFTP tab; the graphical SecureFX is a separate product [5] | RDP on Windows only; VNC not mentioned [5] | None mentioned | None mentioned |
-| [Royal TSX / TS](https://myxterm.org/royal-ts-alternative) | Free Lite (10 connections, 10 credentials); Individual €49. A move to annual subscriptions is announced [6] | macOS (TSX), Windows (TS), iOS, Android [6] | No | Yes: FTP, SFTP and SCP connections [6] | Both built in [6] | A shared document file on a network or cloud drive; no vendor cloud [6] | No registration needed [6] |
+| [Royal TSX / TS](https://myxterm.org/royal-ts-alternative) | Free edition (2 open connections, 1 document); Individual €65 a year, excl. VAT [6] | macOS (TSX), Windows (TS), iOS, Android [6] | No | Yes: FTP, SFTP and SCP connections [6] | Both built in [6] | A shared document file on a network or cloud drive; no vendor cloud [6] | No registration needed [6] |
 | [PuTTY / KiTTY](https://myxterm.org/putty-alternative) | Free [7] [8] | PuTTY: Windows and Unix [7]. KiTTY: Windows [8] | Yes: PuTTY under MIT [7]; KiTTY's source is on GitHub [8] | Command-line tools only (PSFTP, PSCP) [7]; KiTTY can start WinSCP [8] | Not mentioned | None; sessions live in the Windows Registry [7] | None mentioned |
 | [mRemoteNG](https://myxterm.org/mremoteng-alternative) | Free [9] | Windows [9] | Yes, GPL-2.0 [9] | Not mentioned | Both built in [9] | None mentioned | None mentioned |
 | [Tabby](https://myxterm.org/tabby-alternative) | Free [10] | Windows, macOS, Linux, and a web app [10] | Yes, MIT [10] | Yes, an SFTP panel in SSH tabs, and ZMODEM [10] | Not mentioned | A community plugin syncs the config to a GitHub Gist or Gitee [10] | None mentioned |
@@ -4972,14 +4975,14 @@ Yes, for daily work within its [known limitations](https://myxterm.org/docs/chan
 
 ### Sources
 
-All sources read on 2 December 2026. Vendors change their pages, prices and licences; check the source before you decide.
+All sources read on 2 December 2026; Royal's feature pages and shop again on 26 December 2026. Vendors change their pages, prices and licences; check the source before you decide.
 
 1. MobaXterm home and features pages: [mobaxterm.mobatek.net](https://mobaxterm.mobatek.net/), [mobaxterm.mobatek.net/features.html](https://mobaxterm.mobatek.net/features.html)
 2. MobaXterm editions and prices: [mobaxterm.mobatek.net/download.html](https://mobaxterm.mobatek.net/download.html)
 3. Termius home and pricing pages: [termius.com](https://termius.com/), [termius.com/pricing](https://termius.com/pricing)
 4. Termius, free SSH client for Windows (SFTP, sync, account): [termius.com/free-ssh-client-for-windows](https://termius.com/free-ssh-client-for-windows)
 5. SecureCRT product, features and pricing pages: [vandyke.com/products/securecrt](https://www.vandyke.com/products/securecrt/), [vandyke.com/products/securecrt/features.html](https://www.vandyke.com/products/securecrt/features.html), [vandyke.com/pricing](https://www.vandyke.com/pricing/)
-6. Royal TSX and Royal TS features, editions and download pages, and the licensing announcement: [royalapps.com/ts/mac/features](https://www.royalapps.com/ts/mac/features), [royalapps.com/ts/win/features](https://www.royalapps.com/ts/win/features), [royalapps.com/ts/mac/download](https://www.royalapps.com/ts/mac/download), [royalapps.com/blog/an-update-to-our-licensing-model](https://www.royalapps.com/blog/an-update-to-our-licensing-model)
+6. Royal TSX and Royal TS features, editions and download pages, and the shop: [royalapps.com/ts/mac/features](https://www.royalapps.com/ts/mac/features), [royalapps.com/ts/win/features](https://www.royalapps.com/ts/win/features), [royalapps.com/ts/mac/download](https://www.royalapps.com/ts/mac/download), [my.royalapps.com/shop](https://my.royalapps.com/shop)
 7. PuTTY home page, licence, latest release and FAQ: [chiark.greenend.org.uk/~sgtatham/putty](https://www.chiark.greenend.org.uk/~sgtatham/putty/), [licence.html](https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html), [latest.html](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html), [faq.html](https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html)
 8. KiTTY repository, README and releases: [github.com/cyd01/KiTTY](https://github.com/cyd01/KiTTY)
 9. mRemoteNG site, repository and releases: [mremoteng.org](https://mremoteng.org/), [github.com/mRemoteNG/mRemoteNG](https://github.com/mRemoteNG/mRemoteNG), [github.com/mRemoteNG/mRemoteNG/releases](https://github.com/mRemoteNG/mRemoteNG/releases)

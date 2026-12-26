@@ -371,7 +371,7 @@ keywords in visible text. The facts stay as they are: no claim gets stronger to 
 | `/mobaxterm-license-key` | MobaXterm price (Home vs Professional) | mobaxterm key (once in the H1 or first paragraph of every language); MobaXterm Professional price; free MobaXterm alternative with no license key |
 | `/securecrt-license-key` | SecureCRT price and license | SecureCRT license cost; SecureCRT renewal; links to `/articles/securecrt-free-license` for "SecureCRT free license" |
 | `/xshell-license-key` | Xshell price | Xshell free license for home and school; free Xshell alternative for commercial use |
-| `/royal-ts-license-key` | Royal TS price; Royal TSX price | Royal TS Lite limits (10 connections); free Royal TS alternative |
+| `/royal-ts-license-key` | Royal TS price; Royal TSX price | Royal TS free edition limits (2 open connections); free Royal TS alternative |
 | `/remote-desktop-manager-license-key` | Remote Desktop Manager price | RDM Free vs Team; free RDM alternative for SSH |
 | `/termius-pro-free` | is Termius free (first H2 and FAQ) | Termius Pro price; Termius Starter limits; free Termius alternative |
 | `/docs/guides/` | SSH and connection manager guides | none |

@@ -5919,11 +5919,11 @@ pages = ["termius-securecrt-alternative", "alternatives"]
 src = "The tools at a glance"
 tgt = "Las herramientas de un vistazo"
 
-[segments.b43cbfd2308a]
+[segments.2e2d9331cb87]
 pages = ["termius-securecrt-alternative"]
 fact = true
-src = "Licences and prices as each vendor publishes them, read on 28 November 2026. Prices change; check the source before you decide."
-tgt = "Licencias y precios tal como los publica cada fabricante, consultados el 28/11/2026. Los precios cambian; conviene comprobar la fuente antes de decidir."
+src = "Licences and prices as each vendor publishes them, read on 28 November 2026; Royal TS's free edition and price on 26 December 2026. Prices change; check the source before you decide."
+tgt = "Licencias y precios tal como los publica cada fabricante, consultados el 28/11/2026; la edición gratuita y el precio de Royal TS, el 26/12/2026. Los precios cambian; conviene comprobar la fuente antes de decidir."
 
 [segments.573d4aae361a]
 pages = ["termius-securecrt-alternative"]
@@ -6009,11 +6009,11 @@ fact = true
 src = "Windows (Royal TS), macOS (Royal TSX), iOS, Android"
 tgt = "Windows (Royal TS), macOS (Royal TSX), iOS, Android"
 
-[segments.48ffb331c999]
+[segments.01a0ee83ea8d]
 pages = ["termius-securecrt-alternative"]
 fact = true
-src = '''Commercial. Free Lite mode up to 10 connections, 10 credentials and 1 document; Single User €49, no subscription <a href="#s-royal" class="src">[5]</a>'''
-tgt = '''Comercial. Modo Lite gratuito con hasta 10 conexiones, 10 credenciales y 1 documento; Single User €49, sin suscripción <a href="#s-royal" class="src">[5]</a>'''
+src = '''Commercial. Free edition with 1 open document and 2 open connections; Single User from €65, subscription or perpetual <a href="#s-royal" class="src">[5]</a>'''
+tgt = '''Comercial. Edición gratuita con 1 documento abierto y 2 conexiones abiertas; Single User desde €65, suscripción o licencia perpetua <a href="#s-royal" class="src">[5]</a>'''
 
 [segments.32b94b8f968c]
 pages = ["termius-securecrt-alternative"]
@@ -6256,11 +6256,11 @@ pages = ["termius-securecrt-alternative", "alternatives", "putty-alternative", "
 src = "Sources"
 tgt = "Fuentes"
 
-[segments.12b4287acb0e]
+[segments.651393e2c099]
 pages = ["termius-securecrt-alternative"]
 fact = true
-src = "All read on 28 November 2026. Product names are trademarks of their owners; MyXterm is not affiliated with any of them."
-tgt = "Todas consultadas el 28/11/2026. Los nombres de producto son marcas comerciales de sus propietarios; MyXterm no está afiliado a ninguno de ellos."
+src = "All read on 28 November 2026; Royal TS's free edition and price on 26 December 2026. Product names are trademarks of their owners; MyXterm is not affiliated with any of them."
+tgt = "Todas consultadas el 28/11/2026; la edición gratuita y el precio de Royal TS, el 26/12/2026. Los nombres de producto son marcas comerciales de sus propietarios; MyXterm no está afiliado a ninguno de ellos."
 
 [segments.f8baac44ca46]
 pages = ["termius-securecrt-alternative", "alternatives", "termius-alternative", "termius-pro-free", "articles/termius-without-account-or-subscription", "articles/ssh-clients-compared"]
@@ -8134,11 +8134,11 @@ pages = ["alternatives"]
 src = '''<a href="#imports">What MyXterm imports</a>'''
 tgt = '''<a href="#imports">Qué importa MyXterm</a>'''
 
-[segments.9469c6c037dd]
+[segments.42d4afd3a791]
 pages = ["alternatives"]
 fact = true
-src = "Descriptions, platforms and prices as each vendor publishes them, read on 28 November 2026 (MobaXterm also on 27 November for its full comparison; mRemoteNG, Remmina, WindTerm and electerm on 1 December 2026; Tabby, electerm and NyaTerm again on 26 December 2026). Prices change; check the source before you decide. Each tool name links to its own comparison page."
-tgt = "Descripciones, plataformas y precios tal como los publica cada fabricante, consultados el 28 de noviembre de 2026 (MobaXterm también el 27 de noviembre para su comparativa completa; mRemoteNG, Remmina, WindTerm y electerm, el 1 de diciembre de 2026; Tabby, electerm y NyaTerm, de nuevo el 26 de diciembre de 2026). Los precios cambian; conviene comprobar la fuente antes de decidir. El nombre de cada herramienta enlaza con su propia página de comparación."
+src = "Descriptions, platforms and prices as each vendor publishes them, read on 28 November 2026 (MobaXterm also on 27 November for its full comparison; mRemoteNG, Remmina, WindTerm and electerm on 1 December 2026; Tabby, electerm, NyaTerm and Royal TS's free edition and price again on 26 December 2026). Prices change; check the source before you decide. Each tool name links to its own comparison page."
+tgt = "Descripciones, plataformas y precios tal como los publica cada fabricante, consultados el 28 de noviembre de 2026 (MobaXterm también el 27 de noviembre para su comparativa completa; mRemoteNG, Remmina, WindTerm y electerm, el 1 de diciembre de 2026; Tabby, electerm, NyaTerm y la edición gratuita y el precio de Royal TS, de nuevo el 26 de diciembre de 2026). Los precios cambian; conviene comprobar la fuente antes de decidir. El nombre de cada herramienta enlaza con su propia página de comparación."
 
 [segments.bcba2348af5d]
 pages = ["alternatives"]
@@ -8284,11 +8284,11 @@ fact = true
 src = '''Multi-protocol remote management <a href="#s-royal" class="src">[12]</a>. Runs on Windows, macOS, iOS, Android <a href="#s-royal" class="src">[12]</a>'''
 tgt = '''Gestión remota multiprotocolo <a href="#s-royal" class="src">[12]</a>. Funciona en Windows, macOS, iOS, Android <a href="#s-royal" class="src">[12]</a>'''
 
-[segments.5303c7c5e789]
+[segments.119b7bf6d2b9]
 pages = ["alternatives"]
 fact = true
-src = '''Free Lite (10 connections); Single User €49, no subscription <a href="#s-royal" class="src">[12]</a>'''
-tgt = '''Lite gratuito (10 conexiones); Single User €49, sin suscripción <a href="#s-royal" class="src">[12]</a>'''
+src = '''Free edition (2 open connections); Single User from €65, subscription or perpetual <a href="#s-royal" class="src">[12]</a>'''
+tgt = '''Edición gratuita (2 conexiones abiertas); Single User desde €65, suscripción o perpetua <a href="#s-royal" class="src">[12]</a>'''
 
 [segments.fda50bebf7cc]
 pages = ["alternatives", "docs/guides/manage-many-ssh-sessions", "articles/what-is-a-connection-manager"]
@@ -8842,11 +8842,11 @@ fact = true
 src = '''NetSarang free licence for home and school: <a href="https://www.netsarang.com/en/free-for-home-school/">netsarang.com/en/free-for-home-school</a>'''
 tgt = '''Licencia gratuita de NetSarang para uso doméstico y educativo: <a href="https://www.netsarang.com/en/free-for-home-school/">netsarang.com/en/free-for-home-school</a>'''
 
-[segments.b35473766bb3]
-pages = ["alternatives", "royal-ts-alternative", "royal-ts-license-key"]
+[segments.9201cce818ad]
+pages = ["alternatives"]
 fact = true
-src = '''Royal TS for Windows, features and editions: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a>'''
-tgt = '''Royal TS para Windows, funciones y ediciones: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a>'''
+src = '''Royal TS for Windows, features and editions: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a> (free edition and price read 26 December 2026)'''
+tgt = '''Royal TS para Windows, funciones y ediciones: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a> (edición gratuita y precio consultados el 26 de diciembre de 2026)'''
 
 [segments.a27a498ab5f7]
 pages = ["alternatives", "remote-desktop-manager-alternative", "remote-desktop-manager-license-key", "articles/free-ssh-connection-manager"]
@@ -9291,7 +9291,7 @@ src = "Yes. MyXterm is free and open source under Apache-2.0, for personal and c
 tgt = "Sí. MyXterm es gratuito y de código abierto bajo Apache-2.0, para uso personal y comercial, sin edición de pago y sin cuenta. PuTTY es gratuito bajo la licencia MIT."
 
 [segments.190fddfafef4]
-pages = ["putty-alternative", "termius-alternative", "securecrt-alternative", "xshell-alternative", "royal-ts-alternative", "remote-desktop-manager-alternative", "tabby-alternative"]
+pages = ["putty-alternative", "termius-alternative", "securecrt-alternative", "xshell-alternative", "remote-desktop-manager-alternative", "tabby-alternative"]
 fact = true
 src = '''All read on 28 November 2026. Vendors change their pages, prices and licences; check the source before you decide. MyXterm's side describes version 1.0.0. <a href="/docs/features">Feature status by ID</a> says how far each function is.'''
 tgt = '''Todo leído el 28 de noviembre de 2026. Los proveedores cambian sus páginas, precios y licencias; conviene comprobar la fuente antes de decidir. La parte de MyXterm describe la versión 1.0.0. <a href="/docs/features">Estado de las funciones por ID</a> indica hasta dónde llega cada función.'''
@@ -10489,11 +10489,11 @@ pages = ["royal-ts-alternative"]
 src = "A Royal TS and Royal TSX alternative for SSH-first work"
 tgt = "Una alternativa a Royal TS y Royal TSX para trabajar sobre todo con SSH"
 
-[segments.5eaaee06f601]
+[segments.23db072d5dd6]
 pages = ["royal-ts-alternative"]
 fact = true
-src = '''MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. Royal TS (Windows) and Royal TSX (macOS) limit the free edition to 10 connections; MyXterm has no limit and runs on Linux too. <a href="#s-royal" class="src">[1]</a>'''
-tgt = '''MyXterm 1.0 es un solo programa gratuito y de código abierto (Apache-2.0) para macOS, Windows y Linux: SSH, SFTP, FTP y S3, RDP y VNC, Telnet y serie, túneles, contenedores, tmux y un monitor de host, en pestañas de una sola ventana. No hay edición de pago ni cuenta. Royal TS (Windows) y Royal TSX (macOS) limitan la edición gratuita a 10 conexiones; MyXterm no tiene límite y también funciona en Linux. <a href="#s-royal" class="src">[1]</a>'''
+src = '''MyXterm 1.0 is one free, open-source (Apache-2.0) program for macOS, Windows and Linux: SSH, SFTP, FTP and S3, RDP and VNC, Telnet and serial, tunnels, containers, tmux and a host monitor, in tabs of one window. There is no paid edition and no account. Royal TS (Windows) and Royal TSX (macOS) open two connections at a time in their free edition; MyXterm has no such limit and runs on Linux too. <a href="#s-royal" class="src">[1]</a>'''
+tgt = '''MyXterm 1.0 es un solo programa gratuito y de código abierto (Apache-2.0) para macOS, Windows y Linux: SSH, SFTP, FTP y S3, RDP y VNC, Telnet y serie, túneles, contenedores, tmux y un monitor de host, en pestañas de una sola ventana. No hay edición de pago ni cuenta. Royal TS (Windows) y Royal TSX (macOS) abren dos conexiones a la vez en su edición gratuita; MyXterm no tiene ese límite y también funciona en Linux. <a href="#s-royal" class="src">[1]</a>'''
 
 [segments.983e92370548]
 pages = ["royal-ts-alternative", "royal-ts-license-key"]
@@ -10510,11 +10510,11 @@ pages = ["royal-ts-alternative"]
 src = "Royal TS and MyXterm at a glance"
 tgt = "Royal TS y MyXterm de un vistazo"
 
-[segments.e9759e82b701]
+[segments.573e2bb22a7f]
 pages = ["royal-ts-alternative"]
 fact = true
-src = "Royal TS column: Royal Apps' feature pages for Windows and macOS, read on 28 November 2026."
-tgt = "Columna de Royal TS: las páginas de funciones de Royal Apps para Windows y macOS, consultadas el 28 de noviembre de 2026."
+src = "Royal TS column: Royal Apps' feature pages for Windows and macOS, read on 28 November 2026; the free edition and the price on 26 December 2026."
+tgt = "Columna de Royal TS: las páginas de funciones de Royal Apps para Windows y macOS, consultadas el 28 de noviembre de 2026; la edición gratuita y el precio, el 26 de diciembre de 2026."
 
 [segments.27692634013c]
 pages = ["royal-ts-alternative", "royal-ts-license-key"]
@@ -10552,11 +10552,11 @@ fact = true
 src = "One desktop app for macOS, Windows and Linux"
 tgt = "Una aplicación de escritorio para macOS, Windows y Linux"
 
-[segments.878114bd9e90]
+[segments.43cac6783e43]
 pages = ["royal-ts-alternative"]
 fact = true
-src = '''Free Lite mode: up to 10 connections, 10 credentials, 1 document. Single User €49, no subscription <a href="#s-royal" class="src">[1]</a>'''
-tgt = '''Modo Lite gratuito: hasta 10 conexiones, 10 credenciales y 1 documento. Single User €49, sin suscripción <a href="#s-royal" class="src">[1]</a>'''
+src = '''Free edition: unlimited stored items, 1 open document, 2 open connections. Single User from €65, as a subscription or perpetual license <a href="#s-royal" class="src">[1]</a>; the shop lists €65 a year per seat, excluding VAT <a href="#s-royalshop" class="src">[3]</a>'''
+tgt = '''Edición gratuita: elementos guardados ilimitados, 1 documento abierto, 2 conexiones abiertas. Single User desde €65, como suscripción o licencia perpetua <a href="#s-royal" class="src">[1]</a>; la tienda indica €65 al año por puesto, sin IVA <a href="#s-royalshop" class="src">[3]</a>'''
 
 [segments.48d811045ef0]
 pages = ["royal-ts-alternative"]
@@ -10648,11 +10648,11 @@ fact = true
 src = "<strong>Linux included.</strong> The same app on Linux workstations, where Royal Apps lists no desktop app."
 tgt = "<strong>Linux incluido.</strong> La misma aplicación en estaciones de trabajo Linux, donde Royal Apps no ofrece aplicación de escritorio."
 
-[segments.95496bca6d6e]
+[segments.1b166472ecfc]
 pages = ["royal-ts-alternative"]
 fact = true
-src = "<strong>No limits and no licence.</strong> No 10-connection cap, no paid tier, nothing to activate. Every feature is in the one edition."
-tgt = "<strong>Sin límites y sin licencia.</strong> Sin tope de 10 conexiones, sin plan de pago, nada que activar. Todas las funciones están en la única edición."
+src = "<strong>No limits and no licence.</strong> No two-connection cap, no paid tier, nothing to activate. Every feature is in the one edition."
+tgt = "<strong>Sin límites y sin licencia.</strong> Sin tope de dos conexiones, sin plan de pago, nada que activar. Todas las funciones están en la única edición."
 
 [segments.feae68dc6c17]
 pages = ["royal-ts-alternative"]
@@ -10766,11 +10766,11 @@ fact = true
 src = "Is there a free alternative to Royal TSX on Mac?"
 tgt = "¿Hay una alternativa gratuita a Royal TSX en Mac?"
 
-[segments.0bf1865fbdd5]
+[segments.a15d62a46b99]
 pages = ["royal-ts-alternative"]
 fact = true
-src = "For SSH and SFTP, and for RDP and VNC in tabs, MyXterm is free on macOS with no connection limit. Royal TSX has a free Lite mode limited to 10 connections, 10 credentials and 1 document."
-tgt = "Para SSH y SFTP, y para RDP y VNC en pestañas, MyXterm es gratuito en macOS y sin límite de conexiones. Royal TSX tiene un modo Lite gratuito limitado a 10 conexiones, 10 credenciales y 1 documento."
+src = "For SSH and SFTP, and for RDP and VNC in tabs, MyXterm is free on macOS with no connection limit. Royal TSX has a free edition with 1 open document and 2 open connections."
+tgt = "Para SSH y SFTP, y para RDP y VNC en pestañas, MyXterm es gratuito en macOS y sin límite de conexiones. Royal TSX tiene una edición gratuita con 1 documento abierto y 2 conexiones abiertas."
 
 [segments.7c8e8ea32754]
 pages = ["royal-ts-alternative"]
@@ -10784,11 +10784,29 @@ fact = true
 src = "Yes, on x64 and 64-bit ARM, as .deb, .rpm, AppImage and .tar.gz. Releases are tried by hand on Ubuntu; the packages for ARM were started in CI only. Linux packages are not code-signed yet."
 tgt = "Sí, en x64 y ARM de 64 bits, como .deb, .rpm, AppImage y .tar.gz. Las versiones se prueban a mano en Ubuntu; los paquetes para ARM solo se iniciaron en la CI. Los paquetes de Linux todavía no tienen firma de código."
 
+[segments.d9ee821f5e00]
+pages = ["royal-ts-alternative"]
+fact = true
+src = '''All read on 28 November 2026; Royal Apps' free edition and price on 26 December 2026. Vendors change their pages, prices and licences; check the source before you decide. MyXterm's side describes version 1.0.0. <a href="/docs/features">Feature status by ID</a> says how far each function is.'''
+tgt = '''Todo consultado el 28 de noviembre de 2026; la edición gratuita y el precio de Royal Apps, el 26 de diciembre de 2026. Los fabricantes cambian sus páginas, precios y licencias; conviene comprobar la fuente antes de decidir. La parte de MyXterm describe la versión 1.0.0. El <a href="/docs/features">estado de las funciones por ID</a> indica hasta dónde llega cada una.'''
+
+[segments.b35473766bb3]
+pages = ["royal-ts-alternative", "royal-ts-license-key"]
+fact = true
+src = '''Royal TS for Windows, features and editions: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a>'''
+tgt = '''Royal TS para Windows, funciones y ediciones: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a>'''
+
 [segments.e7a3a0206868]
 pages = ["royal-ts-alternative"]
 fact = true
 src = '''Royal TSX for macOS, features: <a href="https://www.royalapps.com/ts/mac/features">royalapps.com/ts/mac/features</a>'''
 tgt = '''Royal TSX para macOS, funciones: <a href="https://www.royalapps.com/ts/mac/features">royalapps.com/ts/mac/features</a>'''
+
+[segments.905249ce5f9e]
+pages = ["royal-ts-alternative", "royal-ts-license-key"]
+fact = true
+src = '''Royal Apps shop, license prices: <a href="https://my.royalapps.com/shop">my.royalapps.com/shop</a>'''
+tgt = '''Tienda de Royal Apps, precios de las licencias: <a href="https://my.royalapps.com/shop">my.royalapps.com/shop</a>'''
 
 [segments.6e52e01e6b86]
 pages = ["royal-ts-alternative"]
@@ -12947,11 +12965,11 @@ fact = true
 src = '''<a href="/royal-ts-license-key">Royal TS</a>'''
 tgt = '''<a href="/royal-ts-license-key">Royal TS</a>'''
 
-[segments.82f737538680]
+[segments.471c9c481abc]
 pages = ["free"]
 fact = true
-src = '''Lite free up to 10 connections; Single User €49, no subscription <a href="https://www.royalapps.com/ts/win/features" class="src">Royal Apps</a>'''
-tgt = '''Lite gratuito hasta 10 conexiones; Single User, €49, sin suscripción <a href="https://www.royalapps.com/ts/win/features" class="src">Royal Apps</a>'''
+src = '''Free edition with 2 open connections; Single User from €65, subscription or perpetual (26 December 2026) <a href="https://www.royalapps.com/ts/win/features" class="src">Royal Apps</a>'''
+tgt = '''Edición gratuita con 2 conexiones abiertas; Single User desde €65, suscripción o perpetua (26 de diciembre de 2026) <a href="https://www.royalapps.com/ts/win/features" class="src">Royal Apps</a>'''
 
 [segments.dac0ce60ebb7]
 pages = ["free"]
@@ -12965,11 +12983,11 @@ fact = true
 src = '''Free edition for individuals; Team $400 per user per year <a href="https://devolutions.net/remote-desktop-manager/" class="src">Devolutions</a>'''
 tgt = '''Edición gratuita para particulares; Team, $400 por usuario al año <a href="https://devolutions.net/remote-desktop-manager/" class="src">Devolutions</a>'''
 
-[segments.9fe50c5bf4b2]
+[segments.8c2502b3f0d7]
 pages = ["free"]
 fact = true
-src = "Read on the vendors' own pages on 6 December 2026. Prices change; each product page links its sources. All products named here are trademarks of their owners, and MyXterm is not affiliated with any of them."
-tgt = "Leído en las páginas de los propios fabricantes el 6 de diciembre de 2026. Los precios cambian; cada página de producto enlaza sus fuentes. Todos los productos citados son marcas de sus propietarios, y MyXterm no está afiliado a ninguno de ellos."
+src = "Read on the vendors' own pages on 6 December 2026, Royal TS again on 26 December 2026. Prices change; each product page links its sources. All products named here are trademarks of their owners, and MyXterm is not affiliated with any of them."
+tgt = "Leído en las páginas de los propios fabricantes el 6 de diciembre de 2026; Royal TS, de nuevo el 26 de diciembre de 2026. Los precios cambian; cada página de producto enlaza sus fuentes. Todos los productos citados son marcas de sus propietarios, y MyXterm no está afiliado a ninguno de ellos."
 
 [segments.28d5a0f94f0e]
 pages = ["free"]
@@ -14350,11 +14368,11 @@ pages = ["royal-ts-license-key"]
 src = "Royal TS and Royal TSX price, free limits, free alternative"
 tgt = "Precio de Royal TS y TSX: límites gratis y alternativa"
 
-[segments.d2885a3576ac]
+[segments.2a22349792ee]
 pages = ["royal-ts-license-key"]
 fact = true
-src = "Royal TS Lite stops at 10 connections; a license is €49. MyXterm is a free, open-source SSH and SFTP connection manager for Windows, macOS and Linux."
-tgt = "Royal TS Lite se limita a 10 conexiones; la licencia cuesta €49. MyXterm es un gestor de conexiones SSH y SFTP gratuito para Windows, macOS y Linux."
+src = "Royal TS free opens 2 connections; paid from €65. MyXterm is a free, open-source SSH and SFTP connection manager for Windows, macOS and Linux."
+tgt = "Royal TS gratis abre 2 conexiones; de pago, desde €65. MyXterm: gestor de conexiones SSH y SFTP gratuito para Windows, macOS y Linux."
 
 [segments.7872792a19b1]
 pages = ["royal-ts-license-key"]
@@ -14362,16 +14380,16 @@ fact = true
 src = '''<a href="/">Home</a> / <a href="/free">Free forever</a> / Royal TS price'''
 tgt = '''<a href="/">Inicio</a> / <a href="/free">Gratuito para siempre</a> / Precio de Royal TS'''
 
-[segments.e90de1972fc1]
+[segments.2d0536f2a7bb]
 pages = ["royal-ts-license-key"]
-src = "Royal TS and Royal TSX price: the free Lite limits and a free alternative"
-tgt = "Precio de Royal TS y Royal TSX: los límites de Lite gratis y una alternativa gratuita"
+src = "Royal TS and Royal TSX price: the free edition’s limits and a free alternative"
+tgt = "Precio de Royal TS y Royal TSX: los límites de la edición gratuita y una alternativa gratuita"
 
-[segments.aaf7b6cd4a0d]
+[segments.d6f80a42217f]
 pages = ["royal-ts-license-key"]
 fact = true
-src = '''Royal TS for Windows and Royal TSX for macOS run free in Lite mode with up to 10 connections, 10 credentials and 1 document, and a Single User license is a one-time €49 with no subscription, according to Royal Apps' feature pages on 6 December 2026 <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>. MyXterm is a free, open-source (Apache-2.0) connection manager for SSH, SFTP, serial and Telnet on Windows, macOS and Linux, with no connection limit.'''
-tgt = '''Royal TS para Windows y Royal TSX para macOS son gratuitos en modo Lite, con hasta 10 conexiones, 10 credenciales y 1 documento, y una licencia Single User cuesta €49 una sola vez, sin suscripción, según las páginas de funciones de Royal Apps el 6 de diciembre de 2026 <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>. MyXterm es un gestor de conexiones gratuito y de código abierto (Apache-2.0) para SSH, SFTP, serie y Telnet en Windows, macOS y Linux, sin límite de conexiones.'''
+src = '''Royal TS for Windows and Royal TSX for macOS have a free edition that stores any number of items but opens 1 document and 2 connections at a time, and a Single User license starts at €65, as a subscription or perpetual, according to Royal Apps' feature pages on 26 December 2026 <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>. MyXterm is a free, open-source (Apache-2.0) connection manager for SSH, SFTP, serial and Telnet on Windows, macOS and Linux, with no limit on open connections.'''
+tgt = '''Royal TS para Windows y Royal TSX para macOS tienen una edición gratuita que guarda elementos sin límite pero abre 1 documento y 2 conexiones a la vez, y una licencia Single User cuesta desde €65, como suscripción o licencia perpetua, según las páginas de funciones de Royal Apps el 26 de diciembre de 2026 <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>. MyXterm es un gestor de conexiones gratuito y de código abierto (Apache-2.0) para SSH, SFTP, serie y Telnet en Windows, macOS y Linux, sin límite de conexiones abiertas.'''
 
 [segments.2e16abf77ca4]
 pages = ["royal-ts-license-key"]
@@ -14384,11 +14402,11 @@ fact = true
 src = "How much does Royal TS cost?"
 tgt = "¿Cuánto cuesta Royal TS?"
 
-[segments.5e3d8f19033d]
+[segments.c821944da79e]
 pages = ["royal-ts-license-key"]
 fact = true
-src = '''From Royal Apps' feature pages for Royal TS (Windows) and Royal TSX (macOS), read on 6 December 2026 <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>. Check the source before you buy.'''
-tgt = '''De las páginas de funciones de Royal Apps para Royal TS (Windows) y Royal TSX (macOS), leídas el 6 de diciembre de 2026 <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>. Conviene comprobar la fuente antes de comprar.'''
+src = '''From Royal Apps' feature pages for Royal TS (Windows) and Royal TSX (macOS), and from the Royal Apps shop, read on 26 December 2026 <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a> <a href="#s-royalshop" class="src">[3]</a>. Check the source before you buy.'''
+tgt = '''De las páginas de funciones de Royal Apps para Royal TS (Windows) y Royal TSX (macOS) y de la tienda de Royal Apps, leídas el 26 de diciembre de 2026 <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a> <a href="#s-royalshop" class="src">[3]</a>. Conviene comprobar la fuente antes de comprar.'''
 
 [segments.86a3fedf6a99]
 pages = ["royal-ts-license-key"]
@@ -14396,17 +14414,17 @@ fact = true
 src = "Royal TS editions and prices"
 tgt = "Ediciones y precios de Royal TS"
 
-[segments.b751e3800590]
+[segments.343932cd4cc6]
 pages = ["royal-ts-license-key"]
 fact = true
-src = "Lite"
-tgt = "Lite"
+src = "Free edition"
+tgt = "Edición gratuita"
 
-[segments.37647aca465d]
+[segments.6726db1e010e]
 pages = ["royal-ts-license-key"]
 fact = true
-src = '''Up to 10 connections, 10 credentials and 1 document <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>'''
-tgt = '''Hasta 10 conexiones, 10 credenciales y 1 documento <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>'''
+src = '''Unlimited stored items, 1 open document, 2 open connections <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>'''
+tgt = '''Elementos guardados ilimitados, 1 documento abierto, 2 conexiones abiertas <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>'''
 
 [segments.f6c00a652b16]
 pages = ["royal-ts-license-key"]
@@ -14414,28 +14432,46 @@ fact = true
 src = "Single User"
 tgt = "Single User"
 
-[segments.926f70b55910]
+[segments.35bf3b43c1d6]
 pages = ["royal-ts-license-key"]
 fact = true
-src = '''€49 <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>'''
-tgt = '''€49 <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>'''
+src = '''Starting at €65 <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>'''
+tgt = '''Desde €65 <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>'''
 
-[segments.6e0446c35289]
+[segments.c245e5491538]
 pages = ["royal-ts-license-key"]
 fact = true
-src = "No subscription and no annual fees"
-tgt = "Sin suscripción ni cuotas anuales"
+src = '''Available as a subscription or perpetual license <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>'''
+tgt = '''Disponible como suscripción o licencia perpetua <a href="#s-royal" class="src">[1]</a> <a href="#s-royalx" class="src">[2]</a>'''
+
+[segments.148bb27eb6e9]
+pages = ["royal-ts-license-key"]
+fact = true
+src = "Desktop Individual License in the shop"
+tgt = "Desktop Individual License en la tienda"
+
+[segments.894727152b2b]
+pages = ["royal-ts-license-key"]
+fact = true
+src = '''€65 a year per seat, excluding VAT <a href="#s-royalshop" class="src">[3]</a>'''
+tgt = '''€65 al año por puesto, sin IVA <a href="#s-royalshop" class="src">[3]</a>'''
+
+[segments.4e1e78225b4d]
+pages = ["royal-ts-license-key"]
+fact = true
+src = '''Updates and support included; the shop shows no perpetual price <a href="#s-royalshop" class="src">[3]</a>'''
+tgt = '''Actualizaciones y soporte incluidos; la tienda no muestra ningún precio perpetuo <a href="#s-royalshop" class="src">[3]</a>'''
 
 [segments.c8a325ead52f]
 pages = ["royal-ts-license-key"]
 src = "Is there a free Royal TS alternative with no connection limit?"
 tgt = "¿Existe una alternativa gratuita a Royal TS sin límite de conexiones?"
 
-[segments.a69c01bd09ca]
+[segments.b988bf1f22b5]
 pages = ["royal-ts-license-key"]
 fact = true
-src = "For SSH and SFTP work, yes. MyXterm has no Lite mode to grow out of: the one free edition is the whole app, with no cap on connections."
-tgt = "Para SSH y SFTP, sí. MyXterm no tiene un modo Lite que se quede corto: la única edición gratuita es la aplicación completa, sin límite de conexiones."
+src = "For SSH and SFTP work, yes. MyXterm has no free tier to grow out of: the one free edition is the whole app, with no cap on open connections."
+tgt = "Para SSH y SFTP, sí. MyXterm no tiene un nivel gratuito que se quede corto: la única edición gratuita es la aplicación completa, sin límite de conexiones abiertas."
 
 [segments.c73b2b8000ce]
 pages = ["royal-ts-license-key"]
@@ -14531,11 +14567,11 @@ fact = true
 src = "Make a CSV table with columns such as <code>Label</code>, <code>Groups</code>, <code>Hostname/IP</code>, <code>Protocol</code>, <code>Port</code> and <code>Username</code>."
 tgt = "Crear una tabla CSV con columnas como <code>Label</code>, <code>Groups</code>, <code>Hostname/IP</code>, <code>Protocol</code>, <code>Port</code> y <code>Username</code>."
 
-[segments.e23d019f8b80]
+[segments.c88d918c8729]
 pages = ["royal-ts-license-key"]
 fact = true
-src = "Royal Apps lists a free Lite mode with up to 10 connections, 10 credentials and 1 document, and a Single User license at €49 with no subscription, as checked on 6 December 2026."
-tgt = "Royal Apps lista un modo Lite gratuito con hasta 10 conexiones, 10 credenciales y 1 documento, y una licencia Single User a €49 sin suscripción, según consulta del 6 de diciembre de 2026."
+src = "Royal Apps lists a free edition with unlimited stored items, 1 open document and 2 open connections, and a Single User license starting at €65, as a subscription or perpetual, as checked on 26 December 2026."
+tgt = "Royal Apps anuncia una edición gratuita con elementos guardados ilimitados, 1 documento abierto y 2 conexiones abiertas, y una licencia Single User desde €65, como suscripción o perpetua, según consulta del 26 de diciembre de 2026."
 
 [segments.93563859044d]
 pages = ["royal-ts-license-key"]
@@ -14543,11 +14579,11 @@ fact = true
 src = "Is there a connection limit in MyXterm?"
 tgt = "¿Hay un límite de conexiones en MyXterm?"
 
-[segments.56bfad429ac5]
+[segments.1d9a4b1773df]
 pages = ["royal-ts-license-key"]
 fact = true
-src = "No. MyXterm has no Lite mode and no caps; its session tree is designed for 10,000 saved sessions."
-tgt = "No. MyXterm no tiene modo Lite ni límites; su árbol de sesiones está diseñado para 10&nbsp;000 sesiones guardadas."
+src = "No. MyXterm has no limit on saved or open connections; its session tree is designed for 10,000 saved sessions."
+tgt = "No. MyXterm no limita las conexiones guardadas ni las abiertas; su árbol de sesiones está diseñado para 10&nbsp;000 sesiones guardadas."
 
 [segments.6f2e9b7bda2d]
 pages = ["royal-ts-license-key", "articles/free-rdp-client-mac"]
@@ -24070,7 +24106,7 @@ src = '''Termius home and pricing pages, read 28 November 2026: <a href="https:/
 tgt = '''Páginas de inicio y de precios de Termius, consultadas el 28 de noviembre de 2026: <a href="https://termius.com/">termius.com</a>, <a href="https://termius.com/pricing">termius.com/pricing</a>'''
 
 [segments.24ca30c525d9]
-pages = ["docs/guides/manage-many-ssh-sessions", "articles/what-is-a-connection-manager"]
+pages = ["docs/guides/manage-many-ssh-sessions"]
 fact = true
 src = '''Royal TS for Windows, features and editions, read 28 November 2026: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a>'''
 tgt = '''Royal TS para Windows, funciones y ediciones, consultado el 28 de noviembre de 2026: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a>'''
@@ -26712,11 +26748,11 @@ fact = true
 src = '''Windows, macOS, iOS and Android <a href="#s-royal" class="src">[14]</a>'''
 tgt = '''Windows, macOS, iOS y Android <a href="#s-royal" class="src">[14]</a>'''
 
-[segments.feda0326706c]
+[segments.5bde7a08fc39]
 pages = ["articles/what-is-a-connection-manager"]
 fact = true
-src = '''Free Lite mode (10 connections); paid licence, no subscription <a href="#s-royal" class="src">[14]</a>'''
-tgt = '''Modo Lite gratuito (10 conexiones); licencia de pago, sin suscripción <a href="#s-royal" class="src">[14]</a>'''
+src = '''Free edition (2 open connections); paid licence, subscription or perpetual <a href="#s-royal" class="src">[14]</a>'''
+tgt = '''Edición gratuita (2 conexiones abiertas); licencia de pago, suscripción o perpetua <a href="#s-royal" class="src">[14]</a>'''
 
 [segments.d5cd8518906b]
 pages = ["articles/what-is-a-connection-manager"]
@@ -27155,6 +27191,12 @@ pages = ["articles/what-is-a-connection-manager"]
 fact = true
 src = '''Remmina repository and install guide, read 1 December 2026: <a href="https://gitlab.com/Remmina/Remmina">gitlab.com/Remmina/Remmina</a>, <a href="https://remmina.org/how-to-install-remmina/">remmina.org/how-to-install-remmina</a>'''
 tgt = '''Repositorio y guía de instalación de Remmina, consultados el 1 de diciembre de 2026: <a href="https://gitlab.com/Remmina/Remmina">gitlab.com/Remmina/Remmina</a>, <a href="https://remmina.org/how-to-install-remmina/">remmina.org/how-to-install-remmina</a>'''
+
+[segments.68cc97a790c1]
+pages = ["articles/what-is-a-connection-manager"]
+fact = true
+src = '''Royal TS for Windows, features and editions, read 28 November 2026, the free edition and licence again 26 December 2026: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a>'''
+tgt = '''Royal TS para Windows, funciones y ediciones, consultado el 28 de noviembre de 2026; la edición gratuita y la licencia, de nuevo el 26 de diciembre de 2026: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a>'''
 
 [segments.5994f255b328]
 pages = ["articles/what-is-a-connection-manager"]
@@ -28256,10 +28298,10 @@ fact = true
 src = "<strong>Short answer.</strong> A good SSH connection manager keeps hundreds of saved sessions in folders, opens them in tabs, puts SFTP next to the terminal, stores passwords in the system keychain instead of a file, and gets through jump hosts without hand-written config. Price, accounts and platforms are where the twelve tools below differ most. MyXterm is our free, open-source one (Apache-2.0; macOS, Windows, Linux). This page also says where the others are ahead."
 tgt = "<strong>Respuesta corta.</strong> Un buen gestor de conexiones SSH guarda cientos de sesiones en carpetas, las abre en pestañas, pone SFTP junto al terminal, guarda las contraseñas en el llavero del sistema en lugar de en un archivo y atraviesa hosts de salto sin configuración escrita a mano. El precio, las cuentas y los sistemas son donde más se diferencian las doce herramientas de abajo. MyXterm es la nuestra, gratuita y de código abierto (Apache-2.0; macOS, Windows, Linux). Esta página también dice en qué van por delante las demás."
 
-[segments.a5e8d68e274b]
+[segments.2c452db578ca]
 pages = ["articles/free-ssh-connection-manager"]
-src = '''We build MyXterm, so we aren't neutral. To keep this fair, every statement about another tool was read on its own site or repository on 2 December 2026 and links there. Where a vendor's page doesn't say, the table says "not mentioned" instead of guessing. What MyXterm has is in our <a href="/docs/features">feature list</a>.'''
-tgt = '''Desarrollamos MyXterm, así que no somos neutrales. Para que la comparación sea justa, cada afirmación sobre otra herramienta se leyó en su propio sitio o repositorio el 2 de diciembre de 2026 y enlaza allí. Cuando la página de un fabricante no lo dice, la tabla pone «no se menciona» en lugar de adivinar. Lo que tiene MyXterm está en nuestra <a href="/docs/features">lista de funciones</a>.'''
+src = '''We build MyXterm, so we aren't neutral. To keep this fair, every statement about another tool was read on its own site or repository on 2 December 2026 (Royal's free edition and price again on 26 December) and links there. Where a vendor's page doesn't say, the table says "not mentioned" instead of guessing. What MyXterm has is in our <a href="/docs/features">feature list</a>.'''
+tgt = '''Desarrollamos MyXterm, así que no somos neutrales. Para que la comparación sea justa, cada afirmación sobre otra herramienta se leyó en su propio sitio o repositorio el 2 de diciembre de 2026 (la edición gratuita y el precio de Royal, de nuevo el 26 de diciembre) y enlaza allí. Cuando la página de un fabricante no lo dice, la tabla pone «no se menciona» en lugar de adivinar. Lo que tiene MyXterm está en nuestra <a href="/docs/features">lista de funciones</a>.'''
 
 [segments.9a35407ab8ec]
 pages = ["articles/free-ssh-connection-manager"]
@@ -28301,11 +28343,11 @@ pages = ["articles/free-ssh-connection-manager"]
 src = "Count your hosts, then multiply by three, because inventories only grow. Ask three things of any tool. Can sessions live in nested folders? Can a folder set the user, key and jump host for everything inside it? Can you find a host by typing a piece of its name?"
 tgt = "Conviene contar los hosts y multiplicar por tres, porque los inventarios solo crecen. Hay que preguntar tres cosas a cualquier herramienta. ¿Pueden las sesiones vivir en carpetas anidadas? ¿Puede una carpeta fijar el usuario, la clave y el host de salto de todo lo que contiene? ¿Se puede encontrar un host escribiendo un trozo de su nombre?"
 
-[segments.4ad730d7967b]
+[segments.b97426b692cb]
 pages = ["articles/free-ssh-connection-manager"]
 fact = true
-src = '''Check for a hard cap too. MobaXterm's free Home edition stops at 12 saved sessions <a href="#s-moba-dl" class="src">[2]</a>, and the free Lite tier of Royal TSX at 10 connections <a href="#s-royal" class="src">[6]</a>. PuTTY keeps its saved sessions in the Windows Registry <a href="#s-putty" class="src">[7]</a>, and KiTTY, a fork of it, adds a session filter on top <a href="#s-kitty" class="src">[8]</a>.'''
-tgt = '''Conviene comprobar también si hay un límite fijo. La edición gratuita Home de MobaXterm se detiene en 12 sesiones guardadas <a href="#s-moba-dl" class="src">[2]</a>, y el nivel gratuito Lite de Royal TSX en 10 conexiones <a href="#s-royal" class="src">[6]</a>. PuTTY guarda sus sesiones en el Registro de Windows <a href="#s-putty" class="src">[7]</a>, y KiTTY, una bifurcación suya, añade encima un filtro de sesiones <a href="#s-kitty" class="src">[8]</a>.'''
+src = '''Check for a hard cap too. MobaXterm's free Home edition stops at 12 saved sessions <a href="#s-moba-dl" class="src">[2]</a>, and the free edition of Royal TSX at 2 open connections <a href="#s-royal" class="src">[6]</a>. PuTTY keeps its saved sessions in the Windows Registry <a href="#s-putty" class="src">[7]</a>, and KiTTY, a fork of it, adds a session filter on top <a href="#s-kitty" class="src">[8]</a>.'''
+tgt = '''Conviene comprobar también si hay un límite fijo. La edición gratuita Home de MobaXterm se detiene en 12 sesiones guardadas <a href="#s-moba-dl" class="src">[2]</a>, y la edición gratuita de Royal TSX en 2 conexiones abiertas <a href="#s-royal" class="src">[6]</a>. PuTTY guarda sus sesiones en el Registro de Windows <a href="#s-putty" class="src">[7]</a>, y KiTTY, una bifurcación suya, añade encima un filtro de sesiones <a href="#s-kitty" class="src">[8]</a>.'''
 
 [segments.732e36c73ee2]
 pages = ["articles/free-ssh-connection-manager"]
@@ -28442,11 +28484,11 @@ pages = ["articles/free-ssh-connection-manager"]
 src = "7. Price, subscription and account"
 tgt = "7. Precio, suscripción y cuenta"
 
-[segments.fa581624937a]
+[segments.0d93e0c93a3e]
 pages = ["articles/free-ssh-connection-manager"]
 fact = true
-src = '''Three questions: what does it cost, does the cost come back every year, and do you have to sign in? Termius is free to start and $10 a month for Pro when paid annually; sync between devices is in the paid plans, and the app also works locally without an account <a href="#s-termius" class="src">[3]</a> <a href="#s-termius-free" class="src">[4]</a>. SecureCRT is $119 with a year of updates <a href="#s-crt" class="src">[5]</a>. Xshell is $119 as a perpetual licence and free for personal and educational, non-commercial use <a href="#s-xshell" class="src">[11]</a>. Royal TSX is €49 for one user today, and Royal Apps has announced that annual subscriptions are coming, with a perpetual licence that costs more upfront than a subscription <a href="#s-royal" class="src">[6]</a>. PuTTY, mRemoteNG, Tabby, electerm, Remmina and Ásbrú are open source and free for everyone.'''
-tgt = '''Tres preguntas: ¿cuánto cuesta, se vuelve a pagar cada año y hay que iniciar sesión? Termius se puede empezar gratis y Pro cuesta $10 al mes con pago anual; la sincronización entre dispositivos está en los planes de pago, y la aplicación también funciona en local sin cuenta <a href="#s-termius" class="src">[3]</a> <a href="#s-termius-free" class="src">[4]</a>. SecureCRT cuesta $119 con un año de actualizaciones <a href="#s-crt" class="src">[5]</a>. Xshell cuesta $119 como licencia perpetua y es gratuito para uso personal y educativo no comercial <a href="#s-xshell" class="src">[11]</a>. Royal TSX cuesta hoy €49 para un usuario, y Royal Apps ha anunciado que llegarán las suscripciones anuales, con una licencia perpetua que cuesta más al principio que una suscripción <a href="#s-royal" class="src">[6]</a>. PuTTY, mRemoteNG, Tabby, electerm, Remmina y Ásbrú son de código abierto y gratuitos para todos.'''
+src = '''Three questions: what does it cost, does the cost come back every year, and do you have to sign in? Termius is free to start and $10 a month for Pro when paid annually; sync between devices is in the paid plans, and the app also works locally without an account <a href="#s-termius" class="src">[3]</a> <a href="#s-termius-free" class="src">[4]</a>. SecureCRT is $119 with a year of updates <a href="#s-crt" class="src">[5]</a>. Xshell is $119 as a perpetual licence and free for personal and educational, non-commercial use <a href="#s-xshell" class="src">[11]</a>. Royal TSX starts at €65 for one user, as a subscription or perpetual licence; the Royal Apps shop lists €65 a year per seat, excluding VAT, with updates and support, and no perpetual price <a href="#s-royal" class="src">[6]</a>. PuTTY, mRemoteNG, Tabby, electerm, Remmina and Ásbrú are open source and free for everyone.'''
+tgt = '''Tres preguntas: ¿cuánto cuesta, se vuelve a pagar cada año y hay que iniciar sesión? Termius se puede empezar gratis y Pro cuesta $10 al mes con pago anual; la sincronización entre dispositivos está en los planes de pago, y la aplicación también funciona en local sin cuenta <a href="#s-termius" class="src">[3]</a> <a href="#s-termius-free" class="src">[4]</a>. SecureCRT cuesta $119 con un año de actualizaciones <a href="#s-crt" class="src">[5]</a>. Xshell cuesta $119 como licencia perpetua y es gratuito para uso personal y educativo no comercial <a href="#s-xshell" class="src">[11]</a>. Royal TSX cuesta desde €65 para un usuario, como suscripción o licencia perpetua; la tienda de Royal Apps indica €65 al año por puesto, sin IVA, con actualizaciones y soporte, y ningún precio perpetuo <a href="#s-royal" class="src">[6]</a>. PuTTY, mRemoteNG, Tabby, electerm, Remmina y Ásbrú son de código abierto y gratuitos para todos.'''
 
 [segments.0204804bc5d4]
 pages = ["articles/free-ssh-connection-manager"]
@@ -28493,11 +28535,11 @@ pages = ["articles/free-ssh-connection-manager"]
 src = "Twelve tools and MyXterm, side by side"
 tgt = "Doce herramientas y MyXterm, lado a lado"
 
-[segments.6aa0635c79f6]
+[segments.56193e175219]
 pages = ["articles/free-ssh-connection-manager"]
 fact = true
-src = '''Read on each vendor's site or repository on 2 December 2026; the numbers lead to the <a href="#sources">Sources</a>. "Not mentioned" and "none mentioned" mean the pages we read don't say, not that the feature is missing; no open-source tool in the table asks for an account as far as its pages show. Prices and licences change, so check the source before you decide. Tool names link to a longer comparison with MyXterm.'''
-tgt = '''Leído en el sitio o repositorio de cada fabricante el 2 de diciembre de 2026; los números llevan a las <a href="#sources">Fuentes</a>. «No se menciona» y «no se menciona ninguna» significan que las páginas que leímos no lo dicen, no que la función falte; ninguna herramienta de código abierto de la tabla pide una cuenta, hasta donde muestran sus páginas. Los precios y las licencias cambian, así que conviene comprobar la fuente antes de decidir. Los nombres de las herramientas enlazan a una comparación más larga con MyXterm.'''
+src = '''Read on each vendor's site or repository on 2 December 2026, Royal's free edition and price on 26 December 2026; the numbers lead to the <a href="#sources">Sources</a>. "Not mentioned" and "none mentioned" mean the pages we read don't say, not that the feature is missing; no open-source tool in the table asks for an account as far as its pages show. Prices and licences change, so check the source before you decide. Tool names link to a longer comparison with MyXterm.'''
+tgt = '''Leído en el sitio o repositorio de cada fabricante el 2 de diciembre de 2026, la edición gratuita y el precio de Royal el 26 de diciembre de 2026; los números llevan a las <a href="#sources">Fuentes</a>. «No se menciona» y «no se menciona ninguna» significan que las páginas que leímos no lo dicen, no que la función falte; ninguna herramienta de código abierto de la tabla pide una cuenta, hasta donde muestran sus páginas. Los precios y las licencias cambian, así que conviene comprobar la fuente antes de decidir. Los nombres de las herramientas enlazan a una comparación más larga con MyXterm.'''
 
 [segments.edd5d0b14613]
 pages = ["articles/free-ssh-connection-manager"]
@@ -28631,11 +28673,11 @@ fact = true
 src = '''<a href="/royal-ts-alternative">Royal TSX / TS</a>'''
 tgt = '''<a href="/royal-ts-alternative">Royal TSX / TS</a>'''
 
-[segments.01e2b2ff38ca]
+[segments.d27a3ec2b9b2]
 pages = ["articles/free-ssh-connection-manager"]
 fact = true
-src = '''Free Lite (10 connections, 10 credentials); Individual €49. A move to annual subscriptions is announced <a href="#s-royal" class="src">[6]</a>'''
-tgt = '''Lite gratuito (10 conexiones, 10 credenciales); Individual €49. Se ha anunciado el paso a suscripciones anuales <a href="#s-royal" class="src">[6]</a>'''
+src = '''Free edition (2 open connections, 1 document); Individual €65 a year, excl. VAT <a href="#s-royal" class="src">[6]</a>'''
+tgt = '''Edición gratuita (2 conexiones abiertas, 1 documento); Individual €65 al año, sin IVA <a href="#s-royal" class="src">[6]</a>'''
 
 [segments.1c424992f285]
 pages = ["articles/free-ssh-connection-manager"]
@@ -29135,11 +29177,11 @@ fact = true
 src = '''Yes, for daily work within its <a href="/docs/changelog#v1.0.0-limitations">known limitations</a>. The Windows and Linux builds are not code-signed yet. If a feature you rely on is missing, stay with your current tool for now.'''
 tgt = '''Sí, para el trabajo diario dentro de sus <a href="/docs/changelog#v1.0.0-limitations">limitaciones conocidas</a>. Las compilaciones de Windows y Linux aún no tienen firma de código. Si falta una función de la que se depende, conviene seguir por ahora con la herramienta actual.'''
 
-[segments.da4463dd3ad3]
+[segments.d749164aeaa9]
 pages = ["articles/free-ssh-connection-manager"]
 fact = true
-src = "All sources read on 2 December 2026. Vendors change their pages, prices and licences; check the source before you decide."
-tgt = "Todas las fuentes se leyeron el 2 de diciembre de 2026. Los fabricantes cambian sus páginas, precios y licencias; conviene comprobar la fuente antes de decidir."
+src = "All sources read on 2 December 2026; Royal's feature pages and shop again on 26 December 2026. Vendors change their pages, prices and licences; check the source before you decide."
+tgt = "Todas las fuentes se leyeron el 2 de diciembre de 2026; las páginas de funciones y la tienda de Royal, de nuevo el 26 de diciembre de 2026. Los fabricantes cambian sus páginas, precios y licencias; conviene comprobar la fuente antes de decidir."
 
 [segments.dc165d4061a8]
 pages = ["articles/free-ssh-connection-manager", "articles/is-mobaxterm-free-for-work", "articles/mobaxterm-for-mac", "articles/securecrt-alternatives-network-engineers"]
@@ -29171,11 +29213,11 @@ fact = true
 src = '''SecureCRT product, features and pricing pages: <a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a>, <a href="https://www.vandyke.com/products/securecrt/features.html">vandyke.com/products/securecrt/features.html</a>, <a href="https://www.vandyke.com/pricing/">vandyke.com/pricing</a>'''
 tgt = '''Páginas de producto, funciones y precios de SecureCRT: <a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a>, <a href="https://www.vandyke.com/products/securecrt/features.html">vandyke.com/products/securecrt/features.html</a>, <a href="https://www.vandyke.com/pricing/">vandyke.com/pricing</a>'''
 
-[segments.b607d1e0c308]
+[segments.b61cd10d95bd]
 pages = ["articles/free-ssh-connection-manager"]
 fact = true
-src = '''Royal TSX and Royal TS features, editions and download pages, and the licensing announcement: <a href="https://www.royalapps.com/ts/mac/features">royalapps.com/ts/mac/features</a>, <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a>, <a href="https://www.royalapps.com/ts/mac/download">royalapps.com/ts/mac/download</a>, <a href="https://www.royalapps.com/blog/an-update-to-our-licensing-model">royalapps.com/blog/an-update-to-our-licensing-model</a>'''
-tgt = '''Páginas de funciones, ediciones y descarga de Royal TSX y Royal TS, y el anuncio sobre licencias: <a href="https://www.royalapps.com/ts/mac/features">royalapps.com/ts/mac/features</a>, <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a>, <a href="https://www.royalapps.com/ts/mac/download">royalapps.com/ts/mac/download</a>, <a href="https://www.royalapps.com/blog/an-update-to-our-licensing-model">royalapps.com/blog/an-update-to-our-licensing-model</a>'''
+src = '''Royal TSX and Royal TS features, editions and download pages, and the shop: <a href="https://www.royalapps.com/ts/mac/features">royalapps.com/ts/mac/features</a>, <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a>, <a href="https://www.royalapps.com/ts/mac/download">royalapps.com/ts/mac/download</a>, <a href="https://my.royalapps.com/shop">my.royalapps.com/shop</a>'''
+tgt = '''Páginas de funciones, ediciones y descarga de Royal TSX y Royal TS, y la tienda: <a href="https://www.royalapps.com/ts/mac/features">royalapps.com/ts/mac/features</a>, <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a>, <a href="https://www.royalapps.com/ts/mac/download">royalapps.com/ts/mac/download</a>, <a href="https://my.royalapps.com/shop">my.royalapps.com/shop</a>'''
 
 [segments.2dc69fd92896]
 pages = ["articles/free-ssh-connection-manager"]
