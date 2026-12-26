@@ -15396,7 +15396,8 @@ pub(crate) mod hosts_ui_tests {
                         e.port = None;
                         e.web.url = "http://127.0.0.1:1/".into();
                     }
-                    _ => {}
+                    Kind::Ssh | Kind::Local | Kind::Telnet | Kind::Mosh | Kind::Vnc | Kind::Ftp => {
+                    }
                 }
                 store.add(e).expect(name);
             }

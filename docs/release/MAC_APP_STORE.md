@@ -205,11 +205,15 @@ address will be found and attacked. It does not exist yet.
 | SSH with a key file, host key known | Signed in, a shell with a terminal, the monitoring line |
 | Files over SFTP on the same connection | The connection opens. Copying was not tried by hand |
 | A local tunnel through that connection | A web page of the remote machine loads through it |
+| Telnet through that connection, carried by MyXterm's own engine | The remote port answers in the tab; no `ssh` program runs, nothing listens on the Mac |
+| VNC through that connection | The VNC tab opens (not the RDP card, BUG-301). The desktop itself: see `VNC_RESULT` |
 | End of the app | No process of it is left |
 | A folder picked in the panel (tried with a small test program, not with MyXterm) | Reaches that folder only, and again after a restart |
 | The home folder, `~/Library` or a scripts folder picked in the panel (same test program) | macOS then lets an app write where it runs scripts **outside** the sandbox. MyXterm refuses such a pick and says so. macOS itself keeps the folder open until the app quits; no app can take that back |
 
-VNC_RDP_LINE
+Hand test of the **website edition** (1.0.0-rc.8) in the same sandbox on the same day: SSH with "Trust and save", upload, download to
+Downloads, a VNC desktop, RDP with the clipboard both ways, import of sessions from a table. It is not this build, and the parts it
+found missing (server keys for VNC through SSH, the background picture after a restart) were made after it.
 
 ### What the edition remembers after a restart
 
@@ -240,8 +244,9 @@ again.
 ### Open
 
 - **The name and the bundle identifier** `org.myxterm.MyXterm.mas`: the owner decides before the App ID is made. Neither can be changed later.
-- **Keychain**: the edition uses the protected keychain of macOS. That needs a build signed with real certificates; test builds use
-  the login keychain. The first TestFlight build has to show that a saved password comes back after a restart and after an update.
+- **Keychain**: the edition uses the protected keychain of macOS. In a test build without a
+  certificate macOS answers a question to it, too (self-check: "keychain: the app's own"), but nobody has saved a password there. The
+  first TestFlight build has to show that a saved password comes back after a restart and after an update.
 - **Local Network**: macOS asked nothing in the hand test, whose servers were reached through a router. A server in the same network
   still has to be tried, once with the answer No.
 - **macOS 27**: the workflow runs the self-check on GitHub's image `xcode-27` (macOS 27.0.1). Not run yet.

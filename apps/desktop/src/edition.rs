@@ -93,7 +93,15 @@ pub(crate) fn refusal(store: bool, e: &Entry) -> Option<String> {
             "\u{201c}{name}\u{201d} uses Mosh, a separate program that the App Store edition can't start. An SSH session to the same host works.",
             name = e.name.as_str()
         ),
-        _ => tr!(
+        Kind::Local
+        | Kind::Ssh
+        | Kind::Serial
+        | Kind::Telnet
+        | Kind::Rdp
+        | Kind::Vnc
+        | Kind::Web
+        | Kind::Ftp
+        | Kind::S3 => tr!(
             "\u{201c}{name}\u{201d} is a terminal on this Mac, and the App Store edition doesn't have that.",
             name = e.name.as_str()
         ),
