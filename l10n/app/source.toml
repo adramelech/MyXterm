@@ -27513,6 +27513,11 @@ kind = "plain"
 src = "Names are read as {encoding}: {names}. If they look wrong, try another encoding."
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.fdd81ea9624d9a66]
+kind = "plain"
+src = "This port isn't open now. Reconnect the tab first."
+files = ["apps/desktop/src/port_lines.rs"]
+
 [msg.fdd8ed90783fe79b]
 kind = "safety"
 src = "This pane can't take input now (signing in, ended or locked), so it stays out of multi-input."

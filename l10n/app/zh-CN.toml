@@ -27491,6 +27491,11 @@ src = "Names are read as {encoding}: {names}. If they look wrong, try another en
 tgt = "名称按{encoding}读取：{names}。如果显示不正确，请换一种编码。"
 draft = "machine"
 
+[msg.fdd81ea9624d9a66]
+src = "This port isn't open now. Reconnect the tab first."
+tgt = "此端口当前未打开。请先重新连接该标签页。"
+draft = "machine"
+
 [msg.fdd8ed90783fe79b]
 src = "This pane can't take input now (signing in, ended or locked), so it stays out of multi-input."
 tgt = "此窗格现在无法接收输入（正在登录、已结束或已锁定），因此不加入同步输入。"

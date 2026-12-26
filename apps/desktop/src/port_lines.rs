@@ -285,6 +285,13 @@ impl Workspace {
             Some(Tab::Terminal(t)) => t.panes.get(t.focused).map(|p| p.view.clone()),
             _ => None,
         };
+        // A serial tab whose port is closed: "open a serial session" would be wrong there.
+        if let Some(v) = &view
+            && v.read(cx).serial_closed()
+        {
+            let why = tr!("This port isn't open now. Reconnect the tab first.");
+            return self.push_hint(why.into(), cx);
+        }
         let open = view.and_then(|v| {
             let (port, name, prod) = v.read(cx).serial_port()?;
             Some((v, port, name, prod))
@@ -376,7 +383,7 @@ mod tests {
     fn lines_are_shown_and_switched(cx: &mut TestAppContext) {
         cx.executor().allow_parking();
         let fake = Arc::new(Fake::default());
-        let (rx, _feed) = io::pipe().expect("pipe");
+        let (rx, feed) = io::pipe().expect("pipe");
         let control = fake.clone();
         let spec = StreamSpec {
             connecting: None,
@@ -434,5 +441,11 @@ mod tests {
         settle(cx);
         assert!(!at(cx).dtr, "watch only");
         assert!(sheet.read_with(cx, |s, _| s.problem.is_some()));
+
+        // Unplugged: still a serial tab, and it says that the port isn't open.
+        assert!(!term.read_with(cx, |t, _| t.serial_closed()));
+        drop(feed);
+        settle(cx);
+        assert!(term.read_with(cx, |t, _| t.serial_closed()));
     }
 }

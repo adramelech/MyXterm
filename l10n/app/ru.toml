@@ -28049,6 +28049,11 @@ src = "Names are read as {encoding}: {names}. If they look wrong, try another en
 tgt = "Кодировка имён: {encoding}. Вот что получилось: {names}. Если имена выглядят неправильно, попробуйте другую кодировку."
 draft = "machine"
 
+[msg.fdd81ea9624d9a66]
+src = "This port isn't open now. Reconnect the tab first."
+tgt = "Этот порт сейчас не открыт. Сначала подключите вкладку заново."
+draft = "machine"
+
 [msg.fdd8ed90783fe79b]
 src = "This pane can't take input now (signing in, ended or locked), so it stays out of multi-input."
 tgt = "Эта панель сейчас не может принимать ввод (идёт вход, сессия завершена или ввод заблокирован), поэтому остаётся вне группового ввода."
