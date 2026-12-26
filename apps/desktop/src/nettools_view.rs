@@ -432,21 +432,26 @@ impl NettoolsView {
         let row = |label: &'static str, control: gpui::AnyElement| {
             div()
                 .flex()
+                // Too narrow for both: the label goes above, never a column of single letters (BUG-256).
+                .flex_wrap()
                 .items_center()
-                .gap_3()
+                .gap_x_3()
                 .min_h(px(32.0))
                 .child(
                     div()
                         .w(px(110.0))
                         .flex_none()
+                        .when(label.is_empty(), |d| d.h_0())
                         .text_color(c(color::TEXT_SECONDARY))
                         .child(label),
                 )
-                .child(div().flex_1().min_w_0().child(control))
+                .child(div().flex_1().min_w(px(200.0)).child(control))
         };
         let caption = |text: &'static str| {
             div()
+                .debug_selector(|| "nt-caption".into())
                 .min_w_0()
+                .max_w_full()
                 .text_size(px(size::UI_SECONDARY))
                 .text_color(c(color::TEXT_TERTIARY))
                 .child(text)
@@ -496,6 +501,7 @@ impl NettoolsView {
                     tr!(ctx = "network tools form", "Count"),
                     div()
                         .flex()
+                        .flex_wrap()
                         .items_center()
                         .gap_2()
                         .child(div().w(px(64.0)).flex_none().child(self.count.clone()))
@@ -923,7 +929,6 @@ impl NettoolsView {
                     div()
                         .min_w_0()
                         .max_w_full()
-                        .truncate()
                         .text_color(c(if s.remote.is_none() && s.addr.is_unspecified() {
                             color::WARN
                         } else {
@@ -1116,8 +1121,7 @@ impl Render for NettoolsView {
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_TERTIARY))
                         .child(tr!(
-                            "Run from {place}. Nothing is sent until you press Run.",
-                            place = crate::platform::local_label()
+                            "Runs on this computer. Nothing is sent until you press Run."
                         )),
                 ),
         );
@@ -1290,6 +1294,23 @@ mod tests {
             words(said(s("192.0.2.1", Some("2001:db8::1")))),
             "8080/tcp java 42 \u{2192} [2001:db8::1]:443"
         );
+    }
+
+    /// BUG-256: at the smallest width, beside the sessions, a label or an explanation was a column of single letters.
+    #[gpui::test]
+    fn a_narrow_form_keeps_its_texts_readable(cx: &mut gpui::TestAppContext) {
+        let (v, cx) = cx.add_window_view(|_, cx| NettoolsView::new(None, cx));
+        cx.simulate_resize(gpui::size(px(280.0), px(600.0)));
+        for (tool, _, name) in TOOLS {
+            v.update(cx, |v, cx| {
+                v.tool = tool;
+                cx.notify();
+            });
+            cx.run_until_parked();
+            let said = cx.debug_bounds("nt-caption").expect("an explanation");
+            assert!(said.size.width > px(150.0), "{name}: {said:?}");
+            assert!(said.right() <= px(280.0), "{name}: {said:?}");
+        }
     }
 
     #[test]

@@ -110,6 +110,8 @@ mod tab_history;
 #[path = "tab_menu_view.rs"]
 mod tab_menu_view;
 pub(crate) use tab_history::give as give_history;
+#[path = "tab_drag_out.rs"]
+mod tab_drag_out;
 #[path = "tab_split_drag.rs"]
 mod tab_split_drag;
 #[path = "tab_window.rs"]
@@ -6807,6 +6809,7 @@ impl Workspace {
                 .retain(|k, _| !strip.contains(k));
         }
         let mut bar = div()
+            .relative() // for "New window" over its end (tab_drag_out.rs)
             .h(px(size::TAB_BAR))
             .flex_none()
             .flex()
@@ -7407,6 +7410,7 @@ impl Workspace {
             .child(icon("chevron-down", 12.0, color::TEXT_TERTIARY))
         }))
         .child(self.tab_bar_tail(window, cx))
+        .children(self.new_window_target(s, cx))
     }
 
     /// What the agents plate says now. Until the agent service runs in the app, nothing is allowed for this run.
@@ -7720,7 +7724,7 @@ impl Workspace {
     /// Each handler acts on the strip of the window it runs in.
     fn bind_actions(root: gpui::Div, cx: &mut Context<Self>) -> gpui::Div {
         // The first listener: a key repeat it holds back reaches nothing below (BUG-241).
-        crate::held_key::guard(root)
+        Self::follow_tab_drag(crate::held_key::guard(root), cx)
             // Escape cancels a tree drag wherever focus is; nothing changes (R1 §2.2).
             .capture_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
                 // Any key press clears a two-step multi-input include, including keys a terminal takes and stops

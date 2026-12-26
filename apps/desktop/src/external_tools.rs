@@ -30,9 +30,22 @@ fn command(t: &ExternalTool, e: &Entry) -> Result<Vec<String>, String> {
     tool::fill(&words, e).map_err(|p| reason(&p))
 }
 
+fn batch_file(path: &std::path::Path, windows: bool) -> bool {
+    windows
+        && path
+            .extension()
+            .is_some_and(|x| x.eq_ignore_ascii_case("bat") || x.eq_ignore_ascii_case("cmd"))
+}
+
 /// The program's file: a name is looked for in the usual folders, never in the current one.
 fn program(name: &str) -> Result<std::path::PathBuf, String> {
     let path = std::path::Path::new(name);
+    if batch_file(path, cfg!(windows)) {
+        return Err(tr!(
+            "“{program}” is a batch file. Windows reads the arguments of a batch file as commands, and a host name could then run something. Use a program, or a script with its interpreter: powershell -File script.ps1",
+            program = name
+        ));
+    }
     let found = if path.is_absolute() {
         crate::platform::is_executable(path).then(|| path.to_owned())
     } else if path.components().count() == 1 {

@@ -12720,9 +12720,9 @@ kind = "safety"
 src = "Each source file is deleted only after its copy is checked. Anything that fails, or that the server never confirmed, stays where it is."
 files = ["apps/desktop/src/commander.rs"]
 
-[msg.773c09fb2f3a5193]
+[msg.773f72d8900f6fcb]
 kind = "plain"
-src = "Run from {place}. Nothing is sent until you press Run."
+src = "Runs on this computer. Nothing is sent until you press Run."
 files = ["apps/desktop/src/nettools_view.rs"]
 
 [msg.774b050910b5a11d]
@@ -15946,6 +15946,11 @@ files = ["apps/desktop/src/command_bar.rs"]
 kind = "plain"
 src = "CPU: {cpu}. Load over 1, 5 and 15 minutes: {load}"
 files = ["apps/desktop/src/status_monitor.rs"]
+
+[msg.9675be01ccb68ae0]
+kind = "plain"
+src = "“{program}” is a batch file. Windows reads the arguments of a batch file as commands, and a host name could then run something. Use a program, or a script with its interpreter: powershell -File script.ps1"
+files = ["apps/desktop/src/external_tools.rs"]
 
 [msg.968a0d969e5888d0]
 kind = "plain"
@@ -24248,6 +24253,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Apply to the rest of this folder and batch (A)"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.e287aedfa32b7c40]
+kind = "plain"
+ctx = "drop a tab here"
+src = "New window"
+files = ["apps/desktop/src/tab_drag_out.rs"]
 
 [msg.e28a6b1975fe55d7]
 kind = "plain"

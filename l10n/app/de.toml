@@ -12858,9 +12858,9 @@ src = "Each source file is deleted only after its copy is checked. Anything that
 tgt = "Jede Quelldatei wird erst gelöscht, nachdem ihre Kopie geprüft wurde. Was fehlschlägt oder vom Server nie bestätigt wurde, bleibt, wo es ist."
 draft = "machine"
 
-[msg.773c09fb2f3a5193]
-src = "Run from {place}. Nothing is sent until you press Run."
-tgt = "Ausführung aus {place}. Es wird nichts gesendet, bis Sie auf Ausführen drücken."
+[msg.773f72d8900f6fcb]
+src = "Runs on this computer. Nothing is sent until you press Run."
+tgt = "Läuft auf diesem Computer. Es wird nichts gesendet, bis Sie auf Ausführen drücken."
 draft = "machine"
 
 [msg.774b050910b5a11d]
@@ -16105,6 +16105,11 @@ draft = "machine"
 [msg.966f1780799f8e0b]
 src = "CPU: {cpu}. Load over 1, 5 and 15 minutes: {load}"
 tgt = "CPU: {cpu}. Last über 1, 5 und 15 Minuten: {load}"
+draft = "machine"
+
+[msg.9675be01ccb68ae0]
+src = "“{program}” is a batch file. Windows reads the arguments of a batch file as commands, and a host name could then run something. Use a program, or a script with its interpreter: powershell -File script.ps1"
+tgt = "„{program}“ ist eine Batchdatei. Windows liest die Argumente einer Batchdatei als Befehle, ein Hostname könnte dann etwas ausführen. Nehmen Sie ein Programm oder ein Skript mit seinem Interpreter: powershell -File script.ps1"
 draft = "machine"
 
 [msg.968a0d969e5888d0]
@@ -24487,6 +24492,12 @@ draft = "machine"
 [msg.e286bd8c60e2f4db]
 src = "Apply to the rest of this folder and batch (A)"
 tgt = "Auf den Rest dieses Ordners und Stapels anwenden (A)"
+draft = "machine"
+
+[msg.e287aedfa32b7c40]
+ctx = "drop a tab here"
+src = "New window"
+tgt = "Neues Fenster"
 draft = "machine"
 
 [msg.e28a6b1975fe55d7]

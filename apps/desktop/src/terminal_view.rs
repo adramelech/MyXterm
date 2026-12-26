@@ -4352,7 +4352,7 @@ impl TerminalView {
     /// User, host (or shell, port) and the jump host.
     fn who(&self) -> String {
         match &self.identity {
-            Identity::Local { shell } => format!("{shell} on {}", crate::platform::local_label()),
+            Identity::Local { shell } => format!("{shell} · {}", crate::platform::local_label()),
             Identity::Ssh(t) => match &t.jump {
                 Some(j) => format!(
                     "{}  ·  {}",
@@ -5735,7 +5735,7 @@ impl TerminalView {
         let (kind, text) = match &self.identity {
             Identity::Local { shell } => (
                 "LOCAL",
-                format!("{shell} on {}", crate::platform::local_label()),
+                format!("{shell} · {}", crate::platform::local_label()),
             ),
             Identity::Ssh(t) => {
                 let via = t.jump.as_deref().map(via_words).unwrap_or_default();

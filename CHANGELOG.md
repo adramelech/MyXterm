@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Drag a tab out of its window (issue #342, APP-001)**: let go of a terminal tab outside the window and it opens in a window of its own there; let go over another MyXterm window and it moves to that one. While you drag, **New window** at the end of the tab strip does the same inside a maximized window (on Wayland it is the only way: a program doesn't learn there where its windows are). Nothing reconnects. Escape cancels, and a slip of less than 24 px over the edge does nothing. Covered by automated tests; not yet tried by hand.
 - **Serial port lines** (command box, in a serial tab): switch DTR and RTS by hand and see CTS, DSR, DCD and RI. On a PROD session a switch takes two presses.
 - **Desktop shortcut…** (command box): a file on your desktop that opens one saved session by a double-click, on Windows, macOS and Linux.
 - **Paste history** (command box): the last texts you pasted into terminals, to paste one again. In memory only, gone when you quit, and nothing typed at a password prompt.
@@ -131,6 +132,9 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- External tools: a batch file is refused with the reason, not with "wasn't found".
+- ZMODEM: no line of protocol text shows in the terminal any more when you accept a file.
+- Network tools can be read and used in a very small window or at a large interface size.
 - VNC: small Cyrillic letters no longer arrive as capitals on some servers.
 - **Small window or large interface size**: Network tools no longer run past the right edge (the Run button was out of reach), and Help shows either its list or a page there, so a page keeps the whole width.
 - **Lists show a scroll bar when there is more below (BUG-250)**: files, command history, snippets, containers, known hosts and the short lists inside windows could be scrolled with the wheel only, and nothing showed that they went on. The bar can be dragged, as on the pages of Settings.

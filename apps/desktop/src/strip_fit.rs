@@ -1277,7 +1277,7 @@ pub(crate) mod tests {
                                 crate::terminal_view::prod_paste_note(false),
                                 crate::terminal_view::prod_ctrl_note(true),
                                 format!(
-                                    "powershell on {}",
+                                    "powershell · {}",
                                     myxterm_l10n::tr!(ctx = "this machine", "this PC")
                                 ),
                                 crate::terminal_view::admin_account("WIN10-1809\\Administrator"),

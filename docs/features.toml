@@ -25,7 +25,7 @@ status = "partial"
 test_status = "none"
 mobaxterm = "both"
 source = "UI_SPEC §2; M04 T4.3"
-notes = "v0.1: native macOS window, menus, transparent title bar; single window. 2026-11-27 (DES-006): command bar row on all OSes; macOS menus generated from the shared command table; OS title bar kept on Windows/X11, drawn controls + resize edges only for client-side decorations (GNOME Wayland, not verified at runtime); window close button goes through the live-session guard"
+notes = "v0.1: native macOS window, menus, transparent title bar; single window. 2026-11-27 (DES-006): command bar row on all OSes; macOS menus generated from the shared command table; OS title bar kept on Windows/X11, drawn controls + resize edges only for client-side decorations (GNOME Wayland, not verified at runtime); window close button goes through the live-session guard | 2026-12-26: a terminal tab is dragged out into a window of its own, over another MyXterm window into that one, or onto New window in the strip (the only way on Wayland); tab_drag_out.rs, test a_tab_is_dragged_out_and_back; not tried by hand, dropping between displays of different scale on Windows neither"
 acceptance = '''
 1. Launch smoke test: the release build opens a native top-level window and exits cleanly; on macOS the menus live in the system menu bar, on Windows/Linux in-window; menu presence is asserted through the OS accessibility API, not a screenshot. [all]
 2. High-DPI: at scale 1.0, 1.5 and 2.0 (macOS Retina, Windows 100/150/200 %, Linux Wayland fractional 1.25/1.5 and X11 Xft.dpi) a mouse click at the centre of grid cell (c, r) hit-tests to exactly (c, r) and no UI text renders below 11 logical px (REG-021). [all]

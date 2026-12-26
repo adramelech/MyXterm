@@ -12724,9 +12724,9 @@ src = "Each source file is deleted only after its copy is checked. Anything that
 tgt = "每个源文件仅在其副本通过检查后才会删除。任何失败的，或服务器从未确认的，都保留在原处。"
 draft = "machine"
 
-[msg.773c09fb2f3a5193]
-src = "Run from {place}. Nothing is sent until you press Run."
-tgt = "从 {place} 运行。按下“运行”之前不会发送任何内容。"
+[msg.773f72d8900f6fcb]
+src = "Runs on this computer. Nothing is sent until you press Run."
+tgt = "在此计算机上运行。按下“运行”之前不会发送任何内容。"
 draft = "machine"
 
 [msg.774b050910b5a11d]
@@ -15945,6 +15945,11 @@ draft = "machine"
 [msg.966f1780799f8e0b]
 src = "CPU: {cpu}. Load over 1, 5 and 15 minutes: {load}"
 tgt = "CPU：{cpu}。1、5 和 15 分钟的负载：{load}"
+draft = "machine"
+
+[msg.9675be01ccb68ae0]
+src = "“{program}” is a batch file. Windows reads the arguments of a batch file as commands, and a host name could then run something. Use a program, or a script with its interpreter: powershell -File script.ps1"
+tgt = "“{program}”是批处理文件。Windows 会把批处理文件的参数当作命令读取，主机名因此可能执行某些内容。请使用程序，或使用脚本及其解释器：powershell -File script.ps1"
 draft = "machine"
 
 [msg.968a0d969e5888d0]
@@ -24236,6 +24241,12 @@ draft = "machine"
 [msg.e286bd8c60e2f4db]
 src = "Apply to the rest of this folder and batch (A)"
 tgt = "应用于此文件夹和批次中的其余项（A）"
+draft = "machine"
+
+[msg.e287aedfa32b7c40]
+ctx = "drop a tab here"
+src = "New window"
+tgt = "新窗口"
 draft = "machine"
 
 [msg.e28a6b1975fe55d7]

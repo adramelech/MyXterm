@@ -12992,9 +12992,9 @@ src = "Each source file is deleted only after its copy is checked. Anything that
 tgt = "Cada arquivo de origem só é excluído depois que a cópia é verificada. O que falhar, ou que o servidor nunca tenha confirmado, fica onde está."
 draft = "machine"
 
-[msg.773c09fb2f3a5193]
-src = "Run from {place}. Nothing is sent until you press Run."
-tgt = "Executar a partir de {place}. Nada é enviado até você pressionar Executar."
+[msg.773f72d8900f6fcb]
+src = "Runs on this computer. Nothing is sent until you press Run."
+tgt = "Executa neste computador. Nada é enviado até você pressionar Executar."
 draft = "machine"
 
 [msg.774b050910b5a11d]
@@ -16265,6 +16265,11 @@ draft = "machine"
 [msg.966f1780799f8e0b]
 src = "CPU: {cpu}. Load over 1, 5 and 15 minutes: {load}"
 tgt = "CPU: {cpu}. Carga em 1, 5 e 15 minutos: {load}"
+draft = "machine"
+
+[msg.9675be01ccb68ae0]
+src = "“{program}” is a batch file. Windows reads the arguments of a batch file as commands, and a host name could then run something. Use a program, or a script with its interpreter: powershell -File script.ps1"
+tgt = "“{program}” é um arquivo em lote. O Windows lê os argumentos de um arquivo em lote como comandos, e um nome de host poderia executar algo. Use um programa, ou um script com o seu interpretador: powershell -File script.ps1"
 draft = "machine"
 
 [msg.968a0d969e5888d0]
@@ -24738,6 +24743,12 @@ draft = "machine"
 [msg.e286bd8c60e2f4db]
 src = "Apply to the rest of this folder and batch (A)"
 tgt = "Aplicar ao restante desta pasta e lote (A)"
+draft = "machine"
+
+[msg.e287aedfa32b7c40]
+ctx = "drop a tab here"
+src = "New window"
+tgt = "Nova janela"
 draft = "machine"
 
 [msg.e28a6b1975fe55d7]

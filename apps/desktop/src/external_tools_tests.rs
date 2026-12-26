@@ -78,3 +78,10 @@ fn the_examples_can_be_filled_in() {
         assert!(words.iter().any(|w| w.contains("192.0.2.10")), "{words:?}");
     }
 }
+
+#[test]
+fn a_batch_file_is_named_as_the_reason() {
+    let is = |p: &str, windows| batch_file(std::path::Path::new(p), windows);
+    assert!(is("run.bat", true) && is("C:/t/RUN.CMD", true));
+    assert!(!is("run.bat", false) && !is("run.exe", true) && !is("bat", true));
+}
