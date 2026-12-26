@@ -2,7 +2,8 @@
 //! `myxterm-x-server`. The unsafe Windows calls are in `win.rs`; what can be decided without them is here and in the
 //! modules beside it, with tests on every system.
 //!
-//! **The cage** (prototype and review of 2026-12-25): an app container without any capability, made for this one server,
+//! **The cage** (prototype and review of 2026-12-25): an app container without any capability (in the Store version Windows
+//! adds the package's own, which opens its program folder for reading), made for this one server,
 //! under a token in which the person's own account and the administrators count for refusals only, at low integrity; no
 //! child processes, no executable memory, no libraries from the network or from low-integrity places, an almost empty
 //! environment, a job that ends it with MyXterm. What Windows really gave the process is read back **before its first instruction**; if anything differs the
@@ -19,11 +20,15 @@ mod token;
 #[cfg(windows)]
 mod win;
 
-use myxterm_x_server::{Launch, Launched, Launcher};
+use myxterm_x_server::{
+    Cookie, Launch, Launched, Launcher, Mark, Mode, Own, Pane, READY_TIME, verify_mode,
+};
 use sha2::{Digest, Sha256};
 use std::fs::{File, OpenOptions};
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 /// The folder in MyXterm's data folder with the owner files.
 const OWNERS: &str = "xserver";
@@ -165,6 +170,63 @@ pub fn sweep(owners: &Path) -> Swept {
     }
 }
 
+/// Starts the server as a session does, lets one made-up remote program in, ends it and sees that its container is gone.
+/// Opens no window. Blocks. `Err`: the line that the tab would show.
+pub fn starts(cage: Arc<Cage>) -> Result<(), String> {
+    let text = |e: std::io::Error| e.to_string();
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(text)?;
+    let fresh = || {
+        let mut c = Cookie::new([0; 16]);
+        getrandom::fill(&mut c[..]).map_err(|e| e.to_string())?;
+        Ok::<_, String>(c)
+    };
+    let (door, inner) = (fresh()?, fresh()?);
+    let owners = cage.owners.clone();
+    let others = sweep(&owners).in_use;
+    let why = Arc::new(Mutex::new(None));
+    let said = why.clone();
+    let say = move |t| {
+        said.lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get_or_insert(t);
+    };
+    let pane = Pane {
+        ask: None,
+        say: Box::new(say),
+    };
+    let right = rt.block_on(async {
+        let own = Own::new(
+            Mode::Limited,
+            Mark::new("self-check", false),
+            inner,
+            cage,
+            pane,
+        );
+        let (mut program, near) = tokio::io::duplex(1 << 16);
+        let right = tokio::select! {
+            r = verify_mode(&mut program, &door, Mode::Limited, READY_TIME * 4) => r,
+            _ = own.serve(near, &door, || {}) => false,
+        };
+        own.end();
+        right
+    });
+    if !right {
+        let said = why.lock().unwrap_or_else(PoisonError::into_inner).take();
+        return Err(said.unwrap_or_else(|| "the X server let no program in".into()));
+    }
+    // The thread that waits for the end of the process removes the container.
+    for _ in 0..100 {
+        if sweep(&owners).in_use <= others {
+            return Ok(());
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    Err("the X server's container is still there 10 seconds after its end".into())
+}
+
 /// Lab only: a stand-in for the visible desktop, which an ssh session doesn't have, with the rights of the real one.
 #[cfg(all(windows, feature = "lab"))]
 pub mod lab {
@@ -247,6 +309,16 @@ mod tests {
             (myxterm_x_server::SERVER_BUILD, is.as_str()),
             (1, "f126b3c4ff81a656")
         );
+    }
+
+    #[test]
+    fn the_self_check_says_what_a_tab_would_say() {
+        let d = tempfile::tempdir().unwrap();
+        let exe = d.path().join("MyXterm.exe");
+        let cage = || Arc::new(Cage::beside(&exe, d.path(), Box::new(|_| Ok(()))));
+        assert_eq!(starts(cage()).err().as_deref(), Some(MISSING));
+        std::fs::write(d.path().join(PROGRAM), b"abc").unwrap();
+        assert_eq!(starts(cage()).err().as_deref(), Some(OTHER_BUILD));
     }
 
     #[test]

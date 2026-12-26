@@ -6,6 +6,8 @@
 //! - that path is accepted as a system-OpenSSH `ProxyCommand` program (`--proxy-connect` / `--proxy-exec`);
 //! - the app can start itself again (`--version`), and through `--proxy-exec` (decode, then start with no shell);
 //! - the RDP helper next to it starts (run without `--engine` it refuses with exit code 2, which proves the launch);
+//! - Windows only, when MyXterm's X server lies next to it: it starts in its cage, lets a made-up program in and leaves no
+//!   container behind (it opens no window, but needs a visible desktop: over ssh this check fails);
 //! - the config and cache folders from `myxterm-paths` can be written and read back;
 //! - Windows only: Credential Manager stores, returns and deletes a test entry (`org.myxterm.MyXterm/myxterm-self-check`);
 //! - Windows only, with `--registry-probe`: a child process (`reg.exe`, the way a shell in a tab would) writes
@@ -145,6 +147,11 @@ pub fn main(args: &[String]) -> i32 {
     // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
     r.check("relaunch through --proxy-exec", proxy_exec(&exe));
     r.check("RDP helper", rdp_engine());
+    if let Some(x) = crate::own_x::self_check() {
+        // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
+        let x = x.map(|()| "starts in its cage, lets a program in, leaves nothing".into());
+        r.check("X server", x);
+    }
     let l = myxterm_paths::layout();
     for (what, dir) in [
         // l10n: not-ui command-line diagnostic output that the release job reads: English in every language

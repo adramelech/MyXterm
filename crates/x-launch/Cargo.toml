@@ -17,13 +17,14 @@ required-features = ["lab"]
 
 [dependencies]
 myxterm-x-server = { path = "../x-server" }
+getrandom = "0.4"
 sha2 = "0.11"
-tokio = { version = "1.47", features = ["sync"] }
+tokio = { version = "1.47", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
 
 # The reviewed unsafe surface is src/win.rs. The windows-sys version already in the graph.
 [target.'cfg(windows)'.dependencies]
+myxterm-package-identity = { path = "../package-identity" }
 myxterm-spawn-lock = { path = "../spawn-lock" }
-getrandom = "0.4"
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_Networking_WinSock",
@@ -44,7 +45,6 @@ windows-sys = { version = "0.61", features = [
 tempfile = "3"
 zeroize = "1.7"
 tokio = { version = "1.47", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
-getrandom = "0.4"
 
 # The tests of src/win.rs: the stand-in desktop, and memory that the cage must refuse.
 [target.'cfg(windows)'.dev-dependencies]

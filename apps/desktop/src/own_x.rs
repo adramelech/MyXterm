@@ -68,6 +68,12 @@ fn cage() -> Arc<Cage> {
     .clone()
 }
 
+/// For `myxterm --self-check`: the server beside this MyXterm starts in its cage, lets a program in and is gone again.
+/// `None`: there is none beside it. Needs a visible desktop, as remote windows do.
+pub fn self_check() -> Option<Result<(), String>> {
+    offered(false).then(|| myxterm_x_launch::starts(cage()))
+}
+
 fn sweep(owners: &Path) {
     myxterm_x_launch::sweep(owners);
 }

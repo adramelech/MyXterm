@@ -5,6 +5,7 @@
 #[cfg_attr(not(windows), allow(dead_code))]
 pub(crate) struct Seen {
     pub container: Option<bool>,
+    /// Without the one that Windows gives to every container a packaged app makes ([`packages_own`]).
     pub capabilities: Option<u32>,
     /// The person's own account counts for refusals only.
     pub user_deny_only: Option<bool>,
@@ -16,6 +17,40 @@ pub(crate) struct Seen {
 }
 
 const LOW: u32 = 0x1000;
+
+/// Whether `capability` is the one that stands for the app package itself, in a container that a program of this package
+/// made. Windows adds it without being asked: a packaged app (the Store version) can only make containers inside its
+/// package's own, `S-1-15-2-<seven numbers of the package>-<four of the container>`, and each carries
+/// `S-1-15-3-<the same seven>`. It opens the package's program folder for reading, where nothing is secret. What it would
+/// also open, the package's folders in the person's profile, stays closed because the person's account counts for refusals
+/// only (tried in both ways on Windows 11, docs/release/X_SERVER.md).
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn packages_own(capability: &str, container: &str) -> bool {
+    let (Some(c), Some(all)) = (
+        capability.strip_prefix("S-1-15-3-"),
+        container.strip_prefix("S-1-15-2-"),
+    ) else {
+        return false;
+    };
+    let all: Vec<&str> = all.split('-').collect();
+    all.len() == CHILD && c.split('-').eq(all[..PACKAGE].iter().copied())
+}
+
+/// The numbers that name a package or a container of its own in a SID, and those of a container inside a package.
+const PACKAGE: usize = 7;
+const CHILD: usize = PACKAGE + 4;
+
+/// Where Windows keeps the display name of the container `sid`, below `AppContainer\Mappings` in the person's registry.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn mapping(sid: &str) -> String {
+    let parts: Vec<&str> = sid.split('-').collect();
+    let own = "S-1-15-2".split('-').count();
+    if parts.len() == own + CHILD {
+        format!("{}\\Children\\{sid}", parts[..own + PACKAGE].join("-"))
+    } else {
+        sid.into()
+    }
+}
 
 impl Seen {
     /// The strict cage and nothing less. One privilege is allowed: every token has "bypass traverse checking".
@@ -34,6 +69,39 @@ impl Seen {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const PACKAGED: &str = "S-1-15-2-34-13-31-70-31-36-84-17-341-167-22";
+
+    /// The shapes are those that Windows 11 gave to a test package.
+    #[test]
+    fn only_the_packages_own_capability_is_no_capability() {
+        assert!(packages_own("S-1-15-3-34-13-31-70-31-36-84", PACKAGED));
+        for (capability, container) in [
+            ("S-1-15-3-1", PACKAGED),                         // the internet
+            ("S-1-15-3-34-13-31-70-31-36-85", PACKAGED),      // another package
+            ("S-1-15-3-34-13-31-70-31-36", PACKAGED),         // cut short
+            ("S-1-15-3-34-13-31-70-31-36-84-17", PACKAGED),   // longer
+            ("S-1-15-3-1024-34-13-31-70-31-36-84", PACKAGED), // a named capability
+            ("S-1-15-2-34-13-31-70-31-36-84", PACKAGED),      // no capability at all
+            (
+                "S-1-15-3-34-13-31-70-31-36-84",
+                "S-1-15-2-34-13-31-70-31-36-84",
+            ), // not packaged
+            ("", ""),
+        ] {
+            assert!(!packages_own(capability, container), "{capability}");
+        }
+    }
+
+    #[test]
+    fn a_container_inside_a_package_is_looked_for_below_the_package() {
+        assert_eq!(
+            mapping(PACKAGED),
+            format!("S-1-15-2-34-13-31-70-31-36-84\\Children\\{PACKAGED}")
+        );
+        let own = "S-1-15-2-34-13-31-70-31-36-84";
+        assert_eq!(mapping(own), own);
+    }
 
     #[test]
     fn every_single_difference_is_refused() {

@@ -2,7 +2,7 @@
 //! guards ([`Profile`], [`Proc`]) undo their part when dropped.
 
 use crate::owner::{FILE_MAX, Owner, profile_of};
-use crate::token::Seen;
+use crate::token::{Seen, mapping, packages_own};
 use crate::{Cage, OTHER_BUILD, PROGRAM, Swept};
 use myxterm_spawn_lock::Busy;
 use myxterm_x_server::{
@@ -152,7 +152,8 @@ fn sid_text(sid: PSID) -> io::Result<OsString> {
     }
 }
 
-/// Account and computer.
+/// Account, computer and, in the Store version, the package: a container that a packaged app made is another one than that
+/// of the same name made by an installed or portable MyXterm, so neither can remove what the other left.
 fn who() -> io::Result<String> {
     let token = own_token(TOKEN_QUERY)?;
     let user = token_info(&token, TokenUser).ok_or_else(io::Error::last_os_error)?;
@@ -162,8 +163,12 @@ fn who() -> io::Result<String> {
     let mut n = b.len() as u32;
     // SAFETY: `n` is the buffer's length in units.
     check(unsafe { GetComputerNameW(b.as_mut_ptr(), &mut n) })?;
+    let package = match myxterm_package_identity::current() {
+        Some(p) => format!("/{}", p.family_name.as_deref().unwrap_or("?")),
+        None => String::new(),
+    };
     Ok(format!(
-        "{}@{}",
+        "{}@{}{package}",
         sid.to_string_lossy(),
         String::from_utf16_lossy(&b[..n as usize])
     ))
@@ -178,7 +183,7 @@ fn profile_tag(name: &str) -> io::Result<Option<String>> {
     let sid = Sid(sid);
     let key = format!(
         "Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppContainer\\Mappings\\{}",
-        sid_text(sid.0)?.to_string_lossy()
+        mapping(&sid_text(sid.0)?.to_string_lossy())
     );
     let mut open: HKEY = null_mut();
     // SAFETY: a zero-terminated name; on success `open` is ours to close, and nothing else uses it.
@@ -419,8 +424,15 @@ fn seen(process: &OwnedHandle, job: &OwnedHandle, container: &Sid) -> Seen {
             s.container =
                 Some(is[0] as u32 == 1 && !sid.is_null() && EqualSid(sid, container.0) != 0);
         }
-        s.capabilities = token_info(&token, TokenCapabilities)
-            .map(|b| (*b.as_ptr().cast::<TOKEN_GROUPS>()).GroupCount);
+        let name = sid_text(container.0).unwrap_or_default();
+        s.capabilities = token_info(&token, TokenCapabilities).map(|b| {
+            let own = |g: &&SID_AND_ATTRIBUTES| {
+                sid_text(g.Sid)
+                    .is_ok_and(|c| packages_own(&c.to_string_lossy(), &name.to_string_lossy()))
+            };
+            let all = groups(&b);
+            (all.len() - all.iter().filter(own).count()) as u32
+        });
         s.user_deny_only = token_info(&token, TokenUser).map(|b| {
             let u = (*b.as_ptr().cast::<TOKEN_USER>()).User;
             u.Attributes & DENY_ONLY != 0
