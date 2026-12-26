@@ -6305,3 +6305,16 @@ status = "fixed"
 # Root cause: letters outside Latin-1 went as Unicode keysyms; Xvnc adds keys for them and could take the capital of the pair.
 # Fix: a letter that has an older X11 keysym (Cyrillic, Greek, Hebrew, Latin-2 to Latin-9) goes as that, as other viewers do.
 notes = "Test: letters_with_an_older_keysym_go_as_that. Seen on a real Xvnc with a bare client: the same text and speed gave capitals with Unicode keysyms and the right letters with the older ones. Not covered: seen in MyXterm by hand with the fix; affected versions taken from the code, not tried one by one."
+
+[[bug]]
+id = "BUG-256"
+title = "Network tools in the smallest window: the explanation beside a field was a column of single letters, and who can reach a port was cut"
+source = "Hand test on Windows 11 at 200 % (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: label and field stood in one row that could not wrap, and the last cell of a port was cut to one line.
+# Fix: the label goes above the field when both don't fit, and that cell wraps.
+notes = "Test: a_narrow_form_keeps_its_texts_readable. Seen in a drawn picture at 488x700 in German. Not covered: seen by hand at 200 % with the fix."

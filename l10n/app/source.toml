@@ -12720,9 +12720,9 @@ kind = "safety"
 src = "Each source file is deleted only after its copy is checked. Anything that fails, or that the server never confirmed, stays where it is."
 files = ["apps/desktop/src/commander.rs"]
 
-[msg.773c09fb2f3a5193]
+[msg.773f72d8900f6fcb]
 kind = "plain"
-src = "Run from {place}. Nothing is sent until you press Run."
+src = "Runs on this computer. Nothing is sent until you press Run."
 files = ["apps/desktop/src/nettools_view.rs"]
 
 [msg.774b050910b5a11d]

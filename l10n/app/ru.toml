@@ -12974,9 +12974,9 @@ src = "Each source file is deleted only after its copy is checked. Anything that
 tgt = "Каждый исходный файл удаляется только после проверки его копии. Всё, что не удалось или что сервер не подтвердил, остаётся на месте."
 draft = "machine"
 
-[msg.773c09fb2f3a5193]
-src = "Run from {place}. Nothing is sent until you press Run."
-tgt = "Запуск: {place}. Ничего не отправляется, пока вы не нажмёте «Запустить»."
+[msg.773f72d8900f6fcb]
+src = "Runs on this computer. Nothing is sent until you press Run."
+tgt = "Выполняется на этом компьютере. Ничего не отправляется, пока вы не нажмёте «Запустить»."
 draft = "machine"
 
 [msg.774b050910b5a11d]

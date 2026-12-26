@@ -12992,9 +12992,9 @@ src = "Each source file is deleted only after its copy is checked. Anything that
 tgt = "Chaque fichier source n’est supprimé qu’après vérification de sa copie. Ce qui échoue, ou que le serveur n’a jamais confirmé, reste à sa place."
 draft = "machine"
 
-[msg.773c09fb2f3a5193]
-src = "Run from {place}. Nothing is sent until you press Run."
-tgt = "Lancé depuis {place}. Rien n’est envoyé tant que vous n’appuyez pas sur Exécuter."
+[msg.773f72d8900f6fcb]
+src = "Runs on this computer. Nothing is sent until you press Run."
+tgt = "S’exécute sur cet ordinateur. Rien n’est envoyé avant que vous n’appuyiez sur Exécuter."
 draft = "machine"
 
 [msg.774b050910b5a11d]

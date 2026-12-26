@@ -12724,9 +12724,9 @@ src = "Each source file is deleted only after its copy is checked. Anything that
 tgt = "每个源文件仅在其副本通过检查后才会删除。任何失败的，或服务器从未确认的，都保留在原处。"
 draft = "machine"
 
-[msg.773c09fb2f3a5193]
-src = "Run from {place}. Nothing is sent until you press Run."
-tgt = "从 {place} 运行。按下“运行”之前不会发送任何内容。"
+[msg.773f72d8900f6fcb]
+src = "Runs on this computer. Nothing is sent until you press Run."
+tgt = "在此计算机上运行。按下“运行”之前不会发送任何内容。"
 draft = "machine"
 
 [msg.774b050910b5a11d]
