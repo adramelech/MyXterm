@@ -505,6 +505,60 @@ fn bound_child(cx: &mut TestAppContext) {
     assert_eq!(e.expect("entry").host, "evil.example.test");
 }
 
+/// Test 8 of the code review: a remote desktop's tab takes over an edited session for its next attempt, but not one that
+/// sync sent to another place.
+#[test]
+fn an_open_remote_desktop_reconnects_to_the_place_it_was_opened_with() {
+    in_profile("workspace::sync_page::tests::desktop_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn desktop_child(cx: &mut TestAppContext) {
+    let desktop = Entry {
+        kind: Kind::Rdp,
+        ..ssh("r1", "desk", "192.0.2.10")
+    };
+    let (mut pc, ws, cx) = joined(vec![desktop], cx);
+    let view = ws.update_in(cx, |ws, window, cx| {
+        let e = ws.entry_by_id("r1").cloned().expect("there");
+        ws.open_rdp_tab(&e, window, cx);
+        ws.tabs.iter().find_map(|t| match t {
+            Tab::Rdp(v) => Some(v.clone()),
+            _ => None,
+        })
+    });
+    let view = view.expect("the tab");
+    view.update(cx, |v, _| v.connected_for_test(800, 600));
+    page(&ws, cx);
+    pc.edit(|l| {
+        let e = &mut l.sessions[0];
+        e.host = "203.0.113.66".into();
+        e.name = "desk-new".into();
+        e.environment = Some("prod".into());
+    });
+    now(&ws, cx);
+    click("sync-take-0-0", cx);
+    assert_eq!(host(&ws, "desk-new", cx).as_deref(), Some("203.0.113.66"));
+    ws.update(cx, |ws, cx| ws.sync_safety(cx));
+    view.update(cx, |v, cx| {
+        assert_eq!(v.title(), "desk-new", "the name follows");
+        assert!(v.is_prod(), "and the guard");
+        v.reconnect(cx);
+        assert_eq!(
+            v.host(),
+            "192.0.2.10",
+            "the next attempt goes to the old place"
+        );
+    });
+    // An edit made here is followed.
+    ws.update(cx, |ws, cx| {
+        ws.sync_unbind("r1");
+        ws.rebind_open(cx);
+    });
+    view.read_with(cx, |v, _| assert_eq!(v.host(), "203.0.113.66"));
+}
+
 fn forward() -> myxterm_sessions::SessionForward {
     myxterm_sessions::SessionForward {
         kind: myxterm_sessions::ForwardKind::Local,
@@ -579,7 +633,7 @@ fn open_tabs_are_looked_up_by_tab() {
     let rebind = part("    fn rebind_open(", "\n    }\n");
     assert_eq!(
         rebind.matches("self.tab_entry(v.entity_id(), id)").count(),
-        3
+        4
     );
     assert_eq!(rebind.matches("self.tab_via(").count(), 1);
     let again = part("    fn reconnect_pane_with(", "let (bound_prod");

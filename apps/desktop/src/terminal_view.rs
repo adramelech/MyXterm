@@ -6,10 +6,10 @@ use crate::keys::{self, Mods};
 use crate::reconnect::{Ask, Link, Phase, Press, Request};
 use crate::theme::{self, c, color, lit, size};
 use crate::{
-    ClearScrollback, Copy, CopyLastOutput, CopyWithTimes, DismissPaneNotes, Find, FocusLinks,
-    NextPrompt, Paste, PrevPrompt, ScrollLeft, ScrollRight, SendBreak, SendSavedPassword,
-    ShowPaneIdentity, StartXQuartz, SuggestCommand, ToggleLineTimes, ToggleQuietWatch,
-    ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
+    ClearScrollback, Copy, CopyLastOutput, CopyMode, CopyWithTimes, DismissPaneNotes, Find,
+    FocusLinks, NextPrompt, Paste, PickText, PrevPrompt, ScrollLeft, ScrollRight, SendBreak,
+    SendSavedPassword, ShowPaneIdentity, StartXQuartz, SuggestCommand, ToggleLineTimes,
+    ToggleQuietWatch, ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
 };
 use find_bar::{FindBar, FindBarEvent};
 use futures::StreamExt;
@@ -34,6 +34,8 @@ pub(crate) mod long_lines;
 #[path = "pane_bell.rs"]
 mod pane_bell;
 pub(crate) use pane_bell::REST as BELL_REST;
+#[path = "copy_view.rs"]
+mod copy_view;
 #[path = "pane_title.rs"]
 mod pane_title;
 #[path = "watch_only.rs"]
@@ -564,6 +566,7 @@ pub struct TerminalView {
     title_rest: Option<Task<()>>,
     /// SAFE-002.
     watch: watch_only::Watch,
+    copying: copy_view::Copying,
     /// The bar for moving sideways then.
     side: long_lines::SideBar,
     /// "Tell me when it goes quiet": runs only from the first output after arming to the silence or the cancel.
@@ -1388,6 +1391,7 @@ impl TerminalView {
             bell: Default::default(),
             title_rest: None,
             watch: Default::default(),
+            copying: Default::default(),
             side: Default::default(),
             quiet_timer: None,
             font: theme::mono_font(),
@@ -3253,6 +3257,7 @@ impl TerminalView {
         }
         if changed {
             self.refresh_links();
+            self.refresh_pick();
         }
     }
 
@@ -3540,6 +3545,11 @@ impl TerminalView {
             }
             cx.stop_propagation();
             cx.notify();
+            return;
+        }
+        // Copy mode (TERM-117), also in an ended or a locked pane: every key is its own.
+        if self.copy_key(ev, window, cx) {
+            cx.stop_propagation();
             return;
         }
         // Shift+PgUp / Shift+PgDn page through the scrollback on the primary screen (issue #175); on the alternate
@@ -3918,6 +3928,7 @@ impl TerminalView {
     fn mouse_busy(&self, cx: &App) -> bool {
         self.link_card.is_some()
             || self.link_focus.is_some()
+            || self.session.copy_mode()
             || self.pending_paste.is_some()
             || self.slow.is_some()
             || self.input_blocked(cx)
@@ -4804,6 +4815,7 @@ impl TerminalView {
             // While sign-in holds input back (a card is up), the wheel sends no arrow keys either.
             if self.link_card.is_some()
                 || self.link_focus.is_some()
+                || self.session.copy_mode()
                 || self.slow.is_some()
                 || self.input_blocked(cx)
             {
@@ -5191,7 +5203,11 @@ impl TerminalView {
                 "That terminal is watch only: nothing was inserted."
             ));
         }
-        if self.input_blocked(cx) || self.link_card.is_some() || self.link_focus.is_some() {
+        if self.input_blocked(cx)
+            || self.link_card.is_some()
+            || self.link_focus.is_some()
+            || self.session.copy_mode()
+        {
             return Err(myxterm_l10n::tr!(
                 "That terminal can't take input right now: nothing was inserted."
             ));
@@ -5414,7 +5430,7 @@ impl TerminalView {
         {
             return;
         }
-        if self.locked_out(cx) {
+        if self.locked_out(cx) || self.copy_mode_holds(cx) {
             return;
         }
         if self.slow.is_some() {
@@ -5609,6 +5625,7 @@ impl TerminalView {
     }
 
     fn close_find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.session.copy_to_match();
         self.session.find_clear();
         self.find = None;
         self._find_events = None;
@@ -6882,6 +6899,7 @@ impl Render for TerminalView {
         }
         self.suggest_check_list(focused, cx);
         let grey = self.suggest_grey(&snapshot, focused, cx);
+        let labels = self.pick_labels();
         let entity = cx.entity();
         let input_entity = cx.entity();
         #[cfg(test)]
@@ -6976,6 +6994,8 @@ impl Render for TerminalView {
                     .on_action(cx.listener(Self::copy_last_output))
                     .on_action(cx.listener(Self::toggle_line_times))
                     .on_action(cx.listener(Self::toggle_watch))
+                    .on_action(cx.listener(Self::toggle_copy_mode))
+                    .on_action(cx.listener(Self::pick_text))
                     .on_action(cx.listener(Self::toggle_long_lines))
                     .on_action(
                         cx.listener(|this, _: &ScrollLeft, _, cx| this.step_sideways(false, cx)),
@@ -7072,6 +7092,20 @@ impl Render for TerminalView {
                                     window,
                                     cx,
                                 );
+                                if !labels.is_empty() {
+                                    copy_view::paint(
+                                        &labels,
+                                        &palette,
+                                        crate::line_times::Cells {
+                                            origin: bounds.origin + point(pad.0, pad.1),
+                                            width: cell_w,
+                                            height: line_h,
+                                        },
+                                        (mono.clone(), font_size),
+                                        window,
+                                        cx,
+                                    );
+                                }
                                 if let Some(grey) = grey {
                                     suggest_view::paint(
                                         &grey,
@@ -7152,6 +7186,7 @@ impl Render for TerminalView {
                     .when_some(self.zmodem_overlay(cx), |d, o| d.child(o))
                     .when_some(self.upload_overlay(cx), |d, o| d.child(o))
                     .when_some(self.link_status(), |d, o| d.child(o))
+                    .when_some(self.copy_plate(), |d, o| d.child(o))
                     .when_some(self.suggest_overlay(cx), |d, o| d.child(o))
                     .when_some(self.auth.clone(), |d, a| d.child(a))
                     .when(self.x_offer, |d| d.child(self.x_offer_card(cx)))
@@ -8146,7 +8181,7 @@ fn paint_grid(
     // Cursor: filled block when focused (character redrawn in the "on fill" colour), hollow when not.
     if let Some(cur) = snap
         .cursor
-        .filter(|c| c.visible && snap.display_offset == 0)
+        .filter(|c| c.visible && (snap.copy_mode || snap.display_offset == 0))
     {
         let x = origin.x + cell_w * f32::from(cur.col);
         let y = origin.y + line_h * f32::from(cur.row);
@@ -8320,6 +8355,7 @@ impl EntityInputHandler for TerminalView {
             || self.upload_asks()
             || self.link_card.is_some()
             || self.link_focus.is_some()
+            || self.copy_mode_holds(cx)
         {
             cx.notify();
             return;
@@ -8374,7 +8410,8 @@ impl EntityInputHandler for TerminalView {
     }
 
     fn accepts_text_input(&self, _window: &mut Window, _cx: &mut Context<Self>) -> bool {
-        !self.exited
+        // In copy mode letters are commands: an input method would hold them back.
+        !self.exited && !self.session.copy_mode()
     }
 }
 

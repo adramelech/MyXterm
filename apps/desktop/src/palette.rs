@@ -67,8 +67,8 @@ const MENU_GROUPS: &[&[&str]] = &[
     &["a-save-ws", "a-workspaces"],
     &["a-settings"],
     // Help
-    &["a-help", "a-shortcuts", "a-change-keys"],
-    &["a-updates", "a-check-updates"],
+    &["a-help", "a-shortcuts", "a-change-keys", "a-my-data"],
+    &["a-notices", "a-updates", "a-check-updates"],
     &["a-about"],
 ];
 
@@ -477,6 +477,21 @@ pub fn commands() -> Vec<Cmd> {
             "lock",
             tr!("Watch only (lock input)"),
             ToggleWatchOnly
+        ),
+        // TERM-117.
+        p!(
+            "a-copy-mode",
+            EDIT,
+            "copy",
+            tr!(ctx = "command", "Copy mode"),
+            CopyMode
+        ),
+        p!(
+            "a-pick-text",
+            EDIT,
+            "copy",
+            tr!("Pick text on the screen"),
+            PickText
         ),
         // TERM-147: the menus are full.
         p!(
@@ -1038,6 +1053,20 @@ pub fn commands() -> Vec<Cmd> {
             CheckForUpdates
         ),
         c!("a-help", HELP, "file", tr!("Help pages"), OpenHelp),
+        c!(
+            "a-notices",
+            HELP,
+            "info",
+            crate::workspace::notices::title(),
+            ShowNotices
+        ),
+        c!(
+            "a-my-data",
+            HELP,
+            "folder",
+            tr!("Where is my data?"),
+            OpenMyData
+        ),
         c!(
             "a-shortcuts",
             HELP,

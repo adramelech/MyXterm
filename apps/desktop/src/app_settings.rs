@@ -456,6 +456,9 @@ pub struct Settings {
     /// fingerprint on every host, not only on PROD ones. Off by default.
     #[serde(default)]
     pub always_type_fingerprint: bool,
+    /// Offline mode (APP-011): MyXterm connects to nothing by itself. Off by default.
+    #[serde(default)]
+    pub offline: bool,
     /// Settings → Terminal → Font (TERM-126): a family installed on this computer; `None` = the bundled JetBrains
     /// Mono. Kept as written even while that family isn't installed (the bundled one is drawn and the row says so),
     /// so a settings file copied between computers works again where the font exists.
@@ -848,6 +851,7 @@ impl Default for Settings {
             auto_reconnect: false,
             ask_quick_user: true,
             always_type_fingerprint: false,
+            offline: false,
             terminal_font: None,
             terminal_font_size: default_terminal_font_size(),
             terminal_scheme: TerminalScheme::Auto,

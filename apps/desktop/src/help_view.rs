@@ -16,6 +16,9 @@ use gpui::{
 use myxterm_help::{Block, Line, Link, Page, plain};
 use myxterm_l10n::tr;
 
+#[path = "data_page.rs"]
+mod data_page;
+
 /// The licences are drawn line by line; a line this long fits the text column.
 const LICENCE_WIDTH: usize = 76;
 const LICENCE_ROW: f32 = 18.0;
@@ -25,6 +28,15 @@ const LIST_WIDTH: f32 = 220.0;
 enum Shown {
     Page(usize),
     Licences,
+    Data,
+}
+
+/// What the help tab opens at.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum HelpAt {
+    Pages,
+    Licences,
+    Data,
 }
 
 pub(crate) struct HelpView {
@@ -38,11 +50,28 @@ pub(crate) struct HelpView {
     /// The line of the licences the last search stopped at.
     line: Option<usize>,
     copied: Option<usize>,
+    /// The places of "Where is my data?", read when it is shown.
+    data: Vec<data_page::Item>,
     focus: FocusHandle,
     pub(crate) scroll: PageScroll,
     list_scroll: PageScroll,
     lines_scroll: UniformListScrollHandle,
     _sub: Subscription,
+}
+
+fn text_page(rows: Vec<AnyElement>) -> gpui::Stateful<gpui::Div> {
+    div()
+        .id("help-text")
+        .size_full()
+        .overflow_y_scroll()
+        .py_4()
+        .flex()
+        .flex_col()
+        .children(rows)
+}
+
+fn column() -> gpui::Div {
+    div().w_full().max_w(px(size::TOOL_PAGE)).px_6().flex_none()
 }
 
 impl Focusable for HelpView {
@@ -66,6 +95,7 @@ impl HelpView {
             query,
             line: None,
             copied: None,
+            data: Vec::new(),
             focus: cx.focus_handle(),
             scroll: PageScroll::new(),
             list_scroll: PageScroll::new(),
@@ -83,6 +113,14 @@ impl HelpView {
         cx.notify();
     }
 
+    pub(crate) fn show_data(&mut self, cx: &mut Context<Self>) {
+        self.data = data_page::items();
+        self.shown = Shown::Data;
+        self.copied = None;
+        self.scroll.handle.scroll_to_top_of_item(0);
+        cx.notify();
+    }
+
     /// Shows page `i`, at its block `block`.
     fn show(&mut self, i: usize, block: usize, cx: &mut Context<Self>) {
         self.shown = Shown::Page(i);
@@ -93,7 +131,7 @@ impl HelpView {
 
     fn follow(&mut self, link: &Link, cx: &mut Context<Self>) {
         match link {
-            Link::Web(url) => cx.open_url(url),
+            Link::Web(url) => crate::offline::open_own(url, cx),
             Link::Page { name, anchor } => {
                 if let Some(i) = self.pages.iter().position(|p| p.name == *name) {
                     let block = (anchor.as_deref()).and_then(|a| self.pages[i].find_anchor(a));
@@ -143,7 +181,7 @@ impl HelpView {
     fn step(&mut self, by: isize, cx: &mut Context<Self>) {
         let at = match self.shown {
             Shown::Page(p) => self.listed.iter().position(|l| *l == p),
-            Shown::Licences => None,
+            Shown::Licences | Shown::Data => None,
         };
         let last = self.listed.len().saturating_sub(1);
         let to = at.map_or(0, |at| at.saturating_add_signed(by).min(last));
@@ -162,7 +200,7 @@ impl HelpView {
         }
         let finding = self.query.focus_handle(cx).is_focused(window);
         let handle = match self.shown {
-            Shown::Page(_) => self.scroll.handle.clone(),
+            Shown::Page(_) | Shown::Data => self.scroll.handle.clone(),
             Shown::Licences => self.lines_scroll.0.borrow().base_handle.clone(),
         };
         let screen = handle.bounds().size.height * 0.9;
@@ -224,7 +262,7 @@ impl HelpView {
             if let Some(link) = &s.link {
                 let to = link.clone();
                 let tip: SharedString = match link {
-                    Link::Web(url) => url.clone().into(),
+                    Link::Web(url) => crate::offline::own_link_tip(url).into(),
                     Link::Page { name, .. } => (self.pages.iter().find(|p| p.name == *name))
                         .map_or_else(SharedString::default, |p| p.title.clone().into()),
                 };
@@ -257,7 +295,6 @@ impl HelpView {
     }
 
     fn block(&self, i: usize, b: &Block, cx: &mut Context<Self>) -> AnyElement {
-        let column = || div().w_full().max_w(px(size::TOOL_PAGE)).px_6().flex_none();
         match b {
             Block::Heading { level, text, .. } => column()
                 .pt(px(if *level == 1 { 4.0 } else { 14.0 }))
@@ -424,6 +461,13 @@ impl HelpView {
                     .into_any_element(),
             );
         }
+        let data = self.list_row(
+            usize::MAX - 1,
+            tr!("Where is my data?").to_owned(),
+            self.shown == Shown::Data,
+            |v, cx| v.show_data(cx),
+            cx,
+        );
         let licences = self.list_row(
             usize::MAX,
             tr!(ctx = "help page", "Third-party licenses").to_owned(),
@@ -458,6 +502,7 @@ impl HelpView {
                     .flex_none()
                     .border_t_1()
                     .border_color(c(color::SEPARATOR))
+                    .child(data)
                     .child(licences),
             )
             .into_any_element()
@@ -501,15 +546,11 @@ impl Render for HelpView {
                 let blocks: Vec<AnyElement> = (self.pages[p].blocks.iter().enumerate())
                     .map(|(i, b)| self.block(i, b, cx))
                     .collect();
-                let page = div()
-                    .id("help-text")
-                    .size_full()
-                    .overflow_y_scroll()
-                    .py_4()
-                    .flex()
-                    .flex_col()
-                    .children(blocks);
-                self.scroll.wrap(page)
+                self.scroll.wrap(text_page(blocks))
+            }
+            Shown::Data => {
+                let rows = self.data_rows(cx);
+                self.scroll.wrap(text_page(rows))
             }
         };
         let english = myxterm_l10n::current() != myxterm_l10n::Lang::En;
@@ -531,7 +572,7 @@ impl Render for HelpView {
                     .h_full()
                     .flex()
                     .flex_col()
-                    .when(english && self.shown != Shown::Licences, |d| {
+                    .when(english && matches!(self.shown, Shown::Page(_)), |d| {
                         d.child(
                             div()
                                 .px_6()
@@ -575,6 +616,7 @@ mod tests {
         let name = |v: &HelpView| match v.shown {
             Shown::Page(p) => v.pages[p].name.clone(),
             Shown::Licences => "licences".into(),
+            Shown::Data => "data".into(),
         };
         type_in(&v, "s3 storage", cx);
         v.read_with(cx, |v, _| {
@@ -598,6 +640,9 @@ mod tests {
             assert_eq!(name(v), "LINKS_AND_PROMPTS");
             v.step(1, cx);
             assert_ne!(name(v), "LINKS_AND_PROMPTS");
+            v.show_data(cx);
+            assert!(v.data.len() > myxterm_paths::places::PLACES.len());
+            assert!(v.data.iter().all(|d| !d.what.is_empty()));
             v.show_licences(cx);
         });
         type_in(&v, "licen", cx);

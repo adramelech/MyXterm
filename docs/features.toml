@@ -101,8 +101,8 @@ name = "Status bar, notification center, non-blocking toasts"
 area = "app"
 tier = "P0"
 status = "partial"
-notes = "2026-11-29 sync: status bar and toasts shipped (CHANGELOG 'Toasts (APP-005, partial)'); no notification center yet."
-test_status = "none"
+notes = "2026-11-29 sync: status bar and toasts shipped (CHANGELOG 'Toasts (APP-005, partial)'); no notification center yet. 2026-12-26: notification center built (`apps/desktop/src/notices.rs`): the toasts and banners of the run, up to 100, keyboard only possible."
+test_status = "partial"
 source = "DES-001 R1 §2.44"
 acceptance = '''
 1. Status bar is 24 px (Compact, Comfortable) / 26 px (Spacious), has no clock, and causes 0 frames while idle (budget "Idle, 1 tab, blink off"). [all]
@@ -210,14 +210,18 @@ id = "APP-011"
 name = "Offline / air-gapped mode (zero network calls) and \"Where is my data?\" page"
 area = "app"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "passing"
 mobaxterm = "both"
 source = "DES-001 R2 §2h; mandate §27"
 acceptance = '''
 1. With offline mode on, an OS-level socket/DNS capture over a scripted full-feature run shows zero connections or DNS queries not initiated by an explicit user connect to a session host (ambiguity: "zero network calls" read as zero app-initiated calls; user-initiated session connections are allowed, otherwise the mode is unusable on air-gapped LANs). [all]
 2. An offline indicator is visible in the title row whenever offline mode is on; update checks, "Check for updates" and notes_url links are disabled. [all]
 3. "Where is my data?" lists config, session store, logs, keychain usage and what leaves the device; a test compares every listed path with the paths the app actually opens on that OS (REG-023); opening the page makes zero network connections. [all]
+Built 2026-12-26: Settings > Security > Offline mode (`apps/desktop/src/offline.rs`), the OFFLINE plate in the status bar beside
+PORTABLE (not in the title row), no update checks or downloads, own links copy their address; the CI zero-network run covers it.
+"Where is my data?" in the help tab (`data_page.rs`, `crates/paths/src/places.rs`), a test compares the list with the file names in the
+sources. Open: a socket capture over a full-feature run (criterion 1); certificate validity checks by Windows and macOS stay.
 Regression requirements: REG-023
 '''
 wave = 2
@@ -2920,13 +2924,16 @@ id = "TERM-117"
 name = "Keyboard copy mode (vi-style selection) and on-screen hints to pick IPs, URLs, hashes, paths (entered via Leader)"
 area = "terminal"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "passing"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
 acceptance = '''
 1. Copy mode is entered via Leader only (no Ctrl/Alt letter chord); h/j/k/l, w/b, v/V and y move, select and copy; Esc leaves copy mode without leaving the terminal. [all]
 2. While in copy mode zero bytes reach the PTY (byte capture). [all]
 3. Hints label IPs, URLs, hashes and paths on the visible screen; typing a label copies that item (ambiguity: copy vs open; narrower = copy). [all]
+Built 2026-12-26: copy mode (Ctrl+Shift+Space, free to change) and labels, `crates/terminal/src/{copy_mode,hints}.rs`,
+`apps/desktop/src/copy_view.rs`, docs/user/COPY_MODE.md. Open: the Leader key (there is none yet, so criterion 1 is met with a
+shortcut without a letter); not tried by hand on any system.
 Regression requirements: REG-040
 '''
 wave = 3

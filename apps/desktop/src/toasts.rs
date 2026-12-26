@@ -203,6 +203,7 @@ impl Workspace {
         action: Option<ToastAction>,
         cx: &mut Context<Self>,
     ) -> u64 {
+        self.keep_note(&text, Severity::Info, cx);
         self.toast_seq += 1;
         let id = self.toast_seq;
         self.toasts.push(Toast {
@@ -236,6 +237,7 @@ impl Workspace {
 
     /// A problem nobody at this window caused: it stays until closed, like a banner, but moves nothing. One at a time.
     pub(crate) fn push_lasting_toast(&mut self, text: String, cx: &mut Context<Self>) {
+        self.keep_note(&text, Severity::Warning, cx);
         self.toasts.retain(|t| !t.lasting);
         self.toast_seq += 1;
         self.toasts.push(Toast {
@@ -260,6 +262,7 @@ impl Workspace {
         t: crate::updates::UpdateToast,
         cx: &mut Context<Self>,
     ) {
+        self.keep_note(&t.text, Severity::Info, cx);
         self.toasts.retain(|t| t.update.is_none());
         self.toast_seq += 1;
         let id = self.toast_seq;

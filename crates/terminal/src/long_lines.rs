@@ -52,10 +52,10 @@ impl LongLines {
         self.on.store(on, Ordering::Relaxed);
     }
 
-    /// Whether lines are joined now: on, and no program has the whole screen or the mouse.
+    /// Whether lines are joined now: on, no program has the whole screen or the mouse, and copy mode is off.
     #[inline]
     pub fn active(&self, mode: &TermMode) -> bool {
-        self.on() && !mode.intersects(TermMode::ALT_SCREEN | TermMode::MOUSE_MODE)
+        self.on() && !mode.intersects(TermMode::ALT_SCREEN | TermMode::MOUSE_MODE | TermMode::VI)
     }
 
     /// Lock order: the terminal, the find state, then this.
@@ -842,6 +842,7 @@ impl Session {
                 offset: view.x,
                 total: view.total,
             }),
+            copy_mode: false,
         }
     }
 

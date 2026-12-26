@@ -10,11 +10,13 @@
 #![forbid(unsafe_code)]
 
 pub mod alerts;
+pub mod copy_mode;
 pub mod end;
 pub mod export;
 pub mod fd_limit;
 mod feed;
 mod filter;
+pub mod hints;
 pub mod keys;
 pub mod links;
 mod long_lines;
@@ -307,6 +309,8 @@ pub struct Snapshot {
     pub alt_screen: bool,
     /// Set while long lines are shown without wrapping (TERM-146).
     pub sideways: Option<Sideways>,
+    /// The cursor is the one of copy mode ([`copy_mode`]), wherever the view is.
+    pub copy_mode: bool,
 }
 
 /// See [`Session::capture_source`].
@@ -1135,12 +1139,7 @@ impl Session {
     /// half when the other end is to its left (issue #365: dragging upward kept the first character out).
     pub fn selection_start(&self, col: u16, row: u16, side: CellSide, kind: SelectKind) {
         let mut t = self.term.lock();
-        let ty = match kind {
-            SelectKind::Simple => SelectionType::Simple,
-            SelectKind::Word => SelectionType::Semantic,
-            SelectKind::Line => SelectionType::Lines,
-            SelectKind::Block => SelectionType::Block,
-        };
+        let ty = SelectionType::from(kind);
         if self.long.active(t.mode()) {
             let mut s = self.long.state();
             let p = long_lines::view(&mut t, &mut s).point(&t, col.into(), row.into(), side.into());
@@ -1330,7 +1329,7 @@ impl Session {
                 Cursor {
                     col: u16::try_from(p.column.0).unwrap_or(u16::MAX),
                     row: u16::try_from(p.line).unwrap_or(u16::MAX),
-                    visible: mode.contains(TermMode::SHOW_CURSOR),
+                    visible: mode.intersects(TermMode::SHOW_CURSOR | TermMode::VI),
                 }
             });
         Snapshot {
@@ -1344,6 +1343,7 @@ impl Session {
             bracketed_paste: mode.contains(TermMode::BRACKETED_PASTE),
             alt_screen: mode.contains(TermMode::ALT_SCREEN),
             sideways: None,
+            copy_mode: mode.contains(TermMode::VI),
         }
     }
 
@@ -1860,6 +1860,17 @@ impl From<CellSide> for Side {
         match side {
             CellSide::Left => Side::Left,
             CellSide::Right => Side::Right,
+        }
+    }
+}
+
+impl From<SelectKind> for SelectionType {
+    fn from(kind: SelectKind) -> SelectionType {
+        match kind {
+            SelectKind::Simple => SelectionType::Simple,
+            SelectKind::Word => SelectionType::Semantic,
+            SelectKind::Line => SelectionType::Lines,
+            SelectKind::Block => SelectionType::Block,
         }
     }
 }

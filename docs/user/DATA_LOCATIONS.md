@@ -4,11 +4,14 @@ MyXterm never writes a password to a file. Everything else lives in one folder p
 `data` folder next to the program (on macOS: a `MyXterm Data` folder next to `MyXterm.app`). The About page and Settings › Security show which applies and the exact path;
 `myxterm --paths` prints it.
 
+**Help > Where is my data?** lists every file and folder with its real place on this computer, its size, and a button that
+shows it in the file manager. The page reads names and sizes only and connects to nothing.
+
 ## Installed (the .msi, Microsoft Store, .deb, .rpm, AppImage, .dmg, and the macOS .zip)
 
 | What | macOS | Windows | Linux |
 |---|---|---|---|
-| Settings, changed keyboard shortcuts, saved sessions, tunnels, credential list, workspaces, window size and position (`settings.toml`, `keys.toml`, `sessions.toml`, `removed-sessions.toml` with the sessions deleted in the last 30 days, `tunnels.toml`, `credentials.toml`, `workspaces.toml`, `window.toml`, `last-connections.toml` with when each saved session was last used and how it went (no addresses, no user names), `last-session.toml` only while "Restore last session on start" is on, and `ftp-plain-consent.toml` once you agreed to an unencrypted FTP or S3 (http) connection) | `~/Library/Application Support/MyXterm` | `%APPDATA%\MyXterm` | `$XDG_CONFIG_HOME/myxterm` (`~/.config/myxterm`) |
+| Settings, changed keyboard shortcuts, saved sessions, tunnels, credential list, workspaces, window size and position (`settings.toml`, `keys.toml`, `sessions.toml`, `removed-sessions.toml` with the sessions deleted in the last 30 days, `tunnels.toml`, `credentials.toml`, `workspaces.toml`, `window.toml`, `last-connections.toml` with when each saved session was last used and how it went (no addresses, no user names), `snippets.toml`, `environments.toml`, `one-time-codes.toml` with names only, `last-session.toml` only while "Restore last session on start" is on, and `ftp-plain-consent.toml` once you agreed to an unencrypted FTP or S3 (http) connection) | `~/Library/Application Support/MyXterm` | `%APPDATA%\MyXterm` | `$XDG_CONFIG_HOME/myxterm` (`~/.config/myxterm`) |
 | Folders you agreed to share with a remote desktop (`rdp_folders.txt`) | `~/Library/Application Support/MyXterm` | `%APPDATA%\MyXterm` | `$XDG_CONFIG_HOME/myxterm` (`~/.config/myxterm`) |
 | [Backups](BACKUP.md) of the settings files (never passwords) | `history` in the folder above | `history` in the folder above | `history` in the folder above |
 | What this computer knows about its [sync](SYNC.md) folder, only while sync is on: host names, user names and snippets as last seen, never the passphrase or the key (`sync-state.json`, `sync.lock`) | `~/Library/Application Support/MyXterm` | `%APPDATA%\MyXterm` | `$XDG_CONFIG_HOME/myxterm` (`~/.config/myxterm`) |
@@ -43,6 +46,18 @@ The Store version uses exactly the Windows folders in the table above: the real 
   written by a program the installed package starts are in the real folder and registry, and stay after uninstall.
 - Portable mode does not exist in the Store version: a `MyXterm.portable` file is ignored.
 - `myxterm --paths` in a terminal prints the folders and `package: <the Store package name>`.
+
+## Offline mode
+
+**Settings > Security > Offline mode** is for computers without internet, or where nothing may leave by itself. While it is
+on, the status bar says **OFFLINE** and MyXterm connects to nothing you didn't open:
+
+- no update check or download, by timer or with **Check now**;
+- its own web links (help, About, release notes) copy the address instead of starting the browser.
+
+Sessions, tunnels, web sessions and file transfers you open work as always, and so do links you click in a terminal. When
+you connect to a server with a certificate, Windows and macOS may ask the certificate's issuer whether it is still valid;
+that is the system's own check, and offline mode doesn't change it.
 
 ## Portable (the Windows .zip and the Linux .tar.gz)
 

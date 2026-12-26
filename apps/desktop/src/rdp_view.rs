@@ -975,7 +975,9 @@ pub struct RdpView {
     user: gpui::Entity<TextInput>,
     password: gpui::Entity<SecureInput>,
     /// The session's saved credential (label, its user name), used instead of the typed password when ticked.
-    credential: Option<(String, String, Option<String>)>,
+    credential: Named,
+    /// The session as it was edited since this attempt began ([`RdpView::set_entry`]).
+    edited: Option<Box<Entry>>,
     /// It was imported, and no server has accepted it yet (read when the tab opens).
     credential_unproven: bool,
     use_credential: bool,
@@ -1185,6 +1187,38 @@ pub fn tab_title<'a>(
     }
 }
 
+/// A session's credential: its id, its label, and the user name it holds.
+type Named = Option<(String, String, Option<String>)>;
+
+/// How the sign-in card starts for a session: the credential it names, and what is ticked.
+struct Login {
+    credential: Named,
+    use_credential: bool,
+    unproven: bool,
+    users: usize,
+    blank: bool,
+    update_saved: bool,
+}
+
+impl Login {
+    fn of(entry: &Entry, saved: bool, prod: bool) -> Login {
+        let credential = crate::ssh_tab::credential_label(entry);
+        // Refused earlier in this run (the password was changed on the server): the card asks for the new one.
+        let refused = (credential.as_ref()).is_some_and(|c| crate::ssh_tab::is_rejected(&c.0));
+        let users = (credential.as_ref()).map_or(0, |c| crate::vault_io::sessions_using(&c.0));
+        Login {
+            use_credential: credential.is_some() && !refused,
+            unproven: (credential.as_ref())
+                .is_some_and(|c| crate::credentials_view::is_unproven(&c.0)),
+            users,
+            // Only for a session of this user's own list: in someone else's file nobody here said it.
+            blank: saved && entry.has_no_password(),
+            update_saved: refused && update_default(prod, users),
+            credential,
+        }
+    }
+}
+
 impl RdpView {
     pub fn new(entry: &Entry, saved: bool, window: &mut Window, cx: &mut Context<Self>) -> RdpView {
         let host = entry.host.trim().to_string();
@@ -1193,20 +1227,11 @@ impl RdpView {
             .environment
             .as_deref()
             .is_some_and(myxterm_sessions::is_prod_env);
-        let credential = crate::ssh_tab::credential_label(entry);
-        // Refused earlier in this run (the password was changed on the server): the card asks for the new one.
-        let refused = credential
-            .as_ref()
-            .is_some_and(|c| crate::ssh_tab::is_rejected(&c.0));
-        let credential_unproven =
-            (credential.as_ref()).is_some_and(|c| crate::credentials_view::is_unproven(&c.0));
-        let credential_users = credential
-            .as_ref()
-            .map_or(0, |c| crate::vault_io::sessions_using(&c.0));
+        let login = Login::of(entry, saved, prod);
         let user_value = entry
             .user
             .clone()
-            .or_else(|| credential.as_ref().and_then(|c| c.2.clone()))
+            .or_else(|| login.credential.as_ref().and_then(|c| c.2.clone()))
             .unwrap_or_default();
         let user = cx.new(|cx| {
             TextInput::new(
@@ -1287,21 +1312,21 @@ impl RdpView {
             ended_legacy_offer: false,
             user,
             password,
-            use_credential: credential.is_some() && !refused,
-            credential_unproven,
-            // Only for a session of this user's own list: in someone else's file nobody here said it.
-            blank: saved && entry.has_no_password(),
+            use_credential: login.use_credential,
+            credential_unproven: login.unproven,
+            blank: login.blank,
             saved,
             remember: false,
-            update_saved: refused && update_default(prod, credential_users),
-            credential_users,
+            update_saved: login.update_saved,
+            credential_users: login.users,
             pending_remember: None,
             gate: PasswordGate::new(Source::Typed),
             connect_user: String::new(),
             vault_task: None,
             save_task: None,
             sequence: None,
-            credential,
+            credential: login.credential,
+            edited: None,
             phase: Phase::Card,
             card_error: None,
             focus_field: false,
@@ -1415,6 +1440,66 @@ impl RdpView {
         }
         self.prod = prod;
         self.entry.environment = environment;
+        cx.notify();
+    }
+
+    /// The saved session was edited. The name and the environment follow at once; all else from the next attempt on,
+    /// so the settings of a running connection are the ones it was made with.
+    pub fn set_entry(&mut self, entry: &Entry, cx: &mut Context<Self>) {
+        self.set_environment(entry.environment.clone(), cx);
+        if self.entry.name != entry.name {
+            self.entry.name = entry.name.clone();
+            cx.notify();
+        }
+        self.edited = (self.entry != *entry).then(|| Box::new(entry.clone()));
+        self.settle_edit(cx);
+    }
+
+    /// Takes over an edited session while nothing runs and no question waits for an answer.
+    fn settle_edit(&mut self, cx: &mut Context<Self>) {
+        if self.client.is_some() || !matches!(self.phase, Phase::Card | Phase::Ended { .. }) {
+            return;
+        }
+        let Some(entry) = self.edited.take() else {
+            return;
+        };
+        let endpoint = Endpoint::of(&entry);
+        if endpoint != self.endpoint {
+            // What was typed for one computer or person is never sent to another.
+            self.password.update(cx, |p, cx| p.clear(cx));
+            self.card_error = None;
+            self.disarm();
+        }
+        self.endpoint = endpoint;
+        self.host = entry.host.trim().to_string();
+        self.port = entry.port.unwrap_or(RDP_PORT);
+        self.policy = nla_policy(&entry);
+        self.legacy_graphics = entry.desktop.legacy_graphics;
+        self.play_sound = entry.desktop.play_sound;
+        self.keep_alive = entry.desktop.keep_alive();
+        self.sharp_own = entry.desktop.sharp_picture;
+        if self.entry.desktop.shared_folders != entry.desktop.shared_folders {
+            self.shares = crate::rdp_shares::Shares::new(&entry.desktop.shared_folders);
+        }
+        let login = Login::of(&entry, self.saved, self.prod);
+        let id = |c: &Named| c.as_ref().map(|c| c.0.clone());
+        let other = id(&self.credential) != id(&login.credential);
+        if other || self.entry.user != entry.user {
+            let user = (entry.user.clone())
+                .or_else(|| login.credential.as_ref().and_then(|c| c.2.clone()))
+                .unwrap_or_default();
+            self.user.update(cx, |u, cx| u.set_text(&user, cx));
+        }
+        if other || self.entry.has_no_password() != entry.has_no_password() {
+            self.use_credential = login.use_credential;
+            self.update_saved = login.update_saved;
+            self.blank = login.blank;
+            self.remember = false;
+        }
+        self.credential_unproven = login.unproven;
+        self.credential_users = login.users;
+        self.credential = login.credential;
+        self.entry = *entry;
         cx.notify();
     }
 
@@ -3088,6 +3173,7 @@ impl RdpView {
         self.phase = Phase::Card;
         self.card_error = error;
         self.focus_field = true;
+        self.settle_edit(cx);
         cx.notify();
     }
 
@@ -3163,6 +3249,7 @@ impl RdpView {
         self.pending_remember = None;
         self.end_attempt();
         self.phase = Phase::Card;
+        self.settle_edit(cx);
         cx.notify();
     }
 
@@ -3209,6 +3296,7 @@ impl RdpView {
                     error: false,
                     summary: None,
                 };
+                self.settle_edit(cx);
                 cx.notify();
             }
             Hangup::Kill => {
@@ -3471,6 +3559,7 @@ impl RdpView {
                 }
             }
         }
+        self.settle_edit(cx);
         cx.notify();
     }
 
@@ -6681,6 +6770,42 @@ mod pane_ui_tests {
         sent(&rdp, cx);
         cx.update(|_, cx| rdp.update(cx, |v, cx| v.reconnect(cx)));
         assert!(sent(&rdp, cx).is_empty());
+    }
+
+    /// Dot, WIN-8E79FC2A A2: an edited session reached an open tab only as its name and environment, so Reconnect
+    /// dialled the old settings. A running connection keeps what it was made with.
+    #[gpui::test]
+    fn reconnect_uses_the_edited_session(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        let mut e = cx.update(|_, cx| rdp.read(cx).entry.clone());
+        let was = cx.update(|_, cx| rdp.read(cx).address());
+        e.name = "renamed".into();
+        e.host = "192.0.2.99".into();
+        e.user = Some("other".into());
+        e.desktop.play_sound = !e.desktop.play_sound;
+        cx.update(|_, cx| {
+            rdp.update(cx, |v, cx| {
+                v.password.update(cx, |p, cx| p.set_for_test("typed", cx));
+                v.set_entry(&e, cx);
+                assert_eq!(v.title(), "renamed");
+                assert_eq!(v.address(), was, "the live connection keeps its identity");
+                assert_ne!(v.play_sound, e.desktop.play_sound);
+                v.reconnect(cx);
+                assert_eq!(v.address(), "192.0.2.99:3389");
+                assert_eq!(v.play_sound, e.desktop.play_sound);
+                assert_eq!(v.user.read(cx).text(), "other");
+                assert!(
+                    v.password.read(cx).is_empty(),
+                    "typed for the other computer"
+                );
+                assert_eq!(*v.endpoint(), Endpoint::of(&e));
+                // On the card an edit counts at once; an option alone keeps what was typed.
+                v.password.update(cx, |p, cx| p.set_for_test("typed", cx));
+                e.desktop.legacy_graphics = true;
+                v.set_entry(&e, cx);
+                assert!(v.legacy_graphics && !v.password.read(cx).is_empty());
+            });
+        });
     }
 
     /// Issue #354: the session's own answer wins over the app setting.

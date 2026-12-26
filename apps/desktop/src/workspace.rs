@@ -94,6 +94,7 @@ mod sidebar_size;
 mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
+use crate::help_view::HelpAt;
 pub(crate) use sidebar_tree::folders_n;
 #[path = "status_monitor.rs"]
 mod status_monitor;
@@ -122,6 +123,8 @@ mod conn_details_view;
 mod containers_view;
 #[path = "ftp_open.rs"]
 mod ftp_open;
+#[path = "notices.rs"]
+pub(crate) mod notices;
 #[path = "tmux_view.rs"]
 mod tmux_view;
 #[path = "toasts.rs"]
@@ -693,7 +696,8 @@ enum MenuTarget {
 }
 
 /// The commands [`Workspace::command_checked`] can answer "on" for.
-const CHECKED_COMMANDS: [&str; 18] = [
+const CHECKED_COMMANDS: [&str; 19] = [
+    "a-copy-mode",
     "a-lock-title",
     "a-watch",
     "a-sidebar",
@@ -1021,6 +1025,7 @@ pub struct Workspace {
     who_names: crate::who::Names,
     /// "Always type the fingerprint" (host_key_rule.rs).
     always_type_fingerprint: bool,
+    offline: bool,
     /// The automatic reconnect's scheduler and its one timer (workspace_auto.rs).
     auto: workspace_auto::AutoState,
     /// Settings → Terminal (TERM-126): the stored font, size and scheme, and the page's controls.
@@ -1030,6 +1035,9 @@ pub struct Workspace {
     strips: Vec<strips::Strip>,
     /// A warning or error (stays until dismissed). Confirmations go to `info` and become toasts.
     banner: Option<String>,
+    /// The banners the notification center already has.
+    banners_kept: [Option<String>; 2],
+    notices: Option<notices::OpenNotices>,
     /// The banner about a VNC viewer that couldn't be started, while it may be shown: a new viewer in Settings takes
     /// it away (issue #422).
     viewer_banner: Option<String>,
@@ -1516,6 +1524,8 @@ impl Workspace {
             pw_sheet: None,
             moba_sheet: None,
             history_sheet: None,
+            banners_kept: Default::default(),
+            notices: None,
             pending_disconnect: false,
             tab_bounds: Default::default(),
             tab_names: std::collections::HashMap::new(),
@@ -1537,6 +1547,11 @@ impl Workspace {
             ask_quick_user: settings.ask_quick_user,
             who_names: Default::default(),
             always_type_fingerprint: settings.always_type_fingerprint,
+            // Before the updater below, which reads it.
+            offline: {
+                crate::offline::apply(settings.offline);
+                settings.offline
+            },
             auto: Default::default(),
             term_look: term_settings::TermLook::from_settings(&settings),
             term_ui: term_settings::TermUi::new(cx),
@@ -1902,8 +1917,8 @@ impl Workspace {
             Ok("run-on") => ws.open_run_on(window, cx),
             // The About page (its app icon is checked in dark, light and high contrast).
             Ok("about") => ws.open_about(window, cx),
-            Ok("help") => ws.open_help(false, window, cx),
-            Ok("licences") => ws.open_help(true, window, cx),
+            Ok("help") => ws.open_help(HelpAt::Pages, window, cx),
+            Ok("licences") => ws.open_help(HelpAt::Licences, window, cx),
             // Settings (B45: its rows at every interface size, with MYXTERM_UI_SCALE and MYXTERM_WINDOW);
             // `settings:<words>` goes to the row they name.
             Ok("settings") => ws.open_settings(window, cx),
@@ -5859,20 +5874,19 @@ impl Workspace {
         out
     }
 
-    /// The help pages, or the licences page of the same tab.
-    pub(crate) fn open_help(
-        &mut self,
-        licences: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    /// The help tab, at one of its parts.
+    pub(crate) fn open_help(&mut self, at: HelpAt, window: &mut Window, cx: &mut Context<Self>) {
         let open = (self.tabs.iter()).position(|t| matches!(t, Tab::Help(_)));
         let i = open.unwrap_or_else(|| {
             let view = cx.new(crate::help_view::HelpView::new);
             self.push_tab(MAIN_STRIP, Tab::Help(view))
         });
-        if licences && let Some(Tab::Help(v)) = self.tabs.get(i) {
-            v.update(cx, |v, cx| v.show_licences(cx));
+        if let Some(Tab::Help(v)) = self.tabs.get(i) {
+            v.update(cx, |v, cx| match at {
+                HelpAt::Pages => {}
+                HelpAt::Licences => v.show_licences(cx),
+                HelpAt::Data => v.show_data(cx),
+            });
         }
         self.activate(i, window, cx);
     }
@@ -7383,6 +7397,17 @@ impl Workspace {
                         )),
                 )
             });
+        if crate::offline::on() {
+            left = left.child(
+                div()
+                    .id("offline-plate")
+                    .debug_selector(|| "offline-plate".into())
+                    .flex_none()
+                    .tooltip(crate::files_panel::tip(crate::offline::plate_tip(), &[]))
+                    // l10n: not-ui plates stay English in every language
+                    .child(plate("OFFLINE".into(), color::LOCAL, false)),
+            );
+        }
         // MCP-001: the agents plate, whenever the master switch is on; it can't be hidden (design 7.1). It sits before
         // the host text, which is the part cut at large interface sizes.
         #[cfg(feature = "agents")]
@@ -7534,6 +7559,7 @@ impl Workspace {
             .when(!figures, |d| d.child(div().flex_1()))
             .children(self.sync_indicator(cx))
             .children(update)
+            .children(self.notices_button(cx))
             .when(self.main_width(window, cx) >= 760.0, |d| {
                 // A selected host on Hosts: the keys for it, with "Connect to PROD" said out loud (R2 S1).
                 let sel = matches!(self.tabs.get(self.active_in(window)), Some(Tab::Home))
@@ -7991,8 +8017,16 @@ impl Workspace {
             .on_action(
                 cx.listener(|ws, _: &ChangeShortcuts, window, cx| ws.open_keys_page(window, cx)),
             )
+            .on_action(cx.listener(|ws, _: &ShowNotices, window, cx| ws.open_notices(window, cx)))
             .on_action(cx.listener(|ws, _: &OpenAbout, window, cx| ws.open_about(window, cx)))
-            .on_action(cx.listener(|ws, _: &OpenHelp, window, cx| ws.open_help(false, window, cx)))
+            .on_action(
+                cx.listener(|ws, _: &OpenHelp, window, cx| ws.open_help(HelpAt::Pages, window, cx)),
+            )
+            .on_action(
+                cx.listener(|ws, _: &OpenMyData, window, cx| {
+                    ws.open_help(HelpAt::Data, window, cx)
+                }),
+            )
             .on_action(
                 cx.listener(|ws, _: &ImportMobaXterm, window, cx| ws.import_mobaxterm(window, cx)),
             )
@@ -8079,6 +8113,7 @@ impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Issue #342: a detached window draws its own strip; a window that draws none (being closed) draws nothing.
         // What follows is the main window's.
+        self.keep_banners(cx);
         let here = window.window_handle();
         if here != self.main {
             return match self.strip_of_handle(here) {
@@ -8166,6 +8201,7 @@ impl Render for Workspace {
             self.history_sheet_in(main)
                 .map(IntoElement::into_any_element),
         );
+        overlays.extend(self.notices_in(main).map(IntoElement::into_any_element));
         overlays.extend(
             self.snippet_sheet_in(main)
                 .map(IntoElement::into_any_element),
@@ -10630,6 +10666,7 @@ impl Workspace {
             auto_reconnect: self.auto_reconnect,
             ask_quick_user: self.ask_quick_user,
             always_type_fingerprint: self.always_type_fingerprint,
+            offline: self.offline,
             terminal_font: self.term_look.font.clone(),
             terminal_font_size: self.term_look.size,
             terminal_scheme: self.term_look.scheme,
@@ -10706,6 +10743,7 @@ impl Workspace {
                 }
             }
             "a-long-lines" | "a-scroll-left" | "a-scroll-right" | "a-lock-title" | "a-watch"
+            | "a-copy-mode" | "a-pick-text"
                 if term.is_none() =>
             {
                 Some(tr!("Needs a terminal tab"))
@@ -10788,6 +10826,8 @@ impl Workspace {
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).line_times()),
             "a-watch" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).watch_only()),
+            "a-copy-mode" => matches!(self.tabs.get(self.active_of(s)),
+                Some(Tab::Terminal(t)) if t.pane().view.read(cx).copy_mode()),
             "a-lock-title" => (self.tabs.get(self.active_of(s)))
                 .is_some_and(|t| self.tab_names.contains_key(&t.key())),
             "a-long-lines" => matches!(self.tabs.get(self.active_of(s)),
@@ -13382,9 +13422,9 @@ impl Workspace {
                     let entry = self
                         .rdp_ids
                         .get(&v.entity_id())
-                        .and_then(|id| self.entry_by_id(id));
+                        .and_then(|id| self.tab_entry(v.entity_id(), id));
                     if let Some(e) = entry {
-                        desktops.push((v.clone(), e.environment.clone()));
+                        desktops.push((v.clone(), e));
                     }
                 }
                 Tab::Vnc(v) => {
@@ -13437,8 +13477,8 @@ impl Workspace {
                 self.start_pane_log(&view, Some(&id), true, cx);
             }
         }
-        for (view, env) in desktops {
-            view.update(cx, |v, cx| v.set_environment(env, cx));
+        for (view, entry) in desktops {
+            view.update(cx, |v, cx| v.set_entry(&entry, cx));
         }
         // #330, #442: each pane's own tint and cursor colour follow its saved session (repaints only a change), and so do
         // its other terminal options. The tint's colour follows the environment and the labels inside the pane itself.
@@ -14014,7 +14054,7 @@ mod tests {
             "f.set_environment(env, cx)",
             "Tab::Rdp(v)",
             "Tab::Vnc(v)",
-            "v.set_environment(env, cx)",
+            "v.set_entry(&entry, cx)",
         ] {
             assert!(rebind.contains(part), "{part}");
         }
@@ -14873,7 +14913,7 @@ pub(crate) mod hosts_ui_tests {
         }
     }
 
-    pub(super) fn open(
+    pub(crate) fn open(
         cx: &mut TestAppContext,
         sessions: usize,
     ) -> (Entity<Workspace>, &mut VisualTestContext) {
@@ -17164,7 +17204,7 @@ mod settings_scroll_ui_tests {
             |ws, w, cx| ws.open_settings(w, cx),
             |ws, w, cx| ws.open_updates(w, cx),
             |ws, w, cx| ws.open_about(w, cx),
-            |ws, w, cx| ws.open_help(false, w, cx),
+            |ws, w, cx| ws.open_help(HelpAt::Pages, w, cx),
             |ws, w, cx| ws.open_workspaces_page(w, cx),
             |ws, w, cx| ws.open_credentials(w, cx),
             |ws, w, cx| ws.open_tunnels(w, cx),
@@ -17283,7 +17323,7 @@ mod settings_scroll_ui_tests {
             (|ws, w, cx| ws.open_settings(w, cx), true),
             (|ws, w, cx| ws.open_updates(w, cx), true),
             (|ws, w, cx| ws.open_about(w, cx), true),
-            (|ws, w, cx| ws.open_help(false, w, cx), true),
+            (|ws, w, cx| ws.open_help(HelpAt::Pages, w, cx), true),
             (|ws, w, cx| ws.open_tunnels(w, cx), false),
             (|ws, w, cx| ws.open_credentials(w, cx), false),
             (|ws, w, cx| ws.open_keys(w, cx), false),

@@ -17,8 +17,11 @@ pub(super) type Prepare = fn(&mut Workspace, &mut Window, &mut Context<Workspace
 const PICTURES: &[(&str, Prepare)] = &[
     ("hosts", |_, _, _| {}),
     ("about", |ws, w, cx| ws.open_about(w, cx)),
-    ("help", |ws, w, cx| ws.open_help(false, w, cx)),
-    ("licences", |ws, w, cx| ws.open_help(true, w, cx)),
+    ("help", |ws, w, cx| ws.open_help(HelpAt::Pages, w, cx)),
+    ("my-data", |ws, w, cx| ws.open_help(HelpAt::Data, w, cx)),
+    ("licences", |ws, w, cx| {
+        ws.open_help(HelpAt::Licences, w, cx)
+    }),
     ("settings", |ws, w, cx| ws.open_settings(w, cx)),
     ("settings-ssh", |ws, w, cx| {
         ws.open_settings_words("clipboard", w, cx)
@@ -51,7 +54,34 @@ const PICTURES: &[(&str, Prepare)] = &[
         let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
         ws.activate(i, w, cx);
     }),
-    ("palette", |ws, w, cx| ws.open_palette(w, cx)),
+    ("copy-mode", |ws, w, cx| {
+        let out = b"$ ip -br address\r\neth0  UP  192.0.2.17/24 2001:db8::17/64\r\n$ git log --oneline -2\r\n5743623e Fix the build\r\n47c408e3 See https://example.org/issues/12\r\n$ tail /var/log/syslog\r\n";
+        let pane =
+            |ws: &mut Workspace, labels: bool, w: &mut Window, cx: &mut Context<Workspace>| {
+                let v = super::pane_menu_ui_tests::parked(out, cx);
+                v.update(cx, |v, cx| v.copy_mode_for_test(labels, cx));
+                ws.wire_pane(v, None, w, cx)
+            };
+        let panes = vec![pane(ws, false, w, cx), pane(ws, true, w, cx)];
+        let tab = TermTab::new(next_tab_uid(cx), panes, 0, Layout::Columns);
+        let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
+        ws.activate(i, w, cx);
+    }),
+    ("notices", |ws, w, cx| {
+        for i in 0..5 {
+            ws.push_toast(
+                format!("Session host{i}.example.net saved in Lab / Racks"),
+                cx,
+            );
+        }
+        ws.push_lasting_toast("The network folder with the sessions can't be written: changes are kept only until MyXterm quits.".into(), cx);
+        ws.toasts.clear();
+        ws.open_notices(w, cx)
+    }),
+    ("palette", |ws, w, cx| {
+        ws.notices = None;
+        ws.open_palette(w, cx)
+    }),
     ("palette-find", |ws, w, cx| {
         ws.open_palette_with(palette_placeholder(), "file", w, cx)
     }),
