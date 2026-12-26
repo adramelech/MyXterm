@@ -523,6 +523,11 @@ src = "Right-click paste is allowed in PROD (Settings > Terminal)"
 tgt = "Вставка правой кнопкой в PROD разрешена (Настройки > Терминал)"
 draft = "machine"
 
+[msg.04b2cd24d0d79f50]
+src = "it takes data"
+tgt = "принимает данные"
+draft = "machine"
+
 [msg.04c92ac7e5ba7d86]
 src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
 tgt = "Если владелец хоста подтвердил смену ключа: Инструменты → SSH-ключи и известные хосты"
@@ -1665,6 +1670,11 @@ src = "This binds the code to the keys shown now. If a sign-in said that the hos
 tgt = "Код будет привязан к показанным сейчас ключам. Если при входе было сказано, что ключ хоста изменился, сначала сверьте эти отпечатки с администратором сервера."
 draft = "machine"
 
+[msg.101eefd2864040b6]
+src = "Switch on"
+tgt = "Включить"
+draft = "machine"
+
 [msg.101ffb7291e254ba]
 src = "Press Enter on the pane's multi-input control, then again after half a second, to include it."
 tgt = "Нажмите Enter на кнопке группового ввода панели, затем ещё раз через полсекунды, чтобы включить её."
@@ -1983,6 +1993,11 @@ src = "The paste stopped inside line {line} of {lines}. The start of that line w
 tgt = "Вставка остановлена внутри строки {line} из {lines}. Начало этой строки отправлено."
 draft = "machine"
 
+[msg.132cda802ba86da7]
+src = "it is ready"
+tgt = "готово"
+draft = "machine"
+
 [msg.132e23b545821180]
 src = "Restarting stops what is running"
 tgt = "Перезапуск остановит то, что работает"
@@ -2215,6 +2230,12 @@ draft = "machine"
 [msg.156bb8c1ff0300df]
 src = "The remote copied text; the VNC tab doesn't take the remote clipboard yet."
 tgt = "Удалённый компьютер скопировал текст; вкладка VNC пока не принимает буфер обмена удалённого компьютера."
+draft = "machine"
+
+[msg.1571a8f9647dc15e]
+ctx = "serial line"
+src = "off"
+tgt = "выкл."
 draft = "machine"
 
 [msg.158585b6fe3c808a]
@@ -3161,6 +3182,11 @@ src = "Edit in local editor: {why}"
 tgt = "Править в локальном редакторе: {why}"
 draft = "machine"
 
+[msg.1e3d54df7a338cbf]
+src = "Serial port lines"
+tgt = "Линии последовательного порта"
+draft = "machine"
+
 [msg.1e3eed04ee6714eb]
 src = "Local tabs keep the shared command history: the folder for their own can’t be used ({e})."
 tgt = "У локальных вкладок остаётся общая история команд: папку для отдельных историй использовать нельзя ({e})."
@@ -3384,6 +3410,11 @@ draft = "machine"
 [msg.20027408465b6395]
 src = "ZMODEM: stopping…"
 tgt = "ZMODEM: остановка…"
+draft = "machine"
+
+[msg.200884fc963c35ee]
+src = "That terminal is closed."
+tgt = "Этот терминал закрыт."
 draft = "machine"
 
 [msg.200c97029822ac3f]
@@ -3853,6 +3884,11 @@ draft = "machine"
 [msg.23cf79e8bac207d4]
 src = "disconnected by you"
 tgt = "отключено вами"
+draft = "machine"
+
+[msg.23da9da9d617e9c7]
+src = "the flow control drives it"
+tgt = "ею управляет контроль потока"
 draft = "machine"
 
 [msg.23dc62de5c73f794]
@@ -5385,6 +5421,11 @@ src_other = "{n} lines of keys.toml can't be used; those commands keep their usu
 tgt_one = "{n} строку keys.toml нельзя использовать; у этой команды остаётся обычное сочетание: {ids}"
 tgt_few = "{n} строки keys.toml нельзя использовать; у этих команд остаются обычные сочетания: {ids}"
 tgt_many = "{n} строк keys.toml нельзя использовать; у этих команд остаются обычные сочетания: {ids}"
+draft = "machine"
+
+[msg.320f1e6608f7ebd2]
+src = "The lines can't be read: {e}"
+tgt = "Не удаётся прочитать линии: {e}"
 draft = "machine"
 
 [msg.321e74cf349494e0]
@@ -9632,6 +9673,11 @@ src = "Template saved to {path}. Fill it in, then import it here."
 tgt = "Шаблон сохранён: {path}. Заполните его и импортируйте здесь."
 draft = "machine"
 
+[msg.5837ec2aa93afa0b]
+src = "it has a carrier"
+tgt = "есть несущая"
+draft = "machine"
+
 [msg.584fc683eb980112]
 ctx = "setting search words"
 src = "ai, agent, agents, mcp, claude, opencode, llm, assistant, automation"
@@ -9665,6 +9711,11 @@ draft = "machine"
 ctx = "session field"
 src = "Proxy user"
 tgt = "Пользователь прокси"
+draft = "machine"
+
+[msg.588f7fff4b1ca1bd]
+src = "{line} can't be switched: {e}"
+tgt = "Не удаётся переключить {line}: {e}"
 draft = "machine"
 
 [msg.5897fe6a233c01f2]
@@ -13072,6 +13123,11 @@ src = "The RDP engine ({engine}) isn't installed next to MyXterm. Use Open in sy
 tgt = "Движок RDP ({engine}) не установлен рядом с MyXterm. Используйте «Открыть в системном клиенте»."
 draft = "machine"
 
+[msg.78468c3ae3103c59]
+src = "Serial port lines…"
+tgt = "Линии COM-порта…"
+draft = "machine"
+
 [msg.7854f6d45c33ade0]
 src = "No file transfers here: open Files in an SSH tab first."
 tgt = "Здесь нет передачи файлов: сначала откройте «Файлы» во вкладке SSH."
@@ -14741,6 +14797,11 @@ draft = "machine"
 [msg.8845923e463612e1]
 src = "It may be used without encryption with {host} (http)"
 tgt = "Его можно использовать без шифрования с {host} (http)"
+draft = "machine"
+
+[msg.884ce3a84cfe6d1d]
+src = "PROD: press again"
+tgt = "PROD: нажмите ещё раз"
 draft = "machine"
 
 [msg.886ee2ba00885350]
@@ -17657,6 +17718,11 @@ src = "Nothing was uploaded"
 tgt = "Ничего не загружено"
 draft = "machine"
 
+[msg.a4ed42ba1f44cdf8]
+src = "Switch off"
+tgt = "Выключить"
+draft = "machine"
+
 [msg.a4f95d4a204bd280]
 src = "No command matches."
 tgt = "Нет подходящих команд."
@@ -17963,6 +18029,11 @@ src = "Queued: {n} of {of}"
 tgt = "В очереди: {n} из {of}"
 draft = "machine"
 
+[msg.a72bf6854cee358d]
+src = "That terminal can't take input right now: nothing was switched."
+tgt = "Этот терминал сейчас не принимает ввод: ничего не переключено."
+draft = "machine"
+
 [msg.a72dfb0704c4de6a]
 src_one = "{n} item was changed here."
 src_other = "{n} items were changed here."
@@ -18205,6 +18276,11 @@ draft = "machine"
 ctx = "where a shortcut works"
 src = "in a web tab"
 tgt = "в веб-вкладке"
+draft = "machine"
+
+[msg.a95b57f6354aef9d]
+src = "this computer is ready"
+tgt = "этот компьютер готов"
 draft = "machine"
 
 [msg.a977818aaf00dfb1]
@@ -18904,6 +18980,11 @@ src = "Copied. Paste the lines at the end of ~/.zshrc, then open a new tab."
 tgt = "Скопировано. Вставьте строки в конец ~/.zshrc и откройте новую вкладку."
 draft = "machine"
 
+[msg.af89596d5904cc33]
+src = "it rings"
+tgt = "идёт вызов"
+draft = "machine"
+
 [msg.af89971abcaa1289]
 src = "Not running: ↩ again shows its logs."
 tgt = "Не запущен: ещё раз ↩ покажет журнал."
@@ -19469,6 +19550,12 @@ src = "PROD and ADMIN"
 tgt = "PROD и ADMIN"
 draft = "machine"
 
+[msg.b48bfe498c4babe4]
+ctx = "serial line"
+src = "on"
+tgt = "вкл."
+draft = "machine"
+
 [msg.b49fdbf8aa698f0d]
 src = "Plain text (printable output)"
 tgt = "Простой текст (печатаемый вывод)"
@@ -19979,6 +20066,11 @@ draft = "machine"
 [msg.ba0f942a4df00ff6]
 src = "MyXterm has no private folder for ssh's control socket"
 tgt = "У MyXterm нет закрытой папки для управляющего сокета ssh"
+draft = "machine"
+
+[msg.ba17fbaa8880ba75]
+src = "this computer asks to send"
+tgt = "этот компьютер просит передачу"
 draft = "machine"
 
 [msg.ba204890f5604162]
@@ -21143,6 +21235,11 @@ src = "Back"
 tgt = "Назад"
 draft = "machine"
 
+[msg.c3a614007ed45c65]
+src = "Set by this computer"
+tgt = "Задаёт этот компьютер"
+draft = "machine"
+
 [msg.c3a6c9f41b6070b4]
 ctx = "modified column"
 src = "now"
@@ -21947,6 +22044,11 @@ draft = "machine"
 [msg.caaeea05437f1815]
 src = "{note} Allowed hosts are required for password managers."
 tgt = "{note} Для менеджеров паролей обязательны разрешённые хосты."
+draft = "machine"
+
+[msg.cac5dbb67d37c1b2]
+src = "Open a serial session first."
+tgt = "Сначала откройте сессию COM-порта."
 draft = "machine"
 
 [msg.cad43459b8dec9b8]
@@ -23917,6 +24019,11 @@ src = "Insert, not run"
 tgt = "Вставить, не запуская"
 draft = "machine"
 
+[msg.dc9ea5ea3a49fad5]
+src = "DTR off hangs up a modem, and many boards restart when DTR or RTS changes. An adapter without these lines shows them as off."
+tgt = "Выключение DTR кладёт трубку модема, а многие платы перезапускаются при смене DTR или RTS. Адаптер без этих линий показывает их выключенными."
+draft = "machine"
+
 [msg.dca62a1454475932]
 src = "Name, e.g. Disk use"
 tgt = "Название, например «Место на диске»"
@@ -24592,6 +24699,11 @@ src_other = "{n} grants have expired and reach nothing."
 tgt_one = "{n} разрешение истекло и ничего не открывает."
 tgt_few = "{n} разрешения истекли и ничего не открывают."
 tgt_many = "{n} разрешений истекли и ничего не открывают."
+draft = "machine"
+
+[msg.e27a094e01c7b28f]
+src = "Set by the device"
+tgt = "Задаёт устройство"
 draft = "machine"
 
 [msg.e27b156342d35d62]

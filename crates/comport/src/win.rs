@@ -18,8 +18,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use windows_sys::Win32::Devices::Communication::{
-    COMMTIMEOUTS, COMSTAT, ClearCommBreak, ClearCommError, DCB, GetCommState, SetCommBreak,
-    SetCommState, SetCommTimeouts, SetupComm,
+    CLRDTR, CLRRTS, COMMTIMEOUTS, COMSTAT, ClearCommBreak, ClearCommError, DCB, EscapeCommFunction,
+    GetCommModemStatus, GetCommState, MS_CTS_ON, MS_DSR_ON, MS_RING_ON, MS_RLSD_ON, SETDTR, SETRTS,
+    SetCommBreak, SetCommState, SetCommTimeouts, SetupComm,
 };
 use windows_sys::Win32::Foundation::{
     BOOL, ERROR_IO_PENDING, ERROR_NOT_FOUND, ERROR_OPERATION_ABORTED, ERROR_SEM_TIMEOUT,
@@ -533,6 +534,37 @@ impl Control {
             return Err(io::Error::last_os_error());
         }
         Ok(())
+    }
+
+    /// Switches DTR. Runs alongside a pending read.
+    pub fn set_dtr(&self, on: bool) -> io::Result<()> {
+        self.escape(if on { SETDTR } else { CLRDTR })
+    }
+
+    /// Switches RTS; the driver refuses it while RTS/CTS flow control has the line.
+    pub fn set_rts(&self, on: bool) -> io::Result<()> {
+        self.escape(if on { SETRTS } else { CLRRTS })
+    }
+
+    #[allow(unsafe_code)]
+    fn escape(&self, what: u32) -> io::Result<()> {
+        // SAFETY: valid handle owned by `self.shared`; `what` is one of the documented functions.
+        if unsafe { EscapeCommFunction(self.shared.file(), what) } == 0 {
+            return Err(io::Error::last_os_error());
+        }
+        Ok(())
+    }
+
+    /// What the device sets: CTS, DSR, DCD, RI. Runs alongside a pending read.
+    #[allow(unsafe_code)]
+    pub fn device_lines(&self) -> io::Result<(bool, bool, bool, bool)> {
+        let mut now = 0u32;
+        // SAFETY: valid handle owned by `self.shared`; `now` lives across the call.
+        if unsafe { GetCommModemStatus(self.shared.file(), &mut now) } == 0 {
+            return Err(io::Error::last_os_error());
+        }
+        let on = |bit: u32| now & bit != 0;
+        Ok((on(MS_CTS_ON), on(MS_DSR_ON), on(MS_RLSD_ON), on(MS_RING_ON)))
     }
 
     /// Ends the session: a pending read is cancelled and returns `Ok(0)`, a pending write is cancelled, and every

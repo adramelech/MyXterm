@@ -106,12 +106,25 @@ fn prod_child(cx: &mut TestAppContext) {
     cx.executor().advance_clock(NORMAL * 5);
     cx.run_until_parked();
     let sent = |cx: &mut VisualTestContext| {
-        cx.update(|_, cx| rdp.update(cx, |v, _| v.take_sent_for_test()))
-            .len()
+        let all = cx.update(|_, cx| rdp.update(cx, |v, _| v.take_sent_for_test()));
+        all.iter().filter(|c| c.contains("down: true")).count()
     };
     assert_eq!(sent(cx), 0);
     let at = cx.debug_bounds("type-start").expect("the button").center();
     cx.simulate_click(at, gpui::Modifiers::default());
     cx.run_until_parked();
     assert!(sent(cx) > 0);
+
+    // BUG-254: started with the button, which is gone while it types; Esc still stops.
+    cx.simulate_keystrokes("escape");
+    sent(cx);
+    cx.executor().advance_clock(NORMAL * 50);
+    cx.run_until_parked();
+    assert_eq!(sent(cx), 0);
+    let typing = |cx: &mut VisualTestContext| {
+        let view = ws.read_with(cx, |ws, _| ws.sheet.as_ref().map(|s| s.view.clone()));
+        let sheet = view.and_then(|v| v.downcast::<TypeSheet>().ok());
+        sheet.map(|s| s.read_with(cx, |s, _| s.typing.is_some()))
+    };
+    assert_eq!(typing(cx), Some(false), "stopped, not closed");
 }

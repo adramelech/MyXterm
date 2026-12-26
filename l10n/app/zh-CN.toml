@@ -510,6 +510,11 @@ src = "Right-click paste is allowed in PROD (Settings > Terminal)"
 tgt = "已允许在 PROD 中右键粘贴（设置 > 终端）"
 draft = "machine"
 
+[msg.04b2cd24d0d79f50]
+src = "it takes data"
+tgt = "可接收数据"
+draft = "machine"
+
 [msg.04c92ac7e5ba7d86]
 src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
 tgt = "如果主机所有者已确认此更改：工具 → SSH 密钥和 known_hosts"
@@ -1633,6 +1638,11 @@ src = "This binds the code to the keys shown now. If a sign-in said that the hos
 tgt = "这会将验证码绑定到当前显示的密钥。如果登录时曾提示主机密钥已更改，请先与服务器管理员核对这些指纹。"
 draft = "machine"
 
+[msg.101eefd2864040b6]
+src = "Switch on"
+tgt = "打开"
+draft = "machine"
+
 [msg.101ffb7291e254ba]
 src = "Press Enter on the pane's multi-input control, then again after half a second, to include it."
 tgt = "在该窗格的同步输入控件上按 Enter，半秒后再按一次，即可将其加入。"
@@ -1937,6 +1947,11 @@ src = "The paste stopped inside line {line} of {lines}. The start of that line w
 tgt = "粘贴在第 {line} 行（共 {lines} 行）中间停止。该行的开头已发送。"
 draft = "machine"
 
+[msg.132cda802ba86da7]
+src = "it is ready"
+tgt = "就绪"
+draft = "machine"
+
 [msg.132e23b545821180]
 src = "Restarting stops what is running"
 tgt = "重启会停止正在运行的内容"
@@ -2167,6 +2182,12 @@ draft = "machine"
 [msg.156bb8c1ff0300df]
 src = "The remote copied text; the VNC tab doesn't take the remote clipboard yet."
 tgt = "远程复制了文本；VNC 标签页暂不支持接收远程剪贴板。"
+draft = "machine"
+
+[msg.1571a8f9647dc15e]
+ctx = "serial line"
+src = "off"
+tgt = "关"
 draft = "machine"
 
 [msg.158585b6fe3c808a]
@@ -3102,6 +3123,11 @@ src = "Edit in local editor: {why}"
 tgt = "用本地编辑器编辑：{why}"
 draft = "machine"
 
+[msg.1e3d54df7a338cbf]
+src = "Serial port lines"
+tgt = "串口信号线"
+draft = "machine"
+
 [msg.1e3eed04ee6714eb]
 src = "Local tabs keep the shared command history: the folder for their own can’t be used ({e})."
 tgt = "本地标签页仍使用共享的命令历史：无法使用存放单独历史的文件夹（{e}）。"
@@ -3323,6 +3349,11 @@ draft = "machine"
 [msg.20027408465b6395]
 src = "ZMODEM: stopping…"
 tgt = "ZMODEM：正在停止…"
+draft = "machine"
+
+[msg.200884fc963c35ee]
+src = "That terminal is closed."
+tgt = "该终端已关闭。"
 draft = "machine"
 
 [msg.200c97029822ac3f]
@@ -3780,6 +3811,11 @@ draft = "machine"
 [msg.23cf79e8bac207d4]
 src = "disconnected by you"
 tgt = "已由你断开连接"
+draft = "machine"
+
+[msg.23da9da9d617e9c7]
+src = "the flow control drives it"
+tgt = "由流控制驱动"
 draft = "machine"
 
 [msg.23dc62de5c73f794]
@@ -5281,6 +5317,11 @@ draft = "machine"
 src_one = "{n} line of keys.toml can't be used; that command keeps its usual shortcut: {ids}"
 src_other = "{n} lines of keys.toml can't be used; those commands keep their usual shortcuts: {ids}"
 tgt_other = "keys.toml 中有 {n} 行无法使用；这些命令保留默认快捷键：{ids}"
+draft = "machine"
+
+[msg.320f1e6608f7ebd2]
+src = "The lines can't be read: {e}"
+tgt = "无法读取信号线：{e}"
 draft = "machine"
 
 [msg.321e74cf349494e0]
@@ -9456,6 +9497,11 @@ src = "Template saved to {path}. Fill it in, then import it here."
 tgt = "模板已保存到 {path}。填写后在此处导入。"
 draft = "machine"
 
+[msg.5837ec2aa93afa0b]
+src = "it has a carrier"
+tgt = "有载波"
+draft = "machine"
+
 [msg.584fc683eb980112]
 ctx = "setting search words"
 src = "ai, agent, agents, mcp, claude, opencode, llm, assistant, automation"
@@ -9487,6 +9533,11 @@ draft = "machine"
 ctx = "session field"
 src = "Proxy user"
 tgt = "代理用户"
+draft = "machine"
+
+[msg.588f7fff4b1ca1bd]
+src = "{line} can't be switched: {e}"
+tgt = "无法切换 {line}：{e}"
 draft = "machine"
 
 [msg.5897fe6a233c01f2]
@@ -12818,6 +12869,11 @@ src = "The RDP engine ({engine}) isn't installed next to MyXterm. Use Open in sy
 tgt = "RDP 引擎（{engine}）未安装在 MyXterm 旁边。请使用“在系统客户端中打开”。"
 draft = "machine"
 
+[msg.78468c3ae3103c59]
+src = "Serial port lines…"
+tgt = "串口信号线…"
+draft = "machine"
+
 [msg.7854f6d45c33ade0]
 src = "No file transfers here: open Files in an SSH tab first."
 tgt = "这里没有文件传输：请先在 SSH 标签页中打开“文件”。"
@@ -14461,6 +14517,11 @@ draft = "machine"
 [msg.8845923e463612e1]
 src = "It may be used without encryption with {host} (http)"
 tgt = "允许在不加密的情况下用于 {host}（http）"
+draft = "machine"
+
+[msg.884ce3a84cfe6d1d]
+src = "PROD: press again"
+tgt = "PROD：请再按一次"
 draft = "machine"
 
 [msg.886ee2ba00885350]
@@ -17329,6 +17390,11 @@ src = "Nothing was uploaded"
 tgt = "没有上传任何文件"
 draft = "machine"
 
+[msg.a4ed42ba1f44cdf8]
+src = "Switch off"
+tgt = "关闭"
+draft = "machine"
+
 [msg.a4f95d4a204bd280]
 src = "No command matches."
 tgt = "没有匹配的命令。"
@@ -17623,6 +17689,11 @@ src = "Queued: {n} of {of}"
 tgt = "排队中：{n} / {of}"
 draft = "machine"
 
+[msg.a72bf6854cee358d]
+src = "That terminal can't take input right now: nothing was switched."
+tgt = "该终端目前无法接收输入：未切换任何信号线。"
+draft = "machine"
+
 [msg.a72dfb0704c4de6a]
 src_one = "{n} item was changed here."
 src_other = "{n} items were changed here."
@@ -17859,6 +17930,11 @@ draft = "machine"
 ctx = "where a shortcut works"
 src = "in a web tab"
 tgt = "在网页标签页中"
+draft = "machine"
+
+[msg.a95b57f6354aef9d]
+src = "this computer is ready"
+tgt = "本机就绪"
 draft = "machine"
 
 [msg.a977818aaf00dfb1]
@@ -18536,6 +18612,11 @@ src = "Copied. Paste the lines at the end of ~/.zshrc, then open a new tab."
 tgt = "已复制。请将这些行粘贴到 ~/.zshrc 末尾，然后打开新标签页。"
 draft = "machine"
 
+[msg.af89596d5904cc33]
+src = "it rings"
+tgt = "振铃"
+draft = "machine"
+
 [msg.af89971abcaa1289]
 src = "Not running: ↩ again shows its logs."
 tgt = "未运行：再按一次 ↩ 显示其日志。"
@@ -19091,6 +19172,12 @@ src = "PROD and ADMIN"
 tgt = "PROD 和 ADMIN"
 draft = "machine"
 
+[msg.b48bfe498c4babe4]
+ctx = "serial line"
+src = "on"
+tgt = "开"
+draft = "machine"
+
 [msg.b49fdbf8aa698f0d]
 src = "Plain text (printable output)"
 tgt = "纯文本（可打印的输出）"
@@ -19593,6 +19680,11 @@ draft = "machine"
 [msg.ba0f942a4df00ff6]
 src = "MyXterm has no private folder for ssh's control socket"
 tgt = "MyXterm 没有用于 ssh 控制套接字的私有文件夹"
+draft = "machine"
+
+[msg.ba17fbaa8880ba75]
+src = "this computer asks to send"
+tgt = "本机请求发送"
 draft = "machine"
 
 [msg.ba204890f5604162]
@@ -20729,6 +20821,11 @@ src = "Back"
 tgt = "返回"
 draft = "machine"
 
+[msg.c3a614007ed45c65]
+src = "Set by this computer"
+tgt = "由本机设置"
+draft = "machine"
+
 [msg.c3a6c9f41b6070b4]
 ctx = "modified column"
 src = "now"
@@ -21519,6 +21616,11 @@ draft = "machine"
 [msg.caaeea05437f1815]
 src = "{note} Allowed hosts are required for password managers."
 tgt = "{note} 密码管理器必须设置允许的主机。"
+draft = "machine"
+
+[msg.cac5dbb67d37c1b2]
+src = "Open a serial session first."
+tgt = "请先打开一个串口会话。"
 draft = "machine"
 
 [msg.cad43459b8dec9b8]
@@ -23447,6 +23549,11 @@ src = "Insert, not run"
 tgt = "插入，不运行"
 draft = "machine"
 
+[msg.dc9ea5ea3a49fad5]
+src = "DTR off hangs up a modem, and many boards restart when DTR or RTS changes. An adapter without these lines shows them as off."
+tgt = "关闭 DTR 会使调制解调器挂断；许多开发板在 DTR 或 RTS 变化时会重启。没有这些信号线的适配器会将其显示为关。"
+draft = "machine"
+
 [msg.dca62a1454475932]
 src = "Name, e.g. Disk use"
 tgt = "名称，例如：磁盘使用情况"
@@ -24108,6 +24215,11 @@ draft = "machine"
 src_one = "{n} grant has expired and reaches nothing."
 src_other = "{n} grants have expired and reach nothing."
 tgt_other = "{n} 个授权已过期，无法访问任何内容。"
+draft = "machine"
+
+[msg.e27a094e01c7b28f]
+src = "Set by the device"
+tgt = "由设备设置"
 draft = "machine"
 
 [msg.e27b156342d35d62]

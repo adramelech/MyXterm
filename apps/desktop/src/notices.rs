@@ -3,6 +3,7 @@
 //! the number of problems not looked at yet; nothing here opens by itself or takes the keyboard.
 
 use super::*;
+use crate::page_scroll::ROOM;
 use gpui::Role;
 use std::collections::VecDeque;
 use strips::WinId;
@@ -277,7 +278,7 @@ impl Render for NoticesSheet {
                             .flex_col()
                             .children(rows)).into_any_element()
                     })
-                    .child(
+                    .footer(
                         div()
                             .flex()
                             .flex_none()
@@ -310,15 +311,19 @@ pub(super) struct OpenSheet {
     back: Option<FocusHandle>,
 }
 
-/// The dimmed window with a card in it; the caller adds the keys and what is below the title.
+/// The dimmed window with a card in it; the caller adds the keys and what is below the title. What doesn't fit into a
+/// small window is scrolled to; nothing is pressed together (BUG-253).
 pub(super) fn sheet_frame(
     id: &'static str,
     title: &'static str,
     focus: &FocusHandle,
     width: f32,
 ) -> Sheet {
-    Sheet(
-        div()
+    let body = div().id("sheet-body").w_full().min_h_0();
+    Sheet {
+        footer: None,
+        body: body.overflow_y_scroll().flex().flex_col().gap_3(),
+        card: div()
             .id(id)
             .debug_selector(move || id.into())
             .track_focus(focus)
@@ -345,23 +350,39 @@ pub(super) fn sheet_frame(
                     .text_color(c(color::TEXT))
                     .child(title),
             ),
-    )
+    }
 }
 
 /// See [`sheet_frame`].
-pub(super) struct Sheet(gpui::Stateful<gpui::Div>);
+pub(super) struct Sheet {
+    card: gpui::Stateful<gpui::Div>,
+    body: gpui::Stateful<gpui::Div>,
+    footer: Option<gpui::AnyElement>,
+}
 
 impl Sheet {
-    pub fn on_key_down(self, f: impl Fn(&KeyDownEvent, &mut Window, &mut App) + 'static) -> Sheet {
-        Sheet(self.0.on_key_down(f))
+    pub fn on_key_down(
+        mut self,
+        f: impl Fn(&KeyDownEvent, &mut Window, &mut App) + 'static,
+    ) -> Sheet {
+        self.card = self.card.on_key_down(f);
+        self
     }
 
-    pub fn child(self, child: impl IntoElement) -> Sheet {
-        Sheet(self.0.child(child))
+    pub fn child(mut self, child: impl IntoElement) -> Sheet {
+        let whole = div().w_full().flex_none().flex().flex_col().child(child);
+        self.body = self.body.child(whole);
+        self
+    }
+
+    /// The row of buttons at the end: always in view.
+    pub fn footer(mut self, child: impl IntoElement) -> Sheet {
+        self.footer = Some(div().w_full().flex_none().child(child).into_any_element());
+        self
     }
 
     pub fn children(self, children: impl IntoIterator<Item = impl IntoElement>) -> Sheet {
-        Sheet(self.0.children(children))
+        children.into_iter().fold(self, Sheet::child)
     }
 
     pub fn finish(self) -> gpui::Div {
@@ -373,7 +394,16 @@ impl Sheet {
             .justify_center()
             .bg(crate::theme::scrim())
             .occlude()
-            .child(self.0)
+            .child(
+                self.card
+                    .child(crate::page_scroll::block(
+                        "sheet-bar",
+                        // The bar runs in the card's padding.
+                        div().min_h_0().mr(px(-ROOM)).flex().flex_col(),
+                        self.body.pr(px(ROOM)),
+                    ))
+                    .children(self.footer),
+            )
     }
 }
 

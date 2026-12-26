@@ -5167,6 +5167,36 @@ impl TerminalView {
         Some(col)
     }
 
+    /// SER-102: the port's lines, its name and whether the session is PROD; `None` unless this is a live serial tab.
+    pub(crate) fn serial_port(&self) -> Option<(myxterm_terminal::Port, String, bool)> {
+        let Identity::Serial { port, .. } = &self.identity else {
+            return None;
+        };
+        let lines = self.session.port().filter(|_| !self.exited)?;
+        Some((lines, port.clone(), self.link.prod()))
+    }
+
+    #[cfg(all(test, target_os = "macos"))]
+    pub(crate) fn port_for_picture(&self) -> Option<myxterm_terminal::Port> {
+        self.session.port()
+    }
+
+    /// Whether DTR and RTS may be switched now, else why not.
+    pub(crate) fn may_switch_lines(&self) -> Result<(), &'static str> {
+        if self.watch_only() {
+            return Err(myxterm_l10n::tr!(
+                safety,
+                "That terminal is watch only: nothing was switched."
+            ));
+        }
+        if self.exited || self.slow.is_some() || self.session.may_switch_lines().is_err() {
+            return Err(myxterm_l10n::tr!(
+                "That terminal can't take input right now: nothing was switched."
+            ));
+        }
+        Ok(())
+    }
+
     /// Send BREAK (serial tabs): holds the line in BREAK for the session's length, after any queued input. Runs on
     /// the session's writer thread, so the UI never waits for it.
     fn send_break(&mut self, _: &SendBreak, _window: &mut Window, cx: &mut Context<Self>) {

@@ -234,6 +234,7 @@ actions!(
         DuplicateTabNewSignIn,
         TmuxSessions,
         PasteHistory,
+        SerialLines,
         HostContainers,
         ConnectionDetails,
         TerminalColours,

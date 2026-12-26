@@ -589,6 +589,14 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Clear scrollback"),
             ClearScrollback
         ),
+        // SER-102: palette only.
+        p!(
+            "a-serial-lines",
+            EDIT,
+            "bolt",
+            tr!("Serial port lines…"),
+            SerialLines
+        ),
         // TERM-118: palette only, the Edit menu is full.
         p!(
             "a-paste-history",

@@ -68,3 +68,37 @@ fn notices_child(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("notices-sheet").is_none());
     assert!(before.is_none() || cx.update(|window, cx| window.focused(cx)).is_some());
 }
+
+/// BUG-253: in a small window (or at 200 %) the parts of a sheet keep their height, and the last one is reached
+/// with the wheel.
+#[gpui::test]
+fn a_sheet_in_a_small_window_scrolls(cx: &mut gpui::TestAppContext) {
+    struct Small(FocusHandle);
+    impl Render for Small {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let row = |id: &'static str| div().h(px(60.0)).debug_selector(move || id.into());
+            sheet_frame("small", "Small", &self.0, 500.0)
+                .child(row("first"))
+                .children(["a", "b", "c", "d"].map(row))
+                .child(row("last"))
+                .footer(row("buttons"))
+                .finish()
+        }
+    }
+    let (_, cx) = cx.add_window_view(|_, cx| Small(cx.focus_handle()));
+    cx.simulate_resize(gpui::size(px(400.0), px(300.0)));
+    cx.run_until_parked();
+    let first = cx.debug_bounds("first").expect("drawn");
+    assert_eq!(f32::from(first.size.height), 60.0);
+    assert!(cx.debug_bounds("last").expect("laid out").top() > px(300.0));
+    let buttons = cx.debug_bounds("buttons").expect("drawn");
+    assert!(buttons.bottom() < px(300.0), "always in view");
+    cx.simulate_event(gpui::ScrollEvent {
+        position: first.center(),
+        delta: gpui::ScrollDelta::Pixels(gpui::point(px(0.0), px(-2000.0))),
+        ..Default::default()
+    });
+    cx.run_until_parked();
+    let last = cx.debug_bounds("last").expect("drawn");
+    assert!(last.bottom() <= buttons.top(), "{last:?}");
+}

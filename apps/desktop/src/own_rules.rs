@@ -456,7 +456,7 @@ impl Render for RulesSheet {
             }))
             .child(div().flex_none().child(self.sample.clone()))
             .children(preview)
-            .child(
+            .footer(
                 div().flex().flex_none().child(div().flex_1()).child(
                     Workspace::button(
                         "own-rules-close",
