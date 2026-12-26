@@ -433,7 +433,17 @@ impl ZmodemFilter {
     }
 
     fn offered(&mut self, chunk: &mut [u8]) -> usize {
-        let live = self.link.lock().offer.is_some();
+        let (live, taken) = {
+            let st = self.link.lock();
+            let running = |e: &Arc<Engine>| !e.closed.load(Ordering::Acquire);
+            (st.offer.is_some(), st.engine.clone().filter(running))
+        };
+        if let Some(e) = taken {
+            // Accepted while this chunk was on its way here: it is the transfer's, not the terminal's (BUG-257).
+            self.offered = None;
+            self.engine = Some(e);
+            return self.filter(chunk);
+        }
         if !live {
             // Answered (declined) by the UI.
             self.offered = None;
@@ -1345,5 +1355,41 @@ fn drive_send<'a>(
         }
         Step::Aborted => (c, Err("the transfer was aborted".into())),
         Step::Idle => (c, Ok(false)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Nowhere;
+    impl Wire for Nowhere {
+        fn send(&self, _: Vec<u8>) -> io::Result<()> {
+            Ok(())
+        }
+        fn own(&self, _: bool) {}
+    }
+
+    /// BUG-257: `sz` repeats its header while it waits. One that came in the moment the offer was accepted was shown.
+    #[test]
+    fn a_header_in_the_moment_of_accepting_is_not_shown() {
+        let header = b"**\x18B00000000000000\r\x8a\x11";
+        let (pane, mut filter) = pane(|| {});
+        assert_eq!(filter.filter(&mut header.to_vec()), 0);
+        {
+            // `launch` as far as this: the engine is there, the filter hasn't been told yet.
+            let mut st = pane.take_offer(Offer::Download).expect("offered");
+            let rx = Receiver::with_flow_control(0, true).expect("receiver");
+            st.engine = Some(Engine::new(
+                pane.link.clone(),
+                Arc::new(Nowhere),
+                Proto::Recv(Box::new(rx)),
+                std::env::temp_dir(),
+                VecDeque::new(),
+                false,
+            ));
+        }
+        assert_eq!(filter.filter(&mut header.to_vec()), 0, "nothing is shown");
+        assert!(filter.engine.is_some(), "the transfer has it");
     }
 }

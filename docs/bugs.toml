@@ -6318,3 +6318,16 @@ status = "fixed"
 # Root cause: label and field stood in one row that could not wrap, and the last cell of a port was cut to one line.
 # Fix: the label goes above the field when both don't fit, and that cell wraps.
 notes = "Test: a_narrow_form_keeps_its_texts_readable. Seen in a drawn picture at 488x700 in German. Not covered: seen by hand at 200 % with the fix."
+
+[[bug]]
+id = "BUG-257"
+title = "ZMODEM: a line of protocol text could show in the terminal when a transfer was accepted in an unlucky moment"
+source = "Own test run under load (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: between taking the offer and telling the filter, a repeated start header counted as output after a declined offer.
+# Fix: the filter looks for a running transfer when its offer is gone, and gives it the bytes.
+notes = "Test: a_header_in_the_moment_of_accepting_is_not_shown. Found by files_of_every_small_size_arrive_intact, 1 failure in one full run and none in 144 repeats."
