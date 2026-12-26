@@ -16,6 +16,8 @@
 #![cfg_attr(not(windows), forbid(unsafe_code))]
 
 pub mod keymap;
+#[cfg(all(target_os = "macos", feature = "mac"))]
+pub mod mac;
 mod outside;
 pub mod owner;
 mod token;
@@ -36,7 +38,11 @@ use std::time::Duration;
 const OWNERS: &str = "xserver";
 /// The server program, beside MyXterm's own when it is there. A single file in that very folder, because that is what a
 /// portable MyXterm of any version updates.
-pub const PROGRAM: &str = "myxterm-xserver.exe";
+pub const PROGRAM: &str = if cfg!(target_os = "macos") {
+    "myxterm-xserver"
+} else {
+    "myxterm-xserver.exe"
+};
 
 /// The line for a missing program file.
 pub const MISSING: &str = "MyXterm's X server isn't installed: its program file isn't beside MyXterm. Remote windows can't open; the terminal goes on.";
@@ -74,10 +80,19 @@ pub struct Cage {
     /// Takes any file as the program.
     #[cfg(any(test, feature = "lab"))]
     pub any_program: bool,
+    /// Lab only: starts the server in place of `sandbox-exec`; gets its path, and hands on standard input and error.
+    #[cfg(all(target_os = "macos", feature = "mac", any(test, feature = "lab")))]
+    pub starter: Option<std::path::PathBuf>,
     /// Lab only: goes to the program in place of the keymap for the person's keyboard.
     pub keymap: Option<Vec<u8>>,
     /// Lab only: a window station and desktop that stand in for the visible one. Always `None` in the app.
     pub desktop: Option<String>,
+    /// macOS: who draws the windows of a server that has no screen. `None`: no server starts.
+    #[cfg(all(target_os = "macos", feature = "mac"))]
+    pub show: Option<mac::Show>,
+    /// macOS: the largest screen such a server can get.
+    #[cfg(all(target_os = "macos", feature = "mac"))]
+    pub max: mac::Size,
     /// Lab only: gets the server's log, already harmless. The app keeps nothing of it.
     pub log: fn(&str),
 }
@@ -94,8 +109,14 @@ impl Cage {
             sum: SUM,
             #[cfg(any(test, feature = "lab"))]
             any_program: false,
+            #[cfg(all(target_os = "macos", feature = "mac", any(test, feature = "lab")))]
+            starter: None,
             keymap: None,
             desktop: None,
+            #[cfg(all(target_os = "macos", feature = "mac"))]
+            show: None,
+            #[cfg(all(target_os = "macos", feature = "mac"))]
+            max: (1920, 1200),
             log: |_| {},
         }
     }
@@ -165,7 +186,9 @@ impl Launcher for Cage {
         };
         #[cfg(windows)]
         return win::launch(self, &folder, l);
-        #[cfg(not(windows))]
+        #[cfg(all(target_os = "macos", feature = "mac"))]
+        return mac::launch(self, &folder, l);
+        #[cfg(not(any(windows, all(target_os = "macos", feature = "mac"))))]
         {
             let _ = (l, folder);
             Err("MyXterm's X server is for Windows only.".into())

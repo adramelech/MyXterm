@@ -1,0 +1,9 @@
+(version 1)
+(deny default)
+; only what a program needs to start at all; no file, no network, no other process, no window server
+(allow process-exec (literal (param "SERVER")))
+(allow file-read* (literal (param "SERVER")) (subpath "/usr/lib") (subpath "/System/Library/dyld") (subpath "/System/Volumes/Preboot/Cryptexes/OS") (literal "/"))
+(allow file-map-executable (literal (param "SERVER")) (subpath "/usr/lib"))
+(deny process-info*)
+(allow process-info* (target self))
+(allow sysctl-read (sysctl-name "hw.pagesize_compat") (sysctl-name "hw.logicalcpu_max") (sysctl-name "kern.osproductversion") (sysctl-name "kern.argmax") (sysctl-name "vm.loadavg"))

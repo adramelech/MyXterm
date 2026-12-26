@@ -11,9 +11,16 @@ license.workspace = true
 # The lab's test tool (examples/xlab.rs): a stand-in desktop for ssh sessions. Never in the app.
 lab = ["windows-sys/Wdk_System_Threading", "windows-sys/Win32_Graphics_Gdi", "windows-sys/Win32_System_StationsAndDesktops"]
 
+# The server without a screen on macOS (experimental, off): src/mac.rs. No unsafe code there.
+mac = ["dep:rustix", "dep:zeroize"]
+
 [[example]]
 name = "xlab"
 required-features = ["lab"]
+
+[[example]]
+name = "xmac"
+required-features = ["lab", "mac"]
 
 [dependencies]
 myxterm-x-server = { path = "../x-server" }
@@ -41,6 +48,14 @@ windows-sys = { version = "0.61", features = [
     "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_WindowsAndMessaging",
 ] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+rustix = { version = "1.1", features = ["net", "process"], optional = true }
+zeroize = { version = "1.7", optional = true }
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+myxterm-x-view = { path = "../x-view" }
+myxterm-vnc = { path = "../vnc" }
 
 [dev-dependencies]
 tempfile = "3"
