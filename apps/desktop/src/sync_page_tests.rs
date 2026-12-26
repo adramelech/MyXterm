@@ -530,11 +530,11 @@ fn came_back_child(cx: &mut TestAppContext) {
             ws.update_in(cx, |ws, window, cx| {
                 let e = ws.entry_by_id(id).cloned().expect("there");
                 ws.open_rdp_tab(&e, window, cx);
-                let last = ws.tabs.iter().filter_map(|t| match t {
+                let mut last = ws.tabs.iter().filter_map(|t| match t {
                     Tab::Rdp(v) => Some(v.clone()),
                     _ => None,
                 });
-                last.last().expect("the tab")
+                last.next_back().expect("the tab")
             })
         })
         .into();
