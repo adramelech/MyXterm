@@ -65,7 +65,7 @@ pub use config::{
     AgentConnectSpec, AgentSource, AuthMethods, ConnectConfig, HopConfig, Keepalive,
     LegacyAlgorithms, ReplacedHost,
 };
-pub use connection::{Connection, ExecFailure, SftpStream, connect, connect_recorded};
+pub use connection::{Connection, ExecFailure, MAX_COMMAND, SftpStream, connect, connect_recorded};
 pub use error::{Error, ErrorKind, Result};
 pub use forward::{
     DynamicForward, ForwardHandle, LocalForward, REMOTE_CANCEL_TIMEOUT, RemoteForward,

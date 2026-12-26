@@ -204,6 +204,24 @@ fn rows(v: &Entity<View>, cx: &mut VisualTestContext) -> Vec<String> {
     })
 }
 
+/// Seen by hand in 1.0.0-rc.13: "the remote command is longer than 1024 bytes" in every pod.
+#[test]
+fn the_longest_names_still_fit_into_a_command_the_connection_sends() {
+    let name = |c: char| Name::new(&c.to_string().repeat(253)).unwrap();
+    let place = PodPlace {
+        context: kube::Context::new(&"x".repeat(253)).unwrap(),
+        namespace: name('n'),
+        pod: name('p'),
+        uid: Uid::new(&"u".repeat(64)).unwrap(),
+        container: name('c'),
+        prod: false,
+    };
+    for what in [What::Shell, What::Logs] {
+        let n = place.remote(what).len();
+        assert!(n <= myxterm_ssh::MAX_COMMAND, "{n} bytes");
+    }
+}
+
 #[test]
 fn without_a_kubectl_of_this_computer() {
     in_profile(&format!("{CHILD}host_only_child"));

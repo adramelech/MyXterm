@@ -679,12 +679,11 @@ impl std::fmt::Debug for Connection {
     }
 }
 
-/// The longest remote command [`Connection::open_command`] sends (the session editor's limit).
-pub const MAX_COMMAND: usize = 1024;
+/// The longest remote command [`Connection::open_command`] sends. A typed one has at most 1024 bytes (the session
+/// editor's limit); the programs MyXterm starts itself in a container, a pod or tmux are longer. Below what small SSH
+/// servers take (Dropbear: 9000).
+pub const MAX_COMMAND: usize = 8 * 1024;
 
-/// A remote command for [`Connection::open_command`]: not empty, at most [`MAX_COMMAND`] bytes, and no control
-/// characters (a line break would start a second command; NUL ends the string on the server side). The callers check
-/// this too; this is the last line before the wire.
 async fn send_env(ch: &channel::Opening, pty: &Pty) -> Result<()> {
     for (name, value) in &pty.env {
         ch.set_env(false, name.as_str(), value.as_str())
@@ -694,6 +693,9 @@ async fn send_env(ch: &channel::Opening, pty: &Pty) -> Result<()> {
     Ok(())
 }
 
+/// A remote command for [`Connection::open_command`]: not empty, at most [`MAX_COMMAND`] bytes, and no control
+/// characters (a line break would start a second command; NUL ends the string on the server side). The callers check
+/// this too; this is the last line before the wire.
 fn check_command(command: &str) -> Result<()> {
     if command.trim().is_empty() {
         return Err(Error::Channel("the remote command is empty".into()));
