@@ -908,6 +908,9 @@ fn a_gateway_that_closes_at_any_step() {
         assert_eq!(phase, FailPhase::Gateway, "{step}");
         let expected = match step {
             2 => kind == FailKind::GatewayUnsupported && text.contains("NTLM"),
+            // After the sign-in and the handshake the step says what the gateway probably refused.
+            4 | 5 => kind == FailKind::GatewayEnded && text.contains("let this user in"),
+            6 => kind == FailKind::GatewayEnded && text.contains("asked for this computer"),
             _ => matches!(kind, FailKind::Network | FailKind::Tls),
         };
         assert!(expected, "{step}: {kind:?} {text}");
