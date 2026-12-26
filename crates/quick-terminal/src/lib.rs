@@ -94,13 +94,14 @@ pub fn register(chord: &Chord, on_press: OnPress) -> Result<HotKey, Fault> {
 pub struct Handle(isize);
 
 impl Handle {
-    /// `None` for a window of a system without [`show`] and [`hide`] (and for a test's window).
+    /// `None` for a window of a system without [`show`] (and for a test's window).
     pub fn of(window: &impl raw_window_handle::HasWindowHandle) -> Option<Handle> {
         imp::handle(window.window_handle().ok()?.as_raw()).map(Handle)
     }
 }
 
-/// Whether [`show`] and [`hide`] work here. Where they don't, the app closes the window and keeps its tabs.
+/// Whether [`hide`] works here. Where it doesn't, the app closes the window and keeps its tabs; [`show`] then only moves
+/// the window (X11) or isn't there at all ([`Handle::of`] is `None`).
 pub const HIDES: bool = cfg!(any(target_os = "macos", windows));
 
 /// The free area (without the menu bar, the Dock or the taskbar) of the screen the pointer is on, in the system's own

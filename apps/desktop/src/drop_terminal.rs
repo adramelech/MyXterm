@@ -23,6 +23,7 @@ use myxterm_quick_terminal::{
 use std::any::Any;
 use std::rc::Rc;
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 /// The setting's id (settings_page.rs): a policy that locks it turns it off, never on.
 pub(super) const SETTING: &str = "drop_terminal";
@@ -30,6 +31,9 @@ pub(super) const SETTING: &str = "drop_terminal";
 pub(crate) const SWITCH: &str = "--drop-terminal";
 /// The least size, in points at an interface size of 100 %.
 const MIN: (f64, f64) = (480.0, 200.0);
+/// Under X11 the key itself takes the keyboard from the window for a moment (a grab counts as losing the focus), and that
+/// may be told before the press is. A window that had the keyboard this short a time ago was in front.
+const KEY_TOOK_IT: Duration = Duration::from_millis(400);
 
 /// What only the operating system can do. Tests have one of their own, so none ever takes a key or shows a window.
 pub(super) trait Desk {
@@ -73,7 +77,13 @@ impl Desk for Here {
     fn show(&self, window: AnyWindowHandle, at: Option<Rect>, cx: &mut AsyncApp) {
         let h = window.update(cx, |_, w, _| Handle::of(w)).ok().flatten();
         match (h, at) {
-            (Some(h), Some(at)) => myxterm_quick_terminal::show(h, at),
+            (Some(h), Some(at)) => {
+                myxterm_quick_terminal::show(h, at);
+                if !myxterm_quick_terminal::HIDES {
+                    // There `show` only moves the window.
+                    let _ = window.update(cx, |_, w, _| w.activate_window());
+                }
+            }
             _ => {
                 let _ = window.update(cx, |_, w, _| w.activate_window());
             }
@@ -111,6 +121,8 @@ pub(super) struct DropTerminal {
     shown: bool,
     /// It has the keyboard.
     front: bool,
+    /// When it last lost it.
+    lost: Option<Instant>,
     listening: Option<Listening>,
     focus: Option<FocusHandle>,
 }
@@ -132,6 +144,7 @@ impl DropTerminal {
             win: None,
             shown: false,
             front: false,
+            lost: None,
             listening: None,
             focus: None,
         }
@@ -337,7 +350,10 @@ impl Workspace {
                 } else {
                     myxterm_quick_terminal::Window::Shown {
                         // Where a window can be hidden it also stays above the others.
-                        front: desk.hides() || self.drop.front || self.strips[s].handle.is_none(),
+                        front: desk.hides()
+                            || self.drop.front
+                            || self.drop.lost.is_some_and(|t| t.elapsed() < KEY_TOOK_IT)
+                            || self.strips[s].handle.is_none(),
                     }
                 }
             }
@@ -412,6 +428,7 @@ impl Workspace {
         };
         self.drop.shown = false;
         self.drop.front = false;
+        self.drop.lost = None;
         let win = self.strips[s].win;
         self.drop_floating_in(win);
         cx.notify();
@@ -490,6 +507,9 @@ impl Workspace {
     /// The drop-down window got or lost the keyboard; nothing for another window.
     pub(super) fn drop_active(&mut self, win: WinId, active: bool) {
         if self.drop.win == Some(win) {
+            if self.drop.front && !active {
+                self.drop.lost = Some(Instant::now());
+            }
             self.drop.front = active;
         }
     }

@@ -6526,3 +6526,17 @@ status = "fixed"
 # Root cause: a session that asks for its credentials on every connect has no place to remember a password, and the card
 # took "no place" for "not saved". The sign-in data now says which of the two it is (`SignIn::asks`).
 notes = "Test: a_session_that_asks_on_every_connect_isnt_told_to_be_saved."
+
+[[bug]]
+id = "BUG-273"
+title = "Linux (X11): the drop-down terminal opened where the window manager liked, and its key didn't hide it"
+source = "Linux round of 1.0.0-rc.2 (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: pressing a grabbed key takes the focus from the window in front, so the app took its own window for one behind
+# another and brought it forward; and a window manager ignores the place a new window asks for. Now a focus lost within
+# 400 ms counts as in front, and the window is moved once it is mapped (crates/quick-terminal/src/x11.rs).
+notes = "Test: where_a_window_cannot_hide_it_closes_and_the_tabs_stay. Moving the window has no automatic test: by hand on Linux."

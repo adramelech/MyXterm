@@ -360,12 +360,21 @@ fn closes_child(cx: &mut TestAppContext) {
         assert!(first[0].focus_handle(cx).is_focused(window));
     });
     // Open, but behind another program's window: brought forward, not hidden.
-    ws.update(cx, |ws, _| ws.drop.front = false);
+    ws.update(cx, |ws, _| {
+        ws.drop.front = false;
+        ws.drop.lost = Instant::now().checked_sub(KEY_TOOK_IT);
+    });
     desk.press(cx);
     assert_eq!(windows(cx), 2);
 
-    // The shell ends while there is no window: nothing is left of it.
-    ws.update(cx, |ws, _| ws.drop.front = true);
+    // Under X11 the key takes the keyboard from the window before it is told: it was in front, so it closes. The shell
+    // ends while there is no window: nothing is left of it.
+    ws.update(cx, |ws, _| {
+        let win = ws.drop.win.expect("open");
+        ws.drop_active(win, true);
+        ws.drop_active(win, false);
+        assert!(!ws.drop.front);
+    });
     desk.press(cx);
     assert_eq!(windows(cx), 1);
     cx.cx.update(|app| {

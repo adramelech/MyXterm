@@ -6,12 +6,13 @@ use raw_window_handle::RawWindowHandle;
 use std::error::Error;
 use std::sync::Arc;
 use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
 use x11rb::connection::Connection;
 use x11rb::errors::ReplyError;
 use x11rb::protocol::randr::ConnectionExt as _;
 use x11rb::protocol::xproto::{
-    AtomEnum, ClientMessageEvent, ConnectionExt as _, CreateWindowAux, EventMask, GrabMode,
-    ModMask, WindowClass,
+    AtomEnum, ClientMessageEvent, ConfigureWindowAux, ConnectionExt as _, CreateWindowAux,
+    EventMask, GrabMode, MapState, ModMask, WindowClass,
 };
 use x11rb::protocol::{ErrorKind, Event};
 use x11rb::rust_connection::RustConnection;
@@ -176,17 +177,58 @@ fn listen(
     let _ = conn.flush();
 }
 
-/// No [`crate::show`] and [`crate::hide`] here ([`crate::HIDES`]).
-pub(crate) fn handle(_: RawWindowHandle) -> Option<isize> {
-    None
+pub(crate) fn handle(h: RawWindowHandle) -> Option<isize> {
+    match h {
+        RawWindowHandle::Xcb(h) => isize::try_from(h.window.get()).ok(),
+        _ => None,
+    }
 }
 
-pub(crate) fn show(_: isize, _: Rect) {}
+/// Only moves the window: a window manager puts a new one where it likes, a corner or the bottom of the screen. It listens
+/// once it has mapped the window, which is waited for on a thread, at most [`MAPPED_IN`]. The size stays.
+pub(crate) fn show(window: isize, at: Rect) {
+    let Ok(window) = u32::try_from(window) else {
+        return;
+    };
+    // Without the thread the window stays where it is, no more.
+    let _ = std::thread::Builder::new()
+        .name("drop-place".into())
+        .spawn(move || {
+            let _ = place(window, at);
+        });
+}
 
+const MAPPED_IN: Duration = Duration::from_secs(2);
+const LOOK_EVERY: Duration = Duration::from_millis(20);
+
+fn place(window: u32, at: Rect) -> Result<(), Box<dyn Error>> {
+    let (conn, screen) = x11rb::connect(None)?;
+    let root = conn.setup().roots[screen].root;
+    let to = (at.x.round() as i32, at.y.round() as i32);
+    let end = Instant::now() + MAPPED_IN;
+    let mut asked = 0;
+    while Instant::now() < end && asked < 3 {
+        // An error: the window is closed already.
+        if conn.get_window_attributes(window)?.reply()?.map_state == MapState::VIEWABLE {
+            let is = conn.translate_coordinates(window, root, 0, 0)?.reply()?;
+            if (i32::from(is.dst_x), i32::from(is.dst_y)) == to {
+                return Ok(());
+            }
+            let aux = ConfigureWindowAux::new().x(to.0).y(to.1);
+            conn.configure_window(window, &aux)?.check()?;
+            asked += 1;
+            std::thread::sleep(LOOK_EVERY * 4);
+        }
+        std::thread::sleep(LOOK_EVERY);
+    }
+    Ok(())
+}
+
+/// Windows can't be hidden here ([`crate::HIDES`]): the app closes them.
 pub(crate) fn hide(_: isize) {}
 
 pub(crate) fn visible(_: isize) -> bool {
-    false
+    true
 }
 
 pub(crate) fn pointer_area() -> Option<Rect> {
