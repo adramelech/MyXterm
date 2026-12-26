@@ -1526,9 +1526,8 @@ impl Workspace {
         // Hidden desktop tabs draw nothing and ask their server to stop sending (RDP_EMBED_R1 Q4, P-10).
         let (focus, key) = match &tab {
             Tab::Vnc(v) => {
-                if !active {
-                    v.update(cx, |v, cx| v.set_visible(false, window, cx));
-                }
+                // A VNC view starts hidden and dials when it is first shown, PROD aside.
+                v.update(cx, |v, cx| v.set_visible(active, window, cx));
                 (v.focus_handle(cx), v.entity_id().as_u64())
             }
             Tab::Rdp(v) => {
