@@ -1,6 +1,7 @@
 //! The X setup packet of a client, and the check that a server really keeps to its mode.
 
-use crate::{ANSWER_TIME, Cookie};
+use crate::Cookie;
+use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::time::timeout;
 use zeroize::Zeroizing;
@@ -99,8 +100,8 @@ pub fn mode_is_right(mode: Mode, offered: &[impl AsRef<[u8]>]) -> bool {
 }
 
 /// Logs in with the server's cookie, as every later client will, and asks for its extensions. To be done at every start
-/// before the first remote client; `false` (also: no answer in time, nonsense) means end the server.
-pub async fn verify_mode<S>(server: &mut S, cookie: &Cookie, mode: Mode) -> bool
+/// before the first remote client; `false` (also: no answer within `limit`, nonsense) means end the server.
+pub async fn verify_mode<S>(server: &mut S, cookie: &Cookie, mode: Mode, limit: Duration) -> bool
 where
     S: AsyncRead + AsyncWrite + Unpin,
 {
@@ -131,11 +132,7 @@ where
         }
         Some(mode_is_right(mode, &names))
     };
-    timeout(ANSWER_TIME, ask)
-        .await
-        .ok()
-        .flatten()
-        .unwrap_or(false)
+    timeout(limit, ask).await.ok().flatten().unwrap_or(false)
 }
 
 async fn read_some<S: AsyncRead + Unpin>(server: &mut S, n: usize) -> Option<Vec<u8>> {

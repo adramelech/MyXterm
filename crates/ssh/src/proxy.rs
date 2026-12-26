@@ -8,6 +8,7 @@
 
 use crate::timeline::{Place, Reason, Recorder, StepKind};
 use data_encoding::BASE64;
+use myxterm_spawn_lock::SpawnAlone as _;
 use std::fmt;
 use std::net::IpAddr;
 use std::pin::Pin;
@@ -706,7 +707,7 @@ impl ChildStream {
             // myxterm_vault::external::CHILD_ENV_BLANK; this crate has no vault dependency).
             .env_remove("BW_SESSION")
             .kill_on_drop(true);
-        let mut child = cmd.spawn()?;
+        let mut child = cmd.spawn_alone()?;
         let stdin = child
             .stdin
             .take()

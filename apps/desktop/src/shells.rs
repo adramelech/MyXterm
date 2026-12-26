@@ -337,15 +337,18 @@ fn name_twins(found: &mut [Profile]) {
 /// Runs `wsl.exe -l -q` (no window, bounded output) and parses its list.
 #[cfg(windows)]
 fn wsl_distros(wsl: &Path) -> Vec<String> {
+    use myxterm_spawn_lock::SpawnAlone as _;
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     let out = std::process::Command::new(wsl)
         .args(["-l", "-q"])
         .env_remove("BW_SESSION")
         .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null())
         .creation_flags(CREATE_NO_WINDOW)
-        .output();
+        .spawn_alone()
+        .and_then(std::process::Child::wait_with_output);
     match out {
         Ok(o) if o.status.success() && o.stdout.len() <= 64 * 1024 => parse_wsl_list(&o.stdout),
         _ => Vec::new(),

@@ -5,6 +5,7 @@
 //! dialogs (no shell behind them) use GPUI's `secondary` modifier: ⌘ on macOS, Ctrl elsewhere.
 
 use myxterm_l10n::{tr, trn};
+use myxterm_spawn_lock::SpawnAlone as _;
 
 pub const IS_MAC: bool = cfg!(target_os = "macos");
 pub const IS_WINDOWS: bool = cfg!(target_os = "windows");
@@ -719,7 +720,7 @@ pub fn open_in_editor(setting: &str, file: &std::path::Path) -> Result<(), Strin
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
-    match cmd.spawn() {
+    match cmd.spawn_alone() {
         Ok(mut child) => {
             std::thread::spawn(move || {
                 let _ = child.wait();

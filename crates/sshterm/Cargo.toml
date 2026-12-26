@@ -16,6 +16,7 @@ test-cards = []
 test-hooks = []
 
 [dependencies]
+myxterm-spawn-lock = { path = "../spawn-lock" }
 myxterm-ssh = { path = "../ssh" }
 # The Files engine's channel seam (SFTP over the tab's own connection).
 myxterm-files = { path = "../files" }

@@ -11,6 +11,7 @@ use crate::admin_launch;
 use crate::tab_menu::{self, Action, Facts, Row, TabKind};
 use myxterm_elevation::shells::AdminShell;
 use myxterm_l10n::tr;
+use myxterm_spawn_lock::SpawnAlone as _;
 
 /// Issue #360: the administrator rows' state on this copy: `None` hides them (not Windows), `Err` greys them with the
 /// reason (found once per run, see [`admin_launch::current`]).
@@ -28,7 +29,7 @@ fn end_control_master(args: Vec<String>) {
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
-            .spawn();
+            .spawn_alone();
         if let Ok(mut c) = child {
             let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
             while std::time::Instant::now() < deadline {

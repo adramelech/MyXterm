@@ -1,4 +1,4 @@
-//! MyXterm's side of its own X server for Windows (prototype, not connected to the app).
+//! MyXterm's side of its own X server for Windows (experimental, off unless a session asks for it).
 //!
 //! The X server is a separate, caged process that never listens and can open no connection. Every connection is made
 //! here and handed in. One [`Server`] belongs to one SSH connection and one [`Mode`]:
@@ -11,17 +11,27 @@
 //! knows only its own cookie; the server's cookie is another one and never leaves this process and the server.
 //! Everything that comes from the server process (answers, log text, its setup reply) is hostile input: bounded in size
 //! and time, and a server that breaks the rules is ended, never waited for.
+//!
+//! [`Own`] is the server of one connection: started at the first X program, ended with the connection. Starting the
+//! caged process needs Windows calls and belongs to `myxterm-x-launch`, which implements [`Launcher`]. **The cage keeps
+//! a taken-over server from the person's files, registry and network. It does not keep it from copying the screen.**
 
 mod check;
 mod gate;
+mod mark;
+mod own;
 mod pair;
 mod start;
 mod text;
 
 pub use check::{Mode, mode_is_right, verify_mode};
 pub use gate::{Gate, LIVE, PENDING};
+pub use mark::{MARK_UNITS, Mark};
+pub use own::{
+    ASK_TIME, Answer, Launch, Launched, Launcher, Own, Pane, Process, READY_TIME, SERVERS, Sockets,
+};
 pub use pair::checked_pair;
-pub use start::{KEYMAP_MAX, SOCKET_INFO, START_SIZE, start_block};
+pub use start::{EXIT_OTHER_BUILD, KEYMAP_MAX, SERVER_BUILD, SOCKET_INFO, START_SIZE, start_block};
 pub use text::{LOG_TOTAL, LogText};
 
 use std::future::Future;
@@ -46,6 +56,8 @@ pub type Cookie = Zeroizing<[u8; 16]>;
 pub enum HandInError {
     /// The server said no (it is full). It stays usable.
     Refused,
+    /// There is no server: not started, not allowed, or ended. The person was told why.
+    Gone,
     /// No answer, a wrong answer, or the control connection is gone: end the server, start no other one by itself.
     Broken,
 }
@@ -108,6 +120,10 @@ where
         Err(HandInError::Refused) => {
             return refuse(&mut client, "MyXterm: the X server takes no more programs").await;
         }
+        Err(HandInError::Gone) => {
+            refuse(&mut client, "MyXterm: the X server is not running").await;
+            return Outcome::NoServer;
+        }
         Err(HandInError::Broken) => {
             server.end("no usable answer to a new connection");
             return Outcome::NoServer;
@@ -152,10 +168,19 @@ impl<C: AsyncRead + AsyncWrite + Unpin> Control<C> {
     /// Sends the record of a duplicated socket and waits for exactly the byte 1 (taken) or 0 (refused). After anything
     /// else, or a future dropped half-way, the control connection is out of step and stays unusable.
     pub async fn send(&mut self, record: &[u8; SOCKET_INFO]) -> Result<(), HandInError> {
+        self.send_within(record, ANSWER_TIME).await
+    }
+
+    /// As [`Control::send`], for the first record: the server answers it when it is ready.
+    pub(crate) async fn send_within(
+        &mut self,
+        record: &[u8; SOCKET_INFO],
+        limit: Duration,
+    ) -> Result<(), HandInError> {
         if std::mem::replace(&mut self.broken, true) {
             return Err(HandInError::Broken);
         }
-        let answer = timeout(ANSWER_TIME, async {
+        let answer = timeout(limit, async {
             self.stream.write_all(record).await?;
             self.stream.read_u8().await
         })

@@ -1,0 +1,17 @@
+[package]
+name = "myxterm-spawn-lock"
+version = "0.1.0"
+publish = false
+description = "MyXterm: one lock around every start of a program, so that a handle one start has to make inheritable for a moment can't reach another program"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+tokio = ["dep:tokio"]
+
+[dependencies]
+tokio = { version = "1.47", features = ["process"], optional = true }
+
+[lints.rust]
+unsafe_code = "forbid"

@@ -249,6 +249,7 @@ fn exclude_from_backups(root: &Path) {
     {
         let root = root.to_path_buf();
         std::thread::spawn(move || {
+            use myxterm_spawn_lock::SpawnAlone as _;
             use std::process::{Command, Stdio};
             #[cfg(target_os = "macos")]
             let mut cmd = {
@@ -267,7 +268,8 @@ fn exclude_from_backups(root: &Path) {
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
-                .status();
+                .spawn_alone()
+                .and_then(|mut c| c.wait());
         });
     }
     #[cfg(not(any(target_os = "macos", windows)))]

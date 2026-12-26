@@ -286,7 +286,7 @@ async fn mode_check(names: &'static [&'static str], mode: Mode) -> bool {
         far.write_all(&list).await.unwrap();
         let _ = far.read_u8().await;
     });
-    verify_mode(&mut near, &Zeroizing::new(INNER), mode).await
+    verify_mode(&mut near, &Zeroizing::new(INNER), mode, ANSWER_TIME).await
 }
 
 #[tokio::test]
@@ -310,14 +310,19 @@ async fn a_limited_server_must_really_be_limited() {
 fn the_start_block_is_what_the_server_reads() {
     let c = Zeroizing::new(INNER);
     let s = [[5u8; SOCKET_INFO]; 5];
-    let b = start_block(Mode::Limited, &c, &s, b"xkm").unwrap();
+    let m = Mark::new("web01", false);
+    let b = start_block(Mode::Limited, &c, &m, &s, b"xkm").unwrap();
     assert_eq!(b.len(), START_SIZE + 3);
-    assert_eq!(START_SIZE, 3172);
-    assert_eq!(&b[..4], b"MHX2");
+    assert_eq!(START_SIZE, 3304); // sizeof(HandedStart) in the server's handed.c
+    assert_eq!(&b[..4], b"MHX3");
     assert_eq!(b[8..16], [1, 0, 0, 0, 3, 0, 0, 0]);
-    assert_eq!(b[16..32], INNER);
-    assert!(start_block(Mode::Full, &c, &s, b"").is_none());
-    assert!(start_block(Mode::Full, &c, &s, &vec![0; KEYMAP_MAX + 1]).is_none());
+    assert_eq!(b[16..20], SERVER_BUILD.to_le_bytes());
+    assert_eq!(b[20..36], INNER);
+    assert_eq!(b[36..40], [b'w', 0, b'e', 0]);
+    assert_eq!(b[162..164], [0, 0]); // the mark always ends
+    assert_eq!(b[164], 5);
+    assert!(start_block(Mode::Full, &c, &m, &s, b"").is_none());
+    assert!(start_block(Mode::Full, &c, &m, &s, &vec![0; KEYMAP_MAX + 1]).is_none());
 }
 
 #[test]

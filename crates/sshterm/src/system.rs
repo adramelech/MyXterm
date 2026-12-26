@@ -23,6 +23,7 @@
 //! other question came after it (the server may have refused it and moved to another method).
 
 use crate::broker::{Ask, Card, Note, NoteLevel, RememberOffer, Reply, Request, SignIn, Vault};
+use myxterm_spawn_lock::SpawnAlone as _;
 use myxterm_ssh::{Answer, HopLabel, Secret};
 use myxterm_vault::Destination;
 use myxterm_vault::askpass::{self, Accepted, Canceller, Expected, Incoming, Listener};
@@ -108,7 +109,7 @@ fn run_bounded(cmd: &mut std::process::Command, limit: Duration) -> Option<std::
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .spawn()
+        .spawn_alone()
         .ok()?;
     let end = Instant::now() + limit;
     loop {

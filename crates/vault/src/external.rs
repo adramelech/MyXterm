@@ -35,6 +35,7 @@
 //! the caller's thread or a shared pool (F23/F24). The caller gets a [`FetchHandle`], a future that can be cancelled.
 
 use crate::{Error, Result, Secret};
+use myxterm_spawn_lock::SpawnAlone as _;
 use serde::{Deserialize, Serialize};
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
@@ -1512,7 +1513,7 @@ mod runner {
     fn spawn(cmd: &mut Command, kind: ProviderKind) -> Result<Child> {
         let mut tries = 0;
         loop {
-            match cmd.spawn() {
+            match cmd.spawn_alone() {
                 Ok(c) => return Ok(c),
                 // ETXTBSY: the executable was just written (tests, or an updater mid-install); retry briefly.
                 Err(e) if e.raw_os_error() == Some(26) && tries < 5 => {

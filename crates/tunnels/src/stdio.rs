@@ -17,6 +17,7 @@
 pub mod relay;
 
 use crate::{SshVia, ValidationError, err, host_port, valid_host};
+use myxterm_spawn_lock::SpawnAlone as _;
 use std::collections::VecDeque;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -195,7 +196,7 @@ pub fn spawn_stdio(program: &Path, args: &[String]) -> std::io::Result<StdioChil
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         cmd.creation_flags(CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW);
     }
-    let mut child = cmd.spawn()?;
+    let mut child = cmd.spawn_alone()?;
     // Windows: into the job before any relay thread or byte (review VNC-TUNNEL-R2 S5); a ProxyJump child started
     // later is in it too, and closing the guard's handle ends them all.
     #[cfg(windows)]

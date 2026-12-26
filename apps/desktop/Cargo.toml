@@ -24,6 +24,7 @@ update-checker = ["myxterm-update/checker"]
 agents = ["dep:myxterm-mcp", "dep:myxterm-agent-policy", "dep:myxterm-agent-service"]
 
 [dependencies]
+myxterm-spawn-lock = { path = "../../crates/spawn-lock" }
 myxterm-terminal = { path = "../../crates/terminal" }
 myxterm-auto-reconnect = { path = "../../crates/auto-reconnect" }
 # Changed keyboard shortcuts (APP-009): which chords an app may take, conflicts, keys.toml.

@@ -13,6 +13,7 @@
 
 use crate::about;
 use myxterm_l10n::tr;
+use myxterm_spawn_lock::SpawnAlone as _;
 use myxterm_update::boot::{self, Layout, Notice, Start};
 use myxterm_update::decision::{self, Offer, Snooze};
 use myxterm_update::policy::{self, Loaded};
@@ -240,7 +241,7 @@ pub fn relaunch() -> std::io::Result<()> {
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
-        .spawn()
+        .spawn_alone()
         .map(|_| ())
 }
 
@@ -1200,7 +1201,8 @@ pub fn stage(
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
-            .status()
+            .spawn_alone()
+            .and_then(|mut c| c.wait())
             .map_err(|e| e.to_string())?;
         s.success()
             .then_some(())
@@ -1369,7 +1371,7 @@ fn spawn_helper(l: &Layout, data: &Path, task: HelperTask, relaunch: bool) -> st
         .arg("--apply-update")
         .arg(&job_path)
         .stdin(std::process::Stdio::null())
-        .spawn()
+        .spawn_alone()
         .map(|_| ());
     drop(held); // the image is mapped by now; a running image can't be changed
     spawned
@@ -1401,7 +1403,7 @@ fn spawn_msi_helper(
         .arg(target.size.to_string())
         .arg(&exe)
         .stdin(std::process::Stdio::null())
-        .spawn()
+        .spawn_alone()
         .map(|_| ());
     drop(held);
     spawned
