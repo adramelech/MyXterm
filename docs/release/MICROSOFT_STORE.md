@@ -69,7 +69,7 @@ Everything below is the owner's (an account in your name, a submission under you
 > MyXterm is a desktop terminal and remote-access workstation for system and network administrators (open source,
 > Apache-2.0: https://github.com/adramelech/MyXterm). It is a Win32 program: it runs the user's local shells through
 > ConPTY (PowerShell, cmd, WSL), starts the Windows OpenSSH client, opens serial (COM) ports, and runs its own
-> helper processes (RDP, VNC, an X server that it puts into an app container of its own) from its package folder. None of this is possible in an app container, so the app needs full trust.
+> helper processes (RDP, VNC, and an X server, of which it starts a checked copy in an app container of its own). None of this is possible in an app container, so the app needs full trust.
 > It installs no services, drivers or scheduled tasks and writes nothing to the registry.
 
 **unvirtualizedResources** (resubmission after the 2026-12-10 report, policy 10.6.3; answers its four questions)
@@ -216,9 +216,11 @@ the certificate nor the signed copy is uploaded):
    `runFullTrust` and `unvirtualizedResources`, files present, no portable marker.
 2. Through the app execution alias: `--version`; `--paths` (installed mode, the package's full name, `store: yes`,
    config `%APPDATA%\MyXterm`, cache `%LOCALAPPDATA%\MyXterm`, exe inside the package folder).
+   When the package has the X server, also `--self-check --x-server`: it starts in its cage and outside the package's identity,
+   lets a program in and leaves no container behind, not even after a killed MyXterm. If this part fails, the job makes and tests
+   the package again without the server and says so loudly (`X_SERVER.md`).
 3. `--self-check --keep --registry-probe` inside the package: exe is the package's own file; it is a valid OpenSSH
    `ProxyCommand` program; the app relaunches itself (`--version`) and through `--proxy-exec`; the RDP helper starts;
-   when the package has the X server, it starts in its cage, lets a program in and leaves no container behind (`X_SERVER.md`);
    config and cache folders written and read back; a Credential Manager entry stored and read back; `reg.exe` started
    by the app (as a shell in a tab would be) writes `HKCU\Software\MyXtermSelfCheck`.
 4. From outside the package: the test files are in the real `%APPDATA%\MyXterm` and `%LOCALAPPDATA%\MyXterm` and **not**

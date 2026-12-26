@@ -56,7 +56,8 @@ fn cage() -> Arc<Cage> {
         // Without them the paths are not absolute, and the launcher answers that the program isn't there.
         let exe = std::env::current_exe().unwrap_or_default();
         let data = myxterm_paths::config_dir().unwrap_or_default();
-        let cage = Arc::new(Cage::beside(&exe, &data, Box::new(may_start)));
+        let cage = Cage::beside(&exe, &data, Box::new(may_start));
+        let cage = Arc::new(cage.copies_in(myxterm_paths::cache_dir()));
         if cage.owners.is_absolute() {
             let owners = cage.owners.clone();
             let _ = std::thread::Builder::new()
@@ -68,8 +69,8 @@ fn cage() -> Arc<Cage> {
     .clone()
 }
 
-/// For `myxterm --self-check`: the server beside this MyXterm starts in its cage, lets a program in and is gone again.
-/// `None`: there is none beside it. Needs a visible desktop, as remote windows do.
+/// For `myxterm --self-check --x-server`: the server beside this MyXterm starts in its cage, lets a program in and is
+/// gone again. `None`: there is none beside it. Needs a visible desktop, as remote windows do.
 pub fn self_check() -> Option<Result<(), String>> {
     offered(false).then(|| myxterm_x_launch::starts(cage()))
 }

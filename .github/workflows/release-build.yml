@@ -1449,7 +1449,7 @@ jobs:
     name: windows-msix
     needs: sign-windows
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1507,14 +1507,31 @@ jobs:
       - name: .msix (unsigned, for Store upload)
         shell: pwsh
         run: ./scripts/release/msix.ps1 -AppDir $env:MSIX_APP_DIR -Version $env:MSIX_VER -Identity packaging/msix/store-identity.json -Out $env:PKG_MSIX
+      # The two steps that prove the X server don't hold up the release: when one says x=failed, the package is made and
+      # tested again without the server, and the run says so loudly (docs/release/X_SERVER.md). Everything else in them
+      # still fails the job.
       - name: "The package's myxterm.exe starts the X server beside it, or there is none"
+        id: pair
         run: |
           rm -rf msix-content && 7z x -y -omsix-content "$PKG_MSIX" > /dev/null
-          scripts/release/x-server-pair.sh msix-content
+          if scripts/release/x-server-pair.sh msix-content store; then x=ok; else x=failed; fi
+          echo "x=$x" >> "$GITHUB_OUTPUT"
           rm -rf msix-content
       - name: ".msix test-signed copy: install, alias, helpers, X server, data locations, uninstall"
+        id: installed
         shell: powershell
         run: ./scripts/release/msix-test.ps1 -Msix $env:PKG_MSIX -ExpectVersion $env:MYXTERM_VERSION
+      - name: "X server not proven: the Store package is made and tested again without it"
+        if: steps.pair.outputs.x == 'failed' || steps.installed.outputs.x == 'failed'
+        shell: powershell
+        run: |
+          $say = 'The Store package of this run has NO X server, because its check failed. Every other package is unchanged. The user page, the changelog and the news say that the Store version has it: correct them before publishing.'
+          Write-Output "::error title=Store package without the X server::$say"
+          Add-Content -Encoding utf8 $env:GITHUB_STEP_SUMMARY "**$say**"
+          Remove-Item $env:PKG_MSIX
+          ./scripts/release/msix.ps1 -AppDir $env:MSIX_APP_DIR -Version $env:MSIX_VER -Identity packaging/msix/store-identity.json -Out $env:PKG_MSIX -WithoutXServer
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          ./scripts/release/msix-test.ps1 -Msix $env:PKG_MSIX -ExpectVersion $env:MYXTERM_VERSION
       - name: "Upload .msix (Store upload, not a release asset)"
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -27,6 +27,9 @@ outside can check that the file comes from these sources by building it again. T
 Write `no` into `packaging/windows/x-server/in-release`: nothing is built or packed, and MyXterm doesn't offer the option. For the
 day when x.org can't be reached or a new Fedora package breaks the build, so that it holds up no release for any system.
 
+`packaging/windows/x-server/in-store` is the same switch for the Store package alone: with `no` there, the `.zip` and the `.msi`
+have the server and the `.msix` doesn't. It counts only while `in-release` says `yes`.
+
 ## Which file MyXterm starts
 
 The job's file is hashed, and the SHA-256 is compiled into the `myxterm.exe` of the same run. Before every start MyXterm opens the
@@ -41,30 +44,50 @@ To try a server of your own, build MyXterm with `MYXTERM_X_SERVER_SHA256` set to
 ## In the Store package
 
 The same file, byte for byte: packing and installing change nothing in it. `scripts/release/msix.ps1` packs it with its notices
-when `in-release` says `yes` and fails when one is missing. The release job checks the pair in the finished package, installs a
-test-signed copy and starts the server from inside it (`myxterm --self-check`, line `X server`).
+when both switches say `yes` and fails when one is missing. The release job checks the pair in the finished package, installs a
+test-signed copy, starts the server from the packaged app (`myxterm --self-check --x-server`), kills a MyXterm while its server
+runs and sees that the next one cleans up. **When this part fails, the job makes and tests the `.msix` again without the server**, says so as an
+error in the run and in its summary, and holds up no other package. Then correct what the user page, the changelog and
+the news say about the Store version.
+
+**MyXterm starts a copy from outside the package.** Windows takes every program that is started from the package's folder for a
+part of the package, in the cage too, and its services answer by that and not only by file permissions. So the Store version
+copies the server to `%LOCALAPPDATA%\MyXterm\xserver-program\<start of its SHA-256>`, checks the copy before every start as the `.zip` version
+checks its file, holds it open until the server runs, and starts it with the word that it leaves the package
+(`PROC_THREAD_ATTRIBUTE_DESKTOP_APP_POLICY`, breakaway). The launcher asks Windows for the package of the new process before its
+first instruction; any answer but "none" ends it. The price: about 3 MB in the cache folder, which an uninstall leaves there, and an unsigned program outside the package, which Smart App Control, AppLocker or a virus scanner may refuse (not
+tried). Then the tab says that the server can't be started, and there is no weaker way.
 
 Tried on 2026-12-26 on Windows 11 (build 26300) with a package from our manifest, another name and a test certificate:
 
-- **Start**: MyXterm in a package may read and hash the file, make a container and start the server in it. No copy is needed. In
-  `C:\Program Files\WindowsApps` only Windows itself may write; an administrator is refused as well.
-- **What differs**: a packaged program can only make containers *inside its package's own*. Windows then gives the server one
-  capability that nobody asked for, the package's own (`S-1-15-3-` and the package's seven numbers). A container without it,
-  made outside the package, was refused the server's file there. The launcher accepts exactly this one, in a container of the same package, and nothing else.
-- **What that opens**: the package's program folder, for reading. A test program in the same cage could not read or write the
+- **Package identity**: started from the package's folder, the server had it (`GetPackageFullName`, claims `WIN://SYSAPPID`, `WIN://PKG`).
+  None of the policy values changed that there, and claims can't be taken off a token. The copy outside with the breakaway had none, in 2 of 2
+  looks at the running server; the real server got ready 35 of 35 times and passed the lab's test of the marks on windows.
+- **What Windows' services gave a test program in the same cage**, first with the identity and then without: refused both times were the package's
+  settings and state, another way to them by the family name, the person's files through the file broker, PasswordVault, Credential Manager,
+  notifications, the package's protocol and app start, the alias, starting any program, the desktop shell, the task scheduler and WMI. A program
+  outside the cage got nearly all of them. The only difference was that the caged one could ask for its own package's name. For most of
+  these the restricted token already kept COM from working at all, so Windows never came to decide about the identity: that is
+  why the identity goes instead of being called harmless. The clipboard could be opened in the test; it was
+  empty, and the server's job forbids reading and writing it.
+- **What is left of the package**: a packaged program can only make containers *inside its package's own*. Windows gives the server one
+  capability that nobody asked for, the package's own (`S-1-15-3-` and the package's seven numbers). The launcher accepts exactly this one,
+  only when the numbers are those of the package MyXterm itself runs from. By file permissions it opens the package's program folder for reading.
+  A test program could not read or write the
   person's profile, MyXterm's data, the registry or the package's own folders under `%LOCALAPPDATA%\Packages`, and had no
   network, loopback included. With the person's account active in the token those package folders *were* open: the cage depends
   on the restricted token here more than outside a package.
 - **The rest** is as outside: the sockets that MyXterm hands in, the keymap, the marks on windows, no inherited handles, and the
   end of the server with a killed MyXterm.
-- **What is left**: the container is `AC\#!myxterm.x11.…` in the package's folder, and its registry entry is in the package's
-  private registry under `Mappings\<package>\Children`. What a killed MyXterm leaves, the next start of the Store version removes.
-  A MyXterm from the `.msi` or `.zip` can't see it and leaves its owner file in `%APPDATA%\MyXterm\xserver` alone, and the other
-  way round. Uninstalling removes all containers with the package; at most a small owner file stays with the person's data.
+- **What a killed MyXterm leaves**: the container is `AC\#!myxterm.x11.…` in the package's folder, and its registry entry is in the package's
+  private registry under `Mappings\<package>\Children`. The owner file in `%APPDATA%\MyXterm\xserver` holds the container's SID, and the next
+  start of the Store version removes both. A MyXterm from the `.msi` or `.zip` can't see the container and leaves the owner file alone, and the
+  other way round. Uninstalling removes all containers with the package; owner files of killed ones can stay with the person's data.
 
-The server windows were on a stand-in desktop, and the launcher was the lab tool, changed to accept the capability. Not tried yet:
-the packaged app itself with a real session, a real standard account (only a token without administrator rights), and other
-versions of Windows 11.
+The server windows were on a stand-in desktop, the launcher was the lab's tool, changed to accept the capability and to start the copy, and the
+clean-up was tried with a stand-in for MyXterm. The copy lay in `%APPDATA%` and in a test folder.
+**Not tried yet**: this code of the launcher on Windows, the packaged app itself with a real session,
+the release job, a real standard account (only a token without administrator rights), and other versions of Windows 11.
 
 Certification: MyXterm is in the Store with an unsigned `myxterm.exe` and unsigned helpers in the package, which the Store signs
 as a whole, so an unsigned server should make no difference (a guess). Whether Microsoft asks about a program that starts another one in a

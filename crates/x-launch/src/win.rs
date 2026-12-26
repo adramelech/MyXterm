@@ -19,7 +19,7 @@ use std::os::windows::fs::OpenOptionsExt;
 use std::os::windows::io::{AsRawHandle, AsRawSocket, FromRawHandle, OwnedHandle};
 use std::path::Path;
 use std::ptr::{null, null_mut};
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError};
 use std::time::Duration;
 use tokio::sync::oneshot;
 use windows_sys::Win32::Foundation::*;
@@ -28,6 +28,7 @@ use windows_sys::Win32::Security::Authorization::ConvertSidToStringSidW;
 use windows_sys::Win32::Security::Isolation::*;
 use windows_sys::Win32::Security::*;
 use windows_sys::Win32::Storage::FileSystem::*;
+use windows_sys::Win32::Storage::Packaging::Appx::GetPackageFullName;
 use windows_sys::Win32::System::JobObjects::*;
 use windows_sys::Win32::System::Pipes::CreatePipe;
 use windows_sys::Win32::System::Registry::{
@@ -36,6 +37,7 @@ use windows_sys::Win32::System::Registry::{
 use windows_sys::Win32::System::Threading::*;
 use windows_sys::Win32::System::WindowsProgramming::{
     GetComputerNameW, PROCESS_CREATION_CHILD_PROCESS_RESTRICTED,
+    PROCESS_CREATION_DESKTOP_APP_BREAKAWAY_ENABLE_PROCESS_TREE,
 };
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::GetKeyboardLayout;
 use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
@@ -174,16 +176,26 @@ fn who() -> io::Result<String> {
     ))
 }
 
-/// The mark on the stored profile. `None`: there is no such profile. Not to be told: an error, never "none", or the owner
-/// file would go and leave a profile that nobody removes.
-fn profile_tag(name: &str) -> io::Result<Option<String>> {
+/// The SID that the owner file names. Without one (killed between making the container and writing it down) Windows is
+/// asked, which answers inside a package with the package's container of this name.
+fn profile_sid(o: &Owner) -> io::Result<String> {
+    if let Some(s) = &o.sid {
+        return Ok(s.clone());
+    }
     let mut sid: PSID = null_mut();
     // SAFETY: a zero-terminated name; on success `sid` is ours to free.
-    hresult(unsafe { DeriveAppContainerSidFromAppContainerName(wide(name).as_ptr(), &mut sid) })?;
-    let sid = Sid(sid);
+    hresult(unsafe {
+        DeriveAppContainerSidFromAppContainerName(wide(&o.name).as_ptr(), &mut sid)
+    })?;
+    Ok(sid_text(Sid(sid).0)?.to_string_lossy().into_owned())
+}
+
+/// The mark on the stored profile. `None`: there is no such profile. Not to be told: an error, never "none", or the owner
+/// file would go and leave a profile that nobody removes.
+pub(crate) fn profile_tag(o: &Owner) -> io::Result<Option<String>> {
     let key = format!(
         "Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppContainer\\Mappings\\{}",
-        mapping(&sid_text(sid.0)?.to_string_lossy())
+        mapping(&profile_sid(o)?)
     );
     let mut open: HKEY = null_mut();
     // SAFETY: a zero-terminated name; on success `open` is ours to close, and nothing else uses it.
@@ -242,7 +254,7 @@ fn drop_file(f: File) {
 
 /// The container profile of one server with its owner file. Dropped only after the process is gone.
 struct Profile {
-    name: String,
+    owner: Owner,
     sid: Sid,
     file: Option<File>,
     made: bool,
@@ -271,7 +283,7 @@ impl Profile {
             .write_all(o.text().as_bytes())
             .and_then(|()| file.sync_all());
         let mut p = Profile {
-            name: o.name,
+            owner: o,
             sid: Sid(null_mut()),
             file: Some(file),
             made: false,
@@ -280,8 +292,8 @@ impl Profile {
         // SAFETY: zero-terminated strings, no capabilities; on success the SID is ours to free.
         hresult(unsafe {
             CreateAppContainerProfile(
-                wide(&p.name).as_ptr(),
-                wide(&o.tag).as_ptr(),
+                wide(&p.owner.name).as_ptr(),
+                wide(&p.owner.tag).as_ptr(),
                 wide("Runs MyXterm's X server. Removed when it ends.").as_ptr(),
                 null(),
                 0,
@@ -290,6 +302,14 @@ impl Profile {
         })
         .map_err(failed("container"))?;
         p.made = true;
+        let sid = sid_text(p.sid.0).map_err(failed("container"))?;
+        let sid = sid.to_string_lossy().into_owned();
+        if let Some(f) = &mut p.file {
+            f.write_all(format!("{sid}\n").as_bytes())
+                .and_then(|()| f.sync_all())
+                .map_err(failed("owner file"))?;
+        }
+        p.owner.sid = Some(sid);
         Ok(p)
     }
 }
@@ -297,7 +317,7 @@ impl Profile {
 impl Drop for Profile {
     fn drop(&mut self) {
         // A profile that can't be removed now keeps its file, no longer held, for the next sweep.
-        if (!self.made || delete_profile(&self.name).is_ok())
+        if (!self.made || delete_profile(&self.owner.name).is_ok())
             && let Some(f) = self.file.take()
         {
             drop_file(f);
@@ -336,15 +356,20 @@ pub(crate) fn sweep(owners: &Path) -> Swept {
         };
         let mut text = String::new();
         let read = (&f).take(FILE_MAX as u64).read_to_string(&mut text);
-        let on_profile = profile_tag(name);
         let ours = match Owner::read(&file_name, &text) {
-            Some(o) if read.is_ok() && o.who == me => match on_profile {
+            Some(o) if read.is_ok() && o.who == me => match profile_tag(&o) {
                 Ok(None) => true,
                 Ok(Some(tag)) => tag == o.tag && delete_profile(name).is_ok(),
                 Err(_) => false,
             },
             // Killed between making the file and writing it: there was no profile yet.
-            _ => read.is_ok() && text.is_empty() && matches!(on_profile, Ok(None)),
+            _ => {
+                let o = Owner {
+                    name: name.into(),
+                    ..Owner::default()
+                };
+                read.is_ok() && text.is_empty() && matches!(profile_tag(&o), Ok(None))
+            }
         };
         if ours {
             drop_file(f);
@@ -424,11 +449,19 @@ fn seen(process: &OwnedHandle, job: &OwnedHandle, container: &Sid) -> Seen {
             s.container =
                 Some(is[0] as u32 == 1 && !sid.is_null() && EqualSid(sid, container.0) != 0);
         }
+        let mut n = 0;
+        s.packaged = match GetPackageFullName(process.as_raw_handle(), &mut n, null_mut()) {
+            APPMODEL_ERROR_NO_PACKAGE => Some(false),
+            ERROR_INSUFFICIENT_BUFFER => Some(true),
+            _ => None,
+        };
         let name = sid_text(container.0).unwrap_or_default();
+        let family = myxterm_package_identity::current().and_then(|p| p.family_name.as_deref());
         s.capabilities = token_info(&token, TokenCapabilities).map(|b| {
             let own = |g: &&SID_AND_ATTRIBUTES| {
-                sid_text(g.Sid)
-                    .is_ok_and(|c| packages_own(&c.to_string_lossy(), &name.to_string_lossy()))
+                sid_text(g.Sid).is_ok_and(|c| {
+                    packages_own(&c.to_string_lossy(), &name.to_string_lossy(), family)
+                })
             };
             let all = groups(&b);
             (all.len() - all.iter().filter(own).count()) as u32
@@ -663,22 +696,24 @@ fn inheritable(h: &OwnedHandle, on: bool) -> io::Result<()> {
     check(unsafe { SetHandleInformation(h.as_raw_handle(), HANDLE_FLAG_INHERIT, flag) })
 }
 
-/// Creates the process, suspended, in `job`. `stdin` and `log` are the only handles of ours it gets.
+/// Creates the process from the program in `folder`, suspended, in `job`. `stdin` and `log` are the only handles of ours it
+/// gets.
 fn create(
     cage: &Cage,
+    folder: &Path,
     profile: &Profile,
     job: OwnedHandle,
     stdin: &Arc<OwnedHandle>,
     log: &Arc<OwnedHandle>,
 ) -> Result<(Proc, OwnedHandle), String> {
     let token = restricted_token().map_err(failed("token"))?;
-    let program = cage.folder.join(PROGRAM);
+    let program = folder.join(PROGRAM);
     let application = wide(&program);
     let mut quoted = OsString::from("\"");
     quoted.push(&program);
     quoted.push("\"");
     let mut command = wide(quoted);
-    let folder = wide(&cage.folder);
+    let folder = wide(folder);
     let env = environment();
     let mut desktop = cage.desktop.as_ref().map(wide);
 
@@ -692,7 +727,9 @@ fn create(
     };
     // Born in the job: there is no moment in which the end of MyXterm would leave it behind.
     let jobs: [HANDLE; 1] = [job.as_raw_handle()];
-    let mut a = Attributes::new(5).map_err(failed("attributes"))?;
+    // Takes the process out of the app package, for a program outside its folder only; what came of it is read back.
+    let leave = PROCESS_CREATION_DESKTOP_APP_BREAKAWAY_ENABLE_PROCESS_TREE;
+    let mut a = Attributes::new(6).map_err(failed("attributes"))?;
     // SAFETY: each value has the type its attribute wants and lives until the end of this function.
     unsafe {
         a.set(PROC_THREAD_ATTRIBUTE_HANDLE_LIST, &handles)
@@ -700,6 +737,10 @@ fn create(
             .and_then(|()| a.set(PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY, &MITIGATIONS))
             .and_then(|()| a.set(PROC_THREAD_ATTRIBUTE_CHILD_PROCESS_POLICY, &no_children))
             .and_then(|()| a.set(PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES, &container))
+            .and_then(|()| match myxterm_package_identity::is_packaged() {
+                true => a.set(PROC_THREAD_ATTRIBUTE_DESKTOP_APP_POLICY, &leave),
+                false => Ok(()),
+            })
             .map_err(failed("attributes"))?;
     }
     // SAFETY: plain C structures for which zero is a valid value.
@@ -766,19 +807,20 @@ fn create(
     Ok((p, thread))
 }
 
-pub(crate) fn launch(cage: &Cage, l: &Launch) -> Result<Launched, String> {
+pub(crate) fn launch(cage: &Cage, folder: &Path, l: &Launch) -> Result<Launched, String> {
     let keymap: &[u8] = match &cage.keymap {
         Some(k) => k,
         None => keymap(),
     };
     let profile = Profile::new(&cage.owners)?;
+    *cage.last.lock().unwrap_or_else(PoisonError::into_inner) = Some(profile.owner.clone());
     let job = make_job().map_err(failed("job"))?;
     // The whole block has to fit into the pipe: the server looks for it at its first instruction and refuses to run
     // without it, so it is written before.
     let (stdin, to_server) = pipe(START_SIZE + KEYMAP_MAX + 4096).map_err(failed("pipe"))?;
     let (log, log_in) = pipe(65536).map_err(failed("pipe"))?;
     let (stdin, log_in) = (Arc::new(stdin), Arc::new(log_in));
-    let (p, thread) = create(cage, &profile, job, &stdin, &log_in)?;
+    let (p, thread) = create(cage, folder, &profile, job, &stdin, &log_in)?;
     drop((stdin, log_in));
 
     let s = &l.sockets;
