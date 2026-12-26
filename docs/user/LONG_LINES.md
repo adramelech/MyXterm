@@ -39,4 +39,4 @@ Typing brings the cursor back into sight, also in a command that is longer than 
 - One line of more than 256 rows of the terminal (about 20,000 characters at 80 columns) is shown in pieces. Copying it with
   a triple click still gives the whole line.
 
-Not tried by hand yet on Windows and Linux.
+Tried on Windows 11, not yet on Linux.

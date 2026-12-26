@@ -67,4 +67,4 @@ Press the key: the bar over the terminal says why.
 The grey text is drawn over the terminal and is not part of it: copying, searching, session logs and saved output never
 contain it. Screen readers don't read it either; use the list.
 
-Not verified by hand yet on macOS, Windows or Linux.
+Tried on Windows 11 with bash on a Linux server. Not verified yet: zsh, and MyXterm on macOS or Linux.

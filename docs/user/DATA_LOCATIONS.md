@@ -162,5 +162,5 @@ delete `MyXterm.portable` to go back to `~/Library/Application Support/MyXterm`)
   with the banner, as on the other systems.
 - An update replaces `MyXterm.app` only; `MyXterm.portable` and `MyXterm Data` stay.
 
-Not checked by hand yet: a signed and notarized `MyXterm.app` in portable mode on a real Mac, on a USB stick, and
-from the mounted `.dmg`. The rules above are covered by unit tests.
+The signed and notarized `MyXterm.app` of 0.1.5 was started in portable mode on a real Mac. Not checked yet: on a USB stick,
+and from the mounted `.dmg`. The rules above are covered by unit tests.

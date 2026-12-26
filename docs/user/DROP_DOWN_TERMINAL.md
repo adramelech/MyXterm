@@ -28,7 +28,7 @@ such key. MyXterm holds the key only while the setting is on and gives it back w
 | System | Key | Hidden window |
 |---|---|---|
 | macOS | Works, needs no permission. | The window is hidden and keeps its content. The program you were in stays in front and gets the keyboard back. |
-| Windows | Built, not verified by hand. | As on macOS. |
+| Windows | Tried on Windows 11 with one screen. | As on macOS. |
 | Linux, X11 | Built, not verified by hand. | The window is closed and opened again, its tabs run on in between. The window manager decides whether it stays above others; if it is behind another window, the key brings it forward. |
 | Linux, Wayland | Not possible for a program. See below. Not verified by hand. | As with X11, and the desktop decides where the window opens. |
 

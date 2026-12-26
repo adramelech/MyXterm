@@ -49,4 +49,4 @@ temporary folder on this computer and its path is typed. MyXterm doesn't delete 
 At most 50 files or folders at once (the Files panel takes any number). A picture may have 40 megapixels and 64 MB.
 When the clipboard holds text and a picture, the text is pasted; when it holds files, the files win.
 
-Not verified yet by hand: pasting from real applications on Windows and Linux.
+Tried on Windows 11 with a picture and a file on the clipboard. Not verified yet: files copied in Explorer itself, and Linux.

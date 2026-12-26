@@ -35,4 +35,4 @@ guessing:
 A paste into a program that marks pasted text goes in as one block, so only the pauses count there. The paste ends when
 the connection is lost or the tab is closed. Nothing of it is sent after a reconnect.
 
-Tested with simulated devices only, not yet with a real console.
+Tested with simulated devices and tried over SSH on Windows 11, not yet with a real console.

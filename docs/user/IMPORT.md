@@ -23,7 +23,8 @@ Not imported: Remote Desktop Manager (its export format is not published) and Ro
 published format; its JSON format is for importing into Royal TS only).
 
 The importers were written from each program's published source code or documentation and tried with files made for
-the tests, **not with files written by the programs themselves**. Termius publishes no list of its CSV columns.
+the tests, **not with files written by the programs themselves**, except
+one from Remote Desktop Connection Manager 3.23. Termius publishes no list of its CSV columns.
 
 ## A plain list of hosts
 

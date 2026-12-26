@@ -104,9 +104,9 @@ don't need, or format them with NTFS.
   when they don't run by themselves. Nothing else in MyXterm can be switched off this
   way.
 
-Not verified yet: nobody has used it by hand on a visible Windows desktop, and only the server program itself was tested
-on Windows 10, not MyXterm together with it. It is also not tested whether a remote program can read what is typed in
-the windows of other programs on this computer. Sound, the clipboard, 3D (OpenGL) and other keyboard layouts than US, UK,
+Tried on 26 December 2026 on Windows 11 and Windows 10 (1809), from the `.zip`, with xterm, xeyes and xclock of one Linux
+server. A test program locked up in the same way as the X server saw none of the keys typed in another program on
+Windows 11. Not tried yet: larger programs, several screens, and the copy that the `.msi` installs. Sound, the clipboard, 3D (OpenGL) and other keyboard layouts than US, UK,
 German and French are not there.
 
 ## Untrusted or trusted
@@ -134,6 +134,6 @@ Tested end to end on Linux in CI: both engines against a real OpenSSH server and
 trusted (untrusted clients can't see the XTEST extension there; trusted ones can).
 
 Not verified yet: XQuartz, VcXsrv, X410, WSLg and Linux desktop X servers by hand; whether each of them enforces the
-SECURITY extension for untrusted clients; macOS and Windows as the client; the system OpenSSH engine on Windows. An X
+SECURITY extension for untrusted clients; macOS as the client, and Windows as the client with one of these X servers; the system OpenSSH engine on Windows. An X
 server that resets when its last program exits (a bare `Xvfb` or `Xephyr` without `-noreset`) forgets untrusted
 cookies; desktop X servers don't do that.
