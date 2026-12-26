@@ -1,0 +1,55 @@
+name: store-admin
+on:
+  push:
+    branches: [test/store-admin]
+permissions:
+  contents: read
+  actions: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  try:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Packages of the test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: "51972710561"
+          TAG: v1.0.0-rc.8
+        run: |
+          mkdir -p dist notices
+          id() { gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" -q ".artifacts[]|select(.name==\"$1\")|.id"; }
+          get() { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$(id "$1")/zip" > "$2"; }
+          get "unsigned-myxterm-windows-x86_64-$TAG.zip" dist/app.zip
+          get "unsigned-myxterm-windows-x86_64-$TAG-admin-shell.exe" dist/admin.bin
+          get third-party-notices dist/notices.zip
+          7z x -y -onotices dist/notices.zip > /dev/null
+          7z x -y -o"$(cygpath -w "$RUNNER_TEMP/zip")" dist/app.zip > /dev/null
+          app="$RUNNER_TEMP/zip/myxterm-windows-x86_64-$TAG"
+          if [ ! -d "$app" ]; then inner=$(find "$RUNNER_TEMP/zip" -name '*.zip' | head -1); 7z x -y -o"$(cygpath -w "$RUNNER_TEMP/zip")" "$inner" > /dev/null; fi
+          cp "$(find notices -name THIRD_PARTY_LICENSES.md | head -1)" "$app/THIRD_PARTY_LICENSES.md"
+          if [ "$(head -c 2 dist/admin.bin)" = PK ]; then mkdir a; 7z x -y -oa dist/admin.bin > /dev/null; cp "$(find a -name '*.exe' | head -1)" "$app/myxterm-admin-shell.exe"; else cp dist/admin.bin "$app/myxterm-admin-shell.exe"; fi
+          ls -l "$app"; "$app/myxterm-admin-shell.exe" cmd & sleep 3; taskkill //F //IM myxterm-admin-shell.exe || true
+          { echo "MSIX_APP_DIR=$(cygpath -w "$app")"; echo "MSIX_VER=$(python scripts/release/msix_version.py "$TAG")"; } >> "$GITHUB_ENV"
+      - name: .msix with the administrator window
+        shell: pwsh
+        run: ./scripts/release/msix.ps1 -AppDir $env:MSIX_APP_DIR -Version $env:MSIX_VER -Identity packaging/msix/store-identity.json -Out store.msix
+      - name: Install, look, start
+        shell: powershell
+        run: ./scripts/release/try-admin.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: seen
+          path: seen
+          retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-store-try
+          path: store.msix
+          retention-days: 3

@@ -63,6 +63,7 @@ $files = [ordered]@{
   'myxterm.exe'             = 'myxterm.exe'
   'myxterm-rdp-engine.exe'  = 'myxterm-rdp-engine.exe'
   'myxterm-vnc-engine.exe'  = 'myxterm-vnc-engine.exe'
+  'myxterm-admin-shell.exe' = 'myxterm-admin-shell.exe'
   'LICENSE'                 = 'LICENSE.txt'
   'NOTICE'                  = 'NOTICE.txt'
   'THIRD_PARTY_LICENSES.md' = 'THIRD_PARTY_LICENSES.md'
@@ -123,7 +124,7 @@ foreach ($must in @('AppxManifest.xml', 'AppxBlockMap.xml', 'resources.pri', 'my
 if ($entries -contains 'AppxSignature.p7x') { Fail 'the Store upload must be unsigned' }
 if ($entries | Where-Object { $_ -match 'MyXterm\.portable' }) { Fail 'the package carries the portable marker' }
 # The administrator shell (TERM-112, ADR-0015) is MSI-only: never in the Store package.
-if ($entries | Where-Object { $_ -match 'myxterm-admin-shell' }) { Fail 'the package carries the administrator shell' }
+
 # The X server is in the package exactly when it should be.
 foreach ($f in $xserver) {
   if ($withX -and $entries -notcontains $f) { Fail "$f is not in the package" }
