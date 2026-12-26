@@ -67,7 +67,21 @@ const PICTURES: &[(&str, Prepare)] = &[
         let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
         ws.activate(i, w, cx);
     }),
+    ("saved-searches", |ws, _, cx| {
+        for f in [
+            "env:prod kind:ssh",
+            "folder:\"Demo hosts\" -env:lab",
+            "is:favorite",
+            "kind:rdp",
+        ] {
+            ws.set_filter(f.into(), cx);
+            ws.toggle_saved_search(cx);
+        }
+        ws.set_filter("env:prod kind:ssh".into(), cx)
+    }),
     ("notices", |ws, w, cx| {
+        ws.set_filter(String::new(), cx);
+        ws.saved_searches.clear();
         for i in 0..5 {
             ws.push_toast(
                 format!("Session host{i}.example.net saved in Lab / Racks"),

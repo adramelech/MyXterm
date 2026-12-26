@@ -3634,6 +3634,11 @@ tgt_few = "Виконати команду на {n} хостах…"
 tgt_many = "Виконати команду на {n} хостах…"
 draft = "machine"
 
+[msg.23b54f269a88da40]
+src = "Keep this search"
+tgt = "Зберегти цей пошук"
+draft = "machine"
+
 [msg.23bb3b91576f897b]
 src = "Your administrator turned stored one-time codes off."
 tgt = "Адміністратор вимкнув збережені одноразові коди."
@@ -7709,6 +7714,11 @@ src = "on: MyXterm can't read its TLS record or trusted certificates (see below)
 tgt = "увімкнено: MyXterm не може прочитати свій запис TLS або довірені сертифікати (див. нижче)"
 draft = "machine"
 
+[msg.4b9a0f75ea1da602]
+src = "Words, or env:prod, kind:rdp, folder:lab, -word. More in Help: Find sessions."
+tgt = "Слова або env:prod, kind:rdp, folder:lab, -слово. Докладніше в довідці: Find sessions."
+draft = "machine"
+
 [msg.4ba12883ab04aff8]
 src = "What you typed right after sudo's question was not sent to the terminal: it could be part of a password. Stop typing for a second, then the terminal takes it again."
 tgt = "Те, що ви набрали одразу після запитання sudo, не надіслано в термінал: це могла бути частина пароля. Не друкуйте одну секунду, і термінал знову прийматиме введення."
@@ -8393,6 +8403,11 @@ draft = "machine"
 [msg.52ec202074edcae6]
 src = "Open this web address?"
 tgt = "Відкрити цю вебадресу?"
+draft = "machine"
+
+[msg.52ec7faabf521549]
+src = "Remove from the saved searches"
+tgt = "Прибрати зі збережених пошуків"
 draft = "machine"
 
 [msg.52ed1e92d2edbf54]
@@ -12417,6 +12432,11 @@ draft = "machine"
 [msg.7b34e5330e7f8efe]
 src = "couldn't watch {client}: {e}"
 tgt = "не вдалося стежити за {client}: {e}"
+draft = "machine"
+
+[msg.7b4462653228e05f]
+src = "The list of saved searches is full. Remove one first."
+tgt = "Список збережених пошуків заповнений. Спочатку приберіть один."
 draft = "machine"
 
 [msg.7b546ab46957ec36]

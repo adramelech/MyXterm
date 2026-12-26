@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Find sessions by field, and keep a search (SESS-113)**: `env:prod kind:ssh -folder:old` in the search field of the session list and the Hosts page; the star in the field keeps a search as a button that is always up to date. See `docs/user/FIND_SESSIONS.md`.
 - **Notifications (APP-005)**: a list of what the program said in this run, for a message that went away before you read it. Its button appears in the status bar once there is something in it and counts new problems; also in the Help menu. Kept in memory only.
 - **Offline mode (APP-011)**, in Settings > Security: MyXterm connects to nothing by itself (no update checks or downloads), its own web links copy the address, and the status bar says OFFLINE. Your own connections work as always.
 - **Where is my data? (APP-011)**, in the Help menu: every file and folder MyXterm keeps, with its real place and size on this computer, where passwords are, and what leaves the computer.

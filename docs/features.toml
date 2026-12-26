@@ -3072,10 +3072,16 @@ id = "SESS-113"
 name = "Saved searches / smart folders (tag, environment, kind, text, health) in the sidebar and the box"
 area = "sessions"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "none"
 source = "iTerm2 taggable searchable profiles (iterm2.com/features.html); owner request 'how connections are organized'"
+acceptance = '''
+Built 2026-12-26: the session filter takes `field:value`, quotes and `-` (`crates/sessions/src/query.rs`), the star keeps a
+search as a button below the field (`apps/desktop/src/saved_search.rs`, docs/user/FIND_SESSIONS.md); unit and window tests
+on macOS. Open: by health (the host check's result), in the command box, tags, not tried by hand.
+'''
+
 
 [[feature]]
 id = "SESS-114"

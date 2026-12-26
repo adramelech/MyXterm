@@ -121,6 +121,8 @@ mod containers_view;
 mod ftp_open;
 #[path = "notices.rs"]
 pub(crate) mod notices;
+#[path = "saved_search.rs"]
+mod saved_search;
 #[path = "tmux_view.rs"]
 mod tmux_view;
 #[path = "toasts.rs"]
@@ -1164,6 +1166,7 @@ pub struct Workspace {
     filter_focus: FocusHandle,
     home_focus: FocusHandle,
     /// The two host search fields (sidebar, Hosts page) edit one filter, `filter` (R2 #12).
+    saved_searches: Vec<String>,
     side_filter: Entity<TextInput>,
     home_filter: Entity<TextInput>,
     selected: Option<String>,
@@ -1685,6 +1688,7 @@ impl Workspace {
             filter: String::new(),
             filter_focus: side_filter.focus_handle(cx),
             home_focus: home_filter.focus_handle(cx),
+            saved_searches: saved_search::checked(&settings.saved_searches),
             side_filter: side_filter.clone(),
             home_filter: home_filter.clone(),
             selected: None,
@@ -6654,7 +6658,16 @@ impl Workspace {
                         } else {
                             color::SEPARATOR_STRONG
                         }))
-                        .child(icon("search", 16.0, color::TEXT_TERTIARY))
+                        .child(
+                            div()
+                                .id("filter-hint")
+                                .flex_none()
+                                .tooltip(crate::files_panel::tip(
+                                    tr!("Words, or env:prod, kind:rdp, folder:lab, -word. More in Help: Find sessions."),
+                                    &[],
+                                ))
+                                .child(icon("search", 16.0, color::TEXT_TERTIARY)),
+                        )
                         .child(
                             div()
                                 .flex_1()
@@ -6662,6 +6675,7 @@ impl Workspace {
                                 .h_full()
                                 .child(self.side_filter.clone()),
                         )
+                        .children(self.save_search_button(cx))
                         .when(has_filter, |d| {
                             d.child(
                                 div()
@@ -6681,6 +6695,7 @@ impl Workspace {
                         }),
                 ),
             )
+            .children(self.saved_search_chips(cx))
             .child(list)
             .children(self.tree_shift_bar(window, cx))
             .children(self.history_panel(window, cx))
@@ -10612,6 +10627,7 @@ impl Workspace {
             home_recent: self.home_recent,
             logging: self.log_settings.clone(),
             collapsed_folders: self.tree.collapsed_for_settings(),
+            saved_searches: self.saved_searches.clone(),
             lock_arrangement: self.tree.locked,
             show_ssh_config: self.tree.show_ssh_config,
             rdp_client: self.rdp_client,

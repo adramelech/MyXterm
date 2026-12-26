@@ -3634,6 +3634,11 @@ tgt_many = "Ejecutar comando en {n} hosts…"
 tgt_other = "Ejecutar comando en {n} hosts…"
 draft = "machine"
 
+[msg.23b54f269a88da40]
+src = "Keep this search"
+tgt = "Guardar esta búsqueda"
+draft = "machine"
+
 [msg.23bb3b91576f897b]
 src = "Your administrator turned stored one-time codes off."
 tgt = "Su administrador ha desactivado los códigos de un solo uso guardados."
@@ -7709,6 +7714,11 @@ src = "on: MyXterm can't read its TLS record or trusted certificates (see below)
 tgt = "activado: MyXterm no puede leer su registro TLS ni los certificados de confianza (véase abajo)"
 draft = "machine"
 
+[msg.4b9a0f75ea1da602]
+src = "Words, or env:prod, kind:rdp, folder:lab, -word. More in Help: Find sessions."
+tgt = "Palabras, o env:prod, kind:rdp, folder:lab, -palabra. Más en la ayuda: Find sessions."
+draft = "machine"
+
 [msg.4ba12883ab04aff8]
 src = "What you typed right after sudo's question was not sent to the terminal: it could be part of a password. Stop typing for a second, then the terminal takes it again."
 tgt = "Lo que escribió justo después de la pregunta de sudo no se envió al terminal: podría ser parte de una contraseña. Deje de escribir un segundo y el terminal volverá a aceptarlo."
@@ -8393,6 +8403,11 @@ draft = "machine"
 [msg.52ec202074edcae6]
 src = "Open this web address?"
 tgt = "¿Abrir esta dirección web?"
+draft = "machine"
+
+[msg.52ec7faabf521549]
+src = "Remove from the saved searches"
+tgt = "Quitar de las búsquedas guardadas"
 draft = "machine"
 
 [msg.52ed1e92d2edbf54]
@@ -12417,6 +12432,11 @@ draft = "machine"
 [msg.7b34e5330e7f8efe]
 src = "couldn't watch {client}: {e}"
 tgt = "no se pudo vigilar {client}: {e}"
+draft = "machine"
+
+[msg.7b4462653228e05f]
+src = "The list of saved searches is full. Remove one first."
+tgt = "La lista de búsquedas guardadas está llena. Quite una primero."
 draft = "machine"
 
 [msg.7b546ab46957ec36]

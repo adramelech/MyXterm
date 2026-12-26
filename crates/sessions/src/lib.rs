@@ -25,6 +25,7 @@ pub mod moba_saved;
 pub mod mobaxterm;
 pub mod mremoteng;
 pub mod putty;
+pub mod query;
 pub mod rdp_file;
 pub mod remmina;
 pub mod removed;
@@ -1463,35 +1464,17 @@ impl Entry {
         s
     }
 
-    /// Case-insensitive match against name, host, user, folder and environment (the sidebar filter).
-    pub fn matches(&self, query: &str) -> bool {
-        let q = query.trim().to_lowercase();
-        if q.is_empty() {
-            return true;
-        }
-        search_text_matches(&self.search_text(), &q)
+    /// Whether the session fits a filter ([`query`]): words of its name, host, user, folder and environment, and
+    /// `field:value`, in any case.
+    pub fn matches(&self, filter: &str) -> bool {
+        query::Query::parse(filter).fits(&self.search_text())
     }
 
-    /// The lower-cased text [`Entry::matches`] searches. A list that filters many entries per keystroke keeps
-    /// this per entry and calls [`search_text_matches`], instead of building it again for every entry.
+    /// The text [`query::Query::fits`] searches. A list that filters many entries per keystroke keeps this per entry
+    /// instead of building it again.
     pub fn search_text(&self) -> String {
-        format!(
-            "{} {} {} {} {} {}",
-            self.name,
-            self.host,
-            self.serial.port,
-            self.user.as_deref().unwrap_or(""),
-            self.folder.join("/"),
-            self.environment.as_deref().unwrap_or("")
-        )
-        .to_lowercase()
+        query::search_text(self)
     }
-}
-
-/// Whether every word of `query` occurs in `search_text` (from [`Entry::search_text`]). `query` is already
-/// trimmed and lower-cased; an empty one matches everything.
-pub fn search_text_matches(search_text: &str, query: &str) -> bool {
-    query.split_whitespace().all(|w| search_text.contains(w))
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]

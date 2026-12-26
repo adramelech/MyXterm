@@ -8,6 +8,7 @@ use crate::session_tree::{self as st, Group, Index, Key, Row};
 use gpui::{ScrollStrategy, UniformListScrollHandle};
 use myxterm_l10n::{tr, trn};
 use myxterm_sessions::Op;
+use myxterm_sessions::query::{LOCAL_SHELL, Query};
 use std::collections::HashSet;
 
 /// "Open all" never opens more than this at once.
@@ -304,7 +305,8 @@ impl Workspace {
         let local = f.is_empty()
             || "local terminal".contains(&f) // l10n: not-ui search word (English always matches)
             || tr!(ctx = "session tree search word", "local terminal").contains(&f)
-            || shell_name().contains(&f);
+            || shell_name().contains(&f)
+            || Query::parse(&f).fits(LOCAL_SHELL);
         let new_in = match self.tree.edit.as_ref().map(|e| &e.target) {
             Some(EditTarget::NewFolder(p)) => Some(p.clone()),
             _ => None,

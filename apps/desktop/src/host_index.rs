@@ -10,7 +10,7 @@
 //!
 //! Pure data: no GPUI, so the 10k-session benchmark (`benchmarks/host-index`) compiles this file as is.
 
-use myxterm_sessions::{Entry, search_text_matches};
+use myxterm_sessions::{Entry, query::Query};
 
 /// (store revision, imported generation): equal keys mean the same hosts.
 pub type HostsKey = (u64, u64);
@@ -58,7 +58,7 @@ impl HomeOrder {
             self.key = Some(key);
         }
         if rebuilt || self.filter.as_deref() != Some(filter) {
-            let q = filter.to_lowercase();
+            let q = Query::parse(filter);
             self.saved.clear();
             self.imported.clear();
             if q.is_empty() {
@@ -66,14 +66,10 @@ impl HomeOrder {
                 self.imported.extend(0..imported.len() as u32);
             } else {
                 let text = &self.saved_text;
-                self.saved.extend(
-                    self.sorted
-                        .iter()
-                        .filter(|&&i| search_text_matches(&text[i as usize], &q)),
-                );
+                self.saved
+                    .extend(self.sorted.iter().filter(|&&i| q.fits(&text[i as usize])));
                 self.imported.extend(
-                    (0..imported.len() as u32)
-                        .filter(|&i| search_text_matches(&self.imported_text[i as usize], &q)),
+                    (0..imported.len() as u32).filter(|&i| q.fits(&self.imported_text[i as usize])),
                 );
             }
             self.filter = Some(filter.to_string());

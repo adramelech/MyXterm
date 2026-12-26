@@ -3549,6 +3549,11 @@ src_one = "Run command on {n} hosts…"
 src_other = "Run command on {n} hosts…"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.23b54f269a88da40]
+kind = "plain"
+src = "Keep this search"
+files = ["apps/desktop/src/saved_search.rs"]
+
 [msg.23bb3b91576f897b]
 kind = "plain"
 src = "Your administrator turned stored one-time codes off."
@@ -7547,6 +7552,11 @@ kind = "plain"
 src = "on: MyXterm can't read its TLS record or trusted certificates (see below)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.4b9a0f75ea1da602]
+kind = "plain"
+src = "Words, or env:prod, kind:rdp, folder:lab, -word. More in Help: Find sessions."
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.4ba12883ab04aff8]
 kind = "plain"
 src = "What you typed right after sudo's question was not sent to the terminal: it could be part of a password. Stop typing for a second, then the terminal takes it again."
@@ -8222,6 +8232,11 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "safety"
 src = "Open this web address?"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.52ec7faabf521549]
+kind = "plain"
+src = "Remove from the saved searches"
+files = ["apps/desktop/src/saved_search.rs"]
 
 [msg.52ed1e92d2edbf54]
 kind = "plain"
@@ -12171,6 +12186,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "plain"
 src = "couldn't watch {client}: {e}"
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.7b4462653228e05f]
+kind = "plain"
+src = "The list of saved searches is full. Remove one first."
+files = ["apps/desktop/src/saved_search.rs"]
 
 [msg.7b546ab46957ec36]
 kind = "plain"

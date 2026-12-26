@@ -8,7 +8,7 @@
 //!
 //! Pure data: no GPUI, so the 10k-session benchmark (`benchmarks/tree-index`) compiles this file as is.
 
-use myxterm_sessions::{Entry, Kind};
+use myxterm_sessions::{Entry, Kind, query::Query};
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
@@ -48,20 +48,6 @@ pub fn natural_cmp(a: &str, b: &str) -> Ordering {
             }
         }
     }
-}
-
-/// The lower-cased text the filter searches (same fields as `Entry::matches`).
-pub fn haystack(e: &Entry) -> String {
-    format!(
-        "{} {} {} {} {} {}",
-        e.name,
-        e.host,
-        e.serial.port,
-        e.user.as_deref().unwrap_or(""),
-        e.folder.join("/"),
-        e.environment.as_deref().unwrap_or("")
-    )
-    .to_lowercase()
 }
 
 fn is_prod(e: &Entry) -> bool {
@@ -120,8 +106,8 @@ impl Index {
     /// `folders` is the store's folder set (explicit records ∪ every prefix of every entry's path).
     pub fn build(entries: &[Entry], folders: &[Vec<String>], imported: &[Entry]) -> Index {
         let mut ix = Index {
-            hay: entries.iter().map(haystack).collect(),
-            imported_hay: imported.iter().map(haystack).collect(),
+            hay: entries.iter().map(Entry::search_text).collect(),
+            imported_hay: imported.iter().map(Entry::search_text).collect(),
             ..Index::default()
         };
         // `folders` is sorted, so a parent always comes before its children.
@@ -372,30 +358,17 @@ pub struct ViewOpts<'a> {
     pub ssh_config: bool,
 }
 
-fn words(filter: &str) -> Vec<String> {
-    filter
-        .trim()
-        .to_lowercase()
-        .split_whitespace()
-        .map(str::to_string)
-        .collect()
-}
-
-fn hit(hay: &str, words: &[String]) -> bool {
-    words.iter().all(|w| hay.contains(w.as_str()))
-}
-
 /// The visible rows: Local (the default shell, then saved local shells), Favorites, Saved (the folder tree),
 /// `~/.ssh/config`.
 ///
 /// While filtering, matching sessions show under their ancestor folders, every folder on the way is expanded for
 /// the duration of the filter (the saved collapse state is untouched), and folders without a match are hidden.
 pub fn rows(ix: &Index, o: &ViewOpts<'_>) -> Vec<Row> {
-    let w = words(o.filter);
-    let filtering = !w.is_empty();
+    let q = Query::parse(o.filter);
+    let filtering = !q.is_empty();
     let mut out = Vec::with_capacity(ix.hay.len() + ix.local.len() + ix.folders.len() + 8);
     let matched: Vec<bool> = if filtering {
-        ix.hay.iter().map(|h| hit(h, &w)).collect()
+        ix.hay.iter().map(|h| q.fits(h)).collect()
     } else {
         Vec::new()
     };
@@ -507,7 +480,7 @@ pub fn rows(ix: &Index, o: &ViewOpts<'_>) -> Vec<Row> {
         .imported
         .iter()
         .copied()
-        .filter(|e| !filtering || hit(&ix.imported_hay[*e as usize], &w))
+        .filter(|e| !filtering || q.fits(&ix.imported_hay[*e as usize]))
         .collect();
     if o.ssh_config && !imported.is_empty() {
         out.push(Row::Group(Group::SshConfig, imported.len() as u32));
