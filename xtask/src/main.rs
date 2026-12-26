@@ -24,6 +24,8 @@ Commands:
   bundle-macos      Build target/release/MyXterm.app (shipping build: fat LTO, slow, unsigned)
   bundle-macos --fast
                     Build target/fast/MyXterm.app (everyday build: seconds after a change)
+  bundle-mas        Build target/mas/release/MyXterm.app: the Mac App Store edition (then scripts/release/macos-mas.sh)
+  bundle-mas --fast
   run               bundle-macos --fast, then open the app
   ssh-fixtures keys|up|down|status
                     Manage the test-only SSH servers in test-infrastructure/ssh (needs ssh-keygen + docker)
@@ -62,6 +64,8 @@ fn main() -> ExitCode {
         ["flatpak-symbols"] => report(update_meta::flatpak_symbols(&repo_root())),
         ["bundle-macos"] => report(bundle::macos(&repo_root(), "release")),
         ["bundle-macos", "--fast"] => report(bundle::macos(&repo_root(), "fast")),
+        ["bundle-mas"] => report(bundle::mac_app_store(&repo_root(), "release")),
+        ["bundle-mas", "--fast"] => report(bundle::mac_app_store(&repo_root(), "fast")),
         ["run"] => report(bundle::macos(&repo_root(), "fast").and_then(|msg| {
             let app = repo_root().join("target/fast/MyXterm.app");
             std::process::Command::new("open")

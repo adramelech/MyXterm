@@ -1,0 +1,2 @@
+/* The question macOS asks at the first connection in the local network. */
+"NSLocalNetworkUsageDescription" = "MyXterm 会连接到您在本地网络中选择的服务器、桌面和设备。";

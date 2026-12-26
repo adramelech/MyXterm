@@ -1,0 +1,4 @@
+  <key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleAllowMixedLocalizations</key><true/>
+  <key>NSLocalNetworkUsageDescription</key><string>MyXterm connects to the servers, desktops and devices on your local network that you choose.</string>

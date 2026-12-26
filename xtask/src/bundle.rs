@@ -7,6 +7,10 @@ use std::path::Path;
 use std::process::Command;
 
 const BUNDLE_ID: &str = "org.myxterm.MyXterm";
+/// The Mac App Store edition (MAS-001): a program of its own for macOS, so both can be on one Mac with separate data.
+const MAS_BUNDLE_ID: &str = "org.myxterm.MyXterm.mas";
+const MAS_DIR: &str = "packaging/macos/mas";
+const MAS_KEYS: &str = include_str!("../../packaging/macos/mas/Info.plist.part");
 /// Where the app icon lives in the repo, and the files copied into `Contents/Resources`.
 const ICON_DIR: &str = "packaging/icon/macos";
 const ICON_FILES: [&str; 2] = ["AppIcon.icns", "Assets.car"];
@@ -94,6 +98,133 @@ pub fn macos(root: &Path, profile: &str) -> Result<String, String> {
         "built {} ({version}, {commit}, {profile}); ad-hoc signed, not notarized",
         app.display()
     ))
+}
+
+/// `cargo xtask bundle-mas [--fast]`: the Mac App Store edition in `target/mas/<profile>/MyXterm.app`, not signed for the
+/// sandbox yet (scripts/release/macos-mas.sh does that). Its programs are built in a target folder of their own: the
+/// features differ from the website edition's, and neither build may pick up the other's files.
+/// `MYXTERM_BUILD_NUMBER` is `CFBundleVersion`: digits and dots, higher with every upload. `MYXTERM_MAS_BUNDLE_ID` gives
+/// a test build an id (and with it a sandbox container) of its own.
+pub fn mac_app_store(root: &Path, profile: &str) -> Result<String, String> {
+    let version = workspace_version(root)?;
+    let build = std::env::var("MYXTERM_BUILD_NUMBER").unwrap_or_else(|_| "1".into());
+    if !build_number_ok(&build) {
+        return Err(format!(
+            "MYXTERM_BUILD_NUMBER {build:?}: one to three numbers with dots"
+        ));
+    }
+    let id = std::env::var("MYXTERM_MAS_BUNDLE_ID").unwrap_or_else(|_| MAS_BUNDLE_ID.into());
+    let commit = Command::new("git")
+        .args(["rev-parse", "--short", "HEAD"])
+        .current_dir(root)
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_else(|_| "unknown".into());
+    let target = root.join("target/mas-build");
+    // No default features: the updater isn't compiled. `MYXTERM_FEATURES` adds to the edition's own feature.
+    let extra = std::env::var("MYXTERM_FEATURES").unwrap_or_default();
+    let features = format!("myxterm-desktop/mac-app-store {}", extra.trim());
+    let cargo = |args: &[&str]| -> Result<(), String> {
+        let status = Command::new("cargo")
+            .args(["build", "--profile", profile])
+            .args(args)
+            .arg("--target-dir")
+            .arg(&target)
+            .env("MYXTERM_COMMIT", &commit)
+            .current_dir(root)
+            .status()
+            .map_err(|e| format!("cargo: {e}"))?;
+        if status.success() {
+            Ok(())
+        } else {
+            Err(format!("cargo build {args:?} failed"))
+        }
+    };
+    cargo(&[
+        "-p",
+        "myxterm-desktop",
+        "--no-default-features",
+        "--features",
+        features.trim(),
+    ])?;
+    cargo(&["-p", "myxterm-vnc-engine"])?;
+    cargo(&["--manifest-path", "engines/rdp-engine/Cargo.toml"])?;
+
+    let built = target.join(profile);
+    let app = root.join("target/mas").join(profile).join("MyXterm.app");
+    let (macos, resources) = (app.join("Contents/MacOS"), app.join("Contents/Resources"));
+    if app.exists() {
+        std::fs::remove_dir_all(&app).map_err(|e| format!("{}: {e}", app.display()))?;
+    }
+    for d in [&macos, &resources] {
+        std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
+    }
+    let copy = |from: std::path::PathBuf, to: std::path::PathBuf| {
+        std::fs::copy(&from, &to)
+            .map(|_| ())
+            .map_err(|e| format!("copy {}: {e}", from.display()))
+    };
+    copy(built.join("myxterm"), macos.join("MyXterm"))?;
+    for helper in ["myxterm-rdp-engine", "myxterm-vnc-engine"] {
+        copy(built.join(helper), macos.join(helper))?;
+    }
+    for icon in ICON_FILES {
+        copy(root.join(ICON_DIR).join(icon), resources.join(icon))?;
+    }
+    for doc in ["LICENSE", "NOTICE", "THIRD_PARTY_LICENSES.md"] {
+        copy(root.join(doc), resources.join(doc))?;
+    }
+    copy(
+        root.join(MAS_DIR).join("PrivacyInfo.xcprivacy"),
+        resources.join("PrivacyInfo.xcprivacy"),
+    )?;
+    let texts = root.join(MAS_DIR).join("lproj");
+    for lang in std::fs::read_dir(&texts).map_err(|e| format!("{}: {e}", texts.display()))? {
+        let lang = lang.map_err(|e| e.to_string())?;
+        let to = resources.join(lang.file_name());
+        std::fs::create_dir_all(&to).map_err(|e| e.to_string())?;
+        copy(
+            lang.path().join("InfoPlist.strings"),
+            to.join("InfoPlist.strings"),
+        )?;
+    }
+    std::fs::write(
+        app.join("Contents/Info.plist"),
+        mas_plist(&version, &build, &id),
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(format!(
+        "built {} ({id}, {version}, build {build}, {commit}, {profile}); not signed for the sandbox yet",
+        app.display()
+    ))
+}
+
+/// What App Store Connect takes as a build number: one to three whole numbers with dots.
+fn build_number_ok(s: &str) -> bool {
+    let parts: Vec<&str> = s.split('.').collect();
+    parts.len() <= 3
+        && parts
+            .iter()
+            .all(|p| (1..=9).contains(&p.len()) && p.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// The website edition's Info.plist with the store's differences: its own id, a plain build number, the reason for the
+/// local network, and no Apple Events (nothing here sends any).
+fn mas_plist(version: &str, build: &str, id: &str) -> String {
+    let mut out = String::new();
+    for line in info_plist(version, "0").lines() {
+        if line.contains("<key>CFBundleIdentifier</key>") {
+            out += &format!("  <key>CFBundleIdentifier</key><string>{id}</string>\n");
+        } else if line.contains("<key>CFBundleVersion</key>") {
+            out += &format!("  <key>CFBundleVersion</key><string>{build}</string>\n");
+        } else if line.contains("<key>NSAppleEventsUsageDescription</key>") {
+            out += MAS_KEYS;
+        } else {
+            out += line;
+            out.push('\n');
+        }
+    }
+    out
 }
 
 /// Ad-hoc signs the bundle (no Developer ID yet) and checks the result. Without it only the linker's signature on
@@ -227,6 +358,30 @@ mod tests {
         assert!(plist.contains("<key>CFBundleIconFile</key><string>AppIcon</string>"));
         assert!(plist.contains("<key>CFBundleIconName</key><string>AppIcon</string>"));
         assert!(plist.contains("<key>CFBundleShortVersionString</key><string>1.2.3</string>"));
+    }
+
+    /// MAS-001: what App Store Connect refuses, and what App Review reads.
+    #[test]
+    fn the_store_plist_has_its_own_id_and_a_plain_build_number() {
+        let p = mas_plist("1.2.3-beta.1", "57.1", MAS_BUNDLE_ID);
+        assert!(
+            p.contains("<key>CFBundleIdentifier</key><string>org.myxterm.MyXterm.mas</string>")
+        );
+        assert!(p.contains("<key>CFBundleVersion</key><string>57.1</string>"));
+        assert!(p.contains("<key>CFBundleShortVersionString</key><string>1.2.3</string>"));
+        assert!(p.contains("<key>NSLocalNetworkUsageDescription</key>"));
+        assert!(!p.contains("NSAppleEventsUsageDescription"));
+        assert!(p.trim_end().ends_with("</dict>\n</plist>"));
+        // The website edition's stays as it was.
+        let site = info_plist("1.2.3", "abc1234");
+        assert!(site.contains("NSAppleEventsUsageDescription"));
+        assert!(!site.contains("NSLocalNetworkUsageDescription"));
+        for ok in ["1", "57.1", "2026.12.26"] {
+            assert!(build_number_ok(ok), "{ok}");
+        }
+        for bad in ["", "1.2.3.4", "1.2+abc", "1..2", "v1", "1234567890"] {
+            assert!(!build_number_ok(bad), "{bad}");
+        }
     }
 
     #[test]

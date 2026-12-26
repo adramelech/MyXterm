@@ -1,0 +1,253 @@
+# The Mac App Store edition (MAS-001): its own build, checks, signature and package. It has nothing to do with
+# release-build.yml: neither can hold up or change the other. Started by hand only; it publishes nothing. With `upload` it
+# sends the package to App Store Connect, where it waits in TestFlight; handing it to App Review is always a click of the
+# owner's there. What the owner sets up once: docs/release/MAC_APP_STORE.md.
+name: mac-app-store
+run-name: Mac App Store ${{ inputs.version || '(development build)' }}${{ inputs.upload && ' → App Store Connect' || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, three numbers (1.0.0). Empty: 0.0.0, a test build that can't be uploaded"
+        required: false
+        type: string
+        default: ""
+      upload:
+        description: "Send the signed package to App Store Connect (TestFlight). Needs the secrets"
+        type: boolean
+        default: false
+      agents:
+        description: "With the AI agent bridge (MCP). Off until it has been tested in the sandbox"
+        type: boolean
+        default: false
+      no_link:
+        description: "Leave the link to myxterm.org out of 'About this edition' (if App Review objects to it)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-app-store-${{ github.ref }}
+  cancel-in-progress: false   # an upload is never cut off
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+  # The same pins as in release-build.yml.
+  LINUX_BUILD_IMAGE: almalinux:9@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+  CARGO_ABOUT_VERSION: 0.9.3
+  CARGO_ABOUT_SHA256: 3ad1e94ea1e63d69d1961f4fb15ccbbe9575d906111f96d2cb4dce6df48f71b4
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # The licence texts that lie in the app, as in release-build.yml.
+  notices:
+    name: third-party notices
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Input
+        env:
+          VERSION: ${{ inputs.version }}
+          UPLOAD: ${{ inputs.upload }}
+        run: |
+          [[ -z "$VERSION" || "$VERSION" =~ ^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$ ]] || { echo "::error::version: three numbers, like 1.0.0"; exit 1; }
+          if [[ "$UPLOAD" == true && -z "$VERSION" ]]; then echo "::error::an upload needs a version"; exit 1; fi
+          # Text for a store page never says "beta", and a tag's build says which commit it is.
+          echo "building ${VERSION:-0.0.0} from $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: cargo-about (pinned, checksummed)
+        run: |
+          t="$RUNNER_TEMP/cargo-about"
+          mkdir -p "$t"
+          name="cargo-about-${CARGO_ABOUT_VERSION}-x86_64-unknown-linux-musl"
+          curl -fsSL --proto '=https' --tlsv1.2 -o "$t/$name.tar.gz" \
+            "https://github.com/EmbarkStudios/cargo-about/releases/download/${CARGO_ABOUT_VERSION}/$name.tar.gz"
+          echo "${CARGO_ABOUT_SHA256}  $t/$name.tar.gz" | sha256sum -c -
+          tar -xzf "$t/$name.tar.gz" -C "$t"
+          install -m755 "$t/$name/cargo-about" "$HOME/.cargo/bin/cargo-about"
+      # The one file describes the Linux packages, too, so it needs the licence of the library they carry.
+      - name: libxkbcommon licence (from the Linux build image)
+        run: |
+          docker run --rm "$LINUX_BUILD_IMAGE" bash -euo pipefail -c '
+            dnf -y -q --setopt=tsflags= install libxkbcommon >&2
+            f=$(find /usr/share/licenses /usr/share/doc -ipath "*/libxkbcommon*/*" -type f \( -iname "*copying*" -o -iname "*licen*" \) | sort | head -n1)
+            [ -n "$f" ] || { echo "::error::no licence file for libxkbcommon" >&2; exit 1; }
+            cat "$f"
+          ' > "$RUNNER_TEMP/libxkbcommon-LICENSE"
+          test -s "$RUNNER_TEMP/libxkbcommon-LICENSE"
+      - name: Generate THIRD_PARTY_LICENSES.md
+        run: |
+          python3 scripts/release/third_party_notices.py generate \
+            --libxkbcommon-license "$RUNNER_TEMP/libxkbcommon-LICENSE" --out THIRD_PARTY_LICENSES.md
+          scripts/release/check-notices.sh THIRD_PARTY_LICENSES.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: third-party-notices
+          path: THIRD_PARTY_LICENSES.md
+          retention-days: 7
+          if-no-files-found: error
+
+  # Apple silicon only for now: MyXterm needs macOS 13 and both kinds of Mac in one package would double the build.
+  # This job sees no secret and no certificate.
+  build:
+    name: build and check (arm64)
+    needs: notices
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: third-party-notices
+      - name: Toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Build MyXterm.app (App Store edition)
+        env:
+          VERSION: ${{ inputs.version }}
+          AGENTS: ${{ inputs.agents }}
+          NO_LINK: ${{ inputs.no_link }}
+        run: |
+          export MYXTERM_VERSION="${VERSION:-0.0.0}"
+          # Higher with every run, digits and dots: what App Store Connect wants of a build number.
+          export MYXTERM_BUILD_NUMBER="$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+          if [[ "$AGENTS" == true ]]; then export MYXTERM_FEATURES=myxterm-desktop/agents; fi
+          if [[ "$NO_LINK" == true ]]; then export MYXTERM_STORE_NO_LINK=1; fi
+          cargo metadata --locked --format-version 1 > /dev/null
+          cargo metadata --locked --format-version 1 --manifest-path engines/rdp-engine/Cargo.toml > /dev/null
+          cargo xtask bundle-mas
+          scripts/release/macos-mas.sh toolchain target/mas/release/MyXterm.app
+      # As it goes on to the signing job: without a signature for the sandbox.
+      - name: Keep the unsigned app
+        run: ditto -c -k --keepParent target/mas/release/MyXterm.app "$RUNNER_TEMP/unsigned-myxterm-mas.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-mas-app
+          path: ${{ runner.temp }}/unsigned-myxterm-mas.zip
+          retention-days: 7
+          if-no-files-found: error
+      # A copy signed for tests: the sandbox and its rights are the same as in the store.
+      - name: Sign a copy for tests, check it, start it in the sandbox
+        run: |
+          app=target/mas/release/MyXterm.app
+          scripts/release/macos-mas.sh adhoc "$app"
+          scripts/release/macos-mas.sh check "$app"
+          scripts/release/macos-mas.sh self-check "$app"
+          scripts/release/macos-mas.sh pkg "$app" "$RUNNER_TEMP/rehearsal.pkg"
+          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/myxterm-mas-test.zip"
+          for b in "$app"/Contents/MacOS/*; do echo "- \`$(basename "$b")\`: $(stat -f %z "$b") bytes" >> "$GITHUB_STEP_SUMMARY"; done
+      - name: The parts that only this edition has
+        run: |
+          cargo test --locked -p myxterm-mac-sandbox
+          cargo test --locked -p myxterm-sshterm --test inside
+          cargo test --locked -p myxterm-spawn-lock -p myxterm-paths -p myxterm-files --features mac-app-store --lib
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: myxterm-mas-test-app   # for a tester's Mac: right-click > Open; it is not notarized
+          path: ${{ runner.temp }}/myxterm-mas-test.zip
+          retention-days: 14
+          if-no-files-found: error
+
+  # The next macOS (review M6): the same finished app, started and scanned there. `xcode-27` runs macOS 27 (27.0.1 on
+  # 2026-12-26); GitHub has no label `macos-27` yet.
+  macos-27:
+    name: sandbox self-check on macOS 27
+    needs: build
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/release
+            packaging/macos
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: myxterm-mas-test-app
+          path: ${{ runner.temp }}/in
+      - run: |
+          sw_vers
+          [[ "$(sw_vers -productVersion)" == 27.* ]] || echo "::warning::this runner is not macOS 27"
+          ditto -x -k "$RUNNER_TEMP/in/myxterm-mas-test.zip" "$RUNNER_TEMP/app"
+          scripts/release/macos-mas.sh check "$RUNNER_TEMP/app/MyXterm.app"
+          scripts/release/macos-mas.sh self-check "$RUNNER_TEMP/app/MyXterm.app"
+
+  # The only job with the certificates. It builds nothing and starts nothing that was built. The environment
+  # `mac-app-store` can ask the owner before it runs, and should be open to `main` and `v*` tags only.
+  package:
+    name: sign, package${{ inputs.upload && ', upload' || '' }}
+    needs: [build, macos-27]
+    runs-on: macos-26
+    timeout-minutes: 45
+    environment: mac-app-store
+    env:
+      SIGN: ${{ secrets.MAS_CERTS_P12_BASE64 != '' && secrets.MAS_PROFILE_BASE64 != '' }}
+      UPLOAD: ${{ inputs.upload }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID || secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/release
+            packaging/macos
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-mas-app
+          path: ${{ runner.temp }}/in
+      - name: Unpack
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          ditto -x -k "$RUNNER_TEMP/in/unsigned-myxterm-mas.zip" "$RUNNER_TEMP/app"
+          echo "APP=$RUNNER_TEMP/app/MyXterm.app" >> "$GITHUB_ENV"
+          echo "PKG=$RUNNER_TEMP/myxterm-mac-app-store-${VERSION:-0.0.0}-$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT.pkg" >> "$GITHUB_ENV"
+      - name: Sign (Apple Distribution)
+        if: env.SIGN == 'true'
+        env:
+          MAS_CERTS_P12_BASE64: ${{ secrets.MAS_CERTS_P12_BASE64 }}
+          MAS_CERTS_PASSWORD: ${{ secrets.MAS_CERTS_PASSWORD }}
+          MAS_PROFILE_BASE64: ${{ secrets.MAS_PROFILE_BASE64 }}
+        run: |
+          scripts/release/macos-mas.sh import-cert
+          scripts/release/macos-mas.sh sign "$APP"
+          scripts/release/macos-mas.sh check "$APP"
+      - name: No certificate yet
+        if: env.SIGN != 'true'
+        run: |
+          if [[ "$UPLOAD" == true ]]; then echo "::error::an upload needs the secrets of the environment mac-app-store (docs/release/MAC_APP_STORE.md)"; exit 1; fi
+          echo "::notice::no certificate: this package is a rehearsal and can't be uploaded"
+          scripts/release/macos-mas.sh adhoc "$APP"
+      - name: Package
+        run: scripts/release/macos-mas.sh pkg "$APP" "$PKG"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: myxterm-mac-app-store-pkg
+          path: ${{ env.PKG }}
+          retention-days: 30
+          if-no-files-found: error
+      - name: Check the package with Apple and send it to TestFlight
+        if: env.SIGN == 'true' && inputs.upload
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          scripts/release/macos-mas.sh validate "$PKG"
+          scripts/release/macos-mas.sh upload "$PKG"
+      - name: Remove the certificates
+        if: always()
+        run: scripts/release/macos-mas.sh cleanup
