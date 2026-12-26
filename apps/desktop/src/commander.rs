@@ -2314,6 +2314,12 @@ impl CommanderView {
         self.set_drives(Some(drives));
     }
 
+    /// A computer without drive letters, whose folder stays on screen.
+    #[cfg(all(test, target_os = "macos"))]
+    pub(crate) fn no_drives_for_picture(&mut self) {
+        self.set_drives(None);
+    }
+
     pub(crate) fn go_local_for_test(&mut self, dir: &Path, cx: &mut Context<Self>) {
         self.list_local(dir.display().to_string(), None, cx);
     }
