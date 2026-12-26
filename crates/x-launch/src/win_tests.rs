@@ -257,6 +257,11 @@ fn windows_confirms_the_cage_and_tells_every_other_process_apart() {
         OwnedHandle::from_raw_handle(h)
     };
     let me = seen(&me, &s.p.job, &s.profile.sid);
+    let packaged = myxterm_package_identity::is_packaged(); // the lab runs these tests from a package too
+    assert_eq!(me.packaged, Some(packaged));
+    let names = attributes(&own_token(TOKEN_QUERY).unwrap()).unwrap();
+    let claimed = names.iter().any(|n| is_package_claim(n));
+    assert_eq!(claimed, packaged, "{names:?}");
     assert_eq!(
         (me.container, me.user_deny_only, me.in_our_job),
         (Some(false), Some(false), Some(false))
@@ -597,7 +602,7 @@ fn a_profile_that_cant_be_looked_up_keeps_its_file() {
     let sid = Sid(sid);
     let key = Key(wide(format!(
         "Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppContainer\\Mappings\\{}",
-        sid_text(sid.0).unwrap().to_string_lossy()
+        mapping(&sid_text(sid.0).unwrap().to_string_lossy())
     )));
     let mut open: HKEY = null_mut();
     // SAFETY: a zero-terminated name; the handle is closed once.

@@ -22,6 +22,15 @@ pub(crate) struct Seen {
 
 const LOW: u32 = 0x1000;
 
+/// Whether the token's security attribute `name` says that the process is a program of an app package.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn is_package_claim(name: &str) -> bool {
+    let name = name.to_ascii_uppercase();
+    ["WIN://SYSAPPID", "WIN://PKG"]
+        .iter()
+        .any(|c| name.starts_with(c))
+}
+
 /// Whether `capability` is the one that stands for the app package `family`, the one this MyXterm runs from, in a
 /// container that it made. Windows adds it without being asked: a packaged app (the Store version) can only make containers
 /// inside its package's own, `S-1-15-2-<seven numbers of the package>-<four of the container>`, and each carries
@@ -136,6 +145,21 @@ mod tests {
             "",
         ] {
             assert!(!packages_own(other, &inside, Some(FAMILY)), "{other}");
+        }
+    }
+
+    #[test]
+    fn the_claims_of_a_package_are_known() {
+        for c in [
+            "WIN://SYSAPPID",
+            "WIN://PKG",
+            "WIN://PKGHOSTID",
+            "win://pkg",
+        ] {
+            assert!(is_package_claim(c), "{c}");
+        }
+        for c in ["TSA://ProcUnique", "WIN://NOALLAPPPKG", ""] {
+            assert!(!is_package_claim(c), "{c}");
         }
     }
 

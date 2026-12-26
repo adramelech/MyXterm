@@ -47,18 +47,22 @@ The same file, byte for byte: packing and installing change nothing in it. `scri
 when both switches say `yes` and fails when one is missing. The release job checks the pair in the finished package, installs a
 test-signed copy, starts the server from the packaged app (`myxterm --self-check --x-server`), kills a MyXterm while its server
 runs and sees that the next one cleans up. **When this part fails, the job makes and tests the `.msix` again without the server**, says so as an
-error in the run and in its summary, and holds up no other package. Then correct what the user page, the changelog and
+error in the run and in its summary, and holds up no other package. Such a package isn't submitted to the Store by itself
+(job `store-submit` is skipped): a person decides. Then correct what the user page, the changelog and
 the news say about the Store version.
 
 **MyXterm starts a copy from outside the package.** Windows takes every program that is started from the package's folder for a
 part of the package, in the cage too, and its services answer by that and not only by file permissions. So the Store version
 copies the server to `%LOCALAPPDATA%\MyXterm\xserver-program\<start of its SHA-256>`, checks the copy before every start as the `.zip` version
 checks its file, holds it open until the server runs, and starts it with the word that it leaves the package
-(`PROC_THREAD_ATTRIBUTE_DESKTOP_APP_POLICY`, breakaway). The launcher asks Windows for the package of the new process before its
-first instruction; any answer but "none" ends it. The price: about 3 MB in the cache folder, which an uninstall leaves there, and an unsigned program outside the package, which Smart App Control, AppLocker or a virus scanner may refuse (not
+(`PROC_THREAD_ATTRIBUTE_DESKTOP_APP_POLICY`, value 1, `BREAKAWAY_ENABLE_PROCESS_TREE`; value 4, `OVERRIDE`, does the opposite by Microsoft's
+documentation: it puts the new process inside). The launcher asks Windows for the package of the new process and for the claims in its token
+before its first instruction; anything but "none" ends it. Unlike the package's folder, which nobody can write to, the
+cache folder can be written to by every program of the person, as the folder of a `.zip` can; the copy and its two folders are held
+so that nobody can replace them until the server runs, and a link in their place is refused. The price: about 3 MB in the cache folder, which an uninstall leaves there, and an unsigned program outside the package, which Smart App Control, AppLocker or a virus scanner may refuse (not
 tried). Then the tab says that the server can't be started, and there is no weaker way.
 
-Tried on 2026-12-26 on Windows 11 (build 26300) with a package from our manifest, another name and a test certificate:
+Tried on 2026-12-26 on Windows 11 (build 26300) with probe programs, the lab's older launcher and a package from our manifest, another name and a test certificate:
 
 - **Package identity**: started from the package's folder, the server had it (`GetPackageFullName`, claims `WIN://SYSAPPID`, `WIN://PKG`).
   None of the policy values changed that there, and claims can't be taken off a token. The copy outside with the breakaway had none, in 2 of 2
@@ -84,10 +88,13 @@ Tried on 2026-12-26 on Windows 11 (build 26300) with a package from our manifest
   start of the Store version removes both. A MyXterm from the `.msi` or `.zip` can't see the container and leaves the owner file alone, and the
   other way round. Uninstalling removes all containers with the package; owner files of killed ones can stay with the person's data.
 
-The server windows were on a stand-in desktop, the launcher was the lab's tool, changed to accept the capability and to start the copy, and the
-clean-up was tried with a stand-in for MyXterm. The copy lay in `%APPDATA%` and in a test folder.
-**Not tried yet**: this code of the launcher on Windows, the packaged app itself with a real session,
-the release job, a real standard account (only a token without administrator rights), and other versions of Windows 11.
+**The launcher's own code on Windows** (2026-12-26, a MinGW build of `crates/x-launch`, not the release's MSVC build), on a stand-in
+desktop, once as an ordinary program and once from the test package: 23 of its 25 tests pass both ways (one needs a FAT drive, one
+the repository's sources beside it); `starts()`, the function behind `--self-check --x-server`, starts the real server and leaves no container; the marks on windows pass. From the
+package 40 of 40 servers got ready, and all of them, looked at from another program, had no package name and no package claim. It also
+works when MyXterm itself was started with the order that its children stay in the package. **Not tried yet**: `myxterm.exe` itself in a
+package, a real session there, the release job, a real standard account (only a token without administrator rights), and other versions of
+Windows 11; the new read-back also not on Windows 10.
 
 Certification: MyXterm is in the Store with an unsigned `myxterm.exe` and unsigned helpers in the package, which the Store signs
 as a whole, so an unsigned server should make no difference (a guess). Whether Microsoft asks about a program that starts another one in a

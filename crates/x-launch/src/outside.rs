@@ -16,40 +16,76 @@ pub(crate) const COPIES: &str = "xserver-program";
 const NAME: usize = 16;
 
 impl Cage {
-    /// The checked copy, open, and its folder. Made when it isn't there or isn't right.
-    pub(crate) fn outside(&self, copies: &Path) -> Result<(File, PathBuf), String> {
+    /// The checked copy and its folder. The copy is made when it isn't there or isn't right. As long as the files are open,
+    /// neither it nor the way to it can be replaced.
+    pub(crate) fn outside(&self, copies: &Path) -> Result<(Vec<File>, PathBuf), String> {
+        let failed = |e: io::Error| {
+            format!(
+                "MyXterm's X server can't be copied out of the Store package ({e}), so remote windows can't open; the terminal goes on."
+            )
+        };
         let original = self.checked(&self.folder)?;
         let name = self.sum.get(..NAME).unwrap_or("lab"); // the lab's program has no sum
         let folder = copies.join(name);
         static ONE: Mutex<()> = Mutex::new(());
         let _one = ONE.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut held = Vec::new();
+        for dir in [copies, &folder] {
+            held.push(hold(dir).map_err(failed)?);
+        }
         if let Ok(f) = self.checked(&folder) {
-            return Ok((f, folder));
+            held.push(f);
+            return Ok((held, folder));
         }
         sweep(copies, name);
         let copied = copy(original, &folder);
         // Another MyXterm may have been faster and hold the file open: then it can't be replaced, and needn't be.
         match (self.checked(&folder), copied) {
-            (Ok(f), _) => Ok((f, folder)),
-            (Err(_), Err(e)) => Err(format!(
-                "MyXterm's X server can't be copied out of the Store package ({e}), so remote windows can't open; the terminal goes on."
-            )),
-            (Err(e), Ok(())) => Err(e),
+            (Ok(f), _) => held.push(f),
+            (Err(_), Err(e)) => return Err(failed(e)),
+            (Err(e), Ok(())) => return Err(e),
         }
+        Ok((held, folder))
     }
+}
+
+/// Makes the folder if it isn't there and opens it so that nobody can rename or remove it. Never a link to another place.
+fn hold(dir: &Path) -> io::Result<File> {
+    std::fs::create_dir_all(dir)?;
+    let mut open = OpenOptions::new();
+    open.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        open.share_mode(3); // FILE_SHARE_READ | FILE_SHARE_WRITE
+        open.custom_flags(0x0220_0000); // FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT
+    }
+    let f = open.open(dir)?;
+    if std::fs::symlink_metadata(dir)?.is_symlink() {
+        return Err(io::Error::other(format!("{} is a link", dir.display())));
+    }
+    Ok(f)
 }
 
 /// Under another name first: a half-written file never has the program's name.
 fn copy(mut from: File, folder: &Path) -> io::Result<()> {
-    std::fs::create_dir_all(folder)?;
+    // What a killed MyXterm left half-written. One that is being written now can't be removed.
+    for e in std::fs::read_dir(folder)?.flatten() {
+        if e.file_name()
+            .to_string_lossy()
+            .starts_with(&format!("{PROGRAM}."))
+        {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
     let fresh = folder.join(format!("{PROGRAM}.{}", std::process::id()));
     let made = (|| {
         from.rewind()?;
-        let mut to = OpenOptions::new()
-            .write(true)
-            .create(true)
-            .truncate(true)
-            .open(&fresh)?;
+        let mut open = OpenOptions::new();
+        open.write(true).create(true).truncate(true);
+        #[cfg(windows)]
+        std::os::windows::fs::OpenOptionsExt::share_mode(&mut open, 0);
+        let mut to = open.open(&fresh)?;
         io::copy(&mut from, &mut to)?;
         to.sync_all()?;
         drop(to);
@@ -88,7 +124,9 @@ mod tests {
         std::fs::write(package.join(PROGRAM), b"abc").unwrap();
         let data = d.path().join("data");
         let mut cage = Cage::beside(&package.join("MyXterm.exe"), &data, Box::new(|_| Ok(())));
-        assert_eq!(cage.copies, None, "a test isn't packaged");
+        // The lab runs these tests from a package too.
+        let packaged = myxterm_package_identity::is_packaged();
+        assert_eq!(cage.copies.is_some(), packaged);
         cage.sum = ABC;
         cage.copies = Some(data.join(COPIES));
         cage = cage.copies_in(None).copies_in(Some(d.path().join("cache")));
@@ -98,16 +136,23 @@ mod tests {
         std::fs::create_dir_all(&old).unwrap();
         std::fs::write(old.join(PROGRAM), b"old").unwrap();
         std::fs::create_dir(copies.join("mine")).unwrap();
+        let folder = copies.join(&ABC[..NAME]);
+        std::fs::create_dir(&folder).unwrap();
+        std::fs::write(folder.join(format!("{PROGRAM}.77")), b"a").unwrap(); // of a killed MyXterm
 
-        let (held, folder) = cage.outside(&copies).unwrap();
-        assert_eq!(folder, copies.join(&ABC[..NAME]));
+        let (held, at) = cage.outside(&copies).unwrap();
+        assert_eq!(at, folder);
         let copy = folder.join(PROGRAM);
         assert_eq!(std::fs::read(&copy).unwrap(), b"abc");
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 1);
         assert!(!old.exists(), "another version's copy");
         assert!(copies.join("mine").exists(), "not ours");
         #[cfg(windows)]
-        assert!(std::fs::write(&copy, b"abd").is_err(), "held open");
+        {
+            assert!(std::fs::write(&copy, b"abd").is_err(), "held open");
+            assert!(std::fs::rename(&folder, d.path().join("x")).is_err());
+            assert!(std::fs::rename(&copies, d.path().join("x")).is_err());
+        }
         assert!(cage.outside(&copies).is_ok(), "a second one beside it");
         drop(held);
 
@@ -133,9 +178,17 @@ mod tests {
         let file = d.path().join("file");
         std::fs::write(&file, b"").unwrap();
         let e = cage.outside(&file).unwrap_err();
-        assert!(
-            e.starts_with("MyXterm's X server can't be copied out of the Store package"),
-            "{e}"
-        );
+        let plain = "MyXterm's X server can't be copied out of the Store package";
+        assert!(e.starts_with(plain), "{e}");
+        #[cfg(unix)]
+        {
+            let elsewhere = d.path().join("elsewhere");
+            std::fs::create_dir(&elsewhere).unwrap();
+            let link = d.path().join("link");
+            std::os::unix::fs::symlink(&elsewhere, &link).unwrap();
+            let e = cage.outside(&link).unwrap_err();
+            assert!(e.starts_with(plain) && e.contains("is a link"), "{e}");
+            assert_eq!(std::fs::read_dir(&elsewhere).unwrap().count(), 0);
+        }
     }
 }

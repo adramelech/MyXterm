@@ -2,7 +2,7 @@
 //! guards ([`Profile`], [`Proc`]) undo their part when dropped.
 
 use crate::owner::{FILE_MAX, Owner, profile_of};
-use crate::token::{Seen, mapping, packages_own};
+use crate::token::{Seen, is_package_claim, mapping, packages_own};
 use crate::{Cage, OTHER_BUILD, PROGRAM, Swept};
 use myxterm_spawn_lock::Busy;
 use myxterm_x_server::{
@@ -424,6 +424,65 @@ unsafe fn groups(b: &[u64]) -> &[SID_AND_ATTRIBUTES] {
     unsafe { std::slice::from_raw_parts((&raw const (*g).Groups).cast(), (*g).GroupCount as usize) }
 }
 
+/// The names of the token's security attributes, where Windows notes among others the app package. `None`: no answer, or
+/// not in the form that is known.
+fn attributes(token: &OwnedHandle) -> Option<Vec<String>> {
+    // ntseapi.h, `TOKEN_SECURITY_ATTRIBUTES_INFORMATION` and `TOKEN_SECURITY_ATTRIBUTE_V1`: windows-sys doesn't have them.
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct All {
+        version: u16,
+        reserved: u16,
+        count: u32,
+        first: usize,
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct One {
+        name: UNICODE_STRING,
+        kind: u16,
+        reserved: u16,
+        flags: u32,
+        values: u32,
+        value: usize,
+    }
+    let b = token_info(token, TokenSecurityAttributes)?;
+    let start = b.as_ptr() as usize;
+    // Nothing outside the answer is read, whatever its numbers say.
+    let inside = |at: usize, len: usize, align: usize| {
+        at.is_multiple_of(align)
+            && at >= start
+            && at
+                .checked_add(len)
+                .is_some_and(|end| end <= start + size_of_val(&b[..]))
+    };
+    if !inside(start, size_of::<All>(), align_of::<All>()) {
+        return None;
+    }
+    // SAFETY: inside the buffer and aligned (checked above); integers only.
+    let all = unsafe { *b.as_ptr().cast::<All>() };
+    if all.version != 1 || all.count > 1000 {
+        return None;
+    }
+    (0..all.count as usize)
+        .map(|i| {
+            let at = all.first.checked_add(i * size_of::<One>())?;
+            if !inside(at, size_of::<One>(), align_of::<One>()) {
+                return None;
+            }
+            // SAFETY: inside the buffer and aligned (checked above); integers and a pointer that is checked below.
+            let name = unsafe { (*(at as *const One)).name };
+            let len = usize::from(name.Length);
+            if !inside(name.Buffer as usize, len, align_of::<u16>()) {
+                return None;
+            }
+            // SAFETY: inside the buffer and aligned (checked above).
+            let name = unsafe { std::slice::from_raw_parts(name.Buffer, len / 2) };
+            Some(String::from_utf16_lossy(name))
+        })
+        .collect()
+}
+
 /// Asks Windows what the suspended process got.
 fn seen(process: &OwnedHandle, job: &OwnedHandle, container: &Sid) -> Seen {
     let mut s = Seen::default();
@@ -450,11 +509,13 @@ fn seen(process: &OwnedHandle, job: &OwnedHandle, container: &Sid) -> Seen {
                 Some(is[0] as u32 == 1 && !sid.is_null() && EqualSid(sid, container.0) != 0);
         }
         let mut n = 0;
-        s.packaged = match GetPackageFullName(process.as_raw_handle(), &mut n, null_mut()) {
+        let named = match GetPackageFullName(process.as_raw_handle(), &mut n, null_mut()) {
             APPMODEL_ERROR_NO_PACKAGE => Some(false),
             ERROR_INSUFFICIENT_BUFFER => Some(true),
             _ => None,
         };
+        let claimed = attributes(&token).map(|a| a.iter().any(|a| is_package_claim(a)));
+        s.packaged = named.zip(claimed).map(|(n, c)| n || c);
         let name = sid_text(container.0).unwrap_or_default();
         let family = myxterm_package_identity::current().and_then(|p| p.family_name.as_deref());
         s.capabilities = token_info(&token, TokenCapabilities).map(|b| {
@@ -727,7 +788,9 @@ fn create(
     };
     // Born in the job: there is no moment in which the end of MyXterm would leave it behind.
     let jobs: [HANDLE; 1] = [job.as_raw_handle()];
-    // Takes the process out of the app package, for a program outside its folder only; what came of it is read back.
+    // Takes the process out of the app package, for a program outside its folder only. By Microsoft's words this value speaks of
+    // the children of the new process, but it also ends a "stay inside" that MyXterm inherited, and there is none for the
+    // process itself: `OVERRIDE` puts it *inside*. What came of it is read back.
     let leave = PROCESS_CREATION_DESKTOP_APP_BREAKAWAY_ENABLE_PROCESS_TREE;
     let mut a = Attributes::new(6).map_err(failed("attributes"))?;
     // SAFETY: each value has the type its attribute wants and lives until the end of this function.
