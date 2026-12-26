@@ -3592,7 +3592,9 @@ impl SessionEditor {
             .flex()
             .items_center()
             .gap_2()
-            .h(px(28.0))
+            // A long text wraps instead of running out of the form (Russian and German in a small window).
+            .max_w_full()
+            .min_h(px(28.0))
             .px_1()
             .rounded(px(size::R_SM))
             .cursor_pointer()
@@ -3620,19 +3622,30 @@ impl SessionEditor {
                     }),
             )
             .child(
+                // Side by side while both fit, else the remark under the text.
                 div()
-                    .text_size(px(size::UI_TEXT))
-                    .text_color(c(color::TEXT))
-                    .child(text),
+                    .min_w_0()
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .gap_x_2()
+                    .child(
+                        div()
+                            .max_w_full()
+                            .text_size(px(size::UI_TEXT))
+                            .text_color(c(color::TEXT))
+                            .child(text),
+                    )
+                    .when_some(warn.filter(|_| on), |d, w| {
+                        d.child(
+                            div()
+                                .max_w_full()
+                                .text_size(px(size::UI_SECONDARY))
+                                .text_color(c(color::WARN))
+                                .child(w),
+                        )
+                    }),
             )
-            .when_some(warn.filter(|_| on), |d, w| {
-                d.child(
-                    div()
-                        .text_size(px(size::UI_SECONDARY))
-                        .text_color(c(color::WARN))
-                        .child(w),
-                )
-            })
             .into_any_element()
     }
 
@@ -3885,6 +3898,7 @@ impl SessionEditor {
             .child(
                 div()
                     .flex()
+                    .flex_wrap()
                     .items_center()
                     .gap_2()
                     .child(
@@ -5530,6 +5544,18 @@ impl SessionEditor {
         cx.notify();
     }
 
+    /// As on Windows, with MyXterm's own X server on.
+    #[cfg(all(test, target_os = "macos"))]
+    pub(crate) fn show_x11_for_picture(&mut self, cx: &mut Context<Self>) {
+        self.page = Page::Advanced;
+        self.engine = Engine::Builtin;
+        self.x11 = true;
+        self.no_auto_reconnect = true;
+        self.own_x_offered = true;
+        self.x11_own = Some(myxterm_sessions::OwnXServer::Limited);
+        cx.notify();
+    }
+
     fn choose_picture(&mut self, cx: &mut Context<Self>) {
         let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
             files: true,
@@ -7147,7 +7173,11 @@ impl Render for SessionEditor {
             .collect();
         let tabs = self.choices(
             Group::Pages,
-            div().flex().border_b_1().border_color(c(color::SEPARATOR)),
+            div()
+                .flex()
+                .flex_wrap()
+                .border_b_1()
+                .border_color(c(color::SEPARATOR)),
             tab_items,
             cx,
         );

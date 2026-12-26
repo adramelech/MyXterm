@@ -213,6 +213,13 @@ const PICTURES: &[(&str, Prepare)] = &[
             ed.update(cx, |ed, cx| ed.show_picture_for_test(file, cx));
         }
     }),
+    ("editor-x11", |ws, w, cx| {
+        ws.editor = None;
+        ws.open_editor(None, Vec::new(), w, cx);
+        if let Some(ed) = &ws.editor {
+            ed.update(cx, |ed, cx| ed.show_x11_for_picture(cx));
+        }
+    }),
     ("menu-session", |ws, _, cx| {
         ws.editor = None;
         if let Some(id) = ws

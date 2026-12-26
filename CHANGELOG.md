@@ -138,6 +138,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- In a narrow window, long texts, tabs and buttons in the session form wrap instead of being cut off.
 - macOS and Linux: closing a tab in the moment its shell started could freeze the whole program, and a shell that ignores being closed was left running. The program no longer waits for it, and after 3 seconds such a shell is ended. (BUG-262)
 - A stopped tunnel no longer says "Listening on …" under its name.
 - An AI agent that cancelled a command in the moment it was sent could be told that it didn't run. It is told now that it may have run. (BUG-260)
