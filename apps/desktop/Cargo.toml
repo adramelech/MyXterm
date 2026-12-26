@@ -51,6 +51,7 @@ myxterm-s3 = { path = "../../crates/s3" }
 # MON-001: what a Linux host says about itself (text in, figures out).
 myxterm-monitor = { path = "../../crates/monitor" }
 myxterm-tmux = { path = "../../crates/tmux" }
+myxterm-tmux-tabs = { path = "../../crates/tmux-tabs" }
 myxterm-containers = { path = "../../crates/containers" }
 myxterm-snippets = { path = "../../crates/snippets" }
 # TERM-147: what a command suggestion may offer, and the hints that a line holds a secret (TERM-125).

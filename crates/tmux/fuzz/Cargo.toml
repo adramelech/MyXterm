@@ -1,0 +1,35 @@
+# cargo-fuzz targets for what a host's tmux says in control mode (TERM-113): the protocol, a window's arrangement and
+# the picture of a pane. Its own workspace (the `[workspace]` table below), so normal builds, tests and `cargo deny`
+# never see libfuzzer-sys. Seeds (committed): `seeds/`. Working corpora go to `corpus/<target>` (git-ignored).
+#
+# Short run of every target on the stable toolchain, no sanitizer (from the repository root):
+#   scripts/ci/fuzz-smoke.sh crates/tmux/fuzz 30
+[package]
+name = "myxterm-tmux-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+myxterm-tmux = { path = ".." }
+
+[[bin]]
+name = "control"
+path = "fuzz_targets/control.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "layout"
+path = "fuzz_targets/layout.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
