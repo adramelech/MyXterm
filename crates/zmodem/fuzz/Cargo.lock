@@ -301,6 +301,7 @@ dependencies = [
  "alacritty_terminal",
  "libc",
  "polling",
+ "rustix",
 ]
 
 [[package]]

@@ -448,26 +448,9 @@ fn own_pty_parser() -> bool {
     std::env::var_os("MYXTERM_PTY_PARSER").is_none_or(|v| v != "alacritty")
 }
 
-/// The PTY as the event loop sees it: on Unix wrapped so OSC 7 reports and the output tee see every chunk
-/// (`myxterm-pty-tap`).
-#[cfg(unix)]
-type LoopPty = myxterm_pty_tap::TapPty<PtyObserver>;
-#[cfg(not(unix))]
-type LoopPty = myxterm_pty_tap::SettlePty;
-
-type PtyThread = std::thread::JoinHandle<(
-    EventLoop<LoopPty, Listener>,
-    alacritty_terminal::event_loop::State,
-)>;
-
 /// The session's I/O: alacritty's PTY event loop, or a stream backend's reader/writer threads.
 enum Io {
-    Pty {
-        sender: EventLoopSender,
-        /// The event loop's thread. It hands the PTY back when it ends, so the PTY (and the hang-up of the child) is
-        /// dropped only once this handle is gone too: [`Session::shut_down`] lets go of it.
-        io: Mutex<Option<PtyThread>>,
-    },
+    Pty { sender: EventLoopSender },
     Stream(stream::Handle),
 }
 
@@ -681,13 +664,12 @@ impl Session {
         let event_loop = EventLoop::new(term.clone(), listener, pty, true, false)?;
         let sender = event_loop.channel();
         let _ = sender_cell.set(ReplySink::Pty(sender.clone()));
-        let io = event_loop.spawn();
+        // Nobody holds the thread's handle: the thread returns the PTY, and whoever lets go of it last drops it, which
+        // waits for the child. Kept until the session closed, that was sometimes the UI thread (BUG-262).
+        drop(event_loop.spawn());
         Ok(Session {
             term,
-            io: Io::Pty {
-                sender,
-                io: Mutex::new(Some(io)),
-            },
+            io: Io::Pty { sender },
             size,
             pending,
             find: Mutex::new(None),
@@ -1840,13 +1822,9 @@ impl Session {
     /// closed. The screen and scrollback stay readable; nothing more is read or written. Safe to call twice.
     pub fn shut_down(&self) {
         match &self.io {
-            // Ends the I/O thread; dropping the PTY hangs up the child (no orphans, REG-024).
-            Io::Pty { sender, io } => {
+            // Ends the I/O thread, which drops the PTY and so hangs up the child (no orphans, REG-024).
+            Io::Pty { sender } => {
                 let _ = sender.send(Msg::Shutdown);
-                // Detach: the thread returns the PTY as it ends and, with no handle left to collect it, drops it.
-                if let Ok(mut io) = io.lock() {
-                    drop(io.take());
-                }
             }
             // Ends both stream threads; the backend's `close` unblocks a pending read.
             Io::Stream(h) => h.shutdown(),

@@ -22,9 +22,11 @@ mod unix {
     use alacritty_terminal::event::{OnResize, WindowSize};
     use alacritty_terminal::tty::{ChildEvent, EventedPty, EventedReadWrite, Pty};
     use polling::{Event, PollMode, Poller};
+    use rustix::process::{Pid, Signal, WaitId, WaitIdOptions, kill_process, waitid};
     use std::fs::File;
     use std::io::{self, Read};
     use std::sync::Arc;
+    use std::time::{Duration, Instant};
 
     /// Sees the PTY output, chunk by chunk, in stream order, exactly once, before the VT parser does.
     ///
@@ -154,6 +156,44 @@ mod unix {
 
         fn pty(&mut self) -> &mut Pty {
             &mut self.reader.source
+        }
+    }
+
+    /// How long a child may take to end once it was hung up; then it is killed.
+    pub const HANG_UP: Duration = Duration::from_secs(3);
+
+    /// BUG-262: alacritty's `Pty` hangs its child up once and then waits for it without end, with the terminal still
+    /// open, so a child that missed the signal (a bash that is starting up) or ignores it was waited for forever. Ended
+    /// here, it is there to be collected when `Pty` waits.
+    impl<O> Drop for TapPty<O> {
+        fn drop(&mut self) {
+            end(self.reader.source.child().id());
+        }
+    }
+
+    fn end(pid: u32) {
+        let Some(pid) = i32::try_from(pid).ok().and_then(Pid::from_raw) else {
+            return;
+        };
+        // Asked before each signal: once it was collected, the number may belong to another program.
+        let running = || {
+            let how = WaitIdOptions::EXITED | WaitIdOptions::NOHANG | WaitIdOptions::NOWAIT;
+            matches!(waitid(WaitId::Pid(pid), how), Ok(None))
+        };
+        let start = Instant::now();
+        let (mut pause, mut again) = (Duration::from_millis(1), Duration::ZERO);
+        while running() {
+            let past = start.elapsed();
+            if past >= HANG_UP {
+                let _ = kill_process(pid, Signal::KILL);
+                return;
+            }
+            if past >= again {
+                let _ = kill_process(pid, Signal::HUP);
+                again = past * 2 + Duration::from_millis(100);
+            }
+            std::thread::sleep(pause);
+            pause = (pause * 2).min(Duration::from_millis(50));
         }
     }
 
@@ -545,7 +585,7 @@ mod settle {
 }
 
 #[cfg(unix)]
-pub use unix::{CONSUME_BUDGET, Observer, Source, TapPty, TapReader, Verdict};
+pub use unix::{CONSUME_BUDGET, HANG_UP, Observer, Source, TapPty, TapReader, Verdict};
 
 #[cfg(all(test, unix))]
 mod tests {

@@ -6383,3 +6383,17 @@ status = "fixed"
 # Root cause: a new line scrolled the list of lines, but not the card around it, which scrolls too in a very low pane.
 # Fix: opening the box and every step that gives another line the keyboard scroll both, as Tab does.
 notes = "Test: the_line_being_written_is_in_sight_in_a_very_low_pane."
+
+[[bug]]
+id = "BUG-262"
+title = "macOS, Linux: closing a tab could freeze the whole app when its shell was still starting or ignored the hang-up"
+source = "A test that hung on the Linux runner (2026-12-26); 7 of the first runs of a stress loop hung, with stacks"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: the PTY's thread hands the PTY back when it ends. The session still held the thread's handle at that moment, so the
+# UI thread dropped the PTY; alacritty's drop hangs the child up once and waits for it without end, with the terminal still open.
+# Fix: nobody keeps the handle, so the thread itself drops it; and a child still running 3 s after the hang-up is killed.
+notes = "Tests: a_child_that_ignores_the_hang_up_is_killed, a_child_that_ends_is_not_waited_for_longer (crates/pty-tap)."
