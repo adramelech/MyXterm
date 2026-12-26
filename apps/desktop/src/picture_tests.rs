@@ -5,7 +5,8 @@
 //! MYXTERM_PICTURES=/some/folder cargo nextest run -p myxterm-desktop --features agents \
 //!     --run-ignored only -E 'test(picture_tests::draw)'
 //! ```
-//! `MYXTERM_PICTURE_LANG=de`, `MYXTERM_PICTURE_THEME=dark` (or `light`, `contrast`), `MYXTERM_PICTURE_SIZE=800x500`.
+//! `MYXTERM_PICTURE_LANG=de`, `MYXTERM_PICTURE_THEME=dark` (or `light`, `contrast`), `MYXTERM_PICTURE_SIZE=800x500`,
+//! `MYXTERM_PICTURE_ONLY=kube,proxmox`: only those whose names begin so.
 
 use super::*;
 use gpui::HeadlessAppContext;
@@ -281,7 +282,9 @@ fn draw_child() {
 /// Draws `pictures` with the profile of the test.
 pub(super) fn draw_these(pictures: &[(&str, Prepare)]) {
     let (mut cx, window) = open_headless();
-    for (name, prepare) in pictures {
+    let only = var("MYXTERM_PICTURE_ONLY");
+    let wanted = |name: &str| (only.iter()).all(|o| o.split(',').any(|w| name.starts_with(w)));
+    for (name, prepare) in pictures.iter().filter(|p| wanted(p.0)) {
         window
             .update(&mut cx, |ws, w, cx| {
                 // The last picture's sheet would lie over this one.

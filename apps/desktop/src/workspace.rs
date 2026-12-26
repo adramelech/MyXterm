@@ -134,6 +134,10 @@ mod external_tools;
 mod folder_menu;
 #[path = "ftp_open.rs"]
 mod ftp_open;
+// Each of the lists on it can be left out of a build.
+#[allow(dead_code)]
+#[path = "list_sheet.rs"]
+mod list_sheet;
 #[path = "notices.rs"]
 pub(crate) mod notices;
 #[path = "own_rules.rs"]
@@ -10238,12 +10242,7 @@ impl Workspace {
             return;
         }
         self.menu = None;
-        if self.store.is_none() {
-            self.banner = Some(
-                tr!("Saved sessions are unavailable, so sessions can't be created or edited.")
-                    .to_owned(),
-            );
-            cx.notify();
+        if !self.may_edit(cx) {
             return;
         }
         let entry = id
@@ -10259,6 +10258,41 @@ impl Workspace {
         if let Some(id) = &id {
             self.sync_looked(myxterm_sync::item::What::Session, id, cx);
         }
+        self.edit(entry, folder, window, cx);
+    }
+
+    fn may_edit(&mut self, cx: &mut Context<Self>) -> bool {
+        if self.store.is_none() {
+            self.banner = Some(
+                tr!("Saved sessions are unavailable, so sessions can't be created or edited.")
+                    .to_owned(),
+            );
+            cx.notify();
+        }
+        self.store.is_some()
+    }
+
+    /// The editor for a new session with what `entry` (without an id) knows already.
+    #[allow(dead_code)] // of the lists of machines
+    fn open_prefilled(&mut self, entry: Entry, window: &mut Window, cx: &mut Context<Self>) {
+        if self.asked_elsewhere(window) {
+            self.in_main(cx, move |ws, window, cx| {
+                ws.open_prefilled(entry, window, cx)
+            });
+            return;
+        }
+        if self.may_edit(cx) {
+            self.edit(Some(entry), Vec::new(), window, cx);
+        }
+    }
+
+    fn edit(
+        &mut self,
+        entry: Option<Entry>,
+        folder: Vec<String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let folders = self.store.as_ref().map(|s| s.folders()).unwrap_or_default();
         // Saved SSH sessions that can carry an RDP/VNC tunnel (SESS-111).
         let ssh_hosts: Vec<crate::session_editor::TunnelHost> = self

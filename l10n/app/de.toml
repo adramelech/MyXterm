@@ -12328,6 +12328,11 @@ src = "Slow paste, for consoles that lose pasted text"
 tgt = "Langsames Einfügen, für Konsolen, die eingefügten Text verlieren"
 draft = "machine"
 
+[msg.6f86744514fb6327]
+src = "This belongs to PROD."
+tgt = "Das gehört zu PROD."
+draft = "machine"
+
 [msg.6f8bab9a4a67a383]
 src = "Storing the passwords in the {store}…"
 tgt = "Passwörter werden gespeichert ({store})…"
@@ -25147,6 +25152,11 @@ src = "Agent"
 tgt = "Agent"
 draft = "machine"
 
+[msg.e2a60d68b4c5ef0f]
+src = "Checking…"
+tgt = "Wird geprüft…"
+draft = "machine"
+
 [msg.e2ae3044d9d2a63a]
 ctx = "command history"
 src = "Close"
@@ -26980,6 +26990,11 @@ draft = "machine"
 [msg.f20de5b8d0ca3fa4]
 src = "{name}, process {pid}"
 tgt = "{name}, Prozess {pid}"
+draft = "machine"
+
+[msg.f2142839f15c2dcf]
+src = "Type its name to go on: {name}"
+tgt = "Geben Sie zum Fortfahren den Namen ein: {name}"
 draft = "machine"
 
 [msg.f250ff78e079d489]

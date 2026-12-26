@@ -1,0 +1,15 @@
+[package]
+name = "myxterm-local-tool"
+version = "0.1.0"
+publish = false
+description = "MyXterm: finds a command-line program of this computer (kubectl, tailscale) at known places and asks it something, bounded in time and size; no shell, no UI"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-paths = { path = "../paths" }
+myxterm-spawn-lock = { path = "../spawn-lock" }
+
+[dev-dependencies]
+tempfile = "3"

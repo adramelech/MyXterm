@@ -12200,6 +12200,11 @@ src = "Slow paste, for consoles that lose pasted text"
 tgt = "慢速粘贴，用于会丢失粘贴文本的控制台"
 draft = "machine"
 
+[msg.6f86744514fb6327]
+src = "This belongs to PROD."
+tgt = "这属于 PROD。"
+draft = "machine"
+
 [msg.6f8bab9a4a67a383]
 src = "Storing the passwords in the {store}…"
 tgt = "正在保存密码（{store}）…"
@@ -24893,6 +24898,11 @@ src = "Agent"
 tgt = "SSH 代理"
 draft = "machine"
 
+[msg.e2a60d68b4c5ef0f]
+src = "Checking…"
+tgt = "正在检查…"
+draft = "machine"
+
 [msg.e2ae3044d9d2a63a]
 ctx = "command history"
 src = "Close"
@@ -26707,6 +26717,11 @@ draft = "machine"
 [msg.f20de5b8d0ca3fa4]
 src = "{name}, process {pid}"
 tgt = "{name}，进程 {pid}"
+draft = "machine"
+
+[msg.f2142839f15c2dcf]
+src = "Type its name to go on: {name}"
+tgt = "请输入其名称以继续：{name}"
 draft = "machine"
 
 [msg.f250ff78e079d489]

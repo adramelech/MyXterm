@@ -4175,6 +4175,7 @@ dependencies = [
  "myxterm-keymap",
  "myxterm-l10n",
  "myxterm-local-endpoint",
+ "myxterm-local-tool",
  "myxterm-mcp",
  "myxterm-moba-secrets",
  "myxterm-monitor",
@@ -4378,6 +4379,15 @@ dependencies = [
  "hex",
  "nix 0.31.4",
  "sha2 0.11.2",
+ "tempfile",
+]
+
+[[package]]
+name = "myxterm-local-tool"
+version = "0.1.0"
+dependencies = [
+ "myxterm-paths",
+ "myxterm-spawn-lock",
  "tempfile",
 ]
 

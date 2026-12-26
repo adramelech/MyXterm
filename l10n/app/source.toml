@@ -12028,7 +12028,7 @@ files = ["apps/desktop/src/rdp_view.rs"]
 [msg.6de0497db752f2f0]
 kind = "plain"
 src = "Nothing here matches the search."
-files = ["apps/desktop/src/containers_view.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/list_sheet.rs"]
 
 [msg.6de05a19fee0259d]
 kind = "plain"
@@ -12195,6 +12195,11 @@ files = ["apps/desktop/src/own_rules.rs"]
 kind = "plain"
 src = "Slow paste, for consoles that lose pasted text"
 files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/sync_page.rs"]
+
+[msg.6f86744514fb6327]
+kind = "safety"
+src = "This belongs to PROD."
+files = ["apps/desktop/src/list_sheet.rs"]
 
 [msg.6f8bab9a4a67a383]
 kind = "plain"
@@ -12419,7 +12424,7 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 ctx = "notifications"
 src = "Close"
-files = ["apps/desktop/src/notices.rs"]
+files = ["apps/desktop/src/list_sheet.rs", "apps/desktop/src/notices.rs"]
 
 [msg.71a7c4b7af3ba7ef]
 kind = "plain"
@@ -12539,7 +12544,7 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "button"
 ctx = "session tree"
 src = "Cancel"
-files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/sidebar_tree.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/list_sheet.rs", "apps/desktop/src/sidebar_tree.rs"]
 
 [msg.72f89cf81482e2e0]
 kind = "plain"
@@ -22432,7 +22437,7 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "plain"
 ctx = "search field"
 src = "Search"
-files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/list_picker.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/list_picker.rs", "apps/desktop/src/list_sheet.rs"]
 
 [msg.ccf259c50bd41c3e]
 kind = "plain"
@@ -24894,6 +24899,11 @@ ctx = "keys section"
 src = "Agent"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.e2a60d68b4c5ef0f]
+kind = "plain"
+src = "Checking…"
+files = ["apps/desktop/src/list_sheet.rs"]
+
 [msg.e2ae3044d9d2a63a]
 kind = "plain"
 ctx = "command history"
@@ -26710,6 +26720,11 @@ files = ["apps/desktop/src/snippet_sheet.rs"]
 kind = "plain"
 src = "{name}, process {pid}"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.f2142839f15c2dcf]
+kind = "safety"
+src = "Type its name to go on: {name}"
+files = ["apps/desktop/src/list_sheet.rs"]
 
 [msg.f250ff78e079d489]
 kind = "plain"

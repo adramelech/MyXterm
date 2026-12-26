@@ -12456,6 +12456,11 @@ src = "Slow paste, for consoles that lose pasted text"
 tgt = "Повільне вставлення, для консолей, що гублять вставлений текст"
 draft = "machine"
 
+[msg.6f86744514fb6327]
+src = "This belongs to PROD."
+tgt = "Це належить до PROD."
+draft = "machine"
+
 [msg.6f8bab9a4a67a383]
 src = "Storing the passwords in the {store}…"
 tgt = "Зберігаю паролі ({store})…"
@@ -25401,6 +25406,11 @@ src = "Agent"
 tgt = "Агент"
 draft = "machine"
 
+[msg.e2a60d68b4c5ef0f]
+src = "Checking…"
+tgt = "Перевірка…"
+draft = "machine"
+
 [msg.e2ae3044d9d2a63a]
 ctx = "command history"
 src = "Close"
@@ -27253,6 +27263,11 @@ draft = "machine"
 [msg.f20de5b8d0ca3fa4]
 src = "{name}, process {pid}"
 tgt = "{name}, процес {pid}"
+draft = "machine"
+
+[msg.f2142839f15c2dcf]
+src = "Type its name to go on: {name}"
+tgt = "Щоб продовжити, введіть ім’я: {name}"
 draft = "machine"
 
 [msg.f250ff78e079d489]
