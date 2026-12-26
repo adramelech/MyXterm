@@ -186,7 +186,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 81] = [
+pub(crate) const SETTINGS: [SettingDef; 82] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -1110,6 +1110,21 @@ pub(crate) const SETTINGS: [SettingDef; 81] = [
         needs: Needs::Now,
     },
     SettingDef {
+        id: crate::teams_disk::POLICY,
+        section: "Teams", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Team folders").into()),
+        help: Msg(|| {
+            tr!("One list of servers for a whole team, in a folder the team already has. Passwords and keys are never shared: everybody signs in with their own. Every change is signed, and a session that is moved to another host asks before it connects. No account, no server of ours.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "team, share sessions, shared, colleagues, group, company, network share, nextcloud, dropbox, git, invite, editor"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
         id: "rdp_client",
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("RDP client").into()),
@@ -1458,7 +1473,7 @@ pub(crate) const SETTINGS: [SettingDef; 81] = [
 ];
 
 /// Sections in page order (the English names are the keys; the titles shown are [`section_title`]).
-const SECTIONS: [&str; 13] = [
+const SECTIONS: [&str; 14] = [
     "Appearance", // l10n: not-ui section key
     "Terminal",   // l10n: not-ui section key
     keys_page::SECTION,
@@ -1468,6 +1483,7 @@ const SECTIONS: [&str; 13] = [
     "Workspaces",     // l10n: not-ui section key
     "Backups",        // l10n: not-ui section key
     "Sync",           // l10n: not-ui section key
+    "Teams",          // l10n: not-ui section key
     "Remote desktop", // l10n: not-ui section key
     "Security",       // l10n: not-ui section key
     "Updates",        // l10n: not-ui section key
@@ -1512,6 +1528,7 @@ pub(super) fn section_title(section: &'static str) -> &'static str {
         "Workspaces" => tr!(ctx = "settings section", "Workspaces"), // l10n: not-ui key
         "Backups" => tr!(ctx = "settings section", "Backups"), // l10n: not-ui key
         "Sync" => tr!(ctx = "settings section", "Sync"),       // l10n: not-ui key
+        "Teams" => tr!(ctx = "settings section", "Teams"),     // l10n: not-ui key
         "Remote desktop" => tr!(ctx = "settings section", "Remote desktop"), // l10n: not-ui key
         "Security" => tr!(ctx = "settings section", "Security"), // l10n: not-ui key
         "Updates" => tr!(ctx = "settings section", "Updates"), // l10n: not-ui key
@@ -1597,6 +1614,7 @@ impl Workspace {
         self.backups_refresh(cx);
         self.removed_refresh(cx);
         self.sync_page_init(cx);
+        self.teams_page_init(cx);
         self.keys_page_init(cx);
         self.term_settings_init(window, cx);
         if self.settings_search.is_none() {
@@ -2016,6 +2034,8 @@ impl Workspace {
             let backups_row = section != POLICY && rows.iter().any(|d| d.id == "backups");
             let sync_row =
                 section != POLICY && rows.iter().any(|d| d.id == crate::sync_disk::POLICY);
+            let teams_row =
+                section != POLICY && rows.iter().any(|d| d.id == crate::teams_disk::POLICY);
             let labels_row = section != POLICY && rows.iter().any(|d| d.id == "environment_labels");
             for (i, def) in rows.into_iter().enumerate() {
                 let row = self.setting_row(def, i + 1 == n, searching, &policy, cx);
@@ -2061,6 +2081,7 @@ impl Workspace {
                             })
                     })
                     .when(sync_row, |d| d.child(self.sync_card(cx)))
+                    .when(teams_row, |d| d.child(self.teams_card(cx)))
                     .when(section == keys_page::SECTION && self.keys_shown(cx), |d| {
                         d.child(self.keys_card(cx))
                     }),
@@ -3300,6 +3321,10 @@ impl Workspace {
                 .text_color(c(color::TEXT_SECONDARY))
                 .child(self.sync_status())
                 .into_any_element(),
+            crate::teams_disk::POLICY => div()
+                .text_color(c(color::TEXT_SECONDARY))
+                .child(self.teams_status())
+                .into_any_element(),
             "terminal_font" => self.term_font_control(locked.is_none(), cx),
             "terminal_font_size" => self.term_size_control(locked.is_none(), cx),
             "terminal_scheme" => self.term_scheme_control(locked.is_none(), cx),
@@ -3912,7 +3937,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 81] = [
+const SETTING_RESET_IDS: [&str; 82] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3972,6 +3997,7 @@ const SETTING_RESET_IDS: [&str; 81] = [
     "reset-ask-quick-user",
     "reset-backups",
     "reset-sync",
+    "reset-teams",
     "reset-rdp-tab",
     "reset-vnc-client",
     "reset-vnc-viewer",

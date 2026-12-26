@@ -42,6 +42,8 @@ pub const STDIO_OPTIONS: &[&str] = &[
     "ClearAllForwardings=yes",
     "ForwardAgent=no",
     "ForwardX11=no",
+    // A Kerberos ticket of the user's config stays here too (TEAM-001, review R2 N1).
+    "GSSAPIDelegateCredentials=no",
     "PermitLocalCommand=no",
     "RemoteCommand=none",
     "RequestTTY=no",
@@ -494,9 +496,10 @@ fn auth_line(l: &str) -> bool {
 }
 
 fn options_line(l: &str) -> bool {
-    l.starts_with("command-line line ")
-        || l.contains(": Bad configuration option: ")
-        || l.contains(": Unsupported option ")
+    !crate::config_check::no_kerberos(l)
+        && (l.starts_with("command-line line ")
+            || l.contains(": Bad configuration option: ")
+            || l.contains(": Unsupported option "))
 }
 
 /// Classifies a failed ssh end before any server byte from its stderr tail and exit status (`None`: killed or no
@@ -569,6 +572,7 @@ mod tests {
             jump: Some("hop1.example.test, hop2.example.test".into()),
             identity_file: Some("/home/u/.ssh/id_ed25519".into()),
             certificate_file: None,
+            team: false,
         };
         let a = stdio_args(&v, "192.0.2.20", 5901, None).unwrap();
         let mut want: Vec<String> = vec!["-T".into()];
@@ -596,8 +600,9 @@ mod tests {
         }
         assert!(!a.iter().any(|x| x.contains("ExitOnForwardFailure")));
         // The 19 options the review lists, and the two host-key ones of review VNC-TUNNEL-GATE B5 right after
-        // UpdateHostKeys.
-        assert_eq!(STDIO_OPTIONS.len(), 21);
+        // UpdateHostKeys; the delegation of review TEAM_FOLDERS_R2 N1.
+        assert_eq!(STDIO_OPTIONS.len(), 22);
+        assert!(STDIO_OPTIONS.contains(&"GSSAPIDelegateCredentials=no"));
         assert_eq!(
             STDIO_OPTIONS[2..5],
             [
@@ -669,6 +674,13 @@ mod tests {
             "Host key verification failed.\r",
         ]);
         assert_eq!(ssh_failure(&changed, Some(255)), SshFailure::HostKeyChanged);
+        // An ssh without Kerberos goes on after that line: the failure is what the next one says.
+        let kerberos = "command-line line 0: Unsupported option \"gssapidelegatecredentials\"\r";
+        let refused = "ssh: connect to host h port 22: Connection refused\r";
+        assert_eq!(
+            ssh_failure(&lines(&[kerberos, refused]), Some(255)),
+            SshFailure::Unreachable(Unreachable::Refused)
+        );
         for denied in [
             "runner@127.0.0.1: Permission denied (publickey).\r",
             "runner@127.0.0.1: Permission denied (publickey,keyboard-interactive).\r",

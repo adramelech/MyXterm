@@ -364,6 +364,7 @@ impl Tunnels {
             bind,
             bind_host: t.bind_host.clone(),
             bind_port: t.bind_port,
+            team: via.team.then(|| crate::args::allowed(t)),
             args,
             display: command_line(t, via).unwrap_or_default(),
             destination,
@@ -639,6 +640,8 @@ struct Ctx {
     bind: Bind,
     bind_host: String,
     bind_port: u16,
+    /// The carrier's host was chosen by a team: what of ssh's answer is this tunnel's own (TEAM-001).
+    team: Option<crate::config_check::Allowed>,
     args: Vec<String>,
     display: String,
     destination: String,
@@ -795,6 +798,16 @@ fn run_once(ctx: &Ctx, rx: &Receiver<Msg>, generation: u64) -> Outcome {
         clear_control_socket(&ctx.opts.ssh_program, cp, &ctx.destination);
     }
     ctx.log(ctx.display.clone());
+    // Every time anew: the ssh config may have changed since. On this thread, at most `config_check::LIMIT`.
+    if let Some(allowed) = &ctx.team
+        && let Err(e) = crate::config_check::check(&ctx.opts.ssh_program, &ctx.args, &[], allowed)
+    {
+        return Outcome::Failed {
+            reason: e.to_string(),
+            permanent: true,
+            was_up: false,
+        };
+    }
     let mut child = match spawn_ssh(ctx) {
         Ok(c) => c,
         Err(e) => {
@@ -956,12 +969,13 @@ fn read_stderr(
 /// A user-facing reason from ssh's last stderr lines, and whether retrying can't help.
 fn classify(tail: &VecDeque<String>, status: Option<ExitStatus>, ctx: &Ctx) -> (String, bool) {
     let bind = host_port(&ctx.bind_host, ctx.bind_port);
-    for line in tail.iter().rev() {
+    let said = |l: &&String| !crate::config_check::no_kerberos(l);
+    for line in tail.iter().rev().filter(said) {
         if let Some(r) = classify_line(line, &bind, ctx.bind_port, ctx.kind) {
             return r;
         }
     }
-    let last = tail.back().cloned();
+    let last = tail.iter().rev().find(said).cloned();
     let reason = match (last, status.and_then(|s| s.code())) {
         (Some(l), _) => l,
         (None, Some(c)) => format!("ssh exited with status {c}"),

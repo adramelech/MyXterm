@@ -6653,7 +6653,7 @@ status = "fixed"
 # Root cause: three lists knew only the website's edition: the chords a web tab keeps from the page (new tab is Connect's
 # there), the Tab order of the SSH form (engine, X11 and agent forwarding are left out of it), and the switch of the drop-down
 # terminal, which settings brought from the website's edition may have on.
-notes = "Only in builds with the feature mac-app-store; found in the code and by tests, not seen by hand. Tests: reserved_chords_are_the_documented_list_and_all_bound (web_tab.rs; that a real page never gets the chord is tried by hand), the_store_forms_tab_order_has_only_what_it_shows (session_editor.rs), it_stays_off_in_the_app_store_edition (drop_terminal_tests.rs)."
+notes = "Only in builds with the feature mac-app-store; found in the code and by tests, not seen by hand; the tests pass with the store switch. Tests: reserved_chords_are_the_documented_list_and_all_bound (web_tab.rs; that a real page never gets the chord is tried by hand), the_store_forms_tab_order_has_only_what_it_shows (session_editor.rs), it_stays_off_in_the_app_store_edition (drop_terminal_tests.rs)."
 
 [[bug]]
 id = "BUG-286"
@@ -6692,3 +6692,116 @@ status = "fixed"
 # Root cause (from the code, to be confirmed by counting pastes by hand): the V key left right behind the offer of the new text, and
 # the program on the server read its clipboard while it was being replaced.
 notes = "A key pressed after an offer waits until the server has answered it, at most 300 ms, and everything after it keeps its order. Test: bug_303_a_key_after_an_offer_waits_for_the_answer_and_keeps_its_place."
+
+[[bug]]
+id = "BUG-280"
+title = "Kubernetes pods: with an SSH tab in front that can't be asked, the list showed this computer's clusters without saying why"
+source = "Hand test on Linux before 1.0.0 (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: every reason why the tab's host can't be asked ended in the same fallback, this computer's own kubectl. On Linux the system's ssh
+# is the default, so that was the usual case, and a pod could have been restarted in another cluster than the one meant.
+notes = "The list now says why and asks nobody; this computer is asked after a press on the button. The same before the sign-in, after the connection ended, and in Telnet, serial and Mosh tabs. Test: bug_280_this_computer_is_not_asked_instead_of_the_host_in_front."
+
+[[bug]]
+id = "BUG-281"
+title = "The secret of a Proxmox API token was offered as a password for SSH and other sessions"
+source = "Hand test on Linux before 1.0.0 (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: the secret was saved as an ordinary password in credentials.toml. The vault kept it from every other host, but gave it to an SSH
+# session with the Proxmox host itself.
+notes = "Token secrets have an index (virtual-host-tokens.toml) and a kind of keychain record of their own. Tests: a_server_is_added_and_removed_with_its_secret, a_token_is_no_password_whatever_an_index_says."
+
+[[bug]]
+id = "BUG-276"
+title = "What is typed goes into the terminal behind an open sheet after the search was closed"
+source = "Hand test of the Kubernetes sheet on Linux (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: the search, a tab change and a pane step gave the keyboard to the tab in front without looking for a sheet, a
+# question or the session editor over it. They do nothing now while one is open (Workspace::asks_in).
+notes = "Test: what_is_typed_stays_in_the_sheet (apps/desktop/src/kube_view_tests.rs)."
+
+[[bug]]
+id = "BUG-277"
+title = "On the Credentials page the keyboard is dead after Forget, and an added Proxmox server is not shown"
+source = "Hand test on Linux before 1.0.0 (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "1.0.0-rc.15"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the pressed button had the keyboard and went away with its row, so no shortcut reached the window. The page takes
+# the keyboard now, also for a login and a one-time code. The list of servers was read only when the page was opened.
+notes = "Test for the keyboard: child of the token test in apps/desktop/src/virt_view_tests.rs. The list itself was not tested by a program."
+
+[[bug]]
+id = "BUG-290"
+title = "tmux windows as tabs: a live pane opened as disconnected, 'closed in tmux'; the panes of the other windows said 'connecting' for good"
+source = "Hand tests of 1.0.0-rc.14 on Linux and Windows (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: the connection said that its windows are there before its own terminal had its pane. A window that looked in between made a second
+# terminal for that pane, and one of the two was ended.
+notes = "Said last now. Against a real tmux: 13 of 20 openings (3.2a) and 5 of 20 (3.8) were bad with the old order, 0 of 20 with the new one. Tests: who_sees_the_windows_sees_the_first_pane, a_session_opens_alive_every_time, live_openings."
+
+[[bug]]
+id = "BUG-291"
+title = "tmux windows as tabs: Files was empty in a pane split off or left over in tmux, and an open rename was lost"
+source = "Hand tests of 1.0.0-rc.14 on Linux and Windows (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: Files belonged to one pane, and only switching tabs made them for another.
+notes = "The panes of a tmux window have one Files between them, which goes with the focused pane. Test: the_files_of_a_tab_stay_when_its_pane_goes."
+
+[[bug]]
+id = "BUG-292"
+title = "tmux windows as tabs: Reconnect left an empty place without bar or button when the session had been made anew"
+source = "Hand test of 1.0.0-rc.14 on Linux (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: another session number counted as somebody else's session, and a terminal without a pane was not drawn.
+notes = "A session with the same name is followed. A terminal that connects or failed keeps its place. Test: a_session_made_anew_with_its_name_is_followed."
+
+[[bug]]
+id = "BUG-293"
+title = "tmux windows as tabs: when the active pane went away on the host, the rest of the typed line went to the next pane"
+source = "Hand test of 1.0.0-rc.14 on Linux (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: the next pane got the keyboard at once.
+notes = "Keys are dropped until typing has paused for half a second, or a click. Not when the pane was ended here. Test: what_happens_on_the_host_never_takes_the_keyboard."
+
+[[bug]]
+id = "BUG-294"
+title = "tmux windows as tabs: chosen in a production tab, the tabs opened from an unmarked session of the same address came up without the mark"
+source = "Hand test of 1.0.0-rc.14 on Linux (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: tabs that are open were looked for by address only.
+notes = "Only tabs of the same saved session are shown again; another one opens its own. Test: reg_281_closing_a_tab_leaves_the_window_running."

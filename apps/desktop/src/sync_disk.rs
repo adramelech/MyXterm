@@ -88,14 +88,14 @@ impl Disk {
 
 /// Tests never touch the keychain of the person who runs them.
 #[cfg(test)]
-fn secrets() -> Box<dyn SecretStore> {
+pub(crate) fn secrets() -> Box<dyn SecretStore> {
     use std::sync::{Arc, OnceLock};
     static MEM: OnceLock<Arc<myxterm_vault::MemoryStore>> = OnceLock::new();
     Box::new(MEM.get_or_init(Arc::default).clone())
 }
 
 #[cfg(not(test))]
-fn secrets() -> Box<dyn SecretStore> {
+pub(crate) fn secrets() -> Box<dyn SecretStore> {
     myxterm_vault::platform_store()
 }
 
@@ -152,16 +152,7 @@ impl Home for Disk {
     }
 
     fn tunnels(&self) -> Result<std::collections::BTreeMap<String, usize>, String> {
-        let mut out = std::collections::BTreeMap::new();
-        // One that can't be read stops the pass: a session with tunnels would go away unasked.
-        let store = myxterm_tunnels::TunnelStore::load(self.dir.join("tunnels.toml"))
-            .map_err(|e| e.to_string())?;
-        for t in store.tunnels() {
-            if let myxterm_tunnels::Via::Session(id) = &t.via {
-                *out.entry(id.clone()).or_default() += 1;
-            }
-        }
-        Ok(out)
+        tunnels_through(&self.dir)
     }
 
     fn secret(&self, id: &str) -> Result<Option<Secrets>, String> {
@@ -178,4 +169,20 @@ impl Home for Disk {
     fn forget_secret(&self, id: &str) -> Result<(), String> {
         secrets().delete(id).map(drop).map_err(|e| e.to_string())
     }
+}
+
+/// How many tunnels of the Tunnels page go through each session.
+pub(crate) fn tunnels_through(
+    dir: &std::path::Path,
+) -> Result<std::collections::BTreeMap<String, usize>, String> {
+    let mut out = std::collections::BTreeMap::new();
+    // One that can't be read stops the pass: a session with tunnels would go away unasked.
+    let store =
+        myxterm_tunnels::TunnelStore::load(dir.join("tunnels.toml")).map_err(|e| e.to_string())?;
+    for t in store.tunnels() {
+        if let myxterm_tunnels::Via::Session(id) = &t.via {
+            *out.entry(id.clone()).or_default() += 1;
+        }
+    }
+    Ok(out)
 }

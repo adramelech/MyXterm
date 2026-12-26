@@ -706,7 +706,7 @@ impl ServeView {
                 div()
                     .font_family(theme::UI_FONT)
                     .text_color(c(color::TEXT_TERTIARY))
-                    .child(tr!("No device has asked for a file yet.")),
+                    .child(tr!("No device has asked for a file yet. If one can't get through, look at this computer's firewall.")),
             );
         }
         for t in &self.transfers {

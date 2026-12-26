@@ -18,6 +18,9 @@ paths = [
   '''^third_party/russh/src/helpers\.rs$''',
   '''^third_party/russh/src/keys/mod\.rs$''',
   '''^third_party/russh/src/keys/format/(mod|tests)\.rs$''',
+  # A made-up list of the people of a team, for the fuzzer: `key` is a public key, `sig` a signature, `seed` random bytes that
+  # tell one team from another. Nothing in it signs.
+  '''^crates/team/fuzz/seeds/team\.toml$''',
 ]
 # The IndexNow key is public by design: https://myxterm.org/<key>.txt serves it so search engines can check that
 # the submitter controls the site (.github/workflows/indexnow.yml). It grants nothing else.

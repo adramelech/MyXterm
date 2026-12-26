@@ -442,12 +442,20 @@ impl Workspace {
             // One that sync brought is nobody's to use before a person has looked at it (SYNC-001, code review S2).
             if (self.sync_mark(myxterm_sync::item::What::Session, &id)).is_none()
                 && let Some(e) = self.agents_entry(&id)
+                && self.team_lets_agents(e)
                 && let Ok(live) = crate::agents_profiles::live_profile(e, state, user.as_deref())
             {
                 map.insert(id, live);
             }
         }
         h.profiles.set(map);
+    }
+
+    /// A person has taken a new place for these sessions: what agents still do at the old one ends.
+    pub(crate) fn agents_rerouted(&self, ids: &[String]) {
+        if let Some(h) = &self.agents.host {
+            ids.iter().for_each(|id| h.service.end_profile(id));
+        }
     }
 
     /// Opens the start-up review (from the plate, or right after the switch was turned on).

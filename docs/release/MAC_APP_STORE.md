@@ -1,6 +1,6 @@
 # MyXterm in the Mac App Store (MAS-001)
 
-The App Store edition is built from the same code as the website edition with one switch (`mac-app-store`, ADR-0020). It has
+The App Store edition is built from the same code as the website edition with one switch (`mac-app-store`, ADR-0021). It has
 its own workflow, `.github/workflows/mac-app-store.yml`, its own bundle id (`org.myxterm.MyXterm.mas`) and its own data. Both can
 be on one Mac. Nothing here changes the website edition or its release.
 
@@ -35,6 +35,7 @@ site, by the English text). A change in this table belongs there, too.
 | Packet capture on a host, over SSH | Yes | Yes | |
 | Packet capture on this Mac, opening a capture in Wireshark | **No** | Yes | The sandbox gives no access to the network cards, and no other programs |
 | File server for a folder (HTTP, TFTP) | Yes | Yes | |
+| Sync folder, team folders | Yes | Yes | The folder is chosen in macOS's panel and remembered |
 | Terminal on this Mac | **No** | Yes | A shell in Apple's sandbox has no working keyboard control and can't reach your files or programs |
 | The `ssh` program of macOS, and the settings in `~/.ssh/config` | **No** | Yes | The sandbox gives that program no terminal. MyXterm's own SSH engine is used instead |
 | Sessions through another program (ProxyCommand) | **No** | Yes | The app may start no other programs. A jump host or a proxy often does the same |
@@ -234,7 +235,7 @@ picture was gone after the restart.
 | Log folder of a session | Kept | Not open outside the app's own log folder |
 | Download folder (also for web tabs) | Kept. Without one it is Downloads; macOS may ask once before the app reads what lies there | Not open |
 | Local side of two panels | Every folder that was opened by the panel is kept; it starts in the one chosen last, and before the first choice it offers to choose one | Says that the folder is closed, with a button to choose it |
-| Sync folder | Kept | There is no text field |
+| Sync folder, team folder | Kept | There is no text field |
 | Shared folders of an RDP session | Kept | Not open |
 | Folder for files received by ZMODEM or from RDP | Kept | There is no text field |
 | Backups, logs, recordings, sessions, server keys | Always: the app's own folder | |
@@ -261,7 +262,7 @@ again.
 
 ### Not tried by anybody
 
-Intel Macs, macOS 13 to 15, a build signed with certificates, TestFlight, serial cables, sync folders in iCloud Drive, sound and
+Intel Macs, macOS 13 to 15, a build signed with certificates, TestFlight, serial cables, sync and team folders in iCloud Drive, sound and
 shared folders of RDP, both editions running side by side, the panel with real folders in MyXterm.
 
 ### Test containers to throw away

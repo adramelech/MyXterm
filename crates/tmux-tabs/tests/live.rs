@@ -167,6 +167,7 @@ fn a_real_tmux_shows_its_panes_here() {
         }
         c.model().first.is_some()
     });
+    c.accept();
     let m = c.model();
     println!("tmux {} server {:?}", m.version, m.server);
     let (w, p) = (m.windows[0].id, m.first.unwrap());

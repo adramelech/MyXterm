@@ -56,6 +56,7 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("notes", Col::Free),
     ("agent_notes", Col::Local),
     ("credential", Col::Local),
+    ("team", Col::Local),
     ("ssh.compression", Col::Free),
     ("ssh.x11", Col::On),
     ("ssh.x11_trusted", Col::On),
@@ -376,6 +377,8 @@ pub fn guarded(what: What, body: &Body) -> Body {
 pub enum Unfit {
     /// A local shell or a serial port: belongs to one computer.
     LocalKind,
+    /// Belongs to a team folder: that brings it to every computer that has joined, and its questions are asked there.
+    Team,
     /// Breaks a rule of the editor, or hides characters.
     Invalid(&'static str),
 }
@@ -418,6 +421,9 @@ fn folder_ok(path: &[String]) -> Result<(), Unfit> {
 fn check(e: &Entry) -> Result<(), Unfit> {
     if matches!(e.kind, Kind::Local | Kind::Serial) {
         return Err(Unfit::LocalKind);
+    }
+    if e.team.is_some() {
+        return Err(Unfit::Team);
     }
     if e.name.trim().is_empty() {
         return Err(Unfit::Invalid("name"));
@@ -657,6 +663,8 @@ pub struct Index {
     pub skipped: BTreeMap<String, String>,
     /// Of those: local shells and serial ports.
     pub local_kinds: usize,
+    /// Of those: sessions of a team folder.
+    pub teams: usize,
 }
 
 impl Index {
@@ -694,6 +702,7 @@ impl Local {
                 }
                 why => {
                     out.local_kinds += usize::from(why == Err(Unfit::LocalKind));
+                    out.teams += usize::from(why == Err(Unfit::Team));
                     out.skipped.insert(key, e.name.clone());
                 }
             }

@@ -1,4 +1,4 @@
-# ADR-0020: A Mac App Store edition from the same code, by one compile-time switch
+# ADR-0021: A Mac App Store edition from the same code, by one compile-time switch
 
 - Status: accepted for building (owner, 2026-12-26); submission is the owner's step
 - Feature: MAS-001

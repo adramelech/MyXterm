@@ -216,6 +216,11 @@ impl ToolsSheet {
         let Some(t) = self.tools.get(i).cloned() else {
             return;
         };
+        // The program would go to the host in our place, so the same question comes first (TEAM-001).
+        if let Err(why) = crate::connect::team_settled(&self.entry) {
+            self.problem = Some(why);
+            return cx.notify();
+        }
         let started = command(&t, &self.entry).and_then(|words| {
             let program = program(&words[0])?;
             let args = words[1..].to_vec();

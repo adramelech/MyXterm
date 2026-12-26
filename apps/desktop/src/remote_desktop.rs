@@ -166,6 +166,12 @@ pub(crate) fn valid_desktop_user(u: &str) -> bool {
 
 /// The validated target of a saved RDP/VNC session; the error names the field.
 pub fn target(e: &Entry) -> Result<Target, String> {
+    crate::connect::seen_once(e)?;
+    checked(e)
+}
+
+/// [`target`] for the session editor, which connects to nothing.
+pub(crate) fn checked(e: &Entry) -> Result<Target, String> {
     let protocol = match e.kind {
         Kind::Rdp => Protocol::Rdp,
         Kind::Vnc => Protocol::Vnc,
@@ -1479,6 +1485,7 @@ fn launch_is_prod(e: &Entry, via: Option<&Entry>, protocol: Protocol) -> bool {
 /// The SSH carrier for an RDP/VNC tunnel through saved session `via`. A session with a proxy is refused: the tunnel
 /// runner can't use proxies yet, and connecting to its host directly would bypass the proxy (SSH_PROXIES_R1 B4).
 fn tunnel_carrier(via: &myxterm_sessions::Entry) -> Result<SshVia, String> {
+    crate::connect::seen_once(via)?;
     crate::connect::asks_each_time(via)?;
     if via.ssh.proxy.is_some() || !via.ssh.proxy_command.is_empty() {
         return Err(tr!(
@@ -1486,7 +1493,7 @@ fn tunnel_carrier(via: &myxterm_sessions::Entry) -> Result<SshVia, String> {
             name = via.name
         ));
     }
-    Ok(SshVia::from_entry(via))
+    SshVia::from_entry(via).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -1561,6 +1568,23 @@ mod tests {
             credential: None,
         });
         assert!(tunnel_carrier(&e).is_err());
+    }
+
+    /// REG-294, review R3 G1: an RDP or VNC session of one's own through a team's session that nobody has opened here.
+    #[test]
+    fn a_teams_session_carries_no_tunnel_before_its_answer() {
+        let mut e = myxterm_sessions::entry("gw", "gw.example", Some("ops"), None);
+        for (ask, ok) in [
+            (myxterm_sessions::Ask::New, false),
+            (myxterm_sessions::Ask::Changed, true),
+            (myxterm_sessions::Ask::No, true),
+        ] {
+            e.team = Some(myxterm_sessions::TeamMark {
+                ask,
+                ..Default::default()
+            });
+            assert_eq!(tunnel_carrier(&e).is_ok(), ok, "{ask:?}");
+        }
     }
 
     fn rdp(host: &str, user: Option<&str>) -> Target {

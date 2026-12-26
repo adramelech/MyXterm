@@ -49,6 +49,7 @@ impl Through {
 
 /// The `desktop.tunnel_via` of `e`, looked up in `sessions`; `None`: the session connects directly.
 pub fn of(e: &Entry, sessions: &[Entry]) -> Result<Option<Box<Through>>, String> {
+    crate::connect::seen_once(e)?;
     let Some(id) = e.desktop.tunnel_via.as_deref() else {
         return Ok(None);
     };
@@ -62,6 +63,7 @@ pub fn of(e: &Entry, sessions: &[Entry]) -> Result<Option<Box<Through>>, String>
             name = name
         ));
     }
+    crate::connect::seen_once(v)?;
     crate::connect::asks_each_time(v)?;
     // ssh would go around the proxy.
     if v.ssh.proxy.is_some() || !v.ssh.proxy_command.is_empty() {
@@ -80,7 +82,7 @@ pub fn of(e: &Entry, sessions: &[Entry]) -> Result<Option<Box<Through>>, String>
     }
     Ok(Some(Box::new(Through {
         name: name.to_owned(),
-        ssh: SshVia::from_entry(v),
+        ssh: SshVia::from_entry(v).map_err(|e| e.to_string())?,
         inside: crate::ssh_inside::way(v, sessions)?,
     })))
 }
@@ -266,6 +268,13 @@ mod tests {
         let mut asks = gate.clone();
         asks.ssh.ask_sign_in = true;
         assert!(of(&e, &[asks]).is_err());
+        // REG-294, review R3 G1: of a team, and nobody has opened it here.
+        let mut new = gate.clone();
+        new.team = Some(myxterm_sessions::TeamMark {
+            ask: myxterm_sessions::Ask::New,
+            ..Default::default()
+        });
+        assert!(of(&e, &[new]).unwrap_err().contains("name of gate"));
         let mut proxied = gate;
         proxied.ssh.proxy_command = vec!["nc".into()];
         assert!(of(&e, &[proxied]).is_err());

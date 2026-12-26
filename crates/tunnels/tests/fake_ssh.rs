@@ -123,6 +123,7 @@ fn via() -> SshVia {
         jump: None,
         identity_file: Some("/tmp/key with space".into()),
         certificate_file: None,
+        team: false,
     }
 }
 
@@ -351,6 +352,84 @@ fn missing_ssh_program_is_a_clear_permanent_failure() {
         matches!(&s, State::Failed { reason, retry_in: None, .. } if reason.starts_with("can't run /nonexistent/ssh")),
         "{s:?}"
     );
+}
+
+/// A fake ssh that says `config` to `-G`, repeats the tunnel's own forward to `-F none -G`, and holds otherwise.
+fn answering(name: &str, config: &str) -> (Fake, u16) {
+    let port = free_port();
+    let fake = Fake::new(
+        name,
+        "case \"$1 $2 $3\" in\n\"-G -F none\") cat '@D@/own'; exit 0;;\n\"-G \"*) cat '@D@/config'; exit 0;;\nesac\n\
+         echo $$ > '@D@/pid.tmp'\nmv '@D@/pid.tmp' '@D@/pid'\nexec sleep 300",
+    );
+    let own = format!("dynamicforward [127.0.0.1]:{port}\n");
+    std::fs::write(fake.dir.join("own"), &own).expect("own");
+    std::fs::write(fake.dir.join("config"), format!("{own}{config}")).expect("config");
+    (fake, port)
+}
+
+/// REG-296, review R2 N1: a tunnel through a team's session stops when the person's ssh config would reach the team's
+/// host with more than the tunnel; the same config through a session of their own is their business.
+#[test]
+fn a_teams_carrier_is_refused_with_what_the_config_adds() {
+    let team = SshVia {
+        team: true,
+        ..via()
+    };
+    let (fake, port) = answering("team-adds", "remoteforward 2222 [localhost]:22\n");
+    let (mut m, rx) = manager(fake.opts());
+    m.start(&tunnel("team-adds", Kind::Dynamic, port), &team)
+        .expect("start");
+    let s = wait_state(&rx, |s| matches!(s, State::Failed { .. }));
+    let State::Failed {
+        reason, retry_in, ..
+    } = s
+    else {
+        unreachable!()
+    };
+    assert_eq!(retry_in, None, "nothing tries again by itself");
+    assert!(
+        reason.contains("RemoteForward 2222 [localhost]:22") && reason.contains("built-in engine"),
+        "{reason}"
+    );
+    assert!(!fake.dir.join("pid").exists(), "ssh never connected");
+    m.stop("team-adds");
+
+    let (fake, port) = answering("own-adds", "remoteforward 2222 [localhost]:22\n");
+    let (mut m, _rx) = manager(fake.opts());
+    m.start(&tunnel("own-adds", Kind::Dynamic, port), &via())
+        .expect("start");
+    fake.read_pid("pid");
+    m.stop("own-adds");
+
+    let (fake, port) = answering("team-clean", "forwardagent no\ntunnel false\n");
+    let (mut m, _rx) = manager(fake.opts());
+    m.start(&tunnel("team-clean", Kind::Dynamic, port), &team)
+        .expect("start");
+    fake.read_pid("pid");
+    m.stop("team-clean");
+}
+
+/// An ssh that can't be asked: a carrier always has a forward of its own, so nobody knows what comes along.
+#[test]
+fn a_teams_carrier_is_refused_when_ssh_does_not_say() {
+    let fake = Fake::new(
+        "team-mute",
+        "case \"$1\" in -G) exit 1;; esac\necho $$ > '@D@/pid'\nexec sleep 300",
+    );
+    let (mut m, rx) = manager(fake.opts());
+    let team = SshVia {
+        team: true,
+        ..via()
+    };
+    m.start(&tunnel("team-mute", Kind::Local, free_port()), &team)
+        .expect("start");
+    let s = wait_state(&rx, |s| matches!(s, State::Failed { .. }));
+    assert!(
+        matches!(&s, State::Failed { reason, retry_in: None, .. } if reason.contains("didn't say")),
+        "{s:?}"
+    );
+    assert!(!fake.dir.join("pid").exists());
 }
 
 #[test]

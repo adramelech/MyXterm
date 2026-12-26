@@ -208,6 +208,10 @@ impl Workspace {
             self.conn_details
                 .as_ref()
                 .map(|p| (p.win, p.panel.entity_id())),
+            self.teams
+                .ask
+                .as_ref()
+                .map(|p| (p.win, p.sheet.entity_id())),
         ];
         if let Some((win, _)) = floating.into_iter().flatten().find(|(_, e)| *e == id)
             && let Some(h) = self.strip_ix(win).and_then(|s| self.strips[s].handle)
@@ -741,6 +745,7 @@ impl Workspace {
             .children(self.tmux_picker_box(win, window))
             .children(self.paste_picker_box(win, window))
             .children(self.containers_box(win, window))
+            .children(self.team_question_box(win, window))
             .children(self.conn_details_box(win, window))
             .children(self.scheme_float_box(win, window))
             .children(self.context_menu(s, cx))

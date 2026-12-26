@@ -350,6 +350,7 @@ impl Workspace {
                 if let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) {
                     t.focused = pi;
                 }
+                self.tmux_files_to_front(ti, cx);
                 self.set_active(s, ti);
             }
             self.drop_show(cx);

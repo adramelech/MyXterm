@@ -256,6 +256,7 @@ mod tests {
             ("apps/desktop/src/connect.rs", "fn asks_each_time"),
             ("apps/desktop/src/reconnect.rs", "mod tests"),
             ("apps/desktop/src/sync_page_tests.rs", "in_profile"),
+            ("apps/desktop/src/teams_tests.rs", "in_profile"),
             ("apps/desktop/src/who.rs", ""),
         ];
         let calls = ["connect::from_entry", "SshVia::from_entry"];
@@ -279,6 +280,93 @@ mod tests {
             let (_, refusal) = refusal.unwrap_or_else(|| panic!("{file} is new here"));
             assert!(text.contains(refusal), "{file} lost `{refusal}`");
         }
+    }
+
+    /// The source without its test modules, wherever they stand. rustfmt closes each with a brace at the start of a line.
+    fn without_tests(text: &str) -> String {
+        let (mut out, mut inside, mut test) = (String::new(), false, false);
+        for l in text.lines() {
+            if inside {
+                inside = l != "}";
+                continue;
+            }
+            inside = test && l.starts_with("mod ") && l.ends_with('{');
+            // More attributes may stand between.
+            test = l.starts_with("#[") && (test || l.starts_with("#[cfg(") && l.contains("test"));
+            if !inside {
+                out += l;
+                out.push('\n');
+            }
+        }
+        out
+    }
+
+    /// Whatever starts a connection, a program or a tab with one is on this list with the reason why no session of a team opens
+    /// there unasked (TEAM-001, REG-294). A new file fails here until somebody has thought about it. The functions that read
+    /// where a saved session leads (the test above) refuse one nobody has opened yet by themselves.
+    #[test]
+    fn every_way_to_a_host_knows_about_team_sessions() {
+        let known = [
+            // Ask before a saved session opens.
+            ("workspace.rs", "self.team_question("),
+            ("workspaces_view.rs", "self.team_question("),
+            // Every pane with the system's ssh starts here, tmux tabs and reconnects too.
+            ("terminal_view.rs", "teams_gate::question("),
+            // On the connection of a pane that is open already, with its target.
+            ("containers_view.rs", "self.container_target("),
+            ("tmux_view.rs", "self.open_ssh_with(target, session, shared"),
+            ("tmux_tabs.rs", "g.target.clone()"),
+            ("monitor.rs", "link.open_exec("),
+            ("nettools_capture.rs", "link.open_exec_with_errors("),
+            // Kubernetes: this computer's kubectl, or a pane's connection. No session of a team is one of a cluster.
+            ("kube_view.rs", "ws.open_container(&view"),
+            // Programs of this computer.
+            ("external_tools.rs", "Identity::Local"),
+            ("folder_menu.rs", "Identity::Local"),
+            // An address the person typed or picked from a list. Its saved sessions go through `open_entry`, which asks.
+            ("who_view.rs", "fn open_quick("),
+            ("tailnet_view.rs", "ws.open_entry(&e"),
+            ("virt_view.rs", "ws.open_entry(&e"),
+        ];
+        // l10n: not-ui function names
+        let calls = [
+            "open_terminal(",
+            "open_stream(",
+            "open_ssh(",
+            "open_ssh_with(",
+            "ssh_pane(",
+            "ssh_pane_with(",
+            "open_quick(",
+            "open_prefilled(",
+            "open_entry_ready(",
+            "open_exec(",
+            "open_exec_with_errors(",
+            "open_container(",
+        ];
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut found = 0;
+        for f in std::fs::read_dir(src).expect("src") {
+            let f = f.expect("entry").path();
+            let name = f.file_name().expect("name").to_string_lossy().into_owned();
+            if !name.ends_with(".rs") || name.ends_with("_tests.rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&f).expect("read");
+            let code = without_tests(&text);
+            let mut lines = code.lines().map(str::trim_start);
+            if !lines.any(|l| !l.starts_with("//") && calls.iter().any(|c| l.contains(c))) {
+                continue;
+            }
+            found += 1;
+            let how = known.iter().find(|(f, _)| *f == name);
+            let (_, how) = how.unwrap_or_else(|| panic!("{name} is a new way to a host"));
+            assert!(code.contains(how), "{name} lost `{how}`");
+        }
+        assert_eq!(found, known.len());
+        // A port that a scan found opens as a typed address: no id of a saved session goes with it.
+        let scan = include_str!("nettools_scan.rs");
+        let scan = without_tests(scan);
+        assert!(!scan.contains("entry_by_id") && !scan.contains("saved_entries"));
     }
 
     #[test]

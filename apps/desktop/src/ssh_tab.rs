@@ -796,6 +796,7 @@ fn tunnel_ssh_target(
                 },
                 term: None,
                 container: None,
+                team: false,
             })
         }
         (myxterm_tunnels::Via::Session(_), None) => {

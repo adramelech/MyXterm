@@ -235,6 +235,18 @@ fn form_child(cx: &mut TestAppContext) {
     let (ws, cx) = open(cx, 0);
     let v = start(&ws, cx);
     keys("tab enter", cx);
+    // Plain http is refused in words, not turned into something else.
+    cx.simulate_input("http://pve.example.test:8006");
+    keys("enter", cx);
+    let said = v.read_with(cx, |v, _| {
+        let f = v.s.form.as_ref().expect("the form");
+        (f.at, f.error.clone().unwrap_or_default())
+    });
+    assert!(said.0 == 0 && said.1.contains("https only"), "{said:?}");
+    v.update(cx, |v, cx| {
+        let f = v.s.form.as_ref().expect("the form");
+        f.host.update(cx, |t, cx| t.set_text("", cx));
+    });
     cx.simulate_input("https://pve.example.test:8443/");
     // The keyboard goes through the fields and stays in the sheet.
     keys("enter", cx);
@@ -283,18 +295,61 @@ fn form_child(cx: &mut TestAppContext) {
         exact_scope: true,
         confirmed: true,
     };
-    let rel = crate::ssh_tab::release_to(&s.credential, &to(HOST)).expect("the secret");
-    assert_eq!(rel.secret.expose(), SECRET.as_bytes());
-    assert!(
-        crate::ssh_tab::release_to(&s.credential, &to("other.example.test")).is_err(),
-        "for this host only"
+    let own = |host| tokens().expect("read").release_to(&s.credential, &to(host));
+    assert_eq!(
+        own(HOST).expect("the secret").secret.expose(),
+        SECRET.as_bytes()
     );
+    assert!(own("other.example.test").is_err(), "for this host only");
+    // BUG-281: a token is no login. No list of passwords has it, and a session that names it gets nothing, not even for
+    // the same host.
+    assert_eq!(crate::credentials_view::labels(), []);
+    let passwords = crate::credentials_view::open_store().expect("read");
+    assert!(passwords.get(&s.credential).is_none());
+    for host in [HOST, "other.example.test"] {
+        assert!(crate::ssh_tab::release_to(&s.credential, &to(host)).is_err());
+    }
+    let use_ = myxterm_vault::AgentUse::SshHop;
+    assert!((passwords.release_for_agent(&s.credential, HOST, &s.token, use_)).is_err());
+    // The Credentials page names the server and forgets it with its secret after a second click (BUG-281).
+    let other = Server {
+        name: "Second".into(),
+        ..s.clone()
+    };
+    let secret = Secret::from_slice(SECRET.as_bytes());
+    let other = save(file.clone(), other, secret).expect("saved");
+    let page = cx.update(|window, cx| {
+        let page = cx.new(|cx| crate::credentials_view::CredentialsView::new(HashMap::new(), cx));
+        page.update(cx, |p, cx| p.forget_token(&other.credential, window, cx));
+        page
+    });
+    let names = || -> Vec<String> {
+        let all = stored_tokens().expect("read");
+        all.into_iter().map(|t| t.1).collect()
+    };
+    assert_eq!(names(), ["Lab", "Second"], "the first click only asks");
+    cx.update(|window, cx| {
+        page.update(cx, |p, cx| p.forget_token(&other.credential, window, cx));
+        // BUG-277: not the button, which goes away.
+        assert!(page.focus_handle(cx).is_focused(window));
+    });
+    for _ in 0..500 {
+        cx.run_until_parked();
+        if names().len() == 1 {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert_eq!(names(), ["Lab"]);
+    let hosts = virt::Store::load(&file).expect("read");
+    assert_eq!(hosts.all().len(), 1, "its server too");
     // Removed only after the question, the secret too.
     press("virt-remove", cx);
     wait(cx);
     press("list-sheet-do", cx);
     until(&v, cx, |v| v.said.is_some() && v.s.servers.is_empty());
-    assert!(crate::ssh_tab::release_to(&s.credential, &to(HOST)).is_err());
+    let left = tokens().expect("read");
+    assert!(left.list().is_empty() && left.release_to(&s.credential, &to(HOST)).is_err());
 }
 
 #[test]
@@ -499,7 +554,6 @@ fn addresses_are_read_as_people_type_them() {
         ("pve.example.test", "pve.example.test 8006"),
         (" pve.example.test:443 ", "pve.example.test 443"),
         ("https://192.0.2.1:8006/#v1:0", "192.0.2.1 8006"),
-        ("http://pve:8006", "pve 8006"),
         ("2001:db8::1", "2001:db8::1 8006"),
         ("[2001:db8::1]:9000", "2001:db8::1 9000"),
         ("https://[2001:db8::1]/", "2001:db8::1 8006"),
@@ -507,6 +561,8 @@ fn addresses_are_read_as_people_type_them() {
         assert_eq!(a(typed).as_deref(), Ok(read), "{typed}");
     }
     assert_eq!(address("pve:x"), Err(Wrong::Port));
+    assert_eq!(address("http://pve:8006"), Err(Wrong::Host));
+    assert_eq!(address("ssh://pve"), Err(Wrong::Host));
 }
 
 #[cfg(target_os = "macos")]

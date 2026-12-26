@@ -4206,6 +4206,7 @@ dependencies = [
  "myxterm-suggest",
  "myxterm-sync",
  "myxterm-tailnet",
+ "myxterm-team",
  "myxterm-telnet",
  "myxterm-terminal",
  "myxterm-title-bar",
@@ -4807,6 +4808,25 @@ dependencies = [
  "myxterm-local-tool",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "myxterm-team"
+version = "0.1.0"
+dependencies = [
+ "ed25519-dalek",
+ "getrandom 0.3.4",
+ "myxterm-dir-handle",
+ "myxterm-sessions",
+ "myxterm-sync",
+ "proptest",
+ "rustix",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "toml 0.9.12+spec-1.1.0",
+ "zeroize",
 ]
 
 [[package]]

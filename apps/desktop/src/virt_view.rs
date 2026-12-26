@@ -12,8 +12,9 @@ use crate::auth_card::TYPE_AHEAD_GRACE;
 use crate::secure_input::SecureInput;
 use crate::text_input::TextInput;
 use myxterm_tlstrust::pins::PinStore;
-use myxterm_vault::Secret;
+use myxterm_vault::api_tokens::ApiTokens;
 use myxterm_vault::credentials::{Credential, Kind as SecretKind};
+use myxterm_vault::{CredentialStore, Secret};
 use myxterm_virt::{
     self as virt, Act, At, CertInfo, CertPin, Client, Done, Form as Shape, Guest, GuestId,
     Inventory, PIN_SCOPE, PROXMOX_PORT, Server, State, Token, Trouble, Trust, Wrong,
@@ -24,6 +25,11 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 pub(super) const FILE: &str = "virtual-hosts.toml";
+/// The index of the servers' token secrets, beside [`FILE`] and not in `credentials.toml`: a token is no login, so no
+/// list of passwords shows it and no session, agent or snippet can name it (BUG-281).
+const TOKENS: &str = "virtual-host-tokens.toml";
+/// How a secret is called in the index and the keychain, before the server's name.
+const LABEL: &str = "Proxmox: ";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Page {
@@ -177,6 +183,14 @@ impl No {
     }
 }
 
+type Tokens = CredentialStore<ApiTokens<Box<dyn myxterm_vault::SecretStore>>>;
+
+/// The store of the token secrets: the same keychain as the passwords, with an index and records of its own.
+fn tokens() -> Result<Tokens, String> {
+    let (dir, secrets) = crate::credentials_view::store_place()?;
+    CredentialStore::load(dir.join(TOKENS), ApiTokens(secrets)).map_err(|e| e.to_string())
+}
+
 /// The server with its secret and its trusted certificate, for one request. Blocks on the keychain.
 fn client(
     s: &Server,
@@ -203,18 +217,19 @@ fn client(
         return Ok(Client::new(to, Token::new(&s.token, &secret).map_err(bad)?));
     }
     let _ = &mut to;
-    let rel = crate::ssh_tab::release_to(
-        &s.credential,
-        &myxterm_vault::Destination {
-            host: &s.host,
-            encrypted: true,
-            prod: is_prod(s),
-            exact_scope: true,
-            // "Connect" and the question before a change name the server.
-            confirmed: true,
-        },
-    )
-    .map_err(|e| {
+    let to_it = myxterm_vault::Destination {
+        host: &s.host,
+        encrypted: true,
+        prod: is_prod(s),
+        exact_scope: true,
+        // "Connect" and the question before a change name the server.
+        confirmed: true,
+    };
+    let rel = tokens().and_then(|t| {
+        t.release_to(&s.credential, &to_it)
+            .map_err(|e| e.to_string())
+    });
+    let rel = rel.map_err(|e| {
         No::Words(tr!(
             "The token's secret can't be read: {e}. Remove the server here and add it again.",
             e = e
@@ -228,9 +243,8 @@ fn client(
 fn save(file: PathBuf, mut s: Server, secret: Secret) -> Result<Server, String> {
     let _one_at_a_time = crate::vault_io::write_lock();
     let mut hosts = virt::Store::load(&file).map_err(|e| e.to_string())?;
-    let mut vault = crate::credentials_view::open_store()?;
-    let mut c = Credential::new(&format!("Proxmox: {}", s.name), SecretKind::Password);
-    c.username = Some(s.token.clone());
+    let mut vault = tokens()?;
+    let mut c = Credential::new(&format!("{LABEL}{}", s.name), SecretKind::Password);
     c.hosts = vec![s.host.clone()];
     s.credential = vault.add(c, &secret).map_err(|e| e.to_string())?;
     match hosts.add(s.clone()) {
@@ -245,18 +259,69 @@ fn save(file: PathBuf, mut s: Server, secret: Secret) -> Result<Server, String> 
 /// Takes the server off the list, then its secret out of the keychain. Blocks.
 fn remove(file: PathBuf, s: &Server) -> Result<(), String> {
     let _one_at_a_time = crate::vault_io::write_lock();
+    remove_locked(file, s)
+}
+
+/// The caller holds [`crate::vault_io::write_lock`].
+fn remove_locked(file: PathBuf, s: &Server) -> Result<(), String> {
     let mut hosts = virt::Store::load(&file).map_err(|e| e.to_string())?;
     match hosts.remove(&s.id) {
         Ok(()) | Err(virt::Error::Gone) => {}
         Err(e) => return Err(e.to_string()),
     }
-    let mut vault = crate::credentials_view::open_store()?;
+    let mut vault = tokens()?;
     match vault.get(&s.credential).is_some() {
         true => vault
             .delete(&s.credential)
             .map(|_| ())
             .map_err(|e| e.to_string()),
         false => Ok(()),
+    }
+}
+
+/// The stored token secrets for the Credentials page: id and the server's name. What is in the keychain can always be seen
+/// and removed there, also when its server is gone from the list.
+pub(crate) fn stored_tokens() -> Result<Vec<(String, String)>, String> {
+    let (dir, _) = crate::credentials_view::store_place()?;
+    let hosts = virt::Store::load(dir.join(FILE)).ok();
+    let vault = tokens()?;
+    let row = |e: &myxterm_vault::IndexEntry| {
+        let mut servers = hosts.iter().flat_map(|h| h.all());
+        let name = match servers.find(|s| s.credential == e.id) {
+            Some(s) => s.name.clone(),
+            None => e.label.strip_prefix(LABEL).unwrap_or(&e.label).to_owned(),
+        };
+        (e.id.clone(), name)
+    };
+    Ok(vault.list().iter().map(row).collect())
+}
+
+/// Removes a stored token secret and the server it is for, which is of no use without it. The caller holds
+/// [`crate::vault_io::write_lock`].
+pub(crate) fn forget_token_locked(id: &str) -> Result<(), String> {
+    let (dir, _) = crate::credentials_view::store_place()?;
+    let file = dir.join(FILE);
+    let hosts = virt::Store::load(&file).map_err(|e| e.to_string())?;
+    match hosts.all().iter().find(|s| s.credential == id) {
+        Some(s) => remove_locked(file, s),
+        None => (tokens()?.delete(id))
+            .map(|_| ())
+            .map_err(|e| e.to_string()),
+    }
+}
+
+pub(crate) fn removing(name: &str) -> String {
+    tr!("Removing \u{201c}{name}\u{201d}\u{2026}", name = name)
+}
+
+pub(crate) fn removed(name: &str, r: Result<(), String>) -> Result<String, String> {
+    match r {
+        Ok(()) => Ok(tr!("\u{201c}{name}\u{201d} was removed.", name = name)),
+        Err(e) => Err(tr!(
+            "\u{201c}{name}\u{201d} wasn't removed completely: {e}",
+            name = name,
+            e = e
+        )),
     }
 }
 
@@ -418,6 +483,11 @@ impl Source for Virt {
         let Some(server) = v.s.server.clone().filter(|_| v.s.page == Page::Guests) else {
             v.s.asking = false;
             v.s.load();
+            // An open Credentials page lists the servers too.
+            let ws = v.ws.clone();
+            cx.defer(move |cx| {
+                let _ = ws.update(cx, |ws, cx| ws.credentials_changed(cx));
+            });
             return v.changed(cx);
         };
         v.s.asking = true;
@@ -762,22 +832,14 @@ impl Source for Virt {
                 let Some(file) = v.s.file.clone() else {
                     return;
                 };
-                let busy = tr!("Removing \u{201c}{name}\u{201d}\u{2026}", name = s.name);
+                let busy = removing(&s.name);
                 let work = async move {
                     let name = s.name.clone();
                     match beside(move || remove(file, &s)).await {
-                        Some(Ok(())) => (
-                            false,
-                            tr!("\u{201c}{name}\u{201d} was removed.", name = name),
-                        ),
-                        Some(Err(e)) => (
-                            true,
-                            tr!(
-                                "\u{201c}{name}\u{201d} wasn't removed completely: {e}",
-                                name = name,
-                                e = e
-                            ),
-                        ),
+                        Some(r) => match removed(&name, r) {
+                            Ok(said) => (false, said),
+                            Err(said) => (true, said),
+                        },
                         None => (true, crate::vault_io::lost().into()),
                     }
                 };
@@ -1137,7 +1199,10 @@ fn certificate(server: &Server, s: &Stopped, _: &App) -> gpui::AnyElement {
                 ),
             ))
             .child(
-                text(crate::vnc_view::trusted(&virt::fingerprint_hex(old)))
+                text(String::new())
+                .child(crate::rdp_view::fingerprint_text(&crate::vnc_view::trusted(
+                    &virt::fingerprint_hex(old),
+                )))
                 .font_family(theme::MONO_FONT),
             ),
     };
@@ -1182,8 +1247,10 @@ fn open_form(v: &mut View, window: &mut Window, cx: &mut Context<View>) {
 /// "pve.example.test", "pve.example.test:8006", "[2001:db8::1]:8006", also as an address copied from the browser.
 fn address(text: &str) -> Result<(String, u16), Wrong> {
     let t = text.trim();
-    // Asked over TLS whatever was typed.
-    let t = (t.strip_prefix("https://").or(t.strip_prefix("http://"))).unwrap_or(t);
+    let t = t.strip_prefix("https://").unwrap_or(t);
+    if t.contains("://") {
+        return Err(Wrong::Host);
+    }
     let t = t.split(['/', '#', '?']).next().unwrap_or(t);
     let bare = |h: &str| h.trim_matches(['[', ']']).to_owned();
     // An IPv6 address without brackets has no port.
@@ -1224,7 +1291,17 @@ fn submit(v: &mut View, window: &mut Window, cx: &mut Context<View>) {
     let s = match built {
         Ok(s) => s,
         Err(w) => {
-            f.error = Some(wrong(w).into());
+            // Said, not silently turned into https: the user may think of another port or server.
+            let plain = text(&f.host, cx)
+                .to_ascii_lowercase()
+                .starts_with("http://");
+            f.error = Some(match w {
+                Wrong::Host if plain => {
+                    tr!("MyXterm asks Proxmox over https only. Type the address without http://.")
+                        .into()
+                }
+                w => wrong(w).into(),
+            });
             f.at = match w {
                 Wrong::Host | Wrong::Port => 0,
                 Wrong::Token => 1,

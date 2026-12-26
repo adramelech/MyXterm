@@ -95,6 +95,11 @@ src = "SSH server"
 tgt = "SSH 服务器"
 draft = "machine"
 
+[msg.00f972bbcec95bce]
+src = "Signed by somebody who isn't in the team, key {code}."
+tgt = "由非团队成员签名，密钥 {code}。"
+draft = "machine"
+
 [msg.01033134bf649995]
 src = "This session"
 tgt = "此会话"
@@ -343,6 +348,11 @@ src_other = "Revert now and close {n} sessions"
 tgt_other = "立即回退并关闭 {n} 个会话"
 draft = "machine"
 
+[msg.031ad400c68951b9]
+src = "One list of servers for the whole team, in a folder that the team already has: a network share, Nextcloud, Dropbox or a git checkout. Everybody signs in with their own password or key. No account, and no server of ours."
+tgt = "整个团队共用一份服务器列表，放在团队已有的文件夹中：网络共享、Nextcloud、Dropbox 或 git 工作副本。每个人都用自己的密码或密钥登录。无需账户，也没有我们的服务器。"
+draft = "machine"
+
 [msg.031cee392ec39ff8]
 src = "not a valid address ({why})"
 tgt = "不是有效地址（{why}）"
@@ -445,6 +455,11 @@ draft = "machine"
 [msg.038cdda75f279882]
 src = "Edit selected session…"
 tgt = "编辑所选会话…"
+draft = "machine"
+
+[msg.03925930814b23bb]
+src = "Sign it myself"
+tgt = "由我签名"
 draft = "machine"
 
 [msg.03a2f90286094857]
@@ -554,6 +569,11 @@ src = "MyXterm offered: {names}"
 tgt = "MyXterm 提供：{names}"
 draft = "machine"
 
+[msg.0488bf157eb3a2d2]
+src = "The team is full."
+tgt = "团队已满。"
+draft = "machine"
+
 [msg.04a0f1f063d75a51]
 src = "Right-click paste is allowed in PROD (Settings > Terminal)"
 tgt = "已允许在 PROD 中右键粘贴（设置 > 终端）"
@@ -644,6 +664,11 @@ draft = "machine"
 ctx = "folder icon"
 src = "Site or building"
 tgt = "站点或建筑"
+draft = "machine"
+
+[msg.0525da2879f11d96]
+src = "The others don't have your ssh config. Write the way into the session as a jump host, then publish it."
+tgt = "其他人没有您的 ssh 配置。请将该路径作为跳板机写入会话，然后再发布。"
 draft = "machine"
 
 [msg.05484649a6a17e1a]
@@ -742,6 +767,11 @@ draft = "machine"
 src_one = "Delete {what}, {n} items in all"
 src_other = "Delete {what}, {n} items in all"
 tgt_other = "删除 {what}，共 {n} 项"
+draft = "machine"
+
+[msg.05e8d1e907368878]
+src = "Your ssh config adds {line} to this host, which your team has chosen. Change the config, or set this session to the built-in engine."
+tgt = "您的 ssh 配置为此主机（由您的团队选定）添加了 {line}。请更改配置，或将此会话设为内置引擎。"
 draft = "machine"
 
 [msg.06187dd75c40d536]
@@ -849,6 +879,11 @@ draft = "machine"
 ctx = "palette search words"
 src = "search text"
 tgt = "搜索 文本"
+draft = "machine"
+
+[msg.071fa9f32b094760]
+src = "It signs in as somebody else."
+tgt = "它会以其他用户的身份登录。"
 draft = "machine"
 
 [msg.0730e56be497f704]
@@ -1060,6 +1095,11 @@ src = "Open in MyXterm"
 tgt = "在 MyXterm 中打开"
 draft = "machine"
 
+[msg.08be33eadec09bbb]
+src = "The team “{team}” is here already. Make a new one only when nobody has an owner's key any more: everybody has to join again."
+tgt = "此处已有团队“{team}”。只有在没有人还持有所有者密钥时才新建团队：所有人都需要重新加入。"
+draft = "machine"
+
 [msg.08c13d48cf3aec4f]
 src = "Saved passwords, keys, known host keys and what AI agents may do stay as they are."
 tgt = "已保存的密码、密钥、已知主机密钥以及 AI 代理的权限保持不变。"
@@ -1155,6 +1195,11 @@ src = "Width"
 tgt = "宽度"
 draft = "machine"
 
+[msg.097f2216587f092c]
+src = "It goes through a proxy, a gateway or another session, and the team wouldn't get that part."
+tgt = "它经过代理、网关或另一个会话，而团队无法获得这一部分。"
+draft = "machine"
+
 [msg.098e0ac64d1fa2d5]
 src = "You trusted another certificate for {address}. The token wasn't sent: someone may be intercepting the connection."
 tgt = "您为 {address} 信任的是另一个证书。令牌未发送：可能有人正在拦截连接。"
@@ -1205,6 +1250,11 @@ draft = "machine"
 src_one = "{n} file from the remote is ready, but your clipboard changed meanwhile, so it was left alone."
 src_other = "{n} files from the remote are ready, but your clipboard changed meanwhile, so it was left alone."
 tgt_other = "来自远程的 {n} 个文件已就绪，但剪贴板在此期间发生了变化，因此未作改动。"
+draft = "machine"
+
+[msg.09ef343fb7562dc8]
+src = "Remove it here"
+tgt = "在此处移除"
 draft = "machine"
 
 [msg.09efaaa2105db0ee]
@@ -1441,6 +1491,11 @@ src = "Only the first {mib} MiB are shown. Download the file to see all of it."
 tgt = "仅显示前 {mib} MiB。请下载文件以查看全部内容。"
 draft = "machine"
 
+[msg.0c105b0d63e5a5f3]
+src = "Share the user name too"
+tgt = "同时共享用户名"
+draft = "machine"
+
 [msg.0c1a332507a271d3]
 src_one = "{n} approved in the last 5 minutes"
 src_other = "{n} approved in the last 5 minutes"
@@ -1565,6 +1620,11 @@ draft = "machine"
 [msg.0d0cddd6a93c4d79]
 src = "This attempt can't be retried with the certificate. Reconnect to see it again."
 tgt = "无法用该证书重试此次尝试。请重新连接以再次查看它。"
+draft = "machine"
+
+[msg.0d105b8ed4343405]
+src = "Your user on this host may not capture packets. Switch on sudo above if it works without a password for you, or let the host's administrator run: setcap cap_net_raw,cap_net_admin+eip /usr/sbin/tcpdump"
+tgt = "您在此主机上的用户无权抓包。如果您的 sudo 无需密码，请在上方开启，或请主机管理员运行：setcap cap_net_raw,cap_net_admin+eip /usr/sbin/tcpdump"
 draft = "machine"
 
 [msg.0d24b30397017e63]
@@ -1708,6 +1768,12 @@ draft = "machine"
 [msg.0ed34a6f289b27bc]
 src = "Updates are not configured for this build (no signing keys yet)."
 tgt = "此版本未配置更新（尚无签名密钥）。"
+draft = "machine"
+
+[msg.0ed9c0d7bd2995dd]
+ctx = "team folder"
+src = "Working…"
+tgt = "正在处理…"
 draft = "machine"
 
 [msg.0ee54fbabdea1b10]
@@ -1974,6 +2040,16 @@ src = "{keys} stays with the command that has it now."
 tgt = "{keys} 仍归当前使用它的命令。"
 draft = "machine"
 
+[msg.116137d4f5b128db]
+src = "These you have never opened here, or you go elsewhere with them. They stay out of the new team unless you tick them; then everybody sees your name under them."
+tgt = "这些您从未在此打开过，或您指向了别处。除非勾选，否则不会进入新团队；勾选后所有人都会看到其下有您的名字。"
+draft = "machine"
+
+[msg.1168a11ee16b03b1]
+src = "Changed: “{name}”"
+tgt = "已更改：“{name}”"
+draft = "machine"
+
 [msg.11748411a83a0e34]
 src = "Export sessions as CSV…"
 tgt = "将会话导出为 CSV…"
@@ -1993,6 +2069,11 @@ draft = "machine"
 [msg.119157c864be6230]
 src = "Tint colour"
 tgt = "色调颜色"
+draft = "machine"
+
+[msg.11b3205a076de220]
+src = "A new team in {folder}."
+tgt = "在 {folder} 中新建团队。"
 draft = "machine"
 
 [msg.11b36698a4223bc0]
@@ -2481,6 +2562,11 @@ src_other = "{n} profiles connect through a proxy or a proxy command."
 tgt_other = "{n} 个配置文件通过代理服务器或代理命令连接。"
 draft = "machine"
 
+[msg.15a144c7a58c48c9]
+src = "This connection isn't encrypted: what you type there can be read on the way."
+tgt = "此连接未加密：您在其中输入的内容可能在途中被读取。"
+draft = "machine"
+
 [msg.15a9850c280acda5]
 ctx = "command bar button"
 src = "Connect"
@@ -2604,6 +2690,11 @@ draft = "machine"
 ctx = "network tools form"
 src = "Allowed clients"
 tgt = "允许的客户端"
+draft = "machine"
+
+[msg.16775f0e7bb4eac5]
+src = "Make the team"
+tgt = "创建团队"
 draft = "machine"
 
 [msg.167eeb2cc86b3aea]
@@ -2829,6 +2920,11 @@ src = "Not sent: the session ended"
 tgt = "未发送：会话已结束"
 draft = "machine"
 
+[msg.18b2aaa27abc86c6]
+src = "You are the only owner. When you leave, your key is deleted and nobody can change the list of people any more. Add a second owner first."
+tgt = "您是唯一的所有者。您离开后，您的密钥会被删除，之后再没有人能更改人员名单。请先添加第二位所有者。"
+draft = "machine"
+
 [msg.18b36156273cfec1]
 src = "only for Test: used once, never stored"
 tgt = "仅用于测试：只用一次，不会保存"
@@ -2901,6 +2997,12 @@ draft = "machine"
 [msg.19336610e8c6d20e]
 src = "The page stopped"
 tgt = "页面已停止"
+draft = "machine"
+
+[msg.1962087baacc23e1]
+src_one = "{n} file belongs to another team."
+src_other = "{n} files belong to another team."
+tgt_other = "{n} 个文件属于其他团队。"
 draft = "machine"
 
 [msg.196b469ddd0f5560]
@@ -3007,6 +3109,11 @@ src = "High contrast is on. This scheme isn’t a high-contrast one."
 tgt = "已启用高对比度。此配色方案不是高对比度方案。"
 draft = "machine"
 
+[msg.1a7a7284f7d76c8b]
+src = "Make a team…"
+tgt = "创建团队…"
+draft = "machine"
+
 [msg.1a824e1041f60f8b]
 src = "“Remember this password” isn't available in this tab: {why}. ssh asks in the terminal. The built-in SSH engine (session editor, Advanced) can remember it."
 tgt = "此标签页不能使用“记住此密码”：{why}。ssh 会在终端中询问。内置 SSH 引擎（会话编辑器，高级）可以记住密码。"
@@ -3060,6 +3167,11 @@ draft = "machine"
 [msg.1ac869c9cc76bec0]
 src = "the terminal was disconnected"
 tgt = "终端已断开连接"
+draft = "machine"
+
+[msg.1ace18657c60da0e]
+src = "Code of the team: {code}"
+tgt = "团队代码：{code}"
 draft = "machine"
 
 [msg.1adf79e11056cb7b]
@@ -3343,6 +3455,11 @@ src = "gtk-launch isn't installed, so the default text editor can't be started: 
 tgt = "未安装 gtk-launch，因此无法启动默认文本编辑器：请设置 {setting}"
 draft = "machine"
 
+[msg.1cde677b9f717096]
+src = "Of other computers, only the host of an SSH terminal can be asked."
+tgt = "对于其他计算机，只能查询 SSH 终端的主机。"
+draft = "machine"
+
 [msg.1ce0d2b902707f9a]
 ctx = "typing keys"
 src = "Close"
@@ -3620,9 +3737,19 @@ src = "Edit"
 tgt = "编辑"
 draft = "machine"
 
+[msg.1f2938297ddd9ca1]
+src = "The team's list of people in the folder is damaged or not properly signed. The one this computer knows still holds."
+tgt = "文件夹中的团队人员名单已损坏或签名不正确。此计算机已知的名单仍然有效。"
+draft = "machine"
+
 [msg.1f29ca629b1ef45b]
 src = "Forget these texts"
 tgt = "清除这些文本"
+draft = "machine"
+
+[msg.1f349efc7acd9de2]
+src = "Everything in the folder “{folder}” is with the team. Put sessions into it to share them; nothing goes out before you press Publish."
+tgt = "文件夹“{folder}”中的所有内容都已在团队中。将会话放入其中即可共享；在您点击“发布”之前，不会发出任何内容。"
 draft = "machine"
 
 [msg.1f366434d4af1552]
@@ -3658,10 +3785,20 @@ src = "ANSI {i}: #{hex}"
 tgt = "ANSI {i}：#{hex}"
 draft = "machine"
 
+[msg.1f68d298f411c687]
+src = "Remove from the team…"
+tgt = "从团队中移除…"
+draft = "machine"
+
 [msg.1f6fec6803921870]
 ctx = "modified column"
 src = "{n} min"
 tgt = "{n} 分钟前"
+draft = "machine"
+
+[msg.1f73738d99c8bc7d]
+src = "To let somebody change the list of servers, paste the line that their MyXterm shows under “I want to edit”."
+tgt = "要让某人更改服务器列表，请粘贴其 MyXterm 在“我要编辑”下显示的那一行。"
 draft = "machine"
 
 [msg.1f7ca2ef2d34d668]
@@ -3711,6 +3848,13 @@ src = "This session's credential no longer exists. Pick another or use keys."
 tgt = "此会话的凭据已不存在。请另选一个或使用密钥。"
 draft = "machine"
 
+[msg.1fe1901a9357f944]
+ctx = "when"
+src_one = "{n} day ago"
+src_other = "{n} days ago"
+tgt_other = "{n} 天前"
+draft = "machine"
+
 [msg.1fe2e988ab78b62b]
 src = "e.g. L 8080 db:5432; D 1080; R 9000 localhost:3000"
 tgt = "例如 L 8080 db:5432; D 1080; R 9000 localhost:3000"
@@ -3750,6 +3894,11 @@ draft = "machine"
 [msg.200e26112f5bc000]
 src = "{address} signed in with Network Level Authentication (NLA) before, and now asks for a sign-in without it (it selected TLS only). Nothing was sent."
 tgt = "{address} 之前使用网络级别身份验证（NLA）登录，现在却要求不使用它登录（仅选择了 TLS）。未发送任何内容。"
+draft = "machine"
+
+[msg.200f40a62f6ec45a]
+src = "Your ssh config also sets for {name}: {options}."
+tgt = "您的 ssh 配置还为 {name} 设置了：{options}。"
 draft = "machine"
 
 [msg.20739c72b1f38040]
@@ -3866,6 +4015,11 @@ src = "Couldn't change the saved sessions: {why}"
 tgt = "无法更改已保存的会话：{why}"
 draft = "machine"
 
+[msg.214ba7903734327f]
+src = "Take them all"
+tgt = "全部采用"
+draft = "machine"
+
 [msg.214d6955ab6afa56]
 src = "Stopped: it took too long. What was found so far:"
 tgt = "已停止：耗时过长。目前已找到："
@@ -3879,6 +4033,11 @@ draft = "machine"
 [msg.21562b6848f1ac4a]
 src = "host is required"
 tgt = "必须填写主机"
+draft = "machine"
+
+[msg.215c5cb815b0dcae]
+src = "Looking at your ssh config…"
+tgt = "正在查看您的 ssh 配置…"
 draft = "machine"
 
 [msg.21611639faf2ec22]
@@ -4080,6 +4239,11 @@ src = "Verify chain"
 tgt = "校验链"
 draft = "machine"
 
+[msg.23041c044a7737e2]
+src = "Your name, as the team sees it"
+tgt = "您的姓名（团队可见）"
+draft = "machine"
+
 [msg.230f2e47d71cff1d]
 src = "the host does not let this user read it."
 tgt = "主机不允许此用户读取该文件。"
@@ -4151,6 +4315,11 @@ draft = "machine"
 [msg.2395658e3a4c99a3]
 src = "PROD: press Connect again within {secs} s to connect to {address}."
 tgt = "PROD：请在 {secs} 秒内再次点击“连接”以连接到 {address}。"
+draft = "machine"
+
+[msg.239fe514b338c647]
+src = "The team's list of people is damaged or not properly signed."
+tgt = "团队人员名单已损坏或签名不正确。"
 draft = "machine"
 
 [msg.23a22bc9368153a2]
@@ -4281,6 +4450,11 @@ src = "Can't start logging: the file name template is invalid ({e})."
 tgt = "无法开始记录日志：文件名模板无效（{e}）。"
 draft = "machine"
 
+[msg.24497bf3e9d5ab67]
+src = "Check that this is the host you mean before you sign in."
+tgt = "登录前请确认这是您要连接的主机。"
+draft = "machine"
+
 [msg.24587d6234e08897]
 src = "This session no longer exists in your saved sessions."
 tgt = "此会话已不在你的已保存会话中。"
@@ -4387,9 +4561,19 @@ src = "Grey"
 tgt = "灰色"
 draft = "machine"
 
+[msg.2525be60c22d65a4]
+src = "Take the team's"
+tgt = "采用团队的"
+draft = "machine"
+
 [msg.25284f75f03f5ac0]
 src = "Network shares are left out."
 tgt = "不包括网络共享。"
+draft = "machine"
+
+[msg.252a222168a28f3f]
+src = "User: {old} → {new}"
+tgt = "用户：{old} → {new}"
 draft = "machine"
 
 [msg.253c1b26f23088bd]
@@ -4421,6 +4605,12 @@ draft = "machine"
 [msg.256e8dd827305f6c]
 src = "Named logins shared by many sessions. Secrets are kept only in the {store} or in your password manager (1Password, Bitwarden, KeePassXC); MyXterm never shows them."
 tgt = "由多个会话共用的命名登录。机密仅保存在 {store} 或你的密码管理器（1Password、Bitwarden、KeePassXC）中；MyXterm 从不显示它们。"
+draft = "machine"
+
+[msg.256f6b52201f61bf]
+ctx = "settings section"
+src = "Teams"
+tgt = "团队"
 draft = "machine"
 
 [msg.2571ecc16fad059f]
@@ -4503,6 +4693,11 @@ draft = "machine"
 [msg.26566de96d628f7e]
 src = "Remove them?"
 tgt = "确定移除？"
+draft = "machine"
+
+[msg.266806c140376a06]
+src = "It leads to another place."
+tgt = "它指向另一个位置。"
 draft = "machine"
 
 [msg.2668bdb915a2ac35]
@@ -4658,6 +4853,12 @@ draft = "machine"
 ctx = "tab menu"
 src = "Open Files (SFTP)"
 tgt = "打开文件（SFTP）"
+draft = "machine"
+
+[msg.27f2efbb085fa40c]
+ctx = "team"
+src = "Join"
+tgt = "加入"
 draft = "machine"
 
 [msg.27f77ac49441d5bc]
@@ -4825,6 +5026,11 @@ src_other = "{n} sessions are PROD."
 tgt_other = "{n} 个会话为 PROD。"
 draft = "machine"
 
+[msg.28f1b2a5418114b7]
+src = "The secret of its API token. No session can use it; forgetting it removes the server from the Proxmox list."
+tgt = "其 API 令牌的密钥。任何会话都无法使用它；忘记后，该服务器会从 Proxmox 列表中移除。"
+draft = "machine"
+
 [msg.28f41c0088eb05cd]
 src = "The gateway needs a user name and a password. Nothing was sent."
 tgt = "网关需要用户名和密码。未发送任何内容。"
@@ -4840,14 +5046,29 @@ src = "Read the card first: removal is possible 5 seconds after it opens."
 tgt = "请先阅读卡片内容：卡片打开 5 秒后才能移除。"
 draft = "machine"
 
+[msg.2918dc22c60c7936]
+src = "Looked at {date}. Last change from the team: {when}."
+tgt = "查看时间：{date}。团队上次更改：{when}。"
+draft = "machine"
+
 [msg.2921543dc34f5ad5]
 src = "{name} got a second connection: a dialog was open."
 tgt = "{name} 使用了第二个连接：当时有对话框打开。"
 draft = "machine"
 
+[msg.2924f04b3fb878c2]
+src = "Its notes look as if they held a password, so they stay here."
+tgt = "其备注看起来包含密码，因此保留在本机。"
+draft = "machine"
+
 [msg.292cddee5d52b29c]
 src = "There are more sessions than this list shows."
 tgt = "会话数量超出此列表所显示的。"
+draft = "machine"
+
+[msg.293569f6acd7b3b2]
+src = 'your team has moved "{name}" to another place: open it by hand to decide'
+tgt = "您的团队已将“{name}”移到其他位置：请手动打开并作出决定"
 draft = "machine"
 
 [msg.293b611109fc0e40]
@@ -4962,6 +5183,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Traditional Chinese"
 tgt = "繁体中文"
+draft = "machine"
+
+[msg.2a2a15cc29a988f0]
+src = "The mark belongs to the name: every cluster with this name loses it, on whichever host you see it."
+tgt = "此标记对应名称：所有使用该名称的集群都会失去标记，无论您在哪台主机上看到它们。"
 draft = "machine"
 
 [msg.2a360a93c120c5b5]
@@ -5172,6 +5398,16 @@ draft = "machine"
 [msg.2c117911a0ba691e]
 src = "Links and special files aren't shown there. Click to stop sharing in this tab."
 tgt = "链接和特殊文件不会在那里显示。点击可在此标签页中停止共享。"
+draft = "machine"
+
+[msg.2c13d2f6529b5b70]
+src = "A host is offered while an SSH tab to it is open. Only servers with OpenSSH or Dropbear are offered, not Windows: it takes a Unix shell that can run tcpdump."
+tgt = "主机的 SSH 标签页打开时才会列出。仅列出使用 OpenSSH 或 Dropbear 的服务器，不包括 Windows：需要能运行 tcpdump 的 Unix shell。"
+draft = "machine"
+
+[msg.2c1f9eb87ae713b5]
+src = "I want to edit"
+tgt = "我要编辑"
 draft = "machine"
 
 [msg.2c29c4b6a165779f]
@@ -5418,6 +5654,11 @@ src = "Compose text"
 tgt = "撰写文本"
 draft = "machine"
 
+[msg.2ddd89c980b63dec]
+src = "Removed by the team. It is still here because an older file of your sessions came back."
+tgt = "已被团队移除。因为恢复了旧的会话文件，它仍在这里。"
+draft = "machine"
+
 [msg.2ded4190b2f07659]
 src = "Replace in place"
 tgt = "原地替换"
@@ -5576,6 +5817,11 @@ draft = "machine"
 ctx = "files card"
 src = "Delete"
 tgt = "删除"
+draft = "machine"
+
+[msg.2f986dee29ad4b5d]
+src = "Ask the person who changed it if you didn't expect this. A password typed at the wrong host is lost."
+tgt = "如果您没有料到此更改，请询问更改它的人。在错误的主机上输入的密码就等于泄露了。"
 draft = "machine"
 
 [msg.2f98818591e7530f]
@@ -5743,6 +5989,18 @@ draft = "machine"
 ctx = "text field menu"
 src = "Unavailable"
 tgt = "不可用"
+draft = "machine"
+
+[msg.311f1e7ddc0661d6]
+src_one = "{n} session was published."
+src_other = "{n} sessions were published."
+tgt_other = "已发布 {n} 个会话。"
+draft = "machine"
+
+[msg.312e4798876f268b]
+src_one = "{n} file in the folder isn't signed or was changed outside MyXterm. It isn't used."
+src_other = "{n} files in the folder aren't signed or were changed outside MyXterm. They aren't used."
+tgt_other = "文件夹中有 {n} 个文件未签名或在 MyXterm 之外被更改，因此未使用。"
 draft = "machine"
 
 [msg.313f27c3cb3e0994]
@@ -6068,6 +6326,11 @@ src = "Time limit per host (s)"
 tgt = "每台主机的时间限制（s）"
 draft = "machine"
 
+[msg.33ea844328f7a537]
+src = "There are lists of people in the folder that don't follow from each other: {files}. Nothing is taken from them; an owner deletes the wrong one."
+tgt = "文件夹中有互不衔接的人员名单：{files}。不会采用其中任何内容；请所有者删除错误的那份。"
+draft = "machine"
+
 [msg.33ee5ea16ba1d7b0]
 src = "Use folder"
 tgt = "使用文件夹"
@@ -6102,6 +6365,17 @@ draft = "machine"
 [msg.347dc6eaefb2d161]
 src = '"{via}" did not answer'
 tgt = "“{via}”没有响应"
+draft = "machine"
+
+[msg.3498c5133119315b]
+src_one = "Teams: {n} to review"
+src_other = "Teams: {n} to review"
+tgt_other = "团队：{n} 项待查看"
+draft = "machine"
+
+[msg.34aa8c31353a30d7]
+src = "Close the session editor first."
+tgt = "请先关闭会话编辑器。"
 draft = "machine"
 
 [msg.34c19b4255b3a58b]
@@ -6249,6 +6523,17 @@ src_other = "{n} asking who signs in"
 tgt_other = "{n} 个需询问用户名"
 draft = "machine"
 
+[msg.35f2a6db3ff48904]
+ctx = "setting value"
+src = "Can't be read"
+tgt = "无法读取"
+draft = "machine"
+
+[msg.35f8828808a4a669]
+src = "“{name}” differs from the team: {fields}."
+tgt = "“{name}”与团队的不同：{fields}。"
+draft = "machine"
+
 [msg.36148af993928675]
 src = "Copy lines for zsh"
 tgt = "复制 zsh 配置行"
@@ -6285,6 +6570,11 @@ draft = "machine"
 ctx = "sync mark"
 src = "New"
 tgt = "新"
+draft = "machine"
+
+[msg.3658479862d37125]
+src = "This list doesn't go on from the one you have: it was signed beside it."
+tgt = "此名单并非您现有名单的延续：它是另行签署的。"
 draft = "machine"
 
 [msg.3662c5652641c966]
@@ -6339,9 +6629,19 @@ src = "Send"
 tgt = "发送"
 draft = "machine"
 
+[msg.36f8c0a75729d9f1]
+src = "Not everything was read yet; the next look goes on."
+tgt = "尚未读取全部内容；下次查看时会继续。"
+draft = "machine"
+
 [msg.3707c1dad604d69e]
 src = "The last line waits at the prompt for your Enter. With an empty line after it, it runs too."
 tgt = "最后一行会停在提示符处，等您按 Enter。如果其后有一个空行，它也会执行。"
+draft = "machine"
+
+[msg.37129413a55959ab]
+src = "It would no longer be guarded as PROD."
+tgt = "它将不再作为 PROD 受到保护。"
 draft = "machine"
 
 [msg.371e4160e7bc817c]
@@ -6427,6 +6727,11 @@ draft = "machine"
 ctx = "this machine"
 src = "this Mac"
 tgt = "这台 Mac"
+draft = "machine"
+
+[msg.37ac20aa8945db7d]
+src = "Its terminal type or one of its times can't be used in a team."
+tgt = "其终端类型或某个时间值无法在团队中使用。"
 draft = "machine"
 
 [msg.37b9d98c73c425e8]
@@ -6919,6 +7224,11 @@ src = "Slowly"
 tgt = "慢速"
 draft = "machine"
 
+[msg.3bdd7d1bdf6db093]
+src = "“{person}” has another key than the one you have under this name: {new}, not {old}. It may be somebody else."
+tgt = "“{person}”的密钥与您在此名字下保存的不同：是 {new}，而不是 {old}。可能是另一个人。"
+draft = "machine"
+
 [msg.3bdfa8a996b92e22]
 src = "Stay with Limited"
 tgt = "保持受限模式"
@@ -6937,6 +7247,11 @@ draft = "machine"
 [msg.3bfaaeb0edabe230]
 src = "This grant or its session no longer exists."
 tgt = "此授权或其会话已不存在。"
+draft = "machine"
+
+[msg.3c1e865615e9834a]
+src = "Your MyXterm doesn't sign it again: you haven't opened it here, you have something of your own in it, or its new notes are unread."
+tgt = "您的 MyXterm 不会重新签名：您尚未在此打开它、其中有您自己的内容，或新备注未读。"
 draft = "machine"
 
 [msg.3c20302795ef4913]
@@ -7609,9 +7924,20 @@ src = "this target's ssh options can't be shared with MyXterm's sign-in helper"
 tgt = "此目标的 ssh 选项无法与 MyXterm 的登录助手共享"
 draft = "machine"
 
+[msg.40fd8cf4b740f0d7]
+src = "A newer MyXterm wrote it, with something this one doesn't know. Update this one first."
+tgt = "这是由更新版本的 MyXterm 写入的，含有此版本不认识的内容。请先更新此版本。"
+draft = "machine"
+
 [msg.40ff04ea549244ef]
 src = "no route to the host"
 tgt = "没有到主机的路由"
+draft = "machine"
+
+[msg.4106c7d778496ec8]
+src_one = "{n} other session came from them. You have never opened it here, or you go elsewhere with it, so it isn't signed again: decide below."
+src_other = "{n} other sessions came from them. You have never opened them here, or you go elsewhere with them, so they aren't signed again: decide below, one by one."
+tgt_other = "另有 {n} 个会话来自对方。您从未在此打开过，或您指向了别处，因此不会重新签名：请在下方逐个决定。"
 draft = "machine"
 
 [msg.4107cb1d935e0046]
@@ -7637,6 +7963,11 @@ draft = "machine"
 [msg.411b1550428119b5]
 src = "Save selection to file…"
 tgt = "将所选内容保存到文件…"
+draft = "machine"
+
+[msg.411d59239708122e]
+src = "Written into the team's folder."
+tgt = "已写入团队文件夹。"
 draft = "machine"
 
 [msg.416b685fd3f4954c]
@@ -7860,9 +8191,19 @@ src = "The saved session for “+” no longer exists: pick a host, or choose an
 tgt = "“+”所用的已保存会话已不存在：请选择主机，或在设置中另选一个"
 draft = "machine"
 
+[msg.4362ada6897b385f]
+src = "Another team is in this folder now. If your team was made again, join it with the new invitation: your sessions and what you added stay."
+tgt = "此文件夹中现在是另一个团队。如果您的团队已重新创建，请用新的邀请加入：您的会话和您添加的内容都会保留。"
+draft = "machine"
+
 [msg.436ca1841718c7a0]
 src = "{name} (changes allowed)"
 tgt = "{name}（允许更改）"
+draft = "machine"
+
+[msg.43719c7112c398a5]
+src = "Type your name first."
+tgt = "请先输入您的姓名。"
 draft = "machine"
 
 [msg.4378573c95292f07]
@@ -7893,6 +8234,12 @@ src = "New credential"
 tgt = "新建凭据"
 draft = "machine"
 
+[msg.439ab41ecbccb2ee]
+src_one = "{n} new session came at once."
+src_other = "{n} new sessions came at once."
+tgt_other = "一次性收到 {n} 个新会话。"
+draft = "machine"
+
 [msg.43bef8fa9d0cf863]
 ctx = "changed certificate card"
 src = "Trusted:   {fingerprint}"
@@ -7902,6 +8249,11 @@ draft = "machine"
 [msg.43d22b983d220a19]
 src = "Font size"
 tgt = "字号"
+draft = "machine"
+
+[msg.43d7febee07f34bb]
+src = "They have changed since you looked at them last."
+tgt = "自您上次查看后已有更改。"
 draft = "machine"
 
 [msg.43d8a731979b680e]
@@ -8170,6 +8522,11 @@ src = "Host monitor"
 tgt = "主机监视器"
 draft = "machine"
 
+[msg.466c3f178335668c]
+src = "One list of servers for a whole team, in a folder the team already has. Passwords and keys are never shared: everybody signs in with their own. Every change is signed, and a session that is moved to another host asks before it connects. No account, no server of ours."
+tgt = "整个团队共用一份服务器列表，放在团队已有的文件夹中。密码和密钥绝不共享：每个人都用自己的登录。每次更改都经过签名，被移到其他主机的会话会在连接前询问。无需账户，也没有我们的服务器。"
+draft = "machine"
+
 [msg.4675d346da64b631]
 ctx = "setting search words"
 src = "page up, page down, pgup, pgdn, tabs, next tab, previous tab, vim, shortcut, keyboard"
@@ -8396,6 +8753,11 @@ src = "Password for sudo"
 tgt = "sudo 密码"
 draft = "machine"
 
+[msg.47a311d30d5cba62]
+src = "You have changed this here yourself: {fields}."
+tgt = "您已自行在此更改：{fields}。"
+draft = "machine"
+
 [msg.47b083e27067e35e]
 src = "Serial settings"
 tgt = "串口设置"
@@ -8526,6 +8888,11 @@ src = "Opens in the system VNC app until Settings > Remote desktop > VNC client 
 tgt = "在“设置 > 远程桌面 > VNC 客户端”设为“内置”之前，在系统 VNC 应用中打开。"
 draft = "machine"
 
+[msg.487461cfa7513871]
+src = "Decide in Settings > Teams"
+tgt = "在“设置 > 团队”中决定"
+draft = "machine"
+
 [msg.488a30af387f0193]
 src = "{keys} does nothing here: it is one of your system’s own shortcuts. Choose another key."
 tgt = "{keys} 在此不起作用：它是系统自身的快捷键。请选择其他按键。"
@@ -8627,6 +8994,11 @@ src = "This device has no SFTP"
 tgt = "此设备不支持 SFTP"
 draft = "machine"
 
+[msg.4944b2af0d737494]
+src = "With the new place this goes off here: {what}."
+tgt = "使用新位置后，此处将关闭：{what}。"
+draft = "machine"
+
 [msg.494c080cc5a86f36]
 src = "{state}; waited {time} for an answer here"
 tgt = "{state}；在此等待回答 {time}"
@@ -8679,6 +9051,11 @@ src = "Saved passwords stay on this computer: they are kept in its system keycha
 tgt = "已保存的密码保留在此计算机上：存放在其系统钥匙串中，绝不放进便携文件夹。加密密码库文件（即将推出）将使它们可随身携带。"
 draft = "machine"
 
+[msg.499abc3897084a8c]
+src = "Your team has changed the notes of this session."
+tgt = "您的团队更改了此会话的备注。"
+draft = "machine"
+
 [msg.49a27cf6b462f599]
 src = "Saving the setup key in the {store}…"
 tgt = "正在将设置密钥保存到 {store}…"
@@ -8716,6 +9093,12 @@ src = "The session was changed"
 tgt = "会话已更改"
 draft = "machine"
 
+[msg.49decb3834247ee0]
+src_one = "{n} file in the folder can't be read."
+src_other = "{n} files in the folder can't be read."
+tgt_other = "文件夹中有 {n} 个文件无法读取。"
+draft = "machine"
+
 [msg.49e3081690ca5770]
 ctx = "setting search words"
 src = "download, folder, directory, save, path, sftp, files, location"
@@ -8725,6 +9108,11 @@ draft = "machine"
 [msg.49e929bf4b68e941]
 src = "new password or passphrase"
 tgt = "新密码或密码短语"
+draft = "machine"
+
+[msg.49ef58291ae0217d]
+src = "The team's list of people is gone from the folder. The one this computer knows still holds."
+tgt = "团队人员名单已从文件夹中消失。此计算机已知的名单仍然有效。"
 draft = "machine"
 
 [msg.49f0f27a02bb5196]
@@ -8747,6 +9135,11 @@ draft = "machine"
 ctx = "tab title"
 src = "Tunnels"
 tgt = "隧道"
+draft = "machine"
+
+[msg.4a1b806f50e0e95e]
+src = "Remove it for everybody"
+tgt = "为所有人移除"
 draft = "machine"
 
 [msg.4a23068d5cff9466]
@@ -8830,6 +9223,11 @@ draft = "machine"
 [msg.4b2dcf1c55f8b690]
 src = "it connects through a proxy command"
 tgt = "它通过代理命令连接"
+draft = "machine"
+
+[msg.4b352b2e6119fd19]
+src = "Name of the team"
+tgt = "团队名称"
 draft = "machine"
 
 [msg.4b3d76d5df59c768]
@@ -9009,6 +9407,16 @@ src = "Broadcast"
 tgt = "广播"
 draft = "machine"
 
+[msg.4c53b163a3cecf55]
+src = "Show more"
+tgt = "显示更多"
+draft = "machine"
+
+[msg.4c541362fcef638b]
+src = "Something has changed meanwhile. Look again and decide."
+tgt = "期间内容已发生变化。请重新查看后再决定。"
+draft = "machine"
+
 [msg.4c5c602064919e27]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: TigerVNC, RealVNC, TightVNC, UltraVNC or TurboVNC if installed, which asks for the password itself."
 tgt = "在 MyXterm 标签页中打开，除非“打开方式”或“设置 > VNC 客户端”指定为系统应用：已安装的 TigerVNC、RealVNC、TightVNC、UltraVNC 或 TurboVNC，由其自行询问密码。"
@@ -9028,6 +9436,11 @@ draft = "machine"
 [msg.4c8f9e751d77e88d]
 src = "Save workspace"
 tgt = "保存工作区"
+draft = "machine"
+
+[msg.4c925c9e79ca8ab6]
+src = "Use the team's"
+tgt = "使用团队的"
 draft = "machine"
 
 [msg.4c938bc42fa2b90e]
@@ -9180,11 +9593,6 @@ src = "Not now"
 tgt = "暂不"
 draft = "machine"
 
-[msg.4dbc5e1698db6c1d]
-src = "Your user on this host may not capture packets. Switch on sudo below if it works without a password for you, or let the host's administrator run: setcap cap_net_raw,cap_net_admin+eip /usr/sbin/tcpdump"
-tgt = "您在此主机上的用户无权抓包。如果您的 sudo 无需密码，请在下方开启，或请主机管理员运行：setcap cap_net_raw,cap_net_admin+eip /usr/sbin/tcpdump"
-draft = "machine"
-
 [msg.4dc25114bd760032]
 src = "No password was stored: {e}"
 tgt = "未保存任何密码：{e}"
@@ -9194,6 +9602,11 @@ draft = "machine"
 ctx = "session field"
 src = "Remote Desktop Gateway"
 tgt = "远程桌面网关"
+draft = "machine"
+
+[msg.4dc54676d7fbb6c8]
+src = "Your team has moved this session. The tunnel stays at the old place until you take the new one: open the session to decide."
+tgt = "您的团队移动了此会话。在您接受新位置之前，隧道保持在旧位置：打开会话以决定。"
 draft = "machine"
 
 [msg.4dc9b597a587463b]
@@ -9495,6 +9908,11 @@ src = "Sign in to the gateway as the same user as on the computer"
 tgt = "使用与计算机相同的用户登录网关"
 draft = "machine"
 
+[msg.50ceac117c274f18]
+src = "First connection to “{name}”"
+tgt = "首次连接到“{name}”"
+draft = "machine"
+
 [msg.50d25db99c9c50ac]
 ctx = "toast action"
 src = "Later"
@@ -9530,6 +9948,11 @@ draft = "machine"
 [msg.50e677cf2cef3874]
 src = "“{name}” was saved, its secret in the {store}."
 tgt = "已保存“{name}”，其密钥保存在 {store} 中。"
+draft = "machine"
+
+[msg.50e85b2fa068ac87]
+src = "It would become a lab session, where fewer questions are asked."
+tgt = "它将变为实验室会话，询问会更少。"
 draft = "machine"
 
 [msg.5105329881c74f14]
@@ -9651,6 +10074,11 @@ src = "on: a certificate is trusted for this host and port (Forget TLS record…
 tgt = "开：已信任此主机和端口的证书（使用“忘记 TLS 记录…”可更改）"
 draft = "machine"
 
+[msg.52243ee74babf4db]
+src = "You are in the team, but nobody has compared its code yet."
+tgt = "您已加入团队，但尚未有人核对其代码。"
+draft = "machine"
+
 [msg.5224ff7deeb43ecd]
 src = "No access to {name}. Allow MyXterm in System Settings > Privacy & Security > Files and Folders."
 tgt = "无法访问 {name}。请在“系统设置”>“隐私与安全性”>“文件与文件夹”中允许 MyXterm。"
@@ -9670,6 +10098,11 @@ draft = "machine"
 ctx = "session field"
 src = "Compression"
 tgt = "压缩"
+draft = "machine"
+
+[msg.525930dde0175088]
+src = '"{name}" is new from your team: open it once by hand first'
+tgt = "“{name}”是您的团队新增的会话：请先手动打开一次"
 draft = "machine"
 
 [msg.5259939e59252b99]
@@ -9749,6 +10182,11 @@ draft = "machine"
 [msg.52cce599a9d4cd05]
 src = "on Windows the viewer must be an .exe program"
 tgt = "在 Windows 上，查看器必须是 .exe 程序"
+draft = "machine"
+
+[msg.52ce19242e1183f0]
+src = "It came together with very many others."
+tgt = "它与大量其他会话同时到达。"
 draft = "machine"
 
 [msg.52ec202074edcae6]
@@ -9913,6 +10351,11 @@ src = "no key file"
 tgt = "无密钥文件"
 draft = "machine"
 
+[msg.5409a8c752b25270]
+src = "Publish"
+tgt = "发布"
+draft = "machine"
+
 [msg.540ac3e79baaa953]
 src = "the address can't contain spaces, tabs or line breaks (write a space as %20)"
 tgt = "地址不能包含空格、制表符或换行符（空格请写作 %20）"
@@ -9927,11 +10370,6 @@ draft = "machine"
 ctx = "edit with setting"
 src = "{setting}: {why}"
 tgt = "{setting}：{why}"
-draft = "machine"
-
-[msg.542767a1af8af527]
-src = "Couldn't duplicate: {err}"
-tgt = "无法复制：{err}"
 draft = "machine"
 
 [msg.54451e9fef4bdd40]
@@ -9996,6 +10434,11 @@ draft = "machine"
 src_one = "Show all notes ({n} line)"
 src_other = "Show all notes ({n} lines)"
 tgt_other = "显示全部说明（{n} 行）"
+draft = "machine"
+
+[msg.54dede5c07055d5a]
+src = "Look now"
+tgt = "立即查看"
 draft = "machine"
 
 [msg.54e043302f115915]
@@ -10305,6 +10748,12 @@ src_other = "Copied {n} files to the remote ({total})."
 tgt_other = "已向远程复制 {n} 个文件（{total}）。"
 draft = "machine"
 
+[msg.5728cd98e4d83e6c]
+src_one = "{n} team"
+src_other = "{n} teams"
+tgt_other = "{n} 个团队"
+draft = "machine"
+
 [msg.5736dbd78e64bc0f]
 src = "CSV table"
 tgt = "CSV 表格"
@@ -10382,6 +10831,11 @@ src = "Recent"
 tgt = "最近"
 draft = "machine"
 
+[msg.57bf47f7d667857d]
+src = "“{person}”, key {code}. They chose this name themselves: ask the person you know for the code of their key and compare it."
+tgt = "“{person}”，密钥 {code}。此名字由对方自行选择：请向您认识的本人询问其密钥代码并核对。"
+draft = "machine"
+
 [msg.57c541d5be197efa]
 src = "Close this pane?"
 tgt = "关闭此窗格？"
@@ -10420,6 +10874,11 @@ draft = "machine"
 [msg.581021a8cff7f80d]
 src = "Start cancelled; nothing was sent."
 tgt = "已取消启动；未发送任何内容。"
+draft = "machine"
+
+[msg.5826fe31b23533bf]
+src = "Its notes are too long or hide characters."
+tgt = "其备注过长或含有隐藏字符。"
 draft = "machine"
 
 [msg.582915f538e77330]
@@ -10543,10 +11002,25 @@ src = "Region"
 tgt = "区域"
 draft = "machine"
 
+[msg.59147bbbff1480d9]
+src = "These notes are from your team “{team}”, signed by {person}."
+tgt = "这些备注来自您的团队“{team}”，由 {person} 签名。"
+draft = "machine"
+
 [msg.59192fee30c4a24b]
 ctx = "session field"
 src = "Doesn't show the host's load"
 tgt = "不显示主机负载"
+draft = "machine"
+
+[msg.59202c33902a8281]
+src = "The new list: {people}."
+tgt = "新名单：{people}。"
+draft = "machine"
+
+[msg.593c1f34fb4877f0]
+src = "I asked them. Agree"
+tgt = "我已询问。同意"
 draft = "machine"
 
 [msg.594bfaa9b3c2cfe7]
@@ -10568,6 +11042,11 @@ draft = "machine"
 [msg.5968a1744b672a93]
 src = "Switch panel"
 tgt = "切换面板"
+draft = "machine"
+
+[msg.596bd9b1de3ed485]
+src = "Its user name can't be used in a team."
+tgt = "其用户名无法在团队中使用。"
 draft = "machine"
 
 [msg.596decdb34d2c715]
@@ -10761,6 +11240,12 @@ src = "Local ports"
 tgt = "本机端口"
 draft = "machine"
 
+[msg.5b135adc0b768706]
+src_one = "{n} tunnel goes through it; it stays at the old place until you take the new one."
+src_other = "{n} tunnels go through it; they stay at the old place until you take the new one."
+tgt_other = "有 {n} 条隧道经过它；在您接受新位置之前，它们保持在旧位置。"
+draft = "machine"
+
 [msg.5b21782bc4cc249a]
 src = "The session has already ended."
 tgt = "会话已经结束。"
@@ -10870,6 +11355,11 @@ draft = "machine"
 ctx = "sidebar position"
 src = "Left"
 tgt = "左侧"
+draft = "machine"
+
+[msg.5c0e6b264a6cc8ad]
+src = "Its file isn't signed any more: somebody has changed it outside MyXterm."
+tgt = "其文件不再带有有效签名：有人在 MyXterm 之外更改了它。"
 draft = "machine"
 
 [msg.5c2377d02b57322d]
@@ -11052,6 +11542,11 @@ src = "Choose the image file, or pick As in Settings for the background image."
 tgt = "请选择图片文件，或让背景图片使用设置中的选项。"
 draft = "machine"
 
+[msg.5df4da01887d78c5]
+src = "The list of people was changed."
+tgt = "人员名单已更改。"
+draft = "machine"
+
 [msg.5e009dea74fb3fe9]
 src = "Off = Limited: the remote programs get only the basic functions of the X server, so there is less to attack, and new windows can open for 20 minutes after connecting. Some programs need Full mode. In both modes the programs of a connection can see each other's windows and what is typed there."
 tgt = "关闭 = 受限：远程程序只能使用 X 服务器的基本功能，因此可攻击的内容更少，并且只能在连接后 20 分钟内打开新窗口。某些程序需要完全模式。在两种模式下，同一连接的程序都可以看到彼此的窗口以及在其中输入的内容。"
@@ -11156,6 +11651,11 @@ draft = "machine"
 ctx = "settings section"
 src = "Sync"
 tgt = "同步"
+draft = "machine"
+
+[msg.5f5e1e9d20e61fa3]
+src = "Another session with its name waits."
+tgt = "另一个同名会话正在等待。"
 draft = "machine"
 
 [msg.5f7188e2b865423e]
@@ -11835,6 +12335,11 @@ src = 'e.g. C:\Users\you\Documents\Passwords.kdbx'
 tgt = '例如 C:\Users\you\Documents\Passwords.kdbx'
 draft = "machine"
 
+[msg.6492f430f847a6a4]
+src = "The folder has an older version of it than this computer has seen."
+tgt = "文件夹中的版本比此计算机见过的更旧。"
+draft = "machine"
+
 [msg.64a2b18a233dae48]
 ctx = "setting search words"
 src = "colours of all terminals, colour, color, colors, scheme, palette, background, foreground, ansi, light, dark, theme"
@@ -11860,6 +12365,12 @@ draft = "machine"
 [msg.64c01fceec24c923]
 src = "{l} local port → host:port, {r} server port → host:port, {d} SOCKS port; separated by `{sep}`. They listen on this computer's loopback (127.0.0.1) unless a rule names another address and ends with {allow}, which also needs a second Save on this computer. They run over this tab's own connection, in the first tab of the session only. MyXterm's engine shows each forward's state in the tab menu; system ssh gets them as {flags} and reports problems in the terminal."
 tgt = "{l} 本地端口 → host:port，{r} 服务器端口 → host:port，{d} SOCKS 端口；以 `{sep}` 分隔。默认监听此计算机的回环地址（127.0.0.1），除非规则指定了其他地址并以 {allow} 结尾，这还需要在此计算机上再保存一次。它们通过此标签页自己的连接运行，且仅限会话的第一个标签页。MyXterm 引擎会在标签页菜单中显示每个转发的状态；系统 ssh 以 {flags} 接收它们，并在终端中报告问题。"
+draft = "machine"
+
+[msg.64c65c59da56299b]
+ctx = "team mark"
+src = "Removed"
+tgt = "已移除"
 draft = "machine"
 
 [msg.64c8d6e3b7c5a237]
@@ -12341,6 +12852,11 @@ src_other = "Saved {n} lines from {label} to {place}."
 tgt_other = "已将来自 {label} 的 {n} 行保存到 {place}。"
 draft = "machine"
 
+[msg.691e3151ccaab38b]
+src = "You are in the team."
+tgt = "您已加入团队。"
+draft = "machine"
+
 [msg.6929a6dcf29abc5e]
 src = "macOS lets only administrators capture packets. Wireshark's installer has “ChmodBPF”, which allows it for your user. MyXterm doesn't ask for more rights by itself."
 tgt = "macOS 只允许管理员抓包。Wireshark 安装程序中的“ChmodBPF”可为您的用户开放此权限。MyXterm 不会自行请求更多权限。"
@@ -12511,6 +13027,12 @@ src = "Local"
 tgt = "本地"
 draft = "machine"
 
+[msg.6ac8ece85e6a8d67]
+src_one = "{n} file has something in it that MyXterm doesn't accept."
+src_other = "{n} files have something in them that MyXterm doesn't accept."
+tgt_other = "{n} 个文件中含有 MyXterm 不接受的内容。"
+draft = "machine"
+
 [msg.6acde60fd24cf8bc]
 src = "Long lines are not wrapped here. Move sideways with the trackpad, Shift and the wheel, or the bar at the bottom."
 tgt = "此处长行不换行。可用触控板、Shift 加滚轮或底部的滚动条左右移动。"
@@ -12560,6 +13082,11 @@ src = "the folder for edited copies belongs to another user; MyXterm doesn't use
 tgt = "用于存放已编辑副本的文件夹属于其他用户；MyXterm 不会使用它"
 draft = "machine"
 
+[msg.6b49e785f0a0b8d3]
+src = "Its file was signed by somebody who isn't in the team."
+tgt = "其文件由不在团队中的人签名。"
+draft = "machine"
+
 [msg.6b4b67f4c25c0bf2]
 src = "Inside TLS (certificate {fingerprint}…, {how})."
 tgt = "在 TLS 内（证书 {fingerprint}…，{how}）。"
@@ -12579,6 +13106,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Clients"
 tgt = "客户端"
+draft = "machine"
+
+[msg.6b70c9464bfa334a]
+src = "Use the new place"
+tgt = "使用新位置"
 draft = "machine"
 
 [msg.6b93dbf63e625a91]
@@ -12684,6 +13216,16 @@ src = "Edit session"
 tgt = "编辑会话"
 draft = "machine"
 
+[msg.6ca5f2dc0bec385f]
+src = "This folder belongs to another team than the invitation."
+tgt = "此文件夹所属的团队与邀请中的不同。"
+draft = "machine"
+
+[msg.6cb1045895964fa4]
+src = "The owners of this team are to change. Ask an owner you know before you agree, and compare the codes: whoever wrote the list chose the names in it."
+tgt = "此团队的所有者即将更改。同意之前请询问您认识的所有者并核对代码：名单中的名字由编写者自行选择。"
+draft = "machine"
+
 [msg.6cb652c69662d1ef]
 src = "name not found"
 tgt = "找不到该名称"
@@ -12724,6 +13266,12 @@ draft = "machine"
 [msg.6cf44d582904711f]
 src = "Only remove its file"
 tgt = "仅移除其文件"
+draft = "machine"
+
+[msg.6cf8d2b01bc778ae]
+src_one = "{n} session of theirs that you have was signed again by you."
+src_other = "{n} sessions of theirs that you have were signed again by you."
+tgt_other = "对方的 {n} 个您已采用的会话已由您重新签名。"
 draft = "machine"
 
 [msg.6cfda415df509318]
@@ -12771,6 +13319,11 @@ draft = "machine"
 [msg.6d83bd87cd836fc6]
 src = 'the SSH connection to "{via}" was lost'
 tgt = "到“{via}”的 SSH 连接已断开"
+draft = "machine"
+
+[msg.6d8afed9e09cc897]
+src = "Nobody has compared this team's code on this computer, so the names may be anybody's. Settings > Teams."
+tgt = "尚未在此计算机上核对该团队的代码，因此这些姓名可能是任何人冒用的。设置 > 团队。"
 draft = "machine"
 
 [msg.6d8c350ff7213e95]
@@ -12975,6 +13528,11 @@ src = "clipboard, copy, paste, rdp, remote desktop"
 tgt = "剪贴板, 复制, 粘贴, rdp, 远程桌面, clipboard, copy, paste, remote desktop"
 draft = "machine"
 
+[msg.6f5034791d7491bb]
+src = "Not looked at yet."
+tgt = "尚未查看。"
+draft = "machine"
+
 [msg.6f55b5e90e74c94a]
 ctx = "view menu"
 src = "Full screen"
@@ -13075,6 +13633,11 @@ src = "passphrase (at least 5 characters)"
 tgt = "密码短语（至少 5 个字符）"
 draft = "machine"
 
+[msg.703af13b9316dfc5]
+src = "Add as editor"
+tgt = "添加为编辑者"
+draft = "machine"
+
 [msg.7046771327bc1edd]
 ctx = "tab menu"
 src = "Mute sound"
@@ -13091,6 +13654,11 @@ draft = "machine"
 src_one = "{n} item is the same on both sides."
 src_other = "{n} items are the same on both sides."
 tgt_other = "两边有 {n} 项相同。"
+draft = "machine"
+
+[msg.707682d089bdf3c4]
+src = "Its file was written by a newer MyXterm."
+tgt = "其文件由更新版本的 MyXterm 写入。"
 draft = "machine"
 
 [msg.70791e6b661d7c75]
@@ -13272,6 +13840,11 @@ src = "Open as administrator"
 tgt = "以管理员身份打开"
 draft = "machine"
 
+[msg.71d6c44a05721239]
+src = "There is more than one list of people in the folder, and they don't follow from each other: {files}. Ask an owner which one is right."
+tgt = "文件夹中有多份互不衔接的人员名单：{files}。请询问所有者哪一份正确。"
+draft = "machine"
+
 [msg.71db237bba27801f]
 src = "Security issues: SECURITY.md (private advisories). Third-party licences: THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1; russh, Apache-2.0, modified copy in third_party/russh)."
 tgt = "安全问题：SECURITY.md（私密公告）。第三方许可证：THIRD_PARTY_LICENSES.md（JetBrains Mono，OFL-1.1；russh，Apache-2.0，修改版副本位于 third_party/russh）。"
@@ -13303,6 +13876,11 @@ src = "Local terminal"
 tgt = "本地终端"
 draft = "machine"
 
+[msg.7213c98f5c68ce97]
+src = "Paste the line here"
+tgt = "在此粘贴该行"
+draft = "machine"
+
 [msg.721a7c7b9a3ace42]
 src = "This credential no longer exists, or isn't a password MyXterm stores."
 tgt = "此凭据已不存在，或不是 MyXterm 保存的密码。"
@@ -13328,6 +13906,11 @@ draft = "machine"
 [msg.72501d0a4526a652]
 src = "Saved passwords"
 tgt = "已保存的密码"
+draft = "machine"
+
+[msg.725c58c2108c4be7]
+src = "Another MyXterm is working with your team folders. Try again in a moment."
+tgt = "另一个 MyXterm 正在处理您的团队文件夹。请稍后重试。"
 draft = "machine"
 
 [msg.7262703574f0fc4b]
@@ -13376,6 +13959,11 @@ src = "Saved passwords: MyXterm asks about them in the next step."
 tgt = "已保存的密码：MyXterm 会在下一步询问。"
 draft = "machine"
 
+[msg.72d8bc180a1fe57f]
+src = "Publish all {n}"
+tgt = "全部发布（{n}）"
+draft = "machine"
+
 [msg.72e8425ded181783]
 ctx = "session tree"
 src = "Cancel"
@@ -13410,6 +13998,11 @@ draft = "machine"
 [msg.734d677a4bf472d4]
 src = "Signed by the MyXterm release key …{key} · verified {when} · source: {source}"
 tgt = "由 MyXterm 发布密钥 …{key} 签名 · 已于 {when} 验证 · 来源：{source}"
+draft = "machine"
+
+[msg.7354e6bfc338250e]
+src = "Demo mode has no team folders."
+tgt = "演示模式没有团队文件夹。"
 draft = "machine"
 
 [msg.7366f3e8b0e0d038]
@@ -13627,6 +14220,12 @@ src = "Caps Lock is on"
 tgt = "Caps Lock 已开启"
 draft = "machine"
 
+[msg.74ce41bc093fda99]
+ctx = "role in a team"
+src = "Editor"
+tgt = "编辑者"
+draft = "machine"
+
 [msg.74dd3d5027c85b1f]
 ctx = "password sheet"
 src = "Saving…"
@@ -13636,6 +14235,11 @@ draft = "machine"
 [msg.74e8d23f197f63c7]
 src = "Scroll to the end of the command to approve it"
 tgt = "滚动到命令末尾后才能批准"
+draft = "machine"
+
+[msg.75090f8f76cc38d0]
+src = "Next"
+tgt = "下一步"
 draft = "machine"
 
 [msg.750d946a55aaaa4e]
@@ -13683,6 +14287,11 @@ draft = "machine"
 [msg.753d1fc856d61041]
 src = "{name} {version} is available"
 tgt = "{name} {version} 可用"
+draft = "machine"
+
+[msg.7544a176f71bb4d8]
+src = "New from your team: MyXterm asks before it connects."
+tgt = "来自您的团队的新会话：MyXterm 会在连接前询问。"
 draft = "machine"
 
 [msg.7547ee2071ff7169]
@@ -13830,6 +14439,11 @@ draft = "machine"
 src_one = "{n} transfer or file operation in progress stops part-way; an incomplete file or upload may stay on the server."
 src_other = "{n} transfers or file operations in progress stop part-way; incomplete files or uploads may stay on the server."
 tgt_other = "{n} 项正在进行的传输或文件操作将中途停止；服务器上可能残留不完整的文件或上传。"
+draft = "machine"
+
+[msg.76281791bafca083]
+src = "The team has removed “{name}”."
+tgt = "团队已移除“{name}”。"
 draft = "machine"
 
 [msg.762ec04787021c7e]
@@ -14122,9 +14736,19 @@ src = "Heading removed."
 tgt = "已移除标题。"
 draft = "machine"
 
+[msg.78823734279ba0eb]
+src = "New: “{name}”"
+tgt = "新增：“{name}”"
+draft = "machine"
+
 [msg.7883847f997d3085]
 src = "{source} import: nothing new to save ({dup} already saved, {skipped} skipped)."
 tgt = "{source} 导入：没有需要保存的新内容（已保存 {dup} 个，跳过 {skipped} 个）。"
+draft = "machine"
+
+[msg.788db6289920a089]
+src = "The list of people has changed very often: it can change {n} more times, the last ones only to take somebody off. After that the team has to be made again."
+tgt = "人员名单更改次数过多：还可更改 {n} 次，最后几次只能用于移除人员。之后需要重新创建团队。"
 draft = "machine"
 
 [msg.788ea176fb318440]
@@ -14178,6 +14802,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "autocomplete, autosuggestion, complete, completion, history, snippet, grey text, ghost text, inline, prompt, predict"
 tgt = "自动补全, 补全, 建议, 历史, 命令片段, 灰色文字, 提示符, 预测, autocomplete"
+draft = "machine"
+
+[msg.78fba50b47142826]
+src = "MyXterm is writing into a team folder. Try again in a moment."
+tgt = "MyXterm 正在写入团队文件夹。请稍后重试。"
 draft = "machine"
 
 [msg.78fe66abbeede046]
@@ -14298,6 +14927,12 @@ draft = "machine"
 [msg.79d8d7ceba9728e5]
 src = "Restart MyXterm?"
 tgt = "重启 MyXterm？"
+draft = "machine"
+
+[msg.79e4a8c3ebcd91d1]
+src_one = "{n} more isn't shown."
+src_other = "{n} more aren't shown."
+tgt_other = "还有 {n} 项未显示。"
 draft = "machine"
 
 [msg.79ec7b506d5e571b]
@@ -14579,6 +15214,18 @@ src = "item id (UUID) from `bw list items --search <name>`"
 tgt = "`bw list items --search <name>` 得到的条目 ID（UUID）"
 draft = "machine"
 
+[msg.7c6fdf5684f1006a]
+ctx = "when"
+src = "today"
+tgt = "今天"
+draft = "machine"
+
+[msg.7c7099812e69e476]
+src_one = "{n} session of theirs that you use will be signed again by you."
+src_other = "{n} sessions of theirs that you use will be signed again by you."
+tgt_other = "您使用的对方的 {n} 个会话将由您重新签名。"
+draft = "machine"
+
 [msg.7c86549e3f023a34]
 src = "Mirror only: {mirrors}"
 tgt = "仅镜像：{mirrors}"
@@ -14647,6 +15294,11 @@ src = "more than 1000 files at once"
 tgt = "一次超过 1000 个文件"
 draft = "machine"
 
+[msg.7d0508b452dfc031]
+src = "Signed by {person}."
+tgt = "由 {person} 签名。"
+draft = "machine"
+
 [msg.7d113dedcb114684]
 src = "RDP client"
 tgt = "RDP 客户端"
@@ -14693,6 +15345,11 @@ draft = "machine"
 [msg.7d510d9c736e9522]
 src = "Multi-input is off in this tab"
 tgt = "此标签页的同步输入已关闭"
+draft = "machine"
+
+[msg.7d512ef419b702bc]
+src = "The invitation is on the clipboard. It holds no secret, but send it on a way you trust: a chat you already use, not a file in the folder."
+tgt = "邀请已复制到剪贴板。其中不含机密，但请通过您信任的途径发送：您已在使用的聊天工具，而不是放在该文件夹中的文件。"
 draft = "machine"
 
 [msg.7d6459f35f281129]
@@ -14851,6 +15508,11 @@ src = "Reading known_hosts…"
 tgt = "正在读取 known_hosts…"
 draft = "machine"
 
+[msg.7e5ac9a51b86e87a]
+src = "No device has asked for a file yet. If one can't get through, look at this computer's firewall."
+tgt = "还没有设备请求文件。如果设备无法连接，请检查此计算机的防火墙。"
+draft = "machine"
+
 [msg.7e5e31bb69261597]
 ctx = "form hint"
 src = " save   "
@@ -15000,11 +15662,6 @@ src_other = "{n} skipped ({kinds}): these session types aren't imported yet."
 tgt_other = "已跳过 {n} 个（{kinds}）：暂不导入这些会话类型。"
 draft = "machine"
 
-[msg.7fef6637595032ae]
-src = "No device has asked for a file yet."
-tgt = "还没有设备请求文件。"
-draft = "machine"
-
 [msg.7ff621db765eebc2]
 ctx = "setting search words"
 src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
@@ -15025,6 +15682,11 @@ draft = "machine"
 ctx = "network tools form"
 src = "Network"
 tgt = "网络"
+draft = "machine"
+
+[msg.8011af9d91ca1bf9]
+src = "Publish the real address"
+tgt = "发布真实地址"
 draft = "machine"
 
 [msg.8015100ac86ee391]
@@ -15073,6 +15735,11 @@ draft = "machine"
 [msg.80682c8f9b9a2830]
 src = "Still on the old passphrase. Type the new one on that computer."
 tgt = "仍在使用旧密码短语。请在那台计算机上输入新的。"
+draft = "machine"
+
+[msg.80a5ed889c84b57d]
+src = "It is PROD here."
+tgt = "它在此处为 PROD。"
 draft = "machine"
 
 [msg.80c716860089681f]
@@ -15185,6 +15852,11 @@ src = "Save as template"
 tgt = "另存为模板"
 draft = "machine"
 
+[msg.81ee040fd81fc9b3]
+src = "Used for hosts where the team gives no user name. It stays on this computer."
+tgt = "用于团队未提供用户名的主机。它保留在此计算机上。"
+draft = "machine"
+
 [msg.81f31db5aa10a8ee]
 src = "Files isn't connected; reconnect, then press Upload again (the copy is kept)"
 tgt = "文件功能未连接；请重新连接后再次点击“上传”（已保留副本）"
@@ -15198,6 +15870,11 @@ draft = "machine"
 [msg.821d0d40468ce132]
 src = "{dir} isn't a folder here; nothing was downloaded"
 tgt = "{dir} 在此处不是文件夹；未下载任何内容"
+draft = "machine"
+
+[msg.8231ce7000ceb499]
+src = "This isn't the code or the invitation of this team. If you copied all of it, somebody may have put another team into the folder."
+tgt = "这不是该团队的代码或邀请。如果您已完整复制，则可能有人在该文件夹中放入了另一个团队。"
 draft = "machine"
 
 [msg.8244e43e505716b5]
@@ -15316,6 +15993,11 @@ draft = "machine"
 ctx = "commander bar"
 src = "Mark"
 tgt = "标记"
+draft = "machine"
+
+[msg.8309f534c8b2343e]
+src = "There are more files in the folder than MyXterm looks at. Some sessions may be missing."
+tgt = "文件夹中的文件数超出 MyXterm 查看的上限。可能缺少某些会话。"
 draft = "machine"
 
 [msg.830f84d0bcac74dd]
@@ -15628,6 +16310,11 @@ src = "Add {n}"
 tgt = "添加 {n} 个"
 draft = "machine"
 
+[msg.85950afe9c1ca3ce]
+src = "Copy the invitation"
+tgt = "复制邀请"
+draft = "machine"
+
 [msg.85951ba58da12d7d]
 src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with {key}."
 tgt = "在终端中用鼠标选中的文本，松开按键后立即进入剪贴板，与 PuTTY 相同。它会替换剪贴板中原有的内容。关：用 {key} 复制。"
@@ -15809,9 +16496,19 @@ src = "{label} · starting"
 tgt = "{label} · 正在启动"
 draft = "machine"
 
+[msg.8732f7ad040d538a]
+src = "ssh didn't say what your ssh config adds to this host, which your team has chosen. Connect again, or set this session to the built-in engine."
+tgt = "ssh 没有说明您的配置为此主机（由您的团队选定）添加了什么。请重新连接，或将此会话设为内置引擎。"
+draft = "machine"
+
 [msg.8754d5ee18984766]
 src = "Read the card first: the key can be replaced 5 seconds after this step is shown."
 tgt = "请先阅读卡片内容：此步骤显示 5 秒后才能替换密钥。"
+draft = "machine"
+
+[msg.875911159b9b963c]
+src = "Team folders aren't available in portable mode yet: an editor's key belongs in the keychain of a computer."
+tgt = "便携模式下尚不支持团队文件夹：编辑者的密钥应保存在计算机的钥匙串中。"
 draft = "machine"
 
 [msg.87604d5601c77dd4]
@@ -16028,6 +16725,11 @@ draft = "machine"
 [msg.891da7e47cff795d]
 src = "AI agents are on, but nothing runs until you review what they can reach and allow it for this run."
 tgt = "AI 代理已开启，但在你检查它们能访问的内容并允许本次运行之前，什么都不会运行。"
+draft = "machine"
+
+[msg.89279ba56b4c1da2]
+src = "Bring it here"
+tgt = "添加到此处"
 draft = "machine"
 
 [msg.8938ea0130d466ed]
@@ -16546,6 +17248,11 @@ src = "{from} to {to}"
 tgt = "{from} 至 {to}"
 draft = "machine"
 
+[msg.8e6ad976775928c8]
+src = "The team's folder can't be used: {error}"
+tgt = "无法使用团队文件夹：{error}"
+draft = "machine"
+
 [msg.8e9a589ff41a98dc]
 src = "the agent query stopped"
 tgt = "SSH 代理查询已停止"
@@ -16580,6 +17287,11 @@ draft = "machine"
 [msg.8ed6efd95dca0a73]
 src = "Connected, but MyXterm couldn't note that {address} uses no TLS: {e}"
 tgt = "已连接，但 MyXterm 无法记录 {address} 未使用 TLS：{e}"
+draft = "machine"
+
+[msg.8eda3077b4a57859]
+src = "Key: {code}"
+tgt = "密钥：{code}"
 draft = "machine"
 
 [msg.8eeb5941a59b2085]
@@ -16682,6 +17394,11 @@ src = "addresses shown"
 tgt = "显示地址"
 draft = "machine"
 
+[msg.8ffadb263c36824d]
+src = "These notes are from your team “{team}”."
+tgt = "这些备注来自您的团队“{team}”。"
+draft = "machine"
+
 [msg.9001b98a8b813e30]
 src = "Works on one item: select just that one"
 tgt = "仅适用于单个项目：请只选择一个"
@@ -16778,6 +17495,11 @@ draft = "machine"
 [msg.90b6f8dc5a4eeb89]
 src = "Make canary"
 tgt = "设为金丝雀"
+draft = "machine"
+
+[msg.90c765c41159783a]
+src = "This computer is in as many teams as it can be."
+tgt = "此计算机加入的团队数已达上限。"
 draft = "machine"
 
 [msg.90c9f4652ee16e01]
@@ -17135,6 +17857,11 @@ src = "listen port: `{s}` is not a port number"
 tgt = "监听端口：`{s}` 不是有效的端口号"
 draft = "machine"
 
+[msg.93e86125c9b8e537]
+src = "Send this line to an owner of the team. It holds no secret. Your key stays in the keychain of this computer. The code of your key: {code}"
+tgt = "请将此行发送给团队的所有者。其中不含机密。您的密钥保留在此计算机的钥匙串中。您的密钥代码：{code}"
+draft = "machine"
+
 [msg.93e8ad6f08e5c8a3]
 ctx = "new-tab button action"
 src = "New session…"
@@ -17357,6 +18084,11 @@ src = "Opens in vncviewer (TigerVNC) or Remmina if installed, unless “Open in�
 tgt = "若已安装，将在 vncviewer（TigerVNC）或 Remmina 中打开，除非“打开方式”或“设置 > VNC 客户端”指定为 MyXterm 标签页。查看器会询问密码。"
 draft = "machine"
 
+[msg.955d41cb6988ea47]
+src = "Not checked, because you haven't confirmed yet where your team says they are: {names}."
+tgt = "未检查，因为您尚未确认团队给出的地址：{names}。"
+draft = "machine"
+
 [msg.956beb62f01056e2]
 src = "Kubernetes: choose a namespace"
 tgt = "Kubernetes：选择命名空间"
@@ -17393,6 +18125,12 @@ src = "User name"
 tgt = "用户名"
 draft = "machine"
 
+[msg.95a6ebafb2541067]
+ctx = "role in a team"
+src = "Owner"
+tgt = "所有者"
+draft = "machine"
+
 [msg.95b5e910f9b2dbb3]
 src = "Ask me to confirm before each use (Touch ID / system prompt, coming with the sign-in broker)"
 tgt = "每次使用前要求我确认（Touch ID / 系统提示，将随登录代理推出）"
@@ -17411,6 +18149,11 @@ draft = "machine"
 [msg.95c7b7047240d247]
 src = "Updates are off: the update policy set by your administrator can't be used ({why})."
 tgt = "更新已关闭：无法使用管理员设置的更新策略（{why}）。"
+draft = "machine"
+
+[msg.95d1fee8b476ffbd]
+src = "New owner: {person}, key {code}."
+tgt = "新所有者：{person}，密钥 {code}。"
 draft = "machine"
 
 [msg.95d640a3bdf7f278]
@@ -17487,6 +18230,12 @@ src = "Address"
 tgt = "地址"
 draft = "machine"
 
+[msg.9635986aa48db4f0]
+ctx = "button: a virtualization server"
+src = "Forget {name}"
+tgt = "忘记 {name}"
+draft = "machine"
+
 [msg.9638613e652db811]
 src = "mosh isn't installed. Install it with your package manager (sudo apt install mosh, sudo dnf install mosh)."
 tgt = "mosh 未安装。请用包管理器安装（sudo apt install mosh，sudo dnf install mosh）。"
@@ -17554,9 +18303,19 @@ src = "Program: {path}"
 tgt = "程序：{path}"
 draft = "machine"
 
+[msg.96f54ffe60b12798]
+src = "Its environment can't be used in a team."
+tgt = "其环境无法在团队中使用。"
+draft = "machine"
+
 [msg.9706e9152bb52e21]
 src = "ZMODEM: Receiving… (waiting for the remote program)"
 tgt = "ZMODEM：正在接收…（等待远程程序）"
+draft = "machine"
+
+[msg.977dd59cee066c48]
+src = "Your ssh config couldn't be asked about this name, so it wasn't published."
+tgt = "无法就此名称查询您的 ssh 配置，因此未发布。"
 draft = "machine"
 
 [msg.97995f4ff82487b9]
@@ -17568,6 +18327,11 @@ draft = "machine"
 src_one = "{n} more file left parts on the server and isn't listed here"
 src_other = "{n} more files left parts on the server and aren't listed here"
 tgt_other = "另有 {n} 个文件在服务器上留下了分段，未在此列出"
+draft = "machine"
+
+[msg.97b6c56606ac0155]
+src = "The team “{team}” is in this folder. Its owners: {people}."
+tgt = "此文件夹中的团队是“{team}”。其所有者：{people}。"
 draft = "machine"
 
 [msg.97b941b908de0e40]
@@ -17664,6 +18428,11 @@ src = "(random)"
 tgt = "（随机地址）"
 draft = "machine"
 
+[msg.9873d77dedf3b600]
+src = "The folder has two different versions of it with the same number."
+tgt = "文件夹中有两个编号相同但内容不同的版本。"
+draft = "machine"
+
 [msg.987c36b5b016339f]
 src = "EDITED FILES"
 tgt = "已编辑的文件"
@@ -17679,6 +18448,11 @@ src = "The certificate of {address} is not the one you trusted. MyXterm stopped:
 tgt = "{address} 的证书不是你信任的那个。MyXterm 已停止：你的密码没有发送给它。"
 draft = "machine"
 
+[msg.9889b193d56e21d2]
+src = "This computer has no host key for it yet."
+tgt = "此计算机尚无该主机的主机密钥。"
+draft = "machine"
+
 [msg.98996e922920e695]
 ctx = "setting search words"
 src = "log, directory, path, location"
@@ -17688,6 +18462,11 @@ draft = "machine"
 [msg.98ac7ecd19b8dd2b]
 src = "Use monitors"
 tgt = "使用多显示器"
+draft = "machine"
+
+[msg.98ad4f86fd604966]
+src = "{role}, this computer"
+tgt = "{role}，此计算机"
 draft = "machine"
 
 [msg.98b726d5842280bc]
@@ -17774,6 +18553,11 @@ draft = "machine"
 [msg.99511ef6f95e969d]
 src = "Remote Desktop Connection (mstsc.exe) wasn't found in System32."
 tgt = "在 System32 中未找到远程桌面连接（mstsc.exe）。"
+draft = "machine"
+
+[msg.99570af8c7114dec]
+src = "Their changes don't count any more. What they know and what is on their computer stays with them; take away their access to the folder too."
+tgt = "对方的更改将不再有效。对方已知的内容和其计算机上的内容仍归其所有；请同时取消其对该文件夹的访问权限。"
 draft = "machine"
 
 [msg.995ace545bd3aeb1]
@@ -17947,6 +18731,11 @@ src = "Updated “{name}”."
 tgt = "已更新“{name}”。"
 draft = "machine"
 
+[msg.9a6f1e5d4622dfa9]
+src = "Keep the old place"
+tgt = "保留旧位置"
+draft = "machine"
+
 [msg.9a840b825de02113]
 src = "No session matches."
 tgt = "没有匹配的会话。"
@@ -18029,6 +18818,12 @@ src = "S3 can't rename a folder. Make a new one and move the files through this 
 tgt = "S3 无法重命名文件夹。请新建一个文件夹，并通过这台计算机移动文件。"
 draft = "machine"
 
+[msg.9af5a697b30555f4]
+src_one = "{n} session here"
+src_other = "{n} sessions here"
+tgt_other = "此处有 {n} 个会话"
+draft = "machine"
+
 [msg.9b00143cc8d2f392]
 src = "Trust once"
 tgt = "仅信任一次"
@@ -18063,6 +18858,11 @@ draft = "machine"
 [msg.9b34c59cd58bce9c]
 src = "No commands yet. Commands you type and run in a terminal appear here (not what you type at a password prompt)."
 tgt = "还没有命令。你在终端中键入并运行的命令会显示在这里（不包括在密码提示处键入的内容）。"
+draft = "machine"
+
+[msg.9b3efd9211d85252]
+src = "Open Settings > Teams"
+tgt = "打开“设置 > 团队”"
 draft = "machine"
 
 [msg.9b4a02228dab283b]
@@ -18714,6 +19514,11 @@ src = "Saved “{label}” in the {store}."
 tgt = "已将“{label}”保存到 {store}。"
 draft = "machine"
 
+[msg.a10befdb4598190f]
+src = "Your ssh config couldn't be asked about this name."
+tgt = "无法就此名称查询您的 ssh 配置。"
+draft = "machine"
+
 [msg.a10d353d9a99fcd2]
 src = "Replace the recorded host key?"
 tgt = "要替换已记录的主机密钥吗？"
@@ -18737,6 +19542,11 @@ draft = "machine"
 [msg.a14084434012c384]
 src = "The key below came with that certificate and may belong to another host. The cure is a new certificate from the host's owner, so this key can't be saved; trust it once only if they confirm the fingerprint."
 tgt = "下方密钥随该证书而来，可能属于另一台主机。解决办法是向主机所有者索取新证书，因此无法保存此密钥；仅在对方确认指纹后才可信任一次。"
+draft = "machine"
+
+[msg.a149a0280951b4e3]
+src = "The new list was signed by {person}, key {code}."
+tgt = "新名单由 {person} 签名，密钥 {code}。"
 draft = "machine"
 
 [msg.a174ce728d62f792]
@@ -18830,6 +19640,11 @@ draft = "machine"
 ctx = "placeholder"
 src = "optional"
 tgt = "可选"
+draft = "machine"
+
+[msg.a20710b4ceef47d7]
+src = "Put it back on"
+tgt = "重新开启"
 draft = "machine"
 
 [msg.a20d79c5611ebf3b]
@@ -18975,6 +19790,11 @@ draft = "machine"
 [msg.a32d19f474527b4a]
 src = "Both"
 tgt = "两者"
+draft = "machine"
+
+[msg.a33c83f8b04cf5b7]
+src = "Take it"
+tgt = "采用"
 draft = "machine"
 
 [msg.a34c0ba81617dc39]
@@ -19141,6 +19961,11 @@ src = "Switch off"
 tgt = "关闭"
 draft = "machine"
 
+[msg.a4ef356c2a2e0bde]
+src = "Your saved password won't be used there until you choose it again."
+tgt = "在您重新选择之前，已保存的密码不会用于该处。"
+draft = "machine"
+
 [msg.a4f95d4a204bd280]
 src = "No command matches."
 tgt = "没有匹配的命令。"
@@ -19192,6 +20017,11 @@ ctx = "count of folders"
 src_one = "{n} folder"
 src_other = "{n} folders"
 tgt_other = "{n} 个文件夹"
+draft = "machine"
+
+[msg.a54c06e5b6b5d1e9]
+src = "Last change from the team: {when}."
+tgt = "团队上次更改：{when}。"
 draft = "machine"
 
 [msg.a55184a44a25cf08]
@@ -19429,9 +20259,20 @@ src = "Saving the new password of “{label}” in the {store}…"
 tgt = "正在将“{label}”的新密码保存到 {store}…"
 draft = "machine"
 
+[msg.a6f9dad7eac64dbc]
+ctx = "question about a team's session"
+src = "Connect"
+tgt = "连接"
+draft = "machine"
+
 [msg.a7010c4f82e110d3]
 src = "Count: enter a number from 1 to 100."
 tgt = "次数：请输入 1 到 100 之间的数字。"
+draft = "machine"
+
+[msg.a7165dbb12adda3c]
+src = "You know the name “{name}”, but it led to {place}."
+tgt = "您认识名称“{name}”，但它原来指向 {place}。"
 draft = "machine"
 
 [msg.a717b99f758b7941]
@@ -19533,6 +20374,11 @@ src = "Skip key"
 tgt = "跳过密钥"
 draft = "machine"
 
+[msg.a7a1851550cdb92a]
+src = "Your team has moved it: MyXterm asks before it connects."
+tgt = "您的团队已移动它：MyXterm 会在连接前询问。"
+draft = "machine"
+
 [msg.a7abaef62c9dbd1f]
 src = "Full path of the log folder"
 tgt = "日志文件夹的完整路径"
@@ -19618,9 +20464,19 @@ src = "Replacing keeps the content type, metadata and encryption settings of the
 tgt = "替换会保留旧文件的内容类型、元数据和加密设置，但不保留其标签。"
 draft = "machine"
 
+[msg.a863667a85aea3ec]
+src = "Whoever can open the folder can read the names and addresses in it, so don't use a public place. Never shared: passwords, keys, one-time codes, commands, port forwards. A session that the team moves to another host asks you before it connects."
+tgt = "能打开该文件夹的人都能读取其中的名称和地址，因此请勿使用公开位置。绝不共享：密码、密钥、一次性验证码、命令、端口转发。团队移到其他主机的会话会在连接前询问您。"
+draft = "machine"
+
 [msg.a866681d0304e672]
 src = "No X server on this computer, so remote windows can't open. The session works without them."
 tgt = "此计算机上没有 X 服务器，因此无法打开远程窗口。会话在没有它们的情况下仍可使用。"
+draft = "machine"
+
+[msg.a869cb01306b5edc]
+src = "“{name}”: {fields}"
+tgt = "“{name}”：{fields}"
 draft = "machine"
 
 [msg.a875355fd1b89c39]
@@ -19680,6 +20536,11 @@ draft = "machine"
 ctx = "command"
 src = "Copy mode"
 tgt = "复制模式"
+draft = "machine"
+
+[msg.a91ed717b3d3be28]
+src = "Connect to the old one"
+tgt = "连接到原来的位置"
 draft = "machine"
 
 [msg.a9201c388ff23e14]
@@ -19746,6 +20607,11 @@ draft = "machine"
 [msg.a9ba54540b26f87d]
 src = "{variable} isn't a variable."
 tgt = "{variable} 不是变量。"
+draft = "machine"
+
+[msg.a9c0e32fd2a3befc]
+src = "The folder has moved: something else is in its place now. Choose it again."
+tgt = "文件夹已移动：原位置现在是别的内容。请重新选择。"
 draft = "machine"
 
 [msg.a9cb5b95e460cf31]
@@ -19840,6 +20706,11 @@ src = "Suspended"
 tgt = "已暂停"
 draft = "machine"
 
+[msg.aac6e49e6fe31656]
+src = "Use the team's…"
+tgt = "使用团队的…"
+draft = "machine"
+
 [msg.aad0bf309a597065]
 src = "↩ saves · tab moves · esc cancels"
 tgt = "↩ 保存 · Tab 切换 · Esc 取消"
@@ -19902,6 +20773,13 @@ src = "New session"
 tgt = "新建会话"
 draft = "machine"
 
+[msg.ab78dbb2fa529792]
+ctx = "restore bar"
+src_one = "{n} with a question from your team"
+src_other = "{n} with a question from your team"
+tgt_other = "{n} 个有来自团队的待答问题"
+draft = "machine"
+
 [msg.ab80d804069340eb]
 src = "The scan is starting…"
 tgt = "正在启动扫描…"
@@ -19938,6 +20816,11 @@ draft = "machine"
 src_one = "ZMODEM: sent {n} file"
 src_other = "ZMODEM: sent {n} files"
 tgt_other = "ZMODEM：已发送 {n} 个文件"
+draft = "machine"
+
+[msg.abea72b73ef9f7e9]
+src = "Whoever can open this folder can read the names and addresses in it."
+tgt = "能打开此文件夹的人都能读取其中的名称和地址。"
 draft = "machine"
 
 [msg.abf16810217f9e86]
@@ -20008,6 +20891,11 @@ src = "Remove {name}? What it has stays on it. Only a new passphrase keeps it ou
 tgt = "移除 {name}？其中已有的内容会保留在那台计算机上。只有新的密码短语才能将其排除：否则它下次同步时会重新写入文件。"
 draft = "machine"
 
+[msg.ac903eebbbb74684]
+src = "Leave the team…"
+tgt = "退出团队…"
+draft = "machine"
+
 [msg.ac954eef1829d11f]
 src = '"{name}" has no serial port. Edit the session and pick one.'
 tgt = "“{name}”没有串口。请编辑会话并选择一个。"
@@ -20061,6 +20949,11 @@ src = "Copy"
 tgt = "复制"
 draft = "machine"
 
+[msg.ace127e615935392]
+src = "You haven't opened this session here, or it leads elsewhere here. Look at its place in Settings > Teams before you sign it."
+tgt = "您未在此打开过此会话，或它在此指向别处。签名前请在“设置 > 团队”中查看其位置。"
+draft = "machine"
+
 [msg.ace4a6f9aaf3ea30]
 src_one = "Multi-input is on: typing goes to {receiving} of {n} pane in this tab. PROD panes are left out unless you include them in the strip. Click to turn off.  {keys}"
 src_other = "Multi-input is on: typing goes to {receiving} of {n} panes in this tab. PROD panes are left out unless you include them in the strip. Click to turn off.  {keys}"
@@ -20093,6 +20986,11 @@ draft = "machine"
 ctx = "open in split"
 src = "Move them here"
 tgt = "移到此处"
+draft = "machine"
+
+[msg.ad31b3c3b5be5646]
+src = "It is the same team."
+tgt = "这是同一个团队。"
 draft = "machine"
 
 [msg.ad3b365cdc287f84]
@@ -20265,6 +21163,11 @@ draft = "machine"
 [msg.ae96fdb4c60cfb55]
 src = "This is a container with its own limits ({limits}). The figures are the whole machine's."
 tgt = "这是一个有自己限制的容器（{limits}）。数字是整台机器的。"
+draft = "machine"
+
+[msg.ae98315d8a7218ef]
+src = "The key {code}, which you have as “{old}”, is called “{person}” now."
+tgt = "您记为“{old}”的密钥 {code} 现在名为“{person}”。"
 draft = "machine"
 
 [msg.ae9d645856ccf9af]
@@ -20529,6 +21432,16 @@ src = "not a host name or address"
 tgt = "不是主机名或地址"
 draft = "machine"
 
+[msg.b03f43f560863b0a]
+src = "It came to this computer: {when}."
+tgt = "到达此计算机的时间：{when}。"
+draft = "machine"
+
+[msg.b04364235c6223a2]
+src = "The folder has an older list of people than the invitation. It may not be up to date yet."
+tgt = "文件夹中的人员名单比邀请中的更旧。它可能尚未更新。"
+draft = "machine"
+
 [msg.b0446ac40649245c]
 src = "Class {class} (label {label})"
 tgt = "类别 {class}（标签 {label}）"
@@ -20542,6 +21455,11 @@ draft = "machine"
 [msg.b061c20c30615b4c]
 src = '"{name}": {why}; signing in without it.'
 tgt = "“{name}”：{why}；将不使用它登录。"
+draft = "machine"
+
+[msg.b06580bc496ffa99]
+src = "The invitation that an owner sent you, or the team's code as an owner reads it to you. Without it anybody could have made this team; you can also compare the code later."
+tgt = "所有者发给您的邀请，或所有者念给您的团队代码。没有它，任何人都可能创建了此团队；您也可以稍后再核对代码。"
 draft = "machine"
 
 [msg.b065f6b8e53891f7]
@@ -20620,6 +21538,11 @@ src = "Snippets can't be read ({e}); the file was left untouched."
 tgt = "无法读取命令片段（{e}）；文件未被改动。"
 draft = "machine"
 
+[msg.b0e87be694c144e6]
+src = "This computer is in this team already."
+tgt = "此计算机已在该团队中。"
+draft = "machine"
+
 [msg.b0e95058c37adb18]
 src = "The certificate of {host}:{port} can't be checked"
 tgt = "无法验证 {host}:{port} 的证书"
@@ -20634,6 +21557,11 @@ draft = "machine"
 ctx = "network scan"
 src = "this computer"
 tgt = "此计算机"
+draft = "machine"
+
+[msg.b110d7aeee27f066]
+src = "Take them off the list"
+tgt = "从名单中移除"
 draft = "machine"
 
 [msg.b116b0a2790b2833]
@@ -20812,6 +21740,11 @@ draft = "machine"
 [msg.b2c076737372eb98]
 src = "Termius and other lists: save them as a CSV table."
 tgt = "Termius 及其他列表：请另存为 CSV 表格。"
+draft = "machine"
+
+[msg.b2c1ce356fca0377]
+src = "Its host can't be used in a team."
+tgt = "其主机无法在团队中使用。"
 draft = "machine"
 
 [msg.b3042b361b05ebc8]
@@ -21061,6 +21994,11 @@ src = "on"
 tgt = "开"
 draft = "machine"
 
+[msg.b490e3b9edf47c79]
+src = "It goes away for everybody who hasn't added something to it."
+tgt = "对于没有为其添加任何内容的人，它都会消失。"
+draft = "machine"
+
 [msg.b49fdbf8aa698f0d]
 src = "Plain text (printable output)"
 tgt = "纯文本（可打印的输出）"
@@ -21105,6 +22043,11 @@ draft = "machine"
 [msg.b4fb74057b69034a]
 src = "Fetches a small signed file from github.com. No identifiers, no version, no system details. GitHub sees your IP address, as with any download."
 tgt = "从 github.com 获取一个小的已签名文件。不含标识符、版本或系统详细信息。与任何下载一样，GitHub 能看到你的 IP 地址。"
+draft = "machine"
+
+[msg.b4fe651cd9a155a4]
+src = "The team has changed its notes since you looked at them last."
+tgt = "自您上次查看后，团队更改了备注。"
 draft = "machine"
 
 [msg.b501a6de2ed21202]
@@ -21190,6 +22133,11 @@ draft = "machine"
 ctx = "status bar hint"
 src = "Files"
 tgt = "文件"
+draft = "machine"
+
+[msg.b570531f69c91467]
+src = "Remove them and leave"
+tgt = "移除并退出"
 draft = "machine"
 
 [msg.b5976f82e62b409c]
@@ -21282,6 +22230,11 @@ draft = "machine"
 [msg.b62fce700d765afc]
 src = "through kubectl on this computer"
 tgt = "通过此电脑上的 kubectl"
+draft = "machine"
+
+[msg.b637880b0f6949bc]
+src = "Its name can't be used in a team."
+tgt = "其名称无法在团队中使用。"
 draft = "machine"
 
 [msg.b6414e108ad72f03]
@@ -21387,6 +22340,11 @@ src = "SSH keys / agent"
 tgt = "SSH 密钥 / 代理"
 draft = "machine"
 
+[msg.b7908de5df98912d]
+src = "Join a team…"
+tgt = "加入团队…"
+draft = "machine"
+
 [msg.b7a19b21a62de3e6]
 src = "Offline mode is on: MyXterm doesn't look for updates."
 tgt = "离线模式已开启：MyXterm 不会检查更新。"
@@ -21449,6 +22407,11 @@ draft = "machine"
 [msg.b82d3334c2d2b26b]
 src = "OpenSSH format, encrypted with aes256-ctr and bcrypt-pbkdf (24 rounds) like ssh-keygen. Existing files are never overwritten. PuTTY (.ppk) export is not available yet."
 tgt = "OpenSSH 格式，与 ssh-keygen 一样使用 aes256-ctr 和 bcrypt-pbkdf（24 轮）加密。绝不会覆盖已有文件。暂不支持导出 PuTTY（.ppk）。"
+draft = "machine"
+
+[msg.b8450d1734692a32]
+src = "Its file is damaged."
+tgt = "其文件已损坏。"
 draft = "machine"
 
 [msg.b84ac8ffae44b1fd]
@@ -21815,6 +22778,12 @@ draft = "machine"
 src_one = "at least {n} minute"
 src_other = "at least {n} minutes"
 tgt_other = "至少 {n} 分钟"
+draft = "machine"
+
+[msg.bb77523e045af021]
+ctx = "setting search words"
+src = "team, share sessions, shared, colleagues, group, company, network share, nextcloud, dropbox, git, invite, editor"
+tgt = "团队, 共享会话, 共享, 同事, 小组, 公司, 网络共享, nextcloud, dropbox, git, 邀请, 编辑者"
 draft = "machine"
 
 [msg.bb7819665df3d753]
@@ -22234,6 +23203,11 @@ src = "Open a terminal tab first, then split it."
 tgt = "请先打开一个终端标签页，再拆分。"
 draft = "machine"
 
+[msg.be9e6547fb0c45d0]
+src = "This computer has a host key for it."
+tgt = "此计算机已有该主机的主机密钥。"
+draft = "machine"
+
 [msg.bebcf7c29037fc36]
 src = "this copy does not update itself"
 tgt = "此副本不会自行更新"
@@ -22243,6 +23217,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Copy ›"
 tgt = "复制 ›"
+draft = "machine"
+
+[msg.bedee456d5275ad1]
+src = "Team folders"
+tgt = "团队文件夹"
 draft = "machine"
 
 [msg.bee48e40e1352fe1]
@@ -22334,6 +23313,12 @@ draft = "machine"
 [msg.bfb607e521b07622]
 src = "Terminal font"
 tgt = "终端字体"
+draft = "machine"
+
+[msg.bfb69777b781e9b4]
+ctx = "team's details"
+src = "Close"
+tgt = "关闭"
 draft = "machine"
 
 [msg.bfbf065a8131051f]
@@ -22552,6 +23537,11 @@ src = "the saved session now points to {now} (this tab was {was}); open it from 
 tgt = "已保存的会话现在指向 {now}（此标签页原为 {was}）；请从“主机”打开它以连接到新地址"
 draft = "machine"
 
+[msg.c10e673104f4f22e]
+src = "Publish my version again"
+tgt = "重新发布我的版本"
+draft = "machine"
+
 [msg.c1187a95fb482f5d]
 src = "Recording resumed."
 tgt = "录制已继续。"
@@ -22561,6 +23551,11 @@ draft = "machine"
 ctx = "tunnel form title"
 src = "New tunnel"
 tgt = "新建隧道"
+draft = "machine"
+
+[msg.c134237f20a69a77]
+src = "Keep it as my own"
+tgt = "作为我自己的保留"
 draft = "machine"
 
 [msg.c141ce5e9e94975c]
@@ -22774,6 +23769,11 @@ src = "A downloaded file shows when it was last changed on the server. Off: it s
 tgt = "下载的文件显示其在服务器上的最后修改时间。关闭后：显示下载时间。"
 draft = "machine"
 
+[msg.c2f56e6c7b1e4dd7]
+src = "From the team “{team}”, signed by {person}."
+tgt = "来自团队“{team}”，由 {person} 签名。"
+draft = "machine"
+
 [msg.c2fd5a4f7cac7e08]
 src = "You arranged the top level by hand. Click to sort it by name."
 tgt = "你已手动排列顶层。点击可按名称排序。"
@@ -22877,6 +23877,11 @@ src = "Back"
 tgt = "返回"
 draft = "machine"
 
+[msg.c390b7e9505413ca]
+src = "Your sessions to this host: {names} and {n} more."
+tgt = "您指向此主机的会话：{names}，另有 {n} 个。"
+draft = "machine"
+
 [msg.c3a614007ed45c65]
 src = "Set by this computer"
 tgt = "由本机设置"
@@ -22922,6 +23927,11 @@ draft = "machine"
 [msg.c3f534d23fe4b04f]
 src = "Your hosts will live here. Nothing leaves this machine."
 tgt = "你的主机将保存在这里。任何内容都不会离开此计算机。"
+draft = "machine"
+
+[msg.c3f9115822d2bfbf]
+src = "The team's list of people was written by a newer MyXterm. Update this one."
+tgt = "团队人员名单由更新版本的 MyXterm 写入。请更新此版本。"
 draft = "machine"
 
 [msg.c400d0746506a204]
@@ -23083,6 +24093,11 @@ draft = "machine"
 [msg.c5523a9db3102172]
 src = "Backup exported to {path}."
 tgt = "备份已导出到 {path}。"
+draft = "machine"
+
+[msg.c557e00454a93a79]
+src = "The team has one owner. Add a second one, or your second computer: without an owner's key nobody can change the list of people any more."
+tgt = "团队只有一位所有者。请添加第二位，或您的第二台计算机：没有所有者密钥，就再没有人能更改人员名单。"
 draft = "machine"
 
 [msg.c57d6110bd1186b5]
@@ -23267,9 +24282,19 @@ src = "Cancel"
 tgt = "取消"
 draft = "machine"
 
+[msg.c6e1ea859373cf14]
+src = "Nobody has compared this team's code yet. Ask an owner to read theirs to you, and type it here; or paste the invitation. AI agents get none of its sessions until then."
+tgt = "尚未有人核对此团队的代码。请让所有者把代码读给您听并在此输入，或粘贴邀请。在此之前，AI 智能体无法使用其任何会话。"
+draft = "machine"
+
 [msg.c6fee4293a37e8bf]
 src = "The process in this pane has exited."
 tgt = "此窗格中的进程已退出。"
+draft = "machine"
+
+[msg.c702b1697ca8c23c]
+src = "You have left the team. Nothing in its folder was changed."
+tgt = "您已退出团队。其文件夹中没有任何更改。"
 draft = "machine"
 
 [msg.c7053d8aaaae9ab8]
@@ -23366,6 +24391,11 @@ src = "This terminal can't take input right now"
 tgt = "此终端现在无法接收输入"
 draft = "machine"
 
+[msg.c7d6f74da9e7fc50]
+src = "Your sessions to this host: {names}."
+tgt = "您指向此主机的会话：{names}。"
+draft = "machine"
+
 [msg.c7da1e64e60fe1a8]
 ctx = "sidebar position"
 src = "Right"
@@ -23376,6 +24406,11 @@ draft = "machine"
 ctx = "deleted sessions"
 src = "Restore"
 tgt = "恢复"
+draft = "machine"
+
+[msg.c7ef5877ce406b0a]
+src = "Sessions of this type can't be shared with a team yet."
+tgt = "此类型的会话尚不能与团队共享。"
 draft = "machine"
 
 [msg.c7f275a430f2c612]
@@ -23391,6 +24426,11 @@ draft = "machine"
 [msg.c7fda4a414b787cd]
 src = "modified {time} by the host's clock"
 tgt = "修改时间 {time}（以主机时钟为准）"
+draft = "machine"
+
+[msg.c807d2ba3ebf0b0e]
+src = "This user name can't be used."
+tgt = "无法使用此用户名。"
 draft = "machine"
 
 [msg.c825b2703c35be36]
@@ -23524,6 +24564,11 @@ src = "Entry"
 tgt = "条目"
 draft = "machine"
 
+[msg.c8ef861812a2ba43]
+src = "Another list of people is in the folder that doesn't go on from yours. It isn't used; an owner can delete it: {files}."
+tgt = "文件夹中另有一份不接续您名单的人员名单。它未被使用；所有者可以将其删除：{files}。"
+draft = "machine"
+
 [msg.c9066027aed7b3a7]
 src = "Removing the unconfirmed imported passwords from the {store}…"
 tgt = "正在移除未确认的导入密码（{store}）…"
@@ -23532,6 +24577,11 @@ draft = "machine"
 [msg.c912a61b62eceb1c]
 src = "Edit path"
 tgt = "编辑路径"
+draft = "machine"
+
+[msg.c91a2f84b322bb5b]
+src = "Share the user name too (not those for the jump hosts)"
+tgt = "同时共享用户名（不含跳板主机的用户名）"
 draft = "machine"
 
 [msg.c91d02047bf854a6]
@@ -23590,10 +24640,21 @@ src = "The server is handing the session over (same computer, one-time sign-in)�
 tgt = "服务器正在移交会话（同一台计算机，一次性登录）…"
 draft = "machine"
 
+[msg.c99241731d7e4554]
+src_one = "{n} file was written by a newer MyXterm."
+src_other = "{n} files were written by a newer MyXterm."
+tgt_other = "{n} 个文件由更新版本的 MyXterm 写入。"
+draft = "machine"
+
 [msg.c998a2b5ee41cf63]
 ctx = "unencrypted choice"
 src = "VNC password"
 tgt = "VNC 密码"
+draft = "machine"
+
+[msg.c9a3d22e82c39784]
+src = "“{name}” leads to a new place, so this went off: {what}. Put back on, it is for {place}."
+tgt = "“{name}”指向了新位置，因此已关闭：{what}。重新开启后将用于 {place}。"
 draft = "machine"
 
 [msg.c9afbc4d67b1ac7a]
@@ -23646,6 +24707,11 @@ draft = "machine"
 [msg.c9d8de74ab6f08a1]
 src = "click to control"
 tgt = "点击以控制"
+draft = "machine"
+
+[msg.c9dae2b2eb422bf5]
+src = "Your ssh config changes {name}: it leads to {host}, through {way}."
+tgt = "您的 ssh 配置更改了 {name}：它经由 {way} 指向 {host}。"
 draft = "machine"
 
 [msg.c9dcd225335d8550]
@@ -23759,6 +24825,11 @@ src = "Subject"
 tgt = "主体"
 draft = "machine"
 
+[msg.caf35112245a9b74]
+src = "The folder has an older list of people than this computer has seen. The newer one still holds."
+tgt = "文件夹中的人员名单比此计算机见过的更旧。较新的名单仍然有效。"
+draft = "machine"
+
 [msg.caf518fba10511b6]
 src = "Delete folder…"
 tgt = "删除文件夹…"
@@ -23799,6 +24870,11 @@ draft = "machine"
 [msg.cb32dfbefa85a2b5]
 src = "This host didn't answer like a Linux host, so it isn't asked by itself."
 tgt = "该主机的回答不像 Linux 主机，因此不会自动查询。"
+draft = "machine"
+
+[msg.cb4d696705f463e8]
+src = "Its jump hosts can't be used in a team."
+tgt = "其跳板机无法在团队中使用。"
 draft = "machine"
 
 [msg.cb793ec618b407f2]
@@ -23934,6 +25010,11 @@ src = "Choose the SSH server that carries the tunnel."
 tgt = "请选择承载此隧道的 SSH 服务器。"
 draft = "machine"
 
+[msg.ccaaede2a561029d]
+src = "What MyXterm knows of your teams: people and hosts, and no key"
+tgt = "MyXterm 所知的您的团队信息：人员和主机，不含密钥"
+draft = "machine"
+
 [msg.ccb0c5147a80f69a]
 src = "If the sign-in fails, nothing is changed."
 tgt = "登录失败时不会更改任何内容。"
@@ -23947,6 +25028,11 @@ draft = "machine"
 [msg.ccb8896655d64c6e]
 src = "Program and arguments, e.g. ping {host}"
 tgt = "程序和参数，例如 ping {host}"
+draft = "machine"
+
+[msg.ccc9a3448caa6266]
+src = "Share what stands after ? in the address too"
+tgt = "同时共享地址中 ? 之后的部分"
 draft = "machine"
 
 [msg.ccd6e021a2814741]
@@ -24376,6 +25462,11 @@ src = "Settings and sign-in of “{name}”"
 tgt = "使用“{name}”的设置和登录信息"
 draft = "machine"
 
+[msg.d05ec5796b91007b]
+src = "Add as owner"
+tgt = "添加为所有者"
+draft = "machine"
+
 [msg.d05fa0ff9e61b5a1]
 src = "Not checked yet."
 tgt = "尚未检查。"
@@ -24415,6 +25506,11 @@ draft = "machine"
 src_one = "{n} is PROD: it opens without connecting; press Connect in each."
 src_other = "{n} are PROD: they open without connecting; press Connect in each."
 tgt_other = "{n} 个为 PROD：将在不连接的情况下打开；请在各标签页中点击“连接”。"
+draft = "machine"
+
+[msg.d0a47a98e338006b]
+src = "Put it into the new team"
+tgt = "放入新团队"
 draft = "machine"
 
 [msg.d0a761ac9ccc1ed7]
@@ -24614,6 +25710,12 @@ src = "The remote computer can create, change and delete files here."
 tgt = "远程计算机可以在此新建、更改和删除文件。"
 draft = "machine"
 
+[msg.d1efb7e867d7d2e2]
+ctx = "team folder"
+src = "Folder: {folder}"
+tgt = "文件夹：{folder}"
+draft = "machine"
+
 [msg.d1f6362ad123d890]
 src_one = "{n} target ({prod} PROD or environment not set), {excluded} excluded · will run on {running} ({running_prod} PROD) · users: {users}"
 src_other = "{n} targets ({prod} PROD or environment not set), {excluded} excluded · will run on {running} ({running_prod} PROD) · users: {users}"
@@ -24633,6 +25735,11 @@ draft = "machine"
 [msg.d209ba4cd4a2954c]
 src = "Server *"
 tgt = "服务器 *"
+draft = "machine"
+
+[msg.d211a0011e0c0184]
+src = "There is no team in this folder."
+tgt = "此文件夹中没有团队。"
 draft = "machine"
 
 [msg.d22255da0801223d]
@@ -24802,9 +25909,19 @@ src = "PASSPHRASE"
 tgt = "密码短语"
 draft = "machine"
 
+[msg.d3b0bf53b3b6b8d8]
+src = "Proxmox server {name}"
+tgt = "Proxmox 服务器 {name}"
+draft = "machine"
+
 [msg.d3b1da729cc5458c]
 src = "That link doesn't lead to a folder."
 tgt = "该链接未指向文件夹。"
+draft = "machine"
+
+[msg.d3bd712817c6624c]
+src = "Compare"
+tgt = "核对"
 draft = "machine"
 
 [msg.d3bf06058175bf04]
@@ -24827,6 +25944,16 @@ draft = "machine"
 [msg.d3d2f098bec6ce25]
 src = "Save as a session…"
 tgt = "保存为会话…"
+draft = "machine"
+
+[msg.d3d3ed8a6f921a5c]
+src = "Your team has moved “{name}”"
+tgt = "您的团队已移动“{name}”"
+draft = "machine"
+
+[msg.d3d7fc2587808020]
+src = "More changes with it than the place, so it is decided in Settings > Teams:"
+tgt = "除位置外还有其他更改，因此请在“设置 > 团队”中决定："
 draft = "machine"
 
 [msg.d3dba2870a92b081]
@@ -24991,6 +26118,11 @@ src = "Compare"
 tgt = "比较"
 draft = "machine"
 
+[msg.d4caae60bc2c7a9c]
+src = "Your user name at the hosts (optional)"
+tgt = "您在主机上的用户名（可选）"
+draft = "machine"
+
 [msg.d4d1e3c7d28bc2e9]
 src = "Message from the program: “{text}”"
 tgt = "来自程序的消息：“{text}”"
@@ -25036,6 +26168,11 @@ draft = "machine"
 [msg.d5368d471a315a7c]
 src = "Tunnels you saved"
 tgt = "您保存的隧道"
+draft = "machine"
+
+[msg.d53d8a741519027a]
+src = "Give the team and yourself a name."
+tgt = "请填写团队名称和您的姓名。"
 draft = "machine"
 
 [msg.d540937f5fe665eb]
@@ -25093,6 +26230,11 @@ draft = "machine"
 [msg.d5909b0a5bd6944a]
 src = "Released {date} · you have {have}"
 tgt = "发布于 {date} · 你当前为 {have}"
+draft = "machine"
+
+[msg.d5b4f2b6540c36a8]
+src = "Your key for this team isn't in the keychain of this computer."
+tgt = "此计算机的钥匙串中没有您在该团队的密钥。"
 draft = "machine"
 
 [msg.d5d76079cff25639]
@@ -25452,6 +26594,11 @@ src = "Hide MyXterm"
 tgt = "隐藏 MyXterm"
 draft = "machine"
 
+[msg.d908c9c0d671c7de]
+src = "The new list was signed by somebody who isn't on the list you have."
+tgt = "新名单的签名者不在您现有的名单中。"
+draft = "machine"
+
 [msg.d911681673bffefd]
 src = "Keepalive (s)"
 tgt = "保活间隔（秒）"
@@ -25471,6 +26618,12 @@ draft = "machine"
 src_one = "Copied {n} line"
 src_other = "Copied {n} lines"
 tgt_other = "已复制 {n} 行"
+draft = "machine"
+
+[msg.d940c29d3573f020]
+ctx = "team folder"
+src = "Keep mine"
+tgt = "保留我的"
 draft = "machine"
 
 [msg.d944e69b5682ed7b]
@@ -25534,6 +26687,12 @@ src = "keys, hotkey, key binding, keymap, keyboard, change shortcut, remap"
 tgt = "按键, 热键, 键位绑定, 键盘, 更改快捷键, 重新映射"
 draft = "machine"
 
+[msg.d9d1bd7e0cb8d898]
+ctx = "team's details"
+src = "Open"
+tgt = "打开"
+draft = "machine"
+
 [msg.d9ddad8e64b1129c]
 ctx = "conflict card"
 src = "On {host}"
@@ -25574,6 +26733,12 @@ draft = "machine"
 src_one = "Copied {n} line of output"
 src_other = "Copied {n} lines of output"
 tgt_other = "已复制 {n} 行输出"
+draft = "machine"
+
+[msg.da20236c93015ba4]
+src_one = "{n} session that you use goes into the new team, signed by you."
+src_other = "{n} sessions that you use go into the new team, signed by you."
+tgt_other = "您使用的 {n} 个会话将进入新团队，并由您签名。"
 draft = "machine"
 
 [msg.da2a903ebbeef657]
@@ -25645,6 +26810,11 @@ src = "not connected to the same server as when it was opened; the copy is kept"
 tgt = "未连接到打开时所用的同一服务器；已保留副本"
 draft = "machine"
 
+[msg.dabc468ed456b7fa]
+src = "This name can't be used, or somebody in the team has it."
+tgt = "无法使用此名称，或团队中已有人使用。"
+draft = "machine"
+
 [msg.dabf717958856816]
 src = "and {more} more"
 tgt = "以及另外 {more} 项"
@@ -25690,6 +26860,12 @@ src = "Time limit per host: 1 to 3600 seconds."
 tgt = "每台主机的时间限制：1 到 3600 秒。"
 draft = "machine"
 
+[msg.db3ed358d77142a6]
+src_one = "{n} session was signed by somebody who isn't in the team any more. Newcomers don't get it."
+src_other = "{n} sessions were signed by people who aren't in the team any more. Newcomers don't get them."
+tgt_other = "有 {n} 个会话由已不在团队中的人签名。新成员不会收到它们。"
+draft = "machine"
+
 [msg.db589eb8397c45a0]
 src = "This file holds keys of other programs too. Export only the MobaXterm key."
 tgt = "此文件还包含其他程序的注册表项。请只导出 MobaXterm 的项。"
@@ -25726,6 +26902,11 @@ draft = "machine"
 [msg.db9402e223cba509]
 src = "Use the server's sign-in screen"
 tgt = "使用服务器自带的登录屏幕"
+draft = "machine"
+
+[msg.dba556bad48a1b97]
+src = "Somebody else has changed it meanwhile. Look at their version first; nothing was written."
+tgt = "期间已有其他人更改了它。请先查看对方的版本；没有写入任何内容。"
 draft = "machine"
 
 [msg.dbaf29df061d317a]
@@ -25770,9 +26951,19 @@ src = "option, alt, meta, escape, esc, emacs, readline, word, modifier"
 tgt = "option, alt, meta, 转义, esc, emacs, readline, 单词, 修饰键, escape, word, modifier"
 draft = "machine"
 
+[msg.dc1c306f49d16938]
+src = "Its port can't be used in a team."
+tgt = "其端口无法在团队中使用。"
+draft = "machine"
+
 [msg.dc22efb7680eaa4e]
 src = "Setting up the monitors…"
 tgt = "正在设置显示器…"
+draft = "machine"
+
+[msg.dc26132609205d6f]
+src = "This isn't the right line. Copy all of it, from MyXterm."
+tgt = "这不是正确的行。请从 MyXterm 完整复制。"
 draft = "machine"
 
 [msg.dc271c1cf97cba93]
@@ -26107,6 +27298,11 @@ src = "No default: click a button, or Tab to one and press Enter. Trust once is 
 tgt = "无默认选项：点击按钮，或用 Tab 选中后按 Enter。“信任一次”仅对本次连接有效 · Esc：取消"
 draft = "machine"
 
+[msg.dec3a9c2666a17ce]
+src = "The team says {place}."
+tgt = "团队的位置：{place}。"
+draft = "machine"
+
 [msg.ded3501af748db4e]
 src = "Forget it everywhere? Click again"
 tgt = "要在所有位置忘记吗？再点一次"
@@ -26182,9 +27378,19 @@ src = "Deleted “{name}”."
 tgt = "已删除“{name}”。"
 draft = "machine"
 
+[msg.df93870676961f6e]
+src = "{date}: {person} put {people} on the list."
+tgt = "{date}：{person} 将 {people} 加入名单。"
+draft = "machine"
+
 [msg.df97a91fe415df03]
 src = "Import labels"
 tgt = "导入标签"
+draft = "machine"
+
+[msg.dfae95a97da0c870]
+src = "Share the notes too"
+tgt = "同时共享备注"
 draft = "machine"
 
 [msg.dfaef2ebe52531d6]
@@ -26219,6 +27425,11 @@ draft = "machine"
 src_one = "At most {n} more run. It signs in to the host again."
 src_other = "At most {n} more runs. Each one signs in to the host again."
 tgt_other = "最多再运行 {n} 次。每次都会重新登录主机。"
+draft = "machine"
+
+[msg.dfcab90001b6717e]
+src = "This folder belongs to another team."
+tgt = "此文件夹属于其他团队。"
 draft = "machine"
 
 [msg.dfdbac7a1eaa7af2]
@@ -26282,6 +27493,11 @@ draft = "machine"
 [msg.e02eb70b06c38d5b]
 src = "“{name}” no longer exists in your saved sessions"
 tgt = "“{name}”已不在你的已保存会话中"
+draft = "machine"
+
+[msg.e03a75fac52176f1]
+src = "Take off…"
+tgt = "移除…"
 draft = "machine"
 
 [msg.e0619f5909230a69]
@@ -26605,6 +27821,11 @@ src = "option `{w}` isn't supported in quick connect (use a saved session)"
 tgt = "快速连接不支持选项 `{w}`（请使用已保存的会话）"
 draft = "machine"
 
+[msg.e2cb80e0351dc475]
+src = "Your ssh config changes {name}: it leads to {host}."
+tgt = "您的 ssh 配置更改了 {name}：它指向 {host}。"
+draft = "machine"
+
 [msg.e2e64a82dd59d6fa]
 src = "Nothing is sent until you press Start."
 tgt = "在您点击“启动”之前，不会发送任何内容。"
@@ -26704,10 +27925,20 @@ src = "Settings"
 tgt = "设置"
 draft = "machine"
 
+[msg.e3bf9d42f656b59f]
+src = "Its file is gone from the folder."
+tgt = "其文件已从文件夹中消失。"
+draft = "machine"
+
 [msg.e3cd9938d724c4fe]
 src_one = "Removed {n} line; the previous file is kept next to it with .old added to its name. A host with no other entry left is offered as a first use on its next connection."
 src_other = "Removed {n} lines; the previous file is kept next to it with .old added to its name. A host with no other entry left is offered as a first use on its next connection."
 tgt_other = "已移除 {n} 行；之前的文件保留在原文件旁，文件名末尾加有 .old。若某主机没有其他条目，则下次连接时会被视为首次使用。"
+draft = "machine"
+
+[msg.e3f21e8d0c9960e8]
+src = "The others don't have your ssh config, so the name alone would lead them elsewhere."
+tgt = "其他人没有您的 ssh 配置，仅凭该名称会连接到别处。"
 draft = "machine"
 
 [msg.e3f39b753c20278e]
@@ -26715,9 +27946,19 @@ src = "{name} in “{context}” wasn't deleted. {why}"
 tgt = "未删除“{context}”中的 {name}。{why}"
 draft = "machine"
 
+[msg.e3f8a7300b616e3a]
+src = "Forget {name}? Click again"
+tgt = "忘记 {name}？请再次点击"
+draft = "machine"
+
 [msg.e3f8f3255421913c]
 src = "{option} needs a name after it."
 tgt = "{option} 后面需要一个名称。"
+draft = "machine"
+
+[msg.e3fb7ff919cf2e26]
+src = "You aren't allowed to do that in this team."
+tgt = "您无权在该团队中执行此操作。"
 draft = "machine"
 
 [msg.e41ab2bffd6c113d]
@@ -27347,6 +28588,11 @@ src = "download, date, time, modified, mtime, timestamp, server"
 tgt = "下载, 日期, 时间, 修改时间, 时间戳, 服务器, mtime"
 draft = "machine"
 
+[msg.e88c623276e72c24]
+src = "The line was cut or changed on its way. Copy all of it."
+tgt = "该行在传送途中被截断或更改。请完整复制。"
+draft = "machine"
+
 [msg.e88fb46f66ccb824]
 src = "Show fewer notes"
 tgt = "显示较少说明"
@@ -27626,6 +28872,12 @@ src = "proxy host is required"
 tgt = "必须填写代理主机"
 draft = "machine"
 
+[msg.ea9e607cb6650e90]
+ctx = "team mark"
+src = "Moved"
+tgt = "已移动"
+draft = "machine"
+
 [msg.eaa3b1541d010cfd]
 src = "Stopping “{name}”…"
 tgt = "正在停止“{name}”…"
@@ -27697,6 +28949,11 @@ src = "Overwrite theirs replaces that version with yours; Keep my copy uploads n
 tgt = "“覆盖对方的”会用你的版本替换对方的版本；“保留我的副本”不上传任何内容。"
 draft = "machine"
 
+[msg.eb14d8e3c847ed78]
+src = "Keep them and leave"
+tgt = "保留并退出"
+draft = "machine"
+
 [msg.eb20e8b326d31791]
 src = "the device stopped answering"
 tgt = "设备停止响应"
@@ -27760,6 +29017,11 @@ draft = "machine"
 [msg.eb7489cd56d5abc2]
 src = "Compose text…"
 tgt = "撰写文本…"
+draft = "machine"
+
+[msg.eb808625b917dd58]
+src = "It came from a team folder that this computer doesn't know any more."
+tgt = "它来自此计算机已不再认识的团队文件夹。"
 draft = "machine"
 
 [msg.eba7de8534121fd8]
@@ -27970,6 +29232,12 @@ src = "MyXterm's X server wasn't started: the file that says whether it is still
 tgt = "未启动 MyXterm 的 X 服务器：无法读取记录其是否仍然安全的文件。下次成功检查更新时会重新写入该文件。"
 draft = "machine"
 
+[msg.ece0cbc039f5da96]
+ctx = "palette search words"
+src = "ping port scan network scanner traceroute dns packet capture tcpdump wireshark pcap sniffer tftp http file server firmware"
+tgt = "ping 端口扫描 网络扫描 路由跟踪 traceroute dns 抓包 数据包捕获 tcpdump wireshark pcap 嗅探 tftp http 文件服务器 固件"
+draft = "machine"
+
 [msg.ecfc8f6558189c2a]
 ctx = "agents page"
 src = "AI agents"
@@ -28010,9 +29278,19 @@ src = "Connect to it with {key}"
 tgt = "使用 {key} 连接"
 draft = "machine"
 
+[msg.ed3b75291707f7d2]
+src = "The line comes from a newer MyXterm. Update this one."
+tgt = "该行来自更新版本的 MyXterm。请更新此版本。"
+draft = "machine"
+
 [msg.ed3cb8b3aa9cbd46]
 src = "only the built-in SSH engine reconnects by itself"
 tgt = "只有内置 SSH 引擎会自行重连"
+draft = "machine"
+
+[msg.ed3e19d375fe73c2]
+src = "Its folder can't be read now: {error}. Your sessions are untouched."
+tgt = "目前无法读取其文件夹：{error}。您的会话未受影响。"
 draft = "machine"
 
 [msg.ed414d61d871ab37]
@@ -28140,6 +29418,11 @@ src = "Weaker, legacy algorithms are in use on this connection: {names}. Allowed
 tgt = "此连接正在使用较弱的旧版算法：{names}。已在“编辑会话 > 高级 SSH”中为此会话允许。"
 draft = "machine"
 
+[msg.eecb6209d8a9a2ff]
+src = "Put my list back"
+tgt = "恢复我的名单"
+draft = "machine"
+
 [msg.eecdd0574a53fb68]
 src = "Choose folder…"
 tgt = "选择文件夹…"
@@ -28260,6 +29543,11 @@ src = "Trust a new certificate"
 tgt = "信任新证书"
 draft = "machine"
 
+[msg.ef962185c87492f8]
+src = "No longer an owner: {person}, key {code}."
+tgt = "不再是所有者：{person}，密钥 {code}。"
+draft = "machine"
+
 [msg.efaced0d17de4afb]
 ctx = "reconnect bar"
 src = "Not automatic: turned off by policy."
@@ -28325,6 +29613,11 @@ draft = "machine"
 [msg.f05ba1e113a1f4e4]
 src = "Folder on the server"
 tgt = "服务器上的文件夹"
+draft = "machine"
+
+[msg.f05be005d4759514]
+src = "“{name}” is in the team, but not here."
+tgt = "“{name}”在团队中，但不在此处。"
 draft = "machine"
 
 [msg.f0723e12766c10bd]
@@ -28797,6 +30090,11 @@ src = "What leaves this computer"
 tgt = "哪些内容会离开这台计算机"
 draft = "machine"
 
+[msg.f4116fbe5eb3b9e0]
+src = "New for the team: “{name}”"
+tgt = "对团队而言是新的：“{name}”"
+draft = "machine"
+
 [msg.f411f3c9fe883922]
 src = "Trusted X11"
 tgt = "受信任的 X11"
@@ -29040,10 +30338,9 @@ src = "The keychain of this computer didn't give the key of the sync folder: {e}
 tgt = "此计算机的钥匙串未提供同步文件夹的密钥：{e}。"
 draft = "machine"
 
-[msg.f5e59640d1d7aefe]
-ctx = "palette search words"
-src = "ping port scan traceroute dns tftp http file server firmware"
-tgt = "ping 端口扫描 路由跟踪 dns tftp http 文件服务器 固件"
+[msg.f5e039478d49018c]
+src = "Your sessions of this team: keep them as your own, or remove them here? Those you never opened go in any case. If you are on the list of people, ask an owner to take you off."
+tgt = "您在该团队中的会话：作为自己的保留，还是在此处移除？从未打开过的会话无论如何都会移除。如果您在人员名单上，请让所有者将您移除。"
 draft = "machine"
 
 [msg.f5f51ca1664559d0]
@@ -29094,11 +30391,6 @@ src = "the proxy signs in with a stored password"
 tgt = "代理使用已保存的密码登录"
 draft = "machine"
 
-[msg.f664097ba060ae9e]
-src = "A host is offered while an SSH tab to it is open. Routers, switches and Windows servers are left out: they have no shell that could run tcpdump."
-tgt = "主机的 SSH 标签页打开时才会列出。路由器、交换机和 Windows 服务器不会列出：它们没有可运行 tcpdump 的 shell。"
-draft = "machine"
-
 [msg.f66b56e5d407a0be]
 src_one = "Close “{name}” and {n} other host ({env})?"
 src_other = "Close “{name}” and {n} other hosts ({env})?"
@@ -29143,6 +30435,11 @@ src_other = "{n} hidden items"
 tgt_other = "{n} 个隐藏项"
 draft = "machine"
 
+[msg.f6cb2677306c178a]
+src = "The list of people is in the folder again."
+tgt = "人员名单已重新放回文件夹。"
+draft = "machine"
+
 [msg.f6d635c8a01b35e4]
 src = "unclosed {ch} in the proxy command"
 tgt = "代理命令中的 {ch} 未闭合"
@@ -29156,6 +30453,12 @@ draft = "machine"
 [msg.f6e82d40e12f946a]
 src = "Bring them back"
 tgt = "恢复它们"
+draft = "machine"
+
+[msg.f6fe4535d6ec0f75]
+src_one = "{n} session here isn't with the team as it is."
+src_other = "{n} sessions here aren't with the team as they are."
+tgt_other = "此处有 {n} 个会话尚未以当前状态提供给团队。"
 draft = "machine"
 
 [msg.f7251cc3624b4cfc]
@@ -29257,6 +30560,11 @@ draft = "machine"
 [msg.f79a567b4d3b0eb3]
 src = "Move divider right"
 tgt = "分隔条右移"
+draft = "machine"
+
+[msg.f7bd9909da3a155a]
+src = "What MyXterm knows of your teams can't be read, so nothing is changed: {file}. Put a backup of this file back, or move it away and join the teams again. Your sessions stay."
+tgt = "无法读取 MyXterm 保存的团队信息，因此未做任何更改：{file}。请恢复此文件的备份，或将其移走后重新加入团队。您的会话会保留。"
 draft = "machine"
 
 [msg.f7c06363d341ae09]
@@ -29367,6 +30675,11 @@ draft = "machine"
 src_one = "Restarting will close {n} session"
 src_other = "Restarting will close {n} sessions"
 tgt_other = "重启将关闭 {n} 个会话"
+draft = "machine"
+
+[msg.f89307d6375306e7]
+src = "From the team “{team}”."
+tgt = "来自团队“{team}”。"
 draft = "machine"
 
 [msg.f8a1db87b1223b0f]
@@ -29611,6 +30924,11 @@ src = "Remote → local"
 tgt = "远程 → 本地"
 draft = "machine"
 
+[msg.fa76e1bc0b47251c]
+src = "{date}: {person} took {people} off the list."
+tgt = "{date}：{person} 将 {people} 从名单中移除。"
+draft = "machine"
+
 [msg.fa881a9366b1208e]
 ctx = "one-time code"
 src = "Cancel"
@@ -29667,6 +30985,11 @@ draft = "machine"
 [msg.faf6958159147eee]
 src = "Off: the system ssh in the terminal. Windows OpenSSH can't share the connection, so Files signs in again."
 tgt = "关：在终端中使用系统 ssh。Windows OpenSSH 无法共享连接，因此“文件”会再次登录。"
+draft = "machine"
+
+[msg.fb0aa174daf9623d]
+src = "No other session of yours leads to this host."
+tgt = "您没有其他会话指向此主机。"
 draft = "machine"
 
 [msg.fb0b56a1a886c967]
@@ -29922,6 +31245,11 @@ src = "The token's secret can't be read: {e}. Remove the server here and add it 
 tgt = "无法读取令牌的密钥：{e}。请在此处移除服务器并重新添加。"
 draft = "machine"
 
+[msg.fd0b8e0b2a1bafe1]
+src = "Its folder can't be used in a team."
+tgt = "其文件夹无法在团队中使用。"
+draft = "machine"
+
 [msg.fd0fe05a03ec56c4]
 ctx = "tab title"
 src = "Credentials"
@@ -30037,6 +31365,11 @@ src = "Workspaces"
 tgt = "工作区"
 draft = "machine"
 
+[msg.fdf1a6aff6af082a]
+src = "Your teams hold more than MyXterm can keep. Leave one of them."
+tgt = "您的团队内容超出 MyXterm 可保存的上限。请退出其中一个。"
+draft = "machine"
+
 [msg.fdfb0426239da091]
 src = "a server rejected it: not sent again until you change it"
 tgt = "服务器拒绝了它：更改前不会再次发送"
@@ -30045,6 +31378,11 @@ draft = "machine"
 [msg.fe08300d81e9f655]
 src = "Sign in to {host}:{port}"
 tgt = "登录 {host}:{port}"
+draft = "machine"
+
+[msg.fe1d1e04388851f9]
+src = "Its web address can't be used in a team."
+tgt = "其网址无法在团队中使用。"
 draft = "machine"
 
 [msg.fe249a59ba4ecdbc]
@@ -30085,6 +31423,11 @@ src = "backups/2026 (optional)"
 tgt = "backups/2026（可选）"
 draft = "machine"
 
+[msg.fe50552a73395bf0]
+src = "MyXterm asks Proxmox over https only. Type the address without http://."
+tgt = "MyXterm 仅通过 https 查询 Proxmox。请输入不带 http:// 的地址。"
+draft = "machine"
+
 [msg.fe7307237559f1d3]
 src = "is a reserved device name"
 tgt = "是保留的设备名称"
@@ -30118,6 +31461,12 @@ draft = "machine"
 [msg.fea934f7ddad75fe]
 src = "Not everything typed in the other panes during the slow paste was sent here: it was too much to keep."
 tgt = "慢速粘贴期间在其他窗格中输入的内容没有全部发送到此处：内容过多，无法保留。"
+draft = "machine"
+
+[msg.feaddbb1a994b4ca]
+ctx = "team mark"
+src = "Notes"
+tgt = "备注"
 draft = "machine"
 
 [msg.feae0e3714b49641]
@@ -30253,6 +31602,11 @@ draft = "machine"
 [msg.ffe98228b53d4315]
 src = "Proxy sign-in is not encrypted: anyone on the path to the proxy can read it."
 tgt = "代理登录不加密：通往代理路径上的任何人都能读取。"
+draft = "machine"
+
+[msg.ffed178f56c33d22]
+src = "The team leads “{name}” to another place than you do"
+tgt = "团队的“{name}”指向与您不同的位置"
 draft = "machine"
 
 [msg.fff38d8b8339bf1e]

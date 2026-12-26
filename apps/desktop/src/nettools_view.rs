@@ -1112,7 +1112,7 @@ pub(crate) fn caption(text: impl Into<gpui::SharedString>) -> gpui::Div {
 
 /// A check box with its label to come.
 pub(crate) fn check_box(
-    id: &'static str,
+    id: impl Into<gpui::ElementId>,
     on: bool,
     label: &'static str,
 ) -> gpui::Stateful<gpui::Div> {

@@ -1,4 +1,4 @@
-//! The files and folders the user gave the app in macOS's own panel (MAS-001, ADR-0020 point 7).
+//! The files and folders the user gave the app in macOS's own panel (MAS-001, ADR-0021 point 7).
 //!
 //! macOS lets a sandboxed app use what the user picked until it quits. A security-scoped bookmark brings that back at the
 //! next start; one small file per pick lies in the app's own data. Nothing here asks the user for anything.

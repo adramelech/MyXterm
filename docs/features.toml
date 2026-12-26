@@ -2528,7 +2528,7 @@ status = "planned"
 test_status = "none"
 mobaxterm = "both"
 source = "https://blog.mobatek.net/post/configure-shared-sessions/"
-notes = "MobaXterm shared sessions back ends: shared folder, HTTP(S), FTP(S), SSH/SFTP; auto-refresh + green refresh icon (docs §5.5, 23.1). We drop FTP."
+notes = "MobaXterm shared sessions back ends: shared folder, HTTP(S), FTP(S), SSH/SFTP; auto-refresh + green refresh icon (docs §5.5, 23.1). We drop FTP. 2026-12-26: the shared folder, signed, is TEAM-001; read-only sources over HTTPS and SFTP stay open here."
 
 [[feature]]
 id = "SESS-109"
@@ -3840,10 +3840,20 @@ id = "TEAM-001"
 name = "Team connection sharing: shared session folders without sharing secrets"
 area = "teams"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "Planned, no date. Over storage the team owns (see SESS-108, SYNC-001); free like every other feature."
+notes = "2026-12-27 (partial; built and tested on macOS with automated tests only, REG-290 to REG-299): Settings > Teams, off by default: sessions through a folder the team owns, as signed readable files (crates/team, ADR-0020, docs/user/TEAM_FOLDERS.md). Owners sign the list of people, editors sign sessions; a new session and one that leads elsewhere ask before they connect. Three independent reviews of design and code; every must of them is built and was undone once to see a test fail. Open: forwards, proxies, gateways, tunnels, FTP, S3, portable mode. Not verified: Samba, a git server, Dropbox, OneDrive, Nextcloud, Windows, Linux."
+acceptance = '''
+1. Off by default; nothing is published before a button is pressed. [all]
+2. No password, key, credential, code, command or forward gets into a team's files (a test sets every field and looks for it). [all]
+3. Without a key nobody can change a session or the list of people; an old file put back is noticed. [all]
+4. A new session, and one whose host, port, jump host or type changed, connects by no way before the person has answered. [all]
+5. After a new place is taken, saved sign-in, agent and X11 forwarding, commands and forwards of that session are off. [all]
+6. PROD comes as PROD and can't be taken off. AI agents get no session of a team nobody has checked. [all]
+7. Nothing runs while no team is set up; with one, no timer, and an unchanged folder writes nothing. [all]
+8. Tried by two people with Samba, a git server, Dropbox, OneDrive and Nextcloud. [all]
+'''
 
 [[feature]]
 id = "ENT-103"
@@ -4302,7 +4312,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "none"
 source = "Owner, 2026-12-26"
-notes = "Cargo feature mac-app-store, off in every other build: the app in macOS's sandbox with MyXterm's own SSH engine and without the functions that start other programs (local terminal, OpenSSH, ProxyCommand, Mosh, X11, external tools, updates, portable mode). Every such place says why and leads to Help > About this edition, shown once at the first start. Picked folders are remembered as security-scoped bookmarks; a pick that would open the scripts folder is refused. Own build and workflow: scripts/release/macos-mas.sh, .github/workflows/mac-app-store.yml. The truth about what works: docs/release/MAC_APP_STORE.md. Design: ADR-0020, THREAT_MODEL 5.11. Not verified: a build signed with real certificates, TestFlight, App Review, macOS 27, Intel."
+notes = "Cargo feature mac-app-store, off in every other build: the app in macOS's sandbox with MyXterm's own SSH engine and without the functions that start other programs (local terminal, OpenSSH, ProxyCommand, Mosh, X11, external tools, updates, portable mode). Every such place says why and leads to Help > About this edition, shown once at the first start. Picked folders are remembered as security-scoped bookmarks; a pick that would open the scripts folder is refused. Own build and workflow: scripts/release/macos-mas.sh, .github/workflows/mac-app-store.yml. The truth about what works: docs/release/MAC_APP_STORE.md. Design: ADR-0021, THREAT_MODEL 5.11. Not verified: a build signed with real certificates, TestFlight, App Review, macOS 27, Intel."
 acceptance = '''
 1. The finished app has no name of a private Apple class or selector (scripts/release/macos-private-api.sh). [mac]
 2. The app starts in the sandbox, its self-check passes, and SSH, files, tunnels, RDP and VNC work there. [mac]

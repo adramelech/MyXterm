@@ -5,7 +5,7 @@ or macOS host over its SSH tab. MyXterm starts the program that is there (Wiresh
 It installs nothing.
 
 1. **Where**: this computer, or a host with an open SSH tab. The hosts are those of tabs on MyXterm's own SSH engine. The host needs
-   a Unix shell and `tcpdump`, so servers that name themselves as a router, a switch or Windows are left out.
+   a Unix shell and `tcpdump`, so only servers with OpenSSH or Dropbear are offered, and not Windows.
 2. **Network card**: **List cards** asks the program. On a Linux host, `any` means all of them.
 3. **Filter**: in the language of tcpdump, such as `host 192.0.2.1 and port 53` or `not port 22`. Empty records everything.
    MyXterm's own SSH connection is left out. If the host doesn't say which one that is, MyXterm asks for a filter; what you enter then
@@ -36,8 +36,10 @@ is missing:
 - **Linux**: be in the group `wireshark` (Debian and Ubuntu: first `sudo dpkg-reconfigure wireshark-common`), then sign in again.
 - **Windows**: Wireshark with Npcap, not installed "for administrators only".
 - **On a host**: sign in as a user who may, or switch on **Use sudo there**. It works only if sudo
-  allows `tcpdump` without a password. Before it records, MyXterm tries whether it could also end tcpdump again; if not, it starts
-  nothing and says so. Then sudo has to allow `kill` too.
+  allows `tcpdump` without a password (`NOPASSWD`); a password that you typed for sudo in the terminal doesn't count. Before it
+  records, MyXterm starts a tcpdump that listens to nothing and ends it again. If that doesn't work, it starts nothing and says so;
+  then sudo has to allow `kill` without a password too. So each capture shows twice in the host's sudo log. If sudo there keeps what
+  programs print (`log_output`), the host keeps a copy of the capture.
 
-Tried on Linux and with a Linux host over SSH. Not yet tried by hand: this page as a whole, **Open in Wireshark**, Windows, and a Mac
+Tried on Linux and with Linux hosts over SSH, with sudo 1.9.16 and 1.9.17. Not yet tried by hand: this page as a whole, **Open in Wireshark**, Windows, and a Mac
 with ChmodBPF.

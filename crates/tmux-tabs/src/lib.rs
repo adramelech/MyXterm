@@ -215,6 +215,8 @@ struct Inner {
     first: Mutex<Option<Arc<Seat>>>,
     control: Mutex<Option<Arc<dyn StreamControl>>>,
     told: AtomicBool,
+    /// Typing goes to tmux ([`Client::accept`]).
+    accepted: AtomicBool,
     notify: Box<dyn Fn() + Send + Sync>,
     /// The pane the connection's own terminal showed before, on that server.
     before: Option<((u32, u64), u32)>,
@@ -274,6 +276,7 @@ impl Client {
             first: Mutex::default(),
             control: Mutex::default(),
             told: AtomicBool::new(false),
+            accepted: AtomicBool::new(false),
             notify: Box::new(notify),
             before,
             proof: secret(),
@@ -409,11 +412,12 @@ impl Client {
         self.inner().say(&command::next_layout(window), What::Act);
     }
 
-    /// Pastes `text`; tmux marks it as a paste for a program that asked for that. `false`: too long, or it is over.
+    /// Pastes `text`; tmux marks it as a paste for a program that asked for that. `false`: too long, it is over, or
+    /// not accepted yet.
     #[must_use]
     pub fn paste(&self, pane: u32, text: &str) -> bool {
         let i = self.inner();
-        if text.len() > MAX_PASTE {
+        if text.len() > MAX_PASTE || !i.accepted.load(Ordering::Acquire) {
             return false;
         }
         let mut lines = Vec::new();
@@ -436,6 +440,12 @@ impl Client {
             },
             lines.iter().map(|&(_, what)| Expect { what, left: 0 }),
         )
+    }
+
+    /// The model shows the session that was meant. tmux may give another one, when that has ended meanwhile, and the
+    /// connection's own terminal has a pane before anybody could look: what is typed until now is dropped.
+    pub fn accept(&self) {
+        self.inner().accepted.store(true, Ordering::Release);
     }
 
     /// Leaves tmux, and says why in every pane.
@@ -822,7 +832,9 @@ struct SeatWriter(Arc<Seat>);
 impl Write for SeatWriter {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         // Before there is a pane nothing may be typed: it would be commands.
-        if let Some(pane) = self.0.pane.get() {
+        if let Some(pane) = self.0.pane.get()
+            && self.0.inner.accepted.load(Ordering::Acquire)
+        {
             if self.0.mode.swap(false, Ordering::AcqRel) {
                 (self.0.inner).say(&command::leave_mode(*pane), What::Nothing);
             }
@@ -1283,10 +1295,7 @@ impl Reading {
             .filter(|(s, id)| *s == server && list.iter().any(|w| w.all.has(*id)))
             .map(|b| b.1);
         let first = again.or(first);
-        self.inner.change(|m| {
-            m.windows = list;
-            m.ready = true;
-        });
+        self.inner.change(|m| m.windows = list);
         self.settle();
         let seat = lock(&self.inner.first).take();
         if let Some(seat) = seat {
@@ -1302,6 +1311,8 @@ impl Reading {
                 }
             }
         }
+        // Last: who sees it ready also sees which pane the connection's own terminal has.
+        self.inner.change(|m| m.ready = true);
     }
 
     fn layout(&mut self, window: u32, all: &str, shown: &str) {

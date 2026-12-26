@@ -47,8 +47,11 @@ Every pane has the bar with the host's name, and a PROD host is PROD in all of t
 tmux and the programs in it go on. Press **Reconnect** in one tab: all tabs of the session come back, with what
 happened meanwhile. If tmux was started anew on the host, the tabs follow the new windows of the session with that name.
 
-If the session isn't the one you left, the tabs stop and say so: your session ended and tmux went over to another one, or tmux was
-started anew and gives your session's number to another. Choose a session again in *tmux sessions of this host…*.
+If your session ended meanwhile and another one with its name is there, the tabs show that one.
+
+If tmux gives you a session with another name, the tabs stop and say so: your session ended and tmux went over to another one, or
+tmux was started anew and gives your session's number to another. The other session's screen may show for a moment before that; nothing you type
+gets there. Choose a session again in *tmux sessions of this host…*.
 
 **Disconnect** in one of the tabs disconnects all tabs of that session. The session goes on.
 
@@ -58,6 +61,12 @@ It doesn't reconnect by itself.
 
 - If somebody else has the same session open in a smaller terminal, tmux may make the windows as small as that one. The
   tab then has a free margin.
+- While somebody has the session open in an ordinary terminal, tmux goes by the size of who typed last there, and typing in
+  these tabs doesn't count for it: the windows may then keep the size they have when you resize MyXterm.
+- When the pane you are typing in goes away on the host, the next one gets the keyboard, but not the rest of your line: keys
+  are dropped until you stop typing for half a second or click a pane.
+- tmux 3.2 doesn't say that two panes were swapped on the host (`swap-pane`): until something else changes in that window, the
+  panes are shown in their old places. What you type goes to the right pane.
 - tmux's own keys (Ctrl+B …) do nothing here, and there is no status line.
 - A program that prints more than a slow connection can carry is held back: tmux leaves out what nobody could have read,
   and MyXterm fetches the current screen. When that happens again and again, only the screen is fetched: the scrollback then
@@ -69,8 +78,9 @@ It doesn't reconnect by itself.
 - A session log of such a pane holds screens more than once: MyXterm gets the whole screen again after a new size or a pause.
 - At most 40 windows open as tabs, and a window with more than 32 panes can't be shown: a tab that has 32 keeps them, further
   ones stay hidden.
-- What you type before tmux has answered is dropped. A host that asks something first (a second sign-in in a start script)
-  can't be answered there: open the session in one terminal.
+- What you type before tmux has answered, and MyXterm has seen that it is the session you chose, is dropped, not kept for
+  later; the bar says "connecting" until then. A host that asks something first (a second sign-in in a start script) can't
+  be answered there: open the session in one terminal.
 - ZMODEM transfers don't work inside tmux.
 
 The connection to tmux was tried against tmux 3.2a and 3.8 on Linux hosts.

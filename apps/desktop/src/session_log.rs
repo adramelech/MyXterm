@@ -231,6 +231,7 @@ mod tests {
             options: Default::default(),
             term: None,
             container: None,
+            team: false,
         })
     }
 

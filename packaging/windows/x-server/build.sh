@@ -25,18 +25,33 @@ rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE}.%{ARCH} %{SIGPGP:pgpsig}\n' | sort >
 grep -E '^(ucrt64-|xkbcomp )' "$OUT/BUILD-PACKAGES.txt" | cut -d' ' -f1,2
 
 echo "== sources"
-# x.org's own server is sometimes down for hours: the second address is another archive's copy. The checksum decides for both.
-get() {
-  curl -fsSL --proto '=https' --connect-timeout 20 --retry 2 --retry-all-errors --max-time 300 -o "$2" "$1"
+# x.org's own server is sometimes down for hours, or doesn't answer GitHub's machines: then X.Org's archive at freedesktop.org,
+# then another archive's copy. The checksum decides for all of them. A server that didn't answer isn't asked for the next file.
+SILENT=" "
+get() {   # get <sha256> <file> <address>...
+  local sum=$1 f=$2 url host
+  shift 2
+  for url in "$@"; do
+    host=${url#https://}; host=${host%%/*}
+    [[ $SILENT != *" $host "* ]] || continue
+    if curl -fsSL --proto '=https' --connect-timeout 20 --retry 1 --retry-all-errors --max-time 300 -o "$f.part" "$url"; then
+      if echo "$sum  $f.part" | sha256sum --check --quiet; then mv "$f.part" "$f"; return 0; fi
+      echo "$url: another file than expected"
+    else
+      echo "$url: no answer"
+      SILENT+="$host "
+    fi
+  done
+  echo "::error::no address has $(basename "$f")"
+  return 1
 }
-grep -v '^#' "$HERE/sources.txt" | while read -r sum url other; do
+while read -r sum url other; do
   f=$W/tar/$(basename "$url")
-  if [ ! -f "$f" ]; then
-    get "$url" "$f" || { echo "$url: no answer, trying $other"; get "$other" "$f"; }
-  fi
+  [ -f "$f" ] || get "$sum" "$f" "$url" "${url/#https:\/\/www.x.org\/releases\//https://xorg.freedesktop.org/archive/}" "$other" \
+    "${other/#https:\/\/mirrors.slackware.com\//https://slackware.uk/}"
   echo "$sum  $f" | sha256sum --check --quiet
   tar -xJf "$f" -C "$W/src" --no-same-owner
-done
+done < <(grep -v '^#' "$HERE/sources.txt")
 for p in "$HERE"/patches/*.patch; do
   tree=$(sed -n 's/^For: //p' "$p")
   patch -s -p1 --fuzz=0 -d "$W/src/${tree:?}" -i "$p"

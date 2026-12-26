@@ -36,6 +36,7 @@ fn what(id: &str) -> &'static str {
         "agreements" => tr!("Your answers to security questions"),
         "agents" => tr!("AI agents you allowed, and what they may do"),
         "sync" => tr!("What sync knows of your other computers; no passphrase and no key"),
+        "teams" => tr!("What MyXterm knows of your teams: people and hosts, and no key"),
         "backups" => tr!("Automatic backups of these files, without passwords"),
         "fonts" => tr!("Fonts you added"),
         "updates" => tr!("Update checks and downloads"),

@@ -148,6 +148,7 @@ fn full() -> Entry {
         term: s("xterm"),
         order: Some(3),
         files_auto: Some(true),
+        team: None,
         look: Look {
             tint: s("none"),
             icon: s("cloud"),
@@ -183,7 +184,11 @@ fn paths(prefix: &str, v: &Value, out: &mut BTreeSet<String>) {
 #[test]
 fn every_field_of_a_session_is_decided() {
     let mut set = BTreeSet::new();
-    paths("", &serde_json::to_value(full()).expect("json"), &mut set);
+    let marked = Entry {
+        team: Some(TeamMark::default()),
+        ..full()
+    };
+    paths("", &serde_json::to_value(marked).expect("json"), &mut set);
     set.remove("look.future");
     let known: BTreeSet<String> = FIELDS.iter().map(|(p, _)| (*p).to_owned()).collect();
     assert_eq!(set, known, "left: fields of a session, right: the table");

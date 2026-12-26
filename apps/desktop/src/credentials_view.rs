@@ -14,7 +14,7 @@ use crate::assets::icon;
 use crate::secure_input::SecureInput;
 use crate::text_input::TextInput;
 use crate::theme::{c, color, size};
-use crate::workspace::{Workspace, keycap, plate};
+use crate::workspace::{ButtonKind, Workspace, keycap, plate, virt_view};
 use gpui::{
     App, Context, Entity, EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent, Task,
     Window, div, prelude::*, px,
@@ -398,6 +398,9 @@ pub struct CredentialsView {
     /// Stored one-time codes (OTP-001): listed under the credentials, removed here.
     codes: Result<Vec<myxterm_vault::otp::OtpRow>, String>,
     confirm_code: Option<String>,
+    /// The API tokens of virtualization servers (VIRT-001): id and server. No logins, so not among the credentials.
+    tokens: Result<Vec<(String, String)>, String>,
+    confirm_token: Option<String>,
     /// credential id → number of saved sessions that reference it.
     usage: HashMap<String, usize>,
     form: Option<Form>,
@@ -482,6 +485,8 @@ impl CredentialsView {
             scroll: crate::page_scroll::PageScroll::new(),
             store: open_store(),
             codes: crate::one_time_codes::listed(),
+            tokens: virt_view::stored_tokens(),
+            confirm_token: None,
             confirm_code: None,
             usage,
             form: None,
@@ -508,6 +513,7 @@ impl CredentialsView {
     pub fn reload(&mut self, usage: HashMap<String, usize>, cx: &mut Context<Self>) {
         self.store = open_store();
         self.codes = crate::one_time_codes::listed();
+        self.tokens = virt_view::stored_tokens();
         self.usage = usage;
         cx.notify();
     }
@@ -520,6 +526,7 @@ impl CredentialsView {
             return;
         }
         self.confirm_code = None;
+        self.keep_keyboard(window, cx);
         let id = id.to_string();
         self.store_job(
             tr!("Removing the one-time code\u{2026}").into(),
@@ -623,6 +630,105 @@ impl CredentialsView {
                         .child(tr!("The list of one-time codes can't be read: {e}", e = e)),
                 }),
         )
+    }
+
+    /// The button pressed goes away with its row, and the keyboard with it: the page takes it (BUG-277).
+    fn keep_keyboard(&self, window: &mut Window, cx: &mut Context<Self>) {
+        window.focus(&self.focus, cx);
+    }
+
+    /// Forgets a virtualization server and the secret of its token (after a second click).
+    pub(crate) fn forget_token(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let mut rows = self.tokens.iter().flatten();
+        let Some((id, name)) = rows.find(|t| t.0 == id).cloned() else {
+            return;
+        };
+        if self.confirm_token.as_ref() != Some(&id) {
+            self.confirm_token = Some(id);
+            cx.notify();
+            return;
+        }
+        self.confirm_token = None;
+        self.keep_keyboard(window, cx);
+        self.store_job(
+            virt_view::removing(&name),
+            move |_| virt_view::forget_token_locked(&id),
+            move |v, r, _, _| {
+                match virt_view::removed(&name, r) {
+                    Ok(said) => v.notice = Some(said),
+                    Err(said) => v.failure = Some(said),
+                }
+                v.tokens = virt_view::stored_tokens();
+            },
+            window,
+            cx,
+        );
+    }
+
+    fn tokens_view(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
+        let small = |text: String, col| {
+            div()
+                .text_size(px(size::UI_SECONDARY))
+                .text_color(c(col))
+                .child(text)
+        };
+        let rows = match &self.tokens {
+            Ok(rows) if rows.is_empty() => return None,
+            Ok(rows) => rows,
+            Err(e) => return Some(small(e.clone(), color::ERROR)),
+        };
+        let mut list = div().flex().flex_col().gap_2();
+        for (i, (id, name)) in rows.iter().enumerate() {
+            let armed = self.confirm_token.as_ref() == Some(id);
+            let short = crate::vnc_view::cut(name, 24);
+            let label = match armed {
+                true => tr!("Forget {name}? Click again", name = short),
+                false => tr!(
+                    ctx = "button: a virtualization server",
+                    "Forget {name}",
+                    name = short
+                ),
+            };
+            let id = id.clone();
+            list = list.child(
+                div()
+                    .min_h(px(40.0))
+                    .py_1()
+                    .px_3()
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .rounded(px(8.0))
+                    .border_1()
+                    .border_color(c(color::SEPARATOR))
+                    .bg(c(color::SURFACE))
+                    .child(icon("lock", 16.0, color::TEXT_SECONDARY).flex_none())
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .child(
+                                div()
+                                    .text_color(c(color::TEXT))
+                                    .child(tr!("Proxmox server {name}", name = name)),
+                            )
+                            .child(small(
+                                tr!("The secret of its API token. No session can use it; forgetting it removes the server from the Proxmox list.")
+                                    .into(),
+                                color::TEXT_TERTIARY,
+                            )),
+                    )
+                    .child(
+                        Workspace::button_kind(("token-forget", i), "close", label, ButtonKind::Secondary)
+                            .h(px(28.0))
+                            .when(armed, |d| d.text_color(c(color::ERROR)))
+                            .on_click(cx.listener(move |v, _, window, cx| {
+                                v.forget_token(&id, window, cx)
+                            })),
+                    ),
+            );
+        }
+        Some(list)
     }
 
     /// Turns "may be sent unencrypted" on (after a second click) or off for credential `id`. The flag lives in the
@@ -1393,6 +1499,7 @@ impl CredentialsView {
             return;
         }
         self.confirm_delete = None;
+        self.keep_keyboard(window, cx);
         let label = self
             .store
             .as_ref()
@@ -2548,6 +2655,7 @@ impl Render for CredentialsView {
             }
         }
         body = body.children(self.codes_view(cx));
+        body = body.children(self.tokens_view(cx));
 
         let page = div()
             .id("credentials")

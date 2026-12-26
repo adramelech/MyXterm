@@ -278,7 +278,7 @@ impl Workspace {
         target.options.remote_command = Some(command);
         // Shown already: its closed tabs come back, and no second connection.
         if let (Some(s), true) = (known, tabs)
-            && self.tmux_show_again(&target, s.id, window, cx)
+            && self.tmux_show_again(&target, session.as_deref(), s.id, window, cx)
         {
             return;
         }

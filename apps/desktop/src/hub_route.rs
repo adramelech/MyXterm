@@ -93,6 +93,7 @@ impl Workspace {
         self.backups_after_change(cx);
         self.removed_after_change(cx);
         self.sync_after_change(cx);
+        self.teams_after_change(cx);
         self.reach_after_change();
     }
 }

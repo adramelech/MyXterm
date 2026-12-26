@@ -1,4 +1,4 @@
-//! The folders and files the user gave the Mac App Store edition (MAS-001, ADR-0020 point 7).
+//! The folders and files the user gave the Mac App Store edition (MAS-001, ADR-0021 point 7).
 //!
 //! In the sandbox the app sees only what was picked in macOS's own panel, and only until it quits. Whatever a setting or a
 //! session keeps the name of (a key file, a log or download folder, a sync folder, a shared RDP folder, the local side

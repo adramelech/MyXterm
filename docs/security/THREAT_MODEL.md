@@ -332,7 +332,7 @@ so and starts nothing (W12).
 | W-8 | I | App Transport Security relaxed. | `NSAllowsArbitraryLoadsInWebContent` only (web content; the app's own connections are Rust code that ATS never covered). Without it, plain HTTP to a device **by name** and certificates our pin accepts fail. What a page may load stays decided by the tab's policy (W-2, W-3). Exposure: every web view of the app may load plain HTTP by any name and HTTPS below ATS's floor (protocol version, forward secrecy, key size); certificate validity is still ours (system trust, else the pin). On a page reached by "Open here", plain-HTTP parts from third hosts are subject only to WebKit's mixed-content rules. `NSAllowsArbitraryLoadsForMedia` is not set: plain-HTTP media by name may still fail. | **tested**: the engine test loads a public name for 127.0.0.1 over plain HTTP with the key (and fails if it doesn't); without the key the same load fails with -1022 (hand probe on macOS 26); `plutil` reads the key from the bundle's plist. In the signed bundle: hand run owed. |
 | W-9 | I | Safe Browsing lookups disclose device pages. | The engine's fraudulent-site warning is off (W10): no list lookups for device pages. Cost: a page reached through "Open here" gets no phishing warning either. Stated in the Privacy page. | **code**. The engine may still make the system's own requests (for example certificate revocation checks) that MyXterm does not control. |
 
-### 5.11 The Mac App Store edition (MAS-001, ADR-0020)
+### 5.11 The Mac App Store edition (MAS-001, ADR-0021)
 
 The same program in macOS's app sandbox. What it holds (sessions, credentials) and what attacks it over the network are
 the same as above; the sandbox adds a wall around it, and the folders the user picks are doors in that wall.

@@ -1111,12 +1111,11 @@ impl CommanderView {
                                 color::ERROR,
                             ))
                             .child(
-                                note(
-                                    tr!(ctx = "changed certificate card", "Trusted:   {fingerprint}",
+                                note("", color::TEXT_SECONDARY).child(crate::rdp_view::fingerprint_text(
+                                    &tr!(ctx = "changed certificate card", "Trusted:   {fingerprint}",
                                         fingerprint = fingerprint_hex(&pinned)
                                     ),
-                                    color::TEXT_SECONDARY,
-                                )
+                                ))
                                 .font_family(theme::MONO_FONT),
                             )
                             .child(RdpView::cert_lines(&presented))

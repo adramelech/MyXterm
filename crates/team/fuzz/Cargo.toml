@@ -1,0 +1,27 @@
+# cargo-fuzz target for the files of a team folder (TEAM-001). Its own workspace (the `[workspace]` table below), so normal
+# builds, tests and `cargo deny` never see libfuzzer-sys. Seeds (committed): `seeds/`.
+#
+# Short run on the stable toolchain, no sanitizer (from the repository root):
+#   scripts/ci/fuzz-smoke.sh crates/team/fuzz 30
+[package]
+name = "myxterm-team-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+myxterm-team = { path = ".." }
+
+[[bin]]
+name = "files"
+path = "fuzz_targets/files.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

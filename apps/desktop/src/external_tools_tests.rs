@@ -57,6 +57,20 @@ fn sheet_child(cx: &mut TestAppContext) {
             .contains("myxterm-no-such-program")
     );
     assert!(ws.read_with(cx, |ws, _| ws.sheet.is_some()));
+
+    // REG-294: no program goes to a host that a team has chosen and nobody has confirmed.
+    for ask in [myxterm_sessions::Ask::New, myxterm_sessions::Ask::Changed] {
+        sheet.update_in(cx, |v, window, cx| {
+            v.problem = None;
+            v.entry.team = Some(myxterm_sessions::TeamMark {
+                ask,
+                ..Default::default()
+            });
+            v.run(2, window, cx);
+        });
+        let why = problem(cx).expect("said");
+        assert!(why.contains("core1") && !why.contains("no-such"), "{why}");
+    }
 }
 
 #[test]

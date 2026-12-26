@@ -100,6 +100,33 @@ fn keys_child(cx: &mut TestAppContext) {
     assert!(!shown(&ws, cx));
 }
 
+/// BUG-276: while the note is open, the search, Connect and the tab keys do nothing: what is typed next stays in it.
+#[test]
+fn nothing_opens_over_it() {
+    hosts_ui_tests::in_profile("workspace::edition_sheet::tests::over_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a profile of its own"]
+fn over_child(cx: &mut TestAppContext) {
+    let (ws, cx) = hosts_ui_tests::open(cx, 1);
+    offer(&ws, true, cx);
+    assert!(shown(&ws, cx));
+    let tabs = ws.read_with(cx, |ws, _| ws.tabs.len());
+    let focus = cx.update(|window, cx| window.focused(cx));
+    cx.dispatch_action(crate::QuickConnect);
+    cx.dispatch_action(crate::OpenPalette);
+    cx.dispatch_action(crate::NextTab);
+    cx.run_until_parked();
+    ws.read_with(cx, |ws, _| {
+        assert!(ws.palette.is_none() && ws.sheet.is_some());
+        assert_eq!(ws.tabs.len(), tabs);
+    });
+    assert_eq!(cx.update(|window, cx| window.focused(cx)), focus);
+    cx.simulate_keystrokes("enter");
+    assert!(!shown(&ws, cx), "the keyboard was still in it");
+}
+
 #[test]
 fn it_fits_a_small_window_in_every_theme() {
     hosts_ui_tests::in_profile("workspace::edition_sheet::tests::small_child");

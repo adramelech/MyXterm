@@ -103,6 +103,8 @@ fn the_host_in_front_is_asked_until_stop() {
 #[gpui::test]
 #[ignore = "runs in a throw-away profile, started by the_host_in_front_is_asked_until_stop"]
 fn start_child(cx: &mut TestAppContext) {
+    // Real threads (the check for updates) may wake while it waits.
+    cx.executor().allow_parking();
     let (ws, cx) = open(cx, 2);
     // With the figures in the status bar it is asked without the panel too: status_monitor_tests.
     ws.update(cx, |ws, cx| ws.toggle_monitor_bar(cx));

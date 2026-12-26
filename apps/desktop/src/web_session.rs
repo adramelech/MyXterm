@@ -98,6 +98,11 @@ fn class_of(e: &Entry) -> String {
 
 /// A web session's checked address, or why it can't be opened.
 pub(crate) fn ready(e: &Entry) -> Result<Ready, String> {
+    crate::connect::seen_once(e)?;
+    address(e)
+}
+
+fn address(e: &Entry) -> Result<Ready, String> {
     let name = clean_name(&e.name);
     if e.kind != Kind::Web {
         return Err(tr!("\"{name}\" isn't a web session.", name = name));
@@ -189,7 +194,8 @@ pub(crate) fn bulk<'a>(
 ) -> (Vec<Ready>, Vec<String>, Vec<String>) {
     let (mut go, mut prod, mut bad) = (Vec::new(), Vec::new(), Vec::new());
     for e in entries {
-        match ready(e) {
+        // Its tab waits, and asks what a team folder wants asked before it loads.
+        match address(e) {
             Ok(r) if e.is_prod() => prod.push(r.name),
             Ok(r) => go.push(r),
             Err(_) => bad.push(clean_name(&e.name)),

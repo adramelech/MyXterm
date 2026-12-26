@@ -7,7 +7,7 @@ use myxterm_tmux_tabs::{Client, Model, News};
 use std::io::{Read, Write};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 struct Said(Receiver<Vec<u8>>, Vec<u8>);
@@ -122,6 +122,14 @@ fn open(
     windows: &str,
     own: impl FnMut(&Fake, &str) -> Option<String> + Send + 'static,
 ) -> (Client, Arc<Fake>, Session) {
+    open_as(Client::new(|| {}), windows, own)
+}
+
+fn open_as(
+    c: Client,
+    windows: &str,
+    own: impl FnMut(&Fake, &str) -> Option<String> + Send + 'static,
+) -> (Client, Arc<Fake>, Session) {
     let (tx, rx) = channel();
     let fake = Arc::new(Fake {
         out: tx,
@@ -130,7 +138,6 @@ fn open(
         windows: Mutex::new(windows.to_owned()),
         closed: AtomicUsize::new(0),
     });
-    let c = Client::new(|| {});
     let f = fake.clone();
     let first = session(c.gateway(StreamSpec {
         connecting: None,
@@ -164,6 +171,22 @@ fn until(what: &str, f: impl Fn() -> bool) {
 fn ready(c: &Client) {
     until("ready", || c.model().ready || c.model().end.is_some());
     assert_eq!(c.model().end, None);
+    c.accept();
+}
+
+/// tmux may have given another session than the one that was meant.
+#[test]
+fn nothing_typed_goes_anywhere_before_the_session_is_accepted() {
+    let (c, fake, first) = open(ONE, |_, _| None);
+    until("ready", || c.model().ready);
+    first.write(&b"rm"[..]);
+    assert!(!c.paste(c.model().first.unwrap(), "rm"));
+    pause(200);
+    assert_eq!(fake.told("send-keys") + fake.told("paste-buffer"), 0);
+    c.accept();
+    first.write(&b"x"[..]);
+    until("typed", || fake.told("-H 78") == 1);
+    assert_eq!(fake.told("-H 72"), 0);
 }
 
 fn end(c: &Client) -> String {
@@ -174,6 +197,26 @@ fn end(c: &Client) -> String {
 fn shows(s: &Session, want: &str) -> bool {
     let snap = s.snapshot(&Palette::default());
     snap.lines.iter().any(|l| l.text.contains(want))
+}
+
+/// The panes of the other windows take the sign-in from the first one, so nobody may see the windows without it.
+#[test]
+fn who_sees_the_windows_sees_the_first_pane() {
+    let client: Arc<OnceLock<Client>> = Arc::default();
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let (c, s) = (client.clone(), seen.clone());
+    let c = Client::new(move || {
+        if let Some(c) = c.get() {
+            let (m, _) = c.take();
+            s.lock().unwrap().push((m.ready, m.first));
+        }
+    });
+    client.set(c.clone()).ok().unwrap();
+    let (c, _, _s) = open_as(c, ONE, |_, _| None);
+    ready(&c);
+    until("seen", || seen.lock().unwrap().contains(&(true, Some(1))));
+    let seen = seen.lock().unwrap();
+    assert!(!seen.contains(&(true, None)), "{seen:?}");
 }
 
 /// tmux 3.8 can pause a pane for a slow connection and keep that to itself until it has something else to say.

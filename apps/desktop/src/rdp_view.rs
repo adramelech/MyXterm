@@ -245,6 +245,17 @@ fn is_copy(key: &str, m: Mods) -> bool {
     m.control && !m.alt && !m.platform && matches!(key, "c" | "x" | "insert")
 }
 
+/// A text with a fingerprint at its end: a line ends only after four bytes, never inside one.
+pub(crate) fn fingerprint_text(text: &str) -> gpui::Div {
+    let parts: Vec<&str> = text.split_inclusive(':').collect();
+    let (before, bytes) = parts.split_at(parts.len() % 4);
+    div()
+        .flex()
+        .flex_wrap()
+        .children((!before.is_empty()).then(|| div().child(before.concat())))
+        .children(bytes.chunks(4).map(|b| div().child(b.concat())))
+}
+
 /// A fingerprint of the OS clipboard (text and file paths), to tell whether it changed.
 fn clip_fingerprint(cx: &mut gpui::App) -> u64 {
     use std::hash::{Hash, Hasher};
@@ -4667,6 +4678,10 @@ impl RdpView {
 
     pub(crate) fn cert_lines(info: &CertInfo) -> gpui::Div {
         let row = |k: &'static str, v: String| {
+            let text = match k {
+                "SHA-256" => fingerprint_text(&v),
+                _ => div().child(v),
+            };
             div()
                 .flex()
                 .gap_2()
@@ -4677,7 +4692,7 @@ impl RdpView {
                         .text_color(c(color::TEXT_TERTIARY))
                         .child(k),
                 )
-                .child(div().flex_1().min_w_0().child(v))
+                .child(text.flex_1().min_w_0())
         };
         div()
             .flex()
@@ -4939,13 +4954,10 @@ impl RdpView {
                 color::ERROR,
             ))
             .child(
-                Self::note(
-                    tr!(
-                        "Trusted:   {fingerprint}",
-                        fingerprint = fingerprint_hex(pinned)
-                    ),
-                    color::TEXT_SECONDARY,
-                )
+                Self::note("", color::TEXT_SECONDARY).child(fingerprint_text(&tr!(
+                    "Trusted:   {fingerprint}",
+                    fingerprint = fingerprint_hex(pinned)
+                )))
                     .font_family(theme::MONO_FONT),
             )
             .child(Self::cert_lines(presented))

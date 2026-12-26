@@ -6454,8 +6454,28 @@ pub(crate) fn text_without_a_key(text: &str, cx: &mut gpui::VisualTestContext) {
     cx.run_until_parked();
 }
 
-/// A panel with a folder in it and no engine behind it, for the picture tool, which is built on macOS only.
-#[cfg(all(test, target_os = "macos"))]
+#[cfg(test)]
+impl FilesPanel {
+    /// F2 on its file, the keyboard in the field.
+    pub(crate) fn rename_for_test(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.list
+            .select(self.list.position_of("app.conf").expect("file"));
+        self.begin_rename(window, cx);
+        assert!(self.rename.is_some());
+    }
+
+    /// What is in the field of an open rename.
+    pub(crate) fn renaming_for_test(&self, cx: &App) -> Option<String> {
+        self.rename.as_ref().map(|r| r.1.typed(cx))
+    }
+
+    pub(crate) fn terminal_folder_for_test(&self) -> Option<String> {
+        self.term_cwd.as_ref().map(|w| w.path.clone())
+    }
+}
+
+/// A panel with a folder in it and no engine behind it.
+#[cfg(test)]
 pub(crate) fn panel_for_picture(cx: &mut App) -> Entity<FilesPanel> {
     let copies = std::env::temp_dir().join("myxterm-files-picture.noindex");
     let fc = cx.new(|_| FileConn::for_test("ops@web-1.example.test", None, Conn::Ready, copies));

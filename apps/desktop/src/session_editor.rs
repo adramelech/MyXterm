@@ -1153,6 +1153,10 @@ pub struct SessionEditor {
     agent_notes: Entity<TextInput>,
     /// See [`Self::set_agent_notes_allowed`].
     agent_notes_allowed: bool,
+    /// The notes are a team's (TEAM-001): who wrote them, and whether they are others than those that were seen last.
+    team_notes: Option<(String, bool)>,
+    /// The page with the notes was drawn.
+    notes_drawn: std::cell::Cell<bool>,
     workdir: Entity<TextInput>,
     shell_path: Entity<TextInput>,
     serial_port: Entity<TextInput>,
@@ -2148,6 +2152,8 @@ impl SessionEditor {
             notes,
             agent_notes,
             agent_notes_allowed: false,
+            team_notes: None,
+            notes_drawn: std::cell::Cell::new(false),
             workdir,
             shell_path,
             error: None,
@@ -2186,6 +2192,23 @@ impl SessionEditor {
                 (id, k)
             });
         }
+    }
+
+    /// The notes came from a team: said under them, a warning when they have changed.
+    pub fn set_team_notes(&mut self, text: String, changed: bool) {
+        self.team_notes = Some((text, changed));
+    }
+
+    #[cfg(test)]
+    pub(crate) fn show_notes_for_test(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.page = if on { Page::Bookmark } else { Page::Terminal };
+        cx.notify();
+    }
+
+    /// The session whose changed notes of a team the person has had in front of them.
+    pub fn notes_of_whom(&self) -> Option<String> {
+        let changed = self.team_notes.as_ref().is_some_and(|(_, c)| *c);
+        (changed && self.notes_drawn.get()).then(|| self.base.id.clone())
     }
 
     /// Settings > Remote desktop > VNC client is Built-in and the engine is installed: only then can a VNC session's
@@ -2362,7 +2385,7 @@ impl SessionEditor {
                 port: e.port.unwrap_or(myxterm_sessions::TELNET_PORT),
                 via: None,
             },
-            Kind::Ssh | Kind::Mosh => crate::terminal_view::Identity::Ssh(connect::from_entry(&e)?),
+            Kind::Ssh | Kind::Mosh => crate::terminal_view::Identity::Ssh(connect::checked(&e)?),
             // No terminal, so no log (the Logging page isn't offered for these).
             Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => {
                 return Err(tr!("this session type has no terminal to log").into());
@@ -2635,7 +2658,7 @@ impl SessionEditor {
                     // The user's own tick only: a lock derived from PROD or the TLS record is never written here.
                     require_tls: !rdp && self.require_tls,
                 };
-                let t = crate::remote_desktop::target(&e)?;
+                let t = crate::remote_desktop::checked(&e)?;
                 e.name = none_if_empty(self.text(&self.name, cx))
                     .unwrap_or_else(|| format!("{} {}", kind_name(self.kind), t.host));
             }
@@ -2689,7 +2712,7 @@ impl SessionEditor {
                     None,
                     &[("LANG", Some("C.UTF-8"))],
                 )?;
-                let t = connect::from_entry(&e)?;
+                let t = connect::checked(&e)?;
                 e.name = none_if_empty(self.text(&self.name, cx))
                     .unwrap_or_else(|| format!("mosh {}", t.label()));
             }
@@ -2804,7 +2827,7 @@ impl SessionEditor {
                     &self.text(&self.timeout, cx),
                 )?;
                 self.build_proxy(&mut e, cx)?;
-                let t = connect::from_entry(&e)?;
+                let t = connect::checked(&e)?;
                 if t.is_builtin()
                     && let Some(m) = connect::builtin_unsupported(&e.ssh)
                 {
@@ -4363,8 +4386,21 @@ impl SessionEditor {
             }
             Page::Logging => self.logging_page(cx),
             Page::Bookmark => {
+                self.notes_drawn.set(true);
                 body.child(Self::row(tr!(ctx = "session editor", "Icon"), self.icon_button(cx), None))
                     .child(Self::row(tr!("Notes"), self.input(Field::Notes), None))
+                    .children(self.team_notes.as_ref().map(|(text, changed)| {
+                        div()
+                            .debug_selector(|| "editor-team-notes".into())
+                            .pl(px(162.0))
+                            .text_size(px(size::UI_SECONDARY))
+                            .text_color(c(if *changed {
+                                color::WARN
+                            } else {
+                                color::TEXT_TERTIARY
+                            }))
+                            .child(text.clone())
+                    }))
                     .when(self.agent_notes_shown(), |d| {
                         d.child(Self::row(
                             tr!("Notes for AI agents"),
@@ -7120,7 +7156,7 @@ impl SessionEditor {
 
     fn preview(&self, cx: &App) -> Option<String> {
         match self.build(cx) {
-            Ok(e) if e.kind == Kind::Ssh => connect::from_entry(&e)
+            Ok(e) if e.kind == Kind::Ssh => connect::checked(&e)
                 .ok()
                 .map(|t| connect::display_command(&t)),
             Ok(e) if e.kind == Kind::Mosh => connect::mosh_command(
@@ -8215,6 +8251,8 @@ mod tests {
     /// The pages and the optional controls slot in where they are drawn.
     #[test]
     fn pages_and_optional_controls_take_their_drawn_place() {
+        // The website's form; what the store's leaves out: the_store_forms_tab_order_has_only_what_it_shows.
+        let tab_order = |s: &Shape| order_in(false, s);
         use Button as B;
         use Check as C;
         use Field as F;
@@ -8861,6 +8899,8 @@ mod tests {
     /// turning them off is not a widening.
     #[test]
     fn prod_legacy_algorithms_need_confirmation_and_are_tab_stops() {
+        // The website's form; what the store's leaves out: the_store_forms_tab_order_has_only_what_it_shows.
+        let tab_order = |s: &Shape| order_in(false, s);
         let mut old = myxterm_sessions::entry("sw", "192.0.2.9", Some("admin"), None);
         old.environment = Some("prod".into());
         let mut new = old.clone();

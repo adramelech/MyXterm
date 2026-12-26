@@ -3,7 +3,8 @@
 //!
 //! `MYXTERM_CAPTURE_LAB`: a folder with `target` (`user host port`), `key` (a private key for the sign-in),
 //! `known_hosts` and `steps`, one a line: `cards` · `capture CARD SECONDS STOP-AFTER-SECONDS sudo|user FILTER…`
-//! (0: isn't stopped) · `drop CARD SECONDS` (the terminal goes away in the middle).
+//! (0: isn't stopped) · `drop CARD SECONDS` (the terminal goes away in the middle) · `two CARD` (two terminals to the same
+//! host, each with a capture; the first goes away).
 #![cfg(unix)]
 
 use myxterm_files::Channels as _;
@@ -75,17 +76,27 @@ fn a_real_host() {
     t.timeout = Some(Duration::from_secs(15));
     t.hop.identity_files = vec![dir.join("key")];
     // Nobody answers a question here: the key alone signs in.
-    let (broker, _cards) = UiBroker::new(&t, None, None);
-    let link = EngineLink::default();
-    let spec = myxterm_sshterm::stream_spec_linked(&t, broker, (100, 30), link.clone());
-    let mut session = Some(Session::spawn_stream(spec, SIZE, |_| {}).expect("session"));
-    let until = Instant::now() + Duration::from_secs(30);
-    while !link.is_up() {
-        assert!(Instant::now() < until, "no sign-in");
-        std::thread::sleep(Duration::from_millis(50));
-    }
+    let sign_in = || {
+        let (broker, _cards) = UiBroker::new(&t, None, None);
+        let link = EngineLink::default();
+        let spec = myxterm_sshterm::stream_spec_linked(&t, broker, (100, 30), link.clone());
+        let session = Session::spawn_stream(spec, SIZE, |_| {}).expect("session");
+        let until = Instant::now() + Duration::from_secs(30);
+        while !link.is_up() {
+            assert!(Instant::now() < until, "no sign-in");
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        (link, Some(session))
+    };
+    let (link, mut session) = sign_in();
     let file = dir.join("lab.pcap");
-    let start = |card: &str, seconds: u64, sudo: bool, filter: &str| -> (Run, Receiver<Event>) {
+    let start_on = |link: &EngineLink,
+                    file: &std::path::Path,
+                    card: &str,
+                    seconds: u64,
+                    sudo: bool,
+                    filter: &str|
+     -> (Run, Receiver<Event>) {
         let o = Options {
             card: card.into(),
             filter: filter.into(),
@@ -96,14 +107,17 @@ fn a_real_host() {
         };
         let (tx, rx) = channel();
         let run = cap::capture(
-            on(&link),
+            on(link),
             o.check().expect("options"),
-            file.clone(),
+            file.to_path_buf(),
             move |e| {
                 let _ = tx.send(e);
             },
         );
         (run.expect("run"), rx)
+    };
+    let start = |card: &str, seconds: u64, sudo: bool, filter: &str| {
+        start_on(&link, &file, card, seconds, sudo, filter)
     };
     for step in read("steps").lines().filter(|l| !l.is_empty()) {
         println!("> {step}");
@@ -129,6 +143,22 @@ fn a_real_host() {
             "drop" => {
                 let (_run, rx) = start(word(), number(word()), true, "udp port 9");
                 follow(&rx, Some(Duration::from_secs(4)), || session = None);
+            }
+            "two" => {
+                let (card, second_file) = (word(), dir.join("lab2.pcap"));
+                let (second, _open) = sign_in();
+                assert!(!link.same(&second), "two terminals are two places");
+                let (_run, rx) = start(card, 60, true, "udp port 9");
+                let (run2, rx2) = start_on(&second, &second_file, card, 60, true, "udp port 9");
+                follow(&rx, Some(Duration::from_secs(4)), || session = None);
+                println!("  the first is up: {}, and tries again:", link.is_up());
+                let (_run, rx) = start(card, 60, true, "udp port 9");
+                follow(&rx, None, || {});
+                println!("  the second is up: {}, stopped now:", second.is_up());
+                std::thread::sleep(Duration::from_secs(3));
+                run2.stop();
+                follow(&rx2, None, || {});
+                let _ = std::fs::remove_file(&second_file);
             }
             other => panic!("no such step: {other}"),
         }

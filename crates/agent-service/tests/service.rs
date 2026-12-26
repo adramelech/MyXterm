@@ -980,6 +980,33 @@ async fn cancel_reports_what_may_have_happened(command: &str) {
     assert_eq!(res.status, Status::Cancelled, "{res:?}");
 }
 
+/// REG-299 (TEAM-001, review R2, question 3): a person has taken the new place of a session, so what runs at the old one ends
+/// and what waited for it is withdrawn; another session's isn't touched.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_session_that_leads_elsewhere_ends_what_runs_at_the_old_place() {
+    let r = rig();
+    let id = call(&r, run("hang", 0)).await.request_id.unwrap();
+    approve(&r, &id).await;
+    for _ in 0..100 {
+        if r.server.count("exec:") == 1 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    r.service.end_profile("p2");
+    assert_eq!(call(&r, status(&id, 0)).await.status, Status::Running);
+    r.service.end_profile("p1");
+    let res = call(&r, status(&id, 10)).await;
+    assert_eq!(res.status, Status::Cancelled, "{res:?}");
+
+    let r = rig();
+    let id = call(&r, run("uptime", 0)).await.request_id.unwrap();
+    r.service.end_profile("p1");
+    assert!(ended(&r, &id));
+    let res = call(&r, status(&id, 0)).await;
+    assert_eq!((res.status, res.ran), (Status::Withdrawn, Some(Ran::No)));
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn arming_counts_from_presentation_and_needs_the_current_render() {
     let r = rig();

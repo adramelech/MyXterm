@@ -13,6 +13,9 @@ pub(crate) struct Seat {
     pub(crate) pane: Option<u32>,
     /// The sign-in of the connection, when another pane has it: this pane's strip says the same about the host.
     auth: Option<Entity<AuthPane>>,
+    /// The keyboard came here because another pane went away, and nobody chose this one: the last key since then.
+    /// While they come without a pause they belong to the line begun there, and go nowhere.
+    hold: Option<Instant>,
 }
 
 /// The sign-in of a connection, for the panes that share it.
@@ -66,8 +69,35 @@ impl TerminalView {
             client,
             pane,
             auth: from.and_then(|f| f.auth.clone()),
+            hold: None,
         });
         cx.notify();
+    }
+
+    /// The pane the user was typing into is gone and this one has the keyboard now: the rest of that line must not
+    /// run here. Until typing has paused, or a click.
+    pub(crate) fn tmux_hold(&mut self) {
+        if let Some(s) = &mut self.tmux {
+            s.hold = Some(Instant::now());
+        }
+    }
+
+    pub(super) fn tmux_free(&mut self) {
+        if let Some(s) = &mut self.tmux {
+            s.hold = None;
+        }
+    }
+
+    /// Something typed now goes nowhere.
+    pub(super) fn tmux_holds(&mut self) -> bool {
+        let Some(hold) = self.tmux.as_mut().map(|s| &mut s.hold) else {
+            return false;
+        };
+        let now = Instant::now();
+        *hold = hold.and_then(|last| {
+            (now.duration_since(last) < crate::auth_card::TYPE_AHEAD_GRACE).then_some(now)
+        });
+        hold.is_some()
     }
 
     /// The connection is there again: this ended terminal shows its pane once more.
@@ -83,6 +113,21 @@ impl TerminalView {
         self.set_tmux(client, Some(pane), Some(from), cx);
         let identity = self.identity.clone();
         self.restart(Launch::Stream(spec), identity, cx)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn bounds_for_test(&self) -> Option<gpui::Bounds<gpui::Pixels>> {
+        self.bounds
+    }
+
+    #[cfg(test)]
+    pub(crate) fn write_for_test(&self, bytes: &[u8]) {
+        self.session.write(bytes.to_vec());
+    }
+
+    #[cfg(test)]
+    pub(crate) fn forget_bounds_for_test(&mut self) {
+        self.bounds = None;
     }
 
     /// Whether the user typed or pasted here after `then`.

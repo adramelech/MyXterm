@@ -600,7 +600,7 @@ impl Workspace {
         }
         // Also those that go away: one of the same id may come back and lead elsewhere (code review N6).
         let gone = ch.sessions_gone();
-        self.sync_bind(&[&ch.rerouted[..], &gone].concat(), cx);
+        self.sync_bind(&[&ch.rerouted[..], &gone].concat());
         let done = self.sync_write_stores(ch, cx);
         self.sync_safety(cx);
         self.syncs.saves = myxterm_paths::store::saves();
@@ -651,7 +651,11 @@ impl Workspace {
     }
 
     /// Tunnels through these sessions wait for a person from now on (code review N4).
-    fn sync_tunnels(&mut self, ids: &[String], cx: &mut Context<Self>) -> Result<(), String> {
+    pub(super) fn sync_tunnels(
+        &mut self,
+        ids: &[String],
+        cx: &mut Context<Self>,
+    ) -> Result<(), String> {
         use myxterm_tunnels::TunnelStore;
         if let Some(t) = self.tunnels.clone() {
             return t.update(cx, |t, cx| t.rerouted(ids, cx));
@@ -751,8 +755,8 @@ impl Workspace {
 
     /// Before `ids` go to another place: every open tab of them keeps the entry it was opened with, and so does a tab
     /// that goes through one of them.
-    fn sync_bind(&mut self, ids: &[String], cx: &App) {
-        let open = self.sync_open_tabs(cx);
+    pub(super) fn sync_bind(&mut self, ids: &[String]) {
+        let open = self.sync_open_tabs();
         self.syncs
             .bound
             .retain(|view, _| open.iter().any(|(v, _)| v == view));
@@ -778,8 +782,7 @@ impl Workspace {
     }
 
     /// Every open tab or pane of a saved session.
-    fn sync_open_tabs(&self, cx: &App) -> Vec<(gpui::EntityId, String)> {
-        let _ = cx;
+    pub(super) fn sync_open_tabs(&self) -> Vec<(gpui::EntityId, String)> {
         let mut out = Vec::new();
         let mut add = |view: gpui::EntityId, ids: &HashMap<gpui::EntityId, String>| {
             if let Some(id) = ids.get(&view) {
@@ -827,6 +830,11 @@ impl Workspace {
             Some(b) => b.via.clone(),
             None => self.vnc_via(entry).cloned(),
         }
+    }
+
+    /// Tab `view` follows its session again.
+    pub(super) fn sync_unbind_tab(&mut self, view: gpui::EntityId) {
+        self.syncs.bound.remove(&view);
     }
 
     /// The person edited session `id` here: open tabs follow it again, but not one that was opened with another session

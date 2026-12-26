@@ -1,0 +1,20 @@
+version = 1
+team = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+id = "9f2a61c07be4d583"
+rev = 7
+
+[session]
+name = "core-sw1"
+folder = ["DC East", "Switches"]
+kind = "ssh"
+host = "192.0.2.1"
+port = 2222
+jump = "me@bastion:22,[2001:db8::1]"
+environment = "prod"
+production = true
+term = "xterm"
+keepalive_secs = 9
+notes = "line\nline"
+
+[signed]
+time = 5

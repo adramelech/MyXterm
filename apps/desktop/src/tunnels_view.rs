@@ -118,6 +118,19 @@ fn open_store() -> Result<TunnelStore, String> {
     TunnelStore::load(path).map_err(|e| e.to_string())
 }
 
+/// The team has moved the session a tunnel goes through (TEAM-001), and this person hasn't taken the new place yet.
+fn moved_by_team(sessions: &[Entry], id: &str) -> bool {
+    let asks =
+        |e: &Entry| (e.team.as_ref()).is_some_and(|m| m.ask == myxterm_sessions::Ask::Changed);
+    sessions.iter().any(|e| e.id == id && asks(e))
+}
+
+fn moved_text() -> &'static str {
+    tr!(
+        "Your team has moved this session. The tunnel stays at the old place until you take the new one: open the session to decide."
+    )
+}
+
 fn state_chip(state: &State) -> gpui::Div {
     let col = match state {
         State::Up => color::OK,
@@ -1292,6 +1305,8 @@ impl Render for TunnelsView {
                             .map_or_else(|| tr!("missing session").to_string(), |e| e.name.clone()),
                         Via::Ssh(v) => v.destination.clone(),
                     };
+                    let moved =
+                        matches!(&t.via, Via::Session(id) if moved_by_team(&self.sessions, id));
                     let (id1, id2, id3, edit) =
                         (t.id.clone(), t.id.clone(), t.id.clone(), t.clone());
                     let url = t.browser_url().filter(|_| matches!(state, State::Up));
@@ -1355,7 +1370,18 @@ impl Render for TunnelsView {
                                                         summary = t.summary(),
                                                         carrier = carrier
                                                     )),
-                                            ),
+                                            )
+                                            .when(moved, |d| {
+                                                d.child(
+                                                    div()
+                                                        .debug_selector(move || {
+                                                            format!("tun-moved-{i}")
+                                                        })
+                                                        .text_size(px(size::CAPTION))
+                                                        .text_color(c(color::WARN))
+                                                        .child(moved_text()),
+                                                )
+                                            }),
                                     )
                                     .when_some(url, |d, url| {
                                         d.child(

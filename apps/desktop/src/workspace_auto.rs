@@ -702,6 +702,8 @@ mod tests {
     #[gpui::test]
     #[ignore = "runs in a throw-away profile, started by the_note_of_a_live_pane_reconnects_it"]
     fn note_child(cx: &mut TestAppContext) {
+        // The shells and the connection attempt read on threads of their own.
+        cx.executor().allow_parking();
         let (ws, cx) = open(cx, 0);
         ws.update(cx, |ws, _| {
             ws.detached.push(Entry {

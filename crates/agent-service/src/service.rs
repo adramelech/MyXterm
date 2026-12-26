@@ -1048,6 +1048,22 @@ impl Service {
         }
     }
 
+    /// The saved session leads elsewhere from now on, because the user said so (TEAM-001): what waits for it or runs at the
+    /// old place ends at once.
+    pub fn end_profile(&self, profile_id: &str) {
+        let ids: Vec<String> = {
+            let mut st = lock(&self.inner.state);
+            end_profile_windows(&mut st, profile_id);
+            (st.requests.values())
+                .filter(|r| r.profile.profile_id == profile_id)
+                .map(|r| r.id.clone())
+                .collect()
+        };
+        for id in ids {
+            (self.inner).withdraw(&id, Status::Cancelled, Some(ErrorCode::NotGrantable), true);
+        }
+    }
+
     /// The grants as they are now (for saving and for the Agents page).
     pub fn grants(&self) -> Grants {
         lock(&self.inner.state).grants.clone()

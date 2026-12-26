@@ -158,6 +158,14 @@ mod port_lines;
 mod saved_search;
 #[path = "tailnet_view.rs"]
 mod tailnet_view;
+#[path = "teams_ask.rs"]
+mod teams_ask;
+#[path = "teams_page.rs"]
+mod teams_page;
+#[path = "teams_run.rs"]
+mod teams_run;
+#[path = "teams_words.rs"]
+mod teams_words;
 #[path = "tmux_tabs.rs"]
 mod tmux_tabs;
 #[path = "tmux_view.rs"]
@@ -171,7 +179,7 @@ mod type_text;
 #[path = "update_view.rs"]
 mod update_view;
 #[path = "virt_view.rs"]
-mod virt_view;
+pub(crate) mod virt_view;
 #[path = "web_open.rs"]
 mod web_open;
 #[path = "who_view.rs"]
@@ -706,6 +714,12 @@ impl Tab {
             // The focused pane's kind, in the same glyph family as the sidebar (SESSION_TREE_R1 §3.3).
             Tab::Terminal(t) => match t.pane().view.read(cx).identity() {
                 Identity::Local { .. } => kind_icon(Kind::Local),
+                i if i
+                    .container()
+                    .is_some_and(|p| p.what == myxterm_containers::What::Logs) =>
+                {
+                    "list"
+                }
                 Identity::Ssh(t) if t.container.is_some() => "dev-container",
                 Identity::Pod { .. } => "dev-container",
                 Identity::Ssh(_) => kind_icon(Kind::Ssh),
@@ -937,6 +951,8 @@ pub struct Workspace {
     pub(super) backups: backup_page::Backups,
     /// Sync through a folder (SYNC-001).
     pub(super) syncs: sync_run::SyncState,
+    pub(super) teams: teams_run::Teams,
+    pub(super) teams_page: teams_page::Page,
     pub(super) reach: reach_view::Reach,
     pub(super) last: last_view::LastUse,
     pub(super) removed: removed_page::Removed,
@@ -1398,6 +1414,10 @@ fn target_of(e: &Entry) -> Result<SshTarget, String> {
 /// fallback would connect directly, so a proxy session that fails validation doesn't open (SSH_PROXIES_R1 B2).
 pub(crate) fn target_from_entry(e: &Entry) -> Result<SshTarget, String> {
     connect::from_entry(e).or_else(|m| {
+        // TEAM-001: a session that must ask first, and one whose place somebody else chose, never opens around its checks.
+        if e.team.is_some() {
+            return Err(m);
+        }
         if e.ssh.proxy.is_some() || !e.ssh.proxy_command.is_empty() {
             return Err(tr!(
                 "{why}. This session uses a proxy, so it isn't opened without it: edit the session.",
@@ -1414,6 +1434,7 @@ pub(crate) fn target_from_entry(e: &Entry) -> Result<SshTarget, String> {
             // An invalid hand-edited terminal type is never sent: the default applies (TERM-126).
             term: None,
             container: None,
+            team: false,
         })
     })
 }
@@ -1516,6 +1537,8 @@ impl Workspace {
             pending_quit: false,
             backups: backup_page::Backups::default(),
             syncs: sync_run::SyncState::default(),
+            teams: teams_run::Teams::default(),
+            teams_page: teams_page::Page::default(),
             reach: reach_view::Reach::default(),
             last: last_view::LastUse::new(),
             removed: removed_page::Removed::default(),
@@ -1827,6 +1850,7 @@ impl Workspace {
                 // Issue #327 (Fable code review 3): a wake is noticed when the window comes back too.
                 ws.auto_observe_sleep(cx);
                 ws.sync_activated(cx);
+                ws.teams_activated(cx);
             }
         });
         ws._subs.push(sub);
@@ -1871,6 +1895,7 @@ impl Workspace {
         }
         ws.backups_at_start(window, cx);
         ws.sync_at_start(window, cx);
+        ws.teams_at_start(window, cx);
         // Before any local shell starts (discussion #473).
         ws.sync_tab_history(cx);
         ws.sync_suggestions(cx);
@@ -2062,6 +2087,17 @@ impl Workspace {
     ) {
         if let Some(why) = crate::edition::refusal(crate::edition::STORE, entry) {
             self.open_edition(Some(why), window, cx);
+            return;
+        }
+        // TEAM-001: the first connection to a session of the team, and one whose place the team has changed, is a question.
+        if (force_new || !self.is_open_live(&entry.id, cx))
+            && self.team_question(
+                &entry.id,
+                teams_ask::Resume::Open(entry.id.clone(), force_new),
+                window,
+                cx,
+            )
+        {
             return;
         }
         if !entry.id.is_empty() {
@@ -3404,8 +3440,11 @@ impl Workspace {
                     ws.queue_event(window, cx);
                     cx.notify()
                 }
-                // The pane's Files panel subscribes to this itself (ensure_files).
-                TerminalEvent::CwdChanged | TerminalEvent::Submitted => {}
+                // The pane's Files panel subscribes to this itself (ensure_files), but a tmux tab's goes from pane to
+                // pane.
+                TerminalEvent::CwdChanged | TerminalEvent::Submitted => {
+                    ws.tmux_files_hear(view, ev, cx)
+                }
                 TerminalEvent::FilesWanted => {
                     if let Some(fc) = ws.file_conn_of(view, cx) {
                         view.update(cx, |v, cx| v.upload_connection(fc, cx));
@@ -3561,7 +3600,8 @@ impl Workspace {
     /// The user acted on the active tab (came to it, moved to another pane of its split, switched the setting):
     /// the automatic Files rule is read for its focused pane now. Besides a pane's opening this is the only place
     /// that writes it, so the dock never appears or disappears behind a running program (BUG-075).
-    fn settle_dock(&mut self, s: usize, cx: &App) {
+    fn settle_dock(&mut self, s: usize, cx: &mut Context<Self>) {
+        self.tmux_files_to_front(self.active_of(s), cx);
         let Some(Tab::Terminal(t)) = self.tabs.get(self.active_of(s)) else {
             return;
         };
@@ -4184,6 +4224,9 @@ impl Workspace {
     }
 
     fn focus_pane(&mut self, delta: isize, window: &mut Window, cx: &mut Context<Self>) {
+        if self.asks_in(window) {
+            return;
+        }
         let s = self.strip_in(window);
         let ti = self.active_of(s);
         self.tmux_unzoom(ti, cx);
@@ -5112,6 +5155,9 @@ impl Workspace {
     }
 
     fn refocus_active(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.keep_sheet(false, window, cx) {
+            return;
+        }
         match self.tabs.get(self.active_in(window)) {
             Some(Tab::Terminal(t)) => window.focus(&t.pane().view.focus_handle(cx), cx),
             Some(Tab::Home) => window.focus(&self.home_focus, cx),
@@ -5193,7 +5239,8 @@ impl Workspace {
             self.agents.page.draft = None;
         }
         // A two-step include armed in one tab never confirms in another (MULTI_HOST_SPLIT.md §2.4).
-        if self.active_of(s) != i {
+        let moved = self.active_of(s) != i;
+        if moved {
             self.disarm(cx);
         }
         self.set_active(s, i);
@@ -5244,6 +5291,7 @@ impl Workspace {
             Tab::Cold(t) => t.take_keyboard(window, cx),
             Tab::Home => window.focus(&self.home_focus, cx),
         }
+        self.keep_sheet(moved, window, cx);
         // Hidden RDP tabs draw nothing and ask their server to stop sending (RDP_EMBED_R1 Q4, P-10). Only this
         // window's: another window shows its own active tab.
         let range = self.strip_range(s);
@@ -5312,6 +5360,9 @@ impl Workspace {
         let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) else {
             return None;
         };
+        // The panes of a tmux window have one between them.
+        let has = |t: &TermTab| t.panes.iter().position(|p| p.conn.is_some());
+        let pi = t.tmux.as_ref().and_then(|_| has(t)).unwrap_or(pi);
         let pane = &mut t.panes[pi];
         if pane.conn.is_none() {
             let link = pane.link.clone();
@@ -5330,6 +5381,9 @@ impl Workspace {
         else {
             return; // the tab closed meanwhile
         };
+        if self.tmux_files_to_front(ti, cx) {
+            return;
+        }
         // The environment of *this pane's* session, looked up before the tab is borrowed mutably. Never the tab's
         // (the most severe across its panes): in a LAB + PROD split, Files opened from the LAB pane must not say PROD,
         // nor the PROD pane's say LAB (APP_REVIEW_R1 #1).
@@ -5372,6 +5426,7 @@ impl Workspace {
         });
         pane.files = Some(panel.clone());
         self.wire_files(view, &panel, cx);
+        self.tmux_files_to_front(ti, cx);
         cx.notify();
     }
 
@@ -5386,6 +5441,9 @@ impl Workspace {
         let weak = panel.downgrade();
         self._subs
             .push(cx.subscribe(view, move |_, view, ev: &TerminalEvent, cx| {
+                if view.read(cx).tmux().is_some() {
+                    return; // tmux_files_hear
+                }
                 if matches!(ev, TerminalEvent::CwdChanged)
                     && let Some(wd) = view.read(cx).cwd().cloned()
                 {
@@ -5395,38 +5453,37 @@ impl Workspace {
                     let _ = weak.update(cx, |p, cx| p.terminal_submitted(cx));
                 }
             }));
-        let source = view.downgrade();
+        let first = view.downgrade();
         let mut root_seen = None;
-        let sub =
-            self.hub_subscribe(
-                panel,
-                cx,
-                move |ws, panel, ev: &FilesEvent, window, cx| match ev {
-                    FilesEvent::OpenTerminalHere(dir) => {
-                        if let Some(view) = source.upgrade() {
-                            ws.open_terminal_here(&view, dir, window, cx);
-                        }
+        let sub = self.hub_subscribe(panel, cx, move |ws, panel, ev: &FilesEvent, window, cx| {
+            // In a tmux tab it goes from pane to pane.
+            let source = ws.view_with_files(panel).unwrap_or_else(|| first.clone());
+            match ev {
+                FilesEvent::OpenTerminalHere(dir) => {
+                    if let Some(view) = source.upgrade() {
+                        ws.open_terminal_here(&view, dir, window, cx);
                     }
-                    // Nothing moves: not the dock (files_auto, BUG-075), not the keyboard.
-                    FilesEvent::SftpChanged => ws.sftp_changed(&source, cx),
-                    FilesEvent::OpenCommander => {
-                        if let Some(view) = source.upgrade() {
-                            ws.open_commander_for(&view, window, cx);
-                        }
+                }
+                // Nothing moves: not the dock (files_auto, BUG-075), not the keyboard.
+                FilesEvent::SftpChanged => ws.sftp_changed(&source, cx),
+                FilesEvent::OpenCommander => {
+                    if let Some(view) = source.upgrade() {
+                        ws.open_commander_for(&view, window, cx);
                     }
-                    FilesEvent::Preview(path) => {
-                        if let Some(view) = source.upgrade() {
-                            ws.open_preview(&view, path, window, cx);
-                        }
+                }
+                FilesEvent::Preview(path) => {
+                    if let Some(view) = source.upgrade() {
+                        ws.open_preview(&view, path, window, cx);
                     }
-                    FilesEvent::Menu { at, keyboard } => {
-                        let shown = FilesPanel::shown(panel, cx);
-                        ws.open_files_menu(&shown, *at, *keyboard, window, cx)
-                    }
-                    FilesEvent::RootChanged => ws.root_changed(&source, panel, &mut root_seen, cx),
-                    FilesEvent::RootOver => {}
-                },
-            );
+                }
+                FilesEvent::Menu { at, keyboard } => {
+                    let shown = FilesPanel::shown(panel, cx);
+                    ws.open_files_menu(&shown, *at, *keyboard, window, cx)
+                }
+                FilesEvent::RootChanged => ws.root_changed(&source, panel, &mut root_seen, cx),
+                FilesEvent::RootOver => {}
+            }
+        });
         self._subs.push(sub);
     }
 
@@ -6255,6 +6312,21 @@ impl Workspace {
         self.activate(i, window, cx);
     }
 
+    fn duplicate_session(&mut self, id: &str, cx: &mut Context<Self>) {
+        // TEAM-001: the copy is the person's own and asks nothing, so there is none before the question was answered.
+        let done = match self.entry_by_id(id).map(connect::team_settled) {
+            Some(Err(why)) => Err(why),
+            _ => (self.store.as_mut())
+                .map_or(Ok(None), |s| s.duplicate(id).map_err(|e| e.to_string())),
+        };
+        match done {
+            Ok(Some(new)) => self.selected = Some(new),
+            Ok(None) => {}
+            Err(e) => self.banner = Some(tr!("Couldn't duplicate: {e}", e = e)),
+        }
+        cx.notify();
+    }
+
     fn save_target(&mut self, t: &SshTarget) -> Result<String, String> {
         let store = self
             .store
@@ -6373,6 +6445,18 @@ impl Workspace {
         );
         let y = paged_offset(f32::from(offset.y), f32::from(max.y), f32::from(page), down);
         handle.set_offset(gpui::point(offset.x, px(y)));
+    }
+
+    /// Whether session `id` has a tab that isn't waiting to be connected: opening it shows that tab, or reconnects it to
+    /// where it was.
+    fn is_open_live(&self, id: &str, cx: &App) -> bool {
+        let open = self.sync_open_tabs();
+        open.iter().any(|(view, of)| {
+            of == id
+                && !self.tabs.iter().any(
+                    |t| matches!(t, Tab::Web(v) if v.entity_id() == *view && !v.read(cx).is_live()),
+                )
+        })
     }
 
     fn is_open(&self, id: &str) -> bool {
@@ -6667,9 +6751,7 @@ impl Workspace {
             };
         }
         match (saved, v.identity().container()) {
-            (Some(e), Some(p)) => {
-                format!("{} \u{203a} {}", e.name, crate::connect::container_words(p))
-            }
+            (Some(e), Some(p)) => crate::connect::container_title(&e.name, p),
             (Some(e), None) => e.name.clone(),
             (None, _) => v.identity().default_title(),
         }
@@ -7992,6 +8074,7 @@ impl Workspace {
             // Figures take what is left over themselves.
             .when(!figures, |d| d.child(div().flex_1()))
             .children(self.sync_indicator(cx))
+            .children(self.teams_indicator(cx))
             .children(update)
             .children(self.notices_button(cx))
             .when(self.main_width(window, cx) >= 760.0, |d| {
@@ -8399,10 +8482,16 @@ impl Workspace {
                 ws.duplicate_tab_with(ws.active_in(window), false, window, cx)
             }))
             .on_action(cx.listener(|ws, _: &NextTab, window, cx| {
+                if ws.asks_in(window) {
+                    return;
+                }
                 let next = ws.strip_step(ws.strip_in(window), 1);
                 ws.activate(next, window, cx)
             }))
             .on_action(cx.listener(|ws, _: &PrevTab, window, cx| {
+                if ws.asks_in(window) {
+                    return;
+                }
                 let prev = ws.strip_step(ws.strip_in(window), -1);
                 ws.activate(prev, window, cx)
             }))
@@ -8536,15 +8625,8 @@ impl Workspace {
                 }
             }))
             .on_action(cx.listener(|ws, _: &DuplicateSession, _, cx| {
-                if let Some(id) = ws.selected.clone()
-                    && let Some(store) = ws.store.as_mut()
-                {
-                    match store.duplicate(&id) {
-                        Ok(Some(new)) => ws.selected = Some(new),
-                        Ok(None) => {}
-                        Err(e) => ws.banner = Some(tr!("Couldn't duplicate: {e}", e = e)),
-                    }
-                    cx.notify();
+                if let Some(id) = ws.selected.clone() {
+                    ws.duplicate_session(&id, cx);
                 }
             }))
             .on_action(cx.listener(|ws, _: &SessionActions, window, cx| {
@@ -8698,6 +8780,10 @@ impl Render for Workspace {
         );
         overlays.extend(
             self.containers_box(main, window)
+                .map(IntoElement::into_any_element),
+        );
+        overlays.extend(
+            self.team_question_box(main, window)
                 .map(IntoElement::into_any_element),
         );
         overlays.extend(
@@ -10669,6 +10755,7 @@ impl Workspace {
         let consent = self.forward_consent.clone();
         let agents_on = self.agents_enabled;
         let update_checks = self.upd.checks_by_itself();
+        let team_notes = entry.as_ref().and_then(|e| self.team_notes_text(e));
         let editor = cx.new(|cx| {
             let creds = crate::credentials_view::labels();
             let mut ed = SessionEditor::new(entry.as_ref(), folder, folders, creds, window, cx);
@@ -10678,6 +10765,9 @@ impl Workspace {
             ed.set_agent_notes_allowed(cfg!(feature = "agents") && agents_on);
             ed.set_forward_consent(&consent);
             ed.set_update_checks(update_checks);
+            if let Some((text, changed)) = team_notes {
+                ed.set_team_notes(text, changed);
+            }
             if entry.as_ref().is_some_and(|e| e.id.is_empty()) {
                 ed.mark_new();
             }
@@ -10747,7 +10837,10 @@ impl Workspace {
     }
 
     fn close_editor(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.editor = None;
+        let read = (self.editor.take()).and_then(|e| e.read(cx).notes_of_whom());
+        if let Some(id) = read {
+            self.teams_notes_seen(&id, cx);
+        }
         self.activate(self.active_in(window), window, cx);
     }
 
@@ -12228,17 +12321,7 @@ impl Workspace {
                             .on_click(cx.listener(
                                 move |ws, _, _, cx| {
                                     ws.menu = None;
-                                    if let Some(store) = ws.store.as_mut() {
-                                        match store.duplicate(&id1) {
-                                            Ok(Some(new)) => ws.selected = Some(new),
-                                            Ok(None) => {}
-                                            Err(e) => {
-                                                ws.banner =
-                                                    Some(tr!("Couldn't duplicate: {err}", err = e))
-                                            }
-                                        }
-                                    }
-                                    cx.notify();
+                                    ws.duplicate_session(&id1, cx);
                                 },
                             )),
                         )
@@ -13183,6 +13266,9 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self.asks_in(window) {
+            return;
+        }
         let here = self.strips[self.strip_in(window)].win;
         self.drop_floating_elsewhere(here, cx);
         self.menu = None;

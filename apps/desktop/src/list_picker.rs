@@ -441,7 +441,8 @@ impl Render for ListPicker {
                     )
                     .track_scroll(&self.scroll)
                     .w_full()
-                    .h(px(list_h)),
+                    .h(px(list_h))
+                    .when(n > VISIBLE_ROWS, |d| d.pr(px(crate::page_scroll::ROOM))),
                 ))
             })
             .when_some(self.only_note.clone(), |d, s| {

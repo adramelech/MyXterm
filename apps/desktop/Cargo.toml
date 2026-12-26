@@ -97,6 +97,7 @@ myxterm-sshterm = { path = "../../crates/sshterm" }
 myxterm-runon = { path = "../../crates/runon" }
 # Sync of sessions through a folder (SYNC-001): merge, waiting list, files.
 myxterm-sync = { path = "../../crates/sync" }
+myxterm-team = { path = "../../crates/team" }
 myxterm-sessionlog = { path = "../../crates/sessionlog" }
 # A file on the desktop that opens a session (SESS-103).
 myxterm-shortcut = { path = "../../crates/shortcut" }

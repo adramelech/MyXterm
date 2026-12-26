@@ -55,7 +55,9 @@ impl Workspace {
         let first = self.strip_range(MAIN_STRIP).end;
         let mut bad = Vec::new();
         for e in entries {
-            if !self.is_open(&e.id) && self.files_tab_at_end(e, cx).is_err() {
+            if !self.is_open(&e.id)
+                && (connect::team_settled(e).is_err() || self.files_tab_at_end(e, cx).is_err())
+            {
                 bad.push(e.name.clone());
             }
         }

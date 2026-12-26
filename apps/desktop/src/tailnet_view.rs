@@ -152,12 +152,12 @@ impl Source for Tailnet {
                     dot: Some((col, d.online)),
                     env: saved.environment.clone(),
                     cells: vec![
-                        Cell::name(0.26, d.name.clone()),
+                        Cell::name(0.28, d.name.clone()),
                         // What a session gets.
-                        Cell::name(0.2, d.address.clone()),
-                        Cell::new(0.11, d.os.clone()),
-                        Cell::new(0.18, state),
-                        Cell::new(0.25, last.clone()),
+                        Cell::name(0.28, d.address.clone()),
+                        Cell::new(0.09, d.os.clone()),
+                        Cell::new(0.14, state),
+                        Cell::new(0.21, last.clone()),
                     ],
                     whole: {
                         let ip = d.ip.to_string();

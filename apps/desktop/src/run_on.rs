@@ -116,6 +116,7 @@ fn resolve_inner(
         return Err(Exclusion::SystemEngine);
     }
     connect::asks_each_time(e).map_err(Exclusion::NeedsSignIn)?;
+    connect::team_settled(e).map_err(Exclusion::Invalid)?;
     let mut target = connect::from_entry(e).map_err(Exclusion::Invalid)?;
     if target.user.is_none() {
         target.user = cred.and_then(|c| c.username.clone());

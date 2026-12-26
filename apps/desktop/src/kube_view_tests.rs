@@ -149,6 +149,40 @@ impl Channels for Fake {
     }
 }
 
+/// A connection before the sign-in.
+#[cfg(unix)]
+struct NotYet;
+
+#[cfg(unix)]
+impl Channels for NotYet {
+    fn is_ready(&self) -> bool {
+        false
+    }
+    fn ready(&self) -> BoxFuture<'_, Result<(), String>> {
+        Box::pin(std::future::pending())
+    }
+    fn open_sftp(&self) -> BoxFuture<'_, Result<Box<dyn SftpIo>, OpenError>> {
+        panic!("not signed in")
+    }
+    fn exec(
+        &self,
+        _: Vec<String>,
+        _: Vec<u8>,
+        _: usize,
+    ) -> BoxFuture<'_, Result<CommandOutput, String>> {
+        panic!("not signed in")
+    }
+    fn closed(&self) -> BoxFuture<'static, String> {
+        Box::pin(std::future::pending())
+    }
+    fn open_exec(&self, _: String) -> BoxFuture<'_, Result<Box<dyn SftpIo>, String>> {
+        panic!("not signed in")
+    }
+    fn server_software(&self) -> Option<String> {
+        None
+    }
+}
+
 /// A tab of a new session "web-1" in front, the sheet open over it.
 fn start(
     ws: &Entity<Workspace>,
@@ -220,6 +254,73 @@ fn the_longest_names_still_fit_into_a_command_the_connection_sends() {
         let n = place.remote(what).len();
         assert!(n <= myxterm_ssh::MAX_COMMAND, "{n} bytes");
     }
+}
+
+/// BUG-276, seen by hand in 1.0.0-rc.15: after the search was closed, what was typed went into the shell behind the
+/// sheet, and Escape no longer closed the sheet.
+#[test]
+fn what_is_typed_stays_in_the_sheet() {
+    in_profile(&format!("{CHILD}keyboard_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by what_is_typed_stays_in_the_sheet"]
+fn keyboard_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    let tabs = ["web-1", "web-2"].map(|session| {
+        ws.update_in(cx, |ws, window, cx| {
+            let key = live_tab_in(ws, session, None, None, cx);
+            ws.containers_fake = Some(Arc::new(Fake::default()) as Arc<dyn Channels>);
+            ws.activate(ws.tab_index(key).expect("tab"), window, cx);
+            key
+        })
+    });
+    ws.update_in(cx, |ws, window, cx| ws.open_kube(window, cx));
+    cx.run_until_parked();
+    let v = sheet(&ws, cx).expect("open");
+    let held = |what: &str, cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        let held = cx.update(|w, app| v.focus_handle(app).contains_focused(w, app));
+        assert!(held, "{what}");
+    };
+    held("opened", cx);
+    // Neither the search nor the keys for the next tab and pane work over it.
+    ws.update_in(cx, |ws, window, cx| {
+        ws.open_palette(window, cx);
+        assert!(ws.palette.is_none());
+        window.dispatch_action(Box::new(super::super::NextTab), cx);
+        ws.focus_pane(1, window, cx);
+    });
+    held("the search and the keys", cx);
+    ws.update_in(cx, |ws, window, _| {
+        assert_eq!(ws.tabs[ws.active_in(window)].key(), tabs[1]);
+    });
+    // Another tab comes to the front by itself.
+    ws.update_in(cx, |ws, window, cx| {
+        ws.activate(ws.tab_index(tabs[0]).expect("tab"), window, cx)
+    });
+    held("another tab", cx);
+    // Escape reaches the sheet, and then the tab in front has the keyboard, not the one from before.
+    keys("escape", cx);
+    if sheet(&ws, cx).is_some() {
+        keys("escape", cx);
+    }
+    assert!(sheet(&ws, cx).is_none());
+    ws.update_in(cx, |ws, window, cx| {
+        let i = ws.active_in(window);
+        assert_eq!(ws.tabs[i].key(), tabs[0]);
+        let Tab::Terminal(t) = &ws.tabs[i] else {
+            panic!("a terminal")
+        };
+        assert!(t.pane().view.focus_handle(cx).is_focused(window));
+        // The same over the session editor.
+        ws.open_editor(None, Vec::new(), window, cx);
+        ws.open_palette(window, cx);
+        assert!(ws.palette.is_none() && ws.editor.is_some());
+        ws.close_editor(window, cx);
+        ws.open_palette(window, cx);
+        assert!(ws.palette.is_some());
+    });
 }
 
 #[test]
@@ -356,6 +457,9 @@ fn delete_child(cx: &mut TestAppContext) {
     assert_eq!(host.asked(), [""; 0]);
     wait(cx);
     keys("tab enter", cx);
+    // One more of the same burst: it opens no shell in the pod under the question.
+    keys("enter", cx);
+    assert!(sheet(&ws, cx).is_some_and(|s| s == v), "still the list");
     assert_eq!(host.asked(), [""; 0], "Cancel");
     // Another pod has the name: said, and the button does nothing.
     *host.replaced.lock().unwrap() = true;
@@ -551,7 +655,7 @@ fn prod_child(cx: &mut TestAppContext) {
         assert!(is_prod(ws, i, cx) && !is_prod(ws, j, cx));
         assert_eq!(
             ws.tab_title(&ws.tabs[i], cx),
-            "a \u{203a} shop-prod \u{203a} apps/web-1 \u{203a} app"
+            "web-1 \u{203a} app \u{203a} apps \u{203a} shop-prod \u{203a} a"
         );
         ws.rebind_open(cx);
         assert!(is_prod(ws, i, cx), "the session says lab, the cluster PROD");
@@ -566,6 +670,108 @@ fn prod_child(cx: &mut TestAppContext) {
 }
 
 /// REG-267: this computer's own kubectl; another pod of the same name gets no tab. A made-up `kubectl`.
+#[cfg(unix)]
+#[test]
+#[cfg_attr(
+    feature = "mac-app-store",
+    ignore = "that edition starts no program of this computer"
+)]
+fn bug_280_this_computer_is_not_asked_instead_of_the_host_in_front() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let dir = tempfile::tempdir().expect("dir");
+    let f = dir.path().join("kubectl");
+    let body = format!(
+        "#!/bin/sh\ntouch '{}'\ncase \"$*\" in *get-contexts*) echo of-this-computer;; *) exit 1;; esac\n",
+        dir.path().join("ran").display()
+    );
+    std::fs::write(&f, body).expect("write");
+    std::fs::set_permissions(&f, std::fs::Permissions::from_mode(0o755)).expect("mode");
+    in_profile_with(
+        &format!("{CHILD}nobody_child"),
+        &[("MYX_TEST_KUBECTL", dir.path().to_str().expect("text"))],
+    );
+}
+
+/// An SSH tab of the system's `ssh`, and one whose connection ended.
+#[cfg(unix)]
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by bug_280_this_computer_is_not_asked_instead_of_the_host_in_front"]
+fn nobody_child(cx: &mut TestAppContext) {
+    let dir = std::path::PathBuf::from(std::env::var_os("MYX_TEST_KUBECTL").expect("set"));
+    let ran = || dir.join("ran").exists();
+    cx.executor().allow_parking();
+    let (ws, cx) = open(cx, 0);
+    for (session, own_engine, words) in [
+        ("web-1", false, "own SSH engine"),
+        ("web-2", true, "sign-in"),
+    ] {
+        ws.update_in(cx, |ws, window, cx| {
+            let key = live_tab_in(ws, session, Some("prod"), None, cx);
+            ws.containers_fake = own_engine.then(|| Arc::new(NotYet) as Arc<dyn Channels>);
+            ws.activate(ws.tab_index(key).expect("tab"), window, cx);
+        });
+        cx.run_until_parked();
+        ws.update_in(cx, |ws, window, cx| ws.open_kube(window, cx));
+        cx.run_until_parked();
+        let v = sheet(&ws, cx).expect("open");
+        // Also when it is asked for again.
+        for _ in 0..2 {
+            v.read_with(cx, |v, cx| {
+                assert!(matches!(v.s.via, Via::Nobody { .. }));
+                let said = v.s.trouble.clone().unwrap_or_default();
+                assert!(said.contains(words), "{said}");
+                assert_eq!(v.s.notes().len(), 1, "and nothing about its contexts");
+                assert_eq!(v.s.whose(cx).0.as_deref(), Some("prod"));
+                assert!(!v.s.whose(cx).1.contains("kubectl"));
+            });
+            assert!(rows(&v, cx).is_empty() && !ran());
+            press("kube-refresh", cx);
+        }
+        assert!(!ran());
+        if own_engine {
+            press("kube-here", cx);
+            for _ in 0..500 {
+                cx.run_until_parked();
+                if !v.read_with(cx, |v, _| v.s.asking) {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            assert_eq!(rows(&v, cx), ["of-this-computer|"]);
+            assert!(ran());
+        }
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        assert!(sheet(&ws, cx).is_none());
+    }
+    // The same with a desktop of another host in front.
+    std::fs::remove_file(dir.join("ran")).expect("it ran before");
+    let entry = myxterm_sessions::Entry {
+        name: "desk".into(),
+        kind: myxterm_sessions::Kind::Rdp,
+        host: "192.0.2.10".into(),
+        environment: Some("prod".into()),
+        ..Default::default()
+    };
+    ws.update_in(cx, |ws, window, cx| {
+        let rdp = cx.new(|cx| crate::rdp_view::RdpView::new(&entry, true, window, cx));
+        let at = ws.push_tab(MAIN_STRIP, Tab::Rdp(rdp));
+        ws.activate(at, window, cx);
+        ws.open_kube(window, cx);
+    });
+    cx.run_until_parked();
+    let v = sheet(&ws, cx).expect("open");
+    v.read_with(cx, |v, cx| {
+        assert!(matches!(v.s.via, Via::Nobody { .. }));
+        let said = v.s.trouble.clone().unwrap_or_default();
+        assert!(said.contains("only the host of an SSH terminal"), "{said}");
+        assert_eq!(v.s.whose(cx).0.as_deref(), Some("prod"));
+        assert!(v.s.whose(cx).1.contains("desk"));
+    });
+    assert!(rows(&v, cx).is_empty() && !ran());
+    assert!(cx.debug_bounds("kube-here").is_some());
+}
+
 #[cfg(unix)]
 #[test]
 #[cfg_attr(

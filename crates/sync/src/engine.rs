@@ -460,7 +460,10 @@ impl Sync {
             computers: computers(st),
             hidden: st.hidden.len(),
             local_kinds: idx.local_kinds,
-            unfit: idx.skipped.len() - idx.local_kinds.min(idx.skipped.len()),
+            unfit: idx
+                .skipped
+                .len()
+                .saturating_sub(idx.local_kinds + idx.teams),
             unsent: st.unsent,
             back: st.undo.last().map(|g| Last {
                 at: g.at,
@@ -867,7 +870,10 @@ impl Joining {
             sends,
             alike: r.alike,
             local_kinds: idx.local_kinds,
-            unfit: idx.skipped.len() - idx.local_kinds.min(idx.skipped.len()),
+            unfit: idx
+                .skipped
+                .len()
+                .saturating_sub(idx.local_kinds + idx.teams),
             rows,
             computers: computers(&st),
             notes: r.notes,

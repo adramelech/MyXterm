@@ -20,6 +20,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod api_tokens;
 #[cfg(unix)]
 pub mod askpass;
 pub mod credentials;

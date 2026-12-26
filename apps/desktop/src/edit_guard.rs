@@ -37,7 +37,7 @@ pub(super) struct EditsGuard {
     armed: bool,
     focus: FocusHandle,
     /// Issue #342 (Fable M-1): the window it was asked in, the only one that draws it (its keyboard is there).
-    win: super::strips::WinId,
+    pub(super) win: super::strips::WinId,
 }
 
 impl EditsGuard {

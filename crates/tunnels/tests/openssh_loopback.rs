@@ -40,6 +40,7 @@ fn real_ssh_accepts_our_arguments_and_a_refused_connection_is_transient() {
         jump: None,
         identity_file: None,
         certificate_file: None,
+        team: false,
     };
     let (tx, rx) = channel();
     let tx = Mutex::new(tx);

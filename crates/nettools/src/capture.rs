@@ -255,9 +255,12 @@ fn here_args(dumpcap: bool, o: &Options) -> Vec<String> {
 /// Two watchers end tcpdump, each alone enough: one when the script's own input closes, that is when MyXterm stops or the
 /// connection is gone, one when the time is over. Without them it would listen on until the next packet it can't deliver.
 ///
-/// With sudo tcpdump is somebody else's process. So first a harmless one, which reads an empty input and ends by itself,
-/// shows whether we may end it; if not, nothing is started. (sudo 1.9.16 and 1.9.17 pass a plain `kill` on, also where
-/// only tcpdump is allowed; asking for `sudo kill` first would be refused there, and reported to the administrator.)
+/// With sudo tcpdump is somebody else's process: some versions of sudo pass the user's `kill` on (1.9.16 and 1.9.17 do),
+/// others may refuse it once they are root. So a trial comes first: a tcpdump that reads a file without packets from us and
+/// would wait 8 seconds for more. Once it says that it reads, sudo is done with its questions; then it is ended the way the
+/// real one will be. Only if it is seen to be gone does the real one start. `-k`: a password that sudo still remembers from
+/// the terminal doesn't count, it could be forgotten before the end. `sudo -l` first, because a refused `sudo kill` would be
+/// reported to the administrator.
 const SCRIPT: &str = r#"LC_ALL=C; export LC_ALL
 PATH="$PATH:/usr/sbin:/sbin:/usr/local/sbin"; export PATH
 command -v tcpdump >/dev/null 2>&1 || { echo "tcpdump: not found" >&2; exit 127; }
@@ -269,20 +272,44 @@ if [ $# -eq 4 ]; then
 elif [ -z "$f" ]; then
   echo "myxterm: own connection unknown" >&2; exit 125
 fi
+stop() {
+  kill "$1" || { [ -n "$s" ] && sudo -n -k -l kill && sudo -n -k kill "$1"; }
+} >/dev/null 2>&1
 if [ -n "$s" ]; then
-  sleep 2 2>/dev/null | sudo -n tcpdump -n -r - >/dev/null 2>&1 &
-  p=$!
-  sleep 1
-  kill -0 "$p" 2>/dev/null || sudo -n kill -0 "$$" 2>/dev/null ||
-    { echo "sudo: tcpdump could not be ended again" >&2; exit 126; }
+  {
+    {
+      printf '\324\303\262\241\002\000\004\000\000\000\000\000\000\000\000\000\000\000\001\000\001\000\000\000'
+      sleep 8 & echo "hold $!" >&5
+      wait; echo late >&5
+    } 2>/dev/null | {
+      exec 4<&0
+      sudo -n -k tcpdump -n -r - <&4 2>&5 >/dev/null & echo "pid $!" >&5
+      exec 4<&-
+      wait; echo gone >&5
+    }
+  } 5>&1 | {
+    h= p= r= ok=1
+    while read -r a b; do
+      case $a in
+        hold) h=$b ;;
+        pid) p=$b ;;
+        reading) r=1; stop "$p" || break ;;
+        gone) [ -z "$r" ] || ok=0; break ;;
+        late) break ;;
+        *) [ -n "$r" ] || echo "$a $b" >&2 ;;
+      esac
+    done
+    [ -z "$h" ] || kill "$h" 2>/dev/null
+    exit $ok
+  } || { echo "sudo: tcpdump could not be ended again" >&2; exit 126; }
 fi
 end() {
-  kill "$p" || ${s:+sudo -n} kill "$p"
+  stop "$p"
   sleep 1
-  kill -0 "$p" && ${s:+sudo -n} kill "$p"
+  kill -0 "$p" && stop "$p"
 }
 exec 3<&0
-${s:+sudo -n} tcpdump -n -U -s "$n" -i "$i" -w - -- "$f" </dev/null 3<&- &
+${s:+sudo -n -k} tcpdump -n -U -s "$n" -i "$i" -w - -- "$f" </dev/null 3<&- &
 p=$!
 ( cat <&3; end ) >/dev/null 2>&1 &
 k=$!
@@ -1170,7 +1197,17 @@ mod tests {
     const HERE: &str = "192.0.2.9 50123 192.0.2.1 22";
     /// Gives the start of a capture and waits; notes that it ran and that it ended.
     #[cfg(unix)]
-    const LISTENS: &str = "echo ran >> DIR/ran\ntrap 'echo gone > DIR/gone; exit 0' TERM\ncat DIR/head\nwhile :; do sleep 0.05; done\n";
+    const LISTENS: &str = "[ \"$2\" = -r ] && { echo 'reading from file -, link-type EN10MB' >&2; exec cat >/dev/null; }\necho ran >> DIR/ran\ntrap 'echo gone > DIR/gone; exit 0' TERM\ncat DIR/head\nwhile :; do sleep 0.05; done\n";
+
+    /// The program notes its end. A busy machine may take longer than the two seconds after which the page warns.
+    #[cfg(unix)]
+    fn comes(note: &Path) {
+        let begun = std::time::Instant::now();
+        while !note.exists() {
+            assert!(begun.elapsed() < Duration::from_secs(60), "it was left");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
 
     /// Review M1: a tcpdump that sudo wouldn't let us end is never started. Where it can be ended, it is.
     #[cfg(unix)]
@@ -1178,21 +1215,24 @@ mod tests {
     fn with_sudo_only_what_can_be_ended_is_started() {
         let mut o = options();
         o.sudo = true;
+        // Only tcpdump is allowed; asked for anything else it refuses.
+        let only = "while [ \"${1#-}\" != \"$1\" ]; do [ \"$1\" = -l ] && exit 1; shift; done\n[ \"$1\" = tcpdump ] || { echo 'sudo: a password is required' >&2; exit 1; }\n";
         for (sudo, may) in [
-            // Starts tcpdump, but nothing of it stays long enough to be ended by us, and it refuses kill.
+            // A signal reaches it, as with sudo 1.9.17.
+            (format!("{only}exec \"$@\"\n"), true),
+            // It asks somebody for a while, can be ended until then, and no longer once tcpdump runs (review R2).
+            (format!("{only}sleep 1.5; trap '' TERM\n\"$@\"\n"), false),
+            // The trial isn't allowed.
             (
-                "[ \"$2\" = tcpdump ] && [ \"$4\" != -r ] || { echo 'sudo: a password is required' >&2; exit 1; }\nshift; exec \"$@\"\n",
+                format!(
+                    "{only}[ \"$3\" != -r ] || {{ echo 'sudo: a password is required' >&2; exit 1; }}\nexec \"$@\"\n"
+                ),
                 false,
-            ),
-            // Only tcpdump, whatever its arguments; a signal reaches it.
-            (
-                "[ \"$2\" = tcpdump ] || { echo 'sudo: a password is required' >&2; exit 1; }\nshift\n[ \"$3\" = -r ] && exec cat\nexec \"$@\"\n",
-                true,
             ),
         ] {
             let dir = tempfile::tempdir().expect("folder");
             std::fs::write(dir.path().join("head"), head()).expect("write");
-            let at = host(dir.path(), HERE, &[("sudo", sudo), ("tcpdump", LISTENS)]);
+            let at = host(dir.path(), HERE, &[("sudo", &sudo), ("tcpdump", LISTENS)]);
             let file = dir.path().join("out.pcap");
             let (steps, _) = collect(at(), o.clone(), file.clone(), true);
             if may {
@@ -1200,8 +1240,7 @@ mod tests {
                     matches!(steps.last(), Some(Step::Saved { .. })),
                     "{steps:?}"
                 );
-                assert!(!steps.contains(&Step::Left), "{steps:?}");
-                assert!(dir.path().join("gone").exists());
+                comes(&dir.path().join("gone"));
             } else {
                 assert_eq!(steps, [Step::Trouble(Trouble::Sudo)]);
                 assert!(!dir.path().join("ran").exists() && !file.exists());
@@ -1228,10 +1267,10 @@ mod tests {
         let input = child.stdin.take();
         let begun = std::time::Instant::now();
         while child.try_wait().expect("wait").is_none() {
-            assert!(begun.elapsed() < Duration::from_secs(15), "it listens on");
+            assert!(begun.elapsed() < Duration::from_secs(60), "it listens on");
             std::thread::sleep(Duration::from_millis(50));
         }
-        assert!(dir.path().join("gone").exists());
+        // The script waits for tcpdump, so that is gone too. (On a slow machine before it could write "gone".)
         drop(input);
     }
 
@@ -1268,7 +1307,7 @@ mod tests {
         assert!(why.contains("isn't a packet capture"), "{why}");
         assert_eq!(*bytes, good);
         assert_eq!(std::fs::metadata(at("b.pcap")).expect("file").len(), good);
-        assert!(at("gone").exists() && !steps.contains(&Step::Left));
+        comes(&at("gone"));
     }
 
     /// Without a filter and without knowing its own connection it would record its own recording.

@@ -7,6 +7,7 @@
 //! says: its tabs are PROD, and a pod's name is typed before it is deleted.
 
 use super::list_sheet::{Cell, Line, ListSheet, Press, Question, Source, beside};
+use super::workspaces_view::ColdTab;
 use super::*;
 use futures::FutureExt as _;
 use futures::future::BoxFuture;
@@ -32,6 +33,14 @@ enum Via {
         link: Arc<dyn Channels>,
         view: Entity<TerminalView>,
         name: String,
+    },
+    /// The tab in front is on another host that can't be asked, and why. This computer's kubectl may know other
+    /// clusters, so it is asked only when the user says so (BUG-280).
+    Nobody {
+        /// The terminal, or the environment of another kind of tab.
+        of: Result<Entity<TerminalView>, Option<String>>,
+        name: String,
+        why: &'static str,
     },
     Here,
 }
@@ -251,6 +260,10 @@ impl Kube {
                 }
                 .boxed()
             }
+            Via::Nobody { why, .. } => {
+                let why = (*why).to_owned();
+                async move { Err((why, false)) }.boxed()
+            }
             Via::Here => async move {
                 let no = |t: Trouble| (words(&t, true), t.leaves_open());
                 beside(move || ask_here(&ask).and_then(|s| read(&s).map_err(no)))
@@ -258,6 +271,17 @@ impl Kube {
                     .unwrap_or_else(|| Err(no(Trouble::NotUnderstood)))
             }
             .boxed(),
+        }
+    }
+
+    /// The environment of the host in front.
+    fn host_env(&self, cx: &App) -> Option<String> {
+        match &self.via {
+            Via::Host { view, .. } | Via::Nobody { of: Ok(view), .. } => {
+                (view.read(cx).link().prod()).then(|| "prod".to_owned())
+            }
+            Via::Nobody { of: Err(env), .. } => env.clone(),
+            Via::Here => None,
         }
     }
 
@@ -301,7 +325,8 @@ fn full(p: &Pod) -> String {
     format!("{}/{}", p.namespace.as_str(), p.name.as_str())
 }
 
-fn state_of(p: &Pod, c: &kube::Part) -> String {
+/// The state, and how often it was restarted.
+fn state_of(p: &Pod, c: &kube::Part) -> (String, String) {
     let state = match (p.is_leaving(), c.state.as_str()) {
         (true, _) | (_, "") => p.status.clone(),
         (_, s) => s.to_owned(),
@@ -311,15 +336,16 @@ fn state_of(p: &Pod, c: &kube::Part) -> String {
     if not_ready {
         v.push(tr!(ctx = "a container of a pod", "not ready").into());
     }
-    if c.restarts > 0 {
-        v.push(trn!(
+    let restarts = match c.restarts {
+        0 => String::new(),
+        n => trn!(
             ctx = "a container of a pod",
-            n = c.restarts as usize,
+            n = n as usize,
             one = "{n} restart",
             other = "{n} restarts"
-        ));
-    }
-    v.join(" \u{b7} ")
+        ),
+    };
+    (v.join(" \u{b7} "), restarts)
 }
 
 /// Whether the pod with this UID is still there.
@@ -457,7 +483,7 @@ impl Source for Kube {
                 .collect(),
             Page::Pods => (self.parts())
                 .map(|(p, c)| {
-                    let state = state_of(p, c);
+                    let (state, restarts) = state_of(p, c);
                     let age = p.since.map_or(String::new(), |s| kube::age(s, self.now));
                     let done = c.state == "Completed";
                     let col = match () {
@@ -475,14 +501,24 @@ impl Source for Kube {
                         env: None,
                         cells: vec![
                             Cell::name(0.42, full(p)),
-                            Cell::name(0.18, c.name.as_str()),
-                            Cell::new(0.22, state.clone()),
-                            Cell::new(0.12, p.node.clone()),
+                            Cell::name(0.16, c.name.as_str()),
+                            Cell {
+                                end: match restarts.is_empty() {
+                                    true => String::new(),
+                                    false => format!("\u{b7} {restarts}"),
+                                },
+                                ..Cell::new(0.25, state.clone())
+                            },
+                            Cell::new(0.11, p.node.clone()),
                             Cell::new(0.06, age.clone()),
                         ],
                         whole: [
                             format!("{} \u{203a} {}", full(p), c.name.as_str()),
-                            state,
+                            [state, restarts]
+                                .into_iter()
+                                .filter(|t| !t.is_empty())
+                                .collect::<Vec<_>>()
+                                .join(" \u{b7} "),
                             p.node.clone(),
                             after,
                             age,
@@ -500,12 +536,10 @@ impl Source for Kube {
     fn whose(&self, cx: &App) -> (Option<String>, String) {
         let through = match &self.via {
             Via::Host { name, .. } => tr!("through kubectl on {host}", host = name),
+            Via::Nobody { name, .. } => name.clone(),
             Via::Here => tr!("through kubectl on this computer").to_owned(),
         };
-        let host_env = match &self.via {
-            Via::Host { view, .. } if view.read(cx).link().prod() => Some("prod".to_owned()),
-            _ => None,
-        };
+        let host_env = self.host_env(cx);
         match &self.cluster {
             None => (host_env, through),
             Some(c) => {
@@ -580,8 +614,8 @@ impl Source for Kube {
         let mut v = Vec::new();
         match self.page {
             Page::Clusters => match (&self.via, &self.host) {
-                (Via::Host { .. }, _) if !self.here => {}
-                (Via::Host { .. }, _) => v.push(ghost(
+                (Via::Host { .. } | Via::Nobody { .. }, _) if !self.here => {}
+                (Via::Host { .. } | Via::Nobody { .. }, _) => v.push(ghost(
                     "kube-here",
                     tr!("Use kubectl on this computer").to_owned(),
                 )),
@@ -723,11 +757,7 @@ impl Source for Kube {
         let Act::Delete(act) = act else {
             return false;
         };
-        let host = match &self.via {
-            Via::Host { view, .. } => view.read(cx).link().prod(),
-            Via::Here => false,
-        };
-        host || self.is_prod(&act.cluster)
+        myxterm_sessions::is_prod_tag(self.host_env(cx).as_deref()) || self.is_prod(&act.cluster)
     }
 
     fn go(v: &mut View, act: Act, cx: &mut Context<View>) {
@@ -842,10 +872,16 @@ fn ask_unmark(v: &mut View, c: Cluster, window: &mut Window, cx: &mut Context<Vi
             "Take the PROD mark off \u{201c}{name}\u{201d}?",
             name = c.as_str()
         ),
-        text: vec![tr!(
-            "{name} will no longer count as production: its pods are deleted without typing a name, and new tabs aren't PROD. Tabs that are open stay PROD.",
-            name = c.as_str()
-        )],
+        text: vec![
+            tr!(
+                "{name} will no longer count as production: its pods are deleted without typing a name, and new tabs aren't PROD. Tabs that are open stay PROD.",
+                name = c.as_str()
+            ),
+            tr!(
+                "The mark belongs to the name: every cluster with this name loses it, on whichever host you see it."
+            )
+            .into(),
+        ],
         go: tr!(button, "Take the mark off").into(),
         name: String::new(),
         act: Act::Unmark(c),
@@ -927,33 +963,64 @@ fn now() -> i64 {
 }
 
 impl Workspace {
-    /// Through the host of the tab in front when that is an SSH tab that can be asked, else through this computer's
-    /// own kubectl. Neither chooses a cluster: the contexts are shown first.
+    /// Through the host of the tab in front, else through this computer's own kubectl. A tab of another host that can't be
+    /// asked is no reason to ask this computer: the sheet says why, and the user chooses. Neither chooses a cluster: the
+    /// contexts are shown first.
     pub(super) fn open_kube(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let pane = match self.tabs.get(self.active_in(window)) {
-            Some(Tab::Terminal(t)) => Some(t.pane()),
-            _ => None,
-        };
-        let host = pane.and_then(|p| {
-            let link = self.containers_link(p)?;
-            let view = p.view.clone();
-            let Identity::Ssh(t) = view.read(cx).identity() else {
-                return None;
-            };
-            let name = t.label();
-            tmux_view::unavailable(p, Some(&*link), "", cx)
-                .is_none()
-                .then_some((link, view, name))
-        });
-        let here = self.kubectl_here;
-        let via = match host.clone() {
-            Some((link, view, name)) => Via::Host { link, view, name },
-            None if here => Via::Here,
-            None => {
-                self.banner = Some(crate::edition::pods_on_a_host().into());
-                return cx.notify();
+        let not_ssh = tr!("Of other computers, only the host of an SSH terminal can be asked.");
+        let (via, host) = match self.tabs.get(self.active_in(window)) {
+            Some(Tab::Terminal(t)) => {
+                let p = t.pane();
+                let view = p.view.clone();
+                let name = match view.read(cx).identity() {
+                    Identity::Local { .. } | Identity::Pod { .. } => None,
+                    Identity::Ssh(t) => Some(t.label()),
+                    other => Some(other.default_title()),
+                };
+                let link = self.containers_link(p);
+                let why = tmux_view::unavailable(p, link.as_deref(), not_ssh, cx);
+                match (name, link, why) {
+                    (None, ..) => (Via::Here, None),
+                    (Some(name), Some(link), None) => {
+                        let host = Some((link.clone(), view.clone(), name.clone()));
+                        (Via::Host { link, view, name }, host)
+                    }
+                    (Some(name), _, why) => {
+                        let why = why.unwrap_or(not_ssh);
+                        (
+                            Via::Nobody {
+                                of: Ok(view),
+                                name,
+                                why,
+                            },
+                            None,
+                        )
+                    }
+                }
             }
+            // Files, a desktop, a page or a saved tab of another host.
+            Some(
+                t @ (Tab::Commander(_)
+                | Tab::Preview(_)
+                | Tab::Rdp(_)
+                | Tab::Vnc(_)
+                | Tab::Web(_)
+                | Tab::Cold(ColdTab {
+                    local_only: false, ..
+                })),
+            ) => {
+                let of = Err(self.tab_env(t, cx));
+                let name = self.tab_title(t, cx);
+                let why = not_ssh;
+                (Via::Nobody { of, name, why }, None)
+            }
+            _ => (Via::Here, None),
         };
+        let here = self.kubectl_here;
+        if !here && matches!(via, Via::Here) {
+            self.banner = Some(crate::edition::pods_on_a_host().into());
+            return cx.notify();
+        }
         let s = Kube {
             via,
             here,

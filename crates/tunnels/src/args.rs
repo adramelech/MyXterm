@@ -96,6 +96,25 @@ fn forward_spec(t: &Tunnel) -> Option<(&'static str, String)> {
     }
 }
 
+/// For a carrier whose host a team has chosen (TEAM-001). The config's forwards can't be cleared here without the
+/// tunnel's own: [`crate::config_check`] looks for them before ssh starts.
+const TEAM_OPTIONS: &[&str] = &[
+    "ForwardAgent=no",
+    "ForwardX11=no",
+    "GSSAPIDelegateCredentials=no",
+    "Tunnel=no",
+];
+
+/// What of a tunnel [`crate::config_check`] accepts in ssh's answer: its own forward, nothing else.
+pub(crate) fn allowed(t: &Tunnel) -> crate::config_check::Allowed {
+    crate::config_check::Allowed {
+        forwards: forward_spec(t)
+            .map(|(flag, spec)| vec![flag.to_string(), spec])
+            .unwrap_or_default(),
+        ..Default::default()
+    }
+}
+
 /// Full `ssh` argument vector for a validated tunnel over `via` (the program is [`crate::RunOptions::ssh_program`]).
 /// No shell is involved: every element is one argv entry, and `--` ends the options before the destination.
 pub fn ssh_args(
@@ -160,6 +179,10 @@ pub(crate) fn build(
     if let Some(c) = &via.certificate_file {
         args.extend(["-o".to_string(), crate::certificate_option(c)?]);
     }
+    let team: &[&str] = if via.team { TEAM_OPTIONS } else { &[] };
+    for o in team {
+        args.extend(["-o".to_string(), (*o).to_string()]);
+    }
     if let Some((flag, spec)) = forward_spec(t) {
         args.extend([flag.to_string(), spec]);
     }
@@ -216,6 +239,7 @@ mod tests {
             jump: Some("j1@a.example, j2@b.example:2206".into()),
             identity_file: Some("/Users/me/My Keys/id_ed25519".into()),
             certificate_file: None,
+            team: false,
         };
         let a = ssh_args(&t, &v, None).expect("valid");
         assert_eq!(a[0], "-N");
@@ -245,6 +269,26 @@ mod tests {
         assert!(!a.iter().any(|x| x.contains("Control")));
         // Everything after `--` is the destination only.
         assert_eq!(a.iter().filter(|x| *x == "--").count(), 1);
+    }
+
+    /// REG-296, review R2 N1: a tunnel through a team's session hands the host nothing of the ssh config.
+    #[test]
+    fn a_teams_carrier_gets_the_switches_by_name() {
+        let t = local("a", 8080);
+        let team = SshVia {
+            team: true,
+            ..via("ops@db1")
+        };
+        let a = ssh_args(&t, &team, None).unwrap();
+        let own = ssh_args(&t, &via("ops@db1"), None).unwrap();
+        for o in TEAM_OPTIONS {
+            assert!(has_opt(&a, o), "{o}");
+            assert!(!has_opt(&own, o), "{o}");
+        }
+        // It would clear the tunnel's own forward too.
+        assert!(!a.iter().any(|x| x.contains("ClearAllForwardings")));
+        assert_eq!(allowed(&t).forwards, ["-L", "127.0.0.1:8080:10.0.0.5:80"]);
+        assert!(a.windows(2).any(|w| w == allowed(&t).forwards));
     }
 
     #[test]

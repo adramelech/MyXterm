@@ -40,6 +40,8 @@ pub(crate) enum Exclusion {
     /// A pane's session asks who signs in on every connect (issue #465): a card in a background tab would only hold a
     /// place in the queue.
     Asks,
+    /// A pane's session came new from a team folder, or the team has moved it (TEAM-001): a person decides first.
+    Team,
     /// A pane is an unsaved destination: nothing ever classified it (R1 M9).
     Unsaved,
     /// A remote desktop that opens in another application (the system RDP/VNC client): a background queue never
@@ -63,6 +65,12 @@ impl Exclusion {
                 n = n,
                 one = "{n} with a startup command",
                 other = "{n} with startup commands"
+            ),
+            Exclusion::Team => trn!(
+                ctx = "restore bar",
+                n = n,
+                one = "{n} with a question from your team",
+                other = "{n} with a question from your team"
             ),
             Exclusion::Asks => trn!(
                 ctx = "restore bar",
@@ -94,6 +102,8 @@ pub(crate) struct PaneFacts {
     pub startup_command: bool,
     /// Its session asks who signs in on every connect.
     pub asks: bool,
+    /// Its session has a question of a team folder open.
+    pub team: bool,
     pub unsaved: bool,
     /// Opening it may start the system RDP/VNC client.
     pub system_client: bool,
@@ -107,6 +117,8 @@ pub(crate) fn exclusion(panes: &[PaneFacts]) -> Option<Exclusion> {
         Some(Exclusion::Prod)
     } else if panes.iter().any(|p| p.startup_command) {
         Some(Exclusion::StartupCommand)
+    } else if panes.iter().any(|p| p.team) {
+        Some(Exclusion::Team)
     } else if panes.iter().any(|p| p.asks) {
         Some(Exclusion::Asks)
     } else if panes.iter().any(|p| p.unsaved) {
@@ -759,6 +771,7 @@ mod tests {
             unsaved,
             missing,
             system_client: false,
+            team: false,
         }
     }
 

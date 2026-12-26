@@ -1825,6 +1825,9 @@ impl Workspace {
             Some(from) => format!("{tip}  ·  {}", sync_run::new_from(from)),
             None => tip,
         };
+        // TEAM-001: a session of a team that has a question open.
+        let team =
+            (self.entry_by_id(&id).filter(|_| new.is_none())).and_then(|e| self.team_mark(e));
         let tip = match self.last.row(&id) {
             Some(last) => format!("{tip}  ·  {last}"),
             None => tip,
@@ -1972,6 +1975,7 @@ impl Workspace {
                 d.child(icon(glyph, 14.0, colour))
             })
             .children(new.filter(|_| !renaming).map(|f| sync_run::new_mark(&f)))
+            .children(team.filter(|_| !renaming))
             // B-M1: the protocol of a session whose own icon replaced its type's glyph, before the marker column.
             .when_some(mark.filter(|_| !renaming), |d, mark| {
                 d.child(crate::session_icons::protocol_tag(mark))
@@ -2164,9 +2168,14 @@ impl Workspace {
         let Some(item) = self.tree.undo.pop() else {
             return;
         };
+        let tops = self.teams_tops();
+        let Some(store) = self.store.as_mut() else {
+            return;
+        };
         match store.undo(item.undo) {
             Ok(()) => {
                 let rev = store.revision();
+                self.teams_undone(&tops);
                 // The state now equals the one right after the previous operation.
                 if let Some(prev) = self.tree.undo.last_mut() {
                     prev.after = rev;
@@ -2455,6 +2464,7 @@ impl Workspace {
                 match self.tree_apply(op, done, cx) {
                     Ok(_) => {
                         self.folder_renamed(&path, &name);
+                        self.teams_folder_renamed(&path, &name);
                         self.end_edit(from_blur, window, cx);
                     }
                     Err(why) => fail(self, why, window, cx),

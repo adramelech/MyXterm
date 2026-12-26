@@ -316,7 +316,7 @@ fn reason_text(r: &Reason) -> String {
     }
 }
 
-fn add_text(a: &Add) -> String {
+pub(super) fn add_text(a: &Add) -> String {
     match a {
         Add::Credential => tr!(ctx = "sync: this computer adds", "a saved password or key").into(),
         Add::ProxyCredential => {

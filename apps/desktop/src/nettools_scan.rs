@@ -20,6 +20,8 @@ use std::net::{IpAddr, Ipv4Addr};
 
 /// Rows drawn; the CSV file has all of them.
 const MAX_SHOWN: usize = 250;
+/// Of the address, the first column of the list.
+const ADDRESS_W: f32 = 116.0;
 
 /// How a found port is opened.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -518,11 +520,11 @@ impl ScanView {
     }
 
     fn row(&self, f: &Found, cx: &mut Context<Self>) -> gpui::Div {
+        // The address keeps its width, the name takes what is free: the same columns in every row.
         let cell = |w: f32, text: String, col: u32| {
             div()
-                .w(px(w))
-                .max_w_full()
-                .flex_none()
+                .flex_basis(px(w))
+                .min_w_0()
                 .truncate()
                 .text_color(c(col))
                 .child(text)
@@ -576,23 +578,34 @@ impl ScanView {
             }
         }
         let quiet = f.seen == Seen::Arp && f.open.is_empty() && !f.own;
-        div()
+        let first = div()
             .flex()
-            .flex_wrap()
             .items_center()
-            .gap_x_3()
+            .gap_3()
             .min_h(px(22.0))
-            .child(cell(116.0, f.ip.to_string(), color::TEXT))
-            .child(cell(190.0, name, color::TEXT))
+            .child(
+                cell(ADDRESS_W, f.ip.to_string(), color::TEXT)
+                    .w(px(ADDRESS_W))
+                    .flex_none(),
+            )
+            .child(cell(190.0, name, color::TEXT).flex_grow(1.0))
             .child(cell(
                 250.0,
                 f.mac.map(mac_words).unwrap_or_default(),
                 color::TEXT_SECONDARY,
-            ))
-            .child(ports)
+            ));
+        // Under the name, whether they are many or few.
+        let second = || div().pl(px(ADDRESS_W + 12.0)).max_w_full();
+        div()
+            .flex()
+            .flex_col()
+            .child(first)
+            .when(!f.open.is_empty(), |d| {
+                d.child(second().debug_selector(|| "scan-ports".into()).child(ports))
+            })
             .when(quiet, |d| {
                 d.child(
-                    div()
+                    second()
                         .text_color(c(color::TEXT_TERTIARY))
                         .child(tr!("quiet; was in this network a short while ago")),
                 )

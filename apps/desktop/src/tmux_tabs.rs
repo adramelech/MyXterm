@@ -51,6 +51,8 @@ pub(super) struct Group {
     /// Where the user asked for a window or pane, which takes the keyboard when it is there.
     from: Option<Asked>,
     wanted: Option<u32>,
+    /// The pane the user has ended here.
+    ending: Option<u32>,
     /// The tab of an ended window, for the next window that opens.
     again: Option<u64>,
     /// The room and the cell size of the tab drawn last.
@@ -71,6 +73,21 @@ struct Asked {
 }
 
 impl Group {
+    /// Whether the connection shows the session these tabs are for: the one they had, or the one that was asked for.
+    fn is_ours(&self, m: &Model) -> bool {
+        let command = self.target.options.remote_command.as_deref();
+        match (&self.known, command.and_then(myxterm_tmux::target_of)) {
+            // A new server counts its sessions anew, and on the old one a session may have ended and another been made
+            // with its name, which is what a tab opened by name asks for.
+            (Some((id, name)), _) => {
+                *name == m.name || (*id == m.session && self.server == m.server)
+            }
+            (None, Some(myxterm_tmux::Target::Name(name))) => myxterm_tmux::shown(&name) == m.name,
+            (None, Some(myxterm_tmux::Target::Id(id))) => id == m.session,
+            (None, None) => false,
+        }
+    }
+
     fn over(&self) -> bool {
         self.client.model().end.is_some()
     }
@@ -111,6 +128,44 @@ struct NoPreview;
 impl Render for NoPreview {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         gpui::Empty
+    }
+}
+
+/// Files of a pane, on the way to another one of the same tmux window.
+struct FilesSeat {
+    files: Option<Entity<FilesPanel>>,
+    conn: Option<Entity<FileConn>>,
+    dock: Option<bool>,
+    auto_dock: bool,
+}
+
+/// Which of a tab's terminals (`have`: their panes) is drawn in the place of each pane in `ids`. One that makes the
+/// connection anew has no pane until it is there: it stays where a pane has no terminal, so what it asks or says about
+/// the connection is seen.
+fn seats(ids: &[u32], have: &[Option<u32>]) -> Vec<Option<usize>> {
+    let mut waiting = (0..have.len()).filter(|&i| have[i].is_none());
+    (ids.iter())
+        .map(|id| (have.iter().position(|h| h == &Some(*id))).or_else(|| waiting.next()))
+        .collect()
+}
+
+fn has_files(p: &Pane) -> bool {
+    p.files.is_some() || p.conn.is_some()
+}
+
+impl FilesSeat {
+    fn of(p: Pane) -> Option<Self> {
+        has_files(&p).then_some(FilesSeat {
+            files: p.files,
+            conn: p.conn,
+            dock: p.dock,
+            auto_dock: p.auto_dock,
+        })
+    }
+
+    fn sit(self, p: &mut Pane) {
+        (p.files, p.conn) = (self.files, self.conn);
+        (p.dock, p.auto_dock) = (self.dock, self.auto_dock);
     }
 }
 
@@ -242,6 +297,7 @@ impl Workspace {
             hidden: HashSet::new(),
             from: None,
             wanted: None,
+            ending: None,
             again: None,
             room: None,
             sent: Vec::new(),
@@ -330,6 +386,12 @@ impl Workspace {
             }
         }
         if let Some(end) = &model.end {
+            // It may have come and gone between two looks: a reconnect must still know which session it was.
+            let g = &self.tmux[gi];
+            if model.ready && g.known.is_none() && g.is_ours(&model) {
+                self.tmux[gi].known = Some((model.session, model.name.clone()));
+                self.tmux[gi].server = model.server;
+            }
             // Every pane says it on its own bar. One that waited for this connection has none.
             for i in 0..self.tabs.len() {
                 if self.shows(i, &client).is_some() {
@@ -343,26 +405,21 @@ impl Workspace {
         if !model.ready {
             return;
         }
-        let anew = self.tmux[gi].server != model.server;
-        let other = self.tmux[gi]
-            .known
-            .as_ref()
-            .is_some_and(|(id, name)| match anew {
-                // A new server counts its sessions anew: only the name says whether it is this one.
-                true => *name != model.name,
-                false => *id != model.session,
-            });
-        if other {
+        let g = &self.tmux[gi];
+        let anew = g.server != model.server;
+        if !g.is_ours(&model) {
             // tmux has put us into another session, whose windows would silently take the place of these.
-            client.leave(match anew {
+            client.leave(match anew && g.known.is_some() {
                 true => tr!("tmux was started anew on the host. Choose the session again in “tmux sessions of this host”."),
                 false => tr!("tmux has gone over to another session. Choose one again in “tmux sessions of this host”."),
             });
             return;
         }
+        client.accept();
+        let next = anew || (g.known.as_ref()).is_some_and(|(id, _)| *id != model.session);
         self.tmux[gi].known = Some((model.session, model.name.clone()));
-        if anew {
-            // Another server counts its windows anew: the tabs of the old one stand for nothing there.
+        if next {
+            // Another session, or a server that counts its windows anew: the tabs of the old one stand for nothing there.
             self.tmux[gi].server = model.server;
             self.tmux[gi].hidden.clear();
             for i in 0..self.tabs.len() {
@@ -535,6 +592,8 @@ impl Workspace {
         let focused = t.pane().view.clone();
         let keyboard = self.tmux_has_keyboard(ti, &focused, window, cx);
         let have = pane_ids(t, cx);
+        // Whether the user ended it here: then they know where the keyboard goes.
+        let mine = have[t.focused].is_some() && have[t.focused] == self.tmux[gi].ending;
         // After a reconnect the terminals are there and ended: they go on.
         let ended: Vec<_> = (t.panes.iter().zip(&have))
             .filter_map(|(p, id)| Some((p.view.clone(), (*id).filter(|id| ids.contains(id))?)))
@@ -552,6 +611,7 @@ impl Workspace {
             }
         }
         let mut other = have.len() != ids.len();
+        let mut files = None;
         for id in ids.iter().filter(|id| !have.contains(&Some(**id))) {
             other = true;
             match self.tmux_pane(gi, *id, window, cx) {
@@ -571,9 +631,11 @@ impl Workspace {
         }) {
             other = true;
             // The last one never goes this way: a window has at least one pane, and it is there by now.
-            if self.remove_pane(ti, pi, cx).is_none() {
+            let Some(gone) = self.remove_pane(ti, pi, cx) else {
                 break;
-            }
+            };
+            let old = (gone.view.read(cx).tmux()).is_some_and(|s| !s.client.same(&client));
+            files = files.or(FilesSeat::of(gone).map(|f| (f, old)));
         }
         let place = |p: &Pane, cx: &App| {
             let id = p.view.read(cx).tmux_pane();
@@ -593,17 +655,107 @@ impl Workspace {
             .or_else(|| t.panes.iter().position(on_screen))
             .unwrap_or(0);
         let lost = t.pane().view != focused;
+        // The Files of a pane that is gone, with what is open or under way in them, are as good in any other pane:
+        // it is the same connection.
+        let heir = files
+            .filter(|_| !t.panes.iter().any(has_files))
+            .map(|(f, old)| {
+                f.sit(t.pane_mut());
+                (t.pane().view.clone(), old)
+            });
         if let Some(s) = &mut t.tmux {
             other |= s.shown != w.shown;
             s.follow(w, model);
         }
+        if let Some((view, old)) = heir {
+            // Theirs was the connection before this one.
+            if let Some(link) = self.tmux[gi].link.clone().filter(|_| old) {
+                self.rebind_files(&view, link, cx);
+            }
+            let asked = (self.term_tab(ti).and_then(|t| t.pane().files.as_ref()))
+                .map(|f| f.read(cx).sudo_asked(cx));
+            if let Some(asked) = asked {
+                view.update(cx, |v, cx| v.set_sudo_asked(asked, cx));
+            }
+        }
+        self.tmux_files_to_front(ti, cx);
         if other {
             self.sync_member_flags(ti, cx);
         }
         // The pane with the keyboard is gone: its neighbour in the same window takes it, as in tmux. Wherever else the
         // keyboard is, in a field or over the terminals, it stays.
         if lost && keyboard {
+            if !mine && let Some(t) = self.term_tab(ti) {
+                t.pane().view.clone().update(cx, |v, _| v.tmux_hold());
+            }
             self.tmux_focus(ti, window, cx);
+        }
+    }
+
+    /// The panes of a tmux window have one Files between them, for they have one connection: it is with the focused
+    /// one, unless Files as root is on, which stays where it was asked for. Whether tab `ti` is such a tab with Files.
+    pub(super) fn tmux_files_to_front(&mut self, ti: usize, cx: &mut Context<Self>) -> bool {
+        let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) else {
+            return false;
+        };
+        if t.tmux.is_none() {
+            return false;
+        }
+        let from = (t.panes.iter().position(|p| p.files.is_some()))
+            .or_else(|| t.panes.iter().position(has_files));
+        let Some(from) = from else { return false };
+        let files = t.panes[from].files.clone();
+        let root = files.as_ref().is_some_and(|f| f.read(cx).root_is_on(cx));
+        if from != t.focused && !root {
+            let p = &mut t.panes[from];
+            let seat = FilesSeat {
+                files: p.files.take(),
+                conn: p.conn.take(),
+                dock: p.dock.take(),
+                auto_dock: p.auto_dock,
+            };
+            seat.sit(t.pane_mut());
+            let cwd = t.pane().view.read(cx).cwd().cloned();
+            if let (Some(f), Some(wd)) = (&files, cwd) {
+                f.update(cx, |f, cx| f.set_terminal_cwd(wd, cx));
+            }
+        }
+        files.is_some()
+    }
+
+    /// The pane that has `panel` now.
+    pub(super) fn view_with_files(
+        &self,
+        panel: &Entity<FilesPanel>,
+    ) -> Option<gpui::WeakEntity<TerminalView>> {
+        (0..self.tabs.len())
+            .filter_map(|i| self.term_tab(i))
+            .flat_map(|t| &t.panes)
+            .find(|p| p.files.as_ref() == Some(panel))
+            .map(|p| p.view.downgrade())
+    }
+
+    /// What `view`'s shell says of its folder goes to its tab's Files, if it is the focused pane of a tmux window.
+    pub(super) fn tmux_files_hear(
+        &mut self,
+        view: &Entity<TerminalView>,
+        ev: &TerminalEvent,
+        cx: &mut Context<Self>,
+    ) {
+        if view.read(cx).tmux().is_none() {
+            return;
+        }
+        let files = (self.tab_of_view(view).and_then(|ti| self.term_tab(ti)))
+            .filter(|t| &t.pane().view == view)
+            .and_then(|t| t.panes.iter().find_map(|p| p.files.clone()));
+        let Some(files) = files else { return };
+        match ev {
+            TerminalEvent::CwdChanged => {
+                if let Some(wd) = view.read(cx).cwd().cloned() {
+                    files.update(cx, |f, cx| f.set_terminal_cwd(wd, cx));
+                }
+            }
+            _ => files.update(cx, |f, cx| f.terminal_submitted(cx)),
         }
     }
 
@@ -1001,7 +1153,11 @@ impl Workspace {
         };
         match s.pane {
             Some(pane) if !s.client.model().end.is_some() => {
-                s.client.kill_pane(pane);
+                let client = s.client.clone();
+                client.kill_pane(pane);
+                if let Some(gi) = self.tmux_group(&client) {
+                    self.tmux[gi].ending = Some(pane);
+                }
                 true
             }
             _ => false,
@@ -1105,10 +1261,12 @@ impl Workspace {
         }
     }
 
-    /// The session `id` of `target` is open as tabs: its closed ones come back. `false`: it isn't open.
+    /// The tmux session `id` of `target` is open as tabs: its closed ones come back. `false`: it isn't open, or only
+    /// for another saved session than `session`: those tabs have that one's name, colour and PROD mark.
     pub(super) fn tmux_show_again(
         &mut self,
         target: &SshTarget,
+        session: Option<&str>,
         id: u32,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -1118,6 +1276,7 @@ impl Workspace {
             m.end.is_none()
                 && m.ready
                 && m.session == id
+                && g.session.as_deref() == session
                 && (
                     &g.target.host,
                     g.target.port,
@@ -1219,6 +1378,7 @@ impl Workspace {
         (g.signal, g._sub, g._pump) = (signal, sub, pump);
         (g.first, g.link) = (view.downgrade(), link.cloned());
         (g.from, g.wanted, g.again) = (None, None, None);
+        g.ending = None;
         (g.sent, g.settle) = (Vec::new(), None);
         g.before = pane;
         if let Some(old) = old {
@@ -1263,6 +1423,8 @@ impl Workspace {
         fill: &mut pane_split::FillPane<'_, Workspace>,
         cx: &mut Context<Self>,
     ) -> gpui::Stateful<gpui::Div> {
+        #[cfg(test)]
+        tests::rendered_once();
         let (room, m) = (self.tmux_group(&s.client))
             .and_then(|gi| self.tmux[gi].room)
             .unwrap_or((
@@ -1292,9 +1454,10 @@ impl Workspace {
                 cx.listener(move |ws, _: &MouseUpEvent, _, cx| ws.tmux_drop_line(key, cx)),
             );
         let mut drawn = Vec::new();
-        for (id, r) in &placed.panes {
-            let at = |p: &Pane| p.view.read(cx).tmux_pane() == Some(*id);
-            let Some(i) = t.panes.iter().position(at) else {
+        let ids: Vec<u32> = placed.panes.iter().map(|p| p.0).collect();
+        let seats = seats(&ids, &pane_ids(t, cx));
+        for ((id, r), seat) in placed.panes.iter().zip(seats) {
+            let Some(i) = seat else {
                 continue; // it is on its way
             };
             drawn.push((*id, t.panes[i].view.clone(), r.h));

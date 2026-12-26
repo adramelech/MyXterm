@@ -1286,7 +1286,7 @@ async fn a_remote_command_runs_on_a_pty_instead_of_the_shell() {
     let pty = log.iter().position(|l| l.starts_with("pty:")).unwrap();
     let exec = log.iter().position(|l| l.starts_with("exec:")).unwrap();
     assert!(pty < exec, "the PTY before the command: {log:?}");
-    let long = "x".repeat(1025);
+    let long = "x".repeat(myxterm_ssh::MAX_COMMAND + 1);
     for bad in ["", "  ", "a\0b", "a\nb", "a\rb", "a\x1bb", long.as_str()] {
         assert!(
             conn.open_command(Pty::new("xterm", 80, 24), bad)

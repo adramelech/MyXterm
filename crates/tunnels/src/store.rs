@@ -351,6 +351,7 @@ mod tests {
                 jump: Some("jump@bastion.example".into()),
                 identity_file: Some("~/.ssh/id_ed25519".into()),
                 certificate_file: None,
+                team: false,
             }),
         );
         web.target_host = Some("127.0.0.1".into());

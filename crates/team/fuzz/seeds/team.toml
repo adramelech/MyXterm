@@ -1,0 +1,34 @@
+# The people of a MyXterm team. Signed: it can only be changed in MyXterm.
+version = 1
+
+[[list]]
+key = "ha4e7qbm17rsbzajvcpksejxeb56e2dz3pa146zkej403d0fdxe0"
+prev = ""
+rev = 1
+seed = "4022e572503fb6904a991b64fae0a403"
+sig = "hn1300m7q83jh5psbc3xw4jzt72p68qn9xk5v2en15bww5s6fhh8m7k55a3k2yy3c8djy2ew727sak2my8zg755jf5zhdw7976jx030"
+team = "Net ops"
+time = 100
+
+[[list.people]]
+key = "ha4e7qbm17rsbzajvcpksejxeb56e2dz3pa146zkej403d0fdxe0"
+name = "Anna"
+role = "owner"
+
+[[list]]
+key = "ha4e7qbm17rsbzajvcpksejxeb56e2dz3pa146zkej403d0fdxe0"
+prev = "0ddfa197cf1db8eab2ceaf1e6caea5c561d5ed1532b2b407f3ee2b077d0abb7f"
+rev = 2
+sig = "z3z64b47qw1dq09smp24jwj3ct7x6bdq56qgmtt3b4xpgva1gm078kx7zjecme3mdc78zaw63dt5agp7gzf91qt8typjeh7wqke1t2g"
+team = "Net ops"
+time = 200
+
+[[list.people]]
+key = "ha4e7qbm17rsbzajvcpksejxeb56e2dz3pa146zkej403d0fdxe0"
+name = "Anna"
+role = "owner"
+
+[[list.people]]
+key = "g4wqe3n8fmbnynn3ahkc6k3ysk5rv2mhpkq3f8jxyr7nq3y9pea0"
+name = "Ben"
+role = "editor"

@@ -1229,6 +1229,37 @@ impl LogOptions {
     }
 }
 
+/// The session belongs to a team folder (TEAM-001). Made only by MyXterm itself, on this computer: no import and no copy has
+/// it. It stands in the session, not beside it, so that what it demands also holds when `teams.json` is lost.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+pub struct TeamMark {
+    /// The team's id.
+    pub team: String,
+    /// The session's id in the team.
+    pub id: String,
+    #[serde(default, skip_serializing_if = "Ask::is_no")]
+    pub ask: Ask,
+}
+
+/// What the person must be asked before this session connects.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Ask {
+    #[default]
+    No,
+    /// Nobody here has connected to it yet.
+    New,
+    /// The team sent it elsewhere; the new place waits.
+    Changed,
+}
+
+impl Ask {
+    fn is_no(&self) -> bool {
+        *self == Ask::No
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(deny_unknown_fields)]
 pub struct Entry {
@@ -1310,6 +1341,10 @@ pub struct Entry {
     /// automatically"); `Some(false)` for a switch or router without SFTP. Written only when set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub files_auto: Option<bool>,
+    /// It belongs to a team folder (TEAM-001): `[session.team]`, written only when set. A file with one is file version 6
+    /// ([`FILE_VERSION`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub team: Option<TeamMark>,
     /// How the session looks (issue #330): `[session.look]`, written only when set. Keeps a newer MyXterm's cosmetic
     /// keys instead of refusing the file ([`look`]).
     #[serde(default, skip_serializing_if = "look::Look::is_empty")]
@@ -1658,11 +1693,15 @@ fn merge_looks(
 /// 4: an FTP session (`kind = "ftp"`, PROTO-006). The same holds for builds up to 0.1.5 (checked at tag v0.1.5): such
 /// an entry is never opened as SSH there, and the file is not changed.
 /// 5: an S3 session (`kind = "s3"`, PROTO-007), refused by builds with FTP but without S3 in the same way.
-pub const FILE_VERSION: u32 = 5;
+/// 6: a session of a team folder (`[session.team]`, TEAM-001), refused by older builds in the same way: they don't know
+/// that it must ask before it connects.
+pub const FILE_VERSION: u32 = 6;
 
 /// The version a file with these sessions and explicit folders is written as (see [`FILE_VERSION`]).
 fn version_for(entries: &[Entry], folders: &[Vec<String>]) -> u32 {
-    if entries.iter().any(|e| e.kind == Kind::S3) {
+    if entries.iter().any(|e| e.team.is_some()) {
+        6
+    } else if entries.iter().any(|e| e.kind == Kind::S3) {
         5
     } else if entries.iter().any(|e| e.kind == Kind::Ftp) {
         4
@@ -1958,9 +1997,14 @@ impl Store {
         &self.path
     }
 
-    /// Adds a session (a fresh id is assigned) and saves. Returns the id.
+    /// Adds a session (a fresh id is assigned) and saves. Returns the id. A copy of a team's session is the person's own;
+    /// of one that must ask before it connects there is no copy, or the copy would connect without the question (TEAM-001).
     pub fn add(&mut self, mut entry: Entry) -> Result<String, Error> {
         self.writable()?;
+        if entry.team.take().is_some_and(|m| m.ask != Ask::No) {
+            let why = "Open this session of the team once before you copy it.";
+            return Err(Error::Invalid(why.into()));
+        }
         web_host_from_url(&mut entry);
         entry.id = new_id();
         entry.origin = Origin::Saved;
@@ -1994,6 +2038,8 @@ impl Store {
             if e.log.neutralise_for_import() {
                 log_reset += 1;
             }
+            // TEAM-001: which session belongs to a team is known here only.
+            e.team = None;
             // MCP-001: notes for agents are typed by the user in MyXterm, never brought in by a file.
             e.agent_notes = None;
             // PROTO-107: which folders of this computer are shared is chosen here, not by a file from elsewhere.
@@ -3301,6 +3347,59 @@ addressing = "virtual_host"
 bucket = "backups"
 folder = "2026/december"
 "#;
+
+    /// REG-294: a copy, an import and an older build never connect a team's session without its question.
+    #[test]
+    fn a_mark_of_a_team_is_never_copied_and_older_builds_refuse_the_file() {
+        let p = tmp("team-mark");
+        let mut s = Store::load(&p).unwrap();
+        let mark = |ask| {
+            Some(TeamMark {
+                team: "t".into(),
+                id: "9f2a61c07be4d583".into(),
+                ask,
+            })
+        };
+        let of = |name: &str, ask| Entry {
+            id: name.into(),
+            team: mark(ask),
+            ..entry(name, "192.0.2.1", None, None)
+        };
+        s.rewrite(|e, _, _| {
+            e.extend([
+                of("known", Ask::No),
+                of("new", Ask::New),
+                of("moved", Ask::Changed),
+            ])
+        })
+        .unwrap();
+        let text = std::fs::read_to_string(&p).unwrap();
+        assert!(text.contains("version = 6"), "{text}");
+        let again = Store::load(&p).unwrap();
+        assert_eq!(again.get("new").unwrap().team, mark(Ask::New));
+        assert_eq!(again.get("known").unwrap().team, mark(Ask::No));
+        // An answer that isn't known here must never mean "nothing to ask" (review R2, question 7).
+        for (a, b) in [
+            ("ask = \"new\"", "ask = \"maybe\""),
+            ("ask = \"new\"", "ask = \"\""),
+            ("ask = \"new\"", "aks = \"new\""),
+        ] {
+            let odd = text.replace(a, b);
+            assert_ne!(odd, text);
+            assert!(parse_file(&p, odd.as_bytes()).is_err(), "{b}");
+        }
+
+        let copy = s.duplicate("known").unwrap().unwrap();
+        assert_eq!(s.get(&copy).unwrap().team, None);
+        assert!(s.duplicate("new").is_err() && s.duplicate("moved").is_err());
+        assert_eq!(s.entries().len(), 4);
+
+        let q = tmp("team-import");
+        let mut other = Store::load(&q).unwrap();
+        other.import(vec![of("new", Ask::New)]).unwrap();
+        assert!(other.entries().iter().all(|e| e.team.is_none()));
+        assert_eq!(other.entries().len(), 1);
+    }
 
     #[test]
     fn s3_sessions_round_trip_as_version_5_and_say_what_they_are() {

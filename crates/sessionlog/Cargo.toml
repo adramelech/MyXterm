@@ -8,7 +8,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [features]
-# The Mac App Store edition (ADR-0020): a file chosen in a panel is written without one beside it.
+# The Mac App Store edition (ADR-0021): a file chosen in a panel is written without one beside it.
 mac-app-store = []
 
 [dependencies]

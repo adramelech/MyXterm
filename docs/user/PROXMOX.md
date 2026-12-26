@@ -12,12 +12,13 @@ Proxmox VE server or cluster with their state, node and address, opens a session
    role `PVEAuditor` on `/` to look. To start and stop machines, make a role that has only `VM.Audit`, `VM.GuestAgent.Audit` and
    `VM.PowerMgmt` and give it on `/vms` or on single machines. (In Proxmox a permission further down replaces the one from above,
    so a role with `VM.PowerMgmt` alone would hide the machines.)
-3. In MyXterm: **Add a server…**, then the address (port 8006 if you give none), the token ID (`user@pve!name`), the secret
+3. In MyXterm: **Add a server…**, then the address (port 8006 if you give none; always https), the token ID (`user@pve!name`), the secret
    and, if you like, a name and an environment such as `prod`.
 
-The secret is kept in your system's keychain, or in your vault file if you use one, and is sent to this server only. The list of
-servers is kept without it and isn't
-part of backups or sync.
+The secret is kept in your system's keychain and is sent to this server only. It isn't a login: it
+doesn't appear among your saved passwords and no session can use it. To delete it, remove the server here, or press
+**Forget** beside *Proxmox server …* on the Credentials page. The list of servers is kept
+without it and isn't part of backups or sync.
 
 ## The certificate
 

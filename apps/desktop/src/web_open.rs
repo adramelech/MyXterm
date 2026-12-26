@@ -15,7 +15,11 @@ impl Workspace {
             Press::Armed(text) | Press::Refused(text) => self.push_hint(text, cx),
             Press::Open(_) => {
                 let tab = self.web_tab_for(entry, window, cx);
-                tab.update(cx, |t, cx| t.start(window, cx));
+                tab.update(cx, |t, cx| {
+                    // Opening asked already.
+                    t.team_answered();
+                    t.start(window, cx)
+                });
             }
         }
     }
@@ -81,6 +85,10 @@ impl Workspace {
                 if let Some(e) = ws.entry_by_id(id).cloned() {
                     ws.copy_web_user(e, window, cx);
                 }
+            }
+            WebTabEvent::TeamAsks(id) => {
+                let resume = teams_ask::Resume::Web(v.entity_id());
+                ws.team_question(id, resume, window, cx);
             }
             WebTabEvent::Toast(text) => ws.push_toast(text.clone(), cx),
             WebTabEvent::EditSession(id) => {

@@ -144,8 +144,7 @@ impl Workspace {
     /// Something already open (a session named on the command line, another dialog) goes first; the next start tries
     /// again then.
     fn edition_first_frame(&mut self, store: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let busy = self.sheet.is_some()
-            || self.editor.is_some()
+        let busy = self.asks_in(window)
             || self.palette.is_some()
             || (self.tabs.iter()).any(|t| !matches!(t, Tab::Home));
         if !store || self.edition_note_shown || busy {

@@ -97,6 +97,8 @@ pub(crate) enum WebTabEvent {
     CopyUser(String),
     Toast(String),
     EditSession(String),
+    /// The session has a question of its team folder open (TEAM-001): it comes before the page.
+    TeamAsks(String),
 }
 
 /// Something that waits in the page area.
@@ -268,6 +270,8 @@ impl Handles {
 
 pub(crate) struct WebTab {
     pub(crate) entry_id: String,
+    /// A question of the team folder comes before the page (TEAM-001).
+    team_asks: bool,
     name: String,
     env: Option<String>,
     prod: bool,
@@ -336,6 +340,7 @@ impl WebTab {
         let url = parse_url(&e.web.url).map_err(|why| crate::web_session::url_error_text(&why));
         WebTab {
             entry_id: e.id.clone(),
+            team_asks: crate::connect::team_settled(e).is_err(),
             name: clean_text(&e.name, 80),
             env: env_of(e),
             prod: e.is_prod(),
@@ -383,8 +388,14 @@ impl WebTab {
             self.url =
                 parse_url(&e.web.url).map_err(|why| crate::web_session::url_error_text(&why));
             self.armed = None;
+            self.team_asks = crate::connect::team_settled(e).is_err();
         }
         cx.notify();
+    }
+
+    /// The person has answered: the page may load.
+    pub(crate) fn team_answered(&mut self) {
+        self.team_asks = false;
     }
 
     /// The tab's label: the session's name (W6: never the page's title).
@@ -474,6 +485,10 @@ impl WebTab {
     /// Makes the page and loads the saved address (an Open press already went through `web_session::Opener`).
     pub(crate) fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.is_live() {
+            return;
+        }
+        if self.team_asks {
+            cx.emit(WebTabEvent::TeamAsks(self.entry_id.clone()));
             return;
         }
         let Ok(url) = self.url.clone() else {
