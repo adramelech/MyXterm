@@ -1,7 +1,7 @@
 //! Against a real cluster, by hand:
 //! `MYX_KUBE_SSH="-J jump user@host" cargo test -p myxterm-containers -- --ignored live_host --nocapture` for the kubectl
 //! of an SSH host, `MYX_KUBECTL=/path/of/kubectl … live_here` for one of this computer. The cluster has the pods of the
-//! variables below; the one of `MYX_KUBE_DELETE` ("namespace/name-prefix", with a controller) is restarted.
+//! variables below; no row of a pod may come that isn't in `kubectl get pods -A` (see [`TEMPLATE`]); the one of `MYX_KUBE_DELETE` ("namespace/name-prefix", with a controller) is restarted.
 
 use super::*;
 use std::io::{Read as _, Write as _};
@@ -150,6 +150,19 @@ fn live_host() {
     let t = said(&feed(c, "").stdout).and_then(|s| pods(&s));
     println!("broken: {t:?}");
     assert!(matches!(t, Err(Trouble::NoCluster(_))));
+    // A cluster whose sign-in program only waits (`exec: sleep 300` in the kubeconfig): the host ends it with all it
+    // started.
+    if let Ok(waits) = std::env::var("MYX_KUBE_WAITS") {
+        let start = std::time::Instant::now();
+        let mut c = ssh(false);
+        c.arg(Ask::Pods(Context::new(&waits).unwrap(), None).remote());
+        let t = said(&feed(c, "").stdout);
+        println!("waits: {t:?} after {:?}", start.elapsed());
+        assert_eq!(t, Err(Trouble::TimedOut));
+        let mut c = ssh(false);
+        c.arg("ps -eo args | grep -c -e [k]ubectl.*request-timeout -e ^[s]leep.300");
+        assert_eq!(String::from_utf8_lossy(&feed(c, "").stdout).trim(), "0");
+    }
 }
 
 #[test]

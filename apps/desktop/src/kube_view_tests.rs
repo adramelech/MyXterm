@@ -12,13 +12,17 @@ const CHILD: &str = "workspace::kube_view::tests::";
 const WEB: &str = "4dec6f51-5f94-4355-ade9-0cbcadcc3493";
 const ONE: &str = "8dec824b-e8fb-4002-90d2-838d3b3e4db4";
 
+/// The host never answers.
+const SILENT: i32 = -2;
+
 /// A host whose kubectl knows two clusters with the same pods.
-#[derive(Default)]
 struct Fake {
     /// Everything it was sent.
     asked: Mutex<Vec<String>>,
     /// Another pod is called "one" when it is looked at again.
     replaced: Mutex<bool>,
+    /// Instead of the answer to a delete: -1 is a connection that ends, nothing one that stays silent.
+    deletes: Mutex<Option<(i32, String)>>,
     /// Instead of the list of all pods.
     says: Mutex<Option<(i32, String)>>,
 }
@@ -39,6 +43,17 @@ fn cluster(name: &str) -> Cluster {
 
 fn name(n: &str) -> Name {
     Name::new(n).expect("a name")
+}
+
+impl Default for Fake {
+    fn default() -> Fake {
+        Fake {
+            asked: Default::default(),
+            replaced: Default::default(),
+            deletes: Mutex::new(Some((0, "{}".into()))),
+            says: Default::default(),
+        }
+    }
 }
 
 impl Fake {
@@ -82,7 +97,8 @@ impl Fake {
             for (ns, pod, uid) in [("default", "one", ONE), ("apps", "web-1", WEB)] {
                 let uid = Uid::new(uid).expect("a uid");
                 if command == Ask::Delete(c.clone(), name(ns), name(pod), uid).remote() {
-                    return (0, "{}".into());
+                    let told = self.deletes.lock().unwrap().clone();
+                    return told.unwrap_or((SILENT, String::new()));
                 }
             }
         }
@@ -117,7 +133,11 @@ impl Channels for Fake {
         Box::pin(async move {
             use tokio::io::AsyncWriteExt as _;
             let (ours, mut theirs) = tokio::io::duplex(1 << 20);
-            let text = format!("MYXKUBE1 run\n{said}\nMYXKUBE1 rc {rc}\n");
+            let text = match rc {
+                SILENT => std::future::pending().await,
+                -1 => "MYXKUBE1 run\n".to_owned(),
+                rc => format!("MYXKUBE1 run\n{said}\nMYXKUBE1 rc {rc}\n"),
+            };
             theirs.write_all(text.as_bytes()).await.expect("write");
             Ok(Box::new(ours) as Box<dyn SftpIo>)
         })
@@ -272,6 +292,7 @@ fn delete_child(cx: &mut TestAppContext) {
         let uid = Uid::new(ONE).expect("uid");
         Ask::Delete(cluster(c), name("default"), name("one"), uid).remote()
     };
+    wait(cx);
     keys("enter", cx);
     cx.simulate_input("default/one");
     host.asked();
@@ -315,6 +336,7 @@ fn delete_child(cx: &mut TestAppContext) {
 
     // Production by its name: the pod's name is typed first.
     press("kube-clusters", cx);
+    wait(cx);
     keys("down enter", cx);
     v.read_with(cx, |v, cx| {
         assert_eq!(v.s.whose(cx).0.as_deref(), Some("prod"))
@@ -332,6 +354,91 @@ fn delete_child(cx: &mut TestAppContext) {
     assert_eq!(host.asked(), [""; 0]);
     keys("enter", cx);
     assert_eq!(host.asked()[0], delete("shop-prod"));
+}
+
+#[test]
+fn what_may_have_happened_is_not_told_as_not_done() {
+    in_profile(&format!("{CHILD}unsure_child"));
+}
+
+/// Review KM3 (the sentence after a restart without an answer), KS1 (an Enter on its way opens nothing in a list that
+/// just came, or after its row left it), KS3 (the mark goes only after a question).
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by what_may_have_happened_is_not_told_as_not_done"]
+fn unsure_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    let (host, v) = start(&ws, None, cx);
+    let tabs = ws.read_with(cx, |ws, _| ws.tabs.len());
+    host.asked();
+    // The Enter that opened the sheet doesn't choose a cluster, nor a second one a pod.
+    keys("enter", cx);
+    assert_eq!(host.asked(), [""; 0]);
+    wait(cx);
+    keys("enter", cx);
+    keys("enter", cx);
+    assert_eq!(host.asked().len(), 1, "the pods");
+    assert!(sheet(&ws, cx).is_some());
+    assert_eq!(ws.read_with(cx, |ws, _| ws.tabs.len()), tabs);
+
+    let restart = |answer: Option<(i32, String)>, cx: &mut VisualTestContext| {
+        *host.deletes.lock().unwrap() = answer;
+        cx.simulate_input("default/one");
+        press("kube-delete", cx);
+        wait(cx);
+        press("list-sheet-do", cx);
+        cx.executor().advance_clock(HOST_ANSWER);
+        cx.run_until_parked();
+        let said = v.read_with(cx, |v, _| v.said.clone()).expect("said");
+        assert!(said.0);
+        v.update_in(cx, |v, window, cx| v.turned(window, cx));
+        said.1
+    };
+    let refused = "Error from server (Forbidden): no".to_owned();
+    let said = restart(Some((1, refused)), cx);
+    assert!(said.contains("wasn't deleted"), "{said}");
+    for lost in [
+        // Cut off, ended by the host, no words from the cluster in time, and nothing at all.
+        Some((-1, String::new())),
+        Some((137, String::new())),
+        Some((1, "error: context deadline exceeded".into())),
+        None,
+    ] {
+        let said = restart(lost.clone(), cx);
+        assert!(
+            said.starts_with("MyXterm doesn't know whether default/one in"),
+            "{lost:?}: {said}"
+        );
+        assert!(!said.contains("wasn't"), "{said}");
+    }
+
+    // The highlighted pod leaves the list: Enter does nothing until another one is chosen.
+    wait(cx);
+    keys("down", cx);
+    let only_one = row("default", "one", ONE, "", &["main"]);
+    *host.says.lock().unwrap() = Some((0, only_one));
+    press("kube-refresh", cx);
+    wait(cx);
+    host.asked();
+    v.read_with(cx, |v, _| assert_eq!(v.offered().len(), 0));
+    keys("enter", cx);
+    assert!(sheet(&ws, cx).is_some());
+    assert_eq!(ws.read_with(cx, |ws, _| ws.tabs.len()), tabs);
+    keys("down", cx);
+    v.read_with(cx, |v, _| assert_eq!(v.offered().len(), 3));
+
+    press("kube-clusters", cx);
+    wait(cx);
+    press("kube-mark", cx);
+    let marks = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.prod_clusters.clone());
+    assert_eq!(marks(cx), ["lab"]);
+    press("kube-mark", cx);
+    v.read_with(cx, |v, _| assert!(v.asks()));
+    keys("enter", cx);
+    assert_eq!(marks(cx), ["lab"], "Cancel has the keyboard");
+    press("kube-mark", cx);
+    wait(cx);
+    keys("tab enter", cx);
+    assert_eq!(marks(cx), [""; 0]);
 }
 
 #[test]
@@ -396,10 +503,12 @@ fn prod_child(cx: &mut TestAppContext) {
         );
         ws.rebind_open(cx);
         assert!(is_prod(ws, i, cx), "the session says lab, the cluster PROD");
-        assert_eq!(ws.mark_cluster(&cluster("lab"), cx), ["lab"]);
+        assert_eq!(ws.mark_cluster(&cluster("lab"), true, cx), ["lab"]);
+        assert_eq!(ws.mark_cluster(&cluster("lab"), true, cx), ["lab"]);
         assert!(is_prod(ws, j, cx), "at once");
         assert_eq!(crate::app_settings::load().0.prod_clusters, ["lab"]);
-        assert_eq!(ws.mark_cluster(&cluster("lab"), cx), [""; 0]);
+        assert_eq!(ws.mark_cluster(&cluster("lab"), false, cx), [""; 0]);
+        assert_eq!(ws.mark_cluster(&cluster("lab"), false, cx), [""; 0]);
         assert!(is_prod(ws, j, cx), "no open tab stops being guarded");
     });
 }
@@ -412,7 +521,9 @@ fn this_computers_kubectl_opens_only_the_pod_that_was_picked() {
     let dir = tempfile::tempdir().expect("dir");
     let list = dir.path().join("pods");
     let body = format!(
-        "#!/bin/sh\ncase \"$*\" in *get-contexts*) echo lab;; *current*) exit 1;; *exec*) echo INSIDE; exec sleep 60;; *pods*) cat '{}';; *) echo no >&2; exit 1;; esac\n",
+        "#!/bin/sh\ncase \"$*\" in *get-contexts*) echo lab;; *current*) exit 1;; *exec*) echo INSIDE; exec sleep 60;; *metadata.name*) while [ -e '{}' ]; do sleep 0.02; done; cat '{}';; *pods*) cat '{}';; *) echo no >&2; exit 1;; esac\n",
+        dir.path().join("slow").display(),
+        list.display(),
         list.display()
     );
     let f = dir.path().join("kubectl");
@@ -449,10 +560,12 @@ fn here_child(cx: &mut TestAppContext) {
     };
     settled(cx);
     assert_eq!(rows(&v, cx), ["lab|"]);
+    wait(cx);
     cx.simulate_keystrokes("enter");
     settled(cx);
     assert_eq!(rows(&v, cx).len(), 1);
     let tabs = ws.read_with(cx, |ws, _| ws.tabs.len());
+    wait(cx);
     list(ONE);
     cx.simulate_keystrokes("enter");
     settled(cx);
@@ -464,6 +577,35 @@ fn here_child(cx: &mut TestAppContext) {
     );
     assert_eq!(ws.read_with(cx, |ws, _| ws.tabs.len()), tabs);
     list(WEB);
+    // Review KM2: the cluster takes its time, and the user goes on: typing, an arrow, the button beside, a question. The
+    // tab that was asked for doesn't come under those keys any more.
+    let slow = dir.join("slow");
+    for keys in ["w", "down", "tab", "tab tab tab enter"] {
+        std::fs::write(&slow, "").expect("write");
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert!(v.read_with(cx, |v, _| v.s.asking));
+        cx.simulate_keystrokes(keys);
+        std::fs::remove_file(&slow).expect("removed");
+        settled(cx);
+        cx.run_until_parked();
+        assert!(sheet(&ws, cx).is_some(), "{keys}");
+        assert_eq!(ws.read_with(cx, |ws, _| ws.tabs.len()), tabs, "{keys}");
+        // Out of the question if there is one, and to the search again.
+        let asked = v.read_with(cx, |v, _| v.asks());
+        assert_eq!(asked, keys.ends_with("enter"));
+        if asked {
+            cx.simulate_keystrokes("escape");
+        } else {
+            let said = v.read_with(cx, |v, _| v.said.clone());
+            assert!(
+                said.is_some_and(|(_, t)| t.contains("still there")),
+                "{keys}"
+            );
+        }
+        v.update_in(cx, |v, window, cx| v.turned(window, cx));
+        wait(cx);
+    }
     cx.simulate_keystrokes("enter");
     settled(cx);
     cx.run_until_parked();

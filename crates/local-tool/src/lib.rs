@@ -101,16 +101,17 @@ fn under(var: &str, rest: &[&str]) -> Vec<PathBuf> {
         .collect()
 }
 
-/// The folders of `path` in which nobody but this user, the system and its administrators can put a program: `None` when
-/// one of them is relative or can be written by everybody. A folder that isn't there doesn't matter.
+/// The folders of `path`, without relative and empty entries (a `:` at the end is common). `None` when everybody can
+/// write to one of them; who owns it, its group and the folders above it aren't looked at.
 #[cfg(unix)]
 fn trusted(path: &OsStr) -> Option<Vec<PathBuf>> {
     use std::os::unix::fs::MetadataExt as _;
-    (std::env::split_paths(path).map(|d| {
-        let open = std::fs::metadata(&d).is_ok_and(|m| m.mode() & 0o002 != 0);
-        (d.is_absolute() && !open).then_some(d)
-    }))
-    .collect()
+    (std::env::split_paths(path).filter(|d| d.is_absolute()))
+        .map(|d| {
+            let open = std::fs::metadata(&d).is_ok_and(|m| m.mode() & 0o002 != 0);
+            (!open).then_some(d)
+        })
+        .collect()
 }
 
 /// The user's own order first, as in a terminal; the known places after it. With a `PATH` that somebody else could put
@@ -489,8 +490,9 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let pid = dir.path().join("pid");
         let child = format!("sleep 60 & echo $! > '{}'", pid.display());
-        let t = tool(&dir, &format!("{child}; wait"));
-        // Time enough for a busy computer to start it.
+        let t = tool(&dir, &format!("[ \"$1\" = warm ] && exit; {child}; wait"));
+        // macOS looks at a new program before its first start, which takes seconds on a busy computer.
+        assert!(ask(&t, &words(&["warm"]), None, 10, LONG).unwrap().ok);
         let short = Duration::from_secs(3);
         assert_eq!(ask(&t, &[], None, 10, short), Err(Failed::TimedOut));
         assert!(gone(&pid), "after the time");
@@ -531,7 +533,9 @@ mod tests {
         let t = of(&[&a, &open]);
         assert_eq!(t.program, b.join("x"));
         assert_eq!(t.path, b.as_os_str(), "nor does the program get it");
-        assert_eq!(of(&[&a, Path::new("bin")]).program, b.join("x"));
+        let t = of(&[Path::new("bin"), Path::new(""), &a, Path::new("")]);
+        assert_eq!(t.program, a.join("x"), "only that entry is left out");
+        assert_eq!(t.path, std::env::join_paths([&a, &b]).unwrap());
     }
 
     #[test]
@@ -607,5 +611,52 @@ mod tests {
             ask(&gone, &[], None, 1, LONG),
             Err(Failed::NotStarted(_))
         ));
+    }
+}
+
+/// The job object, on Windows itself: what PowerShell started here is gone with the question.
+#[cfg(all(test, windows))]
+mod windows_tests {
+    use super::*;
+
+    fn system32() -> PathBuf {
+        PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join("System32")
+    }
+
+    fn runs_still(pid: &str) -> bool {
+        let list = Command::new(system32().join("tasklist.exe"))
+            .args(["/NH", "/FO", "CSV", "/FI", &format!("PID eq {pid}")])
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&list.stdout).contains(&format!("\"{pid}\""))
+    }
+
+    /// REG-262 on Windows: a child that waits ends when the time is over, and when the program ends before it.
+    #[test]
+    fn what_the_program_started_ends_with_its_job() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = system32().join("WindowsPowerShell").join("v1.0");
+        let tool = find("powershell", &[folder, system32()], None).unwrap();
+        for (then, name) in [("Start-Sleep 120", "late"), ("Write-Output done", "early")] {
+            let pid = dir.path().join(name);
+            let script = format!(
+                "$p = Start-Process ping.exe -ArgumentList '-n','120','127.0.0.1' -NoNewWindow -PassThru; \
+                 [IO.File]::WriteAllText('{}', [string]$p.Id); {then}",
+                pid.display()
+            );
+            let args = ["-NoProfile", "-NonInteractive", "-Command", &script].map(str::to_owned);
+            let start = Instant::now();
+            let r = ask(&tool, &args, None, 100_000, Duration::from_secs(20));
+            match name {
+                "late" => assert_eq!(r, Err(Failed::TimedOut)),
+                _ => assert!(r.unwrap().ok && start.elapsed() < Duration::from_secs(19)),
+            }
+            let id = std::fs::read_to_string(&pid).expect("the child was started");
+            let gone = (0..50).any(|_| {
+                std::thread::sleep(Duration::from_millis(100));
+                !runs_still(&id)
+            });
+            assert!(gone, "{name}: {id} still runs");
+        }
     }
 }

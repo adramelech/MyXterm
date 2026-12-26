@@ -888,6 +888,11 @@ src = "The folders hold more than {max} items; delete them from the terminal ins
 tgt = "这些文件夹包含超过 {max} 个项目；请改为在终端中删除。"
 draft = "machine"
 
+[msg.079a51b3159fcb37]
+src = "Take the mark off"
+tgt = "取消标记"
+draft = "machine"
+
 [msg.079aa4f294f6e0f8]
 src = "The backup was not restored: {e}. See Settings > Backups."
 tgt = "备份未还原：{e}。请参阅“设置 > 备份”。"
@@ -3725,6 +3730,11 @@ src = "waits for R even when Settings reconnects lost sessions"
 tgt = "即使设置中会自动重连断开的会话，仍需按 R 键"
 draft = "machine"
 
+[msg.217fe542edbda284]
+src = "The pod is still there. Press again to open it."
+tgt = "该 Pod 仍然存在。再按一次即可打开。"
+draft = "machine"
+
 [msg.2183fe44831e3194]
 src = "Move Tab Left"
 tgt = "标签页左移"
@@ -4979,6 +4989,11 @@ draft = "machine"
 [msg.2c3408da10842d07]
 src = "This tab is inside the container “{name}” on {host}, not on the host itself. Commands run as the container's own user, often root."
 tgt = "此标签页位于 {host} 上的容器“{name}”内，而不是主机本身。命令以容器自己的用户身份运行，通常是 root。"
+draft = "machine"
+
+[msg.2c4674952b6b2e06]
+src = "{name} will no longer count as production: its pods are deleted without typing a name, and new tabs aren't PROD. Tabs that are open stay PROD."
+tgt = "{name} 将不再视为生产环境：删除其 Pod 时无需输入名称，新标签页也不是 PROD。已打开的标签页仍为 PROD。"
 draft = "machine"
 
 [msg.2c47fe5fd17a18fa]
@@ -9145,11 +9160,6 @@ draft = "machine"
 [msg.508051a99660f818]
 src = "Sign in to the gateway as the same user as on the computer"
 tgt = "使用与计算机相同的用户登录网关"
-draft = "machine"
-
-[msg.50baa151037c8a16]
-src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop."
-tgt = "在 Proxmox 中：数据中心 > 权限 > API 令牌。保持 Privilege Separation 开启，不要使用 root@pam，只授予令牌在此处所需的权限：PVEAuditor 角色用于查看，另建一个含 VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt 的角色用于启动和停止。"
 draft = "machine"
 
 [msg.50d25db99c9c50ac]
@@ -14008,6 +14018,11 @@ draft = "machine"
 [msg.7c1dc9c42c18a673]
 src = "Saved sessions and local shells only: no folders, no unsaved hosts. Tab names are kept."
 tgt = "仅限已保存的会话和本地 Shell：不含文件夹和未保存的主机。保留标签页名称。"
+draft = "machine"
+
+[msg.7c332c7da79d1eda]
+src = "MyXterm started from the Dock or a menu doesn't see a PATH or KUBECONFIG that only your shell's profile sets."
+tgt = "从程序坞或菜单启动的 MyXterm 看不到仅在 shell 配置文件中设置的 PATH 或 KUBECONFIG。"
 draft = "machine"
 
 [msg.7c36e2f8301e6cc5]
@@ -20022,6 +20037,11 @@ src = "known_hosts line {line} pins this host but can't be read ({reason}), so t
 tgt = "known_hosts 第 {line} 行固定了此主机，但无法读取（{reason}），因此无法将出示的密钥与之比对。请与主机所有者核实。"
 draft = "machine"
 
+[msg.b26d3a1538b55865]
+src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop."
+tgt = "在 Proxmox 中：数据中心 > 权限 > API 令牌。保持 Privilege Separation 开启，不要使用 root@pam，只授予令牌在此处所需的权限：PVEAuditor 角色用于查看，另建一个含 VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt 的角色用于启动和停止。"
+draft = "machine"
+
 [msg.b2864a047d3a0484]
 src = "Bucket in the host name"
 tgt = "存储桶在主机名中"
@@ -24548,6 +24568,11 @@ src = "MyXterm has no data folder, so no server can be saved."
 tgt = "MyXterm 没有数据文件夹，因此无法保存服务器。"
 draft = "machine"
 
+[msg.d8aa762a3f08ca2e]
+src = "MyXterm doesn't know whether {name} in “{context}” was deleted. {why} Look at the list again."
+tgt = "MyXterm 不知道“{context}”中的 {name} 是否已删除。{why} 请重新查看列表。"
+draft = "machine"
+
 [msg.d8aaf2c9814e0bfe]
 src = "Vendor values follow each vendor's console documentation."
 tgt = "厂商数值请参考各厂商的控制台文档。"
@@ -24675,6 +24700,11 @@ draft = "machine"
 src_one = "Copied {n} line of output"
 src_other = "Copied {n} lines of output"
 tgt_other = "已复制 {n} 行输出"
+draft = "machine"
+
+[msg.da2a903ebbeef657]
+src = "kubectl didn't answer in time. If this cluster signs in through a browser, run this once in a terminal on the same computer, then refresh: {command}"
+tgt = "kubectl 未及时响应。如果此集群通过浏览器登录，请在同一台计算机的终端中运行一次以下命令，然后刷新：{command}"
 draft = "machine"
 
 [msg.da2c78256da7a78e]
@@ -27928,6 +27958,11 @@ draft = "machine"
 src_one = "{n} session is back."
 src_other = "{n} sessions are back."
 tgt_other = "已恢复 {n} 个会话。"
+draft = "machine"
+
+[msg.f5540a1924e6c3ab]
+src = "Take the PROD mark off “{name}”?"
+tgt = "取消“{name}”的 PROD 标记？"
 draft = "machine"
 
 [msg.f55fe0e5e24ce7db]

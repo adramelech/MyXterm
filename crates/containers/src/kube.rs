@@ -17,17 +17,24 @@ pub const MAX_ROWS: usize = 2000;
 pub const MAX_ANSWER: usize = 1024 * 1024;
 /// How long kubectl waits for the cluster; whoever runs it waits a little longer.
 pub const CLUSTER_WAITS: u64 = 8;
+/// After how many seconds a host ends kubectl itself, with what it started ([`Ask::remote`]).
+pub const HOST_ENDS_IT: u64 = 20;
 const MAX_WORDS: usize = 300;
 const MARK: &str = "MYXKUBE1";
 const ROW: &str = "MYXPOD|";
 
-/// One line per pod. Go's template language with neither quotes nor `$`; a missing value prints `<no value>`.
-const TEMPLATE: &str = "go-template={{range .items}}MYXPOD|{{.metadata.namespace}}|{{.metadata.name}}|{{.metadata.uid}}|{{.status.phase}}|\
-{{if .metadata.deletionTimestamp}}1{{end}}|{{.status.reason}}|{{.spec.nodeName}}|\
-{{range .metadata.ownerReferences}}{{if .controller}}{{.kind}}/{{.name}}{{end}}{{end}}|{{.status.startTime}}|\
+/// The fields of a row, with the empty one after its last separator.
+const FIELDS: usize = 12;
+
+/// One line per pod. Go's template language with neither quotes nor `$`; a missing value prints `<no value>`. What
+/// isn't a name, a UID, a time or a number may hold anything, also a separator or a line break: it comes `urlquery`
+/// encoded, so no pod can write a row of its own.
+const TEMPLATE: &str = "go-template={{range .items}}MYXPOD|{{.metadata.namespace}}|{{.metadata.name}}|{{.metadata.uid}}|{{with .status.phase}}{{urlquery .}}{{end}}|\
+{{if .metadata.deletionTimestamp}}1{{end}}|{{with .status.reason}}{{urlquery .}}{{end}}|{{with .spec.nodeName}}{{urlquery .}}{{end}}|\
+{{range .metadata.ownerReferences}}{{if .controller}}{{urlquery .kind}}/{{urlquery .name}}{{end}}{{end}}|{{.status.startTime}}|\
 {{range .spec.containers}}{{.name}},{{end}}|\
 {{range .status.containerStatuses}}{{.name}},{{.ready}},{{.restartCount}},{{with .state}}{{if .running}}Running{{end}}\
-{{with .waiting}}{{.reason}}{{end}}{{with .terminated}}{{.reason}}{{end}}{{end}};{{end}}|{{println}}{{end}}";
+{{with .waiting}}{{urlquery .reason}}{{end}}{{with .terminated}}{{urlquery .reason}}{{end}}{{end}};{{end}}|{{println}}{{end}}";
 
 /// The start of every program that runs on a host. k3s' kubectl reads a file only root may read unless it is told to
 /// use the account's own, which every other kubectl does by itself.
@@ -41,12 +48,14 @@ macro_rules! start {
 }
 
 /// Runs kubectl with the arguments after the first, which is its input. One POSIX `sh` program in single quotes without
-/// a single quote, backslash, `!` or line break, so every login shell hands it on unchanged.
+/// a single quote, backslash, `!` or line break, so every login shell hands it on unchanged. Nothing on the host ends
+/// kubectl or a sign-in program that waits when MyXterm stops listening, so `timeout` does where the host has it.
 const RUN: &str = concat!(
     "exec sh -c '",
     start!(),
-    r#"if command -v kubectl >/dev/null 2>&1; then echo "MYXKUBE1 run"; b="$1"; shift; "#,
-    r#"if [ -n "$b" ]; then printf %s "$b" | kubectl "$@" 2>&1; else kubectl "$@" 2>&1 </dev/null; fi; "#,
+    r#"if command -v kubectl >/dev/null 2>&1; then echo "MYXKUBE1 run"; b="$1"; shift; t=; "#,
+    r#"if timeout -s KILL 20 sh -c : >/dev/null 2>&1; then t="timeout -s KILL 20"; fi; "#,
+    r#"if [ -n "$b" ]; then printf %s "$b" | $t kubectl "$@" 2>&1; else $t kubectl "$@" 2>&1 </dev/null; fi; "#,
     r#"r=$?; echo; echo "MYXKUBE1 rc $r"; else echo "MYXKUBE1 none"; fi' myxterm-kube"#
 );
 
@@ -248,8 +257,12 @@ impl Pod {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Trouble {
     NoKubectl,
-    /// Not kubectl's answer: a device, a restricted shell, a cut-off connection.
+    /// It ran longer than it may and was ended.
+    TimedOut,
+    /// Not kubectl's answer: a device, a restricted shell.
     NotUnderstood,
+    /// kubectl was started, and its answer stopped before the end: a cut-off connection.
+    CutOff,
     /// This account may not see or do it. kubectl's words.
     Forbidden(String),
     /// The cluster wants a new sign-in. kubectl's words.
@@ -261,6 +274,29 @@ pub enum Trouble {
     /// Another pod has the name by now; nothing was deleted.
     Replaced,
     Failed(String),
+}
+
+impl Trouble {
+    /// After a change was asked for: whether it may have been carried out all the same. Only an answer of the cluster,
+    /// or a question that never got there, says that it wasn't.
+    pub fn leaves_open(&self) -> bool {
+        match self {
+            Trouble::TimedOut | Trouble::NotUnderstood | Trouble::CutOff | Trouble::Failed(_) => {
+                true
+            }
+            Trouble::NoCluster(w) => {
+                let w = w.to_ascii_lowercase();
+                !(w.contains("was refused")
+                    || w.contains("connection refused")
+                    || w.contains("no such host"))
+            }
+            Trouble::NoKubectl
+            | Trouble::Forbidden(_)
+            | Trouble::SignIn(_)
+            | Trouble::Gone
+            | Trouble::Replaced => false,
+        }
+    }
 }
 
 /// What kubectl is asked for.
@@ -321,6 +357,16 @@ impl Ask {
         }
     }
 
+    /// The cluster it goes to, if it goes to one.
+    pub fn context(&self) -> Option<&Context> {
+        match self {
+            Ask::Contexts | Ask::Current => None,
+            Ask::Namespaces(c) | Ask::Pods(c, _) | Ask::Pod(c, _, _) | Ask::Delete(c, _, _, _) => {
+                Some(c)
+            }
+        }
+    }
+
     /// What kubectl reads from its input: the cluster deletes nothing when the UID is another.
     pub fn input(&self) -> Option<String> {
         match self {
@@ -363,6 +409,8 @@ pub fn said(output: &[u8]) -> Result<Said, Trouble> {
         match (l.strip_prefix(MARK).map(str::trim), &mut body) {
             (Some("none"), None) => return Err(Trouble::NoKubectl),
             (Some("run"), None) => body = Some(String::new()),
+            // `timeout` ended it.
+            (Some("rc 137" | "rc 124"), Some(_)) => return Err(Trouble::TimedOut),
             (Some(m), Some(b)) if m.starts_with("rc ") => {
                 return Ok(Said {
                     well: m == "rc 0",
@@ -385,7 +433,8 @@ pub fn said(output: &[u8]) -> Result<Said, Trouble> {
             text,
             cut,
         }),
-        _ => Err(Trouble::NotUnderstood),
+        Some(_) => Err(Trouble::CutOff),
+        None => Err(Trouble::NotUnderstood),
     }
 }
 
@@ -487,20 +536,43 @@ pub fn deleted(said: &Said) -> Result<(), Trouble> {
     well(said).map(|_| ())
 }
 
+/// `urlquery` undone; nothing for a missing value.
+fn plain(text: &str) -> String {
+    let b = text.as_bytes();
+    let hex = |i: usize| (*b.get(i)? as char).to_digit(16);
+    let (mut out, mut i) = (Vec::with_capacity(b.len()), 0);
+    while i < b.len() {
+        let code = hex(i + 1).zip(hex(i + 2)).filter(|_| b[i] == b'%');
+        out.push(match (b[i], code) {
+            (_, Some((h, l))) => (h * 16 + l) as u8,
+            (b'+', _) => b' ',
+            (c, _) => c,
+        });
+        i += if code.is_some() { 3 } else { 1 };
+    }
+    match String::from_utf8_lossy(&out).into_owned() {
+        t if t == "<no value>" || t == "<nil>" => String::new(),
+        t => t,
+    }
+}
+
 fn pod(line: &str) -> Option<Pod> {
-    let mut f =
-        (line.strip_prefix(ROW)?.split('|')).map(|v| if v == "<no value>" { "" } else { v });
+    let f: Vec<&str> = line.strip_prefix(ROW)?.split('|').collect();
+    // The last field ends with a separator: a row that was cut off is none, nor is one with more than was asked for.
+    if f.len() != FIELDS || !f[FIELDS - 1].is_empty() {
+        return None;
+    }
+    let mut f = f.into_iter();
     let (namespace, name) = (Name::new(f.next()?)?, Name::new(f.next()?)?);
     let uid = Uid::new(f.next()?)?;
-    let phase = shown(f.next()?, 40);
+    let phase = shown(&plain(f.next()?), 40);
     let leaving = f.next()? == "1";
-    let reason = shown(f.next()?, 60);
-    let node = shown(f.next()?, MAX_WORDS);
-    let owner = (f.next()?.split_once('/')).map(|(k, n)| (shown(k, 60), shown(n, 253)));
+    let reason = shown(&plain(f.next()?), 60);
+    let node = shown(&plain(f.next()?), MAX_WORDS);
+    let owner =
+        (f.next()?.split_once('/')).map(|(k, n)| (shown(&plain(k), 60), shown(&plain(n), 253)));
     let since = epoch(f.next()?);
     let (named, states) = (f.next()?, f.next()?);
-    // The last field ends with a separator: a row that was cut off is none.
-    f.next()?;
     let states: Vec<Part> = (states.split(';').filter(|s| !s.is_empty()))
         .filter_map(part)
         .collect();
@@ -546,7 +618,7 @@ fn part(text: &str) -> Option<Part> {
         name: Name::new(f.next()?)?,
         ready: f.next()? == "true",
         restarts: f.next()?.parse().ok()?,
-        state: shown(f.next()?.trim_end_matches("<no value>"), 60),
+        state: shown(&plain(f.next()?), 60),
     })
 }
 

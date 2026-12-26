@@ -136,6 +136,7 @@ fn guests_child(cx: &mut TestAppContext) {
     assert_eq!(host.asked(), [""; 0], "nothing before Connect");
     let stopped = |v: &View| v.s.stopped.is_some();
 
+    wait(cx);
     keys("enter", cx);
     until(&v, cx, stopped);
     // The Enter on its way decides nothing; the next one is Close.
@@ -144,6 +145,7 @@ fn guests_child(cx: &mut TestAppContext) {
     wait(cx);
     keys("enter", cx);
     v.read_with(cx, |v, _| assert_eq!(v.s.page, Page::Servers));
+    wait(cx);
     keys("enter", cx);
     until(&v, cx, stopped);
     wait(cx);

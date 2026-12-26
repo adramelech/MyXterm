@@ -153,8 +153,13 @@ pub(super) async fn say(
     futures::pin_mut!(answer);
     match select(answer, exec.timer(within)).await {
         Either::Left((r, _)) => r.map_err(|e: String| myxterm_monitor::proc::clean(&e)),
-        Either::Right(_) => Err(tr!("The host didn't answer.").to_string()),
+        Either::Right(_) => Err(silent().to_string()),
     }
+}
+
+/// [`say`] waited long enough.
+pub(super) fn silent() -> &'static str {
+    tr!("The host didn't answer.")
 }
 
 fn trouble_words(e: Engine, t: &Trouble) -> String {

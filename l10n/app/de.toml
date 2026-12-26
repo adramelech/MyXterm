@@ -902,6 +902,11 @@ src = "The folders hold more than {max} items; delete them from the terminal ins
 tgt = "Die Ordner enthalten mehr als {max} Elemente; löschen Sie sie stattdessen im Terminal."
 draft = "machine"
 
+[msg.079a51b3159fcb37]
+src = "Take the mark off"
+tgt = "Markierung entfernen"
+draft = "machine"
+
 [msg.079aa4f294f6e0f8]
 src = "The backup was not restored: {e}. See Settings > Backups."
 tgt = "Die Sicherung wurde nicht wiederhergestellt: {e}. Siehe Einstellungen > Sicherungen."
@@ -3767,6 +3772,11 @@ src = "waits for R even when Settings reconnects lost sessions"
 tgt = "wartet auf R, auch wenn die Einstellungen verlorene Sitzungen wieder verbinden"
 draft = "machine"
 
+[msg.217fe542edbda284]
+src = "The pod is still there. Press again to open it."
+tgt = "Der Pod ist noch da. Drücken Sie noch einmal, um ihn zu öffnen."
+draft = "machine"
+
 [msg.2183fe44831e3194]
 src = "Move Tab Left"
 tgt = "Tab nach links verschieben"
@@ -5037,6 +5047,11 @@ draft = "machine"
 [msg.2c3408da10842d07]
 src = "This tab is inside the container “{name}” on {host}, not on the host itself. Commands run as the container's own user, often root."
 tgt = "Dieser Tab ist im Container „{name}“ auf {host}, nicht auf dem Host selbst. Befehle laufen als Benutzer des Containers, oft root."
+draft = "machine"
+
+[msg.2c4674952b6b2e06]
+src = "{name} will no longer count as production: its pods are deleted without typing a name, and new tabs aren't PROD. Tabs that are open stay PROD."
+tgt = "{name} gilt dann nicht mehr als Produktion: Pods werden ohne Eintippen des Namens gelöscht, und neue Tabs sind nicht PROD. Offene Tabs bleiben PROD."
 draft = "machine"
 
 [msg.2c47fe5fd17a18fa]
@@ -9236,11 +9251,6 @@ draft = "machine"
 [msg.508051a99660f818]
 src = "Sign in to the gateway as the same user as on the computer"
 tgt = "Am Gateway als derselbe Benutzer anmelden wie am Computer"
-draft = "machine"
-
-[msg.50baa151037c8a16]
-src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop."
-tgt = "In Proxmox: Rechenzentrum > Berechtigungen > API-Token. Lassen Sie Privilege Separation eingeschaltet, nehmen Sie nicht root@pam und geben Sie dem Token nur, was es hier tun soll: die Rolle PVEAuditor zum Ansehen, eine eigene Rolle mit VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt zum Starten und Stoppen."
 draft = "machine"
 
 [msg.50d25db99c9c50ac]
@@ -14150,6 +14160,11 @@ draft = "machine"
 [msg.7c1dc9c42c18a673]
 src = "Saved sessions and local shells only: no folders, no unsaved hosts. Tab names are kept."
 tgt = "Nur gespeicherte Sitzungen und lokale Shells: keine Ordner, keine nicht gespeicherten Hosts. Tab-Namen bleiben erhalten."
+draft = "machine"
+
+[msg.7c332c7da79d1eda]
+src = "MyXterm started from the Dock or a menu doesn't see a PATH or KUBECONFIG that only your shell's profile sets."
+tgt = "Aus dem Dock oder einem Menü gestartet, sieht MyXterm kein PATH oder KUBECONFIG, das nur das Profil Ihrer Shell setzt."
 draft = "machine"
 
 [msg.7c36e2f8301e6cc5]
@@ -20222,6 +20237,11 @@ src = "known_hosts line {line} pins this host but can't be read ({reason}), so t
 tgt = "Zeile {line} in known_hosts legt diesen Host fest, ist aber nicht lesbar ({reason}), daher kann der vorgelegte Schlüssel nicht damit verglichen werden. Prüfen Sie dies mit dem Eigentümer des Hosts."
 draft = "machine"
 
+[msg.b26d3a1538b55865]
+src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop."
+tgt = "In Proxmox: Rechenzentrum > Berechtigungen > API-Token. Lassen Sie Privilege Separation eingeschaltet, nehmen Sie nicht root@pam und geben Sie dem Token nur, was es hier tun soll: die Rolle PVEAuditor zum Ansehen, eine eigene Rolle mit VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt zum Starten und Stoppen."
+draft = "machine"
+
 [msg.b2864a047d3a0484]
 src = "Bucket in the host name"
 tgt = "Bucket im Hostnamen"
@@ -24792,6 +24812,11 @@ src = "MyXterm has no data folder, so no server can be saved."
 tgt = "MyXterm hat keinen Datenordner, daher lässt sich kein Server speichern."
 draft = "machine"
 
+[msg.d8aa762a3f08ca2e]
+src = "MyXterm doesn't know whether {name} in “{context}” was deleted. {why} Look at the list again."
+tgt = "MyXterm weiß nicht, ob {name} in „{context}“ gelöscht wurde. {why} Sehen Sie die Liste noch einmal an."
+draft = "machine"
+
 [msg.d8aaf2c9814e0bfe]
 src = "Vendor values follow each vendor's console documentation."
 tgt = "Herstellerwerte folgen der Konsolendokumentation des jeweiligen Herstellers."
@@ -24922,6 +24947,11 @@ src_one = "Copied {n} line of output"
 src_other = "Copied {n} lines of output"
 tgt_one = "{n} Ausgabezeile kopiert"
 tgt_other = "{n} Ausgabezeilen kopiert"
+draft = "machine"
+
+[msg.da2a903ebbeef657]
+src = "kubectl didn't answer in time. If this cluster signs in through a browser, run this once in a terminal on the same computer, then refresh: {command}"
+tgt = "kubectl hat nicht rechtzeitig geantwortet. Wenn die Anmeldung an diesem Cluster über einen Browser läuft, führen Sie dies einmal in einem Terminal auf demselben Computer aus und aktualisieren Sie dann: {command}"
 draft = "machine"
 
 [msg.da2c78256da7a78e]
@@ -28207,6 +28237,11 @@ src_one = "{n} session is back."
 src_other = "{n} sessions are back."
 tgt_one = "{n} Sitzung ist wieder da."
 tgt_other = "{n} Sitzungen sind wieder da."
+draft = "machine"
+
+[msg.f5540a1924e6c3ab]
+src = "Take the PROD mark off “{name}”?"
+tgt = "PROD-Markierung von „{name}“ entfernen?"
 draft = "machine"
 
 [msg.f55fe0e5e24ce7db]

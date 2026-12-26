@@ -196,6 +196,15 @@ pub(super) struct ListSheet<S: Source> {
     /// Indexes into `lines` that match the search.
     shown: Vec<usize>,
     at: usize,
+    /// The highlighted thing left the list with an answer: nothing is highlighted before the user chooses again.
+    lost: bool,
+    /// When an answer put another thing under the highlight: an Enter that was on its way isn't meant for it.
+    fresh: Option<Instant>,
+    /// Counts keys, clicks and typed text: whoever opens something later than it was asked for looks whether the user
+    /// went on with something else.
+    pub stirred: usize,
+    /// The search as it was last looked at.
+    typed: String,
     /// The button Tab went to.
     mark: Option<&'static str>,
     question: Option<Asked<S::Act>>,
@@ -236,10 +245,18 @@ impl<S: Source> ListSheet<S> {
                 .max_len(MAX_QUERY)
         });
         let sub = cx.subscribe(&search, |v: &mut Self, _, _: &InputEvent, cx| {
-            v.mark = None;
+            let typed = v.search.read(cx).text();
+            // Emptied by another page, which has looked at its list already.
+            if typed == v.typed {
+                return;
+            }
+            v.typed = typed;
+            v.stirred += 1;
+            (v.mark, v.lost) = (None, false);
             // The first that matches.
             v.shown.clear();
             v.changed(cx);
+            v.fresh = None;
         });
         let mut v = ListSheet {
             s,
@@ -250,6 +267,10 @@ impl<S: Source> ListSheet<S> {
             lines: Vec::new(),
             shown: Vec::new(),
             at: 0,
+            lost: false,
+            fresh: None,
+            stirred: 0,
+            typed: String::new(),
             mark: None,
             question: None,
             busy: None,
@@ -289,16 +310,20 @@ impl<S: Source> ListSheet<S> {
 
     /// The things, or the search, changed.
     pub fn changed(&mut self, cx: &mut Context<Self>) {
-        let keep = (self.shown.get(self.at)).map(|&i| std::mem::take(&mut self.lines[i].key));
+        let keep = (self.highlighted()).map(|i| std::mem::take(&mut self.lines[i].key));
         let typed = self.search.read(cx).text();
         self.lines = self.s.lines(typed.trim());
         let query = typed.to_lowercase();
         self.shown = (0..self.lines.len())
             .filter(|&i| self.lines[i].matches(&query))
             .collect();
-        self.at = keep
-            .and_then(|k| self.shown.iter().position(|&i| self.lines[i].key == k))
-            .unwrap_or(0);
+        let at =
+            (keep.as_ref()).and_then(|k| self.shown.iter().position(|&i| &self.lines[i].key == k));
+        self.lost = !self.shown.is_empty() && (self.lost || keep.is_some() && at.is_none());
+        self.at = at.unwrap_or(0);
+        if at.is_none() && self.highlighted().is_some() {
+            self.fresh = Some(cx.background_executor().now());
+        }
         self.scroll.scroll_to_item(self.at, ScrollStrategy::Nearest);
         cx.notify();
     }
@@ -307,16 +332,17 @@ impl<S: Source> ListSheet<S> {
     pub fn turned(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.search.update(cx, |t, cx| t.set_text("", cx));
         (self.at, self.mark, self.said) = (0, None, None);
+        (self.lost, self.typed) = (false, String::new());
         self.shown.clear();
         window.focus(&self.search.focus_handle(cx), cx);
         self.changed(cx);
     }
 
     fn highlighted(&self) -> Option<usize> {
-        self.shown.get(self.at).copied()
+        (self.shown.get(self.at).copied()).filter(|_| !self.lost)
     }
 
-    fn offered(&self) -> Vec<Press> {
+    pub fn offered(&self) -> Vec<Press> {
         match self.highlighted() {
             Some(i) if self.busy.is_none() => self.s.of_row(i),
             _ => Vec::new(),
@@ -324,6 +350,7 @@ impl<S: Source> ListSheet<S> {
     }
 
     fn press(&mut self, id: &'static str, window: &mut Window, cx: &mut Context<Self>) {
+        self.stirred += 1;
         // A click takes the keyboard to its button: back to the search.
         window.focus(&self.search.focus_handle(cx), cx);
         let row = (self.offered().iter())
@@ -390,6 +417,11 @@ impl<S: Source> ListSheet<S> {
         })
     }
 
+    #[cfg(test)]
+    pub fn asks(&self) -> bool {
+        self.question.is_some()
+    }
+
     /// The thing was looked at again and is as the question says.
     #[cfg(test)]
     pub fn checked(&self) -> bool {
@@ -410,8 +442,7 @@ impl<S: Source> ListSheet<S> {
             return;
         };
         // Not by the click or key that was on its way when the question appeared.
-        let early =
-            (cx.background_executor().now()).saturating_duration_since(q.since) < TYPE_AHEAD_GRACE;
+        let early = early(Some(q.since), cx);
         match at {
             // The name is there: on to the button. It still takes an Enter of its own.
             At::Name => {
@@ -502,6 +533,7 @@ impl<S: Source> ListSheet<S> {
     }
 
     fn key_down(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        self.stirred += 1;
         let key = ev.keystroke.key.as_str();
         let m = &ev.keystroke.modifiers;
         if m.control || m.alt || m.platform {
@@ -540,6 +572,8 @@ impl<S: Source> ListSheet<S> {
             ("space", Some(at @ (At::Cancel | At::Do))) if !ev.is_held => {
                 self.answer(at, window, cx)
             }
+            // Not on a thing that came under the highlight a moment ago.
+            ("enter", None) if early(self.fresh, cx) => {}
             ("enter", None) => {
                 // Without a button chosen: the row's first, when that only opens something.
                 let first = self.offered().into_iter().next();
@@ -554,8 +588,9 @@ impl<S: Source> ListSheet<S> {
                 let empty = self.search.read(cx).text().trim().is_empty();
                 match moved(key, Some(self.at), self.shown.len(), empty) {
                     Some(at) => {
-                        self.at = at;
-                        self.mark = None;
+                        let first = std::mem::take(&mut self.lost) && matches!(key, "up" | "down");
+                        self.at = if first { 0 } else { at };
+                        (self.mark, self.fresh) = (None, None);
                         self.scroll.scroll_to_item(at, ScrollStrategy::Nearest);
                         cx.notify();
                     }
@@ -571,7 +606,7 @@ impl<S: Source> ListSheet<S> {
 
     fn row(&self, pos: usize, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let l = self.lines.get(*self.shown.get(pos)?)?;
-        let (on, tints) = (self.at == pos, theme::tints());
+        let (on, tints) = (self.at == pos && !self.lost, theme::tints());
         // The plate stands in the widest cell, so that the columns stay in line.
         let wide = (l.cells.iter().enumerate())
             .max_by(|a, b| a.1.part.total_cmp(&b.1.part))
@@ -621,8 +656,9 @@ impl<S: Source> ListSheet<S> {
                 .when(!on, |d| d.hover(|s| s.bg(c(color::HOVER))))
                 .tooltip(crate::files_panel::tip(l.whole.clone(), &[]))
                 .on_click(cx.listener(move |v, _, window, cx| {
-                    v.at = pos;
-                    v.mark = None;
+                    v.stirred += 1;
+                    (v.at, v.lost) = (pos, false);
+                    (v.mark, v.fresh) = (None, None);
                     window.focus(&v.search.focus_handle(cx), cx);
                     cx.notify();
                 }))
@@ -803,6 +839,12 @@ impl<S: Source> ListSheet<S> {
             .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed))),
         )
     }
+}
+
+/// Whether `since` is so short ago that a key or click was on its way before.
+fn early(since: Option<Instant>, cx: &App) -> bool {
+    let now = cx.background_executor().now();
+    since.is_some_and(|s| now.saturating_duration_since(s) < TYPE_AHEAD_GRACE)
 }
 
 /// The button that Enter presses: the keyboard ring, inside a button that has no fill of its own (BUG-212).

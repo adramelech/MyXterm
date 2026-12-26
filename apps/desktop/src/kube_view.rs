@@ -20,6 +20,8 @@ use std::time::Duration;
 
 /// kubectl itself waits [`kube::CLUSTER_WAITS`] seconds, for some questions more than once.
 const ANSWER: Duration = Duration::from_secs(20);
+/// A host ends kubectl itself where it can, and says so: a little longer than that.
+const HOST_ANSWER: Duration = Duration::from_secs(kube::HOST_ENDS_IT + 4);
 /// Most contexts the user marks.
 const MAX_MARKS: usize = 200;
 
@@ -66,6 +68,13 @@ pub(super) struct Kube {
 
 /// What a question is about.
 #[derive(Clone)]
+pub(super) enum Act {
+    Delete(Delete),
+    /// The user's mark is taken off this cluster.
+    Unmark(Cluster),
+}
+
+#[derive(Clone)]
 pub(super) struct Delete {
     cluster: Cluster,
     namespace: Name,
@@ -98,21 +107,51 @@ pub(super) fn checked_marks(list: &[String]) -> Vec<String> {
     v
 }
 
+/// Why there is no answer, and whether what was asked for may have happened all the same.
+type No = (String, bool);
+
+/// The desktop starts an app without the shell's profile (macOS: PATH is only the system's four folders).
+fn profile_not_seen() -> &'static str {
+    tr!(
+        "MyXterm started from the Dock or a menu doesn't see a PATH or KUBECONFIG that only your shell's profile sets."
+    )
+}
+
+/// kubectl ran longer than it may. A sign-in in the browser can't be finished in that time.
+fn too_slow(ask: &Ask) -> String {
+    match ask.context() {
+        None => tr!("kubectl didn't answer.").into(),
+        Some(c) => tr!(
+            "kubectl didn't answer in time. If this cluster signs in through a browser, run this once in a terminal on the same computer, then refresh: {command}",
+            command = format!("kubectl --context={} get pods", c.as_str())
+        ),
+    }
+}
+
+fn unreadable() -> &'static str {
+    tr!("kubectl's answer can't be read.")
+}
+
 fn words(t: &Trouble, here: bool) -> String {
     let said = |first: &str, w: &str| match w {
         "" => first.to_owned(),
         w => format!("{first} {w}"),
     };
     match t {
-        Trouble::NoKubectl if here => tr!(
-            "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
-        )
-        .into(),
-        Trouble::NoKubectl => tr!("This host has no kubectl.").into(),
-        Trouble::NotUnderstood if here => tr!("kubectl's answer can't be read.").into(),
-        Trouble::NotUnderstood => {
-            tr!("This host doesn't run commands beside the terminal.").into()
+        Trouble::NoKubectl if here => {
+            let no = tr!(
+                "kubectl isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
+            );
+            match cfg!(windows) {
+                true => no.into(),
+                false => format!("{no} {}", profile_not_seen()),
+            }
         }
+        Trouble::TimedOut => tr!("kubectl didn't answer.").into(),
+        Trouble::NoKubectl => tr!("This host has no kubectl.").into(),
+        Trouble::CutOff => unreadable().into(),
+        Trouble::NotUnderstood if here => unreadable().into(),
+        Trouble::NotUnderstood => tr!("This host doesn't run commands beside the terminal.").into(),
         Trouble::Forbidden(w) => said(tr!("This account may not do that."), w),
         Trouble::SignIn(w) => said(tr!("The cluster wants a new sign-in."), w),
         Trouble::NoCluster(w) => said(tr!("The cluster doesn't answer."), w),
@@ -137,8 +176,8 @@ fn kubectl() -> Option<myxterm_local_tool::Tool> {
 }
 
 /// Asks this computer's kubectl; blocks.
-fn ask_here(ask: &Ask) -> Result<Said, String> {
-    let tool = kubectl().ok_or_else(|| words(&Trouble::NoKubectl, true))?;
+fn ask_here(ask: &Ask) -> Result<Said, No> {
+    let tool = kubectl().ok_or_else(|| (words(&Trouble::NoKubectl, true), false))?;
     let input = ask.input();
     let most = kube::MAX_ANSWER;
     let r = myxterm_local_tool::ask(
@@ -149,9 +188,9 @@ fn ask_here(ask: &Ask) -> Result<Said, String> {
         ANSWER,
     )
     .map_err(|e| match e {
-        myxterm_local_tool::Failed::TimedOut => tr!("kubectl didn't answer.").to_owned(),
+        myxterm_local_tool::Failed::TimedOut => (too_slow(ask), true),
         myxterm_local_tool::Failed::NotStarted(e) => {
-            tr!("kubectl couldn't be started: {e}", e = e)
+            (tr!("kubectl couldn't be started: {e}", e = e), false)
         }
     })?;
     let text = match r.ok {
@@ -177,27 +216,44 @@ impl Kube {
         read: impl FnOnce(&Said) -> Result<T, Trouble> + Send + 'static,
         cx: &App,
     ) -> BoxFuture<'static, Result<T, String>> {
+        let asked = self.ask_to_change(ask, read, cx);
+        async move { asked.await.map_err(|(why, _)| why) }.boxed()
+    }
+
+    fn ask_to_change<T: Send + 'static>(
+        &self,
+        ask: Ask,
+        read: impl FnOnce(&Said) -> Result<T, Trouble> + Send + 'static,
+        cx: &App,
+    ) -> BoxFuture<'static, Result<T, No>> {
         match &self.via {
             Via::Host { link, .. } => {
                 let said = containers_view::say(
                     link.clone(),
                     ask.remote(),
                     kube::MAX_ANSWER,
-                    ANSWER,
+                    HOST_ANSWER,
                     cx.background_executor().clone(),
                 );
                 async move {
-                    let out = said.await?;
+                    let out = said.await.map_err(|e| match e {
+                        e if e == containers_view::silent() => (too_slow(&ask), true),
+                        e => (e, true),
+                    })?;
                     kube::said(&out)
                         .and_then(|s| read(&s))
-                        .map_err(|t| words(&t, false))
+                        .map_err(|t| match &t {
+                            Trouble::TimedOut => (too_slow(&ask), true),
+                            t => (words(t, false), t.leaves_open()),
+                        })
                 }
                 .boxed()
             }
             Via::Here => async move {
-                beside(move || ask_here(&ask).and_then(|s| read(&s).map_err(|t| words(&t, true))))
+                let no = |t: Trouble| (words(&t, true), t.leaves_open());
+                beside(move || ask_here(&ask).and_then(|s| read(&s).map_err(no)))
                     .await
-                    .unwrap_or_else(|| Err(tr!("kubectl's answer can't be read.").into()))
+                    .unwrap_or_else(|| Err(no(Trouble::NotUnderstood)))
             }
             .boxed(),
         }
@@ -288,7 +344,7 @@ fn turn(v: &mut View, page: Page, window: &mut Window, cx: &mut Context<View>) {
 }
 
 impl Source for Kube {
-    type Act = Delete;
+    type Act = Act;
     const ID: &'static str = "kube"; // l10n: not-ui id
 
     fn title(&self) -> &'static str {
@@ -576,9 +632,10 @@ impl Source for Kube {
             }
             ("kube-mark", Some(i)) => {
                 if let Some(c) = v.s.clusters.get(i).cloned() {
-                    let marks = (v.ws).update(cx, |ws, cx| ws.mark_cluster(&c, cx));
-                    v.s.marks = marks.unwrap_or_default();
-                    v.changed(cx);
+                    match v.s.is_prod(&c) {
+                        true => ask_unmark(v, c, window, cx),
+                        false => mark(v, &c, true, cx),
+                    }
                 }
             }
             ("kube-choose", Some(i)) => {
@@ -612,6 +669,9 @@ impl Source for Kube {
                         tr!("kubectl has no contexts: its settings (~/.kube/config) name no cluster.")
                             .into(),
                     ));
+                    if matches!(self.via, Via::Here) && !cfg!(windows) {
+                        v.push((false, profile_not_seen().into()));
+                    }
                 }
                 if self.odd > 0 {
                     v.push((
@@ -655,7 +715,11 @@ impl Source for Kube {
         true
     }
 
-    fn prod(&self, act: &Delete, cx: &App) -> bool {
+    fn prod(&self, act: &Act, cx: &App) -> bool {
+        // Nothing of the cluster changes with its mark.
+        let Act::Delete(act) = act else {
+            return false;
+        };
         let host = match &self.via {
             Via::Host { view, .. } => view.read(cx).link().prod(),
             Via::Here => false,
@@ -663,11 +727,15 @@ impl Source for Kube {
         host || self.is_prod(&act.cluster)
     }
 
-    fn go(v: &mut View, d: Delete, cx: &mut Context<View>) {
+    fn go(v: &mut View, act: Act, cx: &mut Context<View>) {
+        let d = match act {
+            Act::Delete(d) => d,
+            Act::Unmark(c) => return mark(v, &c, false, cx),
+        };
         let name = format!("{}/{}", d.namespace.as_str(), d.pod.as_str());
         let (context, again) = (d.cluster.as_str().to_owned(), d.again);
         let ask = Ask::Delete(d.cluster, d.namespace, d.pod, d.uid);
-        let asked = v.s.ask(ask, kube::deleted, cx);
+        let asked = v.s.ask_to_change(ask, kube::deleted, cx);
         let busy = match again {
             true => tr!("Restarting {name}\u{2026}", name = name),
             false => tr!("Deleting {name}\u{2026}", name = name),
@@ -690,7 +758,16 @@ impl Source for Kube {
                         context = context
                     ),
                 ),
-                (Err(why), _) => (
+                (Err((why, true)), _) => (
+                    true,
+                    tr!(
+                        "MyXterm doesn't know whether {name} in \u{201c}{context}\u{201d} was deleted. {why} Look at the list again.",
+                        name = name,
+                        context = context,
+                        why = why
+                    ),
+                ),
+                (Err((why, false)), _) => (
                     true,
                     tr!(
                         "{name} in \u{201c}{context}\u{201d} wasn't deleted. {why}",
@@ -726,11 +803,18 @@ fn open(v: &mut View, i: usize, what: What, cx: &mut Context<View>) {
     let ask = Ask::Pod(pod.context.clone(), pod.namespace.clone(), pod.pod.clone());
     let asked = v.s.ask(ask, same(pod.uid.clone()), cx);
     v.s.asking = true;
+    // The answer may take a while. Whoever typed, moved or pressed something meanwhile doesn't expect a shell under the
+    // keyboard any more (review KM2).
+    let stirred = v.stirred;
     v.ask(
         asked,
         move |v, r, cx| {
             v.s.asking = false;
             match r {
+                Ok(()) if v.stirred != stirred => {
+                    let there = tr!("The pod is still there. Press again to open it.");
+                    v.said = Some((false, there.into()));
+                }
                 Ok(()) => v.close_and(
                     move |ws, window, cx| ws.open_pod_here(place, window, cx),
                     cx,
@@ -740,6 +824,30 @@ fn open(v: &mut View, i: usize, what: What, cx: &mut Context<View>) {
         },
         cx,
     );
+}
+
+fn mark(v: &mut View, c: &Cluster, on: bool, cx: &mut Context<View>) {
+    let marks = (v.ws).update(cx, |ws, cx| ws.mark_cluster(c, on, cx));
+    v.s.marks = marks.unwrap_or_default();
+    v.changed(cx);
+}
+
+/// Without the mark a pod is deleted without its name being typed: not by one key (review KS3).
+fn ask_unmark(v: &mut View, c: Cluster, window: &mut Window, cx: &mut Context<View>) {
+    let q = Question {
+        title: tr!(
+            "Take the PROD mark off \u{201c}{name}\u{201d}?",
+            name = c.as_str()
+        ),
+        text: vec![tr!(
+            "{name} will no longer count as production: its pods are deleted without typing a name, and new tabs aren't PROD. Tabs that are open stay PROD.",
+            name = c.as_str()
+        )],
+        go: tr!(button, "Take the mark off").into(),
+        name: String::new(),
+        act: Act::Unmark(c),
+    };
+    v.question(q, async { Ok(()) }, window, cx);
 }
 
 fn ask_delete(v: &mut View, i: usize, window: &mut Window, cx: &mut Context<View>) {
@@ -790,13 +898,13 @@ fn ask_delete(v: &mut View, i: usize, window: &mut Window, cx: &mut Context<View
             tr!("Nothing starts it again: it is gone for good, its logs too.").into(),
         ),
     };
-    let act = Delete {
+    let act = Act::Delete(Delete {
         cluster: c.clone(),
         namespace: p.namespace.clone(),
         pod: p.name.clone(),
         uid: p.uid.clone(),
         again: matches!(after, After::New(_)),
-    };
+    });
     let ask = Ask::Pod(c, p.namespace.clone(), p.name.clone());
     let look = v.s.ask(ask, same(p.uid.clone()), cx);
     let q = Question {
@@ -858,15 +966,15 @@ impl Workspace {
         self.open_list(s, window, cx);
     }
 
-    /// Marks a context as production, or takes the mark away; the marks after it. Open tabs of a cluster that became
+    /// Marks a context as production (`on`), or takes the mark away; the marks after it. Open tabs of a cluster that became
     /// PROD are PROD at once; none stops being it before it is closed.
-    fn mark_cluster(&mut self, c: &Cluster, cx: &mut Context<Self>) -> Vec<String> {
+    fn mark_cluster(&mut self, c: &Cluster, on: bool, cx: &mut Context<Self>) -> Vec<String> {
         let at = self.prod_clusters.iter().position(|m| m == c.as_str());
         match at {
-            Some(i) => {
+            Some(i) if !on => {
                 self.prod_clusters.remove(i);
             }
-            None if self.prod_clusters.len() < MAX_MARKS => {
+            None if on && self.prod_clusters.len() < MAX_MARKS => {
                 self.prod_clusters.push(c.as_str().to_owned());
                 for t in self.tabs.iter_mut() {
                     let Tab::Terminal(t) = t else { continue };
@@ -883,7 +991,7 @@ impl Workspace {
                     }
                 }
             }
-            None => {}
+            _ => {}
         }
         self.save_settings();
         cx.notify();
