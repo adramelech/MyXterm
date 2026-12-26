@@ -49,7 +49,7 @@ pub fn ended(kind: EndKind, text: impl Into<String>) -> io::Error {
 }
 
 /// The kind an error carries, [`EndKind::Unknown`] if none.
-pub(crate) fn kind_of(e: &io::Error) -> EndKind {
+pub fn kind_of(e: &io::Error) -> EndKind {
     e.get_ref()
         .and_then(|inner| inner.downcast_ref::<Ended>())
         .map_or(EndKind::Unknown, |x| x.kind)

@@ -167,7 +167,7 @@ pub struct Paced {
 }
 
 /// Pasted text as it is typed: line ends are Enter, and no ESC, so it can't close a bracketed paste early.
-pub(crate) fn clean(text: &str) -> String {
+pub fn clean(text: &str) -> String {
     (text.replace("\r\n", "\r").replace('\n', "\r").chars())
         .filter(|c| *c != '\x1b')
         .collect()

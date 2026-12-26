@@ -84,6 +84,8 @@ pub trait StreamControl: Send + Sync {
     /// synchronized update (DEC mode 2026) is open, so its timeout can fire on a quiet stream. Readers that already
     /// return `TimedOut` periodically can ignore it.
     fn set_read_timeout(&self, _timeout: Option<Duration>) {}
+    /// The session's grid, once right after connecting: for a far end that decides the size itself.
+    fn grid(&self, _grid: crate::Grid) {}
     /// Unblocks a pending read so the reader thread can end. Must not block.
     fn close(&self) {}
 }
@@ -282,6 +284,7 @@ pub(crate) struct OutputSide {
     pub links: Arc<LinkTable>,
     pub times: Arc<crate::times::LineTimes>,
     pub alerts: Arc<crate::alerts::AlertSlot>,
+    pub grid: crate::Grid,
 }
 
 pub(crate) fn start(
@@ -372,6 +375,7 @@ fn reader(
         links,
         times,
         alerts,
+        grid,
     } = out;
     // Filter + parser + OSC 133 marks (TERM-008, TERM-010).
     let mut parser = Feeder::new(links).with_times(times).with_alerts(alerts);
@@ -406,6 +410,7 @@ fn reader(
         control.close();
         return;
     }
+    control.grid(grid);
     if let Some(b) = &banner {
         local_line(&mut parser, &term, &listener, "\x1b[2m", b);
     }

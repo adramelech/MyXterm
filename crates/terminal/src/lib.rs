@@ -18,6 +18,7 @@ mod feed;
 mod filter;
 #[cfg(any(windows, test))]
 mod find_program;
+mod grid;
 pub mod hints;
 pub mod keys;
 pub mod links;
@@ -36,6 +37,7 @@ mod times;
 
 pub use feed::Feeder;
 pub use filter::{OutputFilter, RawWriter};
+pub use grid::Grid;
 pub use links::{LinkAction, LinkTable, Why};
 pub use long_lines::Sideways;
 pub use marks::{ExitStatus, RowMark};
@@ -184,6 +186,8 @@ struct Listener {
     input_lock: InputLock,
     /// While a protocol owns the wire (ZMODEM), the terminal's own replies are dropped too.
     gate: Arc<filter::WireGate>,
+    /// Something else answers the program ([`Grid::no_replies`]).
+    quiet: Arc<AtomicBool>,
     /// "Tell me when it goes quiet" hears of output here: every kind of session passes this point (TERM-145).
     alerts: Arc<alerts::AlertSlot>,
 }
@@ -240,6 +244,7 @@ impl EventListener for Listener {
             }
             Event::Exit => (self.notify)(Notice::Exited),
             // Replies the terminal must send back to the application (DSR, DA, …).
+            Event::PtyWrite(_) if self.quiet.load(Ordering::Relaxed) => {}
             Event::PtyWrite(t) if tee::locked(&self.input_lock) || self.gate.blocks(t.len()) => {}
             Event::PtyWrite(text) => match self.sender.get() {
                 Some(ReplySink::Pty(s)) => {
@@ -483,7 +488,7 @@ pub struct AtPrompt {
 pub struct Session {
     term: Arc<FairMutex<Term<Listener>>>,
     io: Io,
-    size: Size,
+    size: Arc<grid::SizeCell>,
     /// Edge flags and latest-only slots behind the notices; shared with the listener.
     pending: Arc<Pending>,
     /// Find-bar search state (TERM-006). Lock order: `term`, then `find`.
@@ -578,6 +583,7 @@ impl Session {
             exit: exit.clone(),
             input_lock: input_lock.clone(),
             gate: gate.clone(),
+            quiet: Default::default(),
             alerts: alerts.clone(),
         };
 
@@ -670,7 +676,7 @@ impl Session {
         Ok(Session {
             term,
             io: Io::Pty { sender },
-            size,
+            size: grid::SizeCell::new(size),
             pending,
             find: Mutex::new(None),
             output_since_find,
@@ -719,6 +725,7 @@ impl Session {
         let input_lock = InputLock::default();
         let gate = Arc::new(filter::WireGate::default());
         let alerts = alert_slot(&notify);
+        let quiet = Arc::new(AtomicBool::new(false));
         let listener = Listener {
             notify,
             sender: sender_cell.clone(),
@@ -727,6 +734,7 @@ impl Session {
             exit: exit.clone(),
             input_lock: input_lock.clone(),
             gate: gate.clone(),
+            quiet: quiet.clone(),
             alerts: alerts.clone(),
         };
         let config = Config {
@@ -749,6 +757,15 @@ impl Session {
             let notify = listener.notify.clone();
             Osc7Watcher::new(cwd.clone(), Arc::new(move || notify(Notice::Cwd)))
         };
+        let long: Arc<long_lines::LongLines> = Default::default();
+        let size_cell = grid::SizeCell::new(size);
+        let grid = Grid {
+            term: term.clone(),
+            long: long.clone(),
+            size: size_cell.clone(),
+            output: output_since_find.clone(),
+            quiet,
+        };
         let handle = stream::start(
             spec,
             term.clone(),
@@ -763,12 +780,13 @@ impl Session {
                 links: links.clone(),
                 times: times.clone(),
                 alerts: alerts.clone(),
+                grid,
             },
         )?;
         Ok(Session {
             term,
             io: Io::Stream(handle),
-            size,
+            size: size_cell,
             pending,
             find: Mutex::new(None),
             output_since_find,
@@ -786,7 +804,7 @@ impl Session {
             times: Some(times),
             alerts,
             hover: Mutex::new(None),
-            long: Default::default(),
+            long,
             watch: AtomicBool::new(false),
         })
     }
@@ -1049,21 +1067,13 @@ impl Session {
         self.write(bytes.into_bytes());
     }
 
+    /// The size of the view. No effect once the stream decides it ([`Grid::resize`]).
     pub fn resize(&mut self, size: Size) {
-        if size == self.size || size.cols < 2 || size.rows < 1 {
+        if size == self.size() || size.cols < 2 || size.rows < 1 || self.size.remote() {
             return;
         }
-        self.size = size;
-        {
-            let mut t = self.term.lock();
-            let kept = (self.long.active(t.mode()))
-                .then(|| long_lines::before_resize(&mut t, &mut self.long.state()));
-            t.resize(size);
-            feed::drop_blank_history(&mut t);
-            if let Some(kept) = kept {
-                long_lines::after_resize(&mut t, &mut self.long.state(), &kept);
-            }
-        }
+        self.size.set(size);
+        grid::apply(&self.term, &self.long, size);
         // Reflow moves every cell: an active find recounts on its next step.
         self.output_since_find.store(true, Ordering::Relaxed);
         match &self.io {
@@ -1106,7 +1116,7 @@ impl Session {
     }
 
     pub fn size(&self) -> Size {
-        self.size
+        self.size.get()
     }
 
     /// Scrolls the viewport; positive = up into history.
