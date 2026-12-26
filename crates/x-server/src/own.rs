@@ -33,6 +33,19 @@ const STOPPED: &str = "MyXterm's X server stopped and its windows are closed; th
 
 static RUNNING: Semaphore = Semaphore::const_new(SERVERS);
 
+/// Every [`Own`] of the process, for [`end_all`].
+static ALL: StdMutex<Vec<Weak<Own>>> = StdMutex::new(Vec::new());
+
+/// Ends every X server of this process, also one that is just starting, and says `why` in its tab. None of these
+/// connections gets another one. The caller has already made sure that no launcher starts a new one.
+pub fn end_all(why: &str) {
+    let all: Vec<_> = {
+        let mut all = ALL.lock().unwrap_or_else(PoisonError::into_inner);
+        all.drain(..).filter_map(|o| o.upgrade()).collect()
+    };
+    all.iter().for_each(|o| o.fail(why));
+}
+
 /// The sockets of the start block. Our copies stay open until the server has answered once: only then has it taken them.
 pub struct Sockets {
     pub control: StdStream,
@@ -119,7 +132,7 @@ impl Own {
         launcher: Arc<dyn Launcher>,
         pane: Pane,
     ) -> Arc<Own> {
-        Arc::new(Own {
+        let own = Arc::new(Own {
             mode,
             mark,
             cookie,
@@ -129,7 +142,11 @@ impl Own {
             state: Mutex::new(State::Idle),
             process: StdMutex::new(None),
             over: AtomicBool::new(false),
-        })
+        });
+        let mut all = ALL.lock().unwrap_or_else(PoisonError::into_inner);
+        all.retain(|o| o.strong_count() > 0);
+        all.push(Arc::downgrade(&own));
+        own
     }
 
     /// Serves one X channel of the connection. `checked` runs once the remote program has shown `remote`.

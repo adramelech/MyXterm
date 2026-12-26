@@ -748,6 +748,8 @@ impl Updater {
                 let _ = state::save_keys(&l.keys(), k);
             }
             let _ = myxterm_update::xserver::save(&l.x_server_stop(), self.state.x_server);
+            // After the file: nothing can start in between. Every result of a check passes here.
+            crate::own_x::learnt(self.state.x_server);
             let _ = state::save(&l.state(), &self.state);
         }
     }
@@ -2705,6 +2707,95 @@ mod tests {
             2
         );
         assert!(swap_failed(&u));
+    }
+
+    #[test]
+    fn a_check_with_a_stop_ends_running_x_servers() {
+        crate::workspace::hosts_ui_tests::in_profile("updates::tests::x_server_stop_child");
+    }
+
+    /// Gate R2, M6: "up to date" with a stop in the signed file. The running server ends with a line, the record is
+    /// written, and the stop also holds when the record can't be written.
+    #[test]
+    #[cfg(feature = "update-checker")]
+    #[ignore = "changes process-wide state, started by a_check_with_a_stop_ends_running_x_servers"]
+    fn x_server_stop_child() {
+        use myxterm_x_server::{Launch, Launched, Launcher, Mark, Mode, Own, Pane, SERVER_BUILD};
+        use std::sync::{Arc, Mutex};
+        struct NoServer;
+        impl Launcher for NoServer {
+            fn launch(&self, _: &Launch) -> Result<Launched, String> {
+                Err("not in this test".into())
+            }
+        }
+        let own = |said: &Arc<Mutex<Vec<String>>>| {
+            let to = said.clone();
+            Own::new(
+                Mode::Limited,
+                Mark::new("web01", false),
+                zeroize::Zeroizing::new([9; 16]),
+                Arc::new(NoServer),
+                Pane {
+                    ask: None,
+                    say: Box::new(move |t| to.lock().unwrap().push(t)),
+                },
+            )
+        };
+        let m = Machine::new("x-server-stop");
+        let u = m.root.join("data").join("updates");
+        std::fs::create_dir_all(&u).expect("updates");
+        let l = Layout::new(&u);
+        let mut upd = Updater {
+            unavailable: None,
+            anchors: None,
+            strip: false,
+            preset: false,
+            notes_expanded: false,
+            phase: Phase::Idle,
+            notice: None,
+            #[cfg(feature = "update-checker")]
+            found: None,
+            #[cfg(feature = "update-checker")]
+            ctx: None,
+            prepared: None,
+            restart_after: false,
+            revert_on_quit: false,
+            elevated: false,
+            manual: false,
+            cancel: Default::default(),
+            state: State::default(),
+            layout: Some(Layout::new(&u)),
+            kind: InstallKind::WindowsPortable {
+                dir: m.root.clone(),
+            },
+            policy: Policy::default(),
+            policy_load: Loaded::None,
+        };
+        let answer = |stop| myxterm_update::check::Outcome::UpToDate {
+            latest: "0.1.0".parse().expect("version"),
+            installed: "0.1.0".parse().expect("version"),
+            source: "a test".into(),
+            key_state: None,
+            x_server_stop: stop,
+            date: 1,
+        };
+        let said: Arc<Mutex<Vec<String>>> = Arc::default();
+        let _running = own(&said);
+        upd.finish(answer(None));
+        upd.finish(answer(Some(SERVER_BUILD - 1)));
+        assert!(said.lock().unwrap().is_empty());
+        // The place of the record is taken by a folder: it can't be written.
+        let _ = std::fs::remove_file(l.x_server_stop());
+        std::fs::create_dir_all(l.x_server_stop().join("x")).expect("folder");
+        upd.finish(answer(Some(SERVER_BUILD)));
+        assert!(said.lock().unwrap()[0].contains("switched off by a signed security notice"));
+        assert!(crate::own_x::may_start(SERVER_BUILD).is_err());
+        std::fs::remove_dir_all(l.x_server_stop()).expect("remove");
+        upd.save();
+        assert_eq!(
+            myxterm_update::xserver::load(&l.x_server_stop()),
+            myxterm_update::xserver::Stop::UpTo(SERVER_BUILD)
+        );
     }
 
     /// M2: an elevated MyXterm hands nothing to the helper at quit: a staged update and an armed revert are dropped

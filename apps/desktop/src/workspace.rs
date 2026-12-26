@@ -14909,7 +14909,7 @@ pub(crate) mod hosts_ui_tests {
 
     /// Runs test `name` of this binary in a child process whose home and config folders are a fresh temporary
     /// directory, so the workspace reads nothing of the user's own profile and writes nothing into it.
-    pub(super) fn in_profile(name: &str) {
+    pub(crate) fn in_profile(name: &str) {
         in_profile_with(name, &[]);
     }
 

@@ -1,0 +1,3 @@
+# Builds of MyXterm's own X server (SSH-018) up to this number must not start. 0: none.
+# Every release reads it from here (cargo xtask update-metadata). It only rises: cargo xtask stop-x-server <build>
+0

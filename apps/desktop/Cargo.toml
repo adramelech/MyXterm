@@ -65,6 +65,7 @@ myxterm-nettools = { path = "../../crates/nettools" }
 myxterm-ssh = { path = "../../crates/ssh" }
 # MyXterm's own X server on Windows (SSH-018): starts the caged program; its unsafe stays in that crate.
 myxterm-x-launch = { path = "../../crates/x-launch" }
+myxterm-x-server = { path = "../../crates/x-server" }
 myxterm-mcp = { path = "../../crates/mcp", optional = true }
 myxterm-agent-policy = { path = "../../crates/agent-policy", optional = true }
 myxterm-agent-service = { path = "../../crates/agent-service", optional = true }
@@ -146,7 +147,6 @@ myxterm-drag-out = { path = "../../crates/drag-out" }
 
 # Linux needs a display backend: without these GPUI's Linux platform is headless-only (Zed itself enables both).
 [dev-dependencies]
-myxterm-x-server = { path = "../../crates/x-server" }
 # The made-up host of the monitor's tests: an in-memory byte stream.
 tokio = { version = "1.47", features = ["io-util", "rt", "net", "time", "sync", "macros"] }
 # The loopback FTP and FTPS servers of the FTP session tests (PROTO-006): the mocks of crates/ftp and crates/files.

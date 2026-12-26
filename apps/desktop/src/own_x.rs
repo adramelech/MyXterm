@@ -7,9 +7,11 @@ use myxterm_l10n::tr;
 use myxterm_sessions::{OwnXServer, SshOptions};
 use myxterm_ssh::X11Mode;
 use myxterm_sshterm::own_x::OwnX;
+use myxterm_update::xserver::{Stop, Stopped, load};
 use myxterm_x_launch::Cage;
+use myxterm_x_server::SERVER_BUILD;
 use std::path::Path;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
 /// Whether this system has it at all.
 pub fn offered() -> bool {
@@ -66,21 +68,44 @@ fn sweep(owners: &Path) {
 
 /// The off-switch in the signed update data, as this computer saw it last. Read anew before every start: a check may have
 /// come in since, in this MyXterm or in another one.
-fn may_start(build: u32) -> Result<(), String> {
+pub(crate) fn may_start(build: u32) -> Result<(), String> {
+    let learnt = *LEARNT.lock().unwrap_or_else(|p| p.into_inner());
+    learnt
+        .may_start(build)
+        .map_err(|_| stopped_line().to_string())?;
     match crate::updates::layout() {
         Some(l) => allowed(&l.x_server_stop(), build),
         None => Ok(()), // no profile, so no update check ever ran
     }
 }
 
+/// What the update checks of this process said, should the file on the disk be lost or not writable.
+static LEARNT: Mutex<Stop> = Mutex::new(Stop::None);
+
+/// An update check brought (or repeated) signed data. A stop ends the X servers that are running as well.
+pub fn learnt(said: Stop) {
+    let Stop::UpTo(n) = said else { return };
+    let now = {
+        let mut l = LEARNT.lock().unwrap_or_else(|p| p.into_inner());
+        *l = l.after(Some(n));
+        *l
+    };
+    if now.may_start(SERVER_BUILD).is_err() {
+        myxterm_x_server::end_all(stopped_line());
+    }
+}
+
+fn stopped_line() -> &'static str {
+    tr!(
+        safety,
+        "MyXterm's X server is switched off by a signed security notice: this version of it has a flaw. Remote windows can't open until MyXterm is updated."
+    )
+}
+
 fn allowed(record: &Path, build: u32) -> Result<(), String> {
-    use myxterm_update::xserver::{Stopped, load};
     load(record).may_start(build).map_err(|why| {
         match why {
-            Stopped::BySignedNotice => tr!(
-                safety,
-                "MyXterm's X server is switched off by a signed security notice: this version of it has a flaw. Remote windows can't open until MyXterm is updated."
-            ),
+            Stopped::BySignedNotice => stopped_line(),
             Stopped::Unreadable => tr!(
                 safety,
                 "MyXterm's X server wasn't started: the file that says whether it is still safe can't be read. The next successful update check writes it anew."
@@ -119,7 +144,7 @@ mod tests {
     #[test]
     fn a_build_that_the_update_data_stopped_refuses_to_start() {
         use myxterm_x_launch::{FOLDER, PROGRAM};
-        use myxterm_x_server::{Launcher, SERVER_BUILD};
+        use myxterm_x_server::Launcher;
         let dir = tempfile::tempdir().expect("dir");
         std::fs::create_dir(dir.path().join(FOLDER)).expect("folder");
         std::fs::write(dir.path().join(FOLDER).join(PROGRAM), b"").expect("program");

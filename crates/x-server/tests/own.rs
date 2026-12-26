@@ -264,3 +264,37 @@ async fn the_end_of_the_connection_ends_a_server_that_is_still_starting() {
     s.own.end();
     assert_eq!(s.counts(), (1, 1));
 }
+
+/// Gate R2, M6. In a file's own test process the other tests' servers would be ended as well, so this one runs alone:
+/// see [`end_all_child`].
+#[test]
+fn a_stop_ends_every_running_server() {
+    let out = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "end_all_child", "--ignored", "--nocapture"])
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&out.stdout);
+    assert!(out.status.success() && said.contains("1 passed"), "{said}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "ends every server of its process, started by a_stop_ends_every_running_server"]
+async fn end_all_child() {
+    let (a, b, idle) = (
+        set(Kind::Right, None),
+        set(Kind::Right, None),
+        set(Kind::Right, None),
+    );
+    let (one, _far, _task) = a.program(REMOTE).await;
+    let (two, _far2, _task2) = b.program(REMOTE).await;
+    assert_eq!((one, two), (Some(1), Some(1)));
+    end_all("stopped by a notice");
+    for s in [&a, &b] {
+        assert_eq!(s.counts(), (1, 1));
+        assert_eq!(*s.said.lock().unwrap(), ["stopped by a notice"]);
+        assert_eq!(s.program(REMOTE).await.0, Some(0));
+        assert_eq!(s.counts(), (1, 1), "none of them starts again");
+    }
+    assert_eq!(idle.program(REMOTE).await.0, Some(0));
+    assert_eq!(idle.counts(), (0, 0));
+}

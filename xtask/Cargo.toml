@@ -15,3 +15,6 @@ serde_json = "1"
 myxterm-update = { path = "../crates/update", default-features = false }
 # `cargo xtask l10n`: reads Rust source with the lexer only (spans for line numbers); no parsing, no expansion.
 proc-macro2 = { version = "1", features = ["span-locations"] }
+
+[dev-dependencies]
+tempfile = "3"

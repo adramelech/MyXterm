@@ -29,6 +29,7 @@ pub use gate::{Gate, LIVE, PENDING};
 pub use mark::{MARK_UNITS, Mark};
 pub use own::{
     ASK_TIME, Answer, Launch, Launched, Launcher, Own, Pane, Process, READY_TIME, SERVERS, Sockets,
+    end_all,
 };
 pub use pair::checked_pair;
 pub use start::{EXIT_OTHER_BUILD, KEYMAP_MAX, SERVER_BUILD, SOCKET_INFO, START_SIZE, start_block};
