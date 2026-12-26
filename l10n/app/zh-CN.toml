@@ -14303,6 +14303,11 @@ src = "{name} got a second connection: its tab wasn't connected."
 tgt = "{name} 使用了第二个连接：它的标签页未连接。"
 draft = "machine"
 
+[msg.846f9b8f1667835d]
+src = "Through {via}: SSH protects the way to it; from there to {host} Telnet is unencrypted, passwords included."
+tgt = "经由 {via}：到它的这段由 SSH 保护；从那里到 {host} 的 Telnet 未加密，密码也不例外。"
+draft = "machine"
+
 [msg.84763c38bcf2661f]
 src = "address: {why}"
 tgt = "地址：{why}"
@@ -16925,6 +16930,11 @@ src = "First connection to {host}:{port} from this computer: its identity can't 
 tgt = "此计算机首次连接 {host}:{port}：暂时无法确认其身份。请先将指纹与主机所有者提供的指纹比对，再决定是否信任。"
 draft = "machine"
 
+[msg.9f113aaa36d2fe17]
+src = '"{via}" showed a different host key than the saved one. This can mean an attack. Nothing was sent to {target}'
+tgt = "“{via}”出示的主机密钥与已保存的不同。这可能是攻击。未向 {target} 发送任何内容"
+draft = "machine"
+
 [msg.9f169c5ac8d6e6f5]
 ctx = "form hint"
 src = " cancel   · the secret is never shown again"
@@ -17009,6 +17019,11 @@ draft = "machine"
 ctx = "keys section"
 src = "Keys"
 tgt = "密钥"
+draft = "machine"
+
+[msg.9fb75855d4b9af02]
+src = "That terminal is watch only: nothing was switched."
+tgt = "该终端仅供查看：未切换任何内容。"
 draft = "machine"
 
 [msg.9fbf41c0edc34a96]
@@ -26876,6 +26891,11 @@ draft = "machine"
 [msg.f7657787ac9e35db]
 src = "Close"
 tgt = "关闭"
+draft = "machine"
+
+[msg.f775bc6ec5775c8b]
+src = "That terminal is watch only."
+tgt = "该终端仅供查看。"
 draft = "machine"
 
 [msg.f7797227b96b2aac]

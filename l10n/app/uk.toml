@@ -14597,6 +14597,11 @@ src = "{name} got a second connection: its tab wasn't connected."
 tgt = "{name} отримав друге підключення: його вкладка не була підключена."
 draft = "machine"
 
+[msg.846f9b8f1667835d]
+src = "Through {via}: SSH protects the way to it; from there to {host} Telnet is unencrypted, passwords included."
+tgt = "Через {via}: шлях до неї захищає SSH; далі, до {host}, Telnet іде без шифрування, разом із паролями."
+draft = "machine"
+
 [msg.84763c38bcf2661f]
 src = "address: {why}"
 tgt = "адреса: {why}"
@@ -17261,6 +17266,11 @@ src = "First connection to {host}:{port} from this computer: its identity can't 
 tgt = "Перше підключення до {host}:{port} з цього комп’ютера: автентичність хоста поки не можна перевірити. Порівняйте відбиток із відбитком від власника хоста, перш ніж довіряти."
 draft = "machine"
 
+[msg.9f113aaa36d2fe17]
+src = '"{via}" showed a different host key than the saved one. This can mean an attack. Nothing was sent to {target}'
+tgt = "«{via}» показав не той ключ хоста, що збережено. Це може бути атака. На {target} нічого не надіслано"
+draft = "machine"
+
 [msg.9f169c5ac8d6e6f5]
 ctx = "form hint"
 src = " cancel   · the secret is never shown again"
@@ -17347,6 +17357,11 @@ draft = "machine"
 ctx = "keys section"
 src = "Keys"
 tgt = "Ключі"
+draft = "machine"
+
+[msg.9fb75855d4b9af02]
+src = "That terminal is watch only: nothing was switched."
+tgt = "Цей термінал лише для перегляду: нічого не перемкнуто."
 draft = "machine"
 
 [msg.9fbf41c0edc34a96]
@@ -27438,6 +27453,11 @@ draft = "machine"
 [msg.f7657787ac9e35db]
 src = "Close"
 tgt = "Закрити"
+draft = "machine"
+
+[msg.f775bc6ec5775c8b]
+src = "That terminal is watch only."
+tgt = "Цей термінал лише для перегляду."
 draft = "machine"
 
 [msg.f7797227b96b2aac]

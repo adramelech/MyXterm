@@ -14450,6 +14450,11 @@ src = "{name} got a second connection: its tab wasn't connected."
 tgt = "{name} hat eine zweite Verbindung erhalten: Sein Tab war nicht verbunden."
 draft = "machine"
 
+[msg.846f9b8f1667835d]
+src = "Through {via}: SSH protects the way to it; from there to {host} Telnet is unencrypted, passwords included."
+tgt = "Über {via}: Bis dorthin schützt SSH; von dort zu {host} ist Telnet unverschlüsselt, auch die Passwörter."
+draft = "machine"
+
 [msg.84763c38bcf2661f]
 src = "address: {why}"
 tgt = "Adresse: {why}"
@@ -17093,6 +17098,11 @@ src = "First connection to {host}:{port} from this computer: its identity can't 
 tgt = "Erste Verbindung zu {host}:{port} von diesem Computer: Die Identität kann noch nicht geprüft werden. Vergleichen Sie den Fingerabdruck mit dem des Host-Eigentümers, bevor Sie vertrauen."
 draft = "machine"
 
+[msg.9f113aaa36d2fe17]
+src = '"{via}" showed a different host key than the saved one. This can mean an attack. Nothing was sent to {target}'
+tgt = "„{via}“ hat einen anderen Hostschlüssel gezeigt als den gespeicherten. Das kann ein Angriff sein. An {target} wurde nichts gesendet"
+draft = "machine"
+
 [msg.9f169c5ac8d6e6f5]
 ctx = "form hint"
 src = " cancel   · the secret is never shown again"
@@ -17178,6 +17188,11 @@ draft = "machine"
 ctx = "keys section"
 src = "Keys"
 tgt = "Schlüssel"
+draft = "machine"
+
+[msg.9fb75855d4b9af02]
+src = "That terminal is watch only: nothing was switched."
+tgt = "Dieses Terminal ist nur zum Zusehen: Nichts wurde umgeschaltet."
 draft = "machine"
 
 [msg.9fbf41c0edc34a96]
@@ -27157,6 +27172,11 @@ draft = "machine"
 [msg.f7657787ac9e35db]
 src = "Close"
 tgt = "Schließen"
+draft = "machine"
+
+[msg.f775bc6ec5775c8b]
+src = "That terminal is watch only."
+tgt = "Dieses Terminal ist nur zum Zusehen."
 draft = "machine"
 
 [msg.f7797227b96b2aac]

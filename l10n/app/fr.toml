@@ -14597,6 +14597,11 @@ src = "{name} got a second connection: its tab wasn't connected."
 tgt = "{name} a reçu une seconde connexion : son onglet n’était pas connecté."
 draft = "machine"
 
+[msg.846f9b8f1667835d]
+src = "Through {via}: SSH protects the way to it; from there to {host} Telnet is unencrypted, passwords included."
+tgt = "Via {via} : SSH protège le trajet jusque-là ; de là à {host}, Telnet n’est pas chiffré, mots de passe compris."
+draft = "machine"
+
 [msg.84763c38bcf2661f]
 src = "address: {why}"
 tgt = "adresse : {why}"
@@ -17261,6 +17266,11 @@ src = "First connection to {host}:{port} from this computer: its identity can't 
 tgt = "Première connexion à {host}:{port} depuis cet ordinateur : son identité ne peut pas encore être vérifiée. Comparez l’empreinte avec une empreinte fournie par le propriétaire de l’hôte avant de lui faire confiance."
 draft = "machine"
 
+[msg.9f113aaa36d2fe17]
+src = '"{via}" showed a different host key than the saved one. This can mean an attack. Nothing was sent to {target}'
+tgt = "« {via} » a présenté une autre clé d’hôte que celle enregistrée. Cela peut être une attaque. Rien n’a été envoyé à {target}"
+draft = "machine"
+
 [msg.9f169c5ac8d6e6f5]
 ctx = "form hint"
 src = " cancel   · the secret is never shown again"
@@ -17347,6 +17357,11 @@ draft = "machine"
 ctx = "keys section"
 src = "Keys"
 tgt = "Clés"
+draft = "machine"
+
+[msg.9fb75855d4b9af02]
+src = "That terminal is watch only: nothing was switched."
+tgt = "Ce terminal est en observation seule : rien n’a été changé."
 draft = "machine"
 
 [msg.9fbf41c0edc34a96]
@@ -27438,6 +27453,11 @@ draft = "machine"
 [msg.f7657787ac9e35db]
 src = "Close"
 tgt = "Fermer"
+draft = "machine"
+
+[msg.f775bc6ec5775c8b]
+src = "That terminal is watch only."
+tgt = "Ce terminal est en observation seule."
 draft = "machine"
 
 [msg.f7797227b96b2aac]
