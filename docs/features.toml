@@ -1849,10 +1849,17 @@ id = "SRV-001"
 name = "Built-in servers (TFTP, HTTP; others only if justified), off by default"
 area = "servers"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "M11 T11.4"
+acceptance = '''
+Built 2026-12-26 (crates/net-servers, apps/desktop/src/nettools_serve.rs): TFTP with RFC 2347, 2348, 2349 and 7440, and HTTP
+GET/HEAD with ranges, for one folder on one address. Tried: tftp-hpa, BusyBox, curl and wget against Linux, also between two
+computers and with 5 % packet loss; the tftp of macOS and curl against macOS on its own address.
+Open: no real switch yet, not tried by hand on Windows, macOS across the network not tried (Local Network permission), FTP and
+SSH servers not planned.
+'''
 
 [[feature]]
 id = "MON-001"

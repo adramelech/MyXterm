@@ -16,6 +16,7 @@
 #![forbid(unsafe_code)]
 
 pub mod dns;
+pub mod own;
 pub mod ping;
 pub mod port;
 pub mod sockets;

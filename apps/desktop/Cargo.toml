@@ -62,6 +62,7 @@ myxterm-tunnels = { path = "../../crates/tunnels" }
 myxterm-serial = { path = "../../crates/serial" }
 myxterm-telnet = { path = "../../crates/telnet" }
 myxterm-nettools = { path = "../../crates/nettools" }
+myxterm-net-servers = { path = "../../crates/net-servers" }
 myxterm-ssh = { path = "../../crates/ssh" }
 # MyXterm's own X server on Windows (SSH-018): starts the caged program; its unsafe stays in that crate.
 myxterm-x-launch = { path = "../../crates/x-launch" }
