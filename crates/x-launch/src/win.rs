@@ -4,6 +4,7 @@
 use crate::owner::{FILE_MAX, Owner, profile_of};
 use crate::token::Seen;
 use crate::{Cage, OTHER_BUILD, PROGRAM, Swept};
+use myxterm_spawn_lock::Busy;
 use myxterm_x_server::{
     EXIT_OTHER_BUILD, KEYMAP_MAX, LOG_TOTAL, Launch, Launched, LogText, Process, SOCKET_INFO,
     START_SIZE, start_block,
@@ -39,6 +40,10 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindow
 
 /// The code of a process that we ended.
 const ENDED_BY_US: u32 = 9;
+/// How long the start waits until MyXterm starts no other program.
+const TURN: Duration = Duration::from_secs(4);
+const BUSY: &str = "MyXterm's X server can't be started: MyXterm is starting another program and that hangs. Remote windows can't open.";
+const TOO_SLOW: &str = "MyXterm's X server can't be started: Windows took too long to start its program, perhaps because of a virus scanner. Remote windows can't open.";
 const PROCESS_MEMORY: usize = 256 << 20;
 /// Everything the job can forbid a program with windows: foreign handles, the clipboard both ways, system settings, the
 /// display's settings, global atoms, other desktops, the end of the Windows session (winnt.h, `JOB_OBJECT_UILIMIT_*`).
@@ -595,8 +600,8 @@ fn create(
     cage: &Cage,
     profile: &Profile,
     job: OwnedHandle,
-    stdin: &OwnedHandle,
-    log: &OwnedHandle,
+    stdin: &Arc<OwnedHandle>,
+    log: &Arc<OwnedHandle>,
 ) -> Result<(Proc, OwnedHandle), String> {
     let token = restricted_token().map_err(failed("token"))?;
     let program = cage.folder.join(PROGRAM);
@@ -636,36 +641,37 @@ fn create(
     si.StartupInfo.lpDesktop = desktop.as_mut().map_or(null_mut(), |d| d.as_mut_ptr());
     si.lpAttributeList = a.ptr();
 
-    // The one moment in which two handles can be inherited, inside the lock that every start of a program takes.
-    let made = myxterm_spawn_lock::start(|| {
-        let r = inheritable(stdin, true)
-            .and_then(|()| inheritable(log, true))
-            .and_then(|()| {
-                // SAFETY: every pointer is to a living, zero-terminated or sized value from above.
-                check(unsafe {
-                    CreateProcessAsUserW(
-                        token.as_raw_handle(),
-                        application.as_ptr(),
-                        command.as_mut_ptr(),
-                        null(),
-                        null(),
-                        1,
-                        CREATE_SUSPENDED
-                            | EXTENDED_STARTUPINFO_PRESENT
-                            | DETACHED_PROCESS
-                            | CREATE_UNICODE_ENVIRONMENT,
-                        env.as_ptr().cast::<c_void>(),
-                        folder.as_ptr(),
-                        (&raw const si).cast(),
-                        &mut pi,
-                    )
-                })
-            });
-        let _ = inheritable(stdin, false);
-        let _ = inheritable(log, false);
-        r
+    // The one moment in which two handles can be inherited: no other program of ours is started in it.
+    let two = [stdin.clone(), log.clone()];
+    // A handle that can't be made inheritable makes the start itself fail: the list above names it.
+    let reach = move |on| two.iter().for_each(|h| drop(inheritable(h, on)));
+    let made = myxterm_spawn_lock::start_alone(TURN, reach, || {
+        // SAFETY: every pointer is to a living, zero-terminated or sized value from above.
+        check(unsafe {
+            CreateProcessAsUserW(
+                token.as_raw_handle(),
+                application.as_ptr(),
+                command.as_mut_ptr(),
+                null(),
+                null(),
+                1,
+                CREATE_SUSPENDED
+                    | EXTENDED_STARTUPINFO_PRESENT
+                    | DETACHED_PROCESS
+                    | CREATE_UNICODE_ENVIRONMENT,
+                env.as_ptr().cast::<c_void>(),
+                folder.as_ptr(),
+                (&raw const si).cast(),
+                &mut pi,
+            )
+        })
     });
-    made.map_err(failed("process"))?;
+    match made {
+        Err(Busy) => return Err(BUSY.into()),
+        // Created or not, it may be without its two handles.
+        Ok((Err(_), true)) => return Err(TOO_SLOW.into()),
+        Ok((r, _)) => r.map_err(failed("process"))?,
+    }
     // SAFETY: both handles are ours and valid.
     let (process, thread) = unsafe {
         (
@@ -699,6 +705,7 @@ pub(crate) fn launch(cage: &Cage, l: &Launch) -> Result<Launched, String> {
     // The whole block has to fit into the pipe: it is written before the server runs.
     let (stdin, to_server) = pipe(START_SIZE + KEYMAP_MAX + 4096).map_err(failed("pipe"))?;
     let (log, log_in) = pipe(65536).map_err(failed("pipe"))?;
+    let (stdin, log_in) = (Arc::new(stdin), Arc::new(log_in));
     let (p, thread) = create(cage, &profile, job, &stdin, &log_in)?;
     drop((stdin, log_in));
 
