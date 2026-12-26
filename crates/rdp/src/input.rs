@@ -487,6 +487,23 @@ impl Keyboard {
         out
     }
 
+    /// One character typed by MyXterm itself ("Type the clipboard"): like [`Self::text`], and Enter and Tab as keys.
+    pub fn typed(&mut self, ch: char) -> Vec<Command> {
+        self.sent_as_key = None;
+        let named = match ch {
+            '\n' => "enter",
+            '\t' => "tab",
+            _ => return self.text(ch.encode_utf8(&mut [0; 4])),
+        };
+        let mut out = Vec::new();
+        self.sync(Mods::default(), &mut out);
+        if let Some((scancode, _)) = scancode(named) {
+            out.extend([true, false].map(|down| Command::Key { scancode, down }));
+        }
+        self.restore(&mut out);
+        out
+    }
+
     /// One key-up. Sends the press when the platform dropped this key's key-down (see the module docs); chords
     /// (Ctrl, Alt or Cmd still held) are never replayed.
     pub fn key_up(&mut self, key: &str, m: Mods) -> Vec<Command> {
@@ -1355,5 +1372,24 @@ mod tests {
             })
             .sum();
         assert_eq!(total, 120);
+    }
+
+    /// "Type the clipboard": Enter and Tab as keys, other control characters not at all, nothing held afterwards.
+    #[test]
+    fn typed_characters() {
+        let mut k = Keyboard::default();
+        let codes = |v: Vec<Command>| {
+            (v.iter())
+                .filter_map(|c| match c {
+                    Command::Key { scancode, down } => Some((*scancode, *down)),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        let enter = scancode("enter").expect("enter").0;
+        assert_eq!(codes(k.typed('\n')), [(enter, true), (enter, false)]);
+        assert_eq!(codes(k.typed('A')).len(), 4, "Shift, the key, and both up");
+        assert!(k.typed('\u{1b}').is_empty());
+        assert_eq!(k.typed('\u{44f}').len(), 2);
     }
 }

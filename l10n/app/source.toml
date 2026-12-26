@@ -147,6 +147,11 @@ ctx = "keyboard hint after the keys"
 src = "next"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.019e2211396b7242]
+kind = "plain"
+src = "Open the RDP or VNC tab to type into first."
+files = ["apps/desktop/src/type_text.rs"]
+
 [msg.01a4866e3d0edb2a]
 kind = "plain"
 src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
@@ -881,6 +886,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "The file channel is closed. Nothing was uploaded."
 files = ["apps/desktop/src/paste_upload.rs"]
+
+[msg.0854de1aa0c88477]
+kind = "plain"
+src = "The text is too long to type ({n} characters, the limit is {max}). Send it as a file."
+files = ["apps/desktop/src/type_text.rs"]
 
 [msg.085ba02f3957e389]
 kind = "plain"
@@ -2792,6 +2802,12 @@ kind = "plain"
 src = "gtk-launch isn't installed, so the default text editor can't be started: set {setting}"
 files = ["apps/desktop/src/platform.rs"]
 
+[msg.1ce0d2b902707f9a]
+kind = "button"
+ctx = "typing keys"
+src = "Close"
+files = ["apps/desktop/src/type_text.rs"]
+
 [msg.1ce4a66fb7214489]
 kind = "button"
 ctx = "agents page"
@@ -4362,6 +4378,12 @@ kind = "plain"
 src = "Settings, saved sessions, tunnels, logs and known hosts. Never passwords."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.2bfa7c6020d3e4d2]
+kind = "plain"
+src_one = "Enter is pressed {n} time"
+src_other = "Enter is pressed {n} times"
+files = ["apps/desktop/src/type_text.rs"]
+
 [msg.2bfd62a7940af8a6]
 kind = "plain"
 ctx = "command history sheet"
@@ -5830,6 +5852,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "The saved password of {hop} may be sent to port {port}"
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.3baad82d8084a8e7]
+kind = "plain"
+src = "Slowly"
+files = ["apps/desktop/src/type_text.rs"]
 
 [msg.3be9315fa1d20e73]
 kind = "plain"
@@ -7686,6 +7713,12 @@ kind = "plain"
 src = "Renamed {old} to {name}."
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.4c9ec37da0032806]
+kind = "button"
+ctx = "typing keys"
+src = "Stop"
+files = ["apps/desktop/src/type_text.rs"]
+
 [msg.4ca0cc8b606f0924]
 kind = "plain"
 src = "No earlier prompt (needs shell integration, OSC 133)"
@@ -8217,6 +8250,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Enter: upload   ·   F: change the folder   ·   Esc: cancel"
 files = ["apps/desktop/src/paste_upload.rs"]
+
+[msg.52c1701c3e5c7b52]
+kind = "plain"
+src = "This tab doesn't take keys now: it isn't connected, or it is view-only."
+files = ["apps/desktop/src/type_text.rs"]
 
 [msg.52cb816450d3d8ab]
 kind = "plain"
@@ -9643,6 +9681,12 @@ files = ["apps/desktop/src/strip_trust.rs"]
 kind = "plain"
 src = "The remote copied text while you weren't working in this pane, so it wasn't put on your clipboard. Click to copy it."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.617d0dd46de91b16]
+kind = "plain"
+src_one = "{n} character"
+src_other = "{n} characters"
+files = ["apps/desktop/src/type_text.rs"]
 
 [msg.618594bd9609e403]
 kind = "plain"
@@ -11089,6 +11133,11 @@ ctx = "session menu"
 src = "Move to…"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.70a2ee55938141b1]
+kind = "plain"
+src = "Type clipboard as keys…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.70bb93c35551c1e6]
 kind = "plain"
 ctx = "session icon"
@@ -12249,6 +12298,12 @@ kind = "button"
 src = "Change password"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.7c0aab65c7ca1a2e]
+kind = "button"
+ctx = "typing keys"
+src = "Type"
+files = ["apps/desktop/src/type_text.rs"]
+
 [msg.7c15877f9d3e37ef]
 kind = "plain"
 src = "Nothing differs from the grant now. If it stays suspended, revoke it and grant again."
@@ -12376,6 +12431,11 @@ kind = "button"
 ctx = "card button"
 src = "Close"
 files = ["apps/desktop/src/agent_tab_view/file_block.rs", "apps/desktop/src/vnc_view.rs"]
+
+[msg.7cfe3c8cb3940128]
+kind = "plain"
+src = "Stopped: the tab doesn't take keys any more."
+files = ["apps/desktop/src/type_text.rs"]
 
 [msg.7cff5a5d2f1df689]
 kind = "plain"
@@ -22480,6 +22540,11 @@ src_one = "{n} file was downloaded from the cloud because the remote computer op
 src_other = "{n} files were downloaded from the cloud because the remote computer opened them."
 files = ["apps/desktop/src/rdp_shares.rs"]
 
+[msg.e224576ff93bcb5c]
+kind = "plain"
+src = "Type the clipboard as keys"
+files = ["apps/desktop/src/type_text.rs"]
+
 [msg.e230b60c29868908]
 kind = "plain"
 ctx = "files menu"
@@ -23348,6 +23413,11 @@ kind = "plain"
 src = "The password was saved in Credentials as “{label}”, but not assigned: the session was changed or the connection given up."
 files = ["apps/desktop/src/ftp_conn.rs"]
 
+[msg.e9aba359663a8236]
+kind = "plain"
+src = "The clipboard has no text."
+files = ["apps/desktop/src/type_text.rs"]
+
 [msg.e9c5950b3d198e50]
 kind = "plain"
 src_one = "{n} item"
@@ -23965,6 +24035,11 @@ kind = "plain"
 src = "Created {path} ({kind}, no passphrase). Fingerprint {fp}. Public key: {public}."
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.f0231c594ead28a8]
+kind = "plain"
+src = "{sent} of {n} characters typed"
+files = ["apps/desktop/src/type_text.rs"]
+
 [msg.f024277a9bd2fe75]
 kind = "plain"
 ctx = "session tree menu"
@@ -24148,6 +24223,11 @@ kind = "plain"
 ctx = "tab width"
 src = "Normal"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.f1d844c058c4cb43]
+kind = "plain"
+src = "Click the field on the remote screen first. If letters come out wrong, set the same keyboard layout there."
+files = ["apps/desktop/src/type_text.rs"]
 
 [msg.f20d055b964a427b]
 kind = "plain"
@@ -25236,6 +25316,11 @@ kind = "plain"
 src = "Card view"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.fc53d1932b65be36]
+kind = "plain"
+src = "Show the text"
+files = ["apps/desktop/src/type_text.rs"]
+
 [msg.fc6237673a2a141e]
 kind = "plain"
 ctx = "tab menu"
@@ -25393,6 +25478,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "{v} installs when you quit"
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.fdb71d91d53fb7ce]
+kind = "plain"
+src_one = "{n} character can't be typed and is left out"
+src_other = "{n} characters can't be typed and are left out"
+files = ["apps/desktop/src/type_text.rs"]
 
 [msg.fdb9c5668e98e5d1]
 kind = "plain"

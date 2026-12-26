@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Type the clipboard as keys (TERM-121)**, Edit menu: into an RDP or VNC tab, for places a paste doesn't reach, such as a sign-in screen or a server's console. It shows the text and the host first, covers what looks like a password, has a slow speed for management boards, and Esc stops it.
 - **Find sessions by field, and keep a search (SESS-113)**: `env:prod kind:ssh -folder:old` in the search field of the session list and the Hosts page; the star in the field keeps a search as a button that is always up to date. See `docs/user/FIND_SESSIONS.md`.
 - **Notifications (APP-005)**: a list of what the program said in this run, for a message that went away before you read it. Its button appears in the status bar once there is something in it and counts new problems; also in the Help menu. Kept in memory only.
 - **Offline mode (APP-011)**, in Settings > Security: MyXterm connects to nothing by itself (no update checks or downloads), its own web links copy the address, and the status bar says OFFLINE. Your own connections work as always.

@@ -2804,6 +2804,11 @@ impl RdpView {
 
     /// Tests: the desktop as if connected at `w` x `h` (no helper: [`Self::send`] only records).
     #[cfg(test)]
+    pub(crate) fn take_sent_for_test(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.sent_for_test)
+    }
+
+    #[cfg(test)]
     pub(crate) fn connected_for_test(&mut self, w: u16, h: u16) {
         self.phase = Phase::Connected;
         self.remote = (w, h);
@@ -3764,6 +3769,21 @@ impl RdpView {
     }
 
     /// Whether committed text goes to the remote now.
+    /// "Type the clipboard" may send keys here now.
+    pub(crate) fn can_type(&self) -> bool {
+        matches!(self.phase, Phase::Connected)
+    }
+
+    /// One character as key presses, whoever has the keyboard. False: not sent.
+    pub(crate) fn type_char(&mut self, ch: char) -> bool {
+        let ok = self.can_type();
+        if ok {
+            let out = self.keyboard.typed(ch);
+            self.send(&out);
+        }
+        ok
+    }
+
     fn takes_text(&self) -> bool {
         self.captured && matches!(self.phase, Phase::Connected)
     }

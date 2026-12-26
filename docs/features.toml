@@ -3363,10 +3363,10 @@ id = "TERM-121"
 name = "Type clipboard as keystrokes into RDP/VNC/terminal (paced, with preview and character-set check)"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "docs/research/USER_WANTS_2026-11-30.md"
-notes = "User research 2026-11-30: Needed for iLO/iDRAC/VM consoles and RDP pre-login screens; single strong source; cheap given TERM-104 pacing"
+notes = "2026-12-26: built for RDP and VNC tabs (apps/desktop/src/type_text.rs; two speeds; a terminal has the slow paste, TERM-104), window tests on macOS, not tried against a real console. User research 2026-11-30: Needed for iLO/iDRAC/VM consoles and RDP pre-login screens; single strong source; cheap given TERM-104 pacing"
 acceptance = '''
 1. Preview shows the exact text and length; non-typeable characters are flagged. [all]
 2. Per-character pacing adjustable; cancel stops at once. [all]

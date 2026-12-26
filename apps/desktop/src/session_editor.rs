@@ -7506,6 +7506,7 @@ mod tests {
                     g(G::Pages),
                     g(G::Presets),
                     f(F::BreakMs),
+                    c(C::LinesOff),
                 ]),
             ),
             (
@@ -7957,6 +7958,7 @@ mod tests {
                 C::NoAutoReconnect,
                 C::AskSignIn,
                 C::Blank,
+                C::LinesOff,
                 C::Anonymous,
             ]
             .map(Stop::Check),

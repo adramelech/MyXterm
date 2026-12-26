@@ -145,6 +145,7 @@ actions!(
         OpenHelp,
         OpenMyData,
         ShowNotices,
+        TypeClipboard,
         ShowShortcuts,
         ChangeShortcuts,
         QuickConnect,

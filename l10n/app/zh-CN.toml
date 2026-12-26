@@ -156,6 +156,11 @@ src = "next"
 tgt = "下一个"
 draft = "machine"
 
+[msg.019e2211396b7242]
+src = "Open the RDP or VNC tab to type into first."
+tgt = "请先打开要输入的 RDP 或 VNC 标签页。"
+draft = "machine"
+
 [msg.01a4866e3d0edb2a]
 src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
 tgt = "“监视器”面板用自己的 shell 命令读取主机负载。在 PROD 主机上，它始终等待您按“开始”，每个标签页和每次新连接后都是如此。关闭：从不在 PROD 主机上使用。"
@@ -889,6 +894,11 @@ draft = "machine"
 [msg.083ba7b9db18e92b]
 src = "The file channel is closed. Nothing was uploaded."
 tgt = "文件通道已关闭。没有上传任何文件。"
+draft = "machine"
+
+[msg.0854de1aa0c88477]
+src = "The text is too long to type ({n} characters, the limit is {max}). Send it as a file."
+tgt = "文本过长，无法逐键输入（{n} 个字符，上限为 {max}）。请以文件方式发送。"
 draft = "machine"
 
 [msg.085ba02f3957e389]
@@ -2801,6 +2811,12 @@ src = "gtk-launch isn't installed, so the default text editor can't be started: 
 tgt = "未安装 gtk-launch，因此无法启动默认文本编辑器：请设置 {setting}"
 draft = "machine"
 
+[msg.1ce0d2b902707f9a]
+ctx = "typing keys"
+src = "Close"
+tgt = "关闭"
+draft = "machine"
+
 [msg.1ce4a66fb7214489]
 ctx = "agents page"
 src = "Save grant"
@@ -4369,6 +4385,12 @@ src = "Settings, saved sessions, tunnels, logs and known hosts. Never passwords.
 tgt = "设置、已保存的会话、隧道、日志和 known_hosts。不含密码。"
 draft = "machine"
 
+[msg.2bfa7c6020d3e4d2]
+src_one = "Enter is pressed {n} time"
+src_other = "Enter is pressed {n} times"
+tgt_other = "按 {n} 次回车"
+draft = "machine"
+
 [msg.2bfd62a7940af8a6]
 ctx = "command history sheet"
 src = "Command history"
@@ -5835,6 +5857,11 @@ draft = "machine"
 [msg.3ba78ec4aa7685b3]
 src = "The saved password of {hop} may be sent to port {port}"
 tgt = "{hop} 的已保存密码可以发送到端口 {port}"
+draft = "machine"
+
+[msg.3baad82d8084a8e7]
+src = "Slowly"
+tgt = "慢速"
 draft = "machine"
 
 [msg.3be9315fa1d20e73]
@@ -7692,6 +7719,12 @@ src = "Renamed {old} to {name}."
 tgt = "已将 {old} 重命名为 {name}。"
 draft = "machine"
 
+[msg.4c9ec37da0032806]
+ctx = "typing keys"
+src = "Stop"
+tgt = "停止"
+draft = "machine"
+
 [msg.4ca0cc8b606f0924]
 src = "No earlier prompt (needs shell integration, OSC 133)"
 tgt = "没有更早的提示符（需要 Shell 集成，OSC 133）"
@@ -8222,6 +8255,11 @@ draft = "machine"
 [msg.52b5a468f814eb1c]
 src = "Enter: upload   ·   F: change the folder   ·   Esc: cancel"
 tgt = "Enter：上传   ·   F：更改文件夹   ·   Esc：取消"
+draft = "machine"
+
+[msg.52c1701c3e5c7b52]
+src = "This tab doesn't take keys now: it isn't connected, or it is view-only."
+tgt = "此标签页目前不接收按键：未连接或为仅查看模式。"
 draft = "machine"
 
 [msg.52cb816450d3d8ab]
@@ -9647,6 +9685,12 @@ draft = "machine"
 [msg.615294d6a41db35c]
 src = "The remote copied text while you weren't working in this pane, so it wasn't put on your clipboard. Click to copy it."
 tgt = "你未在此窗格中操作时，远程复制了文本，因此它没有放入你的剪贴板。点击即可复制。"
+draft = "machine"
+
+[msg.617d0dd46de91b16]
+src_one = "{n} character"
+src_other = "{n} characters"
+tgt_other = "{n} 个字符"
 draft = "machine"
 
 [msg.618594bd9609e403]
@@ -11093,6 +11137,11 @@ src = "Move to…"
 tgt = "移动到…"
 draft = "machine"
 
+[msg.70a2ee55938141b1]
+src = "Type clipboard as keys…"
+tgt = "以按键输入剪贴板…"
+draft = "machine"
+
 [msg.70bb93c35551c1e6]
 ctx = "session icon"
 src = "Container or cluster"
@@ -12252,6 +12301,12 @@ src = "Change password"
 tgt = "更改密码"
 draft = "machine"
 
+[msg.7c0aab65c7ca1a2e]
+ctx = "typing keys"
+src = "Type"
+tgt = "输入"
+draft = "machine"
+
 [msg.7c15877f9d3e37ef]
 src = "Nothing differs from the grant now. If it stays suspended, revoke it and grant again."
 tgt = "现在与授权没有任何不同。如果仍处于暂停状态，请撤销后重新授权。"
@@ -12378,6 +12433,11 @@ draft = "machine"
 ctx = "card button"
 src = "Close"
 tgt = "关闭"
+draft = "machine"
+
+[msg.7cfe3c8cb3940128]
+src = "Stopped: the tab doesn't take keys any more."
+tgt = "已停止：该标签页不再接收按键。"
 draft = "machine"
 
 [msg.7cff5a5d2f1df689]
@@ -22479,6 +22539,11 @@ src_other = "{n} files were downloaded from the cloud because the remote compute
 tgt_other = "因远程计算机打开，已从云端下载 {n} 个文件。"
 draft = "machine"
 
+[msg.e224576ff93bcb5c]
+src = "Type the clipboard as keys"
+tgt = "以按键方式输入剪贴板内容"
+draft = "machine"
+
 [msg.e230b60c29868908]
 ctx = "files menu"
 src = "Delete…"
@@ -23347,6 +23412,11 @@ src = "The password was saved in Credentials as “{label}”, but not assigned:
 tgt = "密码已在凭据中保存为“{label}”，但未分配：会话已更改或连接已放弃。"
 draft = "machine"
 
+[msg.e9aba359663a8236]
+src = "The clipboard has no text."
+tgt = "剪贴板中没有文本。"
+draft = "machine"
+
 [msg.e9c5950b3d198e50]
 src_one = "{n} item"
 src_other = "{n} items"
@@ -23963,6 +24033,11 @@ src = "Created {path} ({kind}, no passphrase). Fingerprint {fp}. Public key: {pu
 tgt = "已创建 {path}（{kind}，无密码短语）。指纹 {fp}。公钥：{public}。"
 draft = "machine"
 
+[msg.f0231c594ead28a8]
+src = "{sent} of {n} characters typed"
+tgt = "已输入 {sent} / {n} 个字符"
+draft = "machine"
+
 [msg.f024277a9bd2fe75]
 ctx = "session tree menu"
 src = "Heading above…"
@@ -24145,6 +24220,11 @@ draft = "machine"
 ctx = "tab width"
 src = "Normal"
 tgt = "标准"
+draft = "machine"
+
+[msg.f1d844c058c4cb43]
+src = "Click the field on the remote screen first. If letters come out wrong, set the same keyboard layout there."
+tgt = "请先点击远程屏幕上的输入框。如果字母不对，请在那边设置相同的键盘布局。"
 draft = "machine"
 
 [msg.f20d055b964a427b]
@@ -25234,6 +25314,11 @@ src = "Card view"
 tgt = "卡片视图"
 draft = "machine"
 
+[msg.fc53d1932b65be36]
+src = "Show the text"
+tgt = "显示文本"
+draft = "machine"
+
 [msg.fc6237673a2a141e]
 ctx = "tab menu"
 src = "Move tab left"
@@ -25390,6 +25475,12 @@ draft = "machine"
 [msg.fda97c5fa80712df]
 src = "{v} installs when you quit"
 tgt = "{v} 将在退出时安装"
+draft = "machine"
+
+[msg.fdb71d91d53fb7ce]
+src_one = "{n} character can't be typed and is left out"
+src_other = "{n} characters can't be typed and are left out"
+tgt_other = "{n} 个字符无法输入，已略过"
 draft = "machine"
 
 [msg.fdb9c5668e98e5d1]

@@ -129,6 +129,8 @@ mod tmux_view;
 pub(crate) mod toasts;
 #[path = "tree_shift.rs"]
 mod tree_shift;
+#[path = "type_text.rs"]
+mod type_text;
 #[path = "update_view.rs"]
 mod update_view;
 #[path = "web_open.rs"]
@@ -1033,7 +1035,7 @@ pub struct Workspace {
     banner: Option<String>,
     /// The banners the notification center already has.
     banners_kept: [Option<String>; 2],
-    notices: Option<notices::OpenNotices>,
+    sheet: Option<notices::OpenSheet>,
     /// The banner about a VNC viewer that couldn't be started, while it may be shown: a new viewer in Settings takes
     /// it away (issue #422).
     viewer_banner: Option<String>,
@@ -1521,7 +1523,7 @@ impl Workspace {
             moba_sheet: None,
             history_sheet: None,
             banners_kept: Default::default(),
-            notices: None,
+            sheet: None,
             pending_disconnect: false,
             tab_bounds: Default::default(),
             tab_names: std::collections::HashMap::new(),
@@ -8007,6 +8009,9 @@ impl Workspace {
             .on_action(
                 cx.listener(|ws, _: &ChangeShortcuts, window, cx| ws.open_keys_page(window, cx)),
             )
+            .on_action(
+                cx.listener(|ws, _: &TypeClipboard, window, cx| ws.type_clipboard(window, cx)),
+            )
             .on_action(cx.listener(|ws, _: &ShowNotices, window, cx| ws.open_notices(window, cx)))
             .on_action(cx.listener(|ws, _: &OpenAbout, window, cx| ws.open_about(window, cx)))
             .on_action(
@@ -8191,7 +8196,7 @@ impl Render for Workspace {
             self.history_sheet_in(main)
                 .map(IntoElement::into_any_element),
         );
-        overlays.extend(self.notices_in(main).map(IntoElement::into_any_element));
+        overlays.extend(self.sheet_in(main).map(IntoElement::into_any_element));
         overlays.extend(
             self.snippet_sheet_in(main)
                 .map(IntoElement::into_any_element),

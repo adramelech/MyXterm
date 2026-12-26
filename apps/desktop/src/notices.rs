@@ -101,13 +101,11 @@ pub(crate) struct NoticesSheet {
 impl gpui::EventEmitter<Closed> for NoticesSheet {}
 
 impl NoticesSheet {
-    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let focus = cx.focus_handle();
-        window.focus(&focus, cx);
+    fn new(cx: &mut Context<Self>) -> Self {
         NoticesSheet {
             selected: 0,
             copied: None,
-            focus,
+            focus: cx.focus_handle(),
             scroll: gpui::ScrollHandle::new(),
         }
     }
@@ -255,43 +253,8 @@ impl Render for NoticesSheet {
                 .collect()
         };
         let empty = rows.is_empty();
-        div()
-            .absolute()
-            .inset_0()
-            .flex()
-            .items_center()
-            .justify_center()
-            .bg(crate::theme::scrim())
-            .occlude()
-            .child(
-                div()
-                    .id("notices-sheet")
-                    .debug_selector(|| "notices-sheet".into())
-                    .track_focus(&self.focus)
-                    .role(Role::Dialog)
-                    .aria_label(title())
+        sheet_frame("notices-sheet", title(), &self.focus, 620.0)
                     .on_key_down(cx.listener(Self::on_key))
-                    .w(px(620.0))
-                    .max_w(gpui::relative(0.92))
-                    .max_h(gpui::relative(0.85))
-                    .p_4()
-                    .bg(c(color::SURFACE))
-                    .border_1()
-                    .border_color(c(color::SEPARATOR_STRONG))
-                    .rounded(px(size::R_XL))
-                    .shadow(crate::theme::elevation(3))
-                    .flex()
-                    .flex_col()
-                    .gap_3()
-                    .text_size(px(size::UI_TEXT))
-                    .child(
-                        div()
-                            .flex_none()
-                            .text_size(px(14.0))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(c(color::TEXT))
-                            .child(title()),
-                    )
                     .child(if empty {
                         div()
                             .h(px(80.0))
@@ -335,16 +298,83 @@ impl Render for NoticesSheet {
                                 Workspace::button("notices-close", "", tr!(button, ctx = "notifications", "Close"), false)
                                     .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed))),
                             ),
-                    ),
-            )
+                    )
+            .finish()
     }
 }
 
-/// The open list: the window that draws it, and what had the keyboard before.
-pub(super) struct OpenNotices {
+/// An open sheet: the window that draws it, and what had the keyboard before.
+pub(super) struct OpenSheet {
     pub win: WinId,
-    pub sheet: Entity<NoticesSheet>,
+    pub view: gpui::AnyView,
     back: Option<FocusHandle>,
+}
+
+/// The dimmed window with a card in it; the caller adds the keys and what is below the title.
+pub(super) fn sheet_frame(
+    id: &'static str,
+    title: &'static str,
+    focus: &FocusHandle,
+    width: f32,
+) -> Sheet {
+    Sheet(
+        div()
+            .id(id)
+            .debug_selector(move || id.into())
+            .track_focus(focus)
+            .role(Role::Dialog)
+            .aria_label(title)
+            .w(px(width))
+            .max_w(gpui::relative(0.92))
+            .max_h(gpui::relative(0.85))
+            .p_4()
+            .bg(c(color::SURFACE))
+            .border_1()
+            .border_color(c(color::SEPARATOR_STRONG))
+            .rounded(px(size::R_XL))
+            .shadow(crate::theme::elevation(3))
+            .flex()
+            .flex_col()
+            .gap_3()
+            .text_size(px(size::UI_TEXT))
+            .child(
+                div()
+                    .flex_none()
+                    .text_size(px(14.0))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(c(color::TEXT))
+                    .child(title),
+            ),
+    )
+}
+
+/// See [`sheet_frame`].
+pub(super) struct Sheet(gpui::Stateful<gpui::Div>);
+
+impl Sheet {
+    pub fn on_key_down(self, f: impl Fn(&KeyDownEvent, &mut Window, &mut App) + 'static) -> Sheet {
+        Sheet(self.0.on_key_down(f))
+    }
+
+    pub fn child(self, child: impl IntoElement) -> Sheet {
+        Sheet(self.0.child(child))
+    }
+
+    pub fn children(self, children: impl IntoIterator<Item = impl IntoElement>) -> Sheet {
+        Sheet(self.0.children(children))
+    }
+
+    pub fn finish(self) -> gpui::Div {
+        div()
+            .absolute()
+            .inset_0()
+            .flex()
+            .items_center()
+            .justify_center()
+            .bg(crate::theme::scrim())
+            .occlude()
+            .child(self.0)
+    }
 }
 
 impl Workspace {
@@ -365,33 +395,48 @@ impl Workspace {
     }
 
     pub(super) fn open_notices(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.menu = None;
-        self.palette = None;
         // Looked at: the button's number goes.
         cx.default_global::<Notices>().unseen = 0;
-        if self.notices.is_some() {
+        let sheet = cx.new(NoticesSheet::new);
+        let focus = sheet.read(cx).focus.clone();
+        self.open_sheet(sheet, &focus, window, cx);
+    }
+
+    /// Shows `view` over the window until it says [`Closed`]; one at a time.
+    pub(super) fn open_sheet<V: Render + gpui::EventEmitter<Closed>>(
+        &mut self,
+        view: Entity<V>,
+        focus: &FocusHandle,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.sheet.is_some() {
             return;
         }
+        (self.menu, self.palette) = (None, None);
         let back = window.focused(cx).filter(|h| *h != self.menu_focus);
         let win = self.strips[self.strip_in(window)].win;
-        let sheet = cx.new(|cx| NoticesSheet::new(window, cx));
-        let sub = self.hub_subscribe(&sheet, cx, |ws, _, _: &Closed, window, cx| {
-            cx.default_global::<Notices>().unseen = 0;
-            match ws.notices.take().and_then(|n| n.back) {
+        window.focus(focus, cx);
+        let sub = self.hub_subscribe(&view, cx, |ws, _, _: &Closed, window, cx| {
+            match ws.sheet.take().and_then(|n| n.back) {
                 Some(f) => window.focus(&f, cx),
                 None => ws.refocus_active(window, cx),
             }
             cx.notify();
         });
         self._subs.push(sub);
-        self.notices = Some(OpenNotices { win, sheet, back });
+        self.sheet = Some(OpenSheet {
+            win,
+            view: view.into(),
+            back,
+        });
         cx.notify();
     }
 
-    pub(super) fn notices_in(&self, win: WinId) -> Option<Entity<NoticesSheet>> {
-        (self.notices.as_ref())
+    pub(super) fn sheet_in(&self, win: WinId) -> Option<gpui::AnyView> {
+        (self.sheet.as_ref())
             .filter(|n| n.win == win)
-            .map(|n| n.sheet.clone())
+            .map(|n| n.view.clone())
     }
 
     /// The status bar's button: there once something was said, with the number of problems not looked at.

@@ -160,6 +160,11 @@ src = "next"
 tgt = "próximo"
 draft = "machine"
 
+[msg.019e2211396b7242]
+src = "Open the RDP or VNC tab to type into first."
+tgt = "Abra primeiro a aba RDP ou VNC em que digitar."
+draft = "machine"
+
 [msg.01a4866e3d0edb2a]
 src = "The Monitor panel reads a host's load with a shell command of its own. On a PROD host it always waits for Start, in each tab and after each new connection. Off: never on PROD hosts."
 tgt = "O painel Monitor lê a carga de um host com um comando de shell próprio. Em um host PROD ele sempre espera por Iniciar, em cada aba e após cada nova conexão. Desligado: nunca em hosts PROD."
@@ -915,6 +920,11 @@ draft = "machine"
 [msg.083ba7b9db18e92b]
 src = "The file channel is closed. Nothing was uploaded."
 tgt = "O canal de arquivos está fechado. Nada foi enviado."
+draft = "machine"
+
+[msg.0854de1aa0c88477]
+src = "The text is too long to type ({n} characters, the limit is {max}). Send it as a file."
+tgt = "O texto é longo demais para digitar ({n} caracteres, o limite é {max}). Envie-o como arquivo."
 draft = "machine"
 
 [msg.085ba02f3957e389]
@@ -2865,6 +2875,12 @@ src = "gtk-launch isn't installed, so the default text editor can't be started: 
 tgt = "o gtk-launch não está instalado, então o editor de texto padrão não pode ser iniciado: defina {setting}"
 draft = "machine"
 
+[msg.1ce0d2b902707f9a]
+ctx = "typing keys"
+src = "Close"
+tgt = "Fechar"
+draft = "machine"
+
 [msg.1ce4a66fb7214489]
 ctx = "agents page"
 src = "Save grant"
@@ -4469,6 +4485,14 @@ src = "Settings, saved sessions, tunnels, logs and known hosts. Never passwords.
 tgt = "Configurações, sessões salvas, túneis, logs e hosts conhecidos. Nunca senhas."
 draft = "machine"
 
+[msg.2bfa7c6020d3e4d2]
+src_one = "Enter is pressed {n} time"
+src_other = "Enter is pressed {n} times"
+tgt_one = "Enter é pressionado {n} vez"
+tgt_many = "Enter é pressionado {n} de vezes"
+tgt_other = "Enter é pressionado {n} vezes"
+draft = "machine"
+
 [msg.2bfd62a7940af8a6]
 ctx = "command history sheet"
 src = "Command history"
@@ -5959,6 +5983,11 @@ draft = "machine"
 [msg.3ba78ec4aa7685b3]
 src = "The saved password of {hop} may be sent to port {port}"
 tgt = "A senha salva de {hop} pode ser enviada à porta {port}"
+draft = "machine"
+
+[msg.3baad82d8084a8e7]
+src = "Slowly"
+tgt = "Devagar"
 draft = "machine"
 
 [msg.3be9315fa1d20e73]
@@ -7850,6 +7879,12 @@ src = "Renamed {old} to {name}."
 tgt = "{old} renomeado para {name}."
 draft = "machine"
 
+[msg.4c9ec37da0032806]
+ctx = "typing keys"
+src = "Stop"
+tgt = "Parar"
+draft = "machine"
+
 [msg.4ca0cc8b606f0924]
 src = "No earlier prompt (needs shell integration, OSC 133)"
 tgt = "Nenhum prompt anterior (requer integração com o shell, OSC 133)"
@@ -8388,6 +8423,11 @@ draft = "machine"
 [msg.52b5a468f814eb1c]
 src = "Enter: upload   ·   F: change the folder   ·   Esc: cancel"
 tgt = "Enter: enviar   ·   F: mudar a pasta   ·   Esc: cancelar"
+draft = "machine"
+
+[msg.52c1701c3e5c7b52]
+src = "This tab doesn't take keys now: it isn't connected, or it is view-only."
+tgt = "Esta aba não aceita teclas agora: não está conectada ou é só para ver."
 draft = "machine"
 
 [msg.52cb816450d3d8ab]
@@ -9837,6 +9877,14 @@ draft = "machine"
 [msg.615294d6a41db35c]
 src = "The remote copied text while you weren't working in this pane, so it wasn't put on your clipboard. Click to copy it."
 tgt = "O computador remoto copiou texto enquanto você não estava trabalhando neste painel, então ele não foi colocado na sua área de transferência. Clique para copiá-lo."
+draft = "machine"
+
+[msg.617d0dd46de91b16]
+src_one = "{n} character"
+src_other = "{n} characters"
+tgt_one = "{n} caractere"
+tgt_many = "{n} de caracteres"
+tgt_other = "{n} caracteres"
 draft = "machine"
 
 [msg.618594bd9609e403]
@@ -11321,6 +11369,11 @@ src = "Move to…"
 tgt = "Mover para…"
 draft = "machine"
 
+[msg.70a2ee55938141b1]
+src = "Type clipboard as keys…"
+tgt = "Digitar a área de transf.…"
+draft = "machine"
+
 [msg.70bb93c35551c1e6]
 ctx = "session icon"
 src = "Container or cluster"
@@ -12496,6 +12549,12 @@ src = "Change password"
 tgt = "Alterar senha"
 draft = "machine"
 
+[msg.7c0aab65c7ca1a2e]
+ctx = "typing keys"
+src = "Type"
+tgt = "Digitar"
+draft = "machine"
+
 [msg.7c15877f9d3e37ef]
 src = "Nothing differs from the grant now. If it stays suspended, revoke it and grant again."
 tgt = "Nada difere da permissão agora. Se continuar suspensa, revogue-a e conceda novamente."
@@ -12628,6 +12687,11 @@ draft = "machine"
 ctx = "card button"
 src = "Close"
 tgt = "Fechar"
+draft = "machine"
+
+[msg.7cfe3c8cb3940128]
+src = "Stopped: the tab doesn't take keys any more."
+tgt = "Parado: a aba não aceita mais teclas."
 draft = "machine"
 
 [msg.7cff5a5d2f1df689]
@@ -22921,6 +22985,11 @@ tgt_many = "{n} de arquivos foram baixados da nuvem porque o computador remoto o
 tgt_other = "{n} arquivos foram baixados da nuvem porque o computador remoto os abriu."
 draft = "machine"
 
+[msg.e224576ff93bcb5c]
+src = "Type the clipboard as keys"
+tgt = "Digitar a área de transferência"
+draft = "machine"
+
 [msg.e230b60c29868908]
 ctx = "files menu"
 src = "Delete…"
@@ -23809,6 +23878,11 @@ src = "The password was saved in Credentials as “{label}”, but not assigned:
 tgt = "A senha foi salva em Credenciais como “{label}”, mas não atribuída: a sessão foi alterada ou a conexão foi abandonada."
 draft = "machine"
 
+[msg.e9aba359663a8236]
+src = "The clipboard has no text."
+tgt = "A área de transferência não tem texto."
+draft = "machine"
+
 [msg.e9c5950b3d198e50]
 src_one = "{n} item"
 src_other = "{n} items"
@@ -24435,6 +24509,11 @@ src = "Created {path} ({kind}, no passphrase). Fingerprint {fp}. Public key: {pu
 tgt = "{path} criado ({kind}, sem frase secreta). Impressão digital {fp}. Chave pública: {public}."
 draft = "machine"
 
+[msg.f0231c594ead28a8]
+src = "{sent} of {n} characters typed"
+tgt = "{sent} de {n} caracteres digitados"
+draft = "machine"
+
 [msg.f024277a9bd2fe75]
 ctx = "session tree menu"
 src = "Heading above…"
@@ -24623,6 +24702,11 @@ draft = "machine"
 ctx = "tab width"
 src = "Normal"
 tgt = "Normal"
+draft = "machine"
+
+[msg.f1d844c058c4cb43]
+src = "Click the field on the remote screen first. If letters come out wrong, set the same keyboard layout there."
+tgt = "Clique antes no campo da tela remota. Se saírem letras erradas, defina lá o mesmo layout de teclado."
 draft = "machine"
 
 [msg.f20d055b964a427b]
@@ -25738,6 +25822,11 @@ src = "Card view"
 tgt = "Exibição em cards"
 draft = "machine"
 
+[msg.fc53d1932b65be36]
+src = "Show the text"
+tgt = "Mostrar o texto"
+draft = "machine"
+
 [msg.fc6237673a2a141e]
 ctx = "tab menu"
 src = "Move tab left"
@@ -25894,6 +25983,14 @@ draft = "machine"
 [msg.fda97c5fa80712df]
 src = "{v} installs when you quit"
 tgt = "{v} será instalada ao sair"
+draft = "machine"
+
+[msg.fdb71d91d53fb7ce]
+src_one = "{n} character can't be typed and is left out"
+src_other = "{n} characters can't be typed and are left out"
+tgt_one = "{n} caractere não pode ser digitado e fica de fora"
+tgt_many = "{n} de caracteres não podem ser digitados e ficam de fora"
+tgt_other = "{n} caracteres não podem ser digitados e ficam de fora"
 draft = "machine"
 
 [msg.fdb9c5668e98e5d1]

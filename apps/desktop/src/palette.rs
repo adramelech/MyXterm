@@ -28,7 +28,7 @@ const MENU_GROUPS: &[&[&str]] = &[
     &["a-reconnect"],
     &["a-close"],
     // Edit
-    &["a-copy", "a-paste", "a-copy-output"],
+    &["a-copy", "a-paste", "a-type-clipboard", "a-copy-output"],
     &["a-find", "a-prev-prompt", "a-next-prompt", "a-links"],
     &["a-save-out", "a-save-html"],
     &["a-clear"],
@@ -404,6 +404,14 @@ pub fn commands() -> Vec<Cmd> {
         ),
         c!("a-copy", EDIT, "copy", tr!("Copy"), Copy),
         c!("a-paste", EDIT, "file", tr!("Paste"), Paste),
+        // TERM-121: for a remote desktop's sign-in screen and consoles, where no paste arrives.
+        c!(
+            "a-type-clipboard",
+            EDIT,
+            "keyboard",
+            tr!("Type clipboard as keys…"),
+            TypeClipboard
+        ),
         c!("a-find", EDIT, "search", tr!("Find in scrollback"), Find),
         // TERM-014: save the output on demand, right above Clear scrollback (people save, then clear; R1 Q7).
         c!(

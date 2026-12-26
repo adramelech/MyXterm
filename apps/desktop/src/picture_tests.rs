@@ -92,8 +92,15 @@ const PICTURES: &[(&str, Prepare)] = &[
         ws.toasts.clear();
         ws.open_notices(w, cx)
     }),
+    ("type-clipboard", |ws, w, cx| {
+        ws.sheet = None;
+        cx.write_to_clipboard(gpui::ClipboardItem::new_string(
+            "configure terminal\ninterface Gi0/1\n description uplink to core-sw-1\n no shutdown\nend".into(),
+        ));
+        ws.type_clipboard_for_picture(w, cx)
+    }),
     ("palette", |ws, w, cx| {
-        ws.notices = None;
+        ws.sheet = None;
         ws.open_palette(w, cx)
     }),
     ("palette-find", |ws, w, cx| {

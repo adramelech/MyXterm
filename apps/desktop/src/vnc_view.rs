@@ -2366,6 +2366,21 @@ impl VncView {
         }
     }
 
+    /// "Type the clipboard" may send keys here now (never to a view-only tab).
+    pub(crate) fn can_type(&self) -> bool {
+        self.input_on()
+    }
+
+    /// One character as key presses, whoever has the keyboard. False: not sent.
+    pub(crate) fn type_char(&mut self, ch: char) -> bool {
+        let ok = self.can_type();
+        if ok {
+            let out = self.keyboard.typed(ch);
+            self.send(&out);
+        }
+        ok
+    }
+
     fn takes_text(&self) -> bool {
         self.captured && self.input_on()
     }
