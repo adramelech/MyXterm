@@ -54,6 +54,7 @@ const PICTURES: &[(&str, Prepare)] = &[
         let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
         ws.activate(i, w, cx);
     }),
+    ("compose", |ws, w, cx| ws.open_compose(w, cx)),
     ("copy-mode", |ws, w, cx| {
         let out = b"$ ip -br address\r\neth0  UP  192.0.2.17/24 2001:db8::17/64\r\n$ git log --oneline -2\r\n5743623e Fix the build\r\n47c408e3 See https://example.org/issues/12\r\n$ tail /var/log/syslog\r\n";
         let pane =

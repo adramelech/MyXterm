@@ -5032,6 +5032,12 @@ src = "“Highlight output” is off in Settings > Terminal, so nothing is colou
 tgt = "“Destacar saída” está desligado em Configurações > Terminal, então nada é colorido agora."
 draft = "machine"
 
+[msg.2dd9b14e63568f1c]
+ctx = "card"
+src = "Compose text"
+tgt = "Escrever texto"
+draft = "machine"
+
 [msg.2ded4190b2f07659]
 src = "Replace in place"
 tgt = "Substituir no local"
@@ -5887,6 +5893,11 @@ draft = "machine"
 ctx = "file dialog"
 src = "Send"
 tgt = "Enviar"
+draft = "machine"
+
+[msg.3707c1dad604d69e]
+src = "The last line waits at the prompt for your Enter. With an empty line after it, it runs too."
+tgt = "A última linha espera no prompt pelo seu Enter. Com uma linha vazia depois dela, ela também é executada."
 draft = "machine"
 
 [msg.371e4160e7bc817c]
@@ -10828,6 +10839,14 @@ src = "From the keyboard: command palette, “Multi-input: not now”"
 tgt = "Pelo teclado: paleta de comandos, “Entrada múltipla: agora não”"
 draft = "machine"
 
+[msg.630124790bf76822]
+src_one = "… and {n} more line"
+src_other = "… and {n} more lines"
+tgt_one = "… e mais {n} linha"
+tgt_many = "… e mais {n} de linhas"
+tgt_other = "… e mais {n} linhas"
+draft = "machine"
+
 [msg.63031693e7fab191]
 src = "A program of yours, started on this computer for the selected session. These are filled in: {variables}. Passwords are never passed on."
 tgt = "Um programa seu, iniciado neste computador para a sessão escolhida. São preenchidos: {variables}. Senhas nunca são repassadas."
@@ -10962,6 +10981,11 @@ draft = "machine"
 [msg.641fcc5ac95f5700]
 src = "This container is gone. Look at the list again."
 tgt = "Este contêiner não existe mais. Veja a lista de novo."
+draft = "machine"
+
+[msg.6420237b21d31332]
+src = "The box holds {max} lines."
+tgt = "A caixa comporta {max} linhas."
 draft = "machine"
 
 [msg.6443ed87d12b9376]
@@ -14397,6 +14421,11 @@ src = "Stop"
 tgt = "Parar"
 draft = "machine"
 
+[msg.83fba9d8b5b3d1a2]
+src = "That terminal has ended."
+tgt = "Esse terminal foi encerrado."
+draft = "machine"
+
 [msg.8426d2f886c1481f]
 src = "New session “{name}”"
 tgt = "Nova sessão “{name}”"
@@ -16432,6 +16461,11 @@ draft = "machine"
 [msg.98f04b84fbc160c9]
 src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
 tgt = "“{name}” não é um nome de pasta válido (sem “/”, “.” nem “..”)"
+draft = "machine"
+
+[msg.98f9eb68f06a6942]
+src = "{name}: {path} on {host}"
+tgt = "{name}: {path} em {host}"
 draft = "machine"
 
 [msg.99061bc0639df674]
@@ -20168,6 +20202,11 @@ src = "A faint wash of this colour. It isn't used where it would make text hard 
 tgt = "Um leve véu desta cor. Não é usada onde o texto ficaria difícil de ler (a maioria dos esquemas claros), onde pareceria produção nem em alto contraste."
 draft = "machine"
 
+[msg.ba6db83051d9b94f]
+src = "{send}: send   ·   {next}: new line   ·   {esc}: close, the text stays"
+tgt = "{send}: enviar   ·   {next}: nova linha   ·   {esc}: fechar, o texto fica"
+draft = "machine"
+
 [msg.ba78d7804e6bc1e9]
 ctx = "palette group"
 src = "Snippets"
@@ -20272,6 +20311,14 @@ src_other = "{n} changed copies weren't saved on the server. Start Files as root
 tgt_one = "{n} cópia alterada não foi salva no servidor. Inicie “Arquivos como root” de novo para enviá-la, ou pare de acompanhá-la para excluí-la."
 tgt_many = "{n} cópias alteradas não foram salvas no servidor. Inicie “Arquivos como root” de novo para enviá-las, ou pare de acompanhá-las para excluí-las."
 tgt_other = "{n} cópias alteradas não foram salvas no servidor. Inicie “Arquivos como root” de novo para enviá-las, ou pare de acompanhá-las para excluí-las."
+draft = "machine"
+
+[msg.bb6e10e2e78a72e2]
+src_one = "at least {n} minute"
+src_other = "at least {n} minutes"
+tgt_one = "pelo menos {n} minuto"
+tgt_many = "pelo menos {n} de minutos"
+tgt_other = "pelo menos {n} minutos"
 draft = "machine"
 
 [msg.bb7819665df3d753]
@@ -25499,6 +25546,14 @@ src = "Passwords from MobaXterm"
 tgt = "Senhas do MobaXterm"
 draft = "machine"
 
+[msg.e8c1eb069d91a04a]
+src_one = "at least {n} second"
+src_other = "at least {n} seconds"
+tgt_one = "pelo menos {n} segundo"
+tgt_many = "pelo menos {n} de segundos"
+tgt_other = "pelo menos {n} segundos"
+draft = "machine"
+
 [msg.e8c283b2fc2491da]
 src = "Format"
 tgt = "Formato"
@@ -25836,6 +25891,11 @@ draft = "machine"
 ctx = "connection step"
 src = "terminal request"
 tgt = "pedido de terminal"
+draft = "machine"
+
+[msg.eb7489cd56d5abc2]
+src = "Compose text…"
+tgt = "Escrever texto…"
 draft = "machine"
 
 [msg.eba7de8534121fd8]
@@ -26438,6 +26498,11 @@ draft = "machine"
 [msg.f0fae238808d094a]
 src = "The agents endpoint could not be opened: {e}"
 tgt = "Não foi possível abrir o endpoint dos agentes: {e}"
+draft = "machine"
+
+[msg.f0fb2200c992d388]
+src = "Compose text opens on a terminal tab."
+tgt = "“Escrever texto” abre em uma aba de terminal."
 draft = "machine"
 
 [msg.f109338cfee0a649]
@@ -27999,6 +28064,11 @@ draft = "machine"
 [msg.fe74ff862299ea10]
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 tgt = "envia notas para agentes mais antigas que as da sessão; revogue e conceda de novo para alterá-las"
+draft = "machine"
+
+[msg.fe776decbfe3aaa0]
+src = "That terminal can't take input right now."
+tgt = "Esse terminal não aceita entrada no momento."
 draft = "machine"
 
 [msg.fea129e1b871b9bd]

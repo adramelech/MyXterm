@@ -4907,6 +4907,12 @@ kind = "plain"
 src = "“Highlight output” is off in Settings > Terminal, so nothing is coloured now."
 files = ["apps/desktop/src/own_rules.rs"]
 
+[msg.2dd9b14e63568f1c]
+kind = "plain"
+ctx = "card"
+src = "Compose text"
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.2ded4190b2f07659]
 kind = "button"
 src = "Replace in place"
@@ -5756,6 +5762,11 @@ kind = "plain"
 ctx = "file dialog"
 src = "Send"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.3707c1dad604d69e]
+kind = "plain"
+src = "The last line waits at the prompt for your Enter. With an empty line after it, it runs too."
+files = ["apps/desktop/src/compose.rs"]
 
 [msg.371e4160e7bc817c]
 kind = "plain"
@@ -10601,6 +10612,12 @@ kind = "plain"
 src = "From the keyboard: command palette, “Multi-input: not now”"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.630124790bf76822]
+kind = "plain"
+src_one = "… and {n} more line"
+src_other = "… and {n} more lines"
+files = ["apps/desktop/src/paste_guard.rs"]
+
 [msg.63031693e7fab191]
 kind = "plain"
 src = "A program of yours, started on this computer for the selected session. These are filled in: {variables}. Passwords are never passed on."
@@ -10736,6 +10753,11 @@ files = ["apps/desktop/src/auth_card/replace.rs"]
 kind = "plain"
 src = "This container is gone. Look at the list again."
 files = ["apps/desktop/src/containers_view.rs"]
+
+[msg.6420237b21d31332]
+kind = "plain"
+src = "The box holds {max} lines."
+files = ["apps/desktop/src/compose.rs"]
 
 [msg.6443ed87d12b9376]
 kind = "plain"
@@ -11964,7 +11986,7 @@ files = ["apps/desktop/src/workspace.rs"]
 [msg.70a2ee55938141b1]
 kind = "plain"
 src = "Type clipboard as keys…"
-files = ["apps/desktop/src/palette.rs"]
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/tab_menu.rs"]
 
 [msg.70bb93c35551c1e6]
 kind = "plain"
@@ -14105,6 +14127,11 @@ ctx = "rename on the server"
 src = "Stop"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.83fba9d8b5b3d1a2]
+kind = "plain"
+src = "That terminal has ended."
+files = ["apps/desktop/src/compose.rs"]
+
 [msg.8426d2f886c1481f]
 kind = "plain"
 src = "New session “{name}”"
@@ -16107,6 +16134,11 @@ files = ["apps/desktop/src/edit_guard.rs"]
 kind = "plain"
 src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.98f9eb68f06a6942]
+kind = "plain"
+src = "{name}: {path} on {host}"
+files = ["apps/desktop/src/edit_guard.rs"]
 
 [msg.99061bc0639df674]
 kind = "plain"
@@ -19772,6 +19804,11 @@ kind = "plain"
 src = "A faint wash of this colour. It isn't used where it would make text hard to read (most light schemes), where it would look like production, or in high contrast."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.ba6db83051d9b94f]
+kind = "plain"
+src = "{send}: send   ·   {next}: new line   ·   {esc}: close, the text stays"
+files = ["apps/desktop/src/compose.rs"]
+
 [msg.ba78d7804e6bc1e9]
 kind = "plain"
 ctx = "palette group"
@@ -19873,6 +19910,12 @@ kind = "safety"
 src_one = "{n} changed copy wasn't saved on the server. Start Files as root again to upload it, or stop tracking it to delete it."
 src_other = "{n} changed copies weren't saved on the server. Start Files as root again to upload them, or stop tracking them to delete them."
 files = ["apps/desktop/src/root_panel.rs"]
+
+[msg.bb6e10e2e78a72e2]
+kind = "plain"
+src_one = "at least {n} minute"
+src_other = "at least {n} minutes"
+files = ["apps/desktop/src/type_text.rs"]
 
 [msg.bb7819665df3d753]
 kind = "plain"
@@ -24999,6 +25042,12 @@ kind = "plain"
 src = "Passwords from MobaXterm"
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.e8c1eb069d91a04a]
+kind = "plain"
+src_one = "at least {n} second"
+src_other = "at least {n} seconds"
+files = ["apps/desktop/src/type_text.rs"]
+
 [msg.e8c283b2fc2491da]
 kind = "plain"
 src = "Format"
@@ -25324,6 +25373,11 @@ kind = "plain"
 ctx = "connection step"
 src = "terminal request"
 files = ["apps/desktop/src/conn_details.rs"]
+
+[msg.eb7489cd56d5abc2]
+kind = "plain"
+src = "Compose text…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.eba7de8534121fd8]
 kind = "plain"
@@ -25924,6 +25978,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "The agents endpoint could not be opened: {e}"
 files = ["apps/desktop/src/agents_ws.rs"]
+
+[msg.f0fb2200c992d388]
+kind = "plain"
+src = "Compose text opens on a terminal tab."
+files = ["apps/desktop/src/paste_history.rs"]
 
 [msg.f109338cfee0a649]
 kind = "plain"
@@ -26654,6 +26713,11 @@ kind = "plain"
 src = "Close"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.f775bc6ec5775c8b]
+kind = "safety"
+src = "That terminal is watch only."
+files = ["apps/desktop/src/compose.rs"]
+
 [msg.f7797227b96b2aac]
 kind = "safety"
 src = "Forget the deleted sessions?"
@@ -27170,7 +27234,7 @@ files = ["apps/desktop/src/root_conn.rs"]
 kind = "plain"
 src_one = "… {n} more character"
 src_other = "… {n} more characters"
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/paste_guard.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.fc4199a622b8e658]
 kind = "plain"
@@ -27447,6 +27511,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.fe776decbfe3aaa0]
+kind = "plain"
+src = "That terminal can't take input right now."
+files = ["apps/desktop/src/compose.rs"]
 
 [msg.fea129e1b871b9bd]
 kind = "plain"

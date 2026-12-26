@@ -295,7 +295,12 @@ pub(crate) fn preview_element(p: &Preview) -> gpui::AnyElement {
         }
         if line.cut > 0 {
             let at = text.len();
-            text.push_str(&format!(" … {} more characters", line.cut));
+            text.push(' ');
+            text.push_str(&myxterm_l10n::trn!(
+                n = line.cut,
+                one = "\u{2026} {n} more character",
+                other = "\u{2026} {n} more characters"
+            ));
             marks.push((at..text.len(), mark));
         }
         list = list.child(
@@ -317,16 +322,13 @@ pub(crate) fn preview_element(p: &Preview) -> gpui::AnyElement {
         );
     }
     if p.more_lines > 0 {
-        list = list.child(
-            div()
-                .pt_1()
-                .text_color(c(color::TEXT_TERTIARY))
-                .child(format!(
-                    "… and {} more line{}",
-                    p.more_lines,
-                    if p.more_lines == 1 { "" } else { "s" }
-                )),
-        );
+        list = list.child(div().pt_1().text_color(c(color::TEXT_TERTIARY)).child(
+            myxterm_l10n::trn!(
+                n = p.more_lines,
+                one = "\u{2026} and {n} more line",
+                other = "\u{2026} and {n} more lines"
+            ),
+        ));
     }
     gpui::IntoElement::into_any_element(crate::page_scroll::block(
         "paste-preview-bar",

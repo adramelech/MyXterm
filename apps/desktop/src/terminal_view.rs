@@ -29,6 +29,8 @@ use myxterm_terminal::{
 };
 use unicode_width::UnicodeWidthChar;
 
+#[path = "compose.rs"]
+mod compose;
 #[path = "paste_kept.rs"]
 mod paste_kept;
 pub(crate) use paste_kept::Kept;
@@ -612,6 +614,8 @@ pub struct TerminalView {
     /// Where the link plate was drawn this frame: the pointer over it is not over the grid (no report).
     plate_bounds: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
     pending_paste: Option<PendingPaste>,
+    /// The text of the compose box closed without sending (AUTO-102). In memory only.
+    compose_draft: Vec<String>,
     /// A short note in the identity strip: the last Send BREAK on a serial tab, prompt navigation, copy output.
     break_note: Option<StripNote>,
     /// A changed host key was replaced from this pane's card at this time (HH:MM), and whether the connection made
@@ -1227,6 +1231,8 @@ struct PendingPaste {
     editable: Option<(Vec<String>, bool)>,
     /// The lines being edited, once E was pressed.
     edit: Option<PasteEdit>,
+    /// Written here, not pasted (AUTO-102, compose.rs).
+    compose: bool,
 }
 
 /// The paste card's lines while the user edits them (issue #302): one field per line, the trailing break kept.
@@ -1420,6 +1426,7 @@ impl TerminalView {
             mouse_subs: Vec::new(),
             plate_bounds: Default::default(),
             pending_paste: None,
+            compose_draft: Vec::new(),
             break_note: None,
             key_replaced: None,
             saved: false,
@@ -3011,6 +3018,7 @@ impl TerminalView {
                 // The pane it came from had the card (and its E); here it is pasted as sent or cancelled.
                 editable: None,
                 edit: None,
+                compose: false,
             });
             cx.emit(TerminalEvent::Attention);
             cx.notify();
@@ -5275,16 +5283,7 @@ impl TerminalView {
         else {
             return;
         };
-        let rows: Vec<_> = lines
-            .iter()
-            .map(|l| {
-                cx.new(|cx| {
-                    crate::text_input::TextInput::new("", l, cx)
-                        .mono()
-                        .max_len(crate::paste_guard::EDIT_MAX_CHARS * 4)
-                })
-            })
-            .collect();
+        let rows: Vec<_> = lines.iter().map(|l| Self::edit_row(l, cx)).collect();
         if let Some(first) = rows.first() {
             window.focus(&first.focus_handle(cx), cx);
         }
@@ -5317,6 +5316,9 @@ impl TerminalView {
             "enter" if k.modifiers.secondary(cx) && !crate::held_key::held(ev, cx) => {
                 self.commit_paste_edit(window, cx);
             }
+            "enter" if plain && self.pending_paste.as_ref().is_some_and(|p| p.compose) => {
+                self.add_edit_rows(row.unwrap_or(usize::MAX - 1), &[""], window, cx);
+            }
             "enter" | "down" if plain => {
                 if let Some((i, h)) = go(row.map(|r| r + 1)) {
                     window.focus(&h, cx);
@@ -5330,8 +5332,10 @@ impl TerminalView {
                 }
             }
             "escape" => {
-                if let Some(p) = self.pending_paste.as_mut() {
-                    p.edit = None;
+                self.keep_compose_draft(cx);
+                match self.pending_paste.as_mut() {
+                    Some(p) if !p.compose => p.edit = None,
+                    _ => self.pending_paste = None,
                 }
                 window.focus(&self.focus, cx);
             }
@@ -5359,6 +5363,7 @@ impl TerminalView {
             p.preview = crate::paste_guard::preview(&text);
             p.editable = None;
             p.edit = None;
+            p.compose = false;
             p.text = text;
             self.pending_paste = Some(p);
             cx.notify();
@@ -5448,6 +5453,9 @@ impl TerminalView {
                     )),
             );
         }
+        if self.pending_paste.as_ref().is_some_and(|p| p.compose) {
+            list = list.child(compose::last_line_note());
+        }
         if edit.trailing && !edit.rows.is_empty() {
             list = list.child(
                 div()
@@ -5512,6 +5520,7 @@ impl TerminalView {
                 mirrored: false,
                 mouse,
                 edit: None,
+                compose: false,
             });
         } else {
             self.session.scroll_to_bottom();
@@ -6700,10 +6709,26 @@ impl TerminalView {
             );
             original = card.original.map(|o| (o.title, o.body));
             let hint = match p.edit {
+                Some(_) if p.compose => compose::hint(),
                 Some(_) => crate::admin::paste_edit_hint(),
                 None => card.text.hint,
             };
-            (card.text.title, card.text.body, None, hint)
+            let title = if p.compose {
+                if let Some((t, _)) = &mut original {
+                    *t = "Compose text".into(); // l10n: not-ui the English original
+                }
+                myxterm_l10n::tr!(ctx = "card", "Compose text").to_owned()
+            } else {
+                card.text.title
+            };
+            // Nothing to warn about: the box needs no words of the paste card.
+            let body = if p.compose && !p.prod && !p.admin && !self.member {
+                original = None;
+                String::new()
+            } else {
+                card.text.body
+            };
+            (title, body, None, hint)
         } else {
             return None;
         };
@@ -6735,8 +6760,13 @@ impl TerminalView {
                         // mouse report to the program underneath).
                         .occlude()
                         .debug_selector(|| "pane-card".into())
+                        // Never wider than its pane, however long a line in it is.
+                        .min_w_0()
+                        .when(editing, |d| d.w_full())
                         .when(editing, |d| {
                             d.on_key_down(cx.listener(Self::paste_edit_key))
+                                .capture_action(cx.listener(Self::paste_into_rows))
+                                .capture_action(cx.listener(Self::backspace_in_rows))
                         })
                         .max_w(px(560.0))
                         .p_3()
@@ -6751,7 +6781,9 @@ impl TerminalView {
                         .text_size(px(size::UI_TEXT))
                         .text_color(c(color::TEXT))
                         .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
-                        .child(div().text_color(c(color::TEXT_SECONDARY)).child(body))
+                        .when(!body.is_empty(), |d| {
+                            d.child(div().text_color(c(color::TEXT_SECONDARY)).child(body))
+                        })
                         .when_some(original, |d, (t, b)| {
                             d.child(crate::page_scroll::block(
                                 "paste-original-bar",
@@ -13621,6 +13653,84 @@ mod ctrl_clip_tests {
         settle(cx);
         assert_eq!(take(&wire), "\x03");
         assert_eq!(note(&term, cx), None, "no selection: no note");
+    }
+
+    /// AUTO-102: several lines are written first and sent together, the last one without its Enter. Esc keeps the text
+    /// for the next time; a clipboard of several lines makes several rows; on PROD the card says so.
+    #[gpui::test]
+    fn several_lines_are_written_first_and_sent_together(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx);
+        cx.update(|_, cx| crate::text_input::bind_keys(cx));
+        settle(cx);
+        take(&wire);
+        let send = if crate::platform::IS_MAC {
+            "cmd-enter"
+        } else {
+            "ctrl-enter"
+        };
+        let rows = |term: &Entity<TerminalView>, cx: &mut VisualTestContext| -> Vec<String> {
+            term.read_with(cx, |t, cx| {
+                (t.pending_paste.as_ref())
+                    .and_then(|p| p.edit.as_ref())
+                    .map_or(Vec::new(), |e| {
+                        e.rows.iter().map(|r| r.read(cx).text()).collect()
+                    })
+            })
+        };
+        let open = |cx: &mut VisualTestContext| {
+            term.update_in(cx, |t, w, cx| t.compose(w, cx))
+                .expect("opens");
+            settle(cx);
+        };
+        open(cx);
+        cx.simulate_input("conf t");
+        cx.simulate_keystrokes("enter");
+        cx.simulate_input("no shut");
+        settle(cx);
+        assert_eq!(take(&wire), "", "nothing goes out while writing");
+        assert_eq!(rows(&term, cx), ["conf t", "no shut"]);
+        cx.simulate_keystrokes("escape");
+        assert!(term.read_with(cx, |t, _| t.pending_paste.is_none()));
+        cx.update(|w, cx| assert!(term.focus_handle(cx).is_focused(w)));
+
+        open(cx);
+        assert_eq!(rows(&term, cx), ["conf t", "no shut"], "kept");
+        cx.simulate_resize(gpui::size(px(320.0), px(500.0)));
+        cx.run_until_parked();
+        let card = cx.debug_bounds("pane-card").expect("drawn");
+        assert!(
+            card.left() >= px(0.0) && card.right() <= px(320.0),
+            "inside a narrow pane: {card:?}"
+        );
+        cx.simulate_keystrokes("enter");
+        assert_eq!(rows(&term, cx).len(), 3);
+        cx.simulate_keystrokes("backspace");
+        assert_eq!(rows(&term, cx).len(), 2, "an empty line goes away");
+        cx.simulate_keystrokes("enter");
+        cx.write_to_clipboard(gpui::ClipboardItem::new_string("exit\nwr mem\n".into()));
+        let paste = if crate::platform::IS_MAC {
+            "cmd-v"
+        } else {
+            "ctrl-v"
+        };
+        cx.simulate_keystrokes(paste);
+        assert_eq!(rows(&term, cx), ["conf t", "no shut", "exit", "wr mem"]);
+        cx.simulate_keystrokes(send);
+        settle(cx);
+        let sent = take(&wire).replace('\n', "\r");
+        assert!(sent.contains("conf t\rno shut\rexit\rwr mem"), "{sent:?}");
+        assert!(!sent.contains("wr mem\r"), "the last one waits: {sent:?}");
+        open(cx);
+        assert_eq!(rows(&term, cx), [""], "sent: the next one starts empty");
+
+        // A hidden character is not sent on the first press: the card shows it and asks.
+        cx.simulate_input("rm x\u{200b}");
+        cx.simulate_keystrokes(send);
+        settle(cx);
+        assert_eq!(take(&wire), "");
+        assert!(term.read_with(cx, |t, _| {
+            (t.pending_paste.as_ref()).is_some_and(|p| p.check.hidden > 0 && !p.compose)
+        }));
     }
 
     /// Issue #302: E on the paste card turns its lines into fields; Ctrl+Enter (⌘Enter) pastes what the card shows,

@@ -236,11 +236,11 @@ impl Workspace {
                 as_root += if c.is_root() { n } else { 0 };
                 for t in c.edits.items.iter().filter(|t| t.dirty()) {
                     let v = t.view();
-                    lines.push(format!(
-                        "{}: {} on {}",
-                        crate::file_list::display_name(&v.name),
-                        crate::file_list::display_name(&v.path),
-                        c.label
+                    lines.push(tr!(
+                        "{name}: {path} on {host}",
+                        name = crate::file_list::display_name(&v.name),
+                        path = crate::file_list::display_name(&v.path),
+                        host = c.label
                     ));
                 }
             });

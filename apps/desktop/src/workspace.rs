@@ -179,8 +179,11 @@ struct PaletteState {
     tabs_only: bool,
     /// Help > Keyboard shortcuts: only the commands that have keys, all of them, in menu order.
     keys_only: bool,
-    /// What the wheel has turned since the list last moved by a row.
-    wheel: f32,
+    /// Where the list is scrolled to. The wheel and the bar move only this, never the selected row: Enter must not
+    /// get another target from a turn of the wheel.
+    scroll: gpui::ScrollHandle,
+    /// The query and the selected row last drawn: a change of either brings that row into view.
+    seen: std::cell::RefCell<Option<(String, Option<usize>)>>,
     /// The session selected when the palette opened: "Edit selected session…" acts on it, the same selection the
     /// menu bar item uses (owner review 2026-11-30: the palette entry did nothing after a sidebar selection).
     session: Option<String>,
@@ -8019,6 +8022,7 @@ impl Workspace {
             .on_action(
                 cx.listener(|ws, _: &PasteHistory, window, cx| ws.open_paste_history(window, cx)),
             )
+            .on_action(cx.listener(|ws, _: &ComposeText, window, cx| ws.open_compose(window, cx)))
             .on_action(
                 cx.listener(|ws, _: &ConnectionDetails, window, cx| {
                     ws.open_conn_details(window, cx)
@@ -12783,7 +12787,8 @@ impl Workspace {
             selected: None,
             tabs_only: false,
             keys_only: false,
-            wheel: 0.0,
+            scroll: gpui::ScrollHandle::new(),
+            seen: Default::default(),
             session: self.selected.clone(),
             win,
         });
@@ -13021,39 +13026,24 @@ impl Workspace {
             }
             _ => item.group(empty_query),
         };
-        let (first, visible) = crate::palette::rows_in_view(
-            &items.iter().map(group_of).collect::<Vec<_>>(),
-            p.selected.unwrap_or(0),
-            list_h - 12.0 - if refused.is_some() { 30.0 } else { 0.0 },
-        );
         let mut list = div()
+            .id("palette-rows")
             .flex()
             .flex_col()
             .py(px(6.0))
             .max_h(px(list_h))
-            .overflow_hidden()
+            .overflow_y_scroll()
+            .track_scroll(&p.scroll)
             .debug_selector(|| "palette-list".into());
-        if p.tabs_only || p.keys_only {
-            // These two list everything there is, so the wheel moves through them as the arrow keys do.
-            let n = items.len();
-            list = list.on_scroll(cx.listener(move |ws, ev: &gpui::ScrollEvent, _, cx| {
-                let Some(p) = ws.palette.as_mut() else { return };
-                p.wheel -= f32::from(ev.delta.pixel_delta(px(34.0)).y);
-                let rows = (p.wheel / 34.0).trunc();
-                if rows == 0.0 || n <= visible {
-                    return;
-                }
-                p.wheel -= rows * 34.0;
-                let last = p.selected.unwrap_or(0).max(visible - 1) as f32 + rows;
-                p.selected = Some((last.max(0.0) as usize).clamp(visible - 1, n - 1));
-                cx.notify();
-            }));
-        }
+        // The list's children so far, and which of them is the selected row (captions count too).
+        let (mut children, mut selected_child) = (0usize, None);
         // A typed destination that doesn't parse says why, where the connect row would be.
         if let Some(e) = refused {
+            children += 1;
             list = list.child(
                 div()
                     .h(px(30.0))
+                    .flex_none()
                     .px(px(14.0))
                     .flex()
                     .items_center()
@@ -13066,15 +13056,17 @@ impl Workspace {
         }
         let mut last_group: Option<&'static str> = None;
         let mut shown = 0usize;
-        for (row, item) in items.iter().enumerate().skip(first).take(visible) {
+        for (row, item) in items.iter().enumerate() {
             let on = p.selected == Some(row);
             // Captions where the kind of result changes.
             let group = group_of(item);
             if group.is_some() && group != last_group {
                 last_group = group;
+                children += 1;
                 list = list.child(
                     div()
                         .h(px(24.0))
+                        .flex_none()
                         .px(px(14.0))
                         .flex()
                         .items_end()
@@ -13164,6 +13156,10 @@ impl Workspace {
                 _ => 0,
             };
             shown += 1;
+            if on {
+                selected_child = Some(children);
+            }
+            children += 1;
             let caps = shortcut_caps(keys);
             list = list.child(
                 div()
@@ -13257,6 +13253,14 @@ impl Workspace {
                         tr!("Nothing matches. Type user@host to connect.")
                     }),
             );
+        }
+        let now = Some((query.clone(), p.selected));
+        if *p.seen.borrow() != now {
+            match selected_child.filter(|_| p.selected != Some(0)) {
+                Some(at) => p.scroll.scroll_to_item(at),
+                None => p.scroll.set_offset(gpui::point(px(0.0), px(0.0))),
+            }
+            p.seen.replace(now);
         }
         // R3 P3/P8: hints say only what the keys do now, capitalised like the status bar.
         let mut hints = div().flex().items_center().gap_3();
@@ -13354,7 +13358,12 @@ impl Workspace {
                                 .child(icon("search", 16.0, color::TEXT_TERTIARY))
                                 .child(div().flex_1().min_w_0().h_full().child(p.input.clone())),
                         )
-                        .child(list)
+                        .child(crate::page_scroll::tracked(
+                            "palette-bar",
+                            div().w_full().min_h_0().flex().flex_col(),
+                            &p.scroll,
+                            list,
+                        ))
                         .child(
                             div()
                                 .h(px(30.0))
@@ -17130,7 +17139,33 @@ mod settings_scroll_ui_tests {
             ..Default::default()
         });
         cx.run_until_parked();
-        assert_eq!(rows(cx).1, Some(all - 1), "the last row, no further");
+        assert_eq!(rows(cx).1, None, "the wheel chooses nothing");
+        let scrolled = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, _| {
+                let s = &ws.palette.as_ref().expect("the list").scroll;
+                (s.offset().y, s.max_offset().y)
+            })
+        };
+        let (at, max) = scrolled(cx);
+        assert!(max > px(0.0) && at == -max, "at the end: {at:?} of {max:?}");
+        cx.simulate_keystrokes("down");
+        cx.run_until_parked();
+        assert_eq!(
+            scrolled(cx).0,
+            px(0.0),
+            "the first row is chosen and in view"
+        );
+        for _ in 1..all {
+            cx.simulate_keystrokes("down");
+        }
+        cx.run_until_parked();
+        assert_eq!(rows(cx).1, Some(all - 1));
+        cx.run_until_parked();
+        let (at, max) = scrolled(cx);
+        assert!(
+            at <= -max + px(7.0),
+            "the last row is in view: {at:?} of {max:?}"
+        );
         cx.simulate_input("new session");
         cx.run_until_parked();
         assert_eq!(rows(cx), (1, Some(0)));

@@ -88,6 +88,8 @@ pub(crate) struct Facts {
     pub muted: Option<bool>,
     /// PROTO-107: a connected RDP tab that shares folders of this computer.
     pub sharing: bool,
+    /// TERM-121: a remote desktop that takes keys now: "Type clipboard as keys…".
+    pub typing: bool,
     /// Tabs "Close other tabs" would close (Hosts excluded).
     pub others: usize,
     /// Tabs "Close tabs to the left" would close.
@@ -159,6 +161,8 @@ pub(crate) enum Action {
     ToggleMute,
     /// PROTO-107: ends the folder sharing of this RDP tab.
     StopSharing,
+    /// TERM-121: the clipboard's text as key presses into this remote desktop.
+    TypeClipboard,
     Close,
     /// Opens the "close several tabs" section (others / left / right) in place of the menu's rows.
     CloseMore,
@@ -226,6 +230,7 @@ impl Action {
                 | Action::SplitRight
                 // It may ask for a second press.
                 | Action::StopSharing
+                | Action::TypeClipboard
         )
     }
 }
@@ -480,6 +485,14 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
             Action::StopSharing,
             tr!(ctx = "tab menu", "Stop sharing folders"),
             "f",
+            3,
+        ));
+    }
+    if f.typing {
+        out.push(row(
+            Action::TypeClipboard,
+            tr!("Type clipboard as keys…"),
+            "k",
             3,
         ));
     }
@@ -1286,6 +1299,7 @@ mod tests {
             live_remote: true,
             muted: None,
             sharing: false,
+            typing: false,
             others: 3,
             left: 1,
             right: 2,
@@ -1765,6 +1779,15 @@ mod tests {
         let r = rows(&loud);
         assert!(r.len() <= MAX_ROWS);
         assert_eq!(action_for_key(&r, "f"), Some(StopSharing));
+        assert!(!actions(&loud).contains(&TypeClipboard));
+        loud.typing = true;
+        let r = rows(&loud);
+        assert!(r.len() <= MAX_ROWS);
+        assert_eq!(action_for_key(&r, "k"), Some(TypeClipboard));
+        assert!(
+            TypeClipboard.activates(),
+            "it types into the tab on the screen"
+        );
         assert!(StopSharing.activates(), "it may ask for a second press");
         assert_eq!(action_for_key(&r, "u"), Some(ToggleMute));
         let label = |f: &Facts| {

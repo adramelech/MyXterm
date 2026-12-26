@@ -6331,3 +6331,16 @@ status = "fixed"
 # Root cause: between taking the offer and telling the filter, a repeated start header counted as output after a declined offer.
 # Fix: the filter looks for a running transfer when its offer is gone, and gives it the bytes.
 notes = "Test: a_header_in_the_moment_of_accepting_is_not_shown. Found by files_of_every_small_size_arrive_intact, 1 failure in one full run and none in 144 repeats."
+
+[[bug]]
+id = "BUG-258"
+title = "The command box and the shortcut list had no scroll bar, and the wheel did nothing in the command box"
+source = "Lab tester on Windows (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: only the rows around the selected one were drawn, so there was nothing to scroll.
+# Fix: a real scrolling list with a bar; the wheel and the bar never change the selected row.
+notes = "Checked in the settings test of workspace.rs (wheel to the end, first and last row by keyboard)."

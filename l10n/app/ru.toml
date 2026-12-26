@@ -5014,6 +5014,12 @@ src = "“Highlight output” is off in Settings > Terminal, so nothing is colou
 tgt = "«Подсвечивать вывод» выключено в Настройки > Терминал, поэтому сейчас ничего не окрашивается."
 draft = "machine"
 
+[msg.2dd9b14e63568f1c]
+ctx = "card"
+src = "Compose text"
+tgt = "Набрать текст"
+draft = "machine"
+
 [msg.2ded4190b2f07659]
 src = "Replace in place"
 tgt = "Заменить на месте"
@@ -5869,6 +5875,11 @@ draft = "machine"
 ctx = "file dialog"
 src = "Send"
 tgt = "Отправить"
+draft = "machine"
+
+[msg.3707c1dad604d69e]
+src = "The last line waits at the prompt for your Enter. With an empty line after it, it runs too."
+tgt = "Последняя строка ждёт вашего Enter в командной строке. Если после неё есть пустая строка, выполнится и она."
 draft = "machine"
 
 [msg.371e4160e7bc817c]
@@ -10810,6 +10821,14 @@ src = "From the keyboard: command palette, “Multi-input: not now”"
 tgt = "С клавиатуры: палитра команд, «Групповой ввод: не сейчас»"
 draft = "machine"
 
+[msg.630124790bf76822]
+src_one = "… and {n} more line"
+src_other = "… and {n} more lines"
+tgt_one = "… и ещё {n} строка"
+tgt_few = "… и ещё {n} строки"
+tgt_many = "… и ещё {n} строк"
+draft = "machine"
+
 [msg.63031693e7fab191]
 src = "A program of yours, started on this computer for the selected session. These are filled in: {variables}. Passwords are never passed on."
 tgt = "Ваша программа запускается на этом компьютере для выбранной сессии. Подставляются: {variables}. Пароли не передаются никогда."
@@ -10944,6 +10963,11 @@ draft = "machine"
 [msg.641fcc5ac95f5700]
 src = "This container is gone. Look at the list again."
 tgt = "Этого контейнера больше нет. Посмотрите список ещё раз."
+draft = "machine"
+
+[msg.6420237b21d31332]
+src = "The box holds {max} lines."
+tgt = "Окно вмещает не больше {max} строк."
 draft = "machine"
 
 [msg.6443ed87d12b9376]
@@ -14379,6 +14403,11 @@ src = "Stop"
 tgt = "Остановить"
 draft = "machine"
 
+[msg.83fba9d8b5b3d1a2]
+src = "That terminal has ended."
+tgt = "Этот терминал уже завершён."
+draft = "machine"
+
 [msg.8426d2f886c1481f]
 src = "New session “{name}”"
 tgt = "Новый сеанс «{name}»"
@@ -16414,6 +16443,11 @@ draft = "machine"
 [msg.98f04b84fbc160c9]
 src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
 tgt = "«{name}» — недопустимое имя папки (без «/», «.» и «..»)"
+draft = "machine"
+
+[msg.98f9eb68f06a6942]
+src = "{name}: {path} on {host}"
+tgt = "{name}: {path} на {host}"
 draft = "machine"
 
 [msg.99061bc0639df674]
@@ -20150,6 +20184,11 @@ src = "A faint wash of this colour. It isn't used where it would make text hard 
 tgt = "Лёгкий оттенок этого цвета. Не применяется там, где текст стало бы трудно читать (большинство светлых схем), где он был бы похож на продакшен, и в режиме высокого контраста."
 draft = "machine"
 
+[msg.ba6db83051d9b94f]
+src = "{send}: send   ·   {next}: new line   ·   {esc}: close, the text stays"
+tgt = "{send}: отправить   ·   {next}: новая строка   ·   {esc}: закрыть, текст останется"
+draft = "machine"
+
 [msg.ba78d7804e6bc1e9]
 ctx = "palette group"
 src = "Snippets"
@@ -20254,6 +20293,14 @@ src_other = "{n} changed copies weren't saved on the server. Start Files as root
 tgt_one = "{n} изменённая копия не сохранена на сервере. Запустите «Файлы от root» снова, чтобы отправить её, или прекратите отслеживание, чтобы удалить её."
 tgt_few = "{n} изменённые копии не сохранены на сервере. Запустите «Файлы от root» снова, чтобы отправить их, или прекратите отслеживание, чтобы удалить их."
 tgt_many = "{n} изменённых копий не сохранено на сервере. Запустите «Файлы от root» снова, чтобы отправить их, или прекратите отслеживание, чтобы удалить их."
+draft = "machine"
+
+[msg.bb6e10e2e78a72e2]
+src_one = "at least {n} minute"
+src_other = "at least {n} minutes"
+tgt_one = "не меньше {n} минуты"
+tgt_few = "не меньше {n} минут"
+tgt_many = "не меньше {n} минут"
 draft = "machine"
 
 [msg.bb7819665df3d753]
@@ -25481,6 +25528,14 @@ src = "Passwords from MobaXterm"
 tgt = "Пароли из MobaXterm"
 draft = "machine"
 
+[msg.e8c1eb069d91a04a]
+src_one = "at least {n} second"
+src_other = "at least {n} seconds"
+tgt_one = "не меньше {n} секунды"
+tgt_few = "не меньше {n} секунд"
+tgt_many = "не меньше {n} секунд"
+draft = "machine"
+
 [msg.e8c283b2fc2491da]
 src = "Format"
 tgt = "Формат"
@@ -25818,6 +25873,11 @@ draft = "machine"
 ctx = "connection step"
 src = "terminal request"
 tgt = "запрос терминала"
+draft = "machine"
+
+[msg.eb7489cd56d5abc2]
+src = "Compose text…"
+tgt = "Набрать текст…"
 draft = "machine"
 
 [msg.eba7de8534121fd8]
@@ -26420,6 +26480,11 @@ draft = "machine"
 [msg.f0fae238808d094a]
 src = "The agents endpoint could not be opened: {e}"
 tgt = "Не удалось открыть точку подключения агентов: {e}"
+draft = "machine"
+
+[msg.f0fb2200c992d388]
+src = "Compose text opens on a terminal tab."
+tgt = "«Набрать текст» открывается на вкладке терминала."
 draft = "machine"
 
 [msg.f109338cfee0a649]
@@ -27981,6 +28046,11 @@ draft = "machine"
 [msg.fe74ff862299ea10]
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 tgt = "отправляет более старые заметки для агентов, чем в сессии; чтобы изменить, отзовите и выдайте заново"
+draft = "machine"
+
+[msg.fe776decbfe3aaa0]
+src = "That terminal can't take input right now."
+tgt = "Этот терминал сейчас не принимает ввод."
 draft = "machine"
 
 [msg.fea129e1b871b9bd]
