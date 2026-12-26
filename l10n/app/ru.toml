@@ -10577,6 +10577,11 @@ src = "Send"
 tgt = "Отправить"
 draft = "machine"
 
+[msg.5d0332a9e533dab3]
+src = "Stopped: this computer was asleep, and may be in another network now."
+tgt = "Остановлено: компьютер спал и сейчас может быть в другой сети."
+draft = "machine"
+
 [msg.5d2dc117b0181f2c]
 src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
 tgt = "Сохранённые пароли лежат в {store} или в вашем зашифрованном файле паролей, если вы его выбрали; в открытом файле — никогда. Личные ключи SSH остаются там, где вы их храните."
@@ -17150,6 +17155,11 @@ src = "host as seen from the SSH server, e.g. 127.0.0.1"
 tgt = "хост, каким его видит сервер SSH, например 127.0.0.1"
 draft = "machine"
 
+[msg.99acf23ca6d5679c]
+src = "At most {files} received files and {size} until you stop the servers."
+tgt = "Не больше {files} принятых файлов и {size}, пока вы не остановите серверы."
+draft = "machine"
+
 [msg.99ad2ffc88ed8201]
 src = "Download"
 tgt = "Скачать"
@@ -20122,6 +20132,11 @@ draft = "machine"
 [msg.b35d050fde52f199]
 src = 'Connecting an SSH tunnel through "{via_name}" for "{name}"…'
 tgt = "Подключение SSH-туннеля через «{via_name}» для «{name}»…"
+draft = "machine"
+
+[msg.b3692e4fd2fe3c70]
+src = "Stopped: this computer doesn't have the address {ip} any more."
+tgt = "Остановлено: у этого компьютера больше нет адреса {ip}."
 draft = "machine"
 
 [msg.b381ebe7f4e3536f]
@@ -25339,6 +25354,11 @@ src_other = "Opened “{name}”: {n} tabs added, not connected."
 tgt_one = "Открыто «{name}»: добавлена {n} вкладка, без подключения."
 tgt_few = "Открыто «{name}»: добавлено {n} вкладки, без подключения."
 tgt_many = "Открыто «{name}»: добавлено {n} вкладок, без подключения."
+draft = "machine"
+
+[msg.e0142c0dd4738496]
+src = "the limit for received files is reached"
+tgt = "достигнут предел для принятых файлов"
 draft = "machine"
 
 [msg.e01724d45c99fcd4]

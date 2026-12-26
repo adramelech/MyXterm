@@ -10595,6 +10595,11 @@ src = "Send"
 tgt = "Enviar"
 draft = "machine"
 
+[msg.5d0332a9e533dab3]
+src = "Stopped: this computer was asleep, and may be in another network now."
+tgt = "Detenido: este equipo estuvo en reposo y quizá esté ahora en otra red."
+draft = "machine"
+
 [msg.5d2dc117b0181f2c]
 src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
 tgt = "Las contraseñas guardadas están en {store}, o en su archivo de contraseñas cifrado si eligió uno; nunca en un archivo legible. Las claves SSH privadas se quedan donde usted las guarda."
@@ -17168,6 +17173,11 @@ src = "host as seen from the SSH server, e.g. 127.0.0.1"
 tgt = "host tal como lo ve el servidor SSH, p. ej. 127.0.0.1"
 draft = "machine"
 
+[msg.99acf23ca6d5679c]
+src = "At most {files} received files and {size} until you stop the servers."
+tgt = "Como máximo {files} archivos recibidos y {size} hasta que detenga los servidores."
+draft = "machine"
+
 [msg.99ad2ffc88ed8201]
 src = "Download"
 tgt = "Descargar"
@@ -20140,6 +20150,11 @@ draft = "machine"
 [msg.b35d050fde52f199]
 src = 'Connecting an SSH tunnel through "{via_name}" for "{name}"…'
 tgt = "Conectando un túnel SSH a través de «{via_name}» para «{name}»…"
+draft = "machine"
+
+[msg.b3692e4fd2fe3c70]
+src = "Stopped: this computer doesn't have the address {ip} any more."
+tgt = "Detenido: este equipo ya no tiene la dirección {ip}."
 draft = "machine"
 
 [msg.b381ebe7f4e3536f]
@@ -25357,6 +25372,11 @@ src_other = "Opened “{name}”: {n} tabs added, not connected."
 tgt_one = "Se abrió «{name}»: se agregó {n} pestaña, sin conectar."
 tgt_many = "Se abrió «{name}»: se agregaron {n} pestañas, sin conectar."
 tgt_other = "Se abrió «{name}»: se agregaron {n} pestañas, sin conectar."
+draft = "machine"
+
+[msg.e0142c0dd4738496]
+src = "the limit for received files is reached"
+tgt = "se alcanzó el límite de archivos recibidos"
 draft = "machine"
 
 [msg.e01724d45c99fcd4]

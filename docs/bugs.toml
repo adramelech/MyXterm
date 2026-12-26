@@ -6567,3 +6567,28 @@ status = "fixed"
 # Root cause: open tabs are found by the saved session's id, which is empty for `vnc://address`, so every such address was
 # taken for the same session while the first tab was connected. RDP tabs had the check already.
 notes = "Test: bug_285_unsaved_addresses_are_told_apart. Found by reading the code; not seen with two real servers."
+
+[[bug]]
+id = "BUG-286"
+title = "TFTP server on macOS, port 69: requests from every network were taken, not only those to the chosen address"
+source = "Security review of the file server before its first release (SRV-001, 2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: macOS gives a port below 1024 to a user only on all addresses. The socket was tied to one card with
+# IP_BOUND_IF, which doesn't keep out packets that come in by another card.
+notes = "Now each packet's destination and card are read (IP_PKTINFO, IPV6_PKTINFO) and everything else is dropped. Test: bug_286_only_the_chosen_address_is_served, in both directions. Seen with a second computer: before, a server for 127.0.0.1 and one for the Wi-Fi address took a request that came in by Ethernet; now neither does."
+
+[[bug]]
+id = "BUG-287"
+title = "File server on Windows: hidden files could be reached by their short names, such as GIT~1 for .git"
+source = "Security review of the file server before its first release (SRV-001, 2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: names that start with a dot were refused by their text only, and Windows opens a file by its second name too.
+notes = "Names with ~ before a digit, and with characters nobody sees, are refused and not listed, on every system. Test: REG-272."

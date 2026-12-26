@@ -10387,6 +10387,11 @@ src = "Send"
 tgt = "发送"
 draft = "machine"
 
+[msg.5d0332a9e533dab3]
+src = "Stopped: this computer was asleep, and may be in another network now."
+tgt = "已停止：此计算机曾进入睡眠，现在可能处于另一个网络。"
+draft = "machine"
+
 [msg.5d2dc117b0181f2c]
 src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
 tgt = "已保存的密码在 {store} 中，或在您选择的加密密码文件中；绝不会放在可读文件里。SSH 私钥留在您存放的位置。"
@@ -16838,6 +16843,11 @@ src = "host as seen from the SSH server, e.g. 127.0.0.1"
 tgt = "从 SSH 服务器看到的主机，例如 127.0.0.1"
 draft = "machine"
 
+[msg.99acf23ca6d5679c]
+src = "At most {files} received files and {size} until you stop the servers."
+tgt = "在您停止服务器之前，最多接收 {files} 个文件、共 {size}。"
+draft = "machine"
+
 [msg.99ad2ffc88ed8201]
 src = "Download"
 tgt = "下载"
@@ -19742,6 +19752,11 @@ draft = "machine"
 [msg.b35d050fde52f199]
 src = 'Connecting an SSH tunnel through "{via_name}" for "{name}"…'
 tgt = "正在通过“{via_name}”为“{name}”连接 SSH 隧道…"
+draft = "machine"
+
+[msg.b3692e4fd2fe3c70]
+src = "Stopped: this computer doesn't have the address {ip} any more."
+tgt = "已停止：此计算机不再拥有地址 {ip}。"
 draft = "machine"
 
 [msg.b381ebe7f4e3536f]
@@ -24855,6 +24870,11 @@ draft = "machine"
 src_one = "Opened “{name}”: {n} tab added, not connected."
 src_other = "Opened “{name}”: {n} tabs added, not connected."
 tgt_other = "已打开“{name}”：添加了 {n} 个标签页，均未连接。"
+draft = "machine"
+
+[msg.e0142c0dd4738496]
+src = "the limit for received files is reached"
+tgt = "已达到接收文件的上限"
 draft = "machine"
 
 [msg.e01724d45c99fcd4]

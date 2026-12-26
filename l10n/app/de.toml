@@ -10491,6 +10491,11 @@ src = "Send"
 tgt = "Senden"
 draft = "machine"
 
+[msg.5d0332a9e533dab3]
+src = "Stopped: this computer was asleep, and may be in another network now."
+tgt = "Beendet: Dieser Computer war im Ruhezustand und ist jetzt vielleicht in einem anderen Netz."
+draft = "machine"
+
 [msg.5d2dc117b0181f2c]
 src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
 tgt = "Gespeicherte Passwörter liegen in: {store}, oder in Ihrer verschlüsselten Passwortdatei, falls Sie eine gewählt haben; nie in einer lesbaren Datei. Private SSH-Schlüssel bleiben, wo Sie sie aufbewahren."
@@ -17003,6 +17008,11 @@ src = "host as seen from the SSH server, e.g. 127.0.0.1"
 tgt = "Host aus Sicht des SSH-Servers, z. B. 127.0.0.1"
 draft = "machine"
 
+[msg.99acf23ca6d5679c]
+src = "At most {files} received files and {size} until you stop the servers."
+tgt = "Höchstens {files} empfangene Dateien und {size}, bis Sie die Server beenden."
+draft = "machine"
+
 [msg.99ad2ffc88ed8201]
 src = "Download"
 tgt = "Herunterladen"
@@ -19941,6 +19951,11 @@ draft = "machine"
 [msg.b35d050fde52f199]
 src = 'Connecting an SSH tunnel through "{via_name}" for "{name}"…'
 tgt = "SSH-Tunnel über „{via_name}“ für „{name}“ wird verbunden…"
+draft = "machine"
+
+[msg.b3692e4fd2fe3c70]
+src = "Stopped: this computer doesn't have the address {ip} any more."
+tgt = "Beendet: Dieser Computer hat die Adresse {ip} nicht mehr."
 draft = "machine"
 
 [msg.b381ebe7f4e3536f]
@@ -25106,6 +25121,11 @@ src_one = "Opened “{name}”: {n} tab added, not connected."
 src_other = "Opened “{name}”: {n} tabs added, not connected."
 tgt_one = "„{name}“ geöffnet: {n} Tab hinzugefügt, nicht verbunden."
 tgt_other = "„{name}“ geöffnet: {n} Tabs hinzugefügt, nicht verbunden."
+draft = "machine"
+
+[msg.e0142c0dd4738496]
+src = "the limit for received files is reached"
+tgt = "die Grenze für empfangene Dateien ist erreicht"
 draft = "machine"
 
 [msg.e01724d45c99fcd4]

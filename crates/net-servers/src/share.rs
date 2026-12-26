@@ -8,13 +8,16 @@ use myxterm_rdp_folders::fs::{Folder, Fs, Kind, Make, Want};
 use myxterm_rdp_folders::places::Env;
 use myxterm_rdp_folders::{OpenFailure, Spec, names, open_all};
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 /// How long the folder may take to open.
 const OPEN: Duration = Duration::from_secs(10);
 /// The biggest file taken from a client.
 pub const MAX_UPLOAD: u64 = 4 << 30;
+/// What the uploads of one run may leave in the folder, all together.
+pub const MAX_FILES: u32 = 1000;
+pub const MAX_BYTES: u64 = 16 << 30;
 /// Most entries of one listing.
 pub const MAX_LIST: usize = 5000;
 
@@ -34,6 +37,8 @@ pub enum Refusal {
     Exists,
     TooBig,
     Full,
+    /// [`MAX_FILES`] or [`MAX_BYTES`].
+    Limit,
     /// The client went silent.
     NoAnswer,
     /// The system doesn't let the answer out: no route, a firewall, or macOS without the Local Network permission.
@@ -82,6 +87,8 @@ pub struct Share {
     folder: Folder,
     uploads: bool,
     overwrite: bool,
+    /// Files and bytes that uploads may still leave here.
+    left: Mutex<(u32, u64)>,
 }
 
 /// An open file, or a folder, for reading.
@@ -98,12 +105,20 @@ pub struct Item {
     pub size: u64,
 }
 
+/// Never handed out and never taken. A name that starts with a dot is not what somebody meant to share. Nor is one that
+/// only looks as if it didn't: Windows gives `.git` a second, short name, `GIT~1`, and some file systems leave out
+/// characters that nobody sees.
+fn hidden(name: &str) -> bool {
+    let b = name.as_bytes();
+    let short = b.windows(2).any(|w| w[0] == b'~' && w[1].is_ascii_digit());
+    name.starts_with('.') || short || name.chars().any(crate::unseen)
+}
+
 /// `/a/b.bin` (or `\a\b.bin`, or `a/b.bin`) as names that each passed the rules. Empty: the folder itself.
 pub fn split(path: &str) -> Result<Vec<String>, Refusal> {
     let mut out = Vec::new();
     for name in path.split(['/', '\\']).filter(|n| !n.is_empty()) {
-        // A hidden file is not what somebody meant to hand out.
-        if out.len() == names::MAX_DEPTH || name.starts_with('.') || !names::fine(name) {
+        if out.len() == names::MAX_DEPTH || hidden(name) || !names::fine(name) {
             return Err(Refusal::BadName);
         }
         out.push(name.to_string());
@@ -138,6 +153,7 @@ impl Share {
         Ok(Share {
             uploads: uploads && opened.changes,
             overwrite,
+            left: Mutex::new((MAX_FILES, MAX_BYTES)),
             folder: opened.into_folder(),
         })
     }
@@ -162,7 +178,7 @@ impl Share {
         let mut at = self.folder.list(&folder.node)?;
         let mut out = Vec::new();
         while let Some(e) = self.folder.next(&folder.node, &mut at, &|| Ok(()))? {
-            if e.name.starts_with('.') {
+            if hidden(&e.name) {
                 continue;
             }
             if out.len() == MAX_LIST {
@@ -187,6 +203,48 @@ pub struct Incoming {
     part: Vec<String>,
     name: Vec<String>,
     placed: bool,
+    // After the file: it is deleted first.
+    room: Room,
+}
+
+/// What one upload takes from the limits of the run; given back when nothing of it stays.
+struct Room {
+    share: Arc<Share>,
+    bytes: u64,
+    kept: bool,
+}
+
+impl Room {
+    /// For one file; `size`: as announced, which is checked and not taken.
+    fn new(share: &Arc<Share>, size: u64) -> Result<Room, Refusal> {
+        let mut left = share.left.lock().unwrap_or_else(|p| p.into_inner());
+        if left.0 == 0 || size > left.1 {
+            return Err(Refusal::Limit);
+        }
+        left.0 -= 1;
+        Ok(Room {
+            share: Arc::clone(share),
+            bytes: 0,
+            kept: false,
+        })
+    }
+
+    fn take(&mut self, n: u64) -> Result<(), Refusal> {
+        let mut left = self.share.left.lock().unwrap_or_else(|p| p.into_inner());
+        left.1 = left.1.checked_sub(n).ok_or(Refusal::Limit)?;
+        self.bytes += n;
+        Ok(())
+    }
+}
+
+impl Drop for Room {
+    fn drop(&mut self) {
+        if !self.kept {
+            let mut left = self.share.left.lock().unwrap_or_else(|p| p.into_inner());
+            left.0 += 1;
+            left.1 += self.bytes;
+        }
+    }
 }
 
 impl Incoming {
@@ -219,6 +277,7 @@ impl Incoming {
             Err(Status::OBJECT_NAME_NOT_FOUND) => {}
             Err(e) => return Err(e.into()),
         }
+        let room = Room::new(share, size.unwrap_or(0))?;
         let mut part = way.to_vec();
         part.push(format!(".myxterm-upload-{}-{id}", std::process::id()));
         let (node, _) = share.folder.open(&part, Self::new_file())?;
@@ -228,6 +287,7 @@ impl Incoming {
             part,
             name,
             placed: false,
+            room,
         })
     }
 
@@ -241,10 +301,12 @@ impl Incoming {
         }
     }
 
-    pub fn write(&self, offset: u64, data: &[u8]) -> Result<(), Refusal> {
+    /// One piece after the other.
+    pub fn write(&mut self, offset: u64, data: &[u8]) -> Result<(), Refusal> {
         if offset.saturating_add(data.len() as u64) > MAX_UPLOAD {
             return Err(Refusal::TooBig);
         }
+        self.room.take(data.len() as u64)?;
         Ok(self.share.folder.write(&self.node, offset, data)?)
     }
 
@@ -256,11 +318,15 @@ impl Incoming {
         f.mark(&self.node);
         match f.rename(&self.node, &self.part, &self.name, self.share.overwrite) {
             Ok(()) => {
-                self.placed = true;
+                (self.placed, self.room.kept) = (true, true);
                 Ok(())
             }
             // A memory stick's file system may not know "only if nothing is there": a new file and a copy do.
-            Err(Status::NOT_SUPPORTED) => self.copy(),
+            Err(Status::NOT_SUPPORTED) => {
+                self.copy()?;
+                self.room.kept = true;
+                Ok(())
+            }
             Err(e) => Err(e.into()),
         }
     }
@@ -308,6 +374,8 @@ mod tests {
             "\\ios\\fw.bin",
             "ios//fw.bin",
             "a b.txt",
+            "notes~",
+            "~new.cfg",
         ] {
             assert!(split(good).is_ok(), "{good}");
         }
@@ -333,6 +401,11 @@ mod tests {
             "a\0b",
             "a\nb",
             "a\u{202E}b",
+            // Second names of .git and .env on Windows, and one with an invisible character.
+            "GIT~1/hooks/post-commit",
+            "ENV~1",
+            "a/MYXTER~1",
+            "\u{200C}.git/config",
         ] {
             assert_eq!(split(bad), Err(Refusal::BadName), "{bad:?}");
         }
@@ -342,5 +415,33 @@ mod tests {
             split("\\\\server\\share\\x").expect("names"),
             ["server", "share", "x"]
         );
+    }
+
+    /// What stays counts; what broke off is given back.
+    #[test]
+    fn uploads_of_one_run_have_a_limit() {
+        let dir = crate::tests::ordinary();
+        let mut share = Share::open(dir.path(), &Env::default(), true, false).expect("open");
+        *share.left.get_mut().expect("lock") = (2, 100);
+        let share = Arc::new(share);
+        let up = |name: &str, size, n: usize, whole: bool| {
+            let mut f = Incoming::new(&share, vec![name.into()], size, 1)?;
+            f.write(0, &vec![7; n])?;
+            if whole { f.place() } else { Ok(()) }
+        };
+        assert_eq!(
+            up("a", Some(101), 0, true),
+            Err(Refusal::Limit),
+            "announced"
+        );
+        assert_eq!(up("a", None, 101, true), Err(Refusal::Limit), "came anyway");
+        for _ in 0..5 {
+            assert_eq!(up("a", None, 90, false), Ok(()));
+        }
+        assert_eq!(up("a", Some(60), 60, true), Ok(()));
+        assert_eq!(up("b", None, 60, true), Err(Refusal::Limit));
+        assert_eq!(up("b", None, 40, true), Ok(()));
+        assert_eq!(up("c", None, 0, true), Err(Refusal::Limit), "a third file");
+        assert_eq!(std::fs::read_dir(dir.path()).expect("list").count(), 2);
     }
 }

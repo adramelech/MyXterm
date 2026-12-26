@@ -107,7 +107,7 @@ fn reg_275_the_page_follows_its_servers(cx: &mut TestAppContext) {
         for id in 2..500 {
             v.handle(Event::Transfer(Transfer { id, ..t.clone() }), cx);
         }
-        assert_eq!(v.transfers.len(), MAX_SHOWN);
+        assert_eq!(v.transfers.len(), Inbox::SHOWN);
         assert_eq!(v.transfers[0].id, 499);
         v.handle(
             Event::Ended(End::Failed(StartError::PortReserved(Proto::Tftp, 69))),

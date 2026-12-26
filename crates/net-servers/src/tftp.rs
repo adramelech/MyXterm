@@ -3,6 +3,7 @@
 //! Every request gets a socket of its own, connected to that one client: the system drops packets from anybody else.
 //! Until a client has answered once it gets only a few packets, because the sender of a request may be made up.
 
+use crate::bind::Door;
 use crate::share::{Incoming, Open, Share, split};
 use crate::{Follow, Hub, MAX_TIME, Proto, Refusal, State, clients};
 use std::collections::{HashSet, VecDeque};
@@ -127,6 +128,7 @@ fn error_for(why: &Refusal) -> Vec<u8> {
         Refusal::TooBig => (3, "File too big"),
         Refusal::Full => (3, "Disk full"),
         Refusal::Busy => (0, "Too many transfers, try again later"),
+        Refusal::Limit => (3, "Upload limit reached"),
         Refusal::TooLong => (0, "Transfer took too long"),
         Refusal::Protocol => (4, "Illegal TFTP operation"),
         Refusal::Stopped => (0, "Server stopped"),
@@ -479,7 +481,7 @@ async fn take_file(
                 }
                 if waiting.len() >= CHUNK || last {
                     let data = std::mem::replace(&mut waiting, Vec::with_capacity(CHUNK));
-                    let f = file.take().ok_or(Refusal::Disk)?;
+                    let mut f = file.take().ok_or(Refusal::Disk)?;
                     let at = offset;
                     offset += data.len() as u64;
                     let back = disk(move || {
@@ -582,7 +584,7 @@ async fn transfer(hub: Arc<Hub>, r: Request, sock: UdpSocket, served: Served) {
             let (size, id) = (r.size, follow.t.id);
             let file = disk(move || Incoming::new(&share, names, size, id)).await??;
             follow.t.total = r.size.filter(|n| *n > 0);
-            follow.tell();
+            follow.begin();
             take_file(&mut line, &r, file, &mut follow).await.map(Some)
         } else {
             let file = {
@@ -594,7 +596,7 @@ async fn transfer(hub: Arc<Hub>, r: Request, sock: UdpSocket, served: Served) {
             }
             let size = (r.mode == Mode::Octet).then_some(file.meta.size);
             follow.t.total = size;
-            follow.tell();
+            follow.begin();
             let source = Source {
                 share,
                 file: Some(file),
@@ -626,8 +628,14 @@ async fn transfer(hub: Arc<Hub>, r: Request, sock: UdpSocket, served: Served) {
     }
 }
 
+/// Windows tells as an error of the socket that one packet was longer than the buffer (10040), or that an earlier answer
+/// reached nobody (10054). Anybody can cause these, as often as he likes.
+fn of_one_packet(e: &std::io::Error) -> bool {
+    cfg!(windows) && matches!(e.raw_os_error(), Some(10040 | 10054))
+}
+
 /// Answers requests until something breaks for good; what broke is returned. Dropping the future ends every transfer.
-pub(crate) async fn serve(sock: UdpSocket, hub: Arc<Hub>) -> String {
+pub(crate) async fn serve(sock: Door, hub: Arc<Hub>) -> String {
     let mut transfers = JoinSet::new();
     let busy: Busy = Arc::default();
     let mut buf = vec![0; MAX_REQUEST];
@@ -639,8 +647,8 @@ pub(crate) async fn serve(sock: UdpSocket, hub: Arc<Hub>) -> String {
                 broken = 0;
                 r
             }
+            Err(e) if of_one_packet(&e) => continue,
             Err(e) => {
-                // Windows tells here about an earlier answer that reached nobody, or a packet over the limit.
                 broken += 1;
                 if broken > 100 {
                     return format!("TFTP: {e}");

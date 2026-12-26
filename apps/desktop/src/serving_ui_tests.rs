@@ -35,7 +35,13 @@ fn reg_276_the_mark_and_the_end_with_the_tab() {
 #[ignore = "runs in a throw-away profile, started by reg_276_the_mark_and_the_end_with_the_tab"]
 fn mark_child(cx: &mut TestAppContext) {
     cx.executor().allow_parking();
-    let dir = tempfile::tempdir().expect("a folder");
+    // On Windows the usual place for temporary folders is among the settings, and is never handed out.
+    let dir = match cfg!(windows) {
+        true => std::env::current_exe()
+            .and_then(|e| tempfile::tempdir_in(e.parent().expect("its folder"))),
+        false => tempfile::tempdir(),
+    };
+    let dir = dir.expect("a folder");
     std::fs::write(dir.path().join("run.cfg"), "hostname sw1\n").expect("a file");
     let port = std::net::TcpListener::bind("127.0.0.1:0")
         .and_then(|l| l.local_addr())

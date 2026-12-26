@@ -7,6 +7,18 @@ use std::sync::mpsc::{Receiver, channel};
 
 const HOME: IpAddr = IpAddr::V4(Ipv4Addr::LOCALHOST);
 
+/// A new folder of the kind that is handed out: on Windows the usual place for temporary ones is among the settings.
+pub(crate) fn ordinary() -> tempfile::TempDir {
+    let dir = match cfg!(windows) {
+        true => {
+            let exe = std::env::current_exe().expect("this program");
+            tempfile::tempdir_in(exe.parent().expect("its folder"))
+        }
+        false => tempfile::tempdir(),
+    };
+    dir.expect("folder")
+}
+
 struct Up {
     run: Run,
     events: Receiver<Event>,
@@ -36,7 +48,7 @@ fn config(folder: PathBuf, uploads: bool, overwrite: bool) -> Config {
 }
 
 fn up_with(change: impl FnOnce(&mut Config)) -> Up {
-    let dir = tempfile::tempdir().expect("folder");
+    let dir = ordinary();
     let mut c = config(dir.path().join("files"), false, false);
     std::fs::create_dir(&c.folder).expect("folder");
     change(&mut c);
@@ -416,6 +428,10 @@ fn reg_272_no_way_out_of_the_folder() {
     std::fs::write(up.dir.path().join("secret"), b"secret").expect("write");
     up.put(".hidden", b"hidden");
     up.put("good", b"good");
+    // On Windows also the short names that the system makes up for hidden ones.
+    std::fs::create_dir(up.dir.path().join("files/.git")).expect("folder");
+    up.put(".git/config", b"hidden");
+    up.put("backup~1.cfg", b"hidden");
     let folder = up.dir.path().join("files");
     std::fs::create_dir(folder.join("sub")).expect("folder");
     #[cfg(unix)]
@@ -437,6 +453,10 @@ fn reg_272_no_way_out_of_the_folder() {
         "good:stream",
         "CON",
         "\\\\?\\C:\\Windows\\win.ini",
+        "GIT~1/config",
+        "HIDDEN~1",
+        "HIDDE~1",
+        "backup~1.cfg",
     ] {
         let e = Client::new(up.tftp, 0).get(&request(1, bad, "octet", &[]));
         assert!(matches!(e, Err((1 | 2, _))), "{bad}: {e:?}");
@@ -456,6 +476,14 @@ fn reg_272_no_way_out_of_the_folder() {
     let e = Client::new(up.tftp, 0).put(&request(2, "new", "octet", &[]), b"x");
     assert_eq!(e, Err((2, "Uploads are switched off".into())));
     assert_eq!(up.has("new"), None);
+    let open = up_with(|c| c.tftp.as_mut().expect("on").uploads = true);
+    let git = open.dir.path().join("files/.git");
+    std::fs::create_dir(&git).expect("folder");
+    for bad in ["GIT~1/new", ".git/new", "../new", "new~1"] {
+        let e = Client::new(open.tftp, 0).put(&request(2, bad, "octet", &[]), b"x");
+        assert!(matches!(e, Err((2, _))), "{bad}: {e:?}");
+    }
+    assert_eq!(std::fs::read_dir(&git).expect("list").count(), 0);
     // The list shows what can be had.
     let (_, page) = http(up.http, "GET / HTTP/1.1\r\n\r\n");
     let page = String::from_utf8(page).expect("text");
@@ -464,7 +492,10 @@ fn reg_272_no_way_out_of_the_folder() {
         "{page}"
     );
     assert!(
-        !page.contains("hidden") && !page.contains("link") && !page.contains("up/"),
+        !page.contains("hidden")
+            && !page.contains("~1")
+            && !page.contains("link")
+            && !page.contains("up/"),
         "{page}"
     );
 }
@@ -632,7 +663,7 @@ fn reg_274_a_wrong_folder_or_port_starts_nothing() {
             e => panic!("{e:?}"),
         }
     };
-    let dir = tempfile::tempdir().expect("folder");
+    let dir = ordinary();
     let real = std::fs::canonicalize(dir.path()).expect("path");
     for (home, own, place) in [
         (Some(real.clone()), None, Place::Home),
@@ -659,4 +690,149 @@ fn reg_274_a_wrong_folder_or_port_starts_nothing() {
     assert_eq!(fails(c.clone()), StartError::NoAddress(c.ip));
     (c.tftp, c.http) = (None, None);
     assert_eq!(fails(c), StartError::Nothing);
+}
+
+/// Nobody ends the servers, or floods the page, with packets that lead to nothing.
+#[test]
+fn a_flood_of_bad_requests_does_nothing() {
+    let up = up_with(|_| {});
+    up.put("f", b"x");
+    let c = Client::new(up.tftp, 0);
+    for i in 0..3000 {
+        // Longer than any request (an error of its own on Windows), and a name that isn't there.
+        c.send(&[7; 2000]);
+        c.send(&request(1, &format!("none-{i}"), "octet", &[]));
+    }
+    let t0 = Instant::now();
+    let got = loop {
+        // The queue may still be full of the flood.
+        let mut c = Client::new(up.tftp, 0);
+        c.send(&request(1, "f", "octet", &[]));
+        match c.hear() {
+            Some(p) => break p,
+            None => assert!(t0.elapsed() < Duration::from_secs(20)),
+        }
+    };
+    assert_eq!(got, b"\0\x03\0\x01x");
+    let seconds = t0.elapsed().as_secs() as usize + 2;
+    up.run.stop();
+    let (mut told, mut quiet) = (0, 0);
+    loop {
+        match up
+            .events
+            .recv_timeout(Duration::from_secs(20))
+            .expect("an end")
+        {
+            Event::Transfer(_) => told += 1,
+            Event::Quiet(n) => quiet += n,
+            Event::Ended(e) => break assert_eq!(e, End::Stopped),
+            Event::Listening(_) => {}
+        }
+    }
+    assert!(told <= 40 * seconds, "{told} in {seconds} s");
+    assert!(quiet > 0);
+}
+
+/// One client can't keep the others out of HTTP by opening every connection.
+#[test]
+fn one_client_has_a_few_connections() {
+    let up = up_with(|_| {});
+    up.put("f", b"x");
+    let mut open: Vec<_> = (0..12)
+        .map(|_| TcpStream::connect(up.http).expect("connect"))
+        .collect();
+    let mut closed = 0;
+    for s in &mut open {
+        s.set_read_timeout(Some(Duration::from_millis(300)))
+            .expect("time-out");
+        closed += usize::from(matches!(s.read(&mut [0; 1]), Ok(0)));
+    }
+    assert_eq!(closed, 4);
+    drop(open);
+    let t0 = Instant::now();
+    loop {
+        let mut s = TcpStream::connect(up.http).expect("connect");
+        let _ = s.write_all(b"GET /f HTTP/1.1\r\n\r\n");
+        let mut all = Vec::new();
+        let _ = s.read_to_end(&mut all);
+        if all.starts_with(b"HTTP/1.1 200") {
+            break;
+        }
+        assert!(t0.elapsed() < Duration::from_secs(20));
+    }
+}
+
+#[test]
+fn it_ends_when_its_address_leaves() {
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .expect("runtime");
+    let look = Duration::from_millis(20);
+    rt.block_on(async {
+        let gone: IpAddr = "192.0.2.1".parse().expect("address");
+        assert_eq!(place_lost(gone, look).await, End::AddressGone(gone));
+        let stays = tokio::time::timeout(look * 10, place_lost(HOME, look));
+        assert!(stays.await.is_err());
+    });
+}
+
+/// BUG-286: open on all addresses (macOS, port 69) isn't answering on all of them. A server for "this computer only"
+/// must not hear what was sent to the Mac's address in a network, and the other way round.
+#[cfg(target_os = "macos")]
+#[test]
+fn bug_286_only_the_chosen_address_is_served() {
+    // The address packets to the network would leave from. Nothing is sent.
+    let s = UdpSocket::bind("0.0.0.0:0").expect("socket");
+    let lan = s
+        .connect("192.0.2.1:9")
+        .and_then(|()| s.local_addr())
+        .map(|a| a.ip());
+    let v6 = IpAddr::from(std::net::Ipv6Addr::LOCALHOST);
+    let mut pairs = vec![(v6, "lo0".to_string(), HOME)];
+    match lan {
+        Ok(lan) => {
+            let cards = nix::ifaddrs::getifaddrs().expect("cards");
+            let card = cards
+                .filter(|c| {
+                    let ip = c.address.as_ref().and_then(|a| a.as_sockaddr_in());
+                    ip.is_some_and(|a| IpAddr::from(a.ip()) == lan)
+                })
+                .map(|c| c.interface_name)
+                .next();
+            pairs.push((HOME, "lo0".into(), lan));
+            pairs.push((lan, card.expect("its card"), HOME));
+        }
+        Err(e) => eprintln!("no network here, so only loopback is tried: {e}"),
+    }
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .expect("runtime");
+    rt.block_on(async {
+        for (chosen, card, other) in pairs {
+            let door = bind::udp_everywhere(chosen, &card);
+            let port = door.local_addr().expect("address").port();
+            let send = |to: IpAddr, text: &[u8]| {
+                let any: IpAddr = match to {
+                    IpAddr::V4(_) => Ipv4Addr::UNSPECIFIED.into(),
+                    IpAddr::V6(_) => std::net::Ipv6Addr::UNSPECIFIED.into(),
+                };
+                let c = UdpSocket::bind((any, 0)).expect("client");
+                c.send_to(text, (to, port)).map(|_| ())
+            };
+            // An IPv4 packet never reaches an IPv6 socket here; then only the right one is checked.
+            let _ = send(other, b"wrong");
+            send(chosen, b"right").expect("send");
+            let mut b = [0; 16];
+            let (n, from) = tokio::time::timeout(Duration::from_secs(5), door.recv_from(&mut b))
+                .await
+                .expect("in time")
+                .expect("packet");
+            assert_eq!(&b[..n], b"right", "{chosen} by {card}, sent to {other}");
+            assert_eq!(from.ip(), chosen);
+            let more = tokio::time::timeout(Duration::from_millis(200), door.recv_from(&mut b));
+            assert!(more.await.is_err(), "nothing else");
+        }
+    });
 }

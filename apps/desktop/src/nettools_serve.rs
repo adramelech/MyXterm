@@ -12,23 +12,21 @@ use crate::nettools_view::{caption, check_box, form_card, form_row};
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
 use crate::workspace::Workspace;
-use futures::StreamExt;
+use futures::{StreamExt, channel::mpsc};
 use gpui::{
     ClipboardItem, Context, Entity, EventEmitter, FontWeight, Task, Window, div, prelude::*, px,
 };
 use myxterm_l10n::{tr, trn};
 use myxterm_net_servers::{
-    self as srv, Clients, Config, End, Event, Proto, Refusal, Run, StartError, State, Tftp,
+    self as srv, Clients, Config, End, Event, Inbox, Proto, Refusal, Run, StartError, State, Tftp,
     Transfer,
 };
 use myxterm_nettools::own::{self, Own};
 use std::collections::VecDeque;
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
-
-/// Transfers shown; older ones go.
-const MAX_SHOWN: usize = 100;
 
 /// It started or stopped to listen.
 pub struct ServeChanged;
@@ -263,11 +261,17 @@ impl ServeView {
                 env: env.await,
                 ..config
             };
-            let (tx, mut rx) = futures::channel::mpsc::unbounded::<Event>();
+            // The servers never wait for the page and never fill its queue: news lie in the inbox, and the channel only
+            // says that there are some.
+            let (inbox, (tx, mut rx)) = (Arc::new(Inbox::default()), mpsc::channel::<()>(1));
+            let (news, tx) = (inbox.clone(), Mutex::new(tx));
             let begun = this.update(cx, |v, cx| {
                 v.starting = false;
                 match srv::start(config, move |e| {
-                    let _ = tx.unbounded_send(e);
+                    news.put(e);
+                    if let Ok(mut tx) = tx.lock() {
+                        let _ = tx.try_send(());
+                    }
                 }) {
                     Ok(run) => v.run = Some(run),
                     Err(e) => v.error = Some(e.to_string()),
@@ -277,8 +281,14 @@ impl ServeView {
             if begun.is_err() {
                 return;
             }
-            while let Some(e) = rx.next().await {
-                if this.update(cx, |v, cx| v.handle(e, cx)).is_err() {
+            while rx.next().await.is_some() {
+                let news = inbox.take();
+                let told = this.update(cx, |v, cx| {
+                    for e in news {
+                        v.handle(e, cx);
+                    }
+                });
+                if told.is_err() {
                     break;
                 }
             }
@@ -303,7 +313,7 @@ impl ServeView {
                 Some(old) => *old = t,
                 None => {
                     self.transfers.push_front(t);
-                    self.transfers.truncate(MAX_SHOWN);
+                    self.transfers.truncate(Inbox::SHOWN);
                 }
             },
             Event::Quiet(n) => self.quiet += n,
@@ -315,6 +325,15 @@ impl ServeView {
                     End::Stopped => {}
                     End::TimeUp => {
                         self.note = Some(tr!("Stopped: the chosen time is over.").into());
+                    }
+                    End::AddressGone(ip) => {
+                        self.note = Some(tr!(
+                            "Stopped: this computer doesn't have the address {ip} any more.",
+                            ip = ip
+                        ));
+                    }
+                    End::Slept => {
+                        self.note = Some(tr!("Stopped: this computer was asleep, and may be in another network now.").into());
                     }
                     End::Failed(e) => {
                         self.offer_port = matches!(
@@ -550,17 +569,19 @@ impl ServeView {
             }));
             let mut up = div().flex().flex_col().gap_1().child(uploads);
             if self.uploads {
-                up = up.child(
-                    check_box(
-                        "srv-overwrite",
-                        self.overwrite,
-                        tr!("They may replace files that are there"),
+                up = up
+                    .child(
+                        check_box(
+                            "srv-overwrite",
+                            self.overwrite,
+                            tr!("They may replace files that are there"),
+                        )
+                        .on_click(cx.listener(|v, _, _, cx| {
+                            v.overwrite = !v.overwrite;
+                            cx.notify();
+                        })),
                     )
-                    .on_click(cx.listener(|v, _, _, cx| {
-                        v.overwrite = !v.overwrite;
-                        cx.notify();
-                    })),
-                );
+                    .child(caption(upload_limit()));
             }
             d = d.child(form_row("", up.into_any_element()));
         }
@@ -662,6 +683,9 @@ impl ServeView {
             })
             .into_any_element(),
         ))
+        .when(self.tftp && self.uploads, |d| {
+            d.child(form_row("", caption(upload_limit()).into_any_element()))
+        })
     }
 
     fn rows(&self) -> gpui::Div {
@@ -733,6 +757,14 @@ impl ServeView {
     }
 }
 
+fn upload_limit() -> String {
+    tr!(
+        "At most {files} received files and {size} until you stop the servers.",
+        files = srv::MAX_FILES,
+        size = crate::file_list::human_size(srv::MAX_BYTES)
+    )
+}
+
 /// What a device or a browser is given.
 fn address(proto: Proto, at: SocketAddr) -> String {
     let host = match at.ip() {
@@ -784,6 +816,7 @@ fn refusal(why: &Refusal) -> String {
         Refusal::Exists => tr!("a file with this name is there already").into(),
         Refusal::TooBig => tr!("too big").into(),
         Refusal::Full => tr!("not enough room on this disk").into(),
+        Refusal::Limit => tr!("the limit for received files is reached").into(),
         Refusal::NoAnswer => tr!("the device stopped answering").into(),
         Refusal::NoRoute if cfg!(target_os = "macos") => tr!("macOS didn't let the answer out. Allow MyXterm in System Settings > Privacy & Security > Local Network.").into(),
         Refusal::NoRoute => tr!("the answer couldn't be sent: no route, or a firewall").into(),

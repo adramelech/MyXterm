@@ -10595,6 +10595,11 @@ src = "Send"
 tgt = "Надіслати"
 draft = "machine"
 
+[msg.5d0332a9e533dab3]
+src = "Stopped: this computer was asleep, and may be in another network now."
+tgt = "Зупинено: комп’ютер спав і зараз може бути в іншій мережі."
+draft = "machine"
+
 [msg.5d2dc117b0181f2c]
 src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
 tgt = "Збережені паролі лежать у {store} або у вашому зашифрованому файлі паролів, якщо ви його обрали; у відкритому файлі — ніколи. Приватні ключі SSH залишаються там, де ви їх зберігаєте."
@@ -17168,6 +17173,11 @@ src = "host as seen from the SSH server, e.g. 127.0.0.1"
 tgt = "хост, яким його бачить сервер SSH, наприклад 127.0.0.1"
 draft = "machine"
 
+[msg.99acf23ca6d5679c]
+src = "At most {files} received files and {size} until you stop the servers."
+tgt = "Не більше {files} прийнятих файлів і {size}, доки ви не зупините сервери."
+draft = "machine"
+
 [msg.99ad2ffc88ed8201]
 src = "Download"
 tgt = "Завантажити"
@@ -20140,6 +20150,11 @@ draft = "machine"
 [msg.b35d050fde52f199]
 src = 'Connecting an SSH tunnel through "{via_name}" for "{name}"…'
 tgt = "Підключення тунелю SSH через «{via_name}» для «{name}»…"
+draft = "machine"
+
+[msg.b3692e4fd2fe3c70]
+src = "Stopped: this computer doesn't have the address {ip} any more."
+tgt = "Зупинено: цей комп’ютер більше не має адреси {ip}."
 draft = "machine"
 
 [msg.b381ebe7f4e3536f]
@@ -25357,6 +25372,11 @@ src_other = "Opened “{name}”: {n} tabs added, not connected."
 tgt_one = "Відкрито «{name}»: додано {n} вкладку без підключення."
 tgt_few = "Відкрито «{name}»: додано {n} вкладки без підключення."
 tgt_many = "Відкрито «{name}»: додано {n} вкладок без підключення."
+draft = "machine"
+
+[msg.e0142c0dd4738496]
+src = "the limit for received files is reached"
+tgt = "досягнуто межі для прийнятих файлів"
 draft = "machine"
 
 [msg.e01724d45c99fcd4]

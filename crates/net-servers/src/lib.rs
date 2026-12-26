@@ -16,12 +16,14 @@
 mod bind;
 pub mod clients;
 pub mod http;
+mod inbox;
 pub mod share;
 pub mod tftp;
 
 pub use clients::Clients;
+pub use inbox::Inbox;
 pub use myxterm_rdp_folders::places::{Env, Place};
-pub use share::Refusal;
+pub use share::{MAX_BYTES, MAX_FILES, Refusal};
 
 use share::Share;
 use std::collections::HashMap;
@@ -29,7 +31,7 @@ use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 use tokio::sync::watch;
 
 /// Transfers at once, both servers together.
@@ -40,7 +42,7 @@ pub const MAX_PER_CLIENT: usize = 8;
 pub const MAX_TIME: Duration = Duration::from_secs(4 * 3600);
 /// The longest name kept for the page.
 const MAX_SHOWN: usize = 160;
-/// Refused requests told per second; more are only counted.
+/// Refused requests told per second, and as many new transfers; more refused ones are only counted.
 const TOLD_PER_SECOND: u32 = 10;
 
 pub const TFTP_PORT: u16 = 69;
@@ -129,6 +131,10 @@ pub enum StartError {
 pub enum End {
     Stopped,
     TimeUp,
+    /// The chosen address left this computer: with it the network that was meant.
+    AddressGone(IpAddr),
+    /// The computer slept: nobody knows in which network it woke up.
+    Slept,
     Failed(StartError),
 }
 
@@ -177,7 +183,8 @@ struct Hub {
 
 struct Told {
     since: Instant,
-    count: u32,
+    /// New ones and refused ones in this second.
+    count: [u32; 2],
     quiet: u64,
 }
 
@@ -233,7 +240,29 @@ impl Hub {
         }
     }
 
-    /// A request that got nothing. At most [`TOLD_PER_SECOND`] of them reach the page.
+    /// Whether the page hears of one more transfer; it is counted if it was refused and doesn't.
+    fn may_tell(&self, refused: bool) -> bool {
+        let quiet = {
+            let mut t = self.told.lock().unwrap_or_else(|p| p.into_inner());
+            if t.since.elapsed() >= Duration::from_secs(1) {
+                t.since = Instant::now();
+                t.count = [0; 2];
+            }
+            let n = &mut t.count[usize::from(refused)];
+            if *n >= TOLD_PER_SECOND {
+                t.quiet += u64::from(refused);
+                return false;
+            }
+            *n += 1;
+            std::mem::take(&mut t.quiet)
+        };
+        if quiet > 0 {
+            (self.notify)(Event::Quiet(quiet));
+        }
+        true
+    }
+
+    /// A request that got nothing.
     fn refused(
         self: &Arc<Self>,
         proto: Proto,
@@ -242,28 +271,13 @@ impl Hub {
         upload: bool,
         why: Refusal,
     ) {
-        let quiet = {
-            let mut t = self.told.lock().unwrap_or_else(|p| p.into_inner());
-            if t.since.elapsed() >= Duration::from_secs(1) {
-                t.since = Instant::now();
-                t.count = 0;
-            }
-            if t.count >= TOLD_PER_SECOND {
-                t.quiet += 1;
-                return;
-            }
-            t.count += 1;
-            std::mem::take(&mut t.quiet)
-        };
-        if quiet > 0 {
-            (self.notify)(Event::Quiet(quiet));
-        }
         self.follow(proto, client, name, upload)
             .end(State::Failed(why));
     }
 }
 
-/// Tells the page how one transfer goes, four times a second at most.
+/// Tells the page how one transfer goes, four times a second at most. A sender's address can be made up, so what never
+/// got anywhere is told only as far as [`Hub::may_tell`] allows.
 struct Follow {
     hub: Arc<Hub>,
     t: Transfer,
@@ -274,6 +288,13 @@ impl Follow {
     fn tell(&mut self) {
         self.last = Some(Instant::now());
         (self.hub.notify)(Event::Transfer(self.t.clone()));
+    }
+
+    /// It began, but the client has not said anything after its request.
+    fn begin(&mut self) {
+        if self.hub.may_tell(false) {
+            self.tell();
+        }
     }
 
     fn at(&mut self, done: u64) {
@@ -288,7 +309,10 @@ impl Follow {
 
     fn end(mut self, state: State) {
         self.t.state = state;
-        self.tell();
+        let nothing = self.last.is_none() && matches!(self.t.state, State::Failed(_));
+        if !nothing || self.hub.may_tell(true) {
+            self.tell();
+        }
     }
 }
 
@@ -297,9 +321,17 @@ impl Drop for Follow {
         // The servers stopped in the middle of it.
         if self.t.state == State::Running {
             self.t.state = State::Failed(Refusal::Stopped);
-            self.tell();
+            if self.last.is_some() {
+                self.tell();
+            }
         }
     }
+}
+
+/// Characters that show nothing, or change what is shown around them.
+fn unseen(c: char) -> bool {
+    matches!(c, '\u{00AD}' | '\u{061C}' | '\u{200B}'..='\u{200F}' | '\u{2028}'..='\u{202E}'
+        | '\u{2060}'..='\u{206F}' | '\u{FEFF}' | '\u{E0000}'..='\u{E007F}')
 }
 
 /// A name from the network as the page may show it.
@@ -307,20 +339,41 @@ pub fn shown(name: &str) -> String {
     let mut out: String = name
         .chars()
         .take(MAX_SHOWN)
-        .map(|c| {
-            let hides = matches!(c, '\u{061C}' | '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}'
-                | '\u{2060}'..='\u{206F}' | '\u{FEFF}');
-            if c.is_control() || hides {
-                '\u{FFFD}'
-            } else {
-                c
-            }
+        .map(|c| match c.is_control() || unseen(c) {
+            true => '\u{FFFD}',
+            false => c,
         })
         .collect();
     if name.chars().nth(MAX_SHOWN).is_some() {
         out.push('\u{2026}');
     }
     out
+}
+
+/// How often the chosen address is looked for while the servers run.
+const LOOK: Duration = Duration::from_secs(5);
+/// The clock went on by so much more between two looks: the computer slept.
+const ASLEEP: Duration = Duration::from_secs(60);
+
+/// Ends when the network that was meant may be gone. "This computer only" is the same in every network.
+async fn place_lost(ip: IpAddr, look: Duration) -> End {
+    if ip.is_loopback() {
+        return std::future::pending().await;
+    }
+    let mut then = SystemTime::now();
+    loop {
+        tokio::time::sleep(look).await;
+        let now = SystemTime::now();
+        if now.duration_since(then).is_ok_and(|t| t >= look + ASLEEP) {
+            return End::Slept;
+        }
+        then = now;
+        // Any free port: the system gives one only on an address it has.
+        let here = std::net::UdpSocket::bind((ip, 0));
+        if here.is_err_and(|e| e.kind() == std::io::ErrorKind::AddrNotAvailable) {
+            return End::AddressGone(ip);
+        }
+    }
 }
 
 /// Starts the servers of `config`. Everything that can go wrong comes as [`Event::Ended`], from the servers' own thread.
@@ -391,7 +444,7 @@ fn run(config: Config, notify: Notify, mut stop: watch::Receiver<bool>) -> Resul
             now: Mutex::default(),
             told: Mutex::new(Told {
                 since: Instant::now(),
-                count: 0,
+                count: [0; 2],
                 quiet: 0,
             }),
         });
@@ -415,12 +468,18 @@ fn run(config: Config, notify: Notify, mut stop: watch::Receiver<bool>) -> Resul
             }
         };
         // What the servers started ends with them: each holds its transfers.
-        tokio::select! {
+        let end = tokio::select! {
             _ = stop.wait_for(|&v| v) => Ok(End::Stopped),
             () = time => Ok(End::TimeUp),
+            e = place_lost(config.ip, LOOK) => Ok(e),
             e = files => Err(StartError::Other(e)),
             e = pages => Err(StartError::Other(e)),
+        };
+        let quiet = std::mem::take(&mut hub.told.lock().unwrap_or_else(|p| p.into_inner()).quiet);
+        if quiet > 0 {
+            notify(Event::Quiet(quiet));
         }
+        end
     });
     // A read of a dead network folder can't be interrupted; nobody waits for it.
     rt.shutdown_timeout(Duration::from_millis(500));

@@ -10375,6 +10375,11 @@ ctx = "zmodem"
 src = "Send"
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.5d0332a9e533dab3]
+kind = "plain"
+src = "Stopped: this computer was asleep, and may be in another network now."
+files = ["apps/desktop/src/nettools_serve.rs"]
+
 [msg.5d2dc117b0181f2c]
 kind = "plain"
 src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
@@ -16832,6 +16837,11 @@ kind = "plain"
 src = "host as seen from the SSH server, e.g. 127.0.0.1"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.99acf23ca6d5679c]
+kind = "plain"
+src = "At most {files} received files and {size} until you stop the servers."
+files = ["apps/desktop/src/nettools_serve.rs"]
+
 [msg.99ad2ffc88ed8201]
 kind = "plain"
 src = "Download"
@@ -19737,6 +19747,11 @@ files = ["apps/desktop/src/session_forwards.rs"]
 kind = "plain"
 src = 'Connecting an SSH tunnel through "{via_name}" for "{name}"…'
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.b3692e4fd2fe3c70]
+kind = "plain"
+src = "Stopped: this computer doesn't have the address {ip} any more."
+files = ["apps/desktop/src/nettools_serve.rs"]
 
 [msg.b381ebe7f4e3536f]
 kind = "plain"
@@ -24851,6 +24866,11 @@ kind = "plain"
 src_one = "Opened “{name}”: {n} tab added, not connected."
 src_other = "Opened “{name}”: {n} tabs added, not connected."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.e0142c0dd4738496]
+kind = "plain"
+src = "the limit for received files is reached"
+files = ["apps/desktop/src/nettools_serve.rs"]
 
 [msg.e01724d45c99fcd4]
 kind = "plain"

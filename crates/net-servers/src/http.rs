@@ -7,6 +7,7 @@
 use crate::share::{Item, Open, split};
 use crate::tftp::disk;
 use crate::{Hub, MAX_TIME, Proto, Refusal, State, clients};
+use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
@@ -25,6 +26,8 @@ const PIECE: Duration = Duration::from_secs(30);
 const CHUNK: usize = 256 << 10;
 /// Open connections, those without a request included.
 const MAX_OPEN: usize = 64;
+/// Of these with one client. Browsers open six.
+const MAX_OPEN_EACH: usize = 8;
 
 #[derive(Debug, PartialEq, Eq)]
 struct Asked {
@@ -386,7 +389,7 @@ async fn download(
     };
     let mut follow = hub.follow(Proto::Http, client, &name, false);
     follow.t.total = Some(to - from);
-    follow.tell();
+    follow.begin();
     let run = async {
         put(s, head_of(status, &more).as_bytes()).await?;
         let mut file = Some((file, vec![0; CHUNK]));
@@ -423,6 +426,8 @@ async fn download(
 /// Answers until something breaks for good; what broke is returned. Dropping the future ends every connection.
 pub(crate) async fn serve(l: TcpListener, hub: Arc<Hub>) -> String {
     let mut open = JoinSet::new();
+    // Each connection holds a copy of its client's mark.
+    let mut each: HashMap<IpAddr, Arc<()>> = HashMap::new();
     let mut broken = 0;
     loop {
         while open.try_join_next().is_some() {}
@@ -446,7 +451,7 @@ pub(crate) async fn serve(l: TcpListener, hub: Arc<Hub>) -> String {
             }
         };
         let client = peer.ip();
-        // macOS, a port below 1024: the socket is open on all addresses of the one card.
+        // macOS, a port below 1024: the socket is open on all addresses.
         let here = s.local_addr().is_ok_and(|a| a.ip() == hub.ip);
         if !here || clients::nobody(client) || !hub.clients.allow(client) {
             if here {
@@ -454,8 +459,14 @@ pub(crate) async fn serve(l: TcpListener, hub: Arc<Hub>) -> String {
             }
             continue;
         }
+        each.retain(|_, m| Arc::strong_count(m) > 1);
+        let mark = Arc::clone(each.entry(client).or_default());
+        if Arc::strong_count(&mark) > MAX_OPEN_EACH + 1 {
+            continue;
+        }
         let hub = Arc::clone(&hub);
         open.spawn(async move {
+            let _mark = mark;
             answer(&mut s, client, &hub).await;
             close(s).await;
         });
