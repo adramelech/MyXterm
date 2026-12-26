@@ -124,7 +124,7 @@ fn handover_for(target: &[u8]) -> redirect::Handover {
 
 fn leg(port: u16) -> Leg {
     Leg {
-        peer: std::net::SocketAddr::from(([127, 0, 0, 1], port)),
+        peer: Peer::Direct(std::net::SocketAddr::from(([127, 0, 0, 1], port))),
         server_name: "server.example.test".into(),
         legacy_graphics: false,
         nla: true,
@@ -132,6 +132,7 @@ fn leg(port: u16) -> Leg {
         clipboard: myxterm_rdp::proto::ClipboardMode::Text,
         clip: Default::default(),
         devices: Default::default(),
+        idle: None,
     }
 }
 
@@ -151,6 +152,7 @@ fn config() -> ironrdp_connector::Config {
         clipboard: myxterm_rdp::proto::ClipboardMode::Text,
         folders: Vec::new(),
         sound: myxterm_rdp::proto::SoundMode::Off,
+        gateway: None,
     })
     .unwrap()
 }
@@ -160,7 +162,7 @@ fn run(port: u16, h: &redirect::Handover) -> Result<(), Fail> {
         .enable_all()
         .build()
         .unwrap();
-    rt.block_on(follow_handover(&leg(port), &config(), h))
+    rt.block_on(follow_handover(None, &leg(port), &config(), h))
         .map(drop)
 }
 

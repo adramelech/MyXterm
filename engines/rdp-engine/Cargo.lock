@@ -1791,6 +1791,8 @@ dependencies = [
 name = "myxterm-rdp-engine"
 version = "0.1.0"
 dependencies = [
+ "aws-lc-rs",
+ "base64 0.22.1",
  "cpal",
  "ironrdp-async",
  "ironrdp-cliprdr",

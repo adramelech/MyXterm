@@ -36,6 +36,7 @@
 
 mod clipboard;
 mod folders;
+mod gateway;
 mod gfx;
 #[cfg(test)]
 mod gfx_tests;
@@ -63,6 +64,7 @@ const SOFT_LIMIT: usize = 512 << 20;
 static ALLOC: myxterm_alloc_cap::Capped = myxterm_alloc_cap::Capped::new(HARD_LIMIT);
 const _: () = assert!(SOFT_LIMIT < HARD_LIMIT);
 
+use gateway::Line;
 use ironrdp_async::{FramedWrite, NetworkClient};
 use ironrdp_connector::connection_activation::ConnectionActivationFactory;
 use ironrdp_connector::sspi::generator::NetworkRequest;
@@ -256,8 +258,12 @@ async fn run(
     }
     // Where the connection is, for a timeout's card.
     let phase = Cell::new(FailPhase::Connect);
+    let gateway_time = match req.gateway {
+        Some(_) => gateway::TOTAL_TIMEOUT,
+        None => Duration::ZERO,
+    };
     let result = tokio::time::timeout(
-        HANDSHAKE_TIMEOUT + CONNECT_TIMEOUT + PASSWORD_TIMEOUT,
+        HANDSHAKE_TIMEOUT + CONNECT_TIMEOUT + PASSWORD_TIMEOUT + gateway_time,
         connect(
             &req,
             &mut rx,
@@ -297,6 +303,15 @@ fn validate(r: &ConnectRequest) -> Result<(), &'static str> {
     if r.address_host.starts_with('-') || r.address_host.chars().any(|c| c.is_control()) {
         return Err("invalid address");
     }
+    if let Some(g) = &r.gateway
+        && (!gateway::valid_host(&g.host)
+            || !gateway::valid_host(&r.server_name)
+            || g.port == 0
+            || g.target_port == 0
+            || g.username.is_empty())
+    {
+        return Err("invalid gateway address");
+    }
     Ok(())
 }
 
@@ -306,7 +321,8 @@ fn desktop_size(w: u16, h: u16) -> DesktopSize {
     DesktopSize { width, height }
 }
 
-type Tls = tokio_rustls::client::TlsStream<socket::Wire>;
+/// The computer's TLS, over its socket or a gateway's tunnel.
+type Tls = tokio_rustls::client::TlsStream<Line>;
 
 /// Pointer updates from the server are decoded (not drawn into the image: no software rendering) so the app can
 /// show a matching cursor (issue #324). Only the shape's name leaves the helper ([`PointerShape`]).
@@ -349,8 +365,8 @@ struct Session {
 /// One connection's identity, kept for a server handover.
 #[derive(Clone)]
 struct Leg {
-    /// The address actually connected to (a handover reconnects here, never re-resolving the name).
-    peer: std::net::SocketAddr,
+    /// Where a handover goes again.
+    peer: Peer,
     server_name: String,
     legacy_graphics: bool,
     /// The first connection signed in with NLA (a handover is followed only then).
@@ -362,6 +378,17 @@ struct Leg {
     /// The clipboard bridge's state for this connection (a handover gets a fresh one).
     clip: std::sync::Arc<std::sync::Mutex<clipboard::Shared>>,
     devices: Devices,
+    /// The gateway's limit for a session without a key or the mouse.
+    idle: Option<Duration>,
+}
+
+/// The only place a connection's handover may go to.
+#[derive(Clone)]
+enum Peer {
+    /// The address actually connected to (never resolved again).
+    Direct(std::net::SocketAddr),
+    /// The same computer through the same gateway's open tunnel, never beside it.
+    Gateway { host: String, port: u16 },
 }
 
 /// What the person shares with the remote computer besides the clipboard. A handover keeps it.
@@ -464,7 +491,7 @@ fn refusal_fail(r: Refusal) -> Fail {
 /// X.224 Connection Request and Confirm. The server's selection is decided here (`negotiation::decide`), before the
 /// connector applies its own check, so every refusal names what the server selected.
 async fn negotiate(
-    framed: &mut ironrdp_tokio::TokioFramed<tokio::net::TcpStream>,
+    framed: &mut ironrdp_tokio::TokioFramed<Line>,
     connector: &mut ClientConnector,
     policy: NlaPolicy,
 ) -> Result<Path, Fail> {
@@ -544,21 +571,52 @@ async fn connect(
     let client_addr = tcp.local_addr().map_err(|e| net(e.to_string()))?;
     let peer = tcp.peer_addr().map_err(|e| net(e.to_string()))?;
 
+    let (line, peer, limits) = match &req.gateway {
+        None => (
+            Line::Direct(wire(tcp)),
+            Peer::Direct(peer),
+            Default::default(),
+        ),
+        Some(g) => {
+            phase.set(FailPhase::Gateway);
+            let Some((line, limits)) = gateway::connect(req, g, tcp, rx, out).await? else {
+                return Ok(None);
+            };
+            let peer = Peer::Gateway {
+                host: req.server_name.clone(),
+                port: g.target_port,
+            };
+            (line, peer, limits)
+        }
+    };
+    // The gateway's limits hold before the computer hears of a clipboard or a folder.
+    let mut devices = devices;
+    if limits.no_folders {
+        devices.folders = None;
+    }
+    let clipboard = if limits.no_clipboard {
+        myxterm_rdp::proto::ClipboardMode::Off
+    } else {
+        req.clipboard
+    };
+
     let config = connector_config(req)?;
     let (drdynvc, gfx_diag) = dynamic_channels(req.legacy_graphics, devices.sound.as_ref());
     let clip = std::sync::Arc::new(std::sync::Mutex::new(clipboard::Shared::default()));
     let mut connector = with_devices(
         with_clipboard(
             ClientConnector::new(config, client_addr).with_static_channel(drdynvc),
-            req.clipboard,
+            clipboard,
             &clip,
         ),
         &devices,
     );
 
     phase.set(FailPhase::X224);
-    let mut framed = ironrdp_tokio::TokioFramed::new(tcp);
-    let path = negotiate(&mut framed, &mut connector, req.policy).await?;
+    let mut framed = ironrdp_tokio::TokioFramed::new(line);
+    let path = negotiate(&mut framed, &mut connector, req.policy)
+        .await
+        .map_err(|f| with_gateway_end(f, framed.get_inner().0))?;
     let nla = path == Path::Nla;
     // Belt and braces over `negotiate`: the connector's own reading of the selection must agree.
     match &connector.state {
@@ -577,7 +635,7 @@ async fn connect(
     phase.set(FailPhase::Tls);
     let _ = out.event(&Event::Stage(Stage::Tls));
     let _ = out.flush();
-    let (tcp, leftover) = framed.into_inner();
+    let (line, leftover) = framed.into_inner();
     // Nothing may arrive between the X.224 Connection Confirm and the TLS handshake: such bytes are cleartext from
     // anyone on the path and must never be parsed as if they came through the verified channel.
     if !leftover.is_empty() {
@@ -588,7 +646,7 @@ async fn connect(
     let trust = TlsTrust::new(&req.server_name, &Trust::Platform, req.pin.map(CertPin))
         .map_err(|e| tls_fail(e.0))?;
     let connector_tls = tokio_rustls::TlsConnector::from(trust.config.clone());
-    let tls = match connector_tls.connect(trust.name.clone(), wire(tcp)).await {
+    let tls = match connector_tls.connect(trust.name.clone(), line).await {
         Ok(s) => s,
         Err(e) => {
             trust.handshake_failed();
@@ -683,7 +741,7 @@ async fn connect(
                 f.2
             );
         }
-        f
+        with_gateway_end(f, framed.get_inner().0.get_ref().0)
     })?;
     let result = match outcome {
         ConnectionOutcome::Connected(r) => r,
@@ -705,9 +763,13 @@ async fn connect(
         legacy_graphics: req.legacy_graphics,
         nla,
         handovers: 0,
-        clipboard: req.clipboard,
+        clipboard,
         clip,
         devices,
+        idle: match limits.idle_minutes {
+            0 => None,
+            m => Some(Duration::from_secs(u64::from(m) * 60)),
+        },
     };
     let session = session_from(
         result,
@@ -767,7 +829,7 @@ fn session_from(
     leg: Leg,
     phase: FailPhase,
 ) -> Result<Session, Fail> {
-    let tcp = framed.get_inner().0.get_ref().0.0.clone();
+    let tcp = framed.get_inner().0.get_ref().0.tcp().clone();
     if leg.devices.folders.is_some() {
         socket::limit(&tcp);
     }
@@ -823,8 +885,10 @@ fn session_from(
 const HANDOVER_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// Follows a server handover (see `redirect`): a new connection to the same address with RDSTLS and the one-time
-/// credentials, accepting only the certificate the redirection named. The old connection is already closed.
+/// credentials, accepting only the certificate the redirection named. The old connection is already closed; with a
+/// gateway its tunnel is `line`, and the new connection is another channel in it.
 async fn follow_handover(
+    line: Option<Line>,
     leg: &Leg,
     config: &ironrdp_connector::Config,
     h: &redirect::Handover,
@@ -836,12 +900,29 @@ async fn follow_handover(
     use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
     let rfail = |kind: FailKind, m: String| (kind, FailPhase::Redirection, m);
     let net = |e: std::io::Error| rfail(FailKind::Network, e.to_string());
-    let mut tcp = tokio::time::timeout(CONNECT_TIMEOUT, tokio::net::TcpStream::connect(leg.peer))
-        .await
-        .map_err(|_| rfail(FailKind::Network, "timed out reconnecting".into()))?
-        .map_err(net)?;
-    let _ = tcp.set_nodelay(true);
-    let client_addr = tcp.local_addr().map_err(net)?;
+    let mut line = match (&leg.peer, line) {
+        (Peer::Direct(peer), _) => {
+            let tcp = tokio::time::timeout(CONNECT_TIMEOUT, tokio::net::TcpStream::connect(peer))
+                .await
+                .map_err(|_| rfail(FailKind::Network, "timed out reconnecting".into()))?
+                .map_err(net)?;
+            let _ = tcp.set_nodelay(true);
+            Line::Direct(wire(tcp))
+        }
+        (Peer::Gateway { host, port }, Some(Line::Gateway(mut tunnel))) => {
+            gateway::reopen(&mut tunnel, host, *port)
+                .await
+                .map_err(|(kind, _, m)| rfail(kind, m))?;
+            Line::Gateway(tunnel)
+        }
+        (Peer::Gateway { .. }, _) => {
+            return Err(rfail(
+                FailKind::Engine,
+                "the gateway's tunnel is gone".into(),
+            ));
+        }
+    };
+    let client_addr = line.tcp().local_addr().map_err(net)?;
     // X.224 with the routing token, asking for RDSTLS (and SSL, as FreeRDP does); only RDSTLS is accepted, since
     // TLS alone would mean putting the one-time password into the Client Info PDU.
     let request = ConnectionRequestWithOpaqueRoutingToken {
@@ -855,8 +936,9 @@ async fn follow_handover(
     };
     let bytes = ironrdp_core::encode_vec(&ironrdp_pdu::x224::X224(request))
         .map_err(|e| rfail(FailKind::Engine, e.to_string()))?;
-    tcp.write_all(&bytes).await.map_err(net)?;
-    let mut framed = ironrdp_tokio::TokioFramed::new(tcp);
+    line.write_all(&bytes).await.map_err(net)?;
+    line.flush().await.map_err(net)?;
+    let mut framed = ironrdp_tokio::TokioFramed::new(line);
     let confirm = framed
         .read_by_hint(&ironrdp_pdu::X224_HINT)
         .await
@@ -885,7 +967,7 @@ async fn follow_handover(
             ),
         ));
     }
-    let (tcp, leftover) = framed.into_inner();
+    let (line, leftover) = framed.into_inner();
     if !leftover.is_empty() {
         return Err(rfail(
             FailKind::Protocol,
@@ -901,7 +983,7 @@ async fn follow_handover(
     )
     .map_err(|e| rfail(FailKind::Tls, e.0))?;
     let mut tls = match tokio_rustls::TlsConnector::from(trust.config.clone())
-        .connect(trust.name.clone(), wire(tcp))
+        .connect(trust.name.clone(), line)
         .await
     {
         Ok(s) => s,
@@ -1019,7 +1101,10 @@ async fn follow_handover(
     let result = match finalize_handover(connector, &mut framed, leg.legacy_graphics).await? {
         Finalized::Connected(r) => *r,
         // The handover's server hands over again before the session starts (GNOME: greeter, then session).
-        Finalized::Redirect(pdu) => return Ok(Next::Redirect(pdu, next)),
+        Finalized::Redirect(pdu) => {
+            let line = tunnel_of(framed);
+            return Ok(Next::Redirect(pdu, next, line));
+        }
     };
     session_from(
         result,
@@ -1113,7 +1198,24 @@ enum Next {
     Redirect(
         Box<ironrdp_pdu::rdp::server_redirection::ServerRedirectionPdu>,
         Leg,
+        /// See [`tunnel_of`].
+        Option<Line>,
     ),
+}
+
+/// A gateway's tunnel out of a connection that ends, for the next one. A direct connection is closed instead: the server
+/// hands its socket over.
+fn tunnel_of(framed: ironrdp_tokio::TokioFramed<Tls>) -> Option<Line> {
+    let line = framed.into_inner().0.into_inner().0;
+    matches!(line, Line::Gateway(_)).then_some(line)
+}
+
+/// A failure on a line the gateway ended names that instead of what broke because of it.
+fn with_gateway_end(f: Fail, line: &Line) -> Fail {
+    match line.gateway_end() {
+        Some((kind, text)) => (kind, f.1, text),
+        None => f,
+    }
 }
 
 enum Finalized {
@@ -1483,6 +1585,29 @@ enum Flow {
     Redirect(Box<ironrdp_pdu::rdp::server_redirection::ServerRedirectionPdu>),
 }
 
+/// The last key or mouse input, for a gateway's idle limit. Its deadline is one wake-up far ahead, not a timer that runs.
+struct Idle(Instant);
+
+impl Idle {
+    fn note(&mut self, c: &Command, now: Instant) {
+        if matches!(
+            c,
+            Command::Key { .. }
+                | Command::Unicode { .. }
+                | Command::MouseMove { .. }
+                | Command::MouseButton { .. }
+                | Command::Wheel { .. }
+        ) {
+            self.0 = now;
+        }
+    }
+
+    /// `None` also for a limit beyond what a clock can hold.
+    fn deadline(&self, limit: Option<Duration>) -> Option<Instant> {
+        self.0.checked_add(limit?)
+    }
+}
+
 async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mut Out) {
     let mut db = Database::new();
     let mut visible = true;
@@ -1497,7 +1622,9 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
     let mut sound_last: Option<Instant> = None;
     let mut sound_due: Option<Instant> = None;
     folders_start(&mut s, out);
+    let mut idle = Idle(Instant::now());
     loop {
+        let idle_deadline = idle.deadline(s.leg.idle);
         let deadline = closing.map(|t| t + Duration::from_secs(2));
         let clip_deadline = lock_clip(&s).deadline();
         let folder_deadline = s.leg.devices.folders.as_ref().and_then(|f| f.deadline());
@@ -1514,7 +1641,8 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
                                 "the server closed the connection".into()
                             }});
                         } else {
-                            out.fail((FailKind::Network, FailPhase::Session, e.to_string()));
+                            let f = (FailKind::Network, FailPhase::Session, e.to_string());
+                            out.fail(with_gateway_end(f, s.framed.get_inner().0.get_ref().0));
                         }
                         let _ = out.flush();
                         return;
@@ -1582,6 +1710,7 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
                 if superseded(&cmd, myxterm_helper::disconnecting()) {
                     continue;
                 }
+                idle.note(&cmd, Instant::now());
                 let r = match cmd {
                     Command::Disconnect => {
                         // Whatever was queued in front of this was dropped, the pane's own key releases included:
@@ -1684,6 +1813,16 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
                     let _ = out.flush();
                 }
             }
+            _ = sleep_until(idle_deadline), if closing.is_none() => {
+                return out.fail((
+                    FailKind::GatewayIdle,
+                    FailPhase::Session,
+                    format!(
+                        "no key and no mouse movement for {} minutes, the gateway's limit",
+                        s.leg.idle.unwrap_or_default().as_secs() / 60
+                    ),
+                ));
+            }
             _ = sleep_until(deadline) => {
                 let _ = out.event(&Event::Closed { reason: String::new() });
                 let _ = out.flush();
@@ -1733,7 +1872,9 @@ async fn handover(
     let leg = s.leg.clone();
     let config = s.config.clone();
     // The old connection ends before the new one starts (the server hands the socket over).
-    drop(s);
+    let Session { framed, tcp, .. } = s;
+    drop(tcp);
+    let mut line = tunnel_of(framed);
     // Input queued for the old desktop is dropped; a Disconnect ends everything.
     if let Drain::Gone = drain_early(rx) {
         return None;
@@ -1741,7 +1882,8 @@ async fn handover(
     let mut leg = leg;
     let mut h = h;
     let result = loop {
-        let follow = tokio::time::timeout(HANDOVER_TIMEOUT, follow_handover(&leg, &config, &h));
+        let follow = follow_handover(line.take(), &leg, &config, &h);
+        let follow = tokio::time::timeout(HANDOVER_TIMEOUT, follow);
         let r = tokio::select! {
             r = follow => r.unwrap_or_else(|_| Err((
                 FailKind::Network,
@@ -1754,7 +1896,7 @@ async fn handover(
             Ok(Next::Session(s)) => break Ok(*s),
             Err(f) => break Err(f),
             // Handed over again during the connection sequence: the same rules, counted against the same cap.
-            Ok(Next::Redirect(pdu, next)) => {
+            Ok(Next::Redirect(pdu, next, tunnel)) => {
                 if next.handovers >= myxterm_rdp::sequence::MAX_HANDOVERS {
                     break Err((
                         FailKind::RedirectRefused,
@@ -1766,6 +1908,7 @@ async fn handover(
                     Ok(again) => {
                         h = again;
                         leg = next;
+                        line = tunnel;
                     }
                     Err(redirect::Refused(m)) => {
                         break Err((FailKind::RedirectRefused, FailPhase::Redirection, m));
@@ -2399,6 +2542,7 @@ mod tests {
             clipboard: myxterm_rdp::proto::ClipboardMode::Text,
             folders: Vec::new(),
             sound: myxterm_rdp::proto::SoundMode::Off,
+            gateway: None,
         }
     }
 

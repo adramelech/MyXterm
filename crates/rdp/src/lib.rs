@@ -92,7 +92,46 @@ pub fn failure_card(
     let require = ctx.policy == NlaPolicy::Require;
     let interference = "A Windows server normally supports NLA: if this one should, don't change the setting, \
                         because something on the network may be interfering.";
+    // The same kinds of failure on the way through a gateway name the gateway, not the computer.
+    let at_gateway = phase == FailPhase::Gateway;
     let (what, next): (String, String) = match kind {
+        FailKind::Network if at_gateway => (
+            "the connection to the gateway broke before the computer was reached".into(),
+            "Check the gateway's address and port in the session's settings, then reconnect.".into(),
+        ),
+        FailKind::Authentication if at_gateway => (
+            "the gateway refused the user name or password".into(),
+            "This is the sign-in for the gateway, not for the computer. Check the user name (DOMAIN\\user), the \
+             keyboard layout and Caps Lock. A gateway that takes no NTLM sign-in refuses every password here."
+                .into(),
+        ),
+        FailKind::Protocol | FailKind::Tls if at_gateway => (
+            "MyXterm and the gateway couldn't agree on the connection (named under Details)".into(),
+            "Check that the address is a Remote Desktop Gateway's, or open it in the system client.".into(),
+        ),
+        FailKind::GatewayUnsupported => (
+            "the gateway needs something MyXterm can't do (named under Details)".into(),
+            "MyXterm signs in with a user name and a password (NTLM) over WebSocket only: gateways that need \
+             Kerberos, a smart card, Microsoft Entra ID or a second factor don't work. Open it in the system client."
+                .into(),
+        ),
+        FailKind::GatewayDenied => (
+            "the gateway's policy refused the connection (named under Details)".into(),
+            "Ask the gateway's administrator whether your user may connect to this computer through it.".into(),
+        ),
+        FailKind::GatewayTarget => (
+            "the gateway couldn't reach the computer".into(),
+            "The gateway looks the name up in its own network: check the computer's name and port, and that it is on."
+                .into(),
+        ),
+        FailKind::GatewayIdle => (
+            "the session ended because nothing was typed for the time the gateway allows".into(),
+            "Reconnect to continue: the programs on the computer are usually still open.".into(),
+        ),
+        FailKind::GatewayEnded => (
+            "the gateway ended the connection (its reason is under Details)".into(),
+            "Reconnect, or ask the gateway's administrator if it happens again.".into(),
+        ),
         FailKind::Network => (
             "couldn't reach the computer".into(),
             "Check the address, the port and that the computer is on and reachable.".into(),
@@ -193,6 +232,7 @@ pub fn failure_card(
             FailKind::GraphicsPipelineRequired
                 | FailKind::UnsupportedSecurity
                 | FailKind::RedirectRefused
+                | FailKind::GatewayUnsupported
         ),
         offer_legacy_graphics,
     }
@@ -282,8 +322,18 @@ mod tests {
             FailKind::GraphicsPipeline,
             FailKind::MemoryLimit,
             FailKind::RedirectRefused,
+            FailKind::GatewayUnsupported,
+            FailKind::GatewayDenied,
+            FailKind::GatewayTarget,
+            FailKind::GatewayIdle,
+            FailKind::GatewayEnded,
         ] {
-            for phase in [FailPhase::X224, FailPhase::Gfx, FailPhase::Redirection] {
+            for phase in [
+                FailPhase::X224,
+                FailPhase::Gfx,
+                FailPhase::Redirection,
+                FailPhase::Gateway,
+            ] {
                 let c = failure_card(kind, phase, raw, PREFER);
                 assert!(c.summary.starts_with(phase.label()), "{kind:?}");
                 assert!(

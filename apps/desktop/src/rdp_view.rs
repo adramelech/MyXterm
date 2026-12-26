@@ -2700,6 +2700,7 @@ impl RdpView {
             },
             sound: self.sound_mode(),
             folders: Vec::new(),
+            gateway: None,
         };
         self.clip_files = request.clipboard == ClipboardMode::TextAndFiles;
         self.remote_files = None;
@@ -3806,6 +3807,7 @@ impl RdpView {
 fn stage_text(s: Stage) -> &'static str {
     match s {
         Stage::Connecting => tr!(ctx = "connect stage", "Connecting…"),
+        Stage::Gateway => tr!("Connecting to the Remote Desktop Gateway…"),
         Stage::Tls => tr!("Checking the server's certificate…"),
         Stage::Authenticating => tr!("Signing in (Network Level Authentication)…"),
         Stage::Negotiating => tr!("Setting up the desktop…"),

@@ -481,6 +481,7 @@ mod tests {
             legacy_graphics: false,
             clipboard: ClipboardMode::Off,
             sound: SoundMode::Off,
+            gateway: None,
             folders: Vec::new(),
         }
     }

@@ -40,6 +40,7 @@ fn request(port: u16, policy: NlaPolicy, pin: Option<[u8; 32]>) -> ConnectReques
         clipboard: myxterm_rdp::proto::ClipboardMode::Text,
         folders: Vec::new(),
         sound: myxterm_rdp::proto::SoundMode::Off,
+        gateway: None,
     }
 }
 
