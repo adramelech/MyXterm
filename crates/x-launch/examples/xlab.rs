@@ -39,18 +39,14 @@ mod lab {
     }
 
     fn own(data: &Path, folder: &Path, mode: Mode, desktop: Option<String>) -> Arc<Own> {
-        let cage = Cage {
-            folder: folder.into(),
-            owners: data.into(),
-            may_start: Box::new(|_| Ok(())),
-            sum: None,
-            keymap: None,
-            desktop,
-            log: |l| {
-                if std::env::args().any(|a| a == "-v") {
-                    println!("log: {l}");
-                }
-            },
+        let mut cage = Cage::beside(&folder.join("myxterm.exe"), data, Box::new(|_| Ok(())));
+        cage.owners = data.into();
+        cage.any_program = true;
+        cage.desktop = desktop;
+        cage.log = |l| {
+            if std::env::args().any(|a| a == "-v") {
+                println!("log: {l}");
+            }
         };
         let pane = Pane {
             ask: None,

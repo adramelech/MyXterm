@@ -8,7 +8,7 @@
 //! environment, a job that ends it with MyXterm. What Windows really gave the process is read back **before its first instruction**; if anything differs the
 //! process ends and no server runs. There is no weaker cage to fall back to.
 //!
-//! It closes the person's files and registry, the network, the clipboard and other programs' processes. **It does not
+//! It closes the person's files (on drives where Windows keeps permissions with each file) and registry, the network, the clipboard and other programs' processes. **It does not
 //! close the screen**: a server with windows on the desktop can copy it. Nothing here may claim otherwise.
 
 #![cfg_attr(not(windows), forbid(unsafe_code))]
@@ -34,8 +34,10 @@ pub const PROGRAM: &str = "myxterm-xserver.exe";
 /// The line for a missing program file.
 pub const MISSING: &str = "MyXterm's X server isn't installed: its program file isn't beside MyXterm. Remote windows can't open; the terminal goes on.";
 /// The line for a program file of another build.
-const OTHER_BUILD: &str =
-    "The X server program beside MyXterm belongs to another version of MyXterm and wasn't used.";
+const OTHER_BUILD: &str = "The X server program beside MyXterm belongs to another version of MyXterm and wasn't used. Install MyXterm again to get the right one; the terminal goes on.";
+/// The line for a program or data folder on FAT, exFAT and the like: the cage would keep the server from no file there.
+#[cfg(windows)]
+const NO_RIGHTS: &str = "MyXterm's X server doesn't start from this drive: it has no Windows file permissions (FAT or exFAT), so nothing would keep the server away from your files. Remote windows can't open; the terminal goes on.";
 
 /// The SHA-256 of the server program that was packaged with this MyXterm, as the release build knows it. Empty in every other
 /// build, which then starts no server program at all.
@@ -55,8 +57,11 @@ pub struct Cage {
     /// Where the owner files of the container profiles are kept (`xserver` in MyXterm's data folder).
     pub owners: PathBuf,
     pub may_start: MayStart,
-    /// The SHA-256 in small hex letters that [`PROGRAM`] must have. `None`, which takes any file: lab only.
-    pub sum: Option<&'static str>,
+    /// The SHA-256 in small hex letters that [`PROGRAM`] must have.
+    sum: &'static str,
+    /// Takes any file as the program.
+    #[cfg(any(test, feature = "lab"))]
+    pub any_program: bool,
     /// Lab only: goes to the program in place of the keymap for the person's keyboard.
     pub keymap: Option<Vec<u8>>,
     /// Lab only: a window station and desktop that stand in for the visible one. Always `None` in the app.
@@ -72,7 +77,9 @@ impl Cage {
             folder: exe.parent().unwrap_or(Path::new("")).into(),
             owners: data.join(OWNERS),
             may_start,
-            sum: Some(SUM),
+            sum: SUM,
+            #[cfg(any(test, feature = "lab"))]
+            any_program: false,
             keymap: None,
             desktop: None,
             log: |_| {},
@@ -94,9 +101,10 @@ impl Cage {
         #[cfg(windows)]
         std::os::windows::fs::OpenOptionsExt::share_mode(&mut open, 1); // FILE_SHARE_READ
         let mut file = open.open(self.folder.join(PROGRAM)).map_err(unread)?;
-        let Some(want) = self.sum else {
+        #[cfg(any(test, feature = "lab"))]
+        if self.any_program {
             return Ok(file);
-        };
+        }
         let mut sum = Sha256::new();
         let mut part = vec![0; 256 * 1024];
         loop {
@@ -106,7 +114,7 @@ impl Cage {
             }
         }
         let is: String = sum.finalize().iter().map(|b| format!("{b:02x}")).collect();
-        (is == want).then_some(file).ok_or(OTHER_BUILD.into())
+        (is == self.sum).then_some(file).ok_or(OTHER_BUILD.into())
     }
 }
 
@@ -120,6 +128,10 @@ impl Launcher for Cage {
 
     fn launch(&self, l: &Launch) -> Result<Launched, String> {
         self.ready()?;
+        #[cfg(windows)]
+        if !win::has_rights(&self.folder) || !win::has_rights(&self.owners) {
+            return Err(NO_RIGHTS.into());
+        }
         let _program = self.checked()?; // open until the server runs
         #[cfg(windows)]
         return win::launch(self, l);
@@ -209,6 +221,34 @@ mod tests {
         assert!(!d.path().join("data").exists(), "nothing was prepared");
     }
 
+    /// The off-switch names builds by number, so a server from other sources or patches needs another one. When this fails:
+    /// raise `SERVER_BUILD` and `HANDED_BUILD` for a server that went out, then put the new fingerprint here.
+    #[test]
+    fn a_changed_server_gets_a_new_number() {
+        let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packaging/windows/x-server");
+        let mut files: Vec<_> = std::fs::read_dir(from.join("patches"))
+            .unwrap()
+            .map(|f| f.unwrap().path())
+            .filter(|f| f.extension().is_some_and(|e| e == "patch"))
+            .collect();
+        files.sort();
+        files.insert(0, from.join("sources.txt"));
+        let mut sum = Sha256::new();
+        for f in files {
+            let mut text = std::fs::read(f).unwrap();
+            text.retain(|b| *b != b'\r'); // a checkout on Windows
+            sum.update(&text);
+        }
+        let is: String = sum.finalize()[..8]
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        assert_eq!(
+            (myxterm_x_server::SERVER_BUILD, is.as_str()),
+            (1, "cfd36a2184d124fc")
+        );
+    }
+
     #[test]
     fn only_the_program_that_was_packaged_with_this_myxterm_starts() {
         let d = tempfile::tempdir().unwrap();
@@ -218,14 +258,18 @@ mod tests {
         std::fs::write(&program, b"abc").unwrap();
         // A build that knows of no server takes none.
         assert_eq!(cage.launch(&launch()).err().as_deref(), Some(OTHER_BUILD));
-        cage.sum = Some("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+        cage.sum = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
         assert!(cage.checked().is_ok());
         #[cfg(windows)]
         {
             let _held = cage.checked().unwrap();
             assert!(std::fs::write(&program, b"abd").is_err());
             assert!(std::fs::remove_file(&program).is_err());
-            assert!(std::fs::rename(&program, d.path().join("other")).is_err());
+            let other = d.path().join("other");
+            assert!(std::fs::rename(&program, &other).is_err());
+            // What an update does.
+            std::fs::write(&other, b"abd").unwrap();
+            assert!(std::fs::rename(&other, &program).is_err());
         }
         std::fs::write(&program, b"abd").unwrap();
         assert_eq!(cage.launch(&launch()).err().as_deref(), Some(OTHER_BUILD));

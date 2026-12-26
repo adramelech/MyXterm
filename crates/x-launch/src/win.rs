@@ -65,6 +65,9 @@ const MITIGATIONS: u64 = 1 << 12 // HEAP_TERMINATE
     | 1 << 56 // IMAGE_LOAD_NO_LOW_LABEL
     | 1 << 60; // IMAGE_LOAD_PREFER_SYSTEM32
 
+/// winnt.h, `FILE_PERSISTENT_ACLS`.
+const PERSISTENT_ACLS: u32 = 8;
+
 fn wide(s: impl AsRef<OsStr>) -> Vec<u16> {
     s.as_ref().encode_wide().chain([0]).collect()
 }
@@ -92,6 +95,36 @@ fn failed(step: &str) -> impl Fn(io::Error) -> String {
             "MyXterm's X server can't be started in its cage ({step}: {e}), so remote windows can't open."
         )
     }
+}
+
+/// Whether Windows keeps permissions with the files of the drive that `path` is on, or will be made on. The cage closes
+/// files through them and through nothing else. What can't be asked counts as no.
+pub(crate) fn has_rights(path: &Path) -> bool {
+    let Some(there) = path.ancestors().find(|p| p.exists()) else {
+        return false;
+    };
+    let mut flags = 0;
+    // Through the open folder, so that a link or a mounted drive is asked and not the drive of the letter.
+    let asked = OpenOptions::new()
+        .access_mode(FILE_READ_ATTRIBUTES)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+        .open(there)
+        .and_then(|f| {
+            // SAFETY: an open handle; every buffer that isn't wanted is null with length 0, as documented.
+            check(unsafe {
+                GetVolumeInformationByHandleW(
+                    f.as_raw_handle(),
+                    null_mut(),
+                    0,
+                    null_mut(),
+                    null_mut(),
+                    &mut flags,
+                    null_mut(),
+                    0,
+                )
+            })
+        });
+    asked.is_ok() && flags & PERSISTENT_ACLS != 0
 }
 
 // --------------------------------------------------------------------------------------------------- the profile

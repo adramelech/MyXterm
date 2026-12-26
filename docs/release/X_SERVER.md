@@ -17,13 +17,22 @@ its digest. The container sees two folders of the repository and no secret.
 - The keymaps are part of `myxterm.exe` (`crates/x-launch/keymaps`). The job compiles them again from xkeyboard-config and fails
   when they differ.
 
-The compiler and MinGW come from Fedora's signed packages of the day, so two builds need not have the same bytes.
+The compiler and MinGW come from Fedora's signed packages of the day, so two builds need not have the same bytes, and nobody
+outside can check that the file comes from these sources by building it again. The packages that built it are named at the top of
+`X-SERVER-NOTICES.txt`, so every release says which zlib and which MinGW runtime are in it; `BUILD-PACKAGES.txt` of the job has all.
+
+## A release without it
+
+Write `no` into `packaging/windows/x-server/in-release`: nothing is built or packed, and MyXterm doesn't offer the option. For the
+day when x.org can't be reached or a new Fedora package breaks the build, so that it holds up no release for any system.
 
 ## Which file MyXterm starts
 
 The job's file is hashed, and the SHA-256 is compiled into the `myxterm.exe` of the same run. Before every start MyXterm opens the
 file so that nobody can change it, compares the sum and starts it only when it is the same; otherwise it says that the program
-belongs to another version. A MyXterm built without the sum starts none. For the same reason the program isn't signed with
+belongs to another version. A MyXterm built without the sum starts none, and none starts from a drive without Windows file
+permissions (FAT, exFAT), where the cage would close no file. `scripts/release/x-server-pair.sh` checks the finished packages,
+signed ones too: the sum of the server is in the `myxterm.exe` beside it. For the same reason the program isn't signed with
 Authenticode: a signature changes the file.
 
 To try a server of your own, build MyXterm with `MYXTERM_X_SERVER_SHA256` set to its SHA-256.
@@ -38,6 +47,7 @@ day: X.Org announces security fixes on xorg-announce@lists.x.org and at https://
 
 1. Read X.Org's announcement and check the signature of the new archive.
 2. Change `sources.txt`, build, and look at every patch that no longer fits.
-3. Raise `SERVER_BUILD` in `crates/x-server/src/start.rs` and the build number in the server's patch together.
+3. Raise `SERVER_BUILD` in `crates/x-server/src/start.rs` and the build number in the server's patch together. The test
+   `a_changed_server_gets_a_new_number` fails until the fingerprint beside it is new as well.
 4. For a flaw in released versions, raise the number in `packaging/windows/x-server-stop`: the next signed update data
    then stops them everywhere, without waiting for people to update.
