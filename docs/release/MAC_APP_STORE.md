@@ -10,6 +10,8 @@ State: **not submitted, not yet uploaded to TestFlight.** What was measured and 
 
 The page https://myxterm.org/mac-app-store-edition is made from this table. **It has to be live before the app is
 submitted:** the button in "About this edition" opens it.
+Its text is ready, not published: `docs/release/mac-app-store-page/main.html` (English) and `texts.json` (the nine other languages of the
+site, by the English text). A change in this table belongs there, too.
 
 | Function | App Store edition | Website edition | Why |
 |---|---|---|---|
@@ -254,7 +256,7 @@ again.
   still has to be tried, once with the answer No.
 - **macOS 27**: the workflow runs the self-check on GitHub's image `xcode-27` (macOS 27.0.1). Not run yet.
 - **"Data Not Collected"**: only after a network capture of the finished build.
-- **The page on the site** and **the demo server** don't exist yet.
+- **The page on the site** is written, not published and not read by a native speaker. **The demo server** doesn't exist yet.
 - **AI agent bridge**: not in the build. The socket problem that stopped it is solved, the bridge itself is not tried in the sandbox.
 
 ### Not tried by anybody

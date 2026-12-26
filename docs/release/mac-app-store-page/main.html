@@ -1,0 +1,55 @@
+<!-- title: MyXterm in the Mac App Store: what is different -->
+<!-- description: MyXterm has two free editions for the Mac. The one from the App Store runs in Apple's sandbox, the one from this site can use your whole Mac. Compared. -->
+<h1>MyXterm from the Mac App Store and from this site</h1>
+<p>There are two editions of MyXterm for the Mac. Both are free, and both are made for the same remote work: SSH, files, RDP, VNC, Telnet, serial consoles and tunnels.</p>
+<p>App Store apps run in Apple's sandbox: they can't freely start other programs, and they open only the files and folders you choose. That is why the App Store edition lacks the functions that need the Mac itself.</p>
+<h2 id="choose">Which one to choose</h2>
+<ul>
+  <li><strong>The App Store edition</strong> if you work on remote hosts and want updates from the App Store.</li>
+  <li><strong>The edition from this site</strong> if you also want a terminal on your Mac, the settings in <code>~/.ssh/config</code>, Mosh or X11, or if your Mac has an Intel processor.</li>
+</ul>
+<p>Both can be on one Mac. Each keeps its own sessions and settings.</p>
+<h2 id="only-here">Only in the edition from this site</h2>
+<table data-i18n="fact">
+  <tr><th>Function</th><th>In the App Store edition</th></tr>
+  <tr><td>Terminal on the Mac, with its drop-down window and command history</td><td>A shell in the sandbox can't reach your files and programs.</td></tr>
+  <tr><td>The <code>ssh</code> program of macOS and the settings in <code>~/.ssh/config</code></td><td>MyXterm's own SSH engine does the work.</td></tr>
+  <tr><td>Sessions through another program (<code>ProxyCommand</code>)</td><td>A jump host or a SOCKS or HTTP proxy often does the same.</td></tr>
+  <tr><td>SSH agent forwarding</td><td>A jump host reaches the next host without it.</td></tr>
+  <tr><td>SSH keys held by another app, such as 1Password or Secretive</td><td>Key files you choose and the SSH agent of macOS work.</td></tr>
+  <tr><td>Mosh, and X11 windows of remote programs</td><td>Both need separate programs.</td></tr>
+  <tr><td>RDP sessions set to go through an SSH server</td><td>They would open in another app. Start a tunnel and connect to its local port instead.</td></tr>
+  <tr><td>Your own external tools, and command-line programs of password managers</td><td>Passwords stay in the macOS Keychain or in MyXterm's encrypted vault.</td></tr>
+  <tr><td>Kubernetes pods through <code>kubectl</code> on the Mac</td><td>They work through <code>kubectl</code> on a host with an open SSH tab.</td></tr>
+  <tr><td>List of your Tailscale devices</td><td>The list comes from a program on the Mac. Sessions to these devices work.</td></tr>
+  <tr><td>Packet capture on the Mac, and opening a capture in Wireshark</td><td>The sandbox gives no access to the network cards. Capture on a host over SSH works.</td></tr>
+  <tr><td>Traceroute, and the list of ports open on the Mac</td><td>macOS lets a sandboxed app do neither.</td></tr>
+  <tr><td>Bridge for AI agents (MCP)</td><td>Not tested in the sandbox yet.</td></tr>
+  <tr><td>Desktop shortcuts to sessions, and portable mode</td><td>A sandboxed app keeps its data in one fixed place.</td></tr>
+</table>
+<h2 id="different">In both, but not the same</h2>
+<table data-i18n="fact">
+  <tr><th>Function</th><th>In the App Store edition</th><th>In the edition from this site</th></tr>
+  <tr><td>Network scan</td><td>Without hardware (MAC) addresses. Computers that take no connection are looked for with ping.</td><td>With the hardware addresses of computers in your own network.</td></tr>
+  <tr><td>Files on the Mac</td><td>The Downloads folder and the folders you choose.</td><td>All files your user can open.</td></tr>
+  <tr><td>Editing a remote file on the Mac</td><td>In the default text editor, or in TextEdit.</td><td>Also in a program you name.</td></tr>
+  <tr><td>Updates</td><td>From the App Store.</td><td>From MyXterm itself.</td></tr>
+  <tr><td>Processor</td><td>Apple silicon.</td><td>Apple silicon and Intel.</td></tr>
+</table>
+<h2 id="same">The same in both</h2>
+<ul data-i18n="fact">
+  <li>SSH with keys, certificates, passwords and one-time codes, through jump hosts and proxies</li>
+  <li>SFTP, FTP, FTPS and S3, with two panels and a transfer queue</li>
+  <li>RDP and VNC desktops, and web pages of devices, in tabs</li>
+  <li>Telnet and serial consoles</li>
+  <li>SSH tunnels: local, remote and SOCKS</li>
+  <li>tmux, containers and monitoring of a host, commands on several hosts, Proxmox virtual machines</li>
+  <li>Ping, DNS, port and certificate checks, and a file server for a folder</li>
+</ul>
+<h2 id="move">Moving your sessions to the App Store edition</h2>
+<ol>
+  <li>In the edition from this site, save a backup file under Settings, Backups.</li>
+  <li>Restore it in the App Store edition in the same place. The file has no passwords in it: enter each one once more.</li>
+  <li>Bring over the keys of the servers you already trust: Settings, “Add SSH server keys from a file…”. The file is usually <code>~/.ssh/known_hosts</code>.</li>
+  <li>Choose key files, folders and background pictures once more. macOS opens only what you picked in its own file window.</li>
+</ol>
