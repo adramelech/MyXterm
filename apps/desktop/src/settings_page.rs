@@ -3819,7 +3819,7 @@ impl Workspace {
 
 /// Rows that mean nothing on this platform stay out of the page: on macOS Ctrl+PgUp / Ctrl+PgDn switch no tabs, and
 /// ⌘C / ⌘V copy and paste while Ctrl+C / Ctrl+V always reach the program (TERM-127).
-fn shown_here(d: &SettingDef) -> bool {
+pub(crate) fn shown_here(d: &SettingDef) -> bool {
     if d.id == "agents_enabled" {
         return cfg!(feature = "agents");
     }
