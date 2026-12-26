@@ -142,6 +142,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- **A second VNC address without a saved session showed the first one's tab (BUG-285)**: while one was connected, opening another `vnc://` address led to the wrong computer. Each address now gets a tab of its own.
 - **Files beside a Commander**: after a rename or a delete in the Commander, the Files dock of the same host kept showing the old names until you went to another pane. It now shows the change at once when both are in the same folder.
 - **VNC sign-in in a low pane**: a card higher than its pane was cut off at both ends; it scrolls now.
 - The questions before an import (*Choose file…*, *Import*) had a red button, as if something was about to be deleted. It is an ordinary blue one now, and in a low window the text of such a question scrolls instead of pushing the buttons out of the window (BUG-270).

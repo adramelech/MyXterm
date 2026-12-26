@@ -6554,3 +6554,16 @@ status = "fixed"
 # end. The margin made the page longer, so there was more to scroll, and so on. Now the position is held at the end and the
 # list is moved without changing the page's length.
 notes = "Test: list_child (settings_nav_tests.rs)."
+
+[[bug]]
+id = "BUG-285"
+title = "VNC: opening a second address that isn't saved showed the tab of the first one"
+source = "Found while building the network scanner (TOOL-101, 2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: open tabs are found by the saved session's id, which is empty for `vnc://address`, so every such address was
+# taken for the same session while the first tab was connected. RDP tabs had the check already.
+notes = "Test: bug_285_unsaved_addresses_are_told_apart. Found by reading the code; not seen with two real servers."

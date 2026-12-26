@@ -42,7 +42,7 @@ Verified features applicable per platform: macOS 0 · Windows 0 · Linux 0.
 | Source | Total | Confirmed | Open | Fixed | Critical/high open |
 |---|---|---|---|---|---|
 | MobaXterm research (MOBA-*) | 140 | 9 | 140 | 0 | 60 |
-| MyXterm (BUG-*) | 212 | 196 | 5 | 207 | 1 |
+| MyXterm (BUG-*) | 213 | 197 | 5 | 208 | 1 |
 <!-- status:end -->
 
 ## Test results
