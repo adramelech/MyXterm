@@ -995,9 +995,9 @@ mod tests {
     #[test]
     fn stops_at_once() {
         let (tx, rx) = std::sync::mpsc::channel();
-        // TEST-NET-1: nobody is there, so this would take minutes.
+        // Loopback, so that nothing leaves this computer; at 200 a second this would take most of a minute.
         let run = scan(
-            plan("192.0.2.0/24", "1-32", false, &[]).expect("plan"),
+            plan("127.0.0.0/24", "1-32", false, &[]).expect("plan"),
             move |e| {
                 let _ = tx.send(e);
             },
