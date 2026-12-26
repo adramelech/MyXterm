@@ -22,6 +22,9 @@ tells you: [SSH host keys](HOST_KEYS.md).
   be changed.
 - Pasted something a moment ago and need it again: **Paste history…** in the search box. It keeps the last 50 texts
   until you quit, never on disk. What you paste at a password prompt is not kept, nor anything the terminal didn't show.
+- Several commands at once: [write them first, then send them](SEVERAL_LINES.md).
+- Drag a tab out of the window and it gets a window of its own; drag it back when you like. Nothing reconnects. In a
+  maximized window drop it on **New window** at the right end of the tabs.
 - Files of an SSH host: the Files panel at the right side of its tab. Drag files in, or
   [paste them into the terminal](PASTE_FILES.md).
 - A coloured strip above a terminal says which host it is. Mark a session as PROD when you edit it, and MyXterm asks
@@ -30,7 +33,7 @@ tells you: [SSH host keys](HOST_KEYS.md).
 ## Where things are kept
 
 Everything stays on this computer: [where MyXterm keeps your files](DATA_LOCATIONS.md) and [backups](BACKUP.md).
-Passwords are only saved if you say so, in the system's keychain or in a file encrypted with your master password.
+Passwords are only saved if you say so, in your system's keychain. They are never in MyXterm's own files.
 
 ## Something doesn't work
 
