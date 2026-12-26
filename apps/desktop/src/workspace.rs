@@ -130,6 +130,8 @@ mod containers_view;
 mod desktop_shortcut;
 #[path = "external_tools.rs"]
 mod external_tools;
+#[path = "folder_menu.rs"]
+mod folder_menu;
 #[path = "ftp_open.rs"]
 mod ftp_open;
 #[path = "notices.rs"]
@@ -8159,6 +8161,9 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &DesktopShortcut, window, cx| {
                 ws.make_desktop_shortcut(window, cx)
             }))
+            .on_action(
+                cx.listener(|ws, _: &FolderMenu, window, cx| ws.open_folder_menu(window, cx)),
+            )
             .on_action(
                 cx.listener(|ws, _: &AddMany, window, cx| ws.open_add_many(None, window, cx)),
             )

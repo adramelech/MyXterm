@@ -2144,6 +2144,9 @@ impl Workspace {
                     Ok(id) => self.open_saved_workspace(&id, window, cx),
                     Err(e) => said.push(e),
                 },
+                Open::Folder(at) => {
+                    said.extend(self.open_asked_folder(at, window, cx).err());
+                }
             }
         }
         if !ids.is_empty() {

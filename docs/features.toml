@@ -2057,11 +2057,16 @@ id = "APP-109"
 name = "OS file-manager integration: 'Open MyXterm here' and 'Edit/Compare with MyXterm' (Explorer, Finder Services, Nautilus/Dolphin)"
 area = "app"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#3_1; https://mobaxterm.mobatek.net/documentation.html#5_4"
-notes = "MobaXterm -installshellext, Explorer right-click 'Start MobaXterm here', edit/compare from Explorer (21.4). Opt-in, never installed silently."
+notes = "2026-12-26: `--folder <path>` on every system (a new window with a local terminal there); Open folders in MyXterm… in the command box adds and removes the entry in Explorer (HKCU, reg.exe with separate arguments; crates/shortcut/src/explorer.rs). Not done: Finder and Linux file managers, Edit/Compare, removal by the uninstaller. MobaXterm -installshellext, Explorer right-click 'Start MobaXterm here', edit/compare from Explorer (21.4). Opt-in, never installed silently."
+acceptance = '''
+1. The entry is added and removed only by the user, for this Windows user only; a folder, the space inside one, and a drive open a terminal there. [windows]
+2. A path never adds an argument. [all]
+3. The same from Finder, Nautilus and Dolphin; Edit and Compare. [mac, linux]
+'''
 
 [[feature]]
 id = "TERM-101"

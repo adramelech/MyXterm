@@ -9,6 +9,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod explorer;
 mod lnk;
 
 use std::io;

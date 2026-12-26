@@ -8,11 +8,13 @@ use std::sync::OnceLock;
 
 /// What `--help` prints. Every other argument is for MyXterm's own helpers.
 pub(crate) const HELP: &str = "\
-Usage: myxterm [--new] [--session <folder/name>]... [--workspace <name>]... [--drop-terminal]
+Usage: myxterm [--new] [--session <folder/name>]... [--workspace <name>]... [--folder <path>]...
+               [--drop-terminal]
 
   --session <folder/name>  open a saved session; the name alone is enough if only one session has it.
                            For a name that starts with --, write --session=<name>.
   --workspace <name>       open a saved workspace
+  --folder <path>          open a local terminal in that folder, always in a new window
   --new                    open them in a separate MyXterm, also when one is running
   --drop-terminal          show the drop-down terminal of the MyXterm that is running, or hide it: for a
                            shortcut of the desktop, where a program can't have a key of its own. It is
@@ -38,6 +40,8 @@ On Windows, use `start /wait myxterm ...` in a script to get the code.
 pub(crate) enum Open {
     Session(String),
     Workspace(String),
+    /// A local terminal in this folder (APP-109). Never handed to a running MyXterm.
+    Folder(String),
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -56,7 +60,12 @@ impl Request {
         !self.names() && !self.drop_terminal
     }
 
-    /// Whether sessions or workspaces are asked for.
+    /// Whether this start needs a window of its own: `--new`, or a folder.
+    pub fn own_window(&self) -> bool {
+        self.new || self.open.iter().any(|o| matches!(o, Open::Folder(_)))
+    }
+
+    /// Whether sessions, workspaces or folders are asked for.
     fn names(&self) -> bool {
         !(self.open.is_empty() && self.incomplete.is_empty())
     }
@@ -65,9 +74,10 @@ impl Request {
 /// Reads the arguments (without the program's own name). Others are skipped, as before: the OS adds some of its own.
 pub(crate) fn parse(args: impl IntoIterator<Item = String>) -> Request {
     type Make = fn(String) -> Open;
-    const OPTIONS: [(&str, Make); 2] = [
+    const OPTIONS: [(&str, Make); 3] = [
         ("--session", Open::Session),
         ("--workspace", Open::Workspace),
+        (myxterm_shortcut::explorer::OPTION, Open::Folder),
     ];
     let mut out = Request::default();
     let mut args = args.into_iter().peekable();
@@ -145,6 +155,16 @@ pub(crate) fn sessions<'a>(entries: &'a [Entry], wanted: &str) -> Vec<&'a Entry>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What Explorer's entry starts (APP-109), and that it never goes to a MyXterm that is running.
+    #[test]
+    fn a_folder_gets_a_window_of_its_own() {
+        let r = read(&["--folder", r"C:\Lab 1\."]);
+        assert_eq!(r.open, [Open::Folder(r"C:\Lab 1\.".into())]);
+        assert!(r.own_window() && !r.new && !r.is_empty());
+        assert_eq!(read(&["--folder"]).incomplete, ["--folder"]);
+        assert!(!read(&["--session", "a"]).own_window());
+    }
 
     fn read(args: &[&str]) -> Request {
         parse(args.iter().map(|s| s.to_string()))

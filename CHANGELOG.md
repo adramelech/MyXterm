@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **“Open in MyXterm” for a folder (APP-109)**: on Windows, *Open folders in MyXterm…* in the command box adds it to Explorer's right-click menu of folders and drives, and takes it away again. On every system `myxterm --folder <path>` opens a local terminal there.
 - **Import from Remote Desktop Connection Manager (SESS-120)**: Hosts > Import > *Other programs…* takes an `.rdg` file. Groups become folders; port, user and domain set on a group reach its servers. Saved passwords are only counted.
 - **A tunnel whose port is taken** offers *What uses port 8080?*: Network tools shows the program that holds it.
 - **Compose text…** (command box, AUTO-102): write several lines first, then send them together with Ctrl+Enter (⌘Enter on macOS). They go the way of a paste, so PROD, ADMIN and multi-input say so on the card; the last line waits at the prompt for your Enter. A clipboard with several lines becomes several rows here and when you edit a paste. Esc closes the box and keeps the text in memory for the next time in that tab.

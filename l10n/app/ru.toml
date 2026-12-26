@@ -120,6 +120,11 @@ src = "{reason}. Hosts already running finished; the rest were not started."
 tgt = "{reason}. Уже запущенные хосты завершены; остальные не были запущены."
 draft = "machine"
 
+[msg.014769ab6c47c8c2]
+src = "It opens a new MyXterm window with a local terminal in that folder."
+tgt = "Откроется новое окно MyXterm с локальным терминалом в этой папке."
+draft = "machine"
+
 [msg.014a748e4f9bbd23]
 src = "FreeRDP: trust the certificate on first use"
 tgt = "FreeRDP: доверять сертификату при первом использовании"
@@ -982,6 +987,12 @@ draft = "machine"
 ctx = "program card"
 src = "Program"
 tgt = "Программа"
+draft = "machine"
+
+[msg.08ba5041b0358256]
+ctx = "Explorer's menu"
+src = "Open in MyXterm"
+tgt = "Открыть в MyXterm"
 draft = "machine"
 
 [msg.08c13d48cf3aec4f]
@@ -2220,6 +2231,11 @@ draft = "machine"
 [msg.15418ef04d3bf687]
 src = "Enter: disconnect and close this tab"
 tgt = "Enter: отключиться и закрыть эту вкладку"
+draft = "machine"
+
+[msg.154c509bd3fc599f]
+src = "Open folders in MyXterm"
+tgt = "Открывать папки в MyXterm"
 draft = "machine"
 
 [msg.154e9177c8b0c353]
@@ -4013,6 +4029,11 @@ src = "Uploading would change the owner of “{name}” on {host}"
 tgt = "Отправка изменит владельца «{name}» на {host}"
 draft = "machine"
 
+[msg.24c97c5e5a0d6bea]
+src = "Explorer's menu has “Open in MyXterm”, but it starts another program: {path}"
+tgt = "В меню Проводника есть «Открыть в MyXterm», но он запускает другую программу: {path}"
+draft = "machine"
+
 [msg.24d0c0e7730f6cbf]
 src_one = "Deleted “{name}”. {n} session keeps the tag as plain text."
 src_other = "Deleted “{name}”. {n} sessions keep the tag as plain text."
@@ -4942,6 +4963,11 @@ draft = "machine"
 [msg.2d3dbfd972f16dbf]
 src = "Workspaces couldn't be read ({e}); the file was left untouched."
 tgt = "Не удалось прочитать рабочие области ({e}); файл не тронут."
+draft = "machine"
+
+[msg.2d543299bbd87679]
+src = "Looking at the menu…"
+tgt = "Читаю меню…"
 draft = "machine"
 
 [msg.2d6c04b821811c42]
@@ -7046,6 +7072,11 @@ src = "Also colours IP and MAC addresses, interface names, URLs and words like o
 tgt = "Также раскрашивает IP- и MAC-адреса, имена интерфейсов, URL и слова вроде ok или running — как это делает MobaXterm. В более пёстром режиме каждая строка сетевого вывода получает несколько цветов."
 draft = "machine"
 
+[msg.40d48c0c6fb64f78]
+src = "Your file manager can start this command for a folder, if it lets you add commands of your own."
+tgt = "Файловый менеджер может запускать эту команду для папки, если в нём можно добавлять свои команды."
+draft = "machine"
+
 [msg.40d755fef2986ace]
 src = "With jump hosts (built-in engine only), the proxy carries the first one."
 tgt = "С промежуточными хостами (только во встроенном движке) прокси проводит первый из них."
@@ -9099,6 +9130,11 @@ src = "Tick the box first, if you know why the key changed."
 tgt = "Сначала установите флажок, если знаете, почему изменился ключ."
 draft = "machine"
 
+[msg.5323033078c1b23e]
+src = "Windows doesn't let the Store version add an entry to the menu of a folder."
+tgt = "Windows не даёт версии из Store добавить пункт в меню папки."
+draft = "machine"
+
 [msg.53501909f64454db]
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
 tgt = "mosh не поддерживает промежуточные хосты: его UDP-трафик идёт напрямую на хост"
@@ -9896,6 +9932,11 @@ src = "Permissions work on one item: select just that one."
 tgt = "Права доступа меняются только для одного элемента: выделите только его."
 draft = "machine"
 
+[msg.5a175b85af95ba79]
+src = "Open folders in MyXterm…"
+tgt = "Открывать папки в MyXterm…"
+draft = "machine"
+
 [msg.5a23f05468a8a008]
 src = "sign-in refused"
 tgt = "во входе отказано"
@@ -10508,6 +10549,11 @@ src = "Copy"
 tgt = "Копировать"
 draft = "machine"
 
+[msg.6056344482f6199f]
+src = "Remove from the menu"
+tgt = "Убрать из меню"
+draft = "machine"
+
 [msg.605a0552fffe3289]
 ctx = "plate over a pane that does not get multi-input"
 src = "○ NOT RECEIVING · {tag}"
@@ -10900,6 +10946,11 @@ draft = "machine"
 [msg.6385cd698166ff6e]
 src = "Copy lines for tcsh"
 tgt = "Копировать строки для tcsh"
+draft = "machine"
+
+[msg.6389fb8ffe943901]
+src = "Add to Explorer's menu"
+tgt = "Добавить в меню Проводника"
 draft = "machine"
 
 [msg.638d88faf8eeff94]
@@ -14917,6 +14968,11 @@ src = "The connection isn't ready."
 tgt = "Подключение не готово."
 draft = "machine"
 
+[msg.8919da9cc1a4e6c7]
+src = "Explorer can have “Open in MyXterm” in the right-click menu of folders and drives. Windows 11 shows it under “Show more options”."
+tgt = "В Проводнике может быть пункт «Открыть в MyXterm» в меню правой кнопки у папок и дисков. В Windows 11 он виден в «Показать дополнительные параметры»."
+draft = "machine"
+
 [msg.891da7e47cff795d]
 src = "AI agents are on, but nothing runs until you review what they can reach and allow it for this run."
 tgt = "ИИ-агенты включены, но ничего не выполняется, пока вы не проверите, к чему у них доступ, и не разрешите это на текущий запуск."
@@ -15762,6 +15818,11 @@ draft = "machine"
 [msg.91a2976a71de4dd4]
 src = "OpenSSH picks the name for {place}: User in your ssh config, else your local name."
 tgt = "Имя для {place} выберет OpenSSH: User из вашей конфигурации ssh, иначе ваше локальное имя."
+draft = "machine"
+
+[msg.91a54c8211194e43]
+src = "Start this MyXterm instead"
+tgt = "Запускать этот MyXterm"
 draft = "machine"
 
 [msg.91b07854ba2d5089]
@@ -17415,6 +17476,11 @@ draft = "machine"
 [msg.a189c0dcfc357513]
 src = "http:// or https:// only. The host shown in the tree is the one the tab opens."
 tgt = "Только http:// или https://. Хост в дереве — тот, что откроет вкладка."
+draft = "machine"
+
+[msg.a19a68d54bf3bb40]
+src = "There is no folder “{path}”."
+tgt = "Папки «{path}» нет."
 draft = "machine"
 
 [msg.a19d6a65979d3499]
@@ -22218,6 +22284,11 @@ src_other = "Saved template “{name}”. Left out: {n} unsaved hosts (save it a
 tgt_one = "Шаблон «{name}» сохранён. Пропущен {n} несохранённый хост (сохраните его как сессию, чтобы оставить)."
 tgt_few = "Шаблон «{name}» сохранён. Пропущено {n} несохранённых хоста (сохраните их как сессии, чтобы оставить)."
 tgt_many = "Шаблон «{name}» сохранён. Пропущено {n} несохранённых хостов (сохраните их как сессии, чтобы оставить)."
+draft = "machine"
+
+[msg.cbfb49a82c216753]
+src = "Explorer has “Open in MyXterm” in the right-click menu of folders and drives. Windows 11 shows it under “Show more options”."
+tgt = "В Проводнике есть пункт «Открыть в MyXterm» в меню правой кнопки у папок и дисков. В Windows 11 он виден в «Показать дополнительные параметры»."
 draft = "machine"
 
 [msg.cc0afc9684c473d8]

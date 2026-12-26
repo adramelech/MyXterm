@@ -361,6 +361,13 @@ pub fn commands() -> Vec<Cmd> {
             DesktopShortcut
         ),
         p!(
+            "a-folder-menu",
+            SESSION,
+            "folder",
+            tr!("Open folders in MyXterm…"),
+            FolderMenu
+        ),
+        p!(
             "a-add-many",
             SESSION,
             "plus",
