@@ -2336,7 +2336,7 @@ impl Workspace {
                     .is_some_and(|e| !e.input.focus_handle(cx).is_focused(window))
         };
         if left(self, window, cx) {
-            cx.defer_in(window, move |ws, window, cx| {
+            self.in_main(cx, move |ws, window, cx| {
                 if left(ws, window, cx) {
                     ws.commit_edit(true, window, cx);
                 }
