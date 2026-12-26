@@ -15461,11 +15461,23 @@ pub(crate) mod hosts_ui_tests {
             }
         };
 
+        // The VNC tab in front has started, without another click.
+        let front_vnc_dialled = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, cx| {
+                (ws.tabs.iter()).any(|t| match t {
+                    Tab::Vnc(v) => v.read(cx).shown_and_dialled(),
+                    _ => false,
+                })
+            })
+        };
         // `--session`, each on its own.
         for (name, _) in kinds {
             let r = crate::cli::parse(["--session".to_string(), name.to_string()]);
             ws.update_in(cx, |ws, window, cx| ws.open_asked(&r, window, cx));
             settle(cx);
+            if name == "vnc" {
+                assert!(front_vnc_dialled(cx), "--session");
+            }
         }
         check("--session", cx);
         clear(cx);
@@ -15490,16 +15502,18 @@ pub(crate) mod hosts_ui_tests {
         ws.update_in(cx, |ws, window, cx| {
             ws.add_cold_tabs(&saved, true, false, window, cx);
         });
-        for id in &ids[..2] {
+        for id in ids[..2].iter().rev() {
             ws.update_in(cx, |ws, window, cx| {
                 let i = (ws.tabs.iter())
                     .position(|t| matches!(t, Tab::Cold(c) if c.has_session(id)))
                     .expect("waits");
+                ws.activate(i, window, cx);
                 ws.connect_cold(i, crate::workspace::workspaces_view::Why::Asked, window, cx);
             });
         }
         settle(cx);
         assert_eq!(of_session(cx, &ids[0]), ["vnc"], "its own Connect");
+        assert!(front_vnc_dialled(cx), "its own Connect");
         assert_eq!(of_session(cx, &ids[1]), ["rdp"], "its own Connect");
         clear(cx);
 

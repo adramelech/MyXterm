@@ -1053,6 +1053,12 @@ impl VncView {
         self.ssh_for_test = Some((program, limits));
     }
 
+    /// Tests: shown to the user and past "Connect to …?".
+    #[cfg(test)]
+    pub(crate) fn shown_and_dialled(&self) -> bool {
+        self.visible && !matches!(self.phase, Phase::Start)
+    }
+
     /// Tests: whether this install counts as portable.
     #[cfg(all(test, unix))]
     pub(crate) fn set_portable_for_test(&mut self, portable: bool) {
