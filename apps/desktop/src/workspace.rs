@@ -3269,6 +3269,7 @@ impl Workspace {
                 TerminalEvent::AutoChanged => ws.auto_changed(view, cx),
                 TerminalEvent::TakenBack => ws.taken_back(view),
                 TerminalEvent::DuplicateRequested => ws.duplicate_pane(view, window, cx),
+                TerminalEvent::ReconnectLive => ws.reconnect_live(view, window, cx),
                 TerminalEvent::ConnectionDetails => ws.open_conn_details_of(view, window, cx),
                 TerminalEvent::EditSession => {
                     let id = (ws.tabs.iter())
@@ -13718,6 +13719,34 @@ impl Workspace {
             t.focused = pi;
         }
         self.duplicate_tab(ti, window, cx);
+    }
+
+    /// "Reconnect" on a note of a live pane. It ends the connection as the tab menu's Disconnect does, with its question
+    /// for PROD or a connection that others use, then presses the bar's Reconnect (PROD: that arms). After the question
+    /// the bar waits for the user.
+    fn reconnect_live(
+        &mut self,
+        view: &Entity<TerminalView>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(ti) = self.tabs.iter().position(
+            |t| matches!(t, Tab::Terminal(tt) if tt.panes.iter().any(|p| &p.view == view)),
+        ) else {
+            return;
+        };
+        if self.disconnect_targets(ti, cx).len() > 1 {
+            // Disconnect is for the whole tab, and the other panes didn't ask for it.
+            self.banner = Some(
+                tr!("This tab has other live connections. Disconnect it in the tab menu, then press R in this pane.").into(),
+            );
+            cx.notify();
+            return;
+        }
+        self.request_disconnect(ti, window, cx);
+        if view.read(cx).link().is_down() {
+            view.update(cx, |v, cx| v.press(crate::reconnect::Ask::Reconnect, cx));
+        }
     }
 
     /// The panes of `t` that "Reconnect all dropped tabs" may connect again: the connection dropped or failed. Left as

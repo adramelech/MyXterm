@@ -78,6 +78,8 @@ struct PaneLog {
     /// One line per card: "<kind> hop<index> attempt<n> | <note>".
     cards: Arc<Mutex<Vec<String>>>,
     notes: Arc<Mutex<Vec<String>>>,
+    /// The notes' buttons.
+    actions: Arc<Mutex<Vec<myxterm_sshterm::NoteAction>>>,
     failures: Arc<Mutex<Vec<Failure>>>,
     connected: Arc<Mutex<usize>>,
     /// The rows of the latest `Request::Forwards`.
@@ -162,7 +164,10 @@ fn pane(
                     card.answer(reply);
                 }
                 Request::Timeline(t) => l.timelines.lock().unwrap().push(t),
-                Request::Note(n) => l.notes.lock().unwrap().push(n.text),
+                Request::Note(n) => {
+                    l.actions.lock().unwrap().extend(n.action);
+                    l.notes.lock().unwrap().push(n.text)
+                }
                 Request::Failed(f) => l.failures.lock().unwrap().push(f),
                 Request::Connected(_) => *l.connected.lock().unwrap() += 1,
                 Request::Forwards(f) => {
@@ -3876,7 +3881,7 @@ impl myxterm_x_server::Launcher for NoStart {
 }
 
 /// SSH-018: with MyXterm's own X server chosen, a remote window starts it once, in its mode and with the host's mark;
-/// a PROD tab asks first and a no, or nobody there, starts nothing; no other X server is looked for or used instead.
+/// a PROD tab asks first and a no starts nothing; no other X server is looked for or used instead.
 #[test]
 fn a_remote_window_starts_our_own_x_server_and_prod_asks_first() {
     use myxterm_ssh::X11Mode;
@@ -3886,7 +3891,6 @@ fn a_remote_window_starts_our_own_x_server_and_prod_asks_first() {
         mode: X11Mode,
         prod: bool,
         yes: bool,
-        nobody: bool,
         starts: Option<(Mode, &'static str)>,
         card: Option<&'static str>,
         says: &'static str,
@@ -3896,7 +3900,6 @@ fn a_remote_window_starts_our_own_x_server_and_prod_asks_first() {
             mode: X11Mode::Untrusted,
             prod: false,
             yes: false,
-            nobody: false,
             starts: Some((Mode::Limited, "127.0.0.1 [X11] | ")),
             card: None,
             says: "no start in this test",
@@ -3905,7 +3908,6 @@ fn a_remote_window_starts_our_own_x_server_and_prod_asks_first() {
             mode: X11Mode::Trusted,
             prod: true,
             yes: true,
-            nobody: false,
             starts: Some((Mode::Full, "PROD 127.0.0.1 [X11] | ")),
             card: Some("x-server alice@127.0.0.1 full:true"),
             says: "no start in this test",
@@ -3914,18 +3916,8 @@ fn a_remote_window_starts_our_own_x_server_and_prod_asks_first() {
             mode: X11Mode::Untrusted,
             prod: true,
             yes: false,
-            nobody: false,
             starts: None,
             card: Some("x-server alice@127.0.0.1 full:false"),
-            says: "wasn't started",
-        },
-        Case {
-            mode: X11Mode::Untrusted,
-            prod: true,
-            yes: true,
-            nobody: true,
-            starts: None,
-            card: None,
             says: "wasn't started",
         },
     ];
@@ -3941,7 +3933,6 @@ fn a_remote_window_starts_our_own_x_server_and_prod_asks_first() {
         let dir = tempfile::tempdir().unwrap();
         let mut t = target(&server, "alice", known_hosts(dir.path(), &server));
         t.hop.identity_files = vec![support::write_key(dir.path(), "id", &key)];
-        t.unattended = c.nobody;
         t.x11 = Some(c.mode);
         let launcher = Arc::new(NoStart::default());
         t.x11_own = Some(myxterm_sshterm::own_x::OwnX {
@@ -4023,4 +4014,54 @@ fn a_remote_window_starts_our_own_x_server_and_prod_asks_first() {
         log.notes().iter().any(|n| n == "it isn't installed")
     });
     assert_eq!(server.count("x11-req"), 0, "{:?}", server.events());
+}
+
+/// Gate R2, M3: a host that drops the connection must not get another go at the X server while nobody is there. After an
+/// automatic reconnect it isn't started and X11 isn't even asked for, PROD or not; the note offers a reconnect by hand,
+/// and that one has the X server again.
+#[test]
+fn an_automatic_reconnect_never_brings_our_own_x_server_back() {
+    let key = ed25519(36);
+    for (prod, unattended) in [(false, true), (true, true), (false, false)] {
+        let server = TestServer::start(
+            1,
+            ServerOpts {
+                methods: vec![MethodKind::PublicKey],
+                accepted_key: Some(key.public_key().clone()),
+                ..Default::default()
+            },
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let mut t = target(&server, "alice", known_hosts(dir.path(), &server));
+        t.hop.identity_files = vec![support::write_key(dir.path(), "id", &key)];
+        t.unattended = unattended;
+        t.x11 = Some(myxterm_ssh::X11Mode::Untrusted);
+        let launcher = Arc::new(NoStart::default());
+        t.x11_own = Some(myxterm_sshterm::own_x::OwnX {
+            prod,
+            launcher: launcher.clone(),
+        });
+        let (broker, rx) = UiBroker::new(&t, None, None);
+        let log = pane(rx, move |_| Reply::Confirm(true));
+        let spec = myxterm_sshterm::stream_spec(&t, broker, (100, 30));
+        let _s = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+        wait_for("connected", || *log.connected.lock().unwrap() == 1);
+        wait_for("the note", || {
+            log.notes().iter().any(|n| n.contains("X server"))
+        });
+        let offers = log.actions.lock().unwrap().clone();
+        let asked = server.count("x11-req");
+        if unattended {
+            assert_eq!((asked, launcher.started.lock().unwrap().len()), (0, 0));
+            assert!(
+                log.notes()
+                    .iter()
+                    .any(|n| n.contains("reconnected by itself"))
+            );
+            assert_eq!(offers, [myxterm_sshterm::NoteAction::Reconnect]);
+        } else {
+            assert_eq!((asked, offers.len()), (1, 0));
+        }
+        assert!(log.cards().is_empty(), "nobody is asked");
+    }
 }

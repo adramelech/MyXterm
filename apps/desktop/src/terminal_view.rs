@@ -451,6 +451,8 @@ pub enum TerminalEvent {
     AutoChanged,
     /// Enter in a pane that came back by itself: a person is at it again.
     TakenBack,
+    /// "Reconnect" on a note of a live pane: end this connection and make it again, as its menu and bar would.
+    ReconnectLive,
     /// "Duplicate as new tab" on the reconnect bar.
     DuplicateRequested,
     /// "Edit session…" on the failure card.
@@ -1950,6 +1952,30 @@ impl TerminalView {
         let back = std::time::Instant::now() - std::time::Duration::from_secs(2);
         self.held_since = self.held_since.map(|_| back);
         self.dropped_at = self.dropped_at.map(|_| back);
+    }
+
+    /// Tests: the pane shows `identity` (its session stays the local shell).
+    #[cfg(test)]
+    pub(crate) fn identity_for_test(&mut self, identity: Identity) {
+        self.identity = identity;
+    }
+
+    /// Tests: the engine's note with a Reconnect button is there, and the button is pressed.
+    #[cfg(test)]
+    pub(crate) fn press_reconnect_note_for_test(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        push_note(
+            &mut self.notes,
+            Note {
+                level: NoteLevel::Warn,
+                text: "reconnected by itself".into(),
+                action: Some(NoteAction::Reconnect),
+            },
+        );
+        self.note_action(self.notes.len() - 1, window, cx);
     }
 
     /// Tests: whether this pane's session was started unattended and not acknowledged.
@@ -5012,6 +5038,11 @@ impl TerminalView {
     /// A note's button. "Start XQuartz" starts it off the UI thread, then says what to do next.
     fn note_action(&mut self, i: usize, window: &mut Window, cx: &mut Context<Self>) {
         let Some(n) = self.notes.get(i) else { return };
+        if n.action == Some(NoteAction::Reconnect) {
+            window.focus(&self.focus, cx);
+            cx.emit(TerminalEvent::ReconnectLive);
+            return;
+        }
         let Some(NoteAction::StartXQuartz) = n.action else {
             return;
         };
@@ -5109,6 +5140,18 @@ impl TerminalView {
                             .tooltip(crate::files_panel::tip(n.text.clone(), &[]))
                             .child(n.text.clone()),
                     )
+                    .when(n.action == Some(NoteAction::Reconnect), |d| {
+                        d.child(
+                            crate::workspace::focusable_flat(Self::strip_button(
+                                "note-reconnect",
+                                myxterm_l10n::tr!(button, ctx = "reconnect bar", "Reconnect"),
+                            ))
+                            .flex_none()
+                            .on_click(cx.listener(
+                                move |this, _, window, cx| this.note_action(i, window, cx),
+                            )),
+                        )
+                    })
                     .when(n.action == Some(NoteAction::StartXQuartz), |d| {
                         d.child(
                             crate::workspace::focusable_flat(Self::strip_button(

@@ -476,6 +476,8 @@ pub enum NoteAction {
     /// macOS and Windows: no X server is installed or answering. The pane shows its own offer instead of this note,
     /// once per session and app run.
     GetXServer,
+    /// The tab reconnected by itself and left something out that needs a person: connect it again by hand.
+    Reconnect,
 }
 
 /// A non-blocking line for the pane (dismissible). Never contains a secret.

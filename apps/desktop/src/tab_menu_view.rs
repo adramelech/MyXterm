@@ -1116,7 +1116,7 @@ impl Workspace {
     }
 
     /// The live remote panes of tab `i` (what a Disconnect ends): views, for the terminal; the RDP view otherwise.
-    fn disconnect_targets(&self, i: usize, cx: &App) -> Vec<&Pane> {
+    pub(super) fn disconnect_targets(&self, i: usize, cx: &App) -> Vec<&Pane> {
         match self.tabs.get(i) {
             Some(Tab::Terminal(t)) => t
                 .panes

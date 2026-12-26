@@ -42,6 +42,7 @@ pub fn stream_spec_linked(
     let label = target.label();
     let (term, env) = (target.term.clone(), target.env.clone());
     let (x11, own) = (target.x11, target.x11_own.clone());
+    let unattended = target.unattended;
     let command = target.command.clone();
     let forwards = target.forwards.clone();
     let hop_count = target.jumps.len() + 1;
@@ -61,6 +62,11 @@ pub fn stream_spec_linked(
             // Detection on this (the session's reader) thread: it may probe localhost:6000 on Windows.
             let x11 = x11.map(|mode| match &own {
                 None => x11_forwarding(mode, &broker),
+                // Gate R2, M3: a host that breaks the connection gets no second try at the X server with nobody there.
+                Some(x) if unattended => Err(match x.launcher.ready() {
+                    Err(line) => X11Unavailable::Own(line),
+                    Ok(()) => X11Unavailable::Unattended,
+                }),
                 Some(x) => crate::own_x::forwarding(x, mode, target_label.clone(), &broker)
                     .map(|f| noting(f, &broker))
                     .map_err(X11Unavailable::Own),
@@ -376,6 +382,8 @@ enum X11Unavailable {
     Found { reason: String, why: X11Why },
     /// MyXterm's own can't be used: the whole line for the pane.
     Own(String),
+    /// MyXterm's own isn't started for a connection that nobody asked for (an automatic reconnect).
+    Unattended,
 }
 
 /// Tests: the X server [`stream_spec`] uses instead of looking for one (a test machine may have none).
@@ -443,6 +451,8 @@ fn exit_reason(command: bool, status: u32) -> String {
     }
 }
 
+const UNATTENDED_X: &str = "This tab reconnected by itself, so MyXterm's X server stays off and remote windows can't open. Reconnect it by hand to use them.";
+
 /// Opens the shell, with X11 forwarding when the session asks for it. X11 problems become a note, never a failure.
 /// With a remote command, that command runs on the PTY instead of the login shell (issue #292).
 async fn open_shell(
@@ -466,6 +476,7 @@ async fn open_shell(
                     (X11Outcome::Unavailable(reason).line(), x11_action(why))
                 }
                 X11Unavailable::Own(line) => (line, None),
+                X11Unavailable::Unattended => (UNATTENDED_X.into(), Some(NoteAction::Reconnect)),
             };
             b.note_with(NoteLevel::Warn, line, action);
             plain(pty).await
