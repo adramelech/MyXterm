@@ -1856,9 +1856,10 @@ source = "M11 T11.4"
 acceptance = '''
 Built 2026-12-26 (crates/net-servers, apps/desktop/src/nettools_serve.rs): TFTP with RFC 2347, 2348, 2349 and 7440, and HTTP
 GET/HEAD with ranges, for one folder on one address. Tried: tftp-hpa, BusyBox, curl and wget against Linux, also between two
-computers and with 5 % packet loss; the tftp of macOS and curl against macOS on its own address.
-Open: no real switch yet, not tried by hand on Windows, macOS across the network not tried (Local Network permission), FTP and
-SSH servers not planned.
+computers and with 5 % packet loss; the tftp of macOS and curl against macOS on its own address. By hand in 1.0.0-rc.11: macOS
+with whole downloads by TFTP on port 69 and HTTP over the network, checksums equal; Windows on loopback.
+Open: no real switch yet; Windows from another computer not tried (its firewall asks first); receiving files only by automatic
+tests; FTP and SSH servers not planned.
 '''
 
 [[feature]]
