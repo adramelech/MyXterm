@@ -2922,7 +2922,7 @@ tier = "P0"
 status = "partial"
 test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
-notes = "2026-12-26 (partial): synchronized output (2026) with its timeout, also for a pane nobody draws and for a quiet stream; bracketed paste. Tests in crates/terminal. Open: the DECRQM answer and focus events 1004 haven't been checked against this list."
+notes = "2026-12-26 (partial): synchronized output (2026) with its timeout, also for a pane nobody draws and for a quiet stream; bracketed paste. Tests in crates/terminal. Focus events 1004 (focus_report.rs). Open: a safety check of the whole list with real programs."
 acceptance = '''
 1. With DEC mode 2026 set, no frame is presented between begin and end; if the end never arrives the pane presents after the safety timeout (ambiguity: timeout value not specified). [all]
 2. DECRQM for mode 2026 reports it supported; focus events 1004 send CSI I / CSI O on focus change. [all]

@@ -281,7 +281,13 @@ pub(super) fn draw_these(pictures: &[(&str, Prepare)]) {
         theme::set_theme(look);
     }
     for (name, prepare) in pictures {
-        window.update(&mut cx, prepare).expect("prepare");
+        window
+            .update(&mut cx, |ws, w, cx| {
+                // The last picture's sheet would lie over this one.
+                ws.sheet = None;
+                prepare(ws, w, cx);
+            })
+            .expect("prepare");
         cx.run_until_parked();
         // The second frame has what the first one measured.
         for _ in 0..2 {

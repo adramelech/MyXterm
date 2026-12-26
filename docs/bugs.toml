@@ -6344,3 +6344,16 @@ status = "fixed"
 # Root cause: only the rows around the selected one were drawn, so there was nothing to scroll.
 # Fix: a real scrolling list with a bar; the wheel and the bar never change the selected row.
 notes = "Checked in the settings test of workspace.rs (wheel to the end, first and last row by keyboard)."
+
+[[bug]]
+id = "BUG-259"
+title = "The question before a paste was cut off at the bottom in a low pane (four panes, or 200 %)"
+source = "Lab tester on Windows (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the card had no height limit, so what didn't fit lay below the pane.
+# Fix: never higher than the pane, scrolls with a bar; in a low pane the text comes right under the title.
+notes = "Test: the low pane part of the compose test in terminal_view.rs."

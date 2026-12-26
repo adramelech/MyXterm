@@ -1337,6 +1337,11 @@ impl TextInput {
         rest
     }
 
+    #[cfg(test)]
+    pub(crate) fn bounds_for_test(&self) -> Option<Bounds<Pixels>> {
+        self.last_bounds
+    }
+
     /// Puts the caret at byte `offset`, nothing selected.
     pub fn set_caret(&mut self, offset: usize, cx: &mut Context<Self>) {
         let at = self.fit(offset);

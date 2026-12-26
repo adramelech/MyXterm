@@ -51,6 +51,8 @@ pub(crate) use watch_only::TAG as LOCKED_TAG;
 
 #[path = "find_bar.rs"]
 mod find_bar;
+#[path = "focus_report.rs"]
+mod focus_report;
 #[path = "paste_upload.rs"]
 mod paste_upload;
 #[path = "slow_paste.rs"]
@@ -611,6 +613,8 @@ pub struct TerminalView {
     mouse_swallowed: Option<mouse::Button>,
     /// Blur and window-deactivation hooks that end a held press (registered at the first render, which has a window).
     mouse_subs: Vec<Subscription>,
+    /// Whether this pane had the keyboard when its focus was last looked at (`focus_report.rs`).
+    focus_told: bool,
     /// Where the link plate was drawn this frame: the pointer over it is not over the grid (no report).
     plate_bounds: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
     pending_paste: Option<PendingPaste>,
@@ -1424,6 +1428,7 @@ impl TerminalView {
             mouse_cell: None,
             mouse_swallowed: None,
             mouse_subs: Vec::new(),
+            focus_told: false,
             plate_bounds: Default::default(),
             pending_paste: None,
             compose_draft: Vec::new(),
@@ -2878,7 +2883,13 @@ impl TerminalView {
     fn bind_mouse_subs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.mouse_subs.clear();
         self.mouse_subs
-            .push(cx.on_blur(&self.focus, window, |v, _, cx| v.end_mouse_press(cx)));
+            .push(cx.on_blur(&self.focus, window, |v, window, cx| {
+                v.end_mouse_press(cx);
+                v.tell_focus(window, cx);
+            }));
+        (self.mouse_subs).push(cx.on_focus(&self.focus, window, |v, window, cx| {
+            v.tell_focus(window, cx)
+        }));
         self.mouse_subs
             .push(cx.observe_window_activation(window, |v, window, cx| {
                 if window.is_window_active() {
@@ -2886,6 +2897,7 @@ impl TerminalView {
                 } else {
                     v.end_mouse_press(cx);
                 }
+                v.tell_focus(window, cx);
             }));
     }
 
@@ -5400,7 +5412,7 @@ impl TerminalView {
         let mut list = div()
             .id("paste-edit")
             .debug_selector(|| "paste-edit".into())
-            .max_h(px(260.0))
+            .max_h(px(if self.short_for_card() { 72.0 } else { 260.0 }))
             .overflow_y_scroll()
             .track_scroll(&edit.scroll)
             .flex()
@@ -6740,6 +6752,9 @@ impl TerminalView {
         } else {
             return None;
         };
+        // A pane of a few rows (four of them at 200 %): what is typed or pasted comes right under the title, the rest is
+        // scrolled to.
+        let short = self.short_for_card();
         // The paste's own text (issue #226), under a link card never.
         let preview = self
             .link_card
@@ -6754,22 +6769,72 @@ impl TerminalView {
             .pending_paste
             .as_ref()
             .is_some_and(|p| p.edit.is_some() && self.link_card.is_none());
+        let title = div().font_weight(FontWeight::SEMIBOLD).child(title);
+        let body = (!body.is_empty()).then(|| {
+            div()
+                .text_color(c(color::TEXT_SECONDARY))
+                .child(body)
+                .into_any_element()
+        });
+        let original = original.map(|(t, b)| {
+            crate::page_scroll::block(
+                "paste-original-bar",
+                div().w_full().flex_none().flex().flex_col(),
+                div()
+                    .id("paste-original")
+                    .max_h(px(120.0))
+                    .overflow_y_scroll()
+                    .child(crate::lang::original_block(Some(t), vec![b])),
+            )
+            .into_any_element()
+        });
+        // The whole target, wrapped, in the terminal font: what opens is what you read.
+        let detail = detail.map(|t| {
+            div()
+                .font_family(theme::MONO_FONT)
+                .text_color(c(color::TEXT))
+                .child(t)
+                .into_any_element()
+        });
+        let hint = div()
+            .pt_1()
+            .text_color(c(color::TEXT_TERTIARY))
+            .text_size(px(size::UI_SECONDARY))
+            .child(hint);
+        let mut parts = vec![title.into_any_element()];
+        let words = [body, original, detail].into_iter().flatten();
+        if short {
+            parts.extend(preview);
+            parts.extend(words);
+        } else {
+            parts.extend(words);
+            parts.extend(preview);
+        }
+        parts.push(hint.into_any_element());
+        // No part gives way: the card scrolls instead.
+        let parts = parts.into_iter().map(|p| div().flex_none().child(p));
         Some(
             div()
                 .absolute()
-                .top(px(12.0))
+                .top(px(if short { 4.0 } else { 12.0 }))
+                .bottom(px(if short { 4.0 } else { 12.0 }))
                 .left(px(12.0))
                 .right(px(12.0))
                 .flex()
                 .justify_center()
-                .child(
+                .items_start()
+                .child(crate::page_scroll::block(
+                    "pane-card-bar",
                     div()
                         // A card over the grid: pointer events on it never reach the terminal (no selection, no
                         // mouse report to the program underneath).
                         .occlude()
                         .debug_selector(|| "pane-card".into())
-                        // Never wider than its pane, however long a line in it is.
+                        // Never wider or higher than its pane, however much is in it.
                         .min_w_0()
+                        .max_h_full()
+                        .flex()
+                        .flex_col()
                         .when(editing, |d| d.w_full())
                         .when(editing, |d| {
                             d.on_key_down(cx.listener(Self::paste_edit_key))
@@ -6777,51 +6842,29 @@ impl TerminalView {
                                 .capture_action(cx.listener(Self::backspace_in_rows))
                         })
                         .max_w(px(560.0))
-                        .p_3()
                         .bg(c(color::RAISED))
                         .border_1()
                         .border_color(c(color::BORDER))
                         .rounded(px(6.0))
-                        .shadow(theme::elevation(2))
+                        .shadow(theme::elevation(2)),
+                    div()
+                        .id("pane-card-body")
+                        .min_h_0()
+                        .overflow_y_scroll()
+                        .p_3()
                         .flex()
                         .flex_col()
                         .gap_1()
                         .text_size(px(size::UI_TEXT))
                         .text_color(c(color::TEXT))
-                        .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
-                        .when(!body.is_empty(), |d| {
-                            d.child(div().text_color(c(color::TEXT_SECONDARY)).child(body))
-                        })
-                        .when_some(original, |d, (t, b)| {
-                            d.child(crate::page_scroll::block(
-                                "paste-original-bar",
-                                div().w_full().min_h_0().flex().flex_col(),
-                                div()
-                                    .id("paste-original")
-                                    .max_h(px(120.0))
-                                    .overflow_y_scroll()
-                                    .child(crate::lang::original_block(Some(t), vec![b])),
-                            ))
-                        })
-                        .when_some(detail, |d, t| {
-                            // The whole target, wrapped, in the terminal font: what opens is what you read.
-                            d.child(
-                                div()
-                                    .font_family(theme::MONO_FONT)
-                                    .text_color(c(color::TEXT))
-                                    .child(t),
-                            )
-                        })
-                        .when_some(preview, |d, p| d.child(p))
-                        .child(
-                            div()
-                                .pt_1()
-                                .text_color(c(color::TEXT_TERTIARY))
-                                .text_size(px(size::UI_SECONDARY))
-                                .child(hint),
-                        ),
-                ),
+                        .children(parts),
+                )),
         )
+    }
+
+    /// Whether the pane is too low for a whole card.
+    fn short_for_card(&self) -> bool {
+        (self.bounds).is_some_and(|b| b.size.height < px(240.0))
     }
 
     /// The link status line (TERM-008 acceptance 1): the real target of the link under the pointer or keyboard
@@ -13709,6 +13752,22 @@ mod ctrl_clip_tests {
         assert!(
             card.left() >= px(0.0) && card.right() <= px(320.0),
             "inside a narrow pane: {card:?}"
+        );
+        // A pane of a few rows: the card ends in it, and the row with the caret is in view.
+        cx.simulate_resize(gpui::size(px(320.0), px(190.0)));
+        cx.run_until_parked();
+        cx.update(|w, _| w.refresh());
+        cx.run_until_parked();
+        let card = cx.debug_bounds("pane-card").expect("drawn");
+        assert!(card.bottom() <= px(190.0), "inside a low pane: {card:?}");
+        let row = term.read_with(cx, |t, cx| {
+            let e = (t.pending_paste.as_ref()).and_then(|p| p.edit.as_ref());
+            e.and_then(|e| e.rows.last().map(|r| r.read(cx).bounds_for_test()))
+        });
+        let row = row.flatten().expect("drawn");
+        assert!(
+            row.top() >= card.top() && row.bottom() <= card.bottom(),
+            "{row:?} in {card:?}"
         );
         cx.simulate_keystrokes("enter");
         assert_eq!(rows(&term, cx).len(), 3);
