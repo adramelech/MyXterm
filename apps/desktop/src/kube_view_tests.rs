@@ -325,8 +325,12 @@ fn delete_child(cx: &mut TestAppContext) {
     host.asked();
     press("list-sheet-do", cx);
     assert_eq!(host.asked(), [""; 0], "not without its name");
+    keys("enter", cx);
     cx.simulate_input("one");
-    keys("tab tab enter", cx);
+    // Enter goes on to the button, which takes one of its own.
+    keys("enter", cx);
+    assert_eq!(host.asked(), [""; 0]);
+    keys("enter", cx);
     assert_eq!(host.asked()[0], delete("shop-prod"));
 }
 

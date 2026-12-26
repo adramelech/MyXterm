@@ -2,7 +2,7 @@
 //! lists them (`tailscale status --json`, [`myxterm_tailnet`]). One is opened over SSH or saved as a session. MyXterm
 //! talks to no Tailscale service and changes nothing in the tailnet; nothing connects before it is picked.
 
-use super::list_sheet::{Cell, Line, ListSheet, Press, Saved, Source, beside, saved_for};
+use super::list_sheet::{Cell, Kept, Known, Line, ListSheet, Press, Source, beside};
 use super::*;
 use myxterm_tailnet::{Answer, Device, Why};
 use std::time::Duration;
@@ -12,10 +12,12 @@ const ANSWER: Duration = Duration::from_secs(10);
 pub(super) struct Tailnet {
     tailnet: String,
     list: Vec<Device>,
+    /// What is saved for each of `list`.
+    kept: Vec<Kept>,
     more: bool,
     trouble: Option<String>,
     asking: bool,
-    saved: Vec<Saved>,
+    known: Known,
     /// Tests: this computer's Tailscale isn't asked.
     #[cfg(test)]
     fixed: bool,
@@ -26,7 +28,7 @@ type View = ListSheet<Tailnet>;
 /// Blocks.
 fn ask() -> Result<(String, Vec<Device>, bool), String> {
     let tool = myxterm_local_tool::tailscale().ok_or(tr!(
-        "Tailscale's command isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
+        "Tailscale's command isn't on this computer, or not where its makers install it."
     ))?;
     let args = myxterm_tailnet::ARGS.map(String::from);
     let ran = myxterm_local_tool::ask(&tool, &args, None, myxterm_tailnet::MAX_ANSWER, ANSWER)
@@ -36,13 +38,16 @@ fn ask() -> Result<(String, Vec<Device>, bool), String> {
                 tr!("Tailscale's command couldn't be started: {e}", e = e)
             }
         })?;
+    if ran.cut {
+        return Err(tr!("This tailnet has more devices than MyXterm can list.").into());
+    }
     // It fails when Tailscale isn't connected and says so in the same answer.
     match myxterm_tailnet::parse(&ran.out) {
         Answer::Devices {
             tailnet,
             list,
             more,
-        } => Ok((tailnet, list, more || ran.cut)),
+        } => Ok((tailnet, list, more)),
         Answer::NotConnected(why) => Err(match why {
             Why::Stopped => tr!("Tailscale is off on this computer. Turn it on, then refresh."),
             Why::SignedOut => tr!("Tailscale isn't signed in on this computer."),
@@ -59,9 +64,27 @@ fn ask() -> Result<(String, Vec<Device>, bool), String> {
 }
 
 impl Tailnet {
-    /// The saved SSH session of a device: by its name in the tailnet or its address.
-    fn saved(&self, d: &Device) -> Option<&Saved> {
-        saved_for(&self.saved, &[d.address.as_str(), &d.ip.to_string()])
+    fn take(&mut self, tailnet: String, list: Vec<Device>, more: bool) {
+        // Once, not at every key in the search field.
+        self.kept = (list.iter())
+            .map(|d| self.known.of(d.hosts.iter().map(String::as_str)))
+            .collect();
+        (self.tailnet, self.list, self.more) = (tailnet, list, more);
+    }
+
+    /// Whose a device is, or its tags.
+    fn who(d: &Device) -> String {
+        match (d.shared, d.tags.is_empty()) {
+            (true, _) => {
+                let shared = tr!("shared by another person");
+                match d.owner.is_empty() {
+                    true => shared.into(),
+                    false => format!("{shared}: {}", d.owner),
+                }
+            }
+            (false, true) => d.owner.clone(),
+            (false, false) => d.tags.join(", "),
+        }
     }
 }
 
@@ -78,6 +101,9 @@ impl Source for Tailnet {
         if v.s.fixed {
             return;
         }
+        if v.s.asking {
+            return;
+        }
         v.s.asking = true;
         v.s.trouble = None;
         let asked = async { beside(ask).await };
@@ -88,11 +114,9 @@ impl Source for Tailnet {
                 let lost =
                     || Err(tr!("Tailscale's answer can't be read. Is Tailscale running?").into());
                 match r.unwrap_or_else(lost) {
-                    Ok((tailnet, list, more)) => {
-                        (v.s.tailnet, v.s.list, v.s.more) = (tailnet, list, more);
-                    }
+                    Ok((tailnet, list, more)) => v.s.take(tailnet, list, more),
                     Err(e) => {
-                        v.s.list.clear();
+                        (v.s.list, v.s.kept) = Default::default();
                         v.s.trouble = Some(e);
                     }
                 }
@@ -102,21 +126,23 @@ impl Source for Tailnet {
     }
 
     fn lines(&self, _: &str) -> Vec<Line> {
-        (self.list.iter())
-            .map(|d| {
-                let saved = self.saved(d);
-                let state = match (d.this, d.online) {
-                    (true, _) => tr!("this computer"),
-                    (false, true) => tr!(ctx = "a device of a tailnet", "online"),
-                    (false, false) => tr!(ctx = "a device of a tailnet", "offline"),
+        (self.list.iter().zip(&self.kept))
+            .map(|(d, saved)| {
+                let state = match (d.this, d.expired, d.online) {
+                    (true, ..) => tr!("this computer"),
+                    (_, true, _) => tr!(ctx = "a device of a tailnet", "expired"),
+                    (_, _, true) => tr!(ctx = "a device of a tailnet", "online"),
+                    (_, _, false) => tr!(ctx = "a device of a tailnet", "offline"),
                 };
-                let who = match d.tags.is_empty() {
-                    true => d.owner.clone(),
-                    false => d.tags.join(", "),
-                };
-                let kept = saved.map_or(String::new(), |s| {
-                    tr!("saved as \u{201c}{name}\u{201d}", name = s.name)
+                let who = Self::who(d);
+                let kept = (saved.name.as_ref()).map_or(String::new(), |name| {
+                    tr!("saved as \u{201c}{name}\u{201d}", name = name)
                 });
+                // Another person's device says so in the row itself.
+                let last = match kept.is_empty() || d.shared {
+                    true => &who,
+                    false => &kept,
+                };
                 let col = match d.online {
                     true => color::OK,
                     false => color::TEXT_TERTIARY,
@@ -124,20 +150,24 @@ impl Source for Tailnet {
                 Line {
                     key: d.ip.to_string(),
                     dot: Some((col, d.online)),
-                    env: saved.and_then(|s| s.environment.clone()),
+                    env: saved.environment.clone(),
                     cells: vec![
                         Cell::name(0.26, d.name.clone()),
-                        Cell::name(0.2, d.ip.to_string()),
+                        // What a session gets.
+                        Cell::name(0.2, d.address.clone()),
                         Cell::new(0.11, d.os.clone()),
                         Cell::new(0.18, state),
-                        Cell::new(0.25, if kept.is_empty() { &who } else { &kept }.clone()),
+                        Cell::new(0.25, last.clone()),
                     ],
-                    whole: [&d.name, &d.address, &d.os, &state.to_owned(), &who, &kept]
-                        .into_iter()
-                        .filter(|t| !t.is_empty())
-                        .cloned()
-                        .collect::<Vec<_>>()
-                        .join("\n"),
+                    whole: {
+                        let ip = d.ip.to_string();
+                        let ip = if ip == d.address { "" } else { &ip };
+                        [&d.name, &d.address, ip, &d.os, state, &who, &kept]
+                            .into_iter()
+                            .filter(|t| !t.is_empty())
+                            .collect::<Vec<_>>()
+                            .join("\n")
+                    },
                 }
             })
             .collect()
@@ -158,7 +188,7 @@ impl Source for Tailnet {
             return Vec::new();
         };
         let mut v = Vec::new();
-        if self.saved(d).is_some() {
+        if self.kept.get(i).is_some_and(|k| k.ssh.is_some()) {
             v.push(Press::new(
                 "tailnet-saved",
                 tr!("Open the session"),
@@ -205,7 +235,7 @@ impl Source for Tailnet {
         };
         match id {
             "tailnet-saved" => {
-                let Some(saved) = v.s.saved(&d).map(|s| s.id.clone()) else {
+                let Some(saved) = row.and_then(|i| v.s.kept.get(i)?.ssh.clone()) else {
                     return;
                 };
                 v.close_and(
@@ -270,10 +300,11 @@ impl Workspace {
         let s = Tailnet {
             tailnet: String::new(),
             list: Vec::new(),
+            kept: Vec::new(),
             more: false,
             trouble: None,
             asking: false,
-            saved: self.saved_ssh(),
+            known: self.known(),
             #[cfg(test)]
             fixed: false,
         };

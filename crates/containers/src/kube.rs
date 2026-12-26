@@ -55,8 +55,8 @@ const RUN: &str = concat!(
 macro_rules! same_pod {
     () => {
         concat!(
-            r#"u=$(kubectl "$1" "$2" get pod "$3" -o "jsonpath={.metadata.uid}" 2>/dev/null) || { "#,
-            r#"kubectl "$1" "$2" get pod "$3" -o name; echo "Look at the pods of this cluster again."; exit 1; }; "#,
+            r#"u=$(kubectl "$1" "$2" get -o "jsonpath={.metadata.uid}" -- pod "$3" 2>/dev/null) || { "#,
+            r#"kubectl "$1" "$2" get -o name -- pod "$3"; echo "Look at the pods of this cluster again."; exit 1; }; "#,
             r#"case "$u" in "$5") ;; *) echo "This pod was replaced by a new one with the same name: look at the pods of this cluster again."; exit 1;; esac; "#
         )
     };
@@ -76,7 +76,7 @@ const LOGS: &str = concat!(
     "exec sh -c '",
     start!(),
     same_pod!(),
-    r#"exec kubectl "$1" "$2" logs "$3" -c "$4" --tail=500 -f' myxterm-kube"#
+    r#"exec kubectl "$1" "$2" logs -c "$4" --tail=500 -f -- "$3"' myxterm-kube"#
 );
 
 /// What runs in the container of a tab of this computer: bash, else sh.
@@ -119,7 +119,8 @@ impl Context {
     }
 }
 
-/// A name Kubernetes gives: small letters, digits, `-` and `.`, a letter or digit at both ends.
+/// A name Kubernetes gives: small letters, digits, `-` and `.`, a letter or digit at both ends. So none is ever read as
+/// an option, also where kubectl takes no `--` before it (`exec`, whose `--` comes before the program).
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Name(String);
 
@@ -633,7 +634,7 @@ impl PodPlace {
                     "-c",
                     ANY_SHELL,
                 ],
-                What::Logs => vec!["logs", &self.pod.0, "-c", c, "--tail=500", "-f"],
+                What::Logs => vec!["logs", "-c", c, "--tail=500", "-f", "--", &self.pod.0],
             }
             .into_iter()
             .map(str::to_owned),

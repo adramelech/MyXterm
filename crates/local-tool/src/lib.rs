@@ -1,9 +1,10 @@
 //! A command-line program of this computer, asked something: `kubectl` (CONT-001), `tailscale` (SESS-110).
 //!
-//! The program is found by its full path, at known places and in the absolute folders of `PATH` ([`find`]), never
+//! The program is found by its full path, at known places and for `kubectl` in the folders of `PATH` ([`find`]), never
 //! relative to the current folder, and on Windows only as an `.exe` (a `.cmd` would go through `cmd.exe`, which reads
 //! arguments anew). It gets its arguments one by one; there is no shell. [`ask`] ends after a time and reads at most a
-//! number of bytes, whatever the program does. Blocking: for a thread of its own.
+//! number of bytes, whatever the program does, and what the program started (a sign-in plugin that waits for a browser)
+//! ends with it; [`end_all`] does so when MyXterm quits. Blocking: for a thread of its own.
 
 #![forbid(unsafe_code)]
 
@@ -11,8 +12,8 @@ use myxterm_spawn_lock::SpawnAlone as _;
 use std::ffi::{OsStr, OsString};
 use std::io::{Read, Write as _};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
-use std::sync::mpsc;
+use std::process::{Child, Command, ExitStatus, Stdio};
+use std::sync::{Mutex, MutexGuard, mpsc};
 use std::time::{Duration, Instant};
 
 /// Most bytes kept of what the program says about a problem.
@@ -46,7 +47,7 @@ pub enum Failed {
     NotStarted(String),
 }
 
-/// The first `name` (without `.exe`) in `places` or in the absolute folders of `path`.
+/// The first `name` (without `.exe`) in `places` or, after them, in the absolute folders of `path`.
 pub fn find(name: &str, places: &[PathBuf], path: Option<&OsStr>) -> Option<Tool> {
     let file = format!("{name}{}", std::env::consts::EXE_SUFFIX);
     let mine: Vec<PathBuf> = path
@@ -100,7 +101,29 @@ fn under(var: &str, rest: &[&str]) -> Vec<PathBuf> {
         .collect()
 }
 
-/// `kubectl` of this computer: where its makers, the package managers and the desktop products put it.
+/// The folders of `path` in which nobody but this user, the system and its administrators can put a program: `None` when
+/// one of them is relative or can be written by everybody. A folder that isn't there doesn't matter.
+#[cfg(unix)]
+fn trusted(path: &OsStr) -> Option<Vec<PathBuf>> {
+    use std::os::unix::fs::MetadataExt as _;
+    (std::env::split_paths(path).map(|d| {
+        let open = std::fs::metadata(&d).is_ok_and(|m| m.mode() & 0o002 != 0);
+        (d.is_absolute() && !open).then_some(d)
+    }))
+    .collect()
+}
+
+/// The user's own order first, as in a terminal; the known places after it. With a `PATH` that somebody else could put
+/// a program into, only the known places.
+#[cfg(unix)]
+fn as_in_a_terminal(name: &str, places: &[PathBuf], path: Option<&OsStr>) -> Option<Tool> {
+    let mut all = path.and_then(trusted).unwrap_or_default();
+    all.extend_from_slice(places);
+    find(name, &all, None)
+}
+
+/// `kubectl` of this computer: the one of the user's `PATH`, else where its makers, the package managers and the desktop
+/// products put it. On Windows, where nothing here can tell who may write into a folder, the known places come first.
 pub fn kubectl() -> Option<Tool> {
     #[cfg(windows)]
     let places = {
@@ -137,7 +160,11 @@ pub fn kubectl() -> Option<Tool> {
         ]));
         v
     };
-    find("kubectl", &places, std::env::var_os("PATH").as_deref())
+    let path = std::env::var_os("PATH");
+    #[cfg(windows)]
+    return find("kubectl", &places, path.as_deref());
+    #[cfg(not(windows))]
+    as_in_a_terminal("kubectl", &places, path.as_deref())
 }
 
 /// `tailscale` of this computer. The one inside the macOS app answers as a command-line program when it gets
@@ -172,6 +199,9 @@ pub fn tailscale() -> Option<Tool> {
 }
 
 /// Runs the program with `args`, gives it `input`, and reads at most `most` bytes of what it prints, within `within`.
+///
+/// The arguments arrive as they are. A name that somebody else chose must not begin with `-`, or the program reads it as
+/// an option: the caller checks it, and puts `--` before the first one wherever the program knows that.
 pub fn ask(
     tool: &Tool,
     args: &[String],
@@ -199,34 +229,48 @@ pub fn ask(
     {
         use std::os::windows::process::CommandExt as _;
         cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        // Not the folder MyXterm was started in: a program looks for its libraries there too.
+        if let Some(own) = tool.program.parent() {
+            cmd.current_dir(own);
+        }
     }
-    let mut child = Ended(
-        cmd.spawn_alone()
-            .map_err(|e| Failed::NotStarted(e.to_string()))?,
-    );
-    if let (Some(mut to), Some(text)) = (child.0.stdin.take(), input) {
-        // At most a few hundred bytes: a pipe takes them at once. A program that doesn't read them says so itself.
-        let _ = to.write_all(text);
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt as _;
+        cmd.process_group(0);
+    }
+    let mut child = Running::start(&mut cmd).map_err(|e| Failed::NotStarted(e.to_string()))?;
+    if let (Some(mut to), Some(text)) = (child.pipes.stdin.take(), input) {
+        // Beside the reading: a program that prints first and reads later doesn't hold up both sides. When it is ended,
+        // so is this. A program that doesn't read says so itself.
+        let text = text.to_vec();
+        std::thread::spawn(move || {
+            let _ = to.write_all(&text);
+        });
     }
     let (tx, rx) = mpsc::channel();
     let read = |from: Option<Box<dyn Read + Send>>, most: usize, which: usize| {
         let tx = tx.clone();
         std::thread::spawn(move || {
-            // One byte more than is kept says that there was more.
-            let mut from = from.map(|f| f.take(most as u64 + 1));
+            // One byte more than is kept says that there was more. The rest is read and thrown away: a program that
+            // can't go on writing never ends.
+            let mut left = most + 1;
+            let mut from = from;
             let mut buf = [0; 16 * 1024];
-            while let Some(n) = (from.as_mut()).and_then(|f| f.read(&mut buf).ok()) {
-                // An empty piece is the end.
-                if tx.send((which, buf[..n].to_vec())).is_err() || n == 0 {
+            while let Some(n @ 1..) = (from.as_mut()).and_then(|f| f.read(&mut buf).ok()) {
+                let n = n.min(left);
+                left -= n;
+                if n > 0 && tx.send((which, buf[..n].to_vec())).is_err() {
                     return;
                 }
             }
+            // An empty piece is the end.
             let _ = tx.send((which, Vec::new()));
         });
     };
-    read(child.0.stdout.take().map(|p| Box::new(p) as _), most, 0);
+    read(child.pipes.stdout.take().map(|p| Box::new(p) as _), most, 0);
     read(
-        child.0.stderr.take().map(|p| Box::new(p) as _),
+        child.pipes.stderr.take().map(|p| Box::new(p) as _),
         MAX_ERRORS,
         1,
     );
@@ -249,7 +293,7 @@ pub fn ask(
             got[which].extend_from_slice(&piece);
         }
         if status.is_none()
-            && let Ok(Some(s)) = child.0.try_wait()
+            && let Some(s) = child.ended()
         {
             status = Some(s);
             until = end.min(Instant::now() + LAST_WORDS);
@@ -267,14 +311,101 @@ pub fn ask(
     })
 }
 
-/// The program doesn't outlive the question.
-struct Ended(Child);
+/// The process groups of the programs that run now, for [`end_all`]. An id is in here only while its program isn't
+/// reaped, so it can't belong to anybody else.
+static GROUPS: Mutex<Vec<u32>> = Mutex::new(Vec::new());
 
-impl Drop for Ended {
+fn groups() -> MutexGuard<'static, Vec<u32>> {
+    GROUPS.lock().unwrap_or_else(|p| p.into_inner())
+}
+
+/// Ends every program that is being asked, with what it started: MyXterm quits. On Windows the system does it, because
+/// the job objects are closed with MyXterm.
+pub fn end_all() {
+    for id in groups().drain(..) {
+        kill_group(id);
+    }
+}
+
+#[cfg(unix)]
+fn kill_group(id: u32) {
+    if let Ok(id) = i32::try_from(id) {
+        let id = nix::unistd::Pid::from_raw(id);
+        let _ = nix::sys::signal::killpg(id, nix::sys::signal::Signal::SIGKILL);
+    }
+}
+
+#[cfg(not(unix))]
+fn kill_group(_: u32) {}
+
+/// A program that is being asked. Neither it nor what it started outlives the question.
+struct Running {
+    pipes: Child,
+    status: Option<ExitStatus>,
+    #[cfg(windows)]
+    _job: win32job::Job,
+}
+
+impl Running {
+    fn start(cmd: &mut Command) -> std::io::Result<Running> {
+        // Under the lock, so that a quit in this moment finds it.
+        let mut groups = groups();
+        let child = cmd.spawn_alone()?;
+        groups.push(child.id());
+        drop(groups);
+        #[cfg(windows)]
+        let child = {
+            use std::os::windows::io::AsRawHandle as _;
+            let mut child = child;
+            let mut most = win32job::ExtendedLimitInfo::new();
+            most.limit_kill_on_job_close();
+            // Assigned right after the start, long before a program of this kind has started another one.
+            let job = win32job::Job::create_with_limit_info(&most)
+                .and_then(|j| j.assign_process(child.as_raw_handle() as isize).map(|()| j));
+            match job {
+                Ok(job) => (child, job),
+                Err(e) => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return Err(std::io::Error::other(e.to_string()));
+                }
+            }
+        };
+        #[cfg(windows)]
+        return Ok(Running {
+            pipes: child.0,
+            status: None,
+            _job: child.1,
+        });
+        #[cfg(not(windows))]
+        Ok(Running {
+            pipes: child,
+            status: None,
+        })
+    }
+
+    /// How it ended, if it did. What it left behind in its group ends in the same moment: while one of them lives, the
+    /// id stays the group's, and with none left the signal finds nobody.
+    fn ended(&mut self) -> Option<ExitStatus> {
+        if self.status.is_none() {
+            let mut groups = groups();
+            if let Ok(Some(s)) = self.pipes.try_wait() {
+                self.status = Some(s);
+                kill_group(self.pipes.id());
+                groups.retain(|g| *g != self.pipes.id());
+            }
+        }
+        self.status
+    }
+}
+
+impl Drop for Running {
     fn drop(&mut self) {
-        if !matches!(self.0.try_wait(), Ok(Some(_))) {
-            let _ = self.0.kill();
-            let _ = self.0.wait();
+        if self.ended().is_none() {
+            kill_group(self.pipes.id());
+            let _ = self.pipes.kill();
+            let _ = self.pipes.wait();
+            groups().retain(|g| *g != self.pipes.id());
         }
     }
 }
@@ -334,6 +465,75 @@ mod tests {
         assert_eq!(t.program, b.join("y"));
     }
 
+    fn alive(pid: &Path) -> bool {
+        let id = std::fs::read_to_string(pid)
+            .unwrap()
+            .trim()
+            .parse()
+            .unwrap();
+        nix::sys::signal::kill(nix::unistd::Pid::from_raw(id), None).is_ok()
+    }
+
+    fn gone(pid: &Path) -> bool {
+        // Whoever is ended is reaped by the system a moment later.
+        (0..200).any(|_| {
+            std::thread::sleep(Duration::from_millis(10));
+            !alive(pid)
+        })
+    }
+
+    /// REG-262: what the program started (a sign-in plugin that waits for a browser) doesn't outlive the question:
+    /// not when the time is over, not when the program ends first, not when MyXterm quits.
+    #[test]
+    fn what_the_program_started_ends_with_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let pid = dir.path().join("pid");
+        let child = format!("sleep 60 & echo $! > '{}'", pid.display());
+        let t = tool(&dir, &format!("{child}; wait"));
+        // Time enough for a busy computer to start it.
+        let short = Duration::from_secs(3);
+        assert_eq!(ask(&t, &[], None, 10, short), Err(Failed::TimedOut));
+        assert!(gone(&pid), "after the time");
+
+        let t = tool(&dir, &format!("{child}; echo done"));
+        let start = Instant::now();
+        assert_eq!(ask(&t, &[], None, 10, LONG).unwrap().out, b"done\n");
+        assert!(gone(&pid) && start.elapsed() < LONG, "left behind");
+
+        std::fs::remove_file(&pid).unwrap();
+        let t = tool(&dir, &format!("{child}; wait"));
+        let asked = std::thread::spawn(move || ask(&t, &[], None, 10, LONG));
+        while !std::fs::read_to_string(&pid).is_ok_and(|p| p.ends_with('\n')) {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert!(alive(&pid));
+        end_all();
+        assert!(gone(&pid), "at a quit");
+        assert!(!asked.join().unwrap().unwrap().ok);
+        assert!(groups().is_empty());
+    }
+
+    /// K5: the user's own order, but no folder that everybody can write to.
+    #[test]
+    fn the_users_path_comes_first_when_nobody_else_can_write_there() {
+        let dir = tempfile::tempdir().unwrap();
+        let [a, b, open] = ["a", "b", "open"].map(|n| dir.path().join(n));
+        for d in [&a, &b, &open] {
+            std::fs::create_dir(d).unwrap();
+            program(d, "x", "true");
+        }
+        std::fs::set_permissions(&open, std::fs::Permissions::from_mode(0o777)).unwrap();
+        let of = |path: &[&Path]| {
+            let path = std::env::join_paths(path).unwrap();
+            as_in_a_terminal("x", std::slice::from_ref(&b), Some(&path)).unwrap()
+        };
+        assert_eq!(of(&[Path::new("/nowhere"), &a]).program, a.join("x"));
+        let t = of(&[&a, &open]);
+        assert_eq!(t.program, b.join("x"));
+        assert_eq!(t.path, b.as_os_str(), "nor does the program get it");
+        assert_eq!(of(&[&a, Path::new("bin")]).program, b.join("x"));
+    }
+
     #[test]
     fn arguments_and_input_arrive_as_they_are() {
         let dir = tempfile::tempdir().unwrap();
@@ -372,11 +572,33 @@ mod tests {
         let t = tool(&dir, "while :; do echo 0123456789; done");
         let r = ask(&t, &[], None, 25, LONG).unwrap();
         assert!(r.ok && r.cut && r.out.len() == 25);
-        // A helper it left behind holds the pipe: its words are read all the same.
-        let t = tool(&dir, "sleep 30 & echo done");
+        // A helper that left its group and holds the pipe: the words are read all the same.
+        let t = tool(
+            &dir,
+            "perl -e 'setpgrp; exec \"sleep\", 5' & perl -e 'select undef,undef,undef,.2'; echo done",
+        );
         let r = ask(&t, &[], None, 100, LONG).unwrap();
         assert!(r.ok && start.elapsed() < LONG, "{r:?}");
         assert_eq!(r.out, b"done\n");
+        // K2: more words about problems than are kept don't stop it.
+        let t = tool(
+            &dir,
+            "i=0; while [ $i -lt 9000 ]; do echo 'W: this is deprecated' >&2; i=$((i+1)); done; echo done",
+        );
+        let r = ask(&t, &[], None, 100, LONG).unwrap();
+        assert!(r.ok && r.err.len() == MAX_ERRORS);
+        assert_eq!(r.out, b"done\n");
+        // K3: a long input for a program that prints a lot before it reads, and for one that never reads.
+        let long = vec![b'x'; 300_000];
+        let t = tool(
+            &dir,
+            "i=0; while [ $i -lt 9000 ]; do echo 0123456789; i=$((i+1)); done; wc -c",
+        );
+        let r = ask(&t, &[], Some(&long), 1 << 20, LONG).unwrap();
+        assert!(r.ok && r.out.ends_with(b"300000\n"));
+        let t = tool(&dir, "sleep 30");
+        let short = Duration::from_millis(300);
+        assert_eq!(ask(&t, &[], Some(&long), 10, short), Err(Failed::TimedOut));
         let gone = Tool {
             program: "/nowhere/x".into(),
             ..t

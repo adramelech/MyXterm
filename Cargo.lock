@@ -4390,7 +4390,9 @@ version = "0.1.0"
 dependencies = [
  "myxterm-paths",
  "myxterm-spawn-lock",
+ "nix 0.31.4",
  "tempfile",
+ "win32job",
 ]
 
 [[package]]

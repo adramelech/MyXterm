@@ -16714,11 +16714,6 @@ src = "Requests from this agent on this host appear here."
 tgt = "Les demandes de cet agent sur cet hôte apparaissent ici."
 draft = "machine"
 
-[msg.9244d5f97823bf42]
-src = "Tailscale's command isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
-tgt = "La commande de Tailscale n’est pas sur cet ordinateur, ou pas là où MyXterm cherche : les dossiers de PATH et les emplacements habituels."
-draft = "machine"
-
 [msg.9266bd4a0a525114]
 ctx = "sync: this computer adds"
 src = "a saved gateway password"
@@ -16799,6 +16794,11 @@ draft = "machine"
 [msg.93a2cdcdd5364f60]
 src = "{what} That is a lot at once, so nothing was sent. Send it to your other computers?"
 tgt = "{what} C’est beaucoup d’un coup, donc rien n’a été envoyé. L’envoyer à vos autres ordinateurs ?"
+draft = "machine"
+
+[msg.93a517efad2a3913]
+src = "shared by another person"
+tgt = "partagé par une autre personne"
 draft = "machine"
 
 [msg.93c33ea1addf5656]
@@ -16886,6 +16886,11 @@ draft = "machine"
 [msg.943301f00f5872e8]
 src = "A change from {computer} waits for this session: Settings > Sync."
 tgt = "Un changement de {computer} attend pour cette session : Paramètres > Synchronisation."
+draft = "machine"
+
+[msg.943fdb5da8b95fa1]
+src = "This tailnet has more devices than MyXterm can list."
+tgt = "Ce tailnet a plus d’appareils que MyXterm ne peut en lister."
 draft = "machine"
 
 [msg.944f281fb8700e7d]
@@ -20166,6 +20171,11 @@ draft = "machine"
 [msg.b0040fb4c8228e32]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: vncviewer (TigerVNC) or Remmina if installed, which asks for the password itself."
 tgt = "S’ouvre dans un onglet MyXterm, sauf si « Ouvrir dans » ou Paramètres > Client VNC indique l’app du système : vncviewer (TigerVNC) ou Remmina s’il est installé, qui demande lui-même le mot de passe."
+draft = "machine"
+
+[msg.b00a697465ed1f01]
+src = "Tailscale's command isn't on this computer, or not where its makers install it."
+tgt = "La commande de Tailscale n’est pas sur cet ordinateur, ou pas là où ses auteurs l’installent."
 draft = "machine"
 
 [msg.b0127b7a4f05124d]
@@ -25913,6 +25923,12 @@ draft = "machine"
 [msg.e0c5ca70198fc4d2]
 src = "{engine}: its service isn't running."
 tgt = "{engine} : son service n’est pas démarré."
+draft = "machine"
+
+[msg.e0db1b896bd06b1a]
+ctx = "a device of a tailnet"
+src = "expired"
+tgt = "expiré"
 draft = "machine"
 
 [msg.e0e69856a51580ad]

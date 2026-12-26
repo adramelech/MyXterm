@@ -10581,6 +10581,8 @@ impl Workspace {
         quit_tests::SHUTDOWNS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         // TERM-101: the key belongs to the other programs again.
         self.drop_release();
+        // A kubectl or tailscale that is being asked, with what it started.
+        myxterm_local_tool::end_all();
         self.flush_last();
         // From here on another start hears that this one is closing. The endpoint stays until the process ends, so nobody
         // starts beside the update step below (OPEN_IN_RUNNING_464 review R2 M1).

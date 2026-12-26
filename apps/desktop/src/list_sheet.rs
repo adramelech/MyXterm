@@ -13,6 +13,7 @@ use crate::auth_card::TYPE_AHEAD_GRACE;
 use crate::list_picker::{VISIBLE_ROWS, moved};
 use crate::text_input::{InputEvent, TextInput};
 use gpui::{EventEmitter, ScrollStrategy, UniformListScrollHandle};
+use std::collections::HashMap;
 use std::time::Instant;
 
 const WIDTH: f32 = 720.0;
@@ -406,7 +407,12 @@ impl<S: Source> ListSheet<S> {
         let early =
             (cx.background_executor().now()).saturating_duration_since(q.since) < TYPE_AHEAD_GRACE;
         match at {
-            At::Name => {}
+            // The name is there: on to the button. It still takes an Enter of its own.
+            At::Name => {
+                if self.may_go(cx) {
+                    self.step(true, window, cx);
+                }
+            }
             At::Cancel => self.end_question(window, cx),
             At::Do if !early && self.may_go(cx) => {
                 let act = q.q.act.clone();
@@ -826,33 +832,71 @@ impl<S: Source> Render for ListSheet<S> {
     }
 }
 
-/// A saved session as the lists here know it, to open it instead of a second one for the same address.
-#[derive(Clone)]
-pub(super) struct Saved {
-    pub id: String,
-    pub name: String,
-    pub host: String,
+/// The saved sessions by where they go, read once when a list opens: to open one instead of a second for the same
+/// address, and to say what is production.
+#[derive(Default)]
+pub(super) struct Known(HashMap<String, Vec<Saved>>);
+
+struct Saved {
+    id: String,
+    name: String,
+    ssh: bool,
+    environment: Option<String>,
+}
+
+/// What is saved for one machine.
+#[derive(Clone, Default, PartialEq, Debug)]
+pub(super) struct Kept {
+    /// The SSH session to open.
+    pub ssh: Option<String>,
+    /// Its name, else that of a session of another kind.
+    pub name: Option<String>,
+    /// Of all its sessions, whatever their kind.
     pub environment: Option<String>,
 }
 
-/// The one that goes to one of these names or addresses.
-pub(super) fn saved_for<'a>(saved: &'a [Saved], hosts: &[&str]) -> Option<&'a Saved> {
-    (saved.iter()).find(|s| hosts.iter().any(|h| h.eq_ignore_ascii_case(&s.host)))
+/// A host as people type it, to compare.
+fn plain(host: &str) -> String {
+    host.trim().trim_end_matches('.').to_lowercase()
+}
+
+impl Known {
+    /// What is saved for the machine with these names and addresses. One of production comes before the others: to take
+    /// too much for production is the safe side.
+    pub fn of<'a>(&self, hosts: impl IntoIterator<Item = &'a str>) -> Kept {
+        let all: Vec<&Saved> = (hosts.into_iter())
+            .filter_map(|h| self.0.get(&plain(h)))
+            .flatten()
+            .collect();
+        let prod = |s: &&&Saved| myxterm_sessions::is_prod_tag(s.environment.as_deref());
+        let ssh: Vec<&Saved> = all.iter().copied().filter(|s| s.ssh).collect();
+        let open = ssh.iter().find(prod).or(ssh.first());
+        let first = all.iter().find(prod).or(open).or(all.first());
+        Kept {
+            ssh: open.map(|s| s.id.clone()),
+            name: open.or(first).map(|s| s.name.clone()),
+            environment: first.and_then(|s| s.environment.clone()),
+        }
+    }
 }
 
 impl Workspace {
-    /// The saved SSH sessions, to find the one of a machine in a list.
-    pub(super) fn saved_ssh(&self) -> Vec<Saved> {
+    /// The saved sessions, to find the one of a machine in a list.
+    pub(super) fn known(&self) -> Known {
         let all = self.store.as_ref().map(|s| s.entries()).unwrap_or_default();
-        (all.iter())
-            .filter(|e| e.kind == Kind::Ssh)
-            .map(|e| Saved {
-                id: e.id.clone(),
-                name: e.name.clone(),
-                host: e.host.clone(),
-                environment: e.environment.clone(),
-            })
-            .collect()
+        let mut by: HashMap<String, Vec<Saved>> = HashMap::new();
+        for e in all {
+            let host = plain(&e.host);
+            if !host.is_empty() {
+                by.entry(host).or_default().push(Saved {
+                    id: e.id.clone(),
+                    name: e.name.clone(),
+                    ssh: e.kind == Kind::Ssh,
+                    environment: e.environment.clone(),
+                });
+            }
+        }
+        Known(by)
     }
 
     pub(super) fn open_list<S: Source>(

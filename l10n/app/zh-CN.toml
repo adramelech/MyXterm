@@ -16396,11 +16396,6 @@ src = "Requests from this agent on this host appear here."
 tgt = "此代理在此主机上的请求显示在这里。"
 draft = "machine"
 
-[msg.9244d5f97823bf42]
-src = "Tailscale's command isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
-tgt = "此电脑上没有 Tailscale 命令，或不在 MyXterm 查找的位置：PATH 中的文件夹和常用位置。"
-draft = "machine"
-
 [msg.9266bd4a0a525114]
 ctx = "sync: this computer adds"
 src = "a saved gateway password"
@@ -16479,6 +16474,11 @@ draft = "machine"
 [msg.93a2cdcdd5364f60]
 src = "{what} That is a lot at once, so nothing was sent. Send it to your other computers?"
 tgt = "{what} 一次变动较多，因此尚未发送任何内容。要发送到您的其他计算机吗？"
+draft = "machine"
+
+[msg.93a517efad2a3913]
+src = "shared by another person"
+tgt = "由他人共享"
 draft = "machine"
 
 [msg.93c33ea1addf5656]
@@ -16564,6 +16564,11 @@ draft = "machine"
 [msg.943301f00f5872e8]
 src = "A change from {computer} waits for this session: Settings > Sync."
 tgt = "来自 {computer} 的一项更改正等待您为此会话作出决定：设置 > 同步。"
+draft = "machine"
+
+[msg.943fdb5da8b95fa1]
+src = "This tailnet has more devices than MyXterm can list."
+tgt = "此 tailnet 的设备数量超出了 MyXterm 可列出的上限。"
 draft = "machine"
 
 [msg.944f281fb8700e7d]
@@ -19768,6 +19773,11 @@ draft = "machine"
 [msg.b0040fb4c8228e32]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > VNC client says the system app: vncviewer (TigerVNC) or Remmina if installed, which asks for the password itself."
 tgt = "在 MyXterm 标签页中打开，除非“打开方式”或“设置 > VNC 客户端”指定为系统应用：已安装的 vncviewer（TigerVNC）或 Remmina，由其自行询问密码。"
+draft = "machine"
+
+[msg.b00a697465ed1f01]
+src = "Tailscale's command isn't on this computer, or not where its makers install it."
+tgt = "此电脑上没有 Tailscale 命令，或不在其开发者的安装位置。"
 draft = "machine"
 
 [msg.b0127b7a4f05124d]
@@ -25407,6 +25417,12 @@ draft = "machine"
 [msg.e0c5ca70198fc4d2]
 src = "{engine}: its service isn't running."
 tgt = "{engine}：其服务未运行。"
+draft = "machine"
+
+[msg.e0db1b896bd06b1a]
+ctx = "a device of a tailnet"
+src = "expired"
+tgt = "已过期"
 draft = "machine"
 
 [msg.e0e69856a51580ad]

@@ -4,6 +4,11 @@ Open the command palette and choose **Kubernetes pods…**. MyXterm asks `kubect
 already: either on the host of the SSH tab in front, over that tab's own connection, or on this computer. The buttons **Use
 kubectl on …** switch between the two. MyXterm reads no cluster passwords and changes nothing in kubectl's settings.
 
+On this computer it takes the `kubectl` that a terminal would take: the first one in your `PATH`. If `PATH` has a folder that is
+not a full path or that everybody can write to, MyXterm doesn't use it and looks only at the usual places (`/usr/local/bin`,
+Homebrew, Docker Desktop, `~/.local/bin` and so on). On Windows it looks at the usual places first and then in `PATH`. A
+question ends after a time limit, and with it everything kubectl started, such as a sign-in program that waits for a browser.
+
 First you choose a **cluster** (kubectl calls it a context). MyXterm never takes one by itself; the one kubectl would take is
 only marked. Then you see the pods, with one row for each container: namespace and pod, container, state, node, age. Type to
 search. **Namespace…** shows one namespace only; type its name if your account may not list them.

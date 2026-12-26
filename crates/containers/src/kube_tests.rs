@@ -398,7 +398,7 @@ mod sh {
         assert_eq!(logs, args);
 
         let other = "case \"$*\" in *jsonpath*) echo 11111111-2222;; *) echo RAN;; esac";
-        let gone = "case \"$*\" in *jsonpath*) exit 1;; *name) echo not found;; *) echo RAN;; esac";
+        let gone = "case \"$*\" in *jsonpath*) exit 1;; *\"-o name\"*) echo not found;; *) echo RAN;; esac";
         for (body, says) in [(other, "replaced by a new one"), (gone, "not found")] {
             for w in [What::Shell, What::Logs] {
                 let out = run("other", Some(body), &place().remote(w));

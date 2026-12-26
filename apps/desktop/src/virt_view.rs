@@ -6,7 +6,7 @@
 //! this host and port; another one stops, before the token is sent. Nothing connects before "Connect" is pressed, and a
 //! machine is started, shut down or stopped only after a question that names it and its node.
 
-use super::list_sheet::{Cell, Line, ListSheet, Press, Question, Saved, Source, beside, saved_for};
+use super::list_sheet::{Cell, Kept, Known, Line, ListSheet, Press, Question, Source, beside};
 use super::*;
 use crate::auth_card::TYPE_AHEAD_GRACE;
 use crate::secure_input::SecureInput;
@@ -90,7 +90,7 @@ pub(super) struct Virt {
     form: Option<Form>,
     asking: bool,
     trouble: Option<String>,
-    saved: Vec<Saved>,
+    known: Known,
     /// Tests: connect here instead, with this secret.
     #[cfg(test)]
     test: Option<(std::net::SocketAddr, String)>,
@@ -304,12 +304,18 @@ impl Virt {
             .collect()
     }
 
-    fn saved(&self, g: &Guest) -> Option<&Saved> {
-        let all = self.addresses(g);
-        saved_for(
-            &self.saved,
-            &all.iter().map(String::as_str).collect::<Vec<_>>(),
-        )
+    fn kept(&self, g: &Guest) -> Kept {
+        self.known.of(self.addresses(g).iter().map(String::as_str))
+    }
+
+    /// [`guest_env`], or that of a saved session of the guest when that one is production.
+    fn env(&self, s: &Server, g: &Guest) -> Option<String> {
+        let env = guest_env(s, g);
+        let prod = |e: &Option<String>| myxterm_sessions::is_prod_tag(e.as_deref());
+        if prod(&env) {
+            return env;
+        }
+        Some(self.kept(g).environment).filter(prod).unwrap_or(env)
     }
 
     fn load(&mut self) {
@@ -447,7 +453,7 @@ impl Source for Virt {
                     State::Stopped => color::TEXT_TERTIARY,
                     _ => color::WARN,
                 };
-                let env = guest_env(server, g).filter(|_| !is_prod(server));
+                let env = self.env(server, g).filter(|_| !is_prod(server));
                 let size = format!(
                     "{} CPU \u{b7} {} MB", // l10n: not-ui units
                     g.processors,
@@ -517,7 +523,7 @@ impl Source for Virt {
             return Vec::new();
         };
         let mut v = Vec::new();
-        if self.saved(g).is_some() {
+        if self.kept(g).ssh.is_some() {
             v.push(Press::new("virt-saved", tr!("Open the session"), Primary));
         }
         // l10n: not-ui names of protocols
@@ -619,7 +625,7 @@ impl Source for Virt {
             }
             ("virt-saved", Some(i)) => {
                 let g = v.s.inventory.guests.get(i);
-                let Some(saved) = g.and_then(|g| v.s.saved(g)).map(|s| s.id.clone()) else {
+                let Some(saved) = g.and_then(|g| v.s.kept(g).ssh) else {
                     return;
                 };
                 v.close_and(
@@ -690,7 +696,7 @@ impl Source for Virt {
             // Only this list changes.
             Change::Remove(_) => false,
             Change::Guest { server, guest, .. } => {
-                myxterm_sessions::is_prod_tag(guest_env(server, guest).as_deref())
+                myxterm_sessions::is_prod_tag(self.env(server, guest).as_deref())
             }
         }
     }
@@ -1283,7 +1289,7 @@ impl Workspace {
             form: None,
             asking: false,
             trouble: None,
-            saved: self.saved_ssh(),
+            known: self.known(),
             #[cfg(test)]
             test: None,
         };

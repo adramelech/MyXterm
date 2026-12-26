@@ -20,14 +20,21 @@ const MAX_TEXT: usize = 120;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Device {
-    /// The name people know it by: its part of the tailnet's names, else what the device calls itself.
+    /// The name people know it by: its part of the tailnet's names, else what the device calls itself. The whole name
+    /// for a device of another tailnet, so that it doesn't look like one of this one.
     pub name: String,
     /// Where a session goes: its name in the tailnet when names work there, else its address.
     pub address: String,
     pub ip: IpAddr,
+    /// Everything a saved session may have as its host when it goes to this device, in small letters.
+    pub hosts: Vec<String>,
+    /// Another person's: of another tailnet, or of somebody a device of this one is shared with.
+    pub shared: bool,
+    /// Its key is no longer valid: nothing reaches it until it signs in again.
+    pub expired: bool,
     /// "linux", "windows", "macOS", "iOS"; as Tailscale says it.
     pub os: String,
-    /// Whose it is; empty for a tagged device.
+    /// Whose it is; empty for a tagged device of this tailnet.
     pub owner: String,
     pub tags: Vec<String>,
     pub online: bool,
@@ -81,7 +88,7 @@ struct Status {
     this: Option<Node>,
     current_tailnet: Option<Tailnet>,
     #[serde(default)]
-    peer: Option<BTreeMap<String, Node>>,
+    peer: Option<BTreeMap<String, serde_json::Value>>,
     #[serde(default)]
     user: Option<BTreeMap<String, User>>,
 }
@@ -106,19 +113,23 @@ struct User {
 #[serde(rename_all = "PascalCase")]
 struct Node {
     #[serde(default)]
-    host_name: String,
+    host_name: Option<String>,
     #[serde(default, rename = "DNSName")]
-    dns_name: String,
+    dns_name: Option<String>,
     #[serde(default, rename = "OS")]
-    os: String,
+    os: Option<String>,
     #[serde(default, rename = "UserID")]
     user_id: i64,
     #[serde(default, rename = "TailscaleIPs")]
-    ips: Option<Vec<IpAddr>>,
+    ips: Option<Vec<String>>,
     #[serde(default)]
     tags: Option<Vec<String>>,
     #[serde(default)]
     online: bool,
+    #[serde(default)]
+    expired: bool,
+    #[serde(default)]
+    sharee_node: bool,
     #[serde(default, rename = "sshHostKeys")]
     ssh: Option<Vec<String>>,
 }
@@ -128,17 +139,29 @@ fn shown(text: &str) -> String {
     let hidden = |c: char| {
         c.is_control()
             || matches!(c, '\u{00AD}' | '\u{061C}' | '\u{180E}' | '\u{200B}'..='\u{200F}' | '\u{2028}'..='\u{202E}'
-                | '\u{2060}'..='\u{206F}' | '\u{FEFF}' | '\u{FFF9}'..='\u{FFFB}' | '\u{E0000}'..='\u{E007F}')
+                | '\u{2060}'..='\u{206F}' | '\u{FEFF}' | '\u{FFF9}'..='\u{FFFB}' | '\u{E0000}'..='\u{E01EF}'
+                | '\u{FE00}'..='\u{FE0F}' | '\u{115F}' | '\u{1160}' | '\u{3164}' | '\u{FFA0}')
     };
+    // Marks over the letter before them: a pile of them reaches into the rows above.
+    let mark = |c: char| {
+        matches!(c, '\u{0300}'..='\u{036F}' | '\u{1AB0}'..='\u{1AFF}' | '\u{1DC0}'..='\u{1DFF}'
+            | '\u{20D0}'..='\u{20FF}' | '\u{FE20}'..='\u{FE2F}')
+    };
+    let mut marks = 0;
     let clean: String = text
         .chars()
         .filter(|c| !hidden(*c))
+        .filter(|c| {
+            marks = if mark(*c) { marks + 1 } else { 0 };
+            marks <= 2
+        })
         .take(MAX_TEXT)
         .collect();
     clean.trim().to_owned()
 }
 
-/// A host name as DNS has it, without the dot at its end.
+/// A full host name as DNS has it, without the dot at its end. Nothing that a program could read as an address:
+/// `10.0.0.5.`, `127.1.` and `2130706433.` are none, nor is a single word.
 fn host_name(name: &str) -> Option<&str> {
     let n = name.strip_suffix('.').unwrap_or(name);
     let part = |p: &str| {
@@ -148,25 +171,51 @@ fn host_name(name: &str) -> Option<&str> {
             && !p.ends_with('-')
             && p.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
     };
-    (n.len() <= 253 && n.split('.').all(part)).then_some(n)
+    let last = n.rsplit_once('.')?.1;
+    (n.len() <= 253
+        && n.split('.').all(part)
+        && last.bytes().any(|b| b.is_ascii_alphabetic())
+        // `0x7f.0x1`: a number too.
+        && !(last.len() > 1 && last[..2].eq_ignore_ascii_case("0x")))
+    .then_some(n)
 }
 
-fn device(n: Node, this: bool, names: bool, users: &BTreeMap<String, User>) -> Option<Device> {
-    let ips = n.ips.unwrap_or_default();
+/// `tail1.ts.net` of `web.tail1.ts.net`.
+fn network(name: &str) -> &str {
+    name.split_once('.').map_or("", |(_, net)| net)
+}
+
+/// `own`: the network of this computer's own name.
+fn device(
+    n: Node,
+    this: bool,
+    names: bool,
+    own: Option<&str>,
+    users: &BTreeMap<String, User>,
+) -> Option<Device> {
+    let ips: Vec<IpAddr> = (n.ips.unwrap_or_default().iter().take(20))
+        .filter_map(|i| i.parse().ok())
+        .collect();
     // IPv4 first: that is the one people know and every program takes.
     let ip = *(ips.iter().find(|i| i.is_ipv4())).or(ips.first())?;
-    let dns = host_name(&n.dns_name);
+    let dns_name = n.dns_name.unwrap_or_default();
+    let dns = host_name(&dns_name);
+    let elsewhere = |d: &str| own.is_some_and(|o| !network(d).eq_ignore_ascii_case(o));
+    let shared = !this && (n.sharee_node || dns.is_some_and(elsewhere));
     let short = dns.and_then(|d| d.split('.').next());
+    let mut hosts: Vec<String> = ips.iter().map(IpAddr::to_string).collect();
+    // The first word alone finds a device of this tailnet only.
+    hosts.extend((dns.into_iter().chain(short.filter(|_| !shared))).map(str::to_lowercase));
     let tags: Vec<String> = (n.tags.unwrap_or_default().iter().take(20))
         .map(|t| shown(t.strip_prefix("tag:").unwrap_or(t)))
         .collect();
     let owner = (users.get(&n.user_id.to_string()))
-        .filter(|_| tags.is_empty())
+        .filter(|_| shared || tags.is_empty())
         .map(|u| shown(&u.login_name))
         .unwrap_or_default();
-    let name = match short {
+    let name = match if shared { dns } else { short } {
         Some(s) => s.to_owned(),
-        None => Some(shown(&n.host_name))
+        None => Some(shown(&n.host_name.unwrap_or_default()))
             .filter(|h| !h.is_empty())
             .unwrap_or_else(|| ip.to_string()),
     };
@@ -177,13 +226,21 @@ fn device(n: Node, this: bool, names: bool, users: &BTreeMap<String, User>) -> O
             _ => ip.to_string(),
         },
         ip,
-        os: shown(&n.os),
+        hosts,
+        shared,
+        expired: n.expired && !this,
+        os: shown(&n.os.unwrap_or_default()),
         owner,
         tags,
         online: n.online || this,
         this,
         ssh: n.ssh.is_some_and(|k| !k.is_empty()),
     })
+}
+
+/// One of the hundreds of ways out that Tailscale's Mullvad add-on puts among the devices: nothing to connect to.
+fn is_exit_of_mullvad(n: &Node) -> bool {
+    (n.dns_name.as_deref()).is_some_and(|d| d.trim_end_matches('.').ends_with(".mullvad.ts.net"))
 }
 
 /// Reads what `tailscale status --json` printed.
@@ -201,10 +258,16 @@ pub fn parse(output: &[u8]) -> Answer {
     }
     let users = s.user.unwrap_or_default();
     let names = s.current_tailnet.as_ref().is_some_and(|t| t.names);
-    let peers = s.peer.unwrap_or_default();
+    let own = (s.this.as_ref())
+        .and_then(|n| host_name(n.dns_name.as_deref()?))
+        .map(|d| network(d).to_owned());
+    // A device in a form this version doesn't know is left out; the others are listed all the same.
+    let peers = (s.peer.unwrap_or_default().into_values())
+        .filter_map(|n| serde_json::from_value::<Node>(n).ok())
+        .filter(|n| !is_exit_of_mullvad(n));
     let mut list: Vec<Device> = (s.this.into_iter().map(|n| (n, true)))
-        .chain(peers.into_values().map(|n| (n, false)))
-        .filter_map(|(n, this)| device(n, this, names, &users))
+        .chain(peers.map(|n| (n, false)))
+        .filter_map(|(n, this)| device(n, this, names, own.as_deref(), &users))
         .collect();
     list.sort_by_cached_key(|d| (!d.online, d.name.to_lowercase(), d.ip));
     let more = list.len() > MAX_DEVICES;
@@ -301,6 +364,45 @@ mod tests {
         assert_eq!(none, []);
     }
 
+    /// S1: a device of somebody else says so, with its whole name and its owner, whatever it calls itself.
+    #[test]
+    fn a_device_of_another_person_does_not_look_like_an_own_one() {
+        let peers = [
+            node("db", "db.tail1.ts.net.", "100.64.0.3", ""),
+            node(
+                "db",
+                "db.tail2.ts.net.",
+                "100.64.0.4",
+                r#","Tags":["tag:prod"],"Expired":true"#,
+            ),
+            node(
+                "lap",
+                "lap.tail1.ts.net.",
+                "100.64.0.5",
+                r#","ShareeNode":true"#,
+            ),
+            node("exit", "de-1.mullvad.ts.net.", "100.64.0.6", ""),
+        ];
+        let d = devices(&status(true, &peers));
+        let of = |ip: &str| d.iter().find(|d| d.ip.to_string() == ip);
+        let (own, other) = (of("100.64.0.3").unwrap(), of("100.64.0.4").unwrap());
+        assert_eq!((own.name.as_str(), own.shared), ("db", false));
+        assert_eq!(
+            (other.name.as_str(), other.shared),
+            ("db.tail2.ts.net", true)
+        );
+        assert_eq!(other.owner, "ops@example.test", "though it has tags");
+        assert!(other.expired && !own.expired);
+        assert_eq!(
+            own.hosts,
+            ["fd7a:115c:a1e0::1", "100.64.0.3", "db.tail1.ts.net", "db"]
+        );
+        assert!(!other.hosts.iter().any(|h| h == "db"));
+        assert!(of("100.64.0.5").unwrap().shared);
+        assert!(of("100.64.0.6").is_none(), "a way out, no device");
+        assert!(d.iter().any(|d| d.this && !d.shared));
+    }
+
     /// REG-262: only a checked name or an address becomes a session's host.
     #[test]
     fn a_hostile_name_never_becomes_an_address() {
@@ -313,6 +415,11 @@ mod tests {
             "a/b.ts.net.",
             "[x].ts.net",
             "x-.ts.net.",
+            "10.0.0.5.",
+            "2130706433.",
+            "127.1.",
+            "127.0x1.",
+            "localhost.",
         ] {
             let d = devices(&status(
                 true,
@@ -331,11 +438,16 @@ mod tests {
             );
         }
         let no_ip = r#"{"HostName":"x","DNSName":"x.ts.net."}"#.to_owned();
-        let bad_ip = node("x", "x.ts.net.", "$(id)", "");
-        assert_eq!(devices(&status(true, &[no_ip])).len(), 1);
+        let bad_ip =
+            r#"{"HostName":null,"DNSName":"x.ts.net.","TailscaleIPs":["$(id)"]}"#.to_owned();
+        let odd = r#"{"HostName":7}"#.to_owned();
+        let good = node("web", "web.tail1.ts.net.", "100.64.0.2", "");
+        let d = devices(&status(true, &[no_ip, bad_ip, odd, good]));
+        let names: Vec<_> = d.iter().map(|d| d.name.as_str()).collect();
+        assert_eq!(names, ["mac", "web"], "an odd one doesn't lose the others");
         assert_eq!(
-            parse(status(true, &[bad_ip]).as_bytes()),
-            Answer::NotUnderstood
+            shown("a\u{301}\u{302}\u{303}\u{304}b\u{3164}"),
+            "a\u{301}\u{302}b"
         );
     }
 

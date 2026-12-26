@@ -11,5 +11,13 @@ license.workspace = true
 myxterm-paths = { path = "../paths" }
 myxterm-spawn-lock = { path = "../spawn-lock" }
 
+[target.'cfg(unix)'.dependencies]
+# Safe killpg(2) for the program and what it started. The same version as myxterm-tunnels.
+nix = { version = "0.31", default-features = false, features = ["signal"] }
+
+[target.'cfg(windows)'.dependencies]
+# The same in a kill-on-close job object. The same pinned version as myxterm-tunnels.
+win32job = "=2.1.0"
+
 [dev-dependencies]
 tempfile = "3"
