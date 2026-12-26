@@ -345,12 +345,13 @@ impl RdpView {
         }
         let home = self.home;
         cx.spawn(async move |this, cx| {
-            let _ = this.update(cx, |v, cx| {
-                let front = cx.active_window().is_some_and(|w| w == home);
-                if front {
-                    v.use_monitors(cx);
-                }
-            });
+            if cx.update(|cx| in_front(home, cx)) {
+                let _ = this.update(cx, |v, cx| {
+                    if v.visible {
+                        v.use_monitors(cx);
+                    }
+                });
+            }
         })
         .detach();
     }
@@ -718,6 +719,12 @@ impl RdpView {
                 .into_any_element()
         })
     }
+}
+
+/// The person works in `window`. Its own state follows the system's activation messages; the application's "active
+/// window" can still name one of ours while another program is in front.
+fn in_front(window: AnyWindowHandle, cx: &mut App) -> bool {
+    (window.update(cx, |_, window, _| window.is_window_active())).unwrap_or(false)
 }
 
 fn close(windows: Vec<AnyWindowHandle>, cx: &mut App) {

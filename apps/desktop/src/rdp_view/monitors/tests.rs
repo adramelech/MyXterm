@@ -267,3 +267,18 @@ fn the_windows_close_with_the_tab(cx: &mut TestAppContext) {
     assert!(weak.upgrade().is_none(), "something keeps the closed tab");
     assert_eq!(open_windows(cx), 1);
 }
+
+/// "In front" is what the window was told by the system, not which of our windows the application calls active.
+#[gpui::test]
+fn in_front_is_what_the_window_was_told(cx: &mut TestAppContext) {
+    let (rdp, _, cx) = connected(cx);
+    let home = with(&rdp, cx, |v, _| v.home);
+    cx.deactivate_window();
+    cx.cx.update(|cx| {
+        let _ = home.update(cx, |_, window, _| window.activate_window());
+        assert_eq!(cx.active_window(), Some(home), "the application says so");
+        assert!(!in_front(home, cx), "the window hasn't been told");
+    });
+    cx.run_until_parked();
+    assert!(cx.cx.update(|cx| in_front(home, cx)));
+}

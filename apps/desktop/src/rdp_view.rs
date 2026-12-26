@@ -5087,6 +5087,8 @@ impl Render for RdpView {
         }
         let connected = matches!(self.phase, Phase::Connected);
         let elsewhere = self.monitors.on();
+        // The tab may have moved to another window.
+        self.home = window.window_handle();
         self.fresh_picture(window, cx);
         let focused = self.focus.contains_focused(window, cx);
         let tiles: Vec<(Rect, Arc<RenderImage>)> = if connected && !elsewhere {
