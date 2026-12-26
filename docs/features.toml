@@ -3549,10 +3549,10 @@ id = "PROTO-106"
 name = "RD Gateway (MS-TSGU) and RDP-over-SSH-jump in the tab"
 area = "protocols"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "docs/research/USER_WANTS_2026-11-30.md"
-notes = "User research 2026-11-30: mRemoteNG #420 34/84 comments; Remmina #3457; corporate RDP often requires a gateway. 2026-12-25: not built. ironrdp-mstsgu 0.1.0, the only version that fits the pinned IronRDP crates, opens its own TLS connection and doesn't check the gateway's certificate the way acceptance 2 needs; the plan is to write the WebSocket transport on MyXterm's own TLS"
+notes = "User research 2026-11-30: mRemoteNG #420 34/84 comments; Remmina #3457; corporate RDP often requires a gateway. 2026-12-26: built for the tab over WebSocket with NTLM (engines/rdp-engine/src/gateway.rs and gateway/, crates/sessions/src/gateway.rs, apps/desktop/src/rdp_view/gateway.rs; docs/user/RDP_GATEWAY.md): own password or the same as the computer's, its certificate checked and pinned apart, trust in the computer kept per gateway, consent message, idle limit and redirection policy honoured, import from .rdp, .rdg, mRemoteNG and Remmina. Tested only against a gateway simulated in the tests, written from the same reading of MS-TSGU as the client. NOT VERIFIED with a real gateway; the window was not looked at by a person. Doesn't work: gateways that need Kerberos, a smart card, Entra ID or MFA, RPC over HTTP, HTTP with two connections, a proxy before the gateway. RDP over an SSH jump in the tab: not built (an SSH tunnel opens the system app)"
 acceptance = '''
 1. Gateway credentials via the auth broker (same-as-RDP option). [all]
 2. Gateway certificate checked like any TLS (changed = hard stop). [all]
