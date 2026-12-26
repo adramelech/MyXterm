@@ -14,7 +14,7 @@
 //! Left out on purpose: RPC over HTTP and HTTP without WebSocket, Kerberos, smart cards, cookies (Entra ID, MFA), health
 //! checks (NAP), UDP. A gateway that needs one of them is refused by name.
 //!
-//! Not verified with a real gateway.
+//! Tried with one real gateway, Windows Server 2022 (tests/real_gateway.rs).
 
 pub mod http;
 pub mod packet;
@@ -51,7 +51,7 @@ const STEP_TIMEOUT: Duration = Duration::from_secs(30);
 const CHANNEL_TIMEOUT: Duration = Duration::from_secs(60);
 /// Reading the gateway's message.
 pub const CONSENT_TIMEOUT: Duration = Duration::from_secs(300);
-/// What all of this may take, the password included, beyond a direct connection.
+/// What all of this may take, the password included.
 pub const TOTAL_TIMEOUT: Duration = Duration::from_secs(300 + 120 + 180);
 
 /// What the gateway is told this computer is called.
@@ -307,12 +307,7 @@ pub async fn connect(
     if answer.status != 0 {
         return Err(refused(answer.status));
     }
-    if answer.wants_health {
-        return Err(fail(
-            FailKind::GatewayUnsupported,
-            "the gateway wants a health report of this computer (NAP)",
-        ));
-    }
+    let has_idle_limit = answer.has_idle_limit();
     if let Some(text) = answer.consent.filter(|t| !t.trim().is_empty())
         && !consent(text, rx, out).await?
     {
@@ -337,7 +332,7 @@ pub async fn connect(
     let limits = GatewayLimits {
         no_clipboard,
         no_folders,
-        idle_minutes: answer.idle,
+        idle_minutes: if has_idle_limit { answer.idle } else { 0 },
     };
     let _ = out.event(&Event::GatewayLimits(limits));
     let _ = out.flush();
@@ -453,6 +448,13 @@ async fn sign_in(
             // While the user typed, the gateway closed the connection it had answered on. Once more, on a new one with
             // exactly the same certificate; nothing of the password was sent yet.
             Err(ReadError::Io(_)) if !again => conn.reuse = false,
+            // Twice, on a fresh connection and at the first token: how Windows Server 2022 says that NTLM is denied there.
+            Err(ReadError::Io(e)) if e.kind() == io::ErrorKind::UnexpectedEof => {
+                return Err(fail(
+                    FailKind::GatewayUnsupported,
+                    "the gateway closes the connection as soon as NTLM is offered; NTLM is probably switched off there",
+                ));
+            }
             Err(e) => return Err(read_fail(e)),
         }
     };
@@ -477,7 +479,15 @@ async fn sign_in(
         conn.ask(&identity.request(method, Some((scheme, &answer)))),
     )
     .await?
-    .map_err(read_fail)?;
+    .map_err(|e| match e {
+        // Windows Server 2022 does this for a right password with another channel binding, instead of a 401.
+        ReadError::Io(_) => fail(
+            FailKind::Protocol,
+            "the gateway closed the connection on the sign-in instead of answering. A Windows gateway does this when \
+             something in front of it (a proxy that opens TLS) shows another certificate than the gateway's own",
+        ),
+        e => read_fail(e),
+    })?;
     match last.status {
         101 if identity.accepted(&last) => Ok(true),
         401 => Err(fail(
@@ -656,7 +666,7 @@ impl SignIn {
 /// RFC 5929 `tls-server-end-point`: the certificate's hash with its own signature's hash function, SHA-256 instead of MD5
 /// and SHA-1 (and for signatures that have none).
 fn channel_binding(cert: &[u8]) -> Vec<u8> {
-    use aws_lc_rs::digest::{SHA256, SHA384, SHA512, digest};
+    use aws_lc_rs::digest::{SHA224, SHA256, SHA384, SHA512, digest};
     let oid = x509_parser::parse_x509_certificate(cert)
         .ok()
         .and_then(|(_, c)| {
@@ -668,6 +678,7 @@ fn channel_binding(cert: &[u8]) -> Vec<u8> {
         });
     let function = match oid.as_deref() {
         // The hash itself (PSS), with RSA, with ECDSA.
+        Some("2.16.840.1.101.3.4.2.4" | "1.2.840.113549.1.1.14" | "1.2.840.10045.4.3.1") => &SHA224,
         Some("2.16.840.1.101.3.4.2.2" | "1.2.840.113549.1.1.12" | "1.2.840.10045.4.3.3") => &SHA384,
         Some("2.16.840.1.101.3.4.2.3" | "1.2.840.113549.1.1.13" | "1.2.840.10045.4.3.4") => &SHA512,
         _ => &SHA256,

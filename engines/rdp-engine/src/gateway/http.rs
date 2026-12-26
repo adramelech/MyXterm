@@ -12,6 +12,9 @@ const MAX_HEADERS: usize = 64;
 /// Bytes of an error page that are skipped to keep the connection; with more it is dialled again.
 const MAX_BODY: usize = 64 << 10;
 
+/// Longest name of a sign-in method that is shown.
+const MAX_SCHEME: usize = 32;
+
 /// The path of the HTTP transport (MS-TSGU 2.2.3.1.1).
 const PATH: &str = "/remoteDesktopGateway/";
 
@@ -155,7 +158,8 @@ impl Response {
             .filter_map(|p| p.split_whitespace().next())
             // Not a parameter such as `realm="x"` after a comma.
             .filter(|s| s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'))
-            .map(str::to_string)
+            // Only ASCII is left. It goes into a card's text.
+            .map(|s| s[..s.len().min(MAX_SCHEME)].to_string())
             .take(8)
             .collect()
     }
@@ -333,7 +337,7 @@ async fn skip_body(
             Ok(true)
         }
         Body::Chunked => {
-            let mut skipped = 0;
+            let mut left = MAX_BODY;
             loop {
                 let size = chunk_line(io, rest).await?;
                 let size = size.split(';').next().unwrap_or_default().trim();
@@ -351,9 +355,9 @@ async fn skip_body(
                     }
                     return Err(BAD_LENGTH.into());
                 }
-                skipped += size;
-                if skipped > MAX_BODY {
-                    return Ok(false);
+                match left.checked_sub(size) {
+                    Some(n) => left = n,
+                    None => return Ok(false),
                 }
                 while rest.len() < size + 2 {
                     more(io, rest).await?;

@@ -789,6 +789,28 @@ fn the_sign_in_is_bound_to_the_gateways_certificate() {
     assert!(!signed_in);
 }
 
+/// Windows Server 2022 answers a sign-in with another channel binding by closing the connection. That isn't the password's
+/// fault, and the card doesn't say so.
+#[test]
+fn a_sign_in_that_is_not_answered_is_no_wrong_password() {
+    let (ran, _) = run(NORMAL, |l, c| {
+        let mut s = Srv::accept(&l, &c);
+        s.request().unwrap();
+        s.unauthorised(&["NTLM"]);
+        let mut ntlm = Ntlm::new();
+        let id = AuthIdentity {
+            username: Username::new(USER, None).unwrap(),
+            password: PASSWORD.to_string().into(),
+        };
+        let hello = s.request().unwrap();
+        let (_, challenge) = accept(&mut ntlm, &id, &authorization(&hello)).unwrap();
+        s.unauthorised(&[&format!("NTLM {}", b64(&challenge))]);
+        s.request().unwrap();
+    });
+    assert_eq!(ran.asked(), 1);
+    ran.failed(FailKind::Protocol, "another certificate");
+}
+
 #[test]
 fn cancelling_the_password_ends_quietly() {
     let how = With {
@@ -884,10 +906,11 @@ fn a_gateway_that_closes_at_any_step() {
         });
         let (kind, phase, text) = ran.result.unwrap_err();
         assert_eq!(phase, FailPhase::Gateway, "{step}");
-        assert!(
-            matches!(kind, FailKind::Network | FailKind::Tls),
-            "{step}: {kind:?} {text}"
-        );
+        let expected = match step {
+            2 => kind == FailKind::GatewayUnsupported && text.contains("NTLM"),
+            _ => matches!(kind, FailKind::Network | FailKind::Tls),
+        };
+        assert!(expected, "{step}: {kind:?} {text}");
     }
 }
 
@@ -989,17 +1012,68 @@ fn a_gateways_message_is_shown_and_has_to_be_accepted() {
             assert_eq!(ran.result, Ok(None));
         }
     }
-    // An empty message is no message; a wish for a health report ends it.
-    let (ran, _) = run(NORMAL, |l, c| {
+}
+
+/// The fields of a health check are skipped, in both published lengths, and the message behind them is still shown. A gateway
+/// that insists says so in its next answer (see `refusals_name_the_policy_that_made_them`).
+#[test]
+fn a_health_check_is_skipped() {
+    let answer = |nonce: usize, message: Option<&str>| {
+        let mut v = TUNNEL_OK[8..].to_vec();
+        v[6] = if message.is_some() { 0x17 } else { 0x7 };
+        v.extend(vec![7; nonce]);
+        // The certificate, as a text of 6 bytes.
+        v.extend([6, 0, b'M', 0, b'I', 0, 0, 0]);
+        if let Some(m) = message {
+            v.extend((m.len() as u16 * 2).to_le_bytes());
+            v.extend(m.encode_utf16().flat_map(u16::to_le_bytes));
+        }
+        v
+    };
+    for nonce in [16, 20] {
+        let r = packet::tunnel_response(&answer(nonce, Some("Be kind."))).unwrap();
+        assert_eq!((r.status, r.capabilities), (0, 0x3F));
+        assert_eq!(r.consent.as_deref(), Some("Be kind."), "{nonce}");
+        let r = packet::tunnel_response(&answer(nonce, None)).unwrap();
+        assert_eq!(r.consent, None);
+    }
+    // Cut anywhere: refused as long as there is a message to be read, never a panic.
+    let whole = answer(20, Some("Be kind."));
+    for n in 0..whole.len() {
+        let _ = packet::tunnel_response(&whole[..n]);
+    }
+    assert!(packet::tunnel_response(&whole[..30]).is_err());
+
+    let mut packet = vec![5, 0, 0, 0, 0, 0, 0, 0];
+    packet.extend(answer(20, None));
+    packet[4] = packet.len() as u8;
+    let (ran, _) = run(NORMAL, move |l, c| {
         let mut s = Srv::accept(&l, &c);
         assert!(s.sign_in());
         s.answer(HANDSHAKE_REQUEST, HANDSHAKE_OK);
-        let mut soh = TUNNEL_OK.to_vec();
-        soh[14] = 0x7;
-        s.answer(TUNNEL_CREATE, &soh);
-        assert_eq!(s.packet(), None);
+        s.answer(TUNNEL_CREATE, &packet);
+        s.answer(TUNNEL_AUTH, AUTH_OK);
+        s.answer(&channel_create(), CHANNEL_OK);
     });
-    ran.failed(FailKind::GatewayUnsupported, "health");
+    assert!(ran.result.unwrap().is_some());
+}
+
+/// An idle limit from a gateway that doesn't say it has any counts for nothing.
+#[test]
+fn an_idle_limit_needs_the_gateways_capability() {
+    for (capabilities, want) in [(0x3D, 0), (0x02, 30)] {
+        let (ran, _) = run(NORMAL, move |l, c| {
+            let mut s = Srv::accept(&l, &c);
+            assert!(s.sign_in());
+            s.answer(HANDSHAKE_REQUEST, HANDSHAKE_OK);
+            let mut tunnel = TUNNEL_OK.to_vec();
+            tunnel[22] = capabilities;
+            s.answer(TUNNEL_CREATE, &tunnel);
+            s.answer(TUNNEL_AUTH, &auth_ok(0, 30));
+            s.answer(&channel_create(), CHANNEL_OK);
+        });
+        assert_eq!(ran.result.unwrap().unwrap().idle_minutes, want);
+    }
 }
 
 /// The limits reach the app; `connect` in main.rs takes the channels out (see the whole way below).
@@ -1151,7 +1225,11 @@ fn whole_way(protocol: u32, redirection: u32) -> (Fail, Vec<Event>, Vec<u8>, Vec
             Default::default(),
         )),
     };
-    let r = runtime().block_on(crate::connect(&req, &mut rx, &mut out, &phase, devices));
+    let r = runtime().block_on(async {
+        let reached = crate::reach(&req, &mut rx, &mut out, &phase).await?;
+        let reached = reached.expect("the gateway lets the user through");
+        crate::connect(&req, reached, &mut rx, &mut out, &phase, devices).await
+    });
     let (asked, first, seen) = server.join().unwrap();
     let f = r
         .map(|_| ())

@@ -258,23 +258,23 @@ async fn run(
     }
     // Where the connection is, for a timeout's card.
     let phase = Cell::new(FailPhase::Connect);
-    let gateway_time = match req.gateway {
-        Some(_) => gateway::TOTAL_TIMEOUT,
-        None => Duration::ZERO,
+    let devices = Devices {
+        sound,
+        folders: (!req.folders.is_empty()).then(|| folders::Shared::new(&req.folders, off)),
     };
-    let result = tokio::time::timeout(
-        HANDSHAKE_TIMEOUT + CONNECT_TIMEOUT + PASSWORD_TIMEOUT + gateway_time,
-        connect(
-            &req,
-            &mut rx,
-            out,
-            &phase,
-            Devices {
-                sound,
-                folders: (!req.folders.is_empty()).then(|| folders::Shared::new(&req.folders, off)),
-            },
-        ),
-    )
+    let result = async {
+        // The gateway has its own time: a computer that says nothing behind it ends as soon as one without it.
+        let reached = match reach(&req, &mut rx, out, &phase).await {
+            Ok(Some(r)) => r,
+            Ok(None) => return Ok(Ok(None)),
+            Err(f) => return Ok(Err(f)),
+        };
+        tokio::time::timeout(
+            HANDSHAKE_TIMEOUT + PASSWORD_TIMEOUT,
+            connect(&req, reached, &mut rx, out, &phase, devices),
+        )
+        .await
+    }
     .await;
     match result {
         Ok(Ok(Some(session))) => {
@@ -303,14 +303,16 @@ fn validate(r: &ConnectRequest) -> Result<(), &'static str> {
     if r.address_host.starts_with('-') || r.address_host.chars().any(|c| c.is_control()) {
         return Err("invalid address");
     }
-    if let Some(g) = &r.gateway
-        && (!gateway::valid_host(&g.host)
-            || !gateway::valid_host(&r.server_name)
-            || g.port == 0
-            || g.target_port == 0
-            || g.username.is_empty())
-    {
-        return Err("invalid gateway address");
+    if let Some(g) = &r.gateway {
+        if !gateway::valid_host(&r.server_name) || g.target_port == 0 {
+            return Err(
+                "the computer's name can't be given to a gateway: only ASCII letters, digits, dots, hyphens and \
+                 underscores, at most 255",
+            );
+        }
+        if !gateway::valid_host(&g.host) || g.port == 0 || g.username.is_empty() {
+            return Err("invalid gateway address");
+        }
     }
     Ok(())
 }
@@ -360,6 +362,13 @@ struct Session {
     leg: Leg,
     /// The password-free connector configuration (a handover's connection starts from it).
     config: ironrdp_connector::Config,
+}
+
+impl Session {
+    /// Ends the session: everything it held is gone when this returns, but a gateway's tunnel (see [`tunnel_of`]).
+    fn into_line(self) -> Option<Line> {
+        tunnel_of(self.framed)
+    }
 }
 
 /// One connection's identity, kept for a server handover.
@@ -548,15 +557,21 @@ fn check_confirm(pdu: &[u8], policy: NlaPolicy) -> Result<Path, Fail> {
     }
 }
 
-/// The full connection sequence. `Ok(None)` = ended with a certificate card (already sent). `phase` follows the
-/// connection, for the card of a timeout.
-async fn connect(
+/// A line to the computer that nothing was said on yet.
+struct Reached {
+    line: Line,
+    client_addr: std::net::SocketAddr,
+    peer: Peer,
+    limits: myxterm_rdp::proto::GatewayLimits,
+}
+
+/// The way to the computer: its own address, or a gateway and its channel. `Ok(None)` as for [`connect`].
+async fn reach(
     req: &ConnectRequest,
     rx: &mut mpsc::Receiver<Command>,
     out: &mut Out,
     phase: &Cell<FailPhase>,
-    devices: Devices,
-) -> Result<Option<Session>, Fail> {
+) -> Result<Option<Reached>, Fail> {
     let _ = out.event(&Event::Stage(Stage::Connecting));
     let _ = out.flush();
     let net = |e: String| (FailKind::Network, FailPhase::Connect, e);
@@ -579,7 +594,14 @@ async fn connect(
         ),
         Some(g) => {
             phase.set(FailPhase::Gateway);
-            let Some((line, limits)) = gateway::connect(req, g, tcp, rx, out).await? else {
+            let through = gateway::connect(req, g, tcp, rx, out);
+            let Some((line, limits)) = tokio::time::timeout(gateway::TOTAL_TIMEOUT, through)
+                .await
+                .map_err(|_| {
+                    let text = "timed out at the gateway".to_string();
+                    (FailKind::Network, FailPhase::Gateway, text)
+                })??
+            else {
                 return Ok(None);
             };
             let peer = Peer::Gateway {
@@ -589,6 +611,30 @@ async fn connect(
             (line, peer, limits)
         }
     };
+    Ok(Some(Reached {
+        line,
+        client_addr,
+        peer,
+        limits,
+    }))
+}
+
+/// The full connection sequence. `Ok(None)` = ended with a certificate card (already sent). `phase` follows the
+/// connection, for the card of a timeout.
+async fn connect(
+    req: &ConnectRequest,
+    reached: Reached,
+    rx: &mut mpsc::Receiver<Command>,
+    out: &mut Out,
+    phase: &Cell<FailPhase>,
+    devices: Devices,
+) -> Result<Option<Session>, Fail> {
+    let Reached {
+        line,
+        client_addr,
+        peer,
+        limits,
+    } = reached;
     // The gateway's limits hold before the computer hears of a clipboard or a folder.
     let mut devices = devices;
     if limits.no_folders {
@@ -1872,9 +1918,7 @@ async fn handover(
     let leg = s.leg.clone();
     let config = s.config.clone();
     // The old connection ends before the new one starts (the server hands the socket over).
-    let Session { framed, tcp, .. } = s;
-    drop(tcp);
-    let mut line = tunnel_of(framed);
+    let mut line = s.into_line();
     // Input queued for the old desktop is dropped; a Disconnect ends everything.
     if let Drain::Gone = drain_early(rx) {
         return None;

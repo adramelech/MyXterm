@@ -173,9 +173,42 @@ pub fn handshake_response(body: &[u8]) -> Result<u32, Bad> {
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct TunnelResponse {
     pub status: u32,
-    /// The gateway wants a statement of health (NAP), which was not offered.
-    pub wants_health: bool,
+    /// What the gateway can do; 0 when it doesn't say.
+    pub capabilities: u32,
     pub consent: Option<String>,
+}
+
+impl TunnelResponse {
+    /// MS-TSGU 3.3.5: the idle limit counts only for a gateway that says it has one.
+    pub fn has_idle_limit(&self) -> bool {
+        self.capabilities & CAP_IDLE_TIMEOUT != 0
+    }
+}
+
+/// The nonce of a health check. Microsoft's page gives it 16 bytes, FreeRDP skips 20.
+const NONCES: [usize; 2] = [16, 20];
+
+/// The message behind the health check's nonce and certificate, which are skipped: no health report was offered, and a
+/// gateway that insists on one says so in its next answer. Of the two layouts, the one that fits the packet exactly.
+fn behind_health(rest: &[u8], consent: bool) -> Result<Option<String>, Bad> {
+    let read = |nonce: usize| {
+        let mut f = Fields::new(rest);
+        f.take(nonce)?;
+        let n = usize::from(f.u16()?);
+        f.take(n)?;
+        let text = consent.then(|| f.unicode()).transpose()?;
+        Ok((text, f.0.is_empty()))
+    };
+    let mut first = Err(Bad("a packet is shorter than its fields"));
+    for nonce in NONCES {
+        match read(nonce) {
+            Ok((text, true)) => return Ok(text),
+            r if first.is_err() => first = r.map(|(text, _)| text),
+            _ => {}
+        }
+    }
+    // Without a message nothing behind the flag is of use, whatever its layout.
+    if consent { first } else { Ok(None) }
 }
 
 pub fn tunnel_response(body: &[u8]) -> Result<TunnelResponse, Bad> {
@@ -195,14 +228,12 @@ pub fn tunnel_response(body: &[u8]) -> Result<TunnelResponse, Bad> {
         f.u32()?;
     }
     if present & 0x2 != 0 {
-        f.u32()?;
+        out.capabilities = f.u32()?;
     }
+    let consent = present & 0x10 != 0;
     if present & 0x4 != 0 {
-        // The connection ends here, so the nonce and the certificate behind it are not read.
-        out.wants_health = true;
-        return Ok(out);
-    }
-    if present & 0x10 != 0 {
+        out.consent = behind_health(f.0, consent)?;
+    } else if consent {
         out.consent = Some(f.unicode()?);
     }
     Ok(out)
