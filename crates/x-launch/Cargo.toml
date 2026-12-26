@@ -17,13 +17,13 @@ required-features = ["lab"]
 
 [dependencies]
 myxterm-x-server = { path = "../x-server" }
+myxterm-package-identity = { path = "../package-identity" }
 getrandom = "0.4"
 sha2 = "0.11"
 tokio = { version = "1.47", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
 
 # The reviewed unsafe surface is src/win.rs. The windows-sys version already in the graph.
 [target.'cfg(windows)'.dependencies]
-myxterm-package-identity = { path = "../package-identity" }
 myxterm-spawn-lock = { path = "../spawn-lock" }
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
@@ -32,6 +32,7 @@ windows-sys = { version = "0.61", features = [
     "Win32_Security_Authorization",
     "Win32_Security_Isolation",
     "Win32_Storage_FileSystem",
+    "Win32_Storage_Packaging_Appx",
     "Win32_System_JobObjects",
     "Win32_System_Pipes",
     "Win32_System_Registry",
