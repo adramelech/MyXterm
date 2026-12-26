@@ -1,0 +1,59 @@
+# File server for switches and other devices (TFTP, HTTP)
+
+Network tools > **File server** hands out one folder to the devices in your network, for firmware images and configuration
+files. It is off until you press **Start**, and nothing of it is saved: after a restart of MyXterm nothing listens.
+
+1. **Folder**: choose a folder that has only the files for your devices. A whole disk, a home folder and folders with settings
+   or programs are refused.
+2. **Address**: "This computer only" at first. Choose the address the device can reach; a warning says that everybody who
+   reaches it can read the folder. TFTP and HTTP have no sign-in and no encryption.
+3. **Servers**: TFTP (port 69), HTTP (port 8080), or both.
+4. Press **Start**. The page shows the address to type on the device, for example on a Cisco switch:
+
+       copy tftp://192.0.2.17/c2960.bin flash:
+       copy http://192.0.2.17:8080/c2960.bin flash:
+
+   Below it, every transfer is listed with the device's address, how far it is, and why one was refused.
+
+It stops with **Stop**, when the chosen time is over (an hour at first), when you close the Network tools tab, and with MyXterm.
+It also stops when this computer loses the chosen address or was asleep: it may be in another network then.
+While it listens, the status bar of every window says **SERVING**; a click on it leads to the page. Closing the tab in the
+middle of a transfer asks first.
+
+## Receiving files
+
+**Devices may also send files here (TFTP)** is off at first. With it a switch can save its configuration to the folder:
+`copy running-config tftp://192.0.2.17/sw-31.cfg`. A file that exists is replaced only with **They may replace files that are
+there**. One file can have 4 GB, and until you press Stop at most 1,000 files and 16 GB are taken. Over HTTP nothing can be sent.
+
+A file gets its name only when it is complete, and an upload that breaks off is deleted. Only if MyXterm itself is killed in the
+middle of one, a file `.myxterm-upload-...` stays in the folder; you can delete it.
+
+## Who may ask
+
+Empty means private addresses and the network of the chosen address; requests from the internet get no answer. You can write
+your own list, such as `192.0.2.31, 198.51.100.0/24`.
+
+Never handed out: anything outside the folder, links (symbolic links and junctions), and names that start with a dot. Names with a
+`~` before a digit, such as `backup~1.cfg`, are left out too: Windows gives hidden files such second names. HTTP shows a list of a folder with at most 5,000 names.
+
+## When it doesn't work
+
+- **"The system keeps port 69 for administrators"**, on Linux: MyXterm doesn't ask for more rights. Use port 6969 if the
+  device can be told a port. If it can't, start TFTP on 6969 and let an administrator pass port 69 on to it, for the one address
+  you chose (until the next restart of the computer):
+
+      sudo iptables -t nat -A PREROUTING -p udp -d 192.0.2.17 --dport 69 -j DNAT --to 192.0.2.17:6969
+
+  The same line with `-D` instead of `-A` takes it back. Don't lower `net.ipv4.ip_unprivileged_port_start` for this: it lets every
+  program of every user open all ports from there on, such as 80 and 443.
+- **Port 69 on macOS**: macOS gives this port to a user only for all addresses at once, so other tools show it as open on all of
+  them. MyXterm drops what wasn't sent to the address you chose. Windows gives it for one address.
+- **"Port 69 is in use by another program"**: another TFTP server runs. Network tools > Local ports shows which.
+- **The device asks and "stopped answering"**: a firewall, or a router that translates addresses (NAT), is between the two.
+  TFTP answers from a new port, which these often drop. HTTP goes through.
+- **macOS didn't let the answer out**: allow MyXterm in System Settings > Privacy & Security > Local Network.
+- **Windows** asks once whether MyXterm may take connections from the network. Without that nothing arrives.
+
+Tried with tftp-hpa, BusyBox, curl, wget and the tftp command of macOS. Not yet tried with a real switch, and not by hand on
+Windows.

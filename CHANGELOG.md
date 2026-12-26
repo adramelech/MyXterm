@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **File server for switches and other devices (SRV-001)**: Network tools > File server hands out one folder by TFTP and HTTP, for firmware and configuration files. Off until you press Start, on this computer only until you choose another address, read-only unless you allow uploads, and it ends after an hour, with its tab or when you stop it. SERVING in the status bar says while it listens. Every transfer is listed with the device's address. See `docs/user/FILE_SERVER.md`. Not yet tried with a real switch.
 - **Focus events (TERM-114)**: vim, tmux and other programs that ask for it are told when their terminal gets or loses the keyboard, so vim reloads a changed file when you come back to it.
 - **“Open in MyXterm” for a folder (APP-109)**: on Windows, *Open folders in MyXterm…* in the command box adds it to Explorer's right-click menu of folders and drives, and takes it away again. On every system `myxterm --folder <path>` opens a local terminal there.
 - **Import from Remote Desktop Connection Manager (SESS-120)**: Hosts > Import > *Other programs…* takes an `.rdg` file. Groups become folders; port, user and domain set on a group reach its servers. Saved passwords are only counted.

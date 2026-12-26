@@ -48,7 +48,31 @@ const PICTURES: &[(&str, Prepare)] = &[
             v.update(cx, |v, cx| v.show_ports_for_test(cx));
         }
     }),
-    ("keys", |ws, w, cx| ws.open_keys(w, cx)),
+    ("file-server", |ws, w, cx| {
+        ws.open_nettools(w, cx);
+        if let Some(v) = ws.nettools_page() {
+            v.update(cx, |v, cx| {
+                v.show_servers(w, cx);
+                v.serve_for_test()
+                    .update(cx, |v, cx| v.show_for_test(false, cx));
+            });
+        }
+    }),
+    ("file-server-on", |ws, _, cx| {
+        if let Some(v) = ws.nettools_page() {
+            let v = v.read(cx).serve_for_test();
+            v.update(cx, |v, cx| v.show_for_test(true, cx));
+        }
+    }),
+    ("keys", |ws, w, cx| {
+        // The mark of the file server's picture goes.
+        if let Some(v) = ws.nettools_page() {
+            let v = v.read(cx).serve_for_test();
+            let end = myxterm_net_servers::Event::Ended(myxterm_net_servers::End::Stopped);
+            v.update(cx, |v, cx| v.handle(end, cx));
+        }
+        ws.open_keys(w, cx)
+    }),
     ("run-on", |ws, w, cx| ws.open_run_on(w, cx)),
     ("commander", |ws, w, cx| ws.open_commander(w, cx)),
     ("terminal", |ws, w, cx| {

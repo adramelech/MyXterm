@@ -4178,6 +4178,7 @@ dependencies = [
  "myxterm-mcp",
  "myxterm-moba-secrets",
  "myxterm-monitor",
+ "myxterm-net-servers",
  "myxterm-nettools",
  "myxterm-open-running",
  "myxterm-output-watch",
@@ -4424,10 +4425,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-net-servers"
+version = "0.1.0"
+dependencies = [
+ "httparse",
+ "myxterm-rdp",
+ "myxterm-rdp-folders",
+ "nix 0.31.4",
+ "socket2",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "myxterm-nettools"
 version = "0.1.0"
 dependencies = [
  "myxterm-spawn-lock",
+ "sysinfo 0.40.4",
  "tokio",
 ]
 

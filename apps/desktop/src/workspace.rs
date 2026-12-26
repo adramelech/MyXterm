@@ -9,7 +9,7 @@ use crate::file_conn::FileConn;
 use crate::files_panel::{FilesEvent, FilesPanel};
 use crate::keys_view::KeysView;
 use crate::multi_input::{self, Broadcast, Guard, Member, Why};
-use crate::nettools_view::NettoolsView;
+use crate::nettools_view::{NettoolsEvent, NettoolsView};
 use crate::run_on_view::RunOnView;
 use crate::session_editor::{EditorEvent, SessionEditor};
 use crate::splits::Splits;
@@ -78,6 +78,9 @@ mod picture_tests;
 mod reach_view;
 #[path = "removed_page.rs"]
 mod removed_page;
+#[cfg(test)]
+#[path = "serving_ui_tests.rs"]
+mod serving_ui_tests;
 #[path = "settings_nav.rs"]
 mod settings_nav;
 #[path = "settings_page.rs"]
@@ -5513,6 +5516,8 @@ impl Workspace {
             }
             // A run in progress asks once before closing; closing then behaves as Cancel (AUTO-002 B8).
             Some(Tab::RunOn(v)) => (usize::from(v.read(cx).is_running()), false),
+            // A device in the middle of its firmware (SRV-001).
+            Some(Tab::NetTools(v)) => (usize::from(v.read(cx).handing_out(cx) > 0), false),
             _ => (0, false),
         }
     }
@@ -5527,7 +5532,11 @@ impl Workspace {
             return tabs.iter().any(|&i| {
                 let (live, prod) = self.live_panes(i, cx);
                 live > 0
-                    && (prod || matches!(self.tabs.get(i), Some(Tab::RunOn(_) | Tab::Commander(_))))
+                    && (prod
+                        || matches!(
+                            self.tabs.get(i),
+                            Some(Tab::RunOn(_) | Tab::Commander(_) | Tab::NetTools(_))
+                        ))
             });
         }
         let mut shells = Vec::new();
@@ -5911,8 +5920,36 @@ impl Workspace {
             return;
         }
         let view = cx.new(|cx| NettoolsView::new(host, cx));
+        let sub = self.hub_subscribe(&view, cx, |_, _, ev: &NettoolsEvent, _, cx| match ev {
+            // The mark in the status bar.
+            NettoolsEvent::Serving => cx.notify(),
+        });
+        self._subs.push(sub);
         let i = self.push_tab(MAIN_STRIP, Tab::NetTools(view));
         self.activate(i, window, cx);
+    }
+
+    fn nettools_page(&self) -> Option<Entity<NettoolsView>> {
+        self.tabs.iter().find_map(|t| match t {
+            Tab::NetTools(v) => Some(v.clone()),
+            _ => None,
+        })
+    }
+
+    /// Where Network tools hands out files at the moment (SRV-001).
+    pub(crate) fn serving(&self, cx: &App) -> Option<String> {
+        self.nettools_page()?.read(cx).serving(cx)
+    }
+
+    /// From the mark to the page that can stop it, which is in the main window.
+    fn show_servers(&mut self, cx: &mut Context<Self>) {
+        self.in_main(cx, |ws, window, cx| {
+            let Some(page) = ws.nettools_page() else {
+                return;
+            };
+            ws.open_nettools(window, cx);
+            page.update(cx, |v, cx| v.show_servers(window, cx));
+        });
     }
 
     /// SSH keys, agent and known hosts (SSH-014): one tab. Opening it reads ~/.ssh and known_hosts off the UI thread and
@@ -7510,6 +7547,23 @@ impl Workspace {
                         .tooltip(crate::files_panel::tip(crate::offline::plate_tip(), &[]))
                         // l10n: not-ui plates stay English in every language
                         .child(plate("OFFLINE".into(), color::LOCAL, false)),
+                )
+            })
+            // SRV-001: whoever looks at any window sees that this computer hands out files, and where.
+            .when_some(self.serving(cx), |d, at| {
+                d.child(
+                    div()
+                        .id("serving-plate")
+                        .debug_selector(|| "serving-plate".into())
+                        .flex_none()
+                        .cursor_pointer()
+                        .tooltip(crate::files_panel::tip(
+                            tr!("This computer hands out files to the network: {address}. Click for the page that stops it.", address = at),
+                            &[],
+                        ))
+                        .on_click(cx.listener(|ws, _, _, cx| ws.show_servers(cx)))
+                        // l10n: not-ui plates stay English in every language
+                        .child(plate("SERVING".into(), color::WARN, false)),
                 )
             })
             // APP-101: portable mode is always visible; hover says where the data is. Never takes focus.
@@ -10615,6 +10669,12 @@ impl Workspace {
         let mut w = crate::close_sheet::Sharing::default();
         let mut seen: Vec<gpui::EntityId> = Vec::new();
         for (i, tab) in self.tabs.iter().enumerate() {
+            if let Tab::NetTools(v) = tab
+                && self.pending_pane.is_none()
+                && tabs.contains(&i)
+            {
+                w.transfers += v.read(cx).handing_out(cx);
+            }
             let Tab::Terminal(t) = tab else { continue };
             let closing = |p: &&Pane| match &self.pending_pane {
                 Some(v) => &p.view == v,
@@ -10676,6 +10736,7 @@ impl Workspace {
             w.transfers += c.transfers.active.len();
             w.operations += c.ops_in_flight();
         }
+        w.transfers += (self.nettools_page()).map_or(0, |v| v.read(cx).handing_out(cx));
         // MCP-001 step 3e: quitting cancels every agent request still open; the guard says so.
         #[cfg(feature = "agents")]
         if let Some(h) = self.agents.host.as_ref() {
