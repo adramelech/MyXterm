@@ -83,6 +83,42 @@ pub fn wrong_credentials(detail: &str) -> bool {
     WRONG_CREDENTIALS.iter().any(|code| d.contains(code))
 }
 
+/// What an unsupported gateway needs, told by the helper's own sentence, and what to do. The sentence itself stays under
+/// Details.
+fn gateway_needs(detail: &str) -> (&'static str, &'static str) {
+    let has = |words: &[&str]| words.iter().any(|w| detail.contains(w));
+    if has(&["answers without WebSocket"]) {
+        (
+            "the gateway offers only an older kind of connection, which MyXterm can't use",
+            "MyXterm connects through WebSocket. Ask the gateway's administrator whether it can be switched on, or \
+             open it in the system client.",
+        )
+    } else if has(&["with WebSocket at this address"]) {
+        (
+            "there is no gateway at this address that MyXterm can use",
+            "Check the gateway's address and port. An older gateway without WebSocket answers like this too: that one \
+             opens in the system client.",
+        )
+    } else if has(&["NTLM", "Kerberos"]) {
+        (
+            "the gateway takes no NTLM sign-in, probably only Kerberos",
+            "MyXterm signs in to a gateway with a user name and a password (NTLM). Ask the gateway's administrator \
+             whether NTLM can be allowed, or open it in the system client.",
+        )
+    } else if has(&["Entra ID", "cookie"]) {
+        (
+            "the gateway wants a sign-in in the browser, with a smart card or with a second factor",
+            "MyXterm can't do that. Open it in the system client.",
+        )
+    } else {
+        (
+            "the gateway needs something MyXterm can't do (named under Details)",
+            "MyXterm signs in with a user name and a password (NTLM) over WebSocket only. Open it in the system \
+             client.",
+        )
+    }
+}
+
 /// The card for a typed failure from the helper.
 pub fn failure_card(
     kind: FailKind,
@@ -110,12 +146,10 @@ pub fn failure_card(
             "MyXterm and the gateway couldn't agree on the connection (named under Details)".into(),
             "Check that the address is a Remote Desktop Gateway's, or open it in the system client.".into(),
         ),
-        FailKind::GatewayUnsupported => (
-            "the gateway needs something MyXterm can't do (named under Details)".into(),
-            "MyXterm signs in with a user name and a password (NTLM) over WebSocket only: gateways that need \
-             Kerberos, a smart card, Microsoft Entra ID or a second factor don't work. Open it in the system client."
-                .into(),
-        ),
+        FailKind::GatewayUnsupported => {
+            let (what, next) = gateway_needs(detail);
+            (what.into(), next.into())
+        }
         FailKind::GatewayDenied => (
             "the gateway's policy refused the connection (named under Details)".into(),
             "Ask the gateway's administrator whether your user may connect to this computer through it.".into(),
@@ -349,6 +383,51 @@ mod tests {
                     c.summary
                 );
             }
+        }
+    }
+
+    /// PROTO-106: the usual gateways that don't work say so in the headline. The sentences are the helper's
+    /// (engines/rdp-engine/src/gateway.rs).
+    #[test]
+    fn an_unsupported_gateway_says_what_it_needs() {
+        for (detail, want) in [
+            (
+                "the gateway answers without WebSocket; the older transports are not supported (HTTP 200)",
+                "older kind of connection",
+            ),
+            (
+                "there is no Remote Desktop Gateway with WebSocket at this address (HTTP 404)",
+                "address and port",
+            ),
+            (
+                "the gateway takes no NTLM sign-in (only Kerberos, perhaps)",
+                "only Kerberos",
+            ),
+            (
+                "the gateway closes the connection as soon as NTLM is offered; NTLM is probably switched off there",
+                "only Kerberos",
+            ),
+            (
+                "the gateway takes only these sign-ins: Kerberos",
+                "only Kerberos",
+            ),
+            (
+                "the gateway sends the browser elsewhere to sign in (Entra ID, MFA or a web portal)",
+                "in the browser",
+            ),
+            (
+                "the gateway takes only these sign-ins: Bearer",
+                "under Details",
+            ),
+        ] {
+            let c = failure_card(
+                FailKind::GatewayUnsupported,
+                FailPhase::Gateway,
+                detail,
+                PREFER,
+            );
+            assert!(c.summary.contains(want), "{detail}: {}", c.summary);
+            assert!(c.details.contains(detail));
         }
     }
 
