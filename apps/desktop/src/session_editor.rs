@@ -533,6 +533,9 @@ struct Shape {
     shares: Option<(u8, u8)>,
     /// RDP: a gateway is on, and with the computer's own user.
     gateway: (bool, bool),
+    /// RDP: how many monitors are listed to choose from (0 while the choice is another one). `None`: several monitors
+    /// don't work on this system (PROTO-105).
+    monitors: Option<u8>,
 }
 
 /// The editor's Tab order: every control of the visible form in visual order (header, type row, basic settings,
@@ -603,9 +606,12 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                     C::RequireNla.into(),
                     C::LegacyGraphics.into(),
                     C::Sound.into(),
-                    G::Sharp.into(),
-                    G::KeepAlive.into(),
                 ]);
+                if let Some(listed) = s.monitors {
+                    o.push(G::Monitors.into());
+                    o.extend((0..listed).map(|i| Stop::from(C::Screen(i))));
+                }
+                o.extend([Stop::from(G::Sharp), G::KeepAlive.into()]);
                 if let Some((listed, tick)) = s.shares {
                     for i in (0..8u8).filter(|i| listed & (1 << i) != 0) {
                         if tick & (1 << i) != 0 {
@@ -1365,9 +1371,13 @@ fn parse_num<T: std::str::FromStr>(what: &str, s: &str) -> Result<Option<T>, Str
     if s.is_empty() {
         return Ok(None);
     }
-    s.parse()
-        .map(Some)
-        .map_err(|_| tr!("{what}: `{s}` is not a number", what = what, s = s))
+    s.parse().map(Some).map_err(|_| {
+        if s.bytes().all(|b| b.is_ascii_digit()) {
+            tr!("{what}: {s} is too large", what = what, s = s)
+        } else {
+            tr!("{what}: `{s}` is not a number", what = what, s = s)
+        }
+    })
 }
 
 /// The Save and Save & connect labels. While risky PROD changes wait for their second Save, the buttons say that
@@ -3042,6 +3052,7 @@ impl SessionEditor {
             s3_server: self.s3.service == S3Service::Custom,
             shares: myxterm_rdp_folders::SUPPORTED.then(|| self.shares.shape()),
             gateway: (self.gateway.on, self.gateway.same_user),
+            monitors: self.monitors_listed(cx),
         }
     }
 
@@ -7848,6 +7859,7 @@ mod tests {
             tls_forget: false,
             shares: Some((0, 0)),
             gateway: (false, false),
+            monitors: Some(0),
             term_other: false,
             tint_own: false,
             picture_own: false,
@@ -8027,6 +8039,7 @@ mod tests {
                     c(C::RequireNla),
                     c(C::LegacyGraphics),
                     c(C::Sound),
+                    g(G::Monitors),
                     g(G::Sharp),
                     g(G::KeepAlive),
                     b(B::ShareAdd),
@@ -8343,6 +8356,8 @@ mod tests {
                             ),
                             // Only RDP reads it, and not these bits.
                             gateway: (bit(6), bit(9)),
+                            monitors: [None, Some(0), Some(2), Some(16)]
+                                [usize::from(bit(5)) + 2 * usize::from(bit(4))],
                         };
                         let o = tab_order(&s);
                         let unique: std::collections::HashSet<_> = o.iter().collect();
@@ -8439,6 +8454,7 @@ mod tests {
                 G::OpenIn,
                 G::Become,
                 G::KeepAlive,
+                G::Monitors,
                 G::Sharp,
                 G::SignIn,
                 G::Env,
@@ -8542,6 +8558,7 @@ mod tests {
             ]
             .map(Stop::Button),
         )
+        .chain((0..16).map(|i| Stop::Check(C::Screen(i))))
         .collect();
         for s in &all {
             assert!(seen.contains(s), "{s:?} is never reachable with Tab");
@@ -9612,6 +9629,21 @@ mod env_custom_ui_tests {
         cx.simulate_keystrokes("right");
         assert_eq!(saved(cx), Some(RdpMonitors::These(keys.clone())));
         cx.run_until_parked();
+        // Tab reaches the choice and each monitor listed under it.
+        let order = cx.update(|_, cx| tab_order(&ed.read(cx).shape(cx)));
+        let at = |s: Stop| order.iter().position(|o| *o == s).expect("a Tab stop");
+        let sound = at(Stop::Check(Check::Sound));
+        for (n, stop) in [
+            Stop::Group(Group::Monitors),
+            Stop::Check(Check::Screen(0)),
+            Stop::Check(Check::Screen(1)),
+            Stop::Group(Group::Sharp),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            assert_eq!(at(stop), sound + 1 + n);
+        }
         focus(&ed, Stop::Check(Check::Screen(0)), cx);
         cx.simulate_keystrokes("space");
         let keystroke = gpui::Keystroke::parse("space").expect("key");

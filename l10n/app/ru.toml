@@ -6211,6 +6211,11 @@ src = "Filter the sessions"
 tgt = "Фильтр сессий"
 draft = "machine"
 
+[msg.38aa1fd4a8c13193]
+src = "{what}: {s} is too large"
+tgt = "{what}: {s} — слишком большое число"
+draft = "machine"
+
 [msg.38b36bb4ce998733]
 ctx = "text encoding"
 src = "Arabic"

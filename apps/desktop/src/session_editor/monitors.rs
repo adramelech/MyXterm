@@ -40,6 +40,15 @@ fn label(n: usize, d: &Display) -> String {
 }
 
 impl SessionEditor {
+    /// For [`Shape`]: how many monitors can be ticked now.
+    pub(super) fn monitors_listed(&self, cx: &App) -> Option<u8> {
+        let chosen = matches!(self.monitors, Some(RdpMonitors::These(_)));
+        myxterm_displays::SUPPORTED.then(|| match chosen {
+            true => displays(cx).len().min(LISTED) as u8,
+            false => 0,
+        })
+    }
+
     fn toggle_monitor(&mut self, key: &str) {
         if let Some(RdpMonitors::These(ids)) = &mut self.monitors {
             if ids.iter().any(|i| i == key) {

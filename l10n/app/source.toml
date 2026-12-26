@@ -6091,6 +6091,11 @@ kind = "plain"
 src = "Filter the sessions"
 files = ["apps/desktop/src/keybinds.rs"]
 
+[msg.38aa1fd4a8c13193]
+kind = "plain"
+src = "{what}: {s} is too large"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.38b36bb4ce998733]
 kind = "plain"
 ctx = "text encoding"

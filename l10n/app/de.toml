@@ -6163,6 +6163,11 @@ src = "Filter the sessions"
 tgt = "Sitzungen filtern"
 draft = "machine"
 
+[msg.38aa1fd4a8c13193]
+src = "{what}: {s} is too large"
+tgt = "{what}: {s} ist zu groß"
+draft = "machine"
+
 [msg.38b36bb4ce998733]
 ctx = "text encoding"
 src = "Arabic"
