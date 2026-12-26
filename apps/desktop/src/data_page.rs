@@ -34,6 +34,7 @@ fn what(id: &str) -> &'static str {
         "trust" => tr!("Certificates and desktops you agreed to"),
         "agreements" => tr!("Your answers to security questions"),
         "agents" => tr!("AI agents you allowed, and what they may do"),
+        "sync" => tr!("What sync knows of your other computers; no passphrase and no key"),
         "backups" => tr!("Automatic backups of these files, without passwords"),
         "fonts" => tr!("Fonts you added"),
         "updates" => tr!("Update checks and downloads"),
@@ -204,6 +205,10 @@ impl HelpView {
                 tr!("The update check reads a file from GitHub or your organization's mirror. It says nothing about you; as with any download, the server sees your internet address. Help > Updates or offline mode turns it off.")
                     .to_owned()
             }),
+            text(
+                tr!("Sync, once you turn it on, puts your sessions and snippets into the folder you chose, encrypted. Whoever keeps that folder can't read them.")
+                    .to_owned(),
+            ),
             text(
                 tr!("Windows and macOS may ask a certificate's issuer whether it is still valid when you connect to a server with a certificate.")
                     .to_owned(),

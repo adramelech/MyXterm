@@ -298,8 +298,8 @@ impl Tunnels {
         self.start_with(t, via, policy)
     }
 
-    /// The tunnel's carrier became PROD while it runs: no automatic reconnect from now on (UI_SPEC §5; TUN-004 code
-    /// review S1). It stays so until the tunnel is started again.
+    /// The tunnel's carrier became PROD while it runs, or leads to another place now (SYNC-001): no automatic reconnect
+    /// from now on (UI_SPEC §5; TUN-004 code review S1). It stays so until the tunnel is started again.
     pub fn hold_reconnect(&self, id: &str) {
         if let Some(h) = self.running.get(id) {
             h.no_reconnect

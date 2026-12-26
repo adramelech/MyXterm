@@ -4577,7 +4577,7 @@ impl TerminalView {
     }
 
     /// A short note on this pane's strip.
-    fn say(&mut self, text: &str, cx: &mut Context<Self>) {
+    pub(crate) fn say(&mut self, text: &str, cx: &mut Context<Self>) {
         self.break_note = Some((text.to_string(), false).into());
         cx.notify();
     }

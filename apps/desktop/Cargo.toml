@@ -68,6 +68,8 @@ myxterm-agent-service = { path = "../../crates/agent-service", optional = true }
 myxterm-sshterm = { path = "../../crates/sshterm" }
 # Run on N hosts (AUTO-002): plan, flow, runner, audit.
 myxterm-runon = { path = "../../crates/runon" }
+# Sync of sessions through a folder (SYNC-001): merge, waiting list, files.
+myxterm-sync = { path = "../../crates/sync" }
 myxterm-sessionlog = { path = "../../crates/sessionlog" }
 myxterm-highlight = { path = "../../crates/highlight" }
 # RDP in a tab (PROTO-003): the helper-process client and the shared certificate pins. IronRDP itself is in the

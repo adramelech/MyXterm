@@ -132,6 +132,28 @@ impl TunnelStore {
         Ok(true)
     }
 
+    /// The sessions with these ids lead to another place now, and a person here decided only that: tunnels through them
+    /// don't start by themselves any more, and accept nobody but this computer until they are set up again. Returns the
+    /// ids of those tunnels; the file is written only when something changed.
+    pub fn rerouted(&mut self, sessions: &[String]) -> Result<Vec<String>, Error> {
+        let snap = self.tunnels.clone();
+        let mut out = Vec::new();
+        for t in &mut self.tunnels {
+            if !matches!(&t.via, crate::Via::Session(s) if sessions.contains(s)) {
+                continue;
+            }
+            t.autostart = false;
+            if std::mem::take(&mut t.allow_lan) {
+                t.bind_host = "127.0.0.1".into();
+            }
+            out.push(t.id.clone());
+        }
+        if self.tunnels != snap {
+            self.commit(snap)?;
+        }
+        Ok(out)
+    }
+
     /// Copies a tunnel as "<name> (copy)" right after the original, with autostart off (its port would clash).
     pub fn duplicate(&mut self, id: &str) -> Result<Option<String>, Error> {
         let snap = self.tunnels.clone();
@@ -393,6 +415,33 @@ mod tests {
             again.get(&t.id).expect("tunnel").engine,
             crate::Engine::Builtin
         );
+        let _ = std::fs::remove_dir_all(p.parent().expect("dir"));
+    }
+
+    /// SYNC-001 (code review N4).
+    #[test]
+    fn a_tunnel_through_a_rerouted_session_waits_for_a_person() {
+        let p = tmp("rerouted");
+        let mut s = TunnelStore::load(&p).expect("empty");
+        for t in sample() {
+            let mut t = t;
+            t.autostart = true;
+            s.add(t).expect("add");
+        }
+        let before = s.tunnels().to_vec();
+        let written = std::fs::read(&p).expect("file");
+        assert!(s.rerouted(&["s-9".into()]).expect("none").is_empty());
+        assert_eq!(std::fs::read(&p).expect("file"), written);
+        assert_eq!(
+            s.rerouted(&["s-1".into()]).expect("saved"),
+            [before[1].id.clone()]
+        );
+        let t = &TunnelStore::load(&p).expect("reload").tunnels()[1].clone();
+        assert!(!t.autostart && !t.allow_lan);
+        assert_eq!((t.bind_host.as_str(), t.bind_port), ("127.0.0.1", 1080));
+        assert!(t.validate().expect("can be started by hand").is_empty());
+        assert_eq!(s.tunnels()[0], before[0], "the others stay");
+        assert_eq!(s.tunnels()[2], before[2]);
         let _ = std::fs::remove_dir_all(p.parent().expect("dir"));
     }
 

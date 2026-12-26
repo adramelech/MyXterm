@@ -2003,6 +2003,61 @@ impl Store {
         Ok(n)
     }
 
+    /// Changes sessions, explicit folders and folder looks in any way with **one** write (SYNC-001). When another MyXterm
+    /// wrote the file meanwhile, its state is taken over first, so `f` sees what is on the disk. Nothing is changed when
+    /// the save is refused.
+    pub fn rewrite<T>(
+        &mut self,
+        f: impl FnOnce(&mut Vec<Entry>, &mut Vec<Vec<String>>, &mut Vec<(Vec<String>, look::Look)>) -> T,
+    ) -> Result<T, Error> {
+        self.writable()?;
+        let bytes =
+            myxterm_paths::store::read(&self.path).map_err(|e| Error::Io(self.path.clone(), e))?;
+        let now = myxterm_paths::store::Fingerprint::of(bytes.as_deref());
+        let lost = bytes.is_none() && now != self.disk;
+        if let Some(b) = bytes.filter(|_| now != self.disk) {
+            let file = parse_file(&self.path, &b)?;
+            if file.version > FILE_VERSION {
+                return Err(Error::ReadOnly(self.path.clone()));
+            }
+            self.on_disk = Some((file_state(file), now));
+            self.adopt_disk();
+        }
+        let before = (
+            self.entries.clone(),
+            self.folders.clone(),
+            self.looks.clone(),
+        );
+        let out = f(&mut self.entries, &mut self.folders, &mut self.looks);
+        for e in &mut self.entries {
+            web_host_from_url(e);
+            e.origin = Origin::Saved;
+        }
+        self.looks.retain(|(_, l)| !l.is_empty());
+        self.looks.sort_by(|a, b| a.0.cmp(&b.0));
+        (self.folders).extend(self.looks.iter().map(|(p, _)| p.clone()));
+        self.folders.retain(|p| !p.is_empty());
+        self.folders.sort();
+        self.folders.dedup();
+        // A file that is gone is written also without a change: these sessions are the only copy of it.
+        if !lost && (&self.entries, &self.folders, &self.looks) == (&before.0, &before.1, &before.2)
+        {
+            return Ok(out);
+        }
+        self.revision = next_revision();
+        if let Err(e) = self.save() {
+            (self.entries, self.folders, self.looks) = before;
+            self.adopt_disk();
+            return Err(e);
+        }
+        Ok(out)
+    }
+
+    /// The folders with a record of their own, sorted; [`Store::folders`] adds those that sessions imply.
+    pub fn explicit_folders(&self) -> &[Vec<String>] {
+        &self.folders
+    }
+
     /// Copies a session as "<name> (copy)" next to the original. Returns the new id.
     pub fn duplicate(&mut self, id: &str) -> Result<Option<String>, Error> {
         let Some(mut e) = self.get(id).cloned() else {
@@ -4072,6 +4127,47 @@ folder = "2026/december"
             (done.added, done.duplicates),
             (preview.counts.added, preview.counts.duplicates)
         );
+    }
+
+    /// SYNC-001: many changes, one write, on top of what another MyXterm saved meanwhile.
+    #[test]
+    fn rewrite_changes_everything_with_one_write() {
+        let path = tmp("rewrite");
+        let mut a = Store::load(&path).expect("load");
+        a.add(entry("one", "192.0.2.1", None, None)).expect("add");
+        let mut b = Store::load(&path).expect("load");
+        a.add(entry("two", "192.0.2.2", None, None)).expect("add");
+        let saves = myxterm_paths::store::read(&path).expect("read");
+        let look = look::Look {
+            icon: Some("cloud".into()),
+            ..Default::default()
+        };
+        let n = b
+            .rewrite(|entries, _, looks| {
+                entries[0].host = "192.0.2.9".into();
+                entries.push(Entry {
+                    id: "s-new".into(),
+                    ..entry("three", "192.0.2.3", None, None)
+                });
+                looks.push((vec!["Lab".into()], look.clone()));
+                entries.len()
+            })
+            .expect("rewrite");
+        assert_eq!(n, 3, "it saw the one added in the other window");
+        assert_ne!(saves, myxterm_paths::store::read(&path).expect("read"));
+        let c = Store::load(&path).expect("load");
+        assert_eq!(c.entries().len(), 3);
+        assert_eq!(c.entries()[0].host, "192.0.2.9");
+        assert_eq!(c.explicit_folders(), [vec!["Lab".to_owned()]]);
+        assert_eq!(c.folder_looks()[0].1, look);
+        // The file is gone: what is in memory is written, also without a change.
+        std::fs::remove_file(&path).expect("remove");
+        b.rewrite(|_, _, _| ()).expect("rewrite");
+        assert_eq!(Store::load(&path).expect("load").entries().len(), 3);
+        // Refused: nothing changes in memory either.
+        b.lock("read-only");
+        assert!(b.rewrite(|e, _, _| e.clear()).is_err());
+        assert_eq!(b.entries().len(), 3);
     }
 
     #[test]

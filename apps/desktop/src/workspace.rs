@@ -101,6 +101,10 @@ mod status_monitor;
 pub(crate) use drop_terminal::SWITCH as DROP_SWITCH;
 #[path = "strips.rs"]
 pub(crate) mod strips;
+#[path = "sync_page.rs"]
+mod sync_page;
+#[path = "sync_run.rs"]
+mod sync_run;
 #[path = "tab_history.rs"]
 mod tab_history;
 #[path = "tab_menu_view.rs"]
@@ -881,6 +885,8 @@ pub struct Workspace {
     pending_quit: bool,
     /// Settings > Backups, and the restore it prepares.
     pub(super) backups: backup_page::Backups,
+    /// Sync through a folder (SYNC-001).
+    pub(super) syncs: sync_run::SyncState,
     pub(super) reach: reach_view::Reach,
     pub(super) last: last_view::LastUse,
     pub(super) removed: removed_page::Removed,
@@ -1444,6 +1450,7 @@ impl Workspace {
             close_on_move: false,
             pending_quit: false,
             backups: backup_page::Backups::default(),
+            syncs: sync_run::SyncState::default(),
             reach: reach_view::Reach::default(),
             last: last_view::LastUse::new(),
             removed: removed_page::Removed::default(),
@@ -1742,6 +1749,7 @@ impl Workspace {
                 ws.check_all_edits(cx);
                 // Issue #327 (Fable code review 3): a wake is noticed when the window comes back too.
                 ws.auto_observe_sleep(cx);
+                ws.sync_activated(cx);
             }
         });
         ws._subs.push(sub);
@@ -1785,6 +1793,7 @@ impl Workspace {
             });
         }
         ws.backups_at_start(window, cx);
+        ws.sync_at_start(window, cx);
         // Before any local shell starts (discussion #473).
         ws.sync_tab_history(cx);
         ws.sync_suggestions(cx);
@@ -1971,6 +1980,15 @@ impl Workspace {
             self.save_settings();
             self.note_last(&entry.id, myxterm_sessions::last::Outcome::Opened, cx);
         }
+        // SYNC-001 M10, S4: a tab without a terminal says it at the bottom of the window (a terminal in its strip).
+        if matches!(
+            entry.kind,
+            Kind::Web | Kind::Rdp | Kind::Vnc | Kind::Ftp | Kind::S3
+        ) && !self.is_open(&entry.id)
+            && let Some(text) = self.sync_connecting(&entry.id, cx)
+        {
+            self.info = Some(text);
+        }
         // A web session opens in its web tab (PROTO-008): no terminal pane, no credential read, nothing copied.
         if entry.kind == Kind::Web {
             self.open_web(entry, window, cx);
@@ -1993,6 +2011,9 @@ impl Workspace {
             self.activate(i, window, cx);
             self.reconnect_if_dropped(i, pi, &entry.name, cx);
             return;
+        }
+        if !matches!(entry.kind, Kind::Rdp | Kind::Vnc) {
+            self.sync_opening(&entry.id, cx);
         }
         if !force_new
             && let Some(i) = self
@@ -3182,6 +3203,9 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Pane {
         view.update(cx, |v, cx| v.set_saved(session.is_some(), cx));
+        if let Some(text) = session.as_deref().and_then(|id| self.sync_said(id)) {
+            view.update(cx, |v, cx| v.say(&text, cx));
+        }
         let sub = self.hub_subscribe(
             &view,
             cx,
@@ -7550,6 +7574,7 @@ impl Workspace {
             .child(left)
             // Figures take what is left over themselves.
             .when(!figures, |d| d.child(div().flex_1()))
+            .children(self.sync_indicator(cx))
             .children(update)
             .children(self.notices_button(cx))
             .when(self.main_width(window, cx) >= 760.0, |d| {
@@ -10107,6 +10132,9 @@ impl Workspace {
                 }
                 e
             });
+        if let Some(id) = &id {
+            self.sync_looked(myxterm_sync::item::What::Session, id, cx);
+        }
         let folders = self.store.as_ref().map(|s| s.folders()).unwrap_or_default();
         // Saved SSH sessions that can carry an RDP/VNC tunnel (SESS-111).
         let ssh_hosts: Vec<crate::session_editor::TunnelHost> = self
@@ -10161,6 +10189,7 @@ impl Workspace {
                     };
                     match result {
                         Ok(id) => {
+                            ws.sync_unbind(&id);
                             // Issue #335: network listeners ticked in the editor are allowed on this machine only.
                             if ws.forward_consent.set_session(&id, &entry.ssh.forwards)
                                 && let Err(e) = ws.forward_consent.save()
@@ -10374,6 +10403,7 @@ impl Workspace {
                 "myxterm: an S3 server didn't answer within {S3_CLOSE_AT_QUIT:?} at quit; parts of unfinished uploads may remain on it" // l10n: not-ui stderr log
             );
         }
+        self.sync_at_quit();
         // The last tabs and the window's place, before the update step: "Restart now" starts the new copy from there,
         // and it reads both.
         self.write_last_session_now(cx);
@@ -13413,36 +13443,37 @@ impl Workspace {
                     let entry = self
                         .rdp_ids
                         .get(&v.entity_id())
-                        .and_then(|id| self.entry_by_id(id));
+                        .and_then(|id| self.tab_entry(v.entity_id(), id));
                     if let Some(e) = entry {
-                        desktops.push((v.clone(), e.clone()));
+                        desktops.push((v.clone(), e));
                     }
                 }
                 Tab::Vnc(v) => {
                     let entry = self
                         .vnc_ids
                         .get(&v.entity_id())
-                        .and_then(|id| self.entry_by_id(id));
+                        .and_then(|id| self.tab_entry(v.entity_id(), id));
                     if let Some(e) = entry {
-                        vnc_desktops.push((v.clone(), e.clone(), self.vnc_via(e).cloned()));
+                        let via = self.tab_via(v.entity_id(), &e);
+                        vnc_desktops.push((v.clone(), e, via));
                     }
                 }
                 Tab::Web(v) => {
                     if let Some(e) = self
                         .web_ids
                         .get(&v.entity_id())
-                        .and_then(|id| self.entry_by_id(id))
+                        .and_then(|id| self.tab_entry(v.entity_id(), id))
                     {
-                        webs.push((v.clone(), e.clone()));
+                        webs.push((v.clone(), e));
                     }
                 }
                 Tab::Commander(v) => {
                     if let Some(e) = self
                         .files_ids
                         .get(&v.entity_id())
-                        .and_then(|id| self.entry_by_id(id))
+                        .and_then(|id| self.tab_entry(v.entity_id(), id))
                     {
-                        files.push((v.clone(), e.clone()));
+                        files.push((v.clone(), e));
                     }
                 }
                 _ => {}
@@ -13526,11 +13557,11 @@ impl Workspace {
         unattended: bool,
         cx: &mut Context<Self>,
     ) {
+        // SYNC-001 M13: never a place that another computer has put into the session meanwhile.
         let entry = req
             .session
             .as_deref()
-            .and_then(|id| self.entry_by_id(id))
-            .cloned();
+            .and_then(|id| self.tab_entry(view.entity_id(), id));
         if !unattended {
             // The user's own reconnect: the session as it is when this one signs in counts from now (S18).
             self.auto.connected_rev.remove(&view.entity_id().as_u64());

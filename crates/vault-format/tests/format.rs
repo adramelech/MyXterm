@@ -352,6 +352,29 @@ fn tampering_with_a_recomputed_checksum() {
     assert_eq!(class(vf::open(&b, PASSWORD)), Error::Damaged);
 }
 
+/// SYNC-001: several computers seal under one data key, and the key alone (from the OS store) opens and writes them.
+#[test]
+fn the_data_key_opens_its_own_files_only() {
+    let mut rng = OsRng;
+    let (first, mut a) = vf::create(PASSWORD, small(), &mut rng).expect("create");
+    let dk = a.data_key();
+    let (mut b, _) = vf::open_with_data_key(&first, &dk).expect("the key opens it");
+    let theirs = b.seal(b"from b", &mut rng).expect("seal");
+    assert_eq!(&*a.read(&theirs).expect("read"), b"from b");
+    assert_eq!(
+        &*vf::open(&theirs, PASSWORD).expect("password").1,
+        b"from b"
+    );
+    assert_eq!(
+        vf::peek(&first).expect("peek").salt,
+        vf::peek(&theirs).expect("peek").salt
+    );
+    a.rekey("another password", small(), b"", &mut rng)
+        .expect("rekey");
+    let after = a.seal(b"new", &mut rng).expect("seal");
+    assert_eq!(class(vf::open_with_data_key(&after, &dk)), Error::Damaged);
+}
+
 #[test]
 fn rekey_revokes_the_old_password_and_the_old_data_key() {
     let mut rng = OsRng;

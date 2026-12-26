@@ -187,6 +187,9 @@ pub struct Info {
     pub generation: u64,
     /// The password slot's Argon2id parameters.
     pub kdf: KdfParams,
+    /// The password slot's salt. With the key id and the parameters it says whether two files need one key derivation or
+    /// two (SYNC-001, M12). Not secret.
+    pub salt: [u8; 32],
     /// Ids of the device slots, in file order.
     pub device_slots: Vec<[u8; 16]>,
 }
@@ -291,6 +294,7 @@ impl Header {
             key_id: self.key_id,
             generation: self.generation,
             kdf: self.password.params,
+            salt: self.password.salt,
             device_slots: self.devices.iter().map(|d| d.id).collect(),
         }
     }
@@ -666,6 +670,23 @@ pub fn open_with_device_key(
     ))
 }
 
+/// Open with the data key itself ([`Unlocked::data_key`]), without a key derivation: for the encrypted sync (SYNC-001,
+/// ADR-0019), whose password is a random string made by MyXterm and whose data key is kept in the OS key store. The vault
+/// of ADR-0008 never does this. Fails with [`Error::Damaged`] when the key isn't this file's.
+pub fn open_with_data_key(bytes: &[u8], data_key: &[u8; 32]) -> Result<(Unlocked, Payload), Error> {
+    let parsed = parse(bytes, &Limits::default())?;
+    let payload = decrypt_payload(data_key, &parsed)?;
+    let mut dk = new_key();
+    dk.copy_from_slice(data_key);
+    Ok((
+        Unlocked {
+            dk,
+            header: parsed.header,
+        },
+        payload,
+    ))
+}
+
 /// An unlocked vault: the data key and the (non-secret) header it belongs to. The DK is wiped on drop. Holds no
 /// decrypted payload.
 pub struct Unlocked {
@@ -686,6 +707,12 @@ impl Unlocked {
     /// Header facts of the vault as last read or written.
     pub fn info(&self) -> Info {
         self.header.info()
+    }
+
+    /// The data key, for [`open_with_data_key`]: whoever has it reads and writes every file of this key id. Only the
+    /// encrypted sync (SYNC-001, ADR-0019) takes it out, to put it into the OS key store. Wiped on drop.
+    pub fn data_key(&self) -> Zeroizing<[u8; 32]> {
+        Zeroizing::new(**self.dk)
     }
 
     /// The generation of the vault as last read or written.
