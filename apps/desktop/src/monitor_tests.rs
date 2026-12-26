@@ -28,12 +28,20 @@ pub(crate) struct Host {
     pub busy: AtomicU64,
     /// Every question asked, and `(` and `)` for a channel opened and closed.
     pub log: Arc<Mutex<String>>,
+    /// Its own answers by letter, instead of the usual ones (pictures).
+    pub says: Mutex<Option<Says>>,
 }
+
+pub(crate) type Says = Box<dyn FnMut(&str) -> Option<String> + Send>;
 
 impl Host {
     pub(crate) fn new(cx: &TestAppContext) -> Arc<Host> {
+        Host::on(cx.background_executor.clone())
+    }
+
+    pub(crate) fn on(exec: BackgroundExecutor) -> Arc<Host> {
         Arc::new(Host {
-            exec: cx.background_executor.clone(),
+            exec,
             greeting: Mutex::new("MYXMON1 Linux 4096\n"),
             software: Mutex::new("SSH-2.0-OpenSSH_9.9"),
             refuses: AtomicBool::new(false),
@@ -43,6 +51,7 @@ impl Host {
             hangs_up_at: Mutex::default(),
             busy: AtomicU64::new(0),
             log: Arc::default(),
+            says: Mutex::default(),
         })
     }
 
@@ -114,7 +123,9 @@ impl Channels for Link {
                             let busy = h.busy.load(Ordering::Acquire);
                             (user, idle) = (user + busy, idle + 100 - busy);
                         }
+                        let own = (h.says.lock().expect("says").as_mut()).and_then(|f| f(q));
                         let text = match q {
+                            _ if own.is_some() => own.unwrap_or_default(),
                             "s" => SAMPLE
                                 .replace("{user}", &user.to_string())
                                 .replace("{idle}", &idle.to_string())

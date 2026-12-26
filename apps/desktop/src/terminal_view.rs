@@ -9047,6 +9047,14 @@ fn saved_name(
     (p, asked)
 }
 
+#[cfg(all(test, target_os = "macos"))]
+impl TerminalView {
+    /// A pane without a connection as it is once signed in to a host whose key was known.
+    pub(crate) fn signed_in_for_picture(&mut self) {
+        self.trust_for_test = Some(crate::strip_trust::Trust::Verified);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     /// TERM-126: a pane's zoom is an offset from the Settings size, kept so base + zoom stays within 8–32; reset is 0.
