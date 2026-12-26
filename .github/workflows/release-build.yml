@@ -268,7 +268,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     # No environment and no secret, ever: this job runs third-party build code (build.rs, proc-macros, cargo install).
     # The packages it makes are UNSIGNED; jobs sign-macos and sign-windows sign them (docs/release/SIGNING.md).
-    timeout-minutes: 100   # the build fits in 90
+    timeout-minutes: 180   # Intel Macs without a cache need the most: about 90
     permissions:
       contents: read
     steps:
@@ -474,8 +474,12 @@ jobs:
       - name: Build MyXterm.app (release profile)
         if: runner.os == 'macOS'
         run: |
+          # The bundle command builds the app, the VNC helper and the RDP helper itself. A `cargo build` before it did
+          # the whole app twice (62 + 38 minutes on Intel) and ran into the time limit on 2026-12-26.
+          # The lock files must be up to date, as `--locked` asks on the other systems.
+          cargo metadata --locked --format-version 1 > /dev/null
+          cargo metadata --locked --format-version 1 --manifest-path engines/rdp-engine/Cargo.toml > /dev/null
           # MCP preview, as on Linux above (MCP-001).
-          cargo build --release -p myxterm-desktop -p myxterm-vnc-engine --features myxterm-desktop/agents --locked
           MYXTERM_FEATURES=myxterm-desktop/agents cargo xtask bundle-macos
       # Each macOS package holds its own architecture only (ADR-0013): an Intel Mac must never get an Apple silicon
       # binary and the other way round. Both programs, and the size of each, in the log and the run summary.
