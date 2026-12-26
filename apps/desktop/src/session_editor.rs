@@ -1155,6 +1155,8 @@ pub struct SessionEditor {
     /// The question before Full mode is open.
     x11_full_asked: bool,
     own_x_offered: bool,
+    /// Update checks run by themselves: they bring the notice that switches a flawed X server off.
+    update_checks: bool,
     agent: bool,
     /// "Never reconnect automatically" (issue #327, Fable S2).
     no_auto_reconnect: bool,
@@ -1978,6 +1980,7 @@ impl SessionEditor {
             x11_trusted: base.ssh.x11_trusted,
             x11_own: base.ssh.x11_own,
             x11_full_asked: false,
+            update_checks: true,
             own_x_offered: crate::own_x::offered(base.ssh.x11_own.is_some()),
             agent: base.ssh.agent_forwarding,
             no_auto_reconnect: base.ssh.no_auto_reconnect,
@@ -2133,6 +2136,11 @@ impl SessionEditor {
 
     pub fn set_vnc_tab_possible(&mut self, possible: bool) {
         self.vnc_tab_possible = possible;
+    }
+
+    /// Whether update checks run by themselves (gate R2, SHOULD 3).
+    pub(crate) fn set_update_checks(&mut self, on: bool) {
+        self.update_checks = on;
     }
 
     /// Issue #335: the network listeners already allowed on this computer.
@@ -2620,9 +2628,9 @@ impl SessionEditor {
                 } else if !self.x11 {
                     e.ssh.x11_own = None;
                 }
-                // Hidden while our own X server is on: nobody sees it, so it isn't kept for later either.
-                let ours = self.own_x_offered && e.ssh.x11_own.is_some();
-                e.ssh.x11_trusted = self.x11 && self.x11_trusted && !ours;
+                // Kept while our own X server is on, which doesn't look at it: the session may be synced to a computer
+                // that uses another X server with this answer.
+                e.ssh.x11_trusted = self.x11 && self.x11_trusted;
                 e.ssh.agent_forwarding = self.agent;
                 e.ssh.no_auto_reconnect = self.no_auto_reconnect;
                 e.ssh.ask_sign_in = self.ask_sign_in;
@@ -5026,6 +5034,12 @@ impl SessionEditor {
         };
         let g = g
             .child(line(crate::own_x::warning(), true))
+            .children((!self.update_checks).then(|| {
+                line(
+                    tr!("This MyXterm doesn't look for updates by itself, so it isn't told when a flaw is found in its X server and won't switch it off."),
+                    true,
+                )
+            }))
             .child(self.checkbox(
                 Check::X11Full,
                 mode == OwnXServer::Full,
@@ -9227,6 +9241,9 @@ mod env_custom_ui_tests {
             cx.run_until_parked();
         };
         assert!(!has(Check::X11Own.into(), cx), "no program beside a test");
+        // The off-switch in the update data (gate R2, SHOULD 3): the editor says when it can't get here.
+        assert!(ed.read_with(cx, |e, _| e.update_checks));
+        ed.update(cx, |e, _| e.set_update_checks(false));
         ed.update(cx, |e, cx| {
             e.own_x_offered = true;
             cx.notify();
@@ -9234,7 +9251,7 @@ mod env_custom_ui_tests {
         cx.run_until_parked();
         assert_eq!(saved(cx), (None, true), "off by default");
         press(Check::X11Own.into(), cx);
-        assert_eq!(saved(cx), (Some(Limited), false));
+        assert_eq!(saved(cx), (Some(Limited), true), "kept for other computers");
         assert!(!has(Check::X11Trusted.into(), cx));
         press(Check::X11Full.into(), cx);
         assert_eq!(saved(cx).0, Some(Limited), "only asked");

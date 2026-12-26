@@ -10169,6 +10169,7 @@ impl Workspace {
             && myxterm_vnc::engine_path().is_some();
         let consent = self.forward_consent.clone();
         let agents_on = self.agents_enabled;
+        let update_checks = self.upd.checks_by_itself();
         let editor = cx.new(|cx| {
             let creds = crate::credentials_view::labels();
             let mut ed = SessionEditor::new(entry.as_ref(), folder, folders, creds, window, cx);
@@ -10177,6 +10178,7 @@ impl Workspace {
             ed.set_vnc_tab_possible(vnc_tab_possible);
             ed.set_agent_notes_allowed(cfg!(feature = "agents") && agents_on);
             ed.set_forward_consent(&consent);
+            ed.set_update_checks(update_checks);
             if entry.as_ref().is_some_and(|e| e.id.is_empty()) {
                 ed.mark_new();
             }
@@ -13444,6 +13446,7 @@ impl Workspace {
                             panes.push((
                                 p.view.clone(),
                                 p.conn.clone(),
+                                p.link.clone(),
                                 id.to_string(),
                                 next,
                                 saved,
@@ -13491,7 +13494,7 @@ impl Workspace {
                 _ => {}
             }
         }
-        for (view, conn, id, next, saved) in panes {
+        for (view, conn, link, id, next, saved) in panes {
             let became_prod = next.prod && !view.read(cx).link().prod();
             let env = next.env.clone();
             view.update(cx, |v, cx| {
@@ -13500,6 +13503,9 @@ impl Workspace {
             });
             if let Some(fc) = conn {
                 fc.update(cx, |f, cx| f.set_environment(env, cx));
+            }
+            if let Some(l) = link.filter(|_| became_prod) {
+                l.became_prod();
             }
             // TERM-014: a policy that logs PROD starts the log of a pane that has just become PROD.
             if became_prod
@@ -14113,6 +14119,7 @@ mod tests {
             "v.rebind_safety(next.prod, next.env, cx);",
             "v.set_saved_password(saved);",
             "f.set_environment(env, cx)",
+            "l.became_prod();",
             "Tab::Rdp(v)",
             "Tab::Vnc(v)",
             "v.set_entry(&entry, cx)",

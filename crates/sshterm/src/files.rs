@@ -18,7 +18,7 @@ use myxterm_files::{BoxFuture, Channels, CommandOutput, OpenError, SftpIo};
 use myxterm_ssh::timeline::Recorder;
 use myxterm_ssh::{ChannelEvent, Connection, Error};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Weak};
+use std::sync::{Arc, Mutex, PoisonError, Weak};
 use tokio::runtime::Handle;
 use tokio::sync::watch;
 
@@ -50,12 +50,24 @@ enum State {
 #[derive(Clone)]
 pub struct EngineLink {
     state: Arc<watch::Sender<State>>,
+    own_x: Arc<Mutex<OwnXSeat>>,
+}
+
+/// MyXterm's own X server of this connection, started without the PROD question and with windows that don't say PROD.
+#[derive(Default)]
+enum OwnXSeat {
+    #[default]
+    None,
+    Has(Weak<myxterm_x_server::Own>),
+    /// The tab is PROD since; also when that came before the X server was set up.
+    NowProd,
 }
 
 impl Default for EngineLink {
     fn default() -> Self {
         EngineLink {
             state: Arc::new(watch::channel(State::Connecting).0),
+            own_x: Arc::default(),
         }
     }
 }
@@ -149,6 +161,7 @@ impl EngineLink {
         }
         let pinned = EngineLink {
             state: Arc::new(watch::channel(now).0),
+            own_x: Arc::default(),
         };
         let (conn, _) = pinned.conn().map_err(|_| NoRoot::NotUp)?;
         let hop = conn.hops().last().ok_or(NoRoot::NotUp)?.label.clone();
@@ -202,6 +215,27 @@ impl EngineLink {
         let mut rx = self.state.subscribe();
         async move {
             let _ = rx.wait_for(|s| matches!(s, State::Ended(_))).await;
+        }
+    }
+
+    /// `own` belongs to this tab, which wasn't PROD when it was opened.
+    pub(crate) fn has_own_x(&self, own: &Arc<myxterm_x_server::Own>) {
+        let mut seat = self.own_x.lock().unwrap_or_else(PoisonError::into_inner);
+        if matches!(*seat, OwnXSeat::NowProd) {
+            own.fail(crate::own_x::NOW_PROD);
+        } else {
+            *seat = OwnXSeat::Has(Arc::downgrade(own));
+        }
+    }
+
+    /// The tab was marked PROD while it was open: its X server ends, with a line in the pane, and doesn't start again on
+    /// this connection. The next connection asks (SSH-018, gate R2 SHOULD 4).
+    pub fn became_prod(&self) {
+        let mut seat = self.own_x.lock().unwrap_or_else(PoisonError::into_inner);
+        if let OwnXSeat::Has(own) = std::mem::replace(&mut *seat, OwnXSeat::NowProd)
+            && let Some(own) = own.upgrade()
+        {
+            own.fail(crate::own_x::NOW_PROD);
         }
     }
 

@@ -30,7 +30,9 @@ use windows_sys::Win32::Security::*;
 use windows_sys::Win32::Storage::FileSystem::*;
 use windows_sys::Win32::System::JobObjects::*;
 use windows_sys::Win32::System::Pipes::CreatePipe;
-use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_SZ, RegGetValueW};
+use windows_sys::Win32::System::Registry::{
+    HKEY, HKEY_CURRENT_USER, KEY_READ, RRF_RT_REG_SZ, RegCloseKey, RegGetValueW, RegOpenKeyExW,
+};
 use windows_sys::Win32::System::Threading::*;
 use windows_sys::Win32::System::WindowsProgramming::{
     GetComputerNameW, PROCESS_CREATION_CHILD_PROCESS_RESTRICTED,
@@ -44,6 +46,8 @@ const ENDED_BY_US: u32 = 9;
 const TURN: Duration = Duration::from_secs(4);
 const BUSY: &str = "MyXterm's X server can't be started: MyXterm is starting another program and that hangs. Remote windows can't open.";
 const TOO_SLOW: &str = "MyXterm's X server can't be started: Windows took too long to start its program, perhaps because of a virus scanner. Remote windows can't open.";
+/// How long writing the start block may take.
+const BLOCK_TIME: Duration = Duration::from_secs(15);
 const PROCESS_MEMORY: usize = 256 << 20;
 /// Everything the job can forbid a program with windows: foreign handles, the clipboard both ways, system settings, the
 /// display's settings, global atoms, other desktops, the end of the Windows session (winnt.h, `JOB_OBJECT_UILIMIT_*`).
@@ -132,17 +136,32 @@ fn who() -> io::Result<String> {
     ))
 }
 
-/// The mark on the stored profile. `None`: there is no such profile.
-fn profile_tag(name: &str) -> Option<String> {
+/// The mark on the stored profile. `None`: there is no such profile. Not to be told: an error, never "none", or the owner
+/// file would go and leave a profile that nobody removes.
+fn profile_tag(name: &str) -> io::Result<Option<String>> {
     let mut sid: PSID = null_mut();
     // SAFETY: a zero-terminated name; on success `sid` is ours to free.
-    hresult(unsafe { DeriveAppContainerSidFromAppContainerName(wide(name).as_ptr(), &mut sid) })
-        .ok()?;
+    hresult(unsafe { DeriveAppContainerSidFromAppContainerName(wide(name).as_ptr(), &mut sid) })?;
     let sid = Sid(sid);
     let key = format!(
         "Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppContainer\\Mappings\\{}",
-        sid_text(sid.0).ok()?.to_string_lossy()
+        sid_text(sid.0)?.to_string_lossy()
     );
+    let mut open: HKEY = null_mut();
+    // SAFETY: a zero-terminated name; on success `open` is ours to close, and nothing else uses it.
+    match unsafe {
+        RegOpenKeyExW(
+            HKEY_CURRENT_USER,
+            wide(&key).as_ptr(),
+            0,
+            KEY_READ,
+            &mut open,
+        )
+    } {
+        ERROR_SUCCESS => drop(unsafe { RegCloseKey(open) }),
+        ERROR_FILE_NOT_FOUND | ERROR_PATH_NOT_FOUND => return Ok(None),
+        e => return Err(io::Error::from_raw_os_error(e as i32)),
+    }
     let mut b = [0u16; 128];
     let mut n = size_of_val(&b) as u32;
     // SAFETY: zero-terminated names, `n` is the buffer's size in bytes. RegGetValueW ends the string with a zero.
@@ -157,8 +176,11 @@ fn profile_tag(name: &str) -> Option<String> {
             &mut n,
         )
     };
-    let end = b.iter().position(|c| *c == 0)?;
-    (r == ERROR_SUCCESS).then(|| String::from_utf16_lossy(&b[..end]))
+    if r != ERROR_SUCCESS {
+        return Err(io::Error::from_raw_os_error(r as i32));
+    }
+    let end = b.iter().position(|c| *c == 0).unwrap_or(b.len());
+    Ok(Some(String::from_utf16_lossy(&b[..end])))
 }
 
 fn delete_profile(name: &str) -> io::Result<()> {
@@ -279,11 +301,12 @@ pub(crate) fn sweep(owners: &Path) -> Swept {
         let on_profile = profile_tag(name);
         let ours = match Owner::read(&file_name, &text) {
             Some(o) if read.is_ok() && o.who == me => match on_profile {
-                None => true,
-                Some(tag) => tag == o.tag && delete_profile(name).is_ok(),
+                Ok(None) => true,
+                Ok(Some(tag)) => tag == o.tag && delete_profile(name).is_ok(),
+                Err(_) => false,
             },
             // Killed between making the file and writing it: there was no profile yet.
-            _ => read.is_ok() && text.is_empty() && on_profile.is_none(),
+            _ => read.is_ok() && text.is_empty() && matches!(on_profile, Ok(None)),
         };
         if ours {
             drop_file(f);
@@ -622,10 +645,13 @@ fn create(
         CapabilityCount: 0,
         Reserved: 0,
     };
-    let mut a = Attributes::new(4).map_err(failed("attributes"))?;
+    // Born in the job: there is no moment in which the end of MyXterm would leave it behind.
+    let jobs: [HANDLE; 1] = [job.as_raw_handle()];
+    let mut a = Attributes::new(5).map_err(failed("attributes"))?;
     // SAFETY: each value has the type its attribute wants and lives until the end of this function.
     unsafe {
         a.set(PROC_THREAD_ATTRIBUTE_HANDLE_LIST, &handles)
+            .and_then(|()| a.set(PROC_THREAD_ATTRIBUTE_JOB_LIST, &jobs))
             .and_then(|()| a.set(PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY, &MITIGATIONS))
             .and_then(|()| a.set(PROC_THREAD_ATTRIBUTE_CHILD_PROCESS_POLICY, &no_children))
             .and_then(|()| a.set(PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES, &container))
@@ -685,9 +711,6 @@ fn create(
         process: Arc::new(process),
         pid: pi.dwProcessId,
     };
-    // SAFETY: handles we own.
-    check(unsafe { AssignProcessToJobObject(p.job.as_raw_handle(), p.process.as_raw_handle()) })
-        .map_err(failed("job"))?;
     let got = seen(&p.process, &p.job, &profile.sid);
     if !got.is_the_cage() {
         return Err(
@@ -702,7 +725,8 @@ pub(crate) fn launch(cage: &Cage, l: &Launch) -> Result<Launched, String> {
     let keymap = keymap(cage).map_err(failed("keymap"))?;
     let profile = Profile::new(&cage.owners)?;
     let job = make_job().map_err(failed("job"))?;
-    // The whole block has to fit into the pipe: it is written before the server runs.
+    // The whole block has to fit into the pipe: the server looks for it at its first instruction and refuses to run
+    // without it, so it is written before.
     let (stdin, to_server) = pipe(START_SIZE + KEYMAP_MAX + 4096).map_err(failed("pipe"))?;
     let (log, log_in) = pipe(65536).map_err(failed("pipe"))?;
     let (stdin, log_in) = (Arc::new(stdin), Arc::new(log_in));
@@ -722,10 +746,7 @@ pub(crate) fn launch(cage: &Cage, l: &Launch) -> Result<Launched, String> {
     }
     let block = start_block(l.mode, &l.cookie, &l.mark, &records, &keymap)
         .ok_or_else(|| failed("keymap")(io::ErrorKind::InvalidData.into()))?;
-    File::from(to_server)
-        .write_all(&block)
-        .map_err(failed("start block"))?; // and closed
-
+    hand_over(to_server, block, BLOCK_TIME).map_err(failed("start block"))?;
     let say = cage.log;
     std::thread::Builder::new()
         .name("x-server-log".into())
@@ -749,6 +770,25 @@ pub(crate) fn launch(cage: &Cage, l: &Launch) -> Result<Launched, String> {
         process: Arc::new(p),
         gone,
     })
+}
+
+/// Writes the start block and closes the pipe. Nobody reads yet, so a pipe that is too small for it (Windows takes the size
+/// as a wish) would block for ever: that costs `limit` and no more. The caller then ends the process, and with the last
+/// reader gone the writing thread ends too.
+fn hand_over(
+    to: OwnedHandle,
+    block: impl AsRef<[u8]> + Send + 'static,
+    limit: Duration,
+) -> io::Result<()> {
+    let (done, written) = std::sync::mpsc::channel();
+    std::thread::Builder::new()
+        .name("x-server-start".into())
+        .spawn(move || {
+            let _ = done.send(File::from(to).write_all(block.as_ref())); // and closed
+        })?;
+    written
+        .recv_timeout(limit)
+        .unwrap_or_else(|_| Err(io::ErrorKind::TimedOut.into()))
 }
 
 /// Sleeps in the kernel until the process has ended; its exit code.

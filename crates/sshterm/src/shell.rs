@@ -67,7 +67,7 @@ pub fn stream_spec_linked(
                     Err(line) => X11Unavailable::Own(line),
                     Ok(()) => X11Unavailable::Unattended,
                 }),
-                Some(x) => crate::own_x::forwarding(x, mode, target_label.clone(), &broker)
+                Some(x) => crate::own_x::forwarding(x, mode, target_label.clone(), &broker, &link)
                     .map(|f| noting(f, &broker))
                     .map_err(X11Unavailable::Own),
             });

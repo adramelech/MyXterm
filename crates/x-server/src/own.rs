@@ -177,7 +177,7 @@ impl Own {
     }
 
     /// As [`Own::end`], for a reason the person should read. Said once.
-    fn fail(&self, why: &str) {
+    pub fn fail(&self, why: &str) {
         if !self.over.swap(true, Ordering::SeqCst) {
             (self.pane.say)(why.to_string());
         }
@@ -226,6 +226,11 @@ impl Own {
                     .into(),
             );
         }
+        // The question may have taken a minute.
+        let over = |own: &Own| own.over.load(Ordering::SeqCst).then(|| OVER.to_string());
+        if let Some(over) = over(self) {
+            return Err(over);
+        }
         let io = |e: io::Error| format!("MyXterm's X server can't be started: {e}.");
         let (control, theirs) = crate::checked_pair().await.map_err(io)?;
         let mut ends = Vec::new();
@@ -247,7 +252,12 @@ impl Own {
             },
         };
         let launcher = self.launcher.clone();
-        let (started, l) = tokio::task::spawn_blocking(move || (launcher.launch(&l), l))
+        let own = self.clone();
+        let launch = move || match over(&own) {
+            Some(over) => (Err(over), l),
+            None => (launcher.launch(&l), l),
+        };
+        let (started, l) = tokio::task::spawn_blocking(launch)
             .await
             .map_err(|_| "MyXterm's X server can't be started: internal error.".to_string())?;
         let Launched { process, mut gone } = started?;

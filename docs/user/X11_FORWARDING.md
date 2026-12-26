@@ -83,6 +83,7 @@ shown.
   tooltips are such windows, but a program can make one of any size, up to the whole screen, and nothing in it shows that
   it comes from the server. A program can also move a window so that its title lies outside the screen.
 - A **PROD** session asks in the tab, on every connection, before the X server starts.
+- A tab that is marked PROD while it is open loses the X server; the next connection asks.
 - After an automatic reconnect it stays off, PROD or not, because nobody may be there. The tab says so and has a
   **Reconnect** button: that ends the connection and makes it again by hand.
 - If the X server stops, its windows close and the terminal goes on. Reconnect the tab to use X11 again.

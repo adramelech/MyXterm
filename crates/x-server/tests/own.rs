@@ -298,3 +298,39 @@ async fn end_all_child() {
     assert_eq!(idle.program(REMOTE).await.0, Some(0));
     assert_eq!(idle.counts(), (0, 0));
 }
+
+/// Gate R2, SHOULD 5: the connection ends while the question is on the screen, and then somebody says yes.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_yes_after_the_end_of_the_connection_starts_nothing() {
+    let fake = Arc::new(Fake {
+        kind: Kind::Right,
+        starts: AtomicUsize::new(0),
+        ends: Arc::default(),
+        gone: Mutex::new(None),
+    });
+    let own: Arc<Mutex<Option<Arc<Own>>>> = Arc::default();
+    let at_the_question = own.clone();
+    let pane = Pane {
+        ask: Some(Box::new(move || {
+            at_the_question.lock().unwrap().as_ref().unwrap().end();
+            Box::pin(async { true })
+        })),
+        say: Box::new(|_| {}),
+    };
+    let new = Own::new(
+        Mode::Limited,
+        Mark::new("web01", true),
+        Zeroizing::new([9; 16]),
+        fake.clone(),
+        pane,
+    );
+    *own.lock().unwrap() = Some(new.clone());
+    let s = Set {
+        own: new,
+        fake,
+        said: Arc::default(),
+    };
+    assert_eq!(s.program(REMOTE).await.0, Some(0));
+    assert_eq!(s.counts(), (0, 0));
+    own.lock().unwrap().take();
+}

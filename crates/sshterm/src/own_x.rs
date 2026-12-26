@@ -3,6 +3,7 @@
 //! ended with the grant.
 
 use crate::broker::{NoteLevel, UiBroker};
+use crate::files::EngineLink;
 use myxterm_ssh::x11::{Duplex, OwnXServer};
 use myxterm_ssh::{HopLabel, X11Forwarding, X11Mode};
 use myxterm_x_server::{Answer, Launcher, Mark, Mode, Own, Pane};
@@ -35,6 +36,9 @@ impl PartialEq for OwnX {
 
 impl Eq for OwnX {}
 
+/// The line of a tab that was marked PROD while it was open.
+pub(crate) const NOW_PROD: &str = "This tab is PROD now, so MyXterm's X server is off for this connection and remote windows can't open. Reconnect the tab to be asked about it.";
+
 struct Served(Arc<Own>);
 
 impl OwnXServer for Served {
@@ -62,6 +66,7 @@ pub(crate) fn forwarding(
     mode: X11Mode,
     hop: HopLabel,
     broker: &Arc<UiBroker>,
+    link: &EngineLink,
 ) -> Result<X11Forwarding, String> {
     x.launcher.ready()?;
     let served = match mode {
@@ -91,5 +96,8 @@ pub(crate) fn forwarding(
     // Its own cookie, not the grant's: the remote side never gets this one.
     let cookie = myxterm_ssh::x11::random_cookie()?;
     let own = Own::new(served, mark, cookie, x.launcher.clone(), pane);
+    if !x.prod {
+        link.has_own_x(&own);
+    }
     Ok(X11Forwarding::to_own(mode, Arc::new(Served(own))))
 }

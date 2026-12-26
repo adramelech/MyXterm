@@ -25097,6 +25097,11 @@ src = "The Flatpak build can't be started by an agent program yet: use another M
 tgt = "Der Flatpak-Build kann noch nicht von einem Agentenprogramm gestartet werden: Nutzen Sie für Agenten ein anderes MyXterm-Paket."
 draft = "machine"
 
+[msg.eb461315539ac697]
+src = "This MyXterm doesn't look for updates by itself, so it isn't told when a flaw is found in its X server and won't switch it off."
+tgt = "Dieses MyXterm sucht nicht selbst nach Updates. Es erfährt also nicht, wenn in seinem X-Server eine Lücke gefunden wird, und schaltet ihn dann nicht ab."
+draft = "machine"
+
 [msg.eb4632e5de5e886b]
 src_one = "{n} {tag} not included"
 src_other = "{n} {tag} not included"

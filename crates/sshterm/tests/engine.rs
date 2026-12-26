@@ -4065,3 +4065,73 @@ fn an_automatic_reconnect_never_brings_our_own_x_server_back() {
         assert!(log.cards().is_empty(), "nobody is asked");
     }
 }
+
+/// Gate R2, SHOULD 4: a tab that is marked PROD while it is open loses the X server that was started without its question,
+/// whether the mark comes before the X server is set up or later.
+#[test]
+fn a_tab_that_becomes_prod_loses_our_own_x_server() {
+    for early in [true, false] {
+        let server = TestServer::start(
+            1,
+            ServerOpts {
+                methods: vec![MethodKind::Password],
+                password: Some(RIGHT.into()),
+                ..Default::default()
+            },
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let mut t = target(&server, "alice", known_hosts(dir.path(), &server));
+        t.x11 = Some(myxterm_ssh::X11Mode::Untrusted);
+        let launcher = Arc::new(NoStart::default());
+        t.x11_own = Some(myxterm_sshterm::own_x::OwnX {
+            prod: false,
+            launcher: launcher.clone(),
+        });
+        let link = myxterm_sshterm::EngineLink::default();
+        if early {
+            link.became_prod();
+        }
+        let (broker, rx) = UiBroker::new(&t, None, None);
+        let log = pane(rx, type_password(RIGHT));
+        let spec = myxterm_sshterm::stream_spec_linked(&t, broker, (100, 30), link.clone());
+        let _s = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+        wait_for("the link", || link.is_up());
+        let said = || {
+            let n = log.notes();
+            n.iter().filter(|n| n.contains("is PROD now")).count()
+        };
+        if !early {
+            assert_eq!(said(), 0);
+            link.became_prod();
+        }
+        wait_for("the line", || said() == 1);
+
+        let ev = server.events();
+        let req = ev.iter().find(|e| e.starts_with("x11-req:")).unwrap();
+        let hex = req.split(':').nth(3).unwrap();
+        let cookie: Vec<u8> = (0..16)
+            .map(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap())
+            .collect();
+        let handle = server.handles.lock().unwrap().last().cloned().unwrap();
+        myxterm_sshterm::runtime().unwrap().block_on(async {
+            use tokio::io::{AsyncReadExt, AsyncWriteExt};
+            let Ok(ch) = handle.channel_open_x11("127.0.0.1", 40000).await else {
+                return;
+            };
+            let mut st = ch.into_stream();
+            let hello = myxterm_ssh::x11::setup::client_packet(
+                b'l',
+                myxterm_ssh::x11::setup::NAME,
+                &cookie,
+            );
+            st.write_all(&hello).await.unwrap();
+            let mut rest = Vec::new();
+            tokio::time::timeout(Duration::from_secs(10), st.read_to_end(&mut rest))
+                .await
+                .expect("the channel is closed")
+                .unwrap();
+        });
+        assert!(launcher.started.lock().unwrap().is_empty());
+        assert_eq!(said(), 1, "once");
+    }
+}

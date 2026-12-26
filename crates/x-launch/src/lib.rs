@@ -4,8 +4,8 @@
 //!
 //! **The cage** (prototype and review of 2026-12-25): an app container without any capability, made for this one server,
 //! under a token in which the person's own account and the administrators count for refusals only, at low integrity; no
-//! child processes, no executable memory, no foreign libraries, an almost empty environment, a job that ends it with
-//! MyXterm. What Windows really gave the process is read back **before its first instruction**; if anything differs the
+//! child processes, no executable memory, no libraries from the network or from low-integrity places, an almost empty
+//! environment, a job that ends it with MyXterm. What Windows really gave the process is read back **before its first instruction**; if anything differs the
 //! process ends and no server runs. There is no weaker cage to fall back to.
 //!
 //! It closes the person's files and registry, the network, the clipboard and other programs' processes. **It does not

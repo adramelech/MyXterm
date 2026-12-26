@@ -776,6 +776,19 @@ impl Updater {
         }
     }
 
+    /// Whether signed data reaches this copy without anybody asking for it.
+    pub fn checks_by_itself(&self) -> bool {
+        let e = self.env();
+        !e.offline
+            && !e.policy_off
+            && !e.unavailable
+            && self.consent() == Consent::On
+            && !matches!(
+                self.state.frequency,
+                Frequency::OnlyWhenAsked | Frequency::Off
+            )
+    }
+
     /// The consent in force: not chosen counts as On where checks are on by default.
     pub fn consent(&self) -> Consent {
         schedule::effective(self.state.consent, self.env())
@@ -2781,6 +2794,19 @@ mod tests {
         };
         let said: Arc<Mutex<Vec<String>>> = Arc::default();
         let _running = own(&said);
+        assert!(upd.checks_by_itself(), "the editor has nothing to say");
+        for off in ["off", "manual"] {
+            upd.policy.checks = Some(off.into());
+            upd.state.frequency = match off {
+                "manual" => Frequency::OnlyWhenAsked,
+                _ => Default::default(),
+            };
+            assert!(!upd.checks_by_itself(), "{off}");
+        }
+        (upd.policy, upd.state.frequency) = Default::default();
+        upd.state.consent = Consent::Off;
+        assert!(!upd.checks_by_itself(), "switched off by the person");
+        upd.state.consent = Consent::On;
         upd.finish(answer(None));
         upd.finish(answer(Some(SERVER_BUILD - 1)));
         assert!(said.lock().unwrap().is_empty());
