@@ -31,10 +31,10 @@ submitted:** the button in "About this edition" opens it.
 | Mosh | **No** | Yes | Mosh is a separate program |
 | Windows of remote programs (X11 forwarding) | **No** | Yes | It needs XQuartz, a separate program |
 | SSH agent forwarding | **No** | Yes | It needs the `ssh` program of macOS. A jump host reaches the next host without it |
-| Your own external tools, opening files in a program you name | **No** | Yes | The app may start no other programs. Files open in the default app of macOS |
+| Your own external tools, opening files in a program you name | **No** | Yes | The app may start no other programs. "Edit in local editor" and Files as root work: macOS opens the copy in the default text editor, or in TextEdit when that one does not take the file's type |
 | Passwords from a password manager's command-line program | **No** | Yes | The same. The macOS keychain and MyXterm's vault work |
 | Traceroute, list of ports open on this Mac | **No** | Yes | macOS doesn't let a sandboxed app do either |
-| Drop-down terminal, desktop shortcuts to sessions | **No** | Yes | The first is a terminal on this Mac, the second writes outside the app's own folder |
+| Drop-down terminal, own command history per local tab, desktop shortcuts to sessions | **No** | Yes | The first two are about terminals on this Mac, the last writes outside the app's own folder |
 | AI agent bridge (MCP) | **No** | Yes | Left out until it has been tested in the sandbox |
 | Updates | From the App Store | From MyXterm itself | App Store apps are updated by the App Store |
 | Portable mode | **No** | Yes | A sandboxed app keeps its data in one fixed place |
@@ -43,44 +43,33 @@ submitted:** the button in "About this edition" opens it.
 Where a user meets this in the app: the window "About this edition" (once at the first start, later in the Help menu), the last
 line of the "+" menu, Settings, and the pane of a session that needs something from the list.
 
-## 2. What the owner does once
+## 2. What is needed at Apple and GitHub
 
-The Apple steps need your own sign-in, and one costs money, so nobody else can do them. Order matters.
+Only the owner can do these: accept Apple's agreements, state whether he is a trader under EU law (App Store Connect > Business),
+answer the encryption question (section 6), and press Submit for Review. The name and the bundle id are a public commitment, and the
+bundle id can never be changed (`docs/research/NAME_CHECK.md`: a low to moderate risk of confusion with another trademark).
 
-1. **Join the Apple Developer Program**: https://developer.apple.com/programs/enroll/ (99 USD a year). As a person, your own
-   name is shown as the seller.
-2. **Decide the name.** The name in the App Store and the bundle id are a public commitment, and the bundle id can never be
-   changed. The name check (`docs/research/NAME_CHECK.md`) found a low to moderate risk of confusion with another product's
-   trademark. Decide before step 4.
-3. **Make the two certificates** on this Mac: Xcode > Settings > Accounts > your team > Manage Certificates > "+" >
-   *Apple Distribution*, then again *Mac Installer Distribution*. Then in Keychain Access, "My Certificates", select both,
-   right-click > Export 2 items, format .p12, and choose a password for the file.
-4. **App ID**: https://developer.apple.com/account/resources/identifiers > "+" > App IDs > App. Description: MyXterm. Bundle ID:
-   Explicit, `org.myxterm.MyXterm.mas`. No capability has to be ticked.
-5. **Profile**: the same site, Profiles > "+" > *Mac App Store Connect* > the App ID of step 4 > the Apple Distribution
-   certificate of step 3 > name it "MyXterm Mac App Store" > Download.
-6. **App entry**: https://appstoreconnect.apple.com > Apps > "+" > New App. Platform macOS, the name, primary language English
-   (U.S.), the bundle ID of step 4, SKU `myxterm-mac`. Agree to the free-apps agreement if it asks.
-7. **API key** for uploads: App Store Connect > Users and Access > Integrations > App Store Connect API > "+". Role: App
-   Manager. Download the .p8 file (possible only once) and note the Key ID and the Issuer ID.
-8. **Give GitHub the values**: repository > Settings > Environments > New environment, name it `mac-app-store`. Under
-   "Deployment branches and tags" allow only `main` and tags `v*`; tick "Required reviewers" and add yourself, if you want every
-   run to wait for your click. Then add there:
+1. **App ID** `org.myxterm.MyXterm.mas`, explicit, no capability ticked: developer.apple.com > Identifiers.
+2. **App entry**: App Store Connect > Apps > New App. macOS, English (U.S.), that bundle ID, SKU `myxterm-mac`.
+3. **Two certificates**, *Apple Distribution* and *Mac Installer Distribution*, with their private keys in one `.p12` file.
+4. **Profile**: Profiles > *Mac App Store Connect* > the App ID > the Apple Distribution certificate.
+5. **GitHub**: the environment `macos-signing` (open to `main` and `v*` tags only) already has what the website edition uses:
+   the variable `APPLE_TEAM_ID` and the secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`. New are three:
 
-   | Name | Kind | Value |
-   |---|---|---|
-   | `APPLE_TEAM_ID` | variable | The ten letters and digits from developer.apple.com > Membership |
-   | `MAS_CERTS_P12_BASE64` | secret | In Terminal: `base64 -i Certificates.p12 \| pbcopy`, then paste |
-   | `MAS_CERTS_PASSWORD` | secret | The password of the .p12 file |
-   | `MAS_PROFILE_BASE64` | secret | `base64 -i MyXterm_Mac_App_Store.provisionprofile \| pbcopy`, then paste |
-   | `ASC_KEY_ID` | secret | From step 7 |
-   | `ASC_ISSUER_ID` | secret | From step 7 |
-   | `ASC_KEY_P8_BASE64` | secret | `base64 -i AuthKey_XXXX.p8 \| pbcopy`, then paste |
+   | Name | Value |
+   |---|---|
+   | `MAS_CERTS_P12_BASE64` | The `.p12` file with both certificates and keys, in base64 |
+   | `MAS_CERTS_PASSWORD` | Its password |
+   | `MAS_PROFILE_BASE64` | The `.provisionprofile` file in base64. Not confidential |
 
-   Delete the exported files afterwards, or keep them in a password manager. None of them belongs in the repository.
-9. **EU trader status**: App Store Connect > Business. Apple asks whether you are a trader under EU law. A free app of a private
-   person usually isn't trade, but it is your statement; as a trader your address and phone number are shown.
-10. **Encryption question**: see section 6. It is your statement, too.
+   The existing Developer ID certificate can't sign for the App Store.
+
+**No certificate is made for one run and revoked after it.** Apple allows one certificate of each distribution type for a team, and
+says that an uploaded build which has not been submitted for review yet may become an "Invalid Binary" when its certificate is
+revoked (https://developer.apple.com/support/certificates/). An app already on sale is not affected.
+
+**Cloud signing** (`xcodebuild -exportArchive -allowProvisioningUpdates` with the API key) would need no private key of ours: Apple
+keeps it. It asks for an API key with the role Admin, and Apple doesn't say whether the installer certificate is included. Not tried.
 
 ## 3. A build
 
@@ -205,6 +194,7 @@ address will be found and attacked. It does not exist yet.
 | SSH with a key file, host key known | Signed in, a shell with a terminal, the monitoring line |
 | Files over SFTP on the same connection | The connection opens. Copying was not tried by hand |
 | A local tunnel through that connection | A web page of the remote machine loads through it |
+| A file of the app's own folder opened in another app through macOS, which changes it and saves (in place, and by replacing the file) | Arrives in both ways, from a sandboxed editor and from an ordinary one, with a name like `sshd_config`, too. An app that doesn't claim the file's type is refused by macOS (-10820), so TextEdit is the second choice. Tried with small test apps, not yet by hand in MyXterm |
 | Telnet through that connection, carried by MyXterm's own engine | The remote port answers in the tab; no `ssh` program runs, nothing listens on the Mac |
 | VNC through that connection, carried the same way | The tab connects by itself and shows the desktop, marked "SSH tunnel"; no `ssh` program runs, nothing listens on the Mac. Mouse and keyboard were not tried in this build |
 | End of the app | No process of it is left |
@@ -214,6 +204,11 @@ address will be found and attacked. It does not exist yet.
 Hand test of the **website edition** (1.0.0-rc.8) in the same sandbox on the same day: SSH with "Trust and save", upload, download to
 Downloads, a VNC desktop, RDP with the clipboard both ways, import of sessions from a table. It is not this build, and the parts it
 found missing (server keys for VNC through SSH, the background picture after a restart) were made after it.
+
+### Closing the window
+
+MyXterm has one main window, and closing it ends the app after the question about live sessions, as on every other system. Apple's
+guidelines allow that for an app with a single window.
 
 ### What the edition remembers after a restart
 

@@ -30,8 +30,26 @@ pub fn open_as_text(file: &Path) -> Result<(), String> {
     let ws = NSWorkspace::sharedWorkspace();
     // SAFETY: a constant of the system's framework, there since macOS 11.
     let text = unsafe { objc2_uniform_type_identifiers::UTTypePlainText };
-    let app = (ws.URLForApplicationToOpenContentType(text))
-        .ok_or("no application for text files is installed")?;
+    // macOS lets a sandboxed app open a file only in an app that claims the file's type (kLSAppDoesNotClaimTypeErr),
+    // and `sshd_config` has no text type. TextEdit claims every file.
+    let apps = [
+        ws.URLForApplicationToOpenContentType(text),
+        ws.URLForApplicationWithBundleIdentifier(&NSString::from_str("com.apple.TextEdit")),
+    ];
+    let mut result: Result<(), String> = Err("no application for text files is installed".into());
+    for app in apps.into_iter().flatten() {
+        match open_with(&ws, &file, &app) {
+            Some(Err(e)) => result = Err(e),
+            Some(Ok(())) => return Ok(()),
+            // It may still open the file: not in a second app as well.
+            None => return Err("the text editor didn't answer".into()),
+        }
+    }
+    result
+}
+
+/// `None`: no answer in ten seconds.
+fn open_with(ws: &NSWorkspace, file: &Retained<NSURL>, app: &NSURL) -> Option<Result<(), String>> {
     let (tell, told) = std::sync::mpsc::channel();
     let done = block2::RcBlock::new(
         move |_: *mut objc2_app_kit::NSRunningApplication, e: *mut NSError| {
@@ -41,16 +59,13 @@ pub fn open_as_text(file: &Path) -> Result<(), String> {
         },
     );
     ws.openURLs_withApplicationAtURL_configuration_completionHandler(
-        &NSArray::from_retained_slice(&[file]),
-        &app,
+        &NSArray::from_retained_slice(&[file.clone()]),
+        app,
         &NSWorkspaceOpenConfiguration::configuration(),
         Some(&done),
     );
-    match told.recv_timeout(std::time::Duration::from_secs(10)) {
-        Ok(None) => Ok(()),
-        Ok(Some(e)) => Err(e),
-        Err(_) => Err("the text editor didn't answer".into()),
-    }
+    let told = told.recv_timeout(std::time::Duration::from_secs(10)).ok()?;
+    Some(told.map_or(Ok(()), Err))
 }
 
 /// Puts files on the clipboard as files, for Finder and others to paste.
