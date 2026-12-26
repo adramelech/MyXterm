@@ -47,14 +47,32 @@ impl SizeCell {
     }
 }
 
-pub(crate) fn apply(term: &FairMutex<Term<Listener>>, long: &LongLines, size: Size) {
+/// The largest grid the other end can ask for. A wrong or hostile number must not cost more than one pane.
+pub const MAX_COLS: u16 = 1000;
+pub const MAX_ROWS: u16 = 500;
+
+/// The view's side of a new size. `false`: the stream has taken the size over, it stays as it is.
+pub(crate) fn from_view(
+    term: &FairMutex<Term<Listener>>,
+    long: &LongLines,
+    cell: &SizeCell,
+    size: Size,
+) -> bool {
     let mut t = term.lock();
-    let kept =
-        (long.active(t.mode())).then(|| long_lines::before_resize(&mut t, &mut long.state()));
+    if cell.remote() {
+        return false;
+    }
+    cell.set(size);
+    apply(&mut t, long, size);
+    true
+}
+
+fn apply(t: &mut Term<Listener>, long: &LongLines, size: Size) {
+    let kept = (long.active(t.mode())).then(|| long_lines::before_resize(t, &mut long.state()));
     t.resize(size);
-    feed::drop_blank_history(&mut t);
+    feed::drop_blank_history(t);
     if let Some(kept) = kept {
-        long_lines::after_resize(&mut t, &mut long.state(), &kept);
+        long_lines::after_resize(t, &mut long.state(), &kept);
     }
 }
 
@@ -71,16 +89,17 @@ pub struct Grid {
 impl Grid {
     /// From now on the stream decides the size: [`crate::Session::resize`] has no effect any more.
     pub fn resize(&self, cols: u16, rows: u16) {
+        let mut t = self.term.lock();
         self.size.remote.store(true, Ordering::Release);
         let old = self.size.get();
         let size = Size {
-            cols: cols.max(2),
-            rows: rows.max(1),
+            cols: cols.clamp(2, MAX_COLS),
+            rows: rows.clamp(1, MAX_ROWS),
             ..old
         };
         if size != old {
             self.size.set(size);
-            apply(&self.term, &self.long, size);
+            apply(&mut t, &self.long, size);
             self.output.store(true, Ordering::Relaxed);
         }
     }

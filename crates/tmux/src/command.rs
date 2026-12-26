@@ -14,7 +14,8 @@ pub struct Version(pub u16, pub u16);
 pub const OLDEST: Version = Version(3, 2);
 
 impl Version {
-    /// `3.2a`, `tmux 3.4`, `next-3.6`. Anything else (`master`, `openbsd-7.4`) counts as a new one.
+    /// `3.2a`, `tmux 3.4`, `next-3.6`. No text is an old one, which doesn't know its version. Anything else (`master`,
+    /// `openbsd-7.4`) counts as a new one: whether it can what tabs need, [`PAUSE_AFTER`]'s answer says.
     pub fn read(text: &str) -> Version {
         let t = text.trim().trim_start_matches("tmux ");
         let t = t.trim_start_matches("next-");
@@ -24,6 +25,7 @@ impl Version {
         });
         match (parts.next().flatten(), parts.next().flatten()) {
             (Some(a), Some(b)) => Version(a, b),
+            _ if t.is_empty() => Version(0, 0),
             _ => Version(3, 4),
         }
     }
@@ -106,7 +108,8 @@ pub fn window(line: &str) -> Option<Window<'_>> {
     })
 }
 
-/// Lets a slow connection make tmux wait: after two seconds it stops a pane's output and says so.
+/// Lets a slow connection make tmux wait: after two seconds it stops a pane's output and says so. Refused by a tmux
+/// before 3.2.
 pub const PAUSE_AFTER: &str = "refresh-client -f pause-after=2";
 
 /// Does nothing but have an answer. tmux 3.8 can stop a pane's output for a slow connection and forget to say so until
@@ -144,9 +147,10 @@ pub fn typed(out: &mut Vec<u8>, pane: u32, bytes: &[u8]) {
     out.push(b'\n');
 }
 
-/// Leaves tmux's copy mode, in which typing would be its commands, if the pane is in it.
+/// Leaves tmux's copy mode, in which typing would be its commands. An error if the pane isn't in it. No `if-shell`: the
+/// command inside it answers once more, and answers are counted.
 pub fn leave_mode(pane: u32) -> String {
-    format!("if-shell -F -t %{pane} \"#{{pane_in_mode}}\" \"send-keys -t %{pane} -X cancel\"")
+    format!("send-keys -t %{pane} -X cancel")
 }
 
 /// Pastes `text` the way tmux does: in one piece for a program that asked for that (bracketed paste), which only tmux
@@ -175,6 +179,11 @@ pub fn paste(pane: u32, buffer: &str, text: &str) -> Vec<String> {
         ));
     }
     v
+}
+
+/// After a refused [`paste`]: its text doesn't stay in tmux.
+pub fn forget(buffer: &str) -> String {
+    format!("delete-buffer -b {}", quoted(buffer))
 }
 
 /// A new pane beside or below `pane`, in the folder its program is in. Answers with `@window %pane`.
@@ -289,8 +298,10 @@ pub const PAINT: &[Part] = &[
     Part::Saved,
 ];
 
-/// Asks for `parts` of a pane in one go, so they belong to the same moment.
-pub fn capture(pane: u32, parts: &[Part]) -> String {
+/// Asks for `parts` of a pane in one go, so they belong to the same moment. The last answer is `proof`: a text no
+/// program in a pane knows. What a pane shows can look like the end of an answer and more; without the proof after it
+/// nothing of that counts.
+pub fn capture(pane: u32, parts: &[Part], proof: &str) -> String {
     let mut s = String::with_capacity(1400);
     for p in parts {
         if !s.is_empty() {
@@ -304,6 +315,8 @@ pub fn capture(pane: u32, parts: &[Part]) -> String {
             Part::Saved => format!("capture-pane -peqaN -t %{pane}"),
         };
     }
+    s.push_str(" ; display-message -p ");
+    s += &quoted(proof);
     s
 }
 
@@ -321,7 +334,7 @@ mod tests {
             ("3.10", (3, 10)),
             ("master", (3, 4)),
             ("openbsd-7.4", (3, 4)),
-            ("", (3, 4)),
+            ("", (0, 0)),
         ] {
             assert_eq!(Version::read(t), Version(v.0, v.1), "{t}");
         }

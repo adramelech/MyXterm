@@ -23,11 +23,11 @@ use myxterm_tmux::control::{Event, Note, Opening, Parser};
 use myxterm_tmux::layout::{self, Axis};
 use myxterm_tmux::paint::{self, MAX_PART};
 use pipe::{Got, Pipe};
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::io::{self, ErrorKind, Read, Write};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, OnceLock};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Most windows of a session that are known.
 pub const MAX_WINDOWS: usize = 200;
@@ -38,10 +38,14 @@ const READ: usize = 64 * 1024;
 const OUT_SOFT: usize = 64 * 1024;
 /// Beyond this the host doesn't listen any more.
 const OUT_HARD: usize = 8 * 1024 * 1024;
+/// Most commands without an answer.
+const MAX_EXPECT: usize = 64 * 1024;
 const MAX_NEWS: usize = 16;
 /// After this much output [`QUIET`] of nothing is looked at: tmux only holds something back when much was on its way.
 const BURST: usize = 32 * 1024;
 const QUIET: Duration = Duration::from_secs(1);
+/// A pane that is late again so soon after is drawn without its scrollback.
+const OFTEN: Duration = Duration::from_secs(30);
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
@@ -113,6 +117,8 @@ pub enum News {
     Opened { window: u32, pane: u32 },
     /// tmux refused, in its words.
     Refused(String),
+    /// This window has more panes, or a deeper layout, than MyXterm shows. What it had before stays.
+    TooMany(u32),
 }
 
 /// What a command's answer is for.
@@ -120,16 +126,39 @@ pub enum News {
 enum What {
     Nothing,
     Hello,
+    PauseAfter,
     Windows,
     WindowSize,
     Opened,
     /// A refusal is told.
     Act,
+    /// A line of the paste with this number.
+    Paste(u32),
     Paint {
         pane: u32,
-        parts: &'static [Part],
+        picture: Picture,
         at: usize,
     },
+}
+
+/// Why a pane is drawn, the less of it first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Picture {
+    /// It has another size: the screen again.
+    Size,
+    /// Output was left out: the screen, and what the program had set.
+    Missed,
+    /// Everything, with the scrollback.
+    Full,
+}
+
+impl Picture {
+    fn parts(self) -> &'static [Part] {
+        match self {
+            Picture::Full => command::PAINT,
+            Picture::Missed | Picture::Size => command::REPAINT,
+        }
+    }
 }
 
 /// `left`: commands after this one on its line; an error drops them.
@@ -152,7 +181,9 @@ struct Pane {
     size: (u16, u16),
     /// A picture is on its way; `again`: and another one is needed after it.
     asked: bool,
-    again: Option<&'static [Part]>,
+    again: Option<Picture>,
+    /// When its output was last left out.
+    paused: Option<Instant>,
     mode: Arc<AtomicBool>,
 }
 
@@ -182,6 +213,18 @@ struct Inner {
     notify: Box<dyn Fn() + Send + Sync>,
     /// The pane the connection's own terminal showed before, on that server.
     before: Option<((u32, u64), u32)>,
+    /// What answers that quote a pane's text must end in ([`command::capture`]).
+    proof: String,
+    /// The names of our paste buffers begin so: other MyXterms may use the same tmux.
+    buffers: String,
+    pastes: AtomicU32,
+}
+
+/// 64 bits nobody can guess.
+fn secret() -> String {
+    let mut b = [0u8; 8];
+    getrandom::fill(&mut b).expect("the system's random numbers");
+    format!("{:016x}", u64::from_le_bytes(b))
 }
 
 /// A connection to a tmux in control mode. Clones are the same one; the last one gone detaches.
@@ -226,6 +269,9 @@ impl Client {
             told: AtomicBool::new(false),
             notify: Box::new(notify),
             before,
+            proof: secret(),
+            buffers: format!("myxterm-{}", secret()),
+            pastes: AtomicU32::new(1),
         }))))
     }
 
@@ -244,14 +290,20 @@ impl Client {
         StreamSpec {
             connecting: spec.connecting,
             connect: Box::new(move || {
-                let s = (spec.connect)()?;
+                // Without a connection there is nothing to wait for: another pane may try again.
+                let s = (spec.connect)()
+                    .inspect_err(|e| inner.finish(End::new(kind_of(e), e.to_string())))?;
                 let seat = Arc::new(Seat::new(inner.clone()));
                 *lock(&seat.engine) = Some(s.control.clone());
+                // First where `finish` finds it, then the look whether that has been: one of the two closes it.
+                *lock(&inner.control) = Some(s.control);
                 if inner.over() {
-                    s.control.close();
+                    let control = lock(&inner.control).take();
+                    if let Some(c) = control {
+                        c.close();
+                    }
                     return Err(by_user().error());
                 }
-                *lock(&inner.control) = Some(s.control);
                 *lock(&inner.first) = Some(seat.clone());
                 Ok(Stream {
                     reader: Box::new(FirstReader {
@@ -352,21 +404,30 @@ impl Client {
     /// Pastes `text`; tmux marks it as a paste for a program that asked for that. `false`: too long, or it is over.
     #[must_use]
     pub fn paste(&self, pane: u32, text: &str) -> bool {
-        static COUNT: AtomicU32 = AtomicU32::new(1);
-        if text.len() > MAX_PASTE || self.inner().over() {
+        let i = self.inner();
+        if text.len() > MAX_PASTE {
             return false;
         }
-        let buffer = format!("myxterm-{}", COUNT.fetch_add(1, Ordering::Relaxed));
-        if let Some(p) = lock(&self.inner().panes).get(&pane)
-            && p.mode.swap(false, Ordering::AcqRel)
-        {
-            self.inner().say(&command::leave_mode(pane), What::Nothing);
+        let mut lines = Vec::new();
+        let mode = lock(&i.panes).get(&pane).map(|p| p.mode.clone());
+        if mode.is_some_and(|m| m.swap(false, Ordering::AcqRel)) {
+            lines.push((command::leave_mode(pane), What::Nothing));
         }
+        let n = i.pastes.fetch_add(1, Ordering::Relaxed);
         let text = myxterm_terminal::paced::clean(text);
-        for line in command::paste(pane, &buffer, &text) {
-            self.inner().say(&line, What::Act);
-        }
-        true
+        lines.extend(
+            (command::paste(pane, &i.buffer(n), &text).into_iter()).map(|l| (l, What::Paste(n))),
+        );
+        // All of it or nothing: a hole in the middle would be typed as if it were the text.
+        i.queue(
+            |out| {
+                for (l, _) in &lines {
+                    out.extend_from_slice(l.as_bytes());
+                    out.push(b'\n');
+                }
+            },
+            lines.iter().map(|&(_, what)| Expect { what, left: 0 }),
+        )
     }
 
     /// Leaves tmux; its windows go on.
@@ -411,25 +472,45 @@ impl Inner {
         }
     }
 
-    /// Queues one command; never waits.
-    fn say(&self, line: &str, what: What) {
+    fn buffer(&self, paste: u32) -> String {
+        format!("{}-{paste}", self.buffers)
+    }
+
+    /// Queues one command; never waits. `false`: too much waits already, it isn't sent.
+    fn say(&self, line: &str, what: What) -> bool {
         self.queue(
             |out| {
                 out.extend_from_slice(line.as_bytes());
                 out.push(b'\n');
             },
             [Expect { what, left: 0 }],
-        );
+        )
     }
 
-    fn queue(&self, write: impl FnOnce(&mut Vec<u8>), expect: impl IntoIterator<Item = Expect>) {
+    /// Queues all of what `write` adds, or nothing (`false`).
+    fn queue(
+        &self,
+        write: impl FnOnce(&mut Vec<u8>),
+        expect: impl IntoIterator<Item = Expect>,
+    ) -> bool {
         let mut o = lock(&self.out);
         if o.closed || o.bytes.len() > OUT_HARD {
-            return;
+            return false;
+        }
+        if o.expect.len() > MAX_EXPECT {
+            drop(o);
+            self.silent();
+            return false;
         }
         write(&mut o.bytes);
         o.expect.extend(expect);
         self.more.notify_one();
+        true
+    }
+
+    /// So many commands without an answer: this is no tmux, or one that hangs.
+    fn silent(&self) {
+        self.finish(End::new(EndKind::Failed, "tmux doesn't answer"));
     }
 
     /// Typing: waits on the pane's own thread while too much is queued.
@@ -441,6 +522,10 @@ impl Inner {
             }
             if o.closed {
                 return;
+            }
+            if o.expect.len() > MAX_EXPECT {
+                drop(o);
+                return self.silent();
             }
             command::typed(&mut o.bytes, pane, part);
             o.expect.push_back(Expect {
@@ -538,13 +623,16 @@ impl Inner {
                 size,
                 asked: false,
                 again: None,
+                paused: None,
                 mode: seat.mode.clone(),
             },
         );
         if let Some(o) = old {
             o.pipe.end(closed());
         }
-        self.ask(id, command::PAINT);
+        // While nobody showed it, its output may have been left out, and stayed so.
+        self.say(&command::go_on(id), What::Nothing);
+        self.ask(id, Picture::Full);
         // It ended while this pane sat down: nobody else would tell it.
         if let Some(e) = &lock(&self.model).end {
             return Err(e.error());
@@ -553,35 +641,38 @@ impl Inner {
     }
 
     /// Asks for a picture of `id`; one at a time per pane.
-    fn ask(&self, id: u32, parts: &'static [Part]) {
+    fn ask(&self, id: u32, picture: Picture) {
         {
             let mut panes = lock(&self.panes);
             let Some(p) = panes.get_mut(&id) else {
                 return;
             };
             if p.asked {
-                if p.again.is_none_or(|a| a.len() < parts.len()) {
-                    p.again = Some(parts);
-                }
+                p.again = p.again.max(Some(picture));
                 return;
             }
             p.asked = true;
         }
-        let line = command::capture(id, parts);
-        self.queue(
+        let parts = picture.parts().len();
+        let line = command::capture(id, picture.parts(), &self.proof);
+        let sent = self.queue(
             |out| {
                 out.extend_from_slice(line.as_bytes());
                 out.push(b'\n');
             },
-            (0..parts.len()).map(|at| Expect {
+            // The proof is the one after the parts.
+            (0..=parts).map(|at| Expect {
                 what: What::Paint {
                     pane: id,
-                    parts,
+                    picture,
                     at,
                 },
-                left: parts.len() - 1 - at,
+                left: parts - at,
             }),
         );
+        if !sent && let Some(p) = lock(&self.panes).get_mut(&id) {
+            p.asked = false;
+        }
     }
 
     fn send_sizes(&self) {
@@ -705,9 +796,11 @@ impl StreamControl for SeatControl {
     fn close(&self) {
         self.0.pipe.close();
         let i = &self.0.inner;
-        if lock(&self.0.engine).take().is_some() {
-            // Closed before tmux answered.
-            return i.finish(by_user());
+        let engine = lock(&self.0.engine).take();
+        if let Some(e) = engine {
+            // Closed before tmux answered. The client may be over already and not know this connection.
+            i.finish(by_user());
+            return e.close();
         }
         let mut panes = lock(&i.panes);
         if let Some(id) = self.0.pane.get()
@@ -741,13 +834,30 @@ impl Read for FirstReader {
             let Some((reader, _)) = &mut self.before else {
                 return self.seat.read(buf);
             };
-            let n = reader.read(buf)?;
-            if n == 0 {
-                return Ok(0);
-            }
+            let n = match reader.read(buf) {
+                Ok(0) => {
+                    let end = End::new(EndKind::Unknown, "closed by the remote end");
+                    self.seat.inner.finish(end);
+                    return Ok(0);
+                }
+                Ok(n) => n,
+                Err(e) => {
+                    if !matches!(
+                        e.kind(),
+                        ErrorKind::TimedOut | ErrorKind::WouldBlock | ErrorKind::Interrupted
+                    ) {
+                        (self.seat.inner).finish(End::new(kind_of(&e), e.to_string()));
+                    }
+                    return Err(e);
+                }
+            };
             if let Some(at) = self.opening.feed(&buf[..n], &mut self.screen) {
                 self.rest = buf[at..n].to_vec();
-                self.begin()?;
+                self.begin().inspect_err(|e| {
+                    self.seat
+                        .inner
+                        .finish(End::new(EndKind::Failed, e.to_string()))
+                })?;
             }
         }
     }
@@ -778,6 +888,9 @@ impl FirstReader {
                         inner: i.clone(),
                         reply: Vec::new(),
                         parts: Vec::new(),
+                        proving: false,
+                        many: HashSet::new(),
+                        refused: None,
                         last: None,
                         end: None,
                         listing: false,
@@ -807,6 +920,12 @@ struct Reading {
     reply: Vec<u8>,
     /// The picture being received.
     parts: Vec<Vec<u8>>,
+    /// Between a pane's text and the proof behind it: only answers can come.
+    proving: bool,
+    /// Windows with more panes than are shown.
+    many: HashSet<u32>,
+    /// The last paste that was refused.
+    refused: Option<u32>,
     /// The pane that printed last.
     last: Option<(u32, Arc<Pipe>)>,
     end: Option<End>,
@@ -851,6 +970,15 @@ impl Reading {
     }
 
     fn event(&mut self, e: Event) {
+        // What comes after the end in the same piece counts no more.
+        if self.end.is_some() {
+            return;
+        }
+        // tmux answers one line without a word in between, but for a hook's own answers. Anything else is a pane's text
+        // that posed as the end of its answer.
+        if self.proving && matches!(e, Event::Output { .. } | Event::Note(_)) {
+            return self.broken();
+        }
         match e {
             Event::Output { pane, bytes } => {
                 if self.last.as_ref().is_none_or(|l| l.0 != pane) {
@@ -862,7 +990,7 @@ impl Reading {
                     // tmux lays that screen out anew only now, and says nothing.
                     if pipe.behind.load(Ordering::Relaxed) && paint::leaves_alternate(bytes) {
                         pipe.behind.store(false, Ordering::Relaxed);
-                        self.inner.ask(pane, command::REPAINT);
+                        self.inner.ask(pane, Picture::Size);
                     }
                 }
             }
@@ -890,10 +1018,32 @@ impl Reading {
     fn note(&mut self, n: Note) {
         match n {
             Note::Windows | Note::WindowClosed(_) => self.list(),
+            Note::Session => {
+                // The first one comes before the question is answered.
+                if lock(&self.inner.model).ready {
+                    self.inner.say(command::HELLO, What::Hello);
+                }
+            }
             Note::Layout { window, all, shown } => self.layout(window, all, shown),
             Note::Paused(id) => {
+                // One that nobody shows stays paused: its output needn't come here at all.
+                let Some(last) = lock(&self.inner.panes)
+                    .get_mut(&id)
+                    .map(|p| p.paused.replace(Instant::now()))
+                else {
+                    return;
+                };
                 self.inner.say(&command::go_on(id), What::Nothing);
-                self.inner.ask(id, command::PAINT);
+                // On a slow connection the scrollback would be what makes it late the next time.
+                let often = last.is_some_and(|t| t.elapsed() < OFTEN);
+                (self.inner).ask(
+                    id,
+                    if often {
+                        Picture::Missed
+                    } else {
+                        Picture::Full
+                    },
+                );
             }
             Note::Mode(id) => {
                 if let Some(p) = lock(&self.inner.panes).get(&id) {
@@ -937,6 +1087,19 @@ impl Reading {
         match e.what {
             What::Nothing => {}
             What::Hello => self.hello(&reply, ok),
+            What::PauseAfter if ok => {}
+            What::PauseAfter => {
+                let version = lock(&self.inner.model).version.clone();
+                self.too_old(&version);
+            }
+            What::Paste(_) if ok => {}
+            What::Paste(n) => {
+                if self.refused.replace(n) != Some(n) {
+                    let buffer = self.inner.buffer(n);
+                    self.inner.say(&command::forget(&buffer), What::Nothing);
+                    self.refusal(&reply);
+                }
+            }
             What::Windows => {
                 self.listing = false;
                 if ok {
@@ -955,39 +1118,55 @@ impl Reading {
                 }
             }
             What::Act if ok => {}
-            What::Opened | What::Act => {
-                let text = String::from_utf8_lossy(&reply);
-                let text = myxterm_tmux::shown(text.lines().next().unwrap_or_default());
-                self.inner.news(News::Refused(text));
-            }
-            What::Paint { pane, parts, at } => {
+            What::Opened | What::Act => self.refusal(&reply),
+            What::Paint { pane, picture, at } => {
                 if at == 0 {
                     self.parts.clear();
                 }
-                self.parts.push(reply);
-                if !ok || at + 1 == parts.len() {
+                if at < picture.parts().len() {
+                    // The first one holds only numbers. If the pane is there for it, it is for the rest.
+                    self.proving = ok;
+                    match (ok, at) {
+                        (true, _) => self.parts.push(reply),
+                        (false, 0) => self.picture(pane, picture, Vec::new()),
+                        (false, _) => self.broken(),
+                    }
+                } else if ok && reply.trim_ascii_end() == self.inner.proof.as_bytes() {
+                    self.proving = false;
                     let got = std::mem::take(&mut self.parts);
-                    self.picture(pane, parts, if ok { got } else { Vec::new() });
+                    self.picture(pane, picture, got);
+                } else {
+                    self.broken();
                 }
             }
         }
     }
 
-    fn hello(&mut self, reply: &[u8], ok: bool) {
-        let Some(h) = command::hello(&String::from_utf8_lossy(reply)).filter(|_| ok) else {
-            return self.broken();
+    fn refusal(&mut self, reply: &[u8]) {
+        let text = String::from_utf8_lossy(reply);
+        let text = myxterm_tmux::shown(text.lines().next().unwrap_or_default());
+        self.inner.news(News::Refused(text));
+    }
+
+    fn too_old(&mut self, version: &str) {
+        let has = match version {
+            "" => String::new(),
+            v => format!(", it has {v}"),
         };
-        if h.version < command::OLDEST {
-            self.end = Some(End::new(
-                EndKind::Failed,
-                format!(
-                    "tabs need tmux 3.2 or newer on the host, it has {}; use Attach instead",
-                    h.version_text
-                ),
-            ));
-            return;
-        }
-        self.inner.say(command::PAUSE_AFTER, What::Nothing);
+        self.end.get_or_insert(End::new(
+            EndKind::Failed,
+            format!("tabs need tmux 3.2 or newer on the host{has}; open the session in one terminal instead"),
+        ));
+    }
+
+    fn hello(&mut self, reply: &[u8], ok: bool) {
+        // One that doesn't know the question is older still.
+        let h = command::hello(&String::from_utf8_lossy(reply)).filter(|_| ok);
+        let h = match h {
+            Some(h) if h.version >= command::OLDEST => h,
+            h => return self.too_old(&h.map_or_else(String::new, |h| h.version_text)),
+        };
+        self.inner.say(command::PAUSE_AFTER, What::PauseAfter);
         {
             let mut m = lock(&self.inner.model);
             let m = Arc::make_mut(&mut m);
@@ -1000,9 +1179,21 @@ impl Reading {
     fn windows(&mut self, text: &str) {
         let mut list: Vec<Window> = Vec::new();
         let mut first = None;
+        let before = lock(&self.inner.model).clone();
         for w in text.lines().filter_map(command::window) {
-            let (Some(all), Some(shown)) = (layout::parse(w.all), layout::parse(w.shown)) else {
-                continue;
+            let (all, shown) = match (layout::parse(w.all), layout::parse(w.shown)) {
+                (Some(all), Some(shown)) => {
+                    self.many.remove(&w.id);
+                    (Arc::new(all), Arc::new(shown))
+                }
+                _ => {
+                    self.too_many(w.id);
+                    // Its panes work on as they are.
+                    match before.window(w.id) {
+                        Some(b) => (b.all.clone(), b.shown.clone()),
+                        None => continue,
+                    }
+                }
             };
             if list.len() == MAX_WINDOWS || list.iter().any(|o| o.id == w.id) {
                 continue;
@@ -1016,8 +1207,8 @@ impl Reading {
                 name: w.name,
                 active: w.active,
                 pane: w.pane,
-                all: Arc::new(all),
-                shown: Arc::new(shown),
+                all,
+                shown,
             });
         }
         let first = first.or_else(|| list.first().map(|w| w.pane));
@@ -1049,18 +1240,26 @@ impl Reading {
 
     fn layout(&mut self, window: u32, all: &str, shown: &str) {
         let known = lock(&self.inner.model).window(window).is_some();
-        let (Some(all), Some(shown)) = (layout::parse(all), layout::parse(shown)) else {
-            return self.list();
-        };
         if !known {
             return self.list();
         }
+        let (Some(all), Some(shown)) = (layout::parse(all), layout::parse(shown)) else {
+            return self.too_many(window);
+        };
+        self.many.remove(&window);
         self.inner.change(|m| {
             if let Some(w) = m.windows.iter_mut().find(|w| w.id == window) {
                 (w.all, w.shown) = (Arc::new(all), Arc::new(shown));
             }
         });
         self.settle();
+    }
+
+    /// Told once, until it can be shown again.
+    fn too_many(&mut self, window: u32) {
+        if self.many.len() < MAX_WINDOWS && self.many.insert(window) {
+            self.inner.news(News::TooMany(window));
+        }
     }
 
     /// The panes get their sizes, and those that are gone end.
@@ -1091,12 +1290,12 @@ impl Reading {
         }
         for (id, s, pipe) in changed {
             pipe.size(s.0, s.1);
-            self.inner.ask(id, command::REPAINT);
+            self.inner.ask(id, Picture::Size);
         }
     }
 
     /// A pane's picture has arrived (`got` empty: it couldn't be taken).
-    fn picture(&mut self, id: u32, parts: &'static [Part], mut got: Vec<Vec<u8>>) {
+    fn picture(&mut self, id: u32, picture: Picture, mut got: Vec<Vec<u8>>) {
         let Some((pipe, again)) = ({
             let mut panes = lock(&self.inner.panes);
             panes.get_mut(&id).map(|p| {
@@ -1107,7 +1306,7 @@ impl Reading {
             return;
         };
         let part = |p: Part, got: &mut Vec<Vec<u8>>| {
-            (parts.iter().position(|q| *q == p))
+            (picture.parts().iter().position(|q| *q == p))
                 .and_then(|i| got.get_mut(i))
                 .map(std::mem::take)
                 .unwrap_or_default()
@@ -1118,18 +1317,21 @@ impl Reading {
             // The size it was taken at.
             pipe.size(state.cols, state.rows);
             pipe.behind.store(state.alternate, Ordering::Relaxed);
-            if parts.contains(&Part::History) {
+            if picture == Picture::Full {
                 let (history, saved) = (part(Part::History, &mut got), part(Part::Saved, &mut got));
                 pipe.put(&paint::full(&state, &rows, &lines, &history, &saved));
                 pipe.live.store(true, Ordering::Release);
             } else if pipe.live.load(Ordering::Acquire) {
-                pipe.put(&paint::screen(&state, &rows, &lines));
+                pipe.put(&match picture {
+                    Picture::Missed => paint::missed(&state, &rows, &lines),
+                    _ => paint::screen(&state, &rows, &lines),
+                });
             }
         } else {
             pipe.live.store(true, Ordering::Release);
         }
-        if let Some(parts) = again {
-            self.inner.ask(id, parts);
+        if let Some(picture) = again {
+            self.inner.ask(id, picture);
         }
     }
 }

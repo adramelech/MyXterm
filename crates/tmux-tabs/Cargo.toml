@@ -8,5 +8,6 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+getrandom = "0.3"
 myxterm-terminal = { path = "../terminal" }
 myxterm-tmux = { path = "../tmux" }

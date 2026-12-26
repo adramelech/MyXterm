@@ -139,6 +139,7 @@ fn opened(c: &Client) -> (u32, u32) {
             match n {
                 News::Opened { window, pane } => got = Some((window, pane)),
                 News::Refused(t) => panic!("{t}"),
+                News::TooMany(w) => panic!("window {w}"),
             }
         }
         got.is_some_and(|(w, p)| c.model().window(w).is_some_and(|w| w.all.has(p)))

@@ -34,6 +34,7 @@ impl State {
             u16::try_from(n[i])
                 .ok()
                 .filter(|v| (1..=10_000).contains(v))
+                .map(|v| v.min(crate::layout::MAX_CELLS))
         };
         let (cols, rows) = (side(1)?, side(2)?);
         let x = |i: usize| n[i].min(u32::from(cols) - 1) as u16;
@@ -223,6 +224,22 @@ pub fn screen(state: &State, screen: &[u8], lines: &[u8]) -> Vec<u8> {
     out
 }
 
+/// Draws the screen after output was left out: other than in [`screen`], nothing the terminal remembers of the program's
+/// settings counts any more, not even which of the two screens is on.
+pub fn missed(state: &State, screen: &[u8], lines: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(screen.len() + 4096);
+    out.extend_from_slice(b"\x1b[?2026h\x1b[?1049");
+    out.push(if state.alternate { b'h' } else { b'l' });
+    out.extend_from_slice(b"\x1b[?1000;1002;1003;1005;1006l");
+    out.extend_from_slice(PLAIN);
+    out.extend_from_slice(b"\x1b[H\x1b[J");
+    draw(state, screen, lines, &mut out);
+    out.extend_from_slice(DONE);
+    state.end(&mut out);
+    out.extend_from_slice(b"\x1b[?2026l");
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -236,9 +253,12 @@ mod tests {
         let far = LINE.replace("10 4 3 2 0 3", "10 4 900 900 900 900");
         let s = State::read(far.as_bytes()).unwrap();
         assert_eq!((s.x, s.y, s.top, s.bottom), (9, 3, 3, 3));
+        let huge = State::read(LINE.replace("10 4", "10000 10000").as_bytes()).unwrap();
+        assert_eq!((huge.cols, huge.rows), (1000, 1000));
         for bad in [
             "",
             "1 2 3",
+            &LINE.replace("10 4", "10001 4"),
             &LINE.replace("10 4", "0 4"),
             &LINE.replace('7', "-7"),
             "\u{ff}",
@@ -272,6 +292,20 @@ mod tests {
         assert!(got.contains("\x1b[?1003h") && !got.contains("\x1b[?1000"));
     }
 
+    /// What was left out may have started or ended a full-screen program.
+    #[test]
+    fn after_missed_output_the_right_screen_is_on() {
+        let s = State::read(LINE.as_bytes()).unwrap();
+        let on = LINE.replace("2 0 3 0", "2 0 3 1");
+        let on = State::read(on.as_bytes()).unwrap();
+        assert!(on.alternate && !s.alternate);
+        let text = |s: &State| String::from_utf8(missed(s, b"hey\n", b"hey\n")).unwrap();
+        assert!(text(&s).contains("\x1b[?1049l") && text(&on).contains("\x1b[?1049h"));
+        // The mouse of a program that is gone is off; this one's comes after.
+        let t = text(&s);
+        assert!(t.find("1006l").unwrap() < t.find("\x1b[?1003h").unwrap());
+    }
+
     #[test]
     fn the_end_of_a_full_screen_program_is_seen() {
         assert!(leaves_alternate(b"x\x1b[?25h\x1b[?1049l\x1b[0m"));
@@ -291,6 +325,7 @@ mod tests {
         ] {
             full(&s, odd, odd, odd, odd);
             screen(&s, odd, odd);
+            missed(&s, odd, odd);
         }
     }
 }

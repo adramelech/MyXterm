@@ -4,8 +4,10 @@
 //! as it is found, in place, without a copy or an allocation of its own ([`Parser::feed`]).
 //!
 //! A reply stands between `%begin` and `%end` lines with the same three numbers. A program's text that a reply quotes
-//! (a captured screen) could hold such a line. It would need tmux's next command number and the second it runs in, and
-//! then the real `%end` comes when none is open: [`Event::Broken`] ends the connection.
+//! (a captured screen) can hold such a line. With tmux's command number and the second it runs in, both of which can be
+//! guessed, it ends the reply early, and what comes after it reads like tmux's own words. The parser can't tell: who
+//! asks for a pane's text must ask for a proof behind it ([`crate::command::capture`]) and believe nothing before that.
+//! Here only the order of the numbers is checked.
 
 /// Starts control mode on a terminal.
 const OPENING: &[u8] = b"\x1bP1000p";
@@ -17,7 +19,7 @@ const MAX_HEAD: usize = 96;
 /// What a tmux says by itself.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Note<'a> {
-    /// A window came, went or has another name; or the session is another one: ask for the windows again.
+    /// A window came, went or has another name: ask for the windows again.
     Windows,
     WindowClosed(u32),
     Layout {
@@ -27,6 +29,8 @@ pub enum Note<'a> {
         /// Those that are shown: one, while it is zoomed.
         shown: &'a str,
     },
+    /// The session has another name, or this connection shows another one now.
+    Session,
     /// Output of this pane was left out because we were too slow.
     Paused(u32),
     /// The pane went into or out of tmux's copy mode.
@@ -72,6 +76,8 @@ pub struct Parser {
     line: Vec<u8>,
     /// The numbers after `%begin` of the open reply.
     guard: Option<Vec<u8>>,
+    /// The number of the last reply: they only grow.
+    number: Option<u64>,
     /// An escape that the last chunk ended in: digits so far and their value.
     escape: Option<(u8, u32)>,
     ended: bool,
@@ -83,6 +89,7 @@ impl Default for Parser {
             state: State::Head,
             line: Vec::with_capacity(256),
             guard: None,
+            number: None,
             escape: None,
             ended: false,
         }
@@ -257,6 +264,13 @@ impl Parser {
             return sink(Event::Reply(b"\n"));
         }
         if let Some(g) = after(b"%begin ") {
+            let n = (g.split(|b| *b == b' ').nth(1))
+                .and_then(|n| std::str::from_utf8(n).ok()?.parse::<u64>().ok());
+            if n.is_none() || n <= self.number {
+                self.ended = true;
+                return sink(Event::Broken);
+            }
+            self.number = n;
             self.guard = Some(g.to_vec());
             return;
         }
@@ -275,9 +289,8 @@ impl Parser {
         let mut args = rest.split(' ');
         let mut arg = || args.next().unwrap_or_default();
         let note = match word {
-            "%window-add" | "%window-renamed" | "%session-changed" | "%session-renamed" => {
-                Some(Note::Windows)
-            }
+            "%window-add" | "%window-renamed" => Some(Note::Windows),
+            "%session-changed" | "%session-renamed" => Some(Note::Session),
             "%window-close" | "%unlinked-window-close" => id(arg(), '@').map(Note::WindowClosed),
             "%layout-change" => id(arg(), '@').map(|window| {
                 let all = arg();
@@ -447,7 +460,7 @@ mod tests {
             whole,
             [
                 "Done { ours: false, ok: true }",
-                "Note(Windows)",
+                "Note(Session)",
                 "reply [a@b ~]$ ls\r\n%x\n\r\n",
                 "Done { ours: true, ok: true }",
                 "Note(Layout { window: 0, all: \"b69d,90x25,0,0,0\", shown: \"b69d,90x25,0,0,0\" })",
@@ -481,6 +494,10 @@ mod tests {
             read(guessed, 9),
             ["Done { ours: true, ok: true }", "out 3 x", "Broken"]
         );
+        // Opened again, so that the real end would fit; and no numbers at all.
+        let again = b"%begin 5 7 1\n%end 5 7 1\n%begin 5 7 1\nrest\n%end 5 7 1\n";
+        assert_eq!(read(again, 9), ["Done { ours: true, ok: true }", "Broken"]);
+        assert_eq!(read(b"%begin x\n%output %3 x\n", 9), ["Broken"]);
     }
 
     #[test]

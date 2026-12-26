@@ -1069,11 +1069,12 @@ impl Session {
 
     /// The size of the view. No effect once the stream decides it ([`Grid::resize`]).
     pub fn resize(&mut self, size: Size) {
-        if size == self.size() || size.cols < 2 || size.rows < 1 || self.size.remote() {
+        if size == self.size() || size.cols < 2 || size.rows < 1 {
             return;
         }
-        self.size.set(size);
-        grid::apply(&self.term, &self.long, size);
+        if !grid::from_view(&self.term, &self.long, &self.size, size) {
+            return;
+        }
         // Reflow moves every cell: an active find recounts on its next step.
         self.output_since_find.store(true, Ordering::Relaxed);
         match &self.io {

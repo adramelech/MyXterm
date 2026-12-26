@@ -105,8 +105,9 @@ impl Reader<'_> {
     }
 
     fn side(&mut self) -> Option<u16> {
+        // tmux allows up to 10,000: what is beyond the largest pane here isn't shown.
         let n = u16::try_from(self.number()?).ok()?;
-        (1..=10_000).contains(&n).then_some(n)
+        (1..=10_000).contains(&n).then_some(n.min(MAX_CELLS))
     }
 
     fn take(&mut self, b: u8) -> Option<()> {
@@ -354,6 +355,10 @@ mod tests {
         ] {
             assert_eq!(parse(bad), None, "{bad}");
         }
+        // As large as tmux allows, and larger.
+        let huge = parse("0000,10000x10000,0,0,0").unwrap();
+        assert_eq!(huge.panes(), [(0, MAX_CELLS, MAX_CELLS)]);
+        assert_eq!(parse("0000,10001x10,0,0,0"), None);
         let deep = format!(
             "b69d,{}1x1,0,0,1{}",
             "1x1,0,0{".repeat(5000),

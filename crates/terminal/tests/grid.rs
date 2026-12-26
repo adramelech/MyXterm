@@ -133,3 +133,52 @@ fn a_stream_that_decides_keeps_its_size_and_answers_itself() {
     assert!(!told.contains(&(100, 30)), "{told:?}");
     assert_eq!(typed, "x");
 }
+
+/// As large as the other end likes, but not so large that it costs the other tabs their memory.
+#[test]
+fn a_huge_size_is_cut() {
+    let (tx, rx) = channel::<Vec<u8>>();
+    let control = Arc::new(Control {
+        decides: true,
+        ..Default::default()
+    });
+    let c = control.clone();
+    let spec = StreamSpec {
+        connecting: None,
+        connect: Box::new(move || {
+            Ok(Stream {
+                reader: Box::new(Script(rx, c.clone())),
+                writer: Box::new(Typed(Arc::default())),
+                control: c,
+                banner: None,
+            })
+        }),
+    };
+    let s = Session::spawn_stream(spec, size(80, 24), |_| {}).unwrap();
+    tx.send(b"ready".to_vec()).unwrap();
+    wait(&s, "ready");
+    let g = control.grid.get().unwrap();
+    g.resize(u16::MAX, u16::MAX);
+    assert_eq!((s.size().cols, s.size().rows), (1000, 500));
+    g.resize(0, 0);
+    assert_eq!((s.size().cols, s.size().rows), (2, 1));
+}
+
+/// A shell of this computer: its terminal answers it, and it hears of every new size.
+#[cfg(unix)]
+#[test]
+fn a_local_shell_is_answered_and_told_the_size() {
+    let script = "stty raw -echo; printf '\\033[6n'; dd bs=1 count=6 2>/dev/null | od -An -c | tr -d ' \\n'; \
+        i=0; while [ $i -lt 100 ]; do case \"$(stty size)\" in '30 100') printf 'SIZE-OK'; break;; esac; \
+        i=$((i+1)); sleep 0.1; done; sleep 5";
+    let cmd = myxterm_terminal::Command {
+        program: Some("/bin/sh".into()),
+        args: vec!["-c".into(), script.into()],
+        ..Default::default()
+    };
+    let mut s = Session::spawn(&cmd, size(80, 24), |_| {}).unwrap();
+    wait(&s, "033[1;1R");
+    s.resize(size(100, 30));
+    assert_eq!((s.size().cols, s.size().rows), (100, 30));
+    wait(&s, "SIZE-OK");
+}
