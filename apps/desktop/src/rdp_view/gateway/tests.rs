@@ -604,6 +604,17 @@ fn the_strips_hint_gives_way_to_its_buttons(cx: &mut TestAppContext) {
     view(&tab, cx, |v, _| v.phase = Phase::Connected);
     let b = cx.debug_bounds("rdp-disconnect").expect("Disconnect");
     assert!(b.right() <= px(1020.0) && b.size.width > px(40.0), "{b:?}");
+    // The pane of a 1138 pixels wide window with its sidebar, PROD, and a second monitor to use (seen on Windows).
+    view(&tab, cx, |v, _| {
+        v.entry.environment = Some("production".into());
+        v.nla = true;
+        v.monitors.count = 2;
+    });
+    cx.simulate_resize(gpui::size(px(878.0), px(620.0)));
+    cx.run_until_parked();
+    cx.debug_bounds("rdp-use-monitors").expect("Use monitors");
+    let b = cx.debug_bounds("rdp-disconnect").expect("Disconnect");
+    assert!(b.right() <= px(878.0) && b.size.width > px(40.0), "{b:?}");
 }
 
 fn vault(

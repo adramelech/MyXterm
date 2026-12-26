@@ -4151,7 +4151,11 @@ impl RdpView {
                             .child(label),
                     )
                     .child(
+                        // Gives way with the hint, on one line.
                         div()
+                            .flex_shrink(1.0)
+                            .min_w_0()
+                            .truncate()
                             .text_size(px(12.0))
                             .text_color(c(color::TEXT_TERTIARY))
                             .child("RDP · built-in"),

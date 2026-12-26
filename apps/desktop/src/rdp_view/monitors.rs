@@ -133,7 +133,7 @@ pub(super) struct Monitors {
     /// What the session says ([`myxterm_sessions::DesktopOptions::monitors`]).
     pub(super) own: Option<RdpMonitors>,
     /// How many monitors are connected.
-    count: usize,
+    pub(super) count: usize,
     opening: bool,
     shown: Vec<Shown>,
     /// What the remote was asked for.
