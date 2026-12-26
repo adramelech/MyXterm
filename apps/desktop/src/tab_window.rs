@@ -1236,6 +1236,29 @@ mod ui_tests {
     }
 
     #[test]
+    fn a_taken_port_leads_to_the_program_that_holds_it() {
+        in_profile("workspace::tab_window::ui_tests::who_holds_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_taken_port_leads_to_the_program_that_holds_it"]
+    fn who_holds_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        cx.executor().allow_parking();
+        in_main_window(&ws, cx, |ws, w, cx| ws.open_tunnels(w, cx));
+        let page = ws.read_with(cx, |ws, _| ws.tunnels.clone().expect("the page"));
+        page.update(cx, |_, cx| {
+            cx.emit(crate::tunnels_view::TunnelsEvent::WhoHolds(8080))
+        });
+        cx.run_until_parked();
+        let asked = ws.read_with(cx, |ws, cx| match ws.tabs.get(ws.active_of(MAIN_STRIP)) {
+            Some(Tab::NetTools(v)) => v.read(cx).asks_for_port(cx),
+            _ => None,
+        });
+        assert_eq!(asked.as_deref(), Some("8080"));
+    }
+
+    #[test]
     fn a_tab_is_dragged_out_and_back() {
         in_profile("workspace::tab_window::ui_tests::drag_out_child");
     }

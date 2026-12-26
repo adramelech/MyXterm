@@ -196,6 +196,23 @@ impl NettoolsView {
         }
     }
 
+    #[cfg(test)]
+    pub(crate) fn asks_for_port(&self, cx: &App) -> Option<String> {
+        (self.tool == Tool::Sockets).then(|| self.holder.read(cx).text())
+    }
+
+    /// Looks for the program that holds `port` on this computer.
+    pub fn who_holds(&mut self, port: u16, cx: &mut Context<Self>) {
+        self.tool = Tool::Sockets;
+        if self.state().run.is_some() {
+            return;
+        }
+        self.connections = false;
+        self.holder
+            .update(cx, |i, cx| i.set_text(&port.to_string(), cx));
+        self.start(cx);
+    }
+
     /// Offers `host` (the selected session's) as a target when the tab is shown again. Never runs anything.
     pub fn suggest(&mut self, host: Option<String>, cx: &mut Context<Self>) {
         let current = self.target.read(cx).text();

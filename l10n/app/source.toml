@@ -4853,6 +4853,11 @@ kind = "plain"
 src = "The user name is asked each time, before anything connects; keys and the agent are tried first, then the server's own questions. The credential chosen above stays stored but isn't used here, and no password is remembered. Tunnels, agents and commands on several hosts can't use this session. With the system's OpenSSH, a second tab with the same name may use the connection that is already open."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.2d74dc47400b047e]
+kind = "plain"
+src = "What uses port {port}?"
+files = ["apps/desktop/src/tunnels_view.rs"]
+
 [msg.2d784d7fff2b8e5b]
 kind = "plain"
 src = "unsaved host: never connects in bulk"

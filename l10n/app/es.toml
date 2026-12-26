@@ -4976,6 +4976,11 @@ src = "The user name is asked each time, before anything connects; keys and the 
 tgt = "El nombre de usuario se pide cada vez, antes de que nada se conecte; primero se prueban las claves y el agente, después las preguntas del propio servidor. La credencial elegida arriba sigue guardada, pero no se usa aquí, y no se recuerda ninguna contraseña. Los túneles, los agentes y los comandos en varios hosts no pueden usar esta sesión. Con el OpenSSH del sistema, una segunda pestaña con el mismo nombre puede usar la conexión que ya está abierta."
 draft = "machine"
 
+[msg.2d74dc47400b047e]
+src = "What uses port {port}?"
+tgt = "¿Qué usa el puerto {port}?"
+draft = "machine"
+
 [msg.2d784d7fff2b8e5b]
 src = "unsaved host: never connects in bulk"
 tgt = "host sin guardar: nunca se conecta de forma masiva"
