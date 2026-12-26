@@ -720,6 +720,7 @@ mod tests {
                         let host = Identity::Telnet {
                             host: "127.0.0.1".into(),
                             port: 9,
+                            via: None,
                         };
                         p.view.update(cx, |v, cx| {
                             v.identity_for_test(host);

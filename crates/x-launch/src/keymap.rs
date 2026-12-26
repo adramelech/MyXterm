@@ -1,6 +1,6 @@
 //! Which compiled keymap the server gets. It takes one at its start and does not follow a later switch.
 
-/// The keymap file for Windows' keyboard layout handle (`HKL`). Five layouts are compiled; everything else, and every
+/// The keymap file for Windows' keyboard layout handle (`HKL`). Four layouts are compiled; everything else, and every
 /// layout without Latin letters, gets the US one: since a switch isn't followed, a Cyrillic keymap would leave no way to
 /// type a command.
 pub fn for_layout(hkl: usize) -> &'static str {
