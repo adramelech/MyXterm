@@ -253,6 +253,12 @@ pub struct Mount {
     pub percent: u8,
 }
 
+/// A program's own read-only image, mounted while it runs: AppImage, or snap and squashfs through FUSE.
+fn program_image(kind: &str) -> bool {
+    kind.strip_prefix("fuse.")
+        .is_some_and(|k| k.ends_with("AppImage") || k == "squashfuse" || k == "snapfuse")
+}
+
 /// `df -P -k`, without memory file systems and read-only images (always full); the root first, then the fullest.
 pub fn mounts(text: &str, kinds: &[Mounted]) -> Vec<Mount> {
     const NOT_SHOWN: [&str; 8] = [
@@ -277,7 +283,8 @@ pub fn mounts(text: &str, kinds: &[Mounted]) -> Vec<Mount> {
             let (total, used, free) = (kib(at - 3)?, kib(at - 2)?, kib(at - 1)?);
             let whole = used.saturating_add(free);
             // In a container the root itself is an overlay.
-            let shown = path == "/" || !NOT_SHOWN.contains(kinds.get(path)?);
+            let kind = kinds.get(path)?;
+            let shown = path == "/" || !(NOT_SHOWN.contains(kind) || program_image(kind));
             (shown && total > 0 && whole > 0).then(|| Mount {
                 source: words[..at - 3].join(" "),
                 path: path.to_string(),
@@ -406,10 +413,12 @@ pub(crate) mod tests {
         /dev/vda4         30262252 4356780  25905472      15% /\n\
         /dev/vda4         30262252 4356780  25905472      15% /srv/bind\n\
         /dev/loop3           65536   65536         0     100% /snap/core/1\n\
+        client.AppImage      37888   37888         0     100% /tmp/.mount_clientIODFIb\n\
+        snapfuse             65536   65536         0     100% /snap/lxd/2\n\
         nas:/my files     10485760 9437184   1048576      90% /mnt/my files\n\
         overlay           30262252 4356780  25905472      15% /var/lib/docker/overlay2/x/merged\n";
     pub const MOUNTS: &str = "/ xfs\n/dev devtmpfs\n/run tmpfs\n/proc/sys/fs/binfmt_misc autofs\n/boot xfs\n\
-        /srv/bind xfs\n/snap/core/1 squashfs\n/var/lib/lxcfs fuse.lxcfs\n/mnt/my\\040files nfs4\n\
+        /srv/bind xfs\n/snap/core/1 squashfs\n/tmp/.mount_clientIODFIb fuse.client.AppImage\n/snap/lxd/2 fuse.snapfuse\n/var/lib/lxcfs fuse.lxcfs\n/mnt/my\\040files nfs4\n\
         /var/lib/docker/overlay2/x/merged overlay\n";
     pub const PS: &str = "1 (systemd) S 0 1 1 0 -1 4194560 117222 4460076 242 2416 372 313 11807 2359 20 0 1 0 17 111992832 4277 18446744073709551615 1 1 0\n\
         1021 (a) b (c)) S 1 1021 1021 0 -1 4194560 376 0 11 0 7 3 0 0 20 0 1 0 601 11452416 1120 18446744073709551615 1 1 0\n";
@@ -458,8 +467,14 @@ pub(crate) mod tests {
                 ("/boot".into(), 31)
             ]
         );
-        let slow: Vec<_> = kinds.iter().filter(|m| may_hang(m)).collect();
-        assert_eq!(slow.len(), 1, "the share, not binfmt_misc: {slow:?}");
+        // The share, and the images: a program serves them. Not binfmt_misc.
+        let slow: Vec<_> = (kinds.iter().filter(|m| may_hang(m)))
+            .map(|m| m.path.as_str())
+            .collect();
+        assert_eq!(
+            slow,
+            ["/tmp/.mount_clientIODFIb", "/snap/lxd/2", "/mnt/my files"]
+        );
         // A container's root is an overlay; space kept for root doesn't count as free.
         let root = mounts("overlay 1000 855 45 95% /\n", &mounted("/ overlay\n"));
         assert_eq!((root[0].path.as_str(), root[0].percent), ("/", 95));

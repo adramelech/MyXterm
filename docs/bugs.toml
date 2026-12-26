@@ -6554,3 +6554,16 @@ status = "fixed"
 # end. The margin made the page longer, so there was more to scroll, and so on. Now the position is held at the end and the
 # list is moved without changing the page's length.
 notes = "Test: list_child (settings_nav_tests.rs)."
+
+[[bug]]
+id = "BUG-275"
+title = "Host monitoring shows a full disk while an AppImage runs on the host"
+source = "Sandbox trial against the Linux lab machine (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: a running AppImage mounts itself through FUSE as a read-only image, which is always 100 % full. Images of the
+# kinds squashfs and iso9660 were left out already, the FUSE kinds (fuse.<name>.AppImage, snapfuse, squashfuse) not.
+notes = "Test: figures_of_a_real_host (crates/monitor)."
