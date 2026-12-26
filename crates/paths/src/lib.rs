@@ -1314,6 +1314,23 @@ mod tests {
         }
     }
 
+    /// MAS-001: the App Store edition is never portable, whatever lies beside it, and keeps its own list of server keys.
+    /// Run by name: the tests around this one describe the other editions.
+    #[cfg(feature = "mac-app-store")]
+    #[test]
+    fn app_store_edition_is_never_portable_and_has_its_own_known_hosts() {
+        let t = tempfile::tempdir().expect("tempdir");
+        let exe = bundle(t.path(), "Volumes/MyXterm");
+        let folder = t.path().join("Volumes/MyXterm");
+        std::fs::write(folder.join(MARKER), b"").expect("marker");
+        let l = resolve(Os::Mac, Some(&exe), &env(&[("HOME", "/Users/u")]));
+        assert_eq!(l.mode(), &Mode::Installed);
+        assert!(!folder.join(MAC_DATA).exists(), "nothing written beside it");
+        let config = Path::new("/Users/u/Library/Application Support/MyXterm");
+        assert_eq!(l.config_dir(), Some(config));
+        assert_eq!(l.known_hosts(), Some(config.join("known_hosts").as_path()));
+    }
+
     /// A bundle on a read-only volume (still in the mounted .dmg, a write-protected stick) with a marker beside it:
     /// portable and read-only with the reason, never the profile. (`MyXterm Data` blocked by a file: every OS.)
     #[test]

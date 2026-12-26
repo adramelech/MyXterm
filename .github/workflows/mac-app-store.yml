@@ -157,7 +157,10 @@ jobs:
         run: |
           cargo test --locked -p myxterm-mac-sandbox
           cargo test --locked -p myxterm-sshterm --test inside
-          cargo test --locked -p myxterm-spawn-lock -p myxterm-paths -p myxterm-files --features mac-app-store --lib
+          cargo test --locked -p myxterm-spawn-lock --features mac-app-store --lib
+          cargo test --locked -p myxterm-paths --features mac-app-store --lib app_store_edition
+          # On its own: its test server is a program of macOS, and beside spawn-lock's feature no program starts.
+          cargo test --locked -p myxterm-files --features mac-app-store --lib
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: myxterm-mas-test-app   # for a tester's Mac: right-click > Open; it is not notarized
