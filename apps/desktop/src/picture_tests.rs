@@ -92,6 +92,21 @@ const PICTURES: &[(&str, Prepare)] = &[
         ws.toasts.clear();
         ws.open_notices(w, cx)
     }),
+    ("own-rules", |ws, w, cx| {
+        ws.sheet = None;
+        ws.highlight_rules = [
+            ("BGP", "address"),
+            ("customer-7", "warning"),
+            ("flap(ping|ped)", "error"),
+        ]
+        .map(|(text, colour)| crate::app_settings::HighlightRule {
+            text: text.into(),
+            colour: colour.into(),
+            pattern: text.contains('('),
+        })
+        .into();
+        ws.open_own_rules_for_picture(w, cx)
+    }),
     ("type-clipboard", |ws, w, cx| {
         ws.sheet = None;
         cx.write_to_clipboard(gpui::ClipboardItem::new_string(

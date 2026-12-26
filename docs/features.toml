@@ -1721,10 +1721,15 @@ id = "HL-001"
 name = "Graphical keyword-highlighting rules editor"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "DES-001 R2 §1.1"
+notes = "2026-12-26: 'Your own highlighting' (Settings > Terminal, command box; apps/desktop/src/own_rules.rs, myxterm_highlight Rule::own): words, phrases and patterns in seven colours, a sample line, at most 50 rules, before the built-in ones. Not there: rules per session, turning single built-in rules off, import of other programs' keyword lists."
+acceptance = '''
+1. A rule added, changed or removed shows in open terminals at once and survives a restart. [all]
+2. A pattern that can't be compiled is refused with its reason. [all]
+'''
 
 # ---------- P2 ----------
 [[feature]]

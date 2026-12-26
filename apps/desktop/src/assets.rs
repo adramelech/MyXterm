@@ -124,6 +124,7 @@ icons!(
     "moon",
     "multi-input",
     "panel-right",
+    "pencil",
     "pin",
     "plug",
     "plus",
@@ -218,6 +219,15 @@ impl AssetSource for Assets {
 /// A themed icon: tinted by the given colour, sized in logical pixels.
 pub fn icon(name: &'static str, size: f32, color: u32) -> gpui::Svg {
     use gpui::{Styled, px, svg};
+    // A name nobody drew shows as nothing, which is easy to miss.
+    #[cfg(test)]
+    assert!(
+        name.is_empty()
+            || Assets
+                .load(&format!("icons/{name}.svg"))
+                .is_ok_and(|i| i.is_some()),
+        "no icon {name}"
+    );
     svg()
         .path(SharedString::from(format!("icons/{name}.svg")))
         .size(px(size))

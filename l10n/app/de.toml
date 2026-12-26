@@ -1345,6 +1345,11 @@ src = "{keys} does nothing here: this keyboard has no such key. Choose another o
 tgt = "{keys} wirkt hier nicht: Diese Tastatur hat keine solche Taste. Wählen Sie eine andere."
 draft = "machine"
 
+[msg.0cb656318cdcde9a]
+src = "Pattern (regular expression)"
+tgt = "Muster (regulärer Ausdruck)"
+draft = "machine"
+
 [msg.0cc5819ad2527908]
 ctx = "folder icon"
 src = "Security"
@@ -2249,6 +2254,11 @@ src = "Serial port *"
 tgt = "Serieller Port *"
 draft = "machine"
 
+[msg.16bea63d7ca8196b]
+src = "Paste a line of output here to try the rules"
+tgt = "Hier eine Ausgabezeile zum Ausprobieren einfügen"
+draft = "machine"
+
 [msg.16c772fc0b66670e]
 src = "demo memory store (discarded on quit)"
 tgt = "Demo-Speicher (wird beim Beenden verworfen)"
@@ -2424,6 +2434,11 @@ draft = "machine"
 [msg.18d3e64bea4ab139]
 src = "Choose the file…"
 tgt = "Datei wählen…"
+draft = "machine"
+
+[msg.18d41234ef5fc778]
+src = "This pattern doesn't work: {why}"
+tgt = "Dieses Muster funktioniert nicht: {why}"
 draft = "machine"
 
 [msg.18de690e7adc3591]
@@ -3795,6 +3810,12 @@ src = "Retry"
 tgt = "Erneut versuchen"
 draft = "machine"
 
+[msg.251d826cfc51af06]
+ctx = "highlight colour"
+src = "Grey"
+tgt = "Grau"
+draft = "machine"
+
 [msg.25284f75f03f5ac0]
 src = "Network shares are left out."
 tgt = "Netzwerkfreigaben sind nicht dabei."
@@ -4668,6 +4689,11 @@ src = "queued"
 tgt = "in Warteschlange"
 draft = "machine"
 
+[msg.2dc941f106afde18]
+src = "“Highlight output” is off in Settings > Terminal, so nothing is coloured now."
+tgt = "„Ausgabe hervorheben“ ist unter Einstellungen > Terminal aus, daher wird jetzt nichts eingefärbt."
+draft = "machine"
+
 [msg.2ded4190b2f07659]
 src = "Replace in place"
 tgt = "Direkt ersetzen"
@@ -4834,6 +4860,11 @@ draft = "machine"
 [msg.2ffd42284df682ed]
 src = "Copy command"
 tgt = "Befehl kopieren"
+draft = "machine"
+
+[msg.3007767ccbc05b61]
+src = "Your own words…"
+tgt = "Eigene Wörter…"
 draft = "machine"
 
 [msg.300aeca0481e9fa0]
@@ -5233,6 +5264,12 @@ draft = "machine"
 [msg.33ee5ea16ba1d7b0]
 src = "Use folder"
 tgt = "Ordner verwenden"
+draft = "machine"
+
+[msg.34120d6675f898fc]
+ctx = "highlight colour"
+src = "Red"
+tgt = "Rot"
 draft = "machine"
 
 [msg.343a3443cc8f39e0]
@@ -6085,6 +6122,11 @@ draft = "machine"
 [msg.3d6abb570b762c83]
 src = "Type {expected} (the end of the fingerprint) to confirm:"
 tgt = "Geben Sie {expected} (das Ende des Fingerabdrucks) zur Bestätigung ein:"
+draft = "machine"
+
+[msg.3d86322c9e5eaac3]
+src = "There are {n} rules, the most there can be."
+tgt = "Es gibt {n} Regeln, mehr sind nicht möglich."
 draft = "machine"
 
 [msg.3da24e70c44fd1d2]
@@ -8068,6 +8110,11 @@ src = "By this computer's clock the server's certificate is valid only from {dat
 tgt = "Nach der Uhr dieses Computers gilt das Zertifikat des Servers erst ab {date}."
 draft = "machine"
 
+[msg.4f705ae1ef8bb177]
+src = "Word or phrase, e.g. BGP or customer-7"
+tgt = "Wort oder Wortgruppe, z. B. BGP oder kunde-7"
+draft = "machine"
+
 [msg.4f7c15a8ae8a096e]
 ctx = "tab menu"
 src = "SOCKS proxy (this tab)"
@@ -9993,6 +10040,12 @@ src = "{label} · listening on {at}"
 tgt = "{label} · lauscht auf {at}"
 draft = "machine"
 
+[msg.63332730bf1dd89c]
+ctx = "highlight colour"
+src = "Green"
+tgt = "Grün"
+draft = "machine"
+
 [msg.6339edfc9b8a236f]
 src = "The key will be added for {a} (read from that tab's connection)."
 tgt = "Der Schlüssel wird für {a} hinzugefügt (aus der Verbindung dieses Tabs gelesen)."
@@ -10655,6 +10708,11 @@ src = "Delete"
 tgt = "Löschen"
 draft = "machine"
 
+[msg.6979368c4b916f6a]
+src = "Your own highlighting"
+tgt = "Eigene Hervorhebung"
+draft = "machine"
+
 [msg.697ac39b3c97834c]
 ctx = "label list"
 src = "Production-like"
@@ -11160,6 +11218,11 @@ src = "Full screen"
 tgt = "Vollbild"
 draft = "machine"
 
+[msg.6f579be4d43309ef]
+src = "Edit “{text}”"
+tgt = "„{text}“ bearbeiten"
+draft = "machine"
+
 [msg.6f6b3858d87a642e]
 src = "Slow paste, for consoles that lose pasted text"
 tgt = "Langsames Einfügen, für Konsolen, die eingefügten Text verlieren"
@@ -11638,6 +11701,12 @@ draft = "machine"
 [msg.74848f6e79cd5895]
 src = "That terminal is watch only: nothing was inserted."
 tgt = "Dieses Terminal ist nur zum Zusehen: Nichts wurde eingefügt."
+draft = "machine"
+
+[msg.749e444a7600ad91]
+ctx = "highlight rule"
+src = "Close"
+tgt = "Schließen"
 draft = "machine"
 
 [msg.74a978546b77fb5f]
@@ -12789,6 +12858,12 @@ draft = "machine"
 [msg.7f26468bbad22b16]
 src = "It is stored in the keychain only if the sign-in succeeds, never in the sessions file."
 tgt = "Es wird nur im Schlüsselbund gespeichert, wenn die Anmeldung gelingt, nie in der Sitzungsdatei."
+draft = "machine"
+
+[msg.7f3b730102333c0f]
+ctx = "highlight rule"
+src = "Change"
+tgt = "Ändern"
 draft = "machine"
 
 [msg.7f440bda49ec8dc2]
@@ -14476,6 +14551,11 @@ src = "{port} is already open in this tab; a serial port can't be shared"
 tgt = "{port} ist in diesem Tab bereits offen; ein serieller Port kann nicht geteilt werden"
 draft = "machine"
 
+[msg.9170c381c5aea72e]
+src = "doesn't work"
+tgt = "funktioniert nicht"
+draft = "machine"
+
 [msg.91711d880084344c]
 src = "System ssh hands it to MyXterm's helper, which starts it directly: your shell never sees the words. Jump hosts need the built-in engine."
 tgt = "Das System-ssh übergibt es an den Helfer von MyXterm, der es direkt startet: Ihre Shell sieht die Wörter nie. Jump-Hosts brauchen die eingebaute Engine."
@@ -15354,6 +15434,12 @@ src = "contains characters that aren't allowed in file names"
 tgt = "enthält Zeichen, die in Dateinamen nicht erlaubt sind"
 draft = "machine"
 
+[msg.9a6a0e8b7a2696da]
+ctx = "highlight colour"
+src = "Cyan"
+tgt = "Cyan"
+draft = "machine"
+
 [msg.9a6a3c0c44db3e5a]
 src = "Updated “{name}”."
 tgt = "„{name}“ aktualisiert."
@@ -15459,6 +15545,11 @@ draft = "machine"
 [msg.9b4a02228dab283b]
 src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows usually refuses one over the network unless its policy “Limit local account use of blank passwords to console logon only” is off."
 tgt = "MyXterm hat ein leeres Passwort gesendet, weil „Dieses Konto hat kein Passwort“ aktiviert ist. Windows lehnt das über das Netzwerk normalerweise ab, außer die Richtlinie „Limit local account use of blank passwords to console logon only“ ist deaktiviert."
+draft = "machine"
+
+[msg.9b607b10710793fb]
+src = "These words get a colour in every terminal, whatever their capital letters. They win over the built-in ones. Copied text and logs stay as they are."
+tgt = "Diese Wörter bekommen in jedem Terminal eine Farbe, egal ob groß oder klein geschrieben. Sie haben Vorrang vor den eingebauten. Kopierter Text und Protokolle bleiben, wie sie sind."
 draft = "machine"
 
 [msg.9b8494c62f7d5673]
@@ -19244,6 +19335,12 @@ tgt_one = "ZMODEM: {n} Datei empfangen"
 tgt_other = "ZMODEM: {n} Dateien empfangen"
 draft = "machine"
 
+[msg.c044f51977c4fbe8]
+ctx = "highlight colour"
+src = "Magenta"
+tgt = "Magenta"
+draft = "machine"
+
 [msg.c0522ec8d988791b]
 src = "Choose the file user.sessions in WindTerm's folder, under .wind/profiles."
 tgt = "Wählen Sie die Datei user.sessions im Ordner von WindTerm, unter .wind/profiles."
@@ -19845,6 +19942,12 @@ src = "{keys}: between the page and this card · Esc: cancel"
 tgt = "{keys}: zwischen Seite und dieser Karte · Esc: abbrechen"
 draft = "machine"
 
+[msg.c5c646f53fb6b009]
+ctx = "highlight colour"
+src = "Yellow"
+tgt = "Gelb"
+draft = "machine"
+
 [msg.c5cddea614eb7755]
 ctx = "keyboard shortcuts"
 src = "Change…"
@@ -20250,6 +20353,11 @@ draft = "machine"
 ctx = "cold tab pane"
 src = "Local terminal"
 tgt = "Lokales Terminal"
+draft = "machine"
+
+[msg.c9b33f85a10dc373]
+src = "Remove “{text}”"
+tgt = "„{text}“ entfernen"
 draft = "machine"
 
 [msg.c9b9a8749541471c]
@@ -22773,6 +22881,11 @@ src = "Delete…"
 tgt = "Löschen…"
 draft = "machine"
 
+[msg.e242cdf422c1ea71]
+src = "pattern"
+tgt = "Muster"
+draft = "machine"
+
 [msg.e247571fefae5c47]
 src = "Filter this tree"
 tgt = "Diesen Baum filtern"
@@ -23041,6 +23154,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the server ended the connection. Press R."
 tgt = "Automatisches Wiederverbinden beendet: der Server hat die Verbindung beendet. R drücken."
+draft = "machine"
+
+[msg.e4ef16aa8bf91e6a]
+src = "Your own highlighting…"
+tgt = "Eigene Hervorhebung…"
 draft = "machine"
 
 [msg.e4f2045f0ada99b9]
@@ -23921,6 +24039,12 @@ draft = "machine"
 [msg.ec1c574e98958efd]
 src = "Cursor colour"
 tgt = "Cursorfarbe"
+draft = "machine"
+
+[msg.ec21b29678627ead]
+ctx = "highlight colour"
+src = "Blue"
+tgt = "Blau"
 draft = "machine"
 
 [msg.ec2d858bcb4bf09b]
@@ -25785,6 +25909,12 @@ draft = "machine"
 ctx = "updates page"
 src = "Check now"
 tgt = "Jetzt prüfen"
+draft = "machine"
+
+[msg.fe26190f5cec3ede]
+ctx = "highlight rule"
+src = "Add"
+tgt = "Hinzufügen"
 draft = "machine"
 
 [msg.fe3ef5247d8b3a28]

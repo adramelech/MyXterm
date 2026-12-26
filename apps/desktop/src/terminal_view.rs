@@ -8010,18 +8010,45 @@ impl TerminalView {
     }
 }
 
-/// The built-in rules (network devices, which include the generic words and addresses, plus syslog), for one
-/// profile. Each profile is compiled once.
-fn highlighter(rich: bool) -> &'static myxterm_highlight::Highlighter {
-    use myxterm_highlight::{Highlighter, Profile, RuleSet};
-    static STANDARD: std::sync::OnceLock<Highlighter> = std::sync::OnceLock::new();
-    static RICH: std::sync::OnceLock<Highlighter> = std::sync::OnceLock::new();
-    let (cell, profile) = if rich {
-        (&RICH, Profile::Rich)
+/// The built-in rules: network devices, which include the generic words and addresses, plus syslog.
+pub(crate) fn built_in_sets() -> [myxterm_highlight::RuleSet; 2] {
+    use myxterm_highlight::RuleSet;
+    [RuleSet::network(), RuleSet::syslog()]
+}
+
+/// The user's own rules, and the highlighters made with them (Standard, Rich), each when it is first drawn.
+struct Rules {
+    own: Vec<myxterm_highlight::Rule>,
+    made: [Option<std::sync::Arc<myxterm_highlight::Highlighter>>; 2],
+}
+
+static RULES: std::sync::Mutex<Rules> = std::sync::Mutex::new(Rules {
+    own: Vec::new(),
+    made: [None, None],
+});
+
+/// HL-001. The caller repaints.
+pub(crate) fn set_own_rules(own: Vec<myxterm_highlight::Rule>) {
+    let made = [None, None];
+    *RULES.lock().unwrap_or_else(|e| e.into_inner()) = Rules { own, made };
+}
+
+/// The rules of one profile, the user's own first. Asked once per painted terminal.
+pub(crate) fn highlighter(rich: bool) -> std::sync::Arc<myxterm_highlight::Highlighter> {
+    use myxterm_highlight::{Highlighter, Profile};
+    let mut rules = RULES.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(h) = &rules.made[usize::from(rich)] {
+        return h.clone();
+    }
+    let profile = if rich {
+        Profile::Rich
     } else {
-        (&STANDARD, Profile::Standard)
+        Profile::Standard
     };
-    cell.get_or_init(|| Highlighter::with_profile([RuleSet::network(), RuleSet::syslog()], profile))
+    let h = Highlighter::with_own(rules.own.clone(), built_in_sets(), profile);
+    let h = std::sync::Arc::new(h);
+    rules.made[usize::from(rich)] = Some(h.clone());
+    h
 }
 
 /// Splits text runs at highlight spans and recolours only the parts still in the default foreground: colours the
@@ -8091,6 +8118,7 @@ fn paint_grid(
     // Full-screen apps (vim, htop) draw their own colours: no highlighting there (TERM-015 acceptance 3).
     let highlight = HIGHLIGHT.load(std::sync::atomic::Ordering::Relaxed) && !snap.alt_screen;
     let rich = HIGHLIGHT_RICH.load(std::sync::atomic::Ordering::Relaxed);
+    let rules = highlight.then(|| highlighter(rich));
     let mut spans = Vec::new();
     let default_fg = lit(palette.foreground);
     let link_colour = lit(palette.link);
@@ -8166,8 +8194,8 @@ fn paint_grid(
             col += cells;
             byte += run.len;
         }
-        if highlight {
-            highlighter(rich).spans(&line.text, &mut spans);
+        if let Some(rules) = &rules {
+            rules.spans(&line.text, &mut spans);
             // A role the scheme can't show readably keeps the default colour (contrast guard).
             runs = apply_highlight(runs, &spans, default_fg, |role| {
                 roles.get(role).map(lit).unwrap_or(default_fg)

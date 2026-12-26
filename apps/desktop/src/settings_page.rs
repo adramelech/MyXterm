@@ -2188,8 +2188,8 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
-            "highlight_output" => self
-                .switch(
+            "highlight_output" => {
+                let switch = self.switch(
                     "set-highlight",
                     self.highlight,
                     locked.is_none(),
@@ -2201,8 +2201,24 @@ impl Workspace {
                         w.refresh();
                         cx.notify();
                     },
-                )
-                .into_any_element(),
+                );
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(
+                        Self::button(
+                            "own-highlighting",
+                            "",
+                            tr!(button, "Your own words…"),
+                            false,
+                        )
+                        .debug_selector(|| "own-highlighting".into())
+                        .on_click(cx.listener(|ws, _, window, cx| ws.open_own_rules(window, cx))),
+                    )
+                    .child(switch)
+                    .into_any_element()
+            }
             "highlight_rich" => self
                 .switch(
                     "set-highlight-rich",
