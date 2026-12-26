@@ -13,7 +13,7 @@ use crate::nettools_view::{NettoolsEvent, NettoolsView};
 use crate::run_on_view::RunOnView;
 use crate::session_editor::{EditorEvent, SessionEditor};
 use crate::splits::Splits;
-use crate::terminal_view::{Identity, PaneAction, TerminalEvent, TerminalView};
+use crate::terminal_view::{Identity, Launch, PaneAction, TerminalEvent, TerminalView};
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
 use crate::tunnels_view::TunnelsView;
@@ -155,6 +155,8 @@ mod port_lines;
 mod saved_search;
 #[path = "tailnet_view.rs"]
 mod tailnet_view;
+#[path = "tmux_tabs.rs"]
+mod tmux_tabs;
 #[path = "tmux_view.rs"]
 mod tmux_view;
 #[path = "toasts.rs"]
@@ -260,8 +262,12 @@ struct Pane {
 
 impl Pane {
     /// Whether this is an open terminal of saved session `id`; one in a container of its host isn't (PROTO-104).
+    /// Nor is a window of its tmux (TERM-113).
     fn is_session(&self, id: &str, cx: &App) -> bool {
-        self.session.as_deref() == Some(id) && self.view.read(cx).identity().container().is_none()
+        let v = self.view.read(cx);
+        self.session.as_deref() == Some(id)
+            && v.identity().container().is_none()
+            && v.tmux().is_none()
     }
 }
 
@@ -471,6 +477,8 @@ struct TermTab {
     area: std::rc::Rc<std::cell::Cell<Option<(f32, f32)>>>,
     /// The "narrower than 80 columns" note was shown for this tab (UI_SPEC §1: warn once).
     narrow_warned: bool,
+    /// The tmux window this tab shows (TERM-113): its panes are placed by tmux.
+    tmux: Option<tmux_tabs::Shown>,
 }
 
 /// A tab's title with its number among the tabs on the same host: "sw-1", "sw-1 (2)".
@@ -506,6 +514,7 @@ impl TermTab {
             splits: Splits::default(),
             area: Default::default(),
             narrow_warned: false,
+            tmux: None,
         };
         t.fit_splits();
         t
@@ -1027,6 +1036,8 @@ pub struct Workspace {
     )>,
     /// The close sheet is a Disconnect confirmation for the one tab in `pending_close` (the tab stays).
     pending_disconnect: bool,
+    /// The close sheet asks whether to end the tmux window of the one tab in `pending_close` (TERM-113).
+    pending_tmux_kill: bool,
     /// The pane whose Reconnect button asked for that Disconnect: it connects again once the user agreed (BUG-268).
     reconnect_after: Option<Entity<TerminalView>>,
     /// Where each drawn tab pill is (for the keyboard route: the menu opens under the tab).
@@ -1120,6 +1131,8 @@ pub struct Workspace {
     monitor: sidebar_monitor::MonitorPanel,
     /// "tmux sessions…" while it is open (SSH-108).
     tmux_pick: Option<tmux_view::TmuxPick>,
+    /// The tmux sessions open as tabs (TERM-113).
+    tmux: Vec<tmux_tabs::Group>,
     paste_pick: Option<paste_history::PastePick>,
     /// "Containers of this host…" while it is open (PROTO-104).
     containers: Option<containers_view::OpenList>,
@@ -1577,6 +1590,7 @@ impl Workspace {
             banners_kept: Default::default(),
             sheet: None,
             pending_disconnect: false,
+            pending_tmux_kill: false,
             reconnect_after: None,
             tab_bounds: Default::default(),
             tab_names: std::collections::HashMap::new(),
@@ -1636,6 +1650,7 @@ impl Workspace {
             sidebar_right: settings.sidebar_right,
             monitor: sidebar_monitor::MonitorPanel::new(cx),
             tmux_pick: None,
+            tmux: Vec::new(),
             paste_pick: None,
             containers: None,
             conn_details: None,
@@ -2769,7 +2784,7 @@ impl Workspace {
 
     fn ssh_pane_inner(
         &mut self,
-        target: SshTarget,
+        mut target: SshTarget,
         session: Option<String>,
         share: Option<myxterm_sshterm::SharedConnection>,
         window: &mut Window,
@@ -2788,6 +2803,12 @@ impl Workspace {
             self.credential_usage();
         }
         if !target.is_builtin() {
+            // A tmux session as tabs needs the built-in engine; the system's ssh shows it as it is (TERM-113).
+            let command = target.options.remote_command.as_deref().unwrap_or_default();
+            if myxterm_tmux::is_control(command) {
+                target.options.remote_command =
+                    myxterm_tmux::target_of(command).and_then(|t| myxterm_tmux::attach(&t));
+            }
             // System OpenSSH: ssh's password prompt comes to the pane's card (saved password, "Remember this
             // password"); everything else is asked in the terminal as before (VAULT-101).
             #[cfg_attr(not(unix), allow(unused_mut))]
@@ -2835,12 +2856,24 @@ impl Workspace {
         } else {
             entry.as_ref()
         };
+        let tmux = self.tmux_opening(&target, session.clone(), cx);
         let opened = match share {
-            Some(shared) => {
-                crate::ssh_tab::open_duplicate(&target, sign_in_entry, &sessions, prod, shared, cx)
+            Some(shared) => crate::ssh_tab::open_duplicate(
+                &target,
+                sign_in_entry,
+                &sessions,
+                prod,
+                shared,
+                tmux.as_ref(),
+                cx,
+            ),
+            None => {
+                crate::ssh_tab::open(&target, sign_in_entry, &sessions, prod, tmux.as_ref(), cx)
             }
-            None => crate::ssh_tab::open(&target, sign_in_entry, &sessions, prod, cx),
         };
+        if let Some(client) = &tmux {
+            self.tmux_opened(client, opened.as_ref().ok().map(|(v, l)| (v, l)));
+        }
         let (view, link) = opened.map_err(std::io::Error::other)?;
         if moved {
             view.update(cx, |v, cx| {
@@ -4036,6 +4069,13 @@ impl Workspace {
             cx.notify();
             return;
         }
+        if self.is_tmux(ti, cx) {
+            self.tmux_split(ti, layout == Layout::Rows, cx);
+            return;
+        }
+        let Some(Tab::Terminal(t)) = self.tabs.get(ti) else {
+            return;
+        };
         let src = t.pane();
         let identity = src.view.read(cx).identity().clone();
         let session = src.session.clone();
@@ -4103,6 +4143,7 @@ impl Workspace {
     fn focus_pane(&mut self, delta: isize, window: &mut Window, cx: &mut Context<Self>) {
         let s = self.strip_in(window);
         let ti = self.active_of(s);
+        self.tmux_unzoom(ti, cx);
         if let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) {
             let n = t.panes.len() as isize;
             t.focused = ((t.focused as isize + delta).rem_euclid(n)) as usize;
@@ -4115,6 +4156,9 @@ impl Workspace {
 
     fn cycle_layout(&mut self, s: usize, cx: &mut Context<Self>) {
         let ti = self.active_of(s);
+        if self.tmux_next_layout(ti, cx) {
+            return;
+        }
         if let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) {
             t.layout = match t.layout {
                 Layout::Columns => Layout::Rows,
@@ -4140,6 +4184,9 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self.tmux_new_window(ti, cx) {
+            return;
+        }
         let Some(Tab::Terminal(t)) = self.tabs.get(ti) else {
             return;
         };
@@ -4330,6 +4377,9 @@ impl Workspace {
         {
             return self.disconnect_sheet_text(i, cx);
         }
+        if let Some(sheet) = self.tmux_sheet(tabs, cx) {
+            return sheet;
+        }
         let panes = |i: &usize| match self.tabs.get(*i) {
             Some(Tab::Terminal(t)) => t.panes.as_slice(),
             _ => &[],
@@ -4426,6 +4476,7 @@ impl Workspace {
                                 "escape" => {
                                     ws.pending_close = None;
                                     ws.pending_disconnect = false;
+                                    ws.pending_tmux_kill = false;
                                     ws.pending_quit = false;
                                     ws.pending_pane = None;
                                     ws.pending_window = None;
@@ -4446,6 +4497,7 @@ impl Workspace {
                                     } else {
                                         ws.pending_close = None;
                                         ws.pending_disconnect = false;
+                                        ws.pending_tmux_kill = false;
                                         ws.pending_quit = false;
                                         ws.pending_pane = None;
                                         ws.pending_window = None;
@@ -4609,6 +4661,7 @@ impl Workspace {
                                         |ws, _, window, cx| {
                                             ws.pending_close = None;
                                             ws.pending_disconnect = false;
+                                            ws.pending_tmux_kill = false;
                                             ws.pending_quit = false;
                                             ws.pending_pane = None;
                                             ws.pending_window = None;
@@ -4966,6 +5019,13 @@ impl Workspace {
         ) else {
             return;
         };
+        // A pane of a tmux split ends there, and goes when tmux says so (TERM-113).
+        if matches!(self.tabs.get(ti), Some(Tab::Terminal(t)) if t.panes.len() > 1)
+            && self.tmux_kill_pane(view, cx)
+        {
+            self.activate(self.active_in(window), window, cx);
+            return;
+        }
         if let Some(Tab::Terminal(t)) = self.tabs.get(ti)
             && t.panes.len() > 1
         {
@@ -5468,6 +5528,11 @@ impl Workspace {
         ) else {
             return;
         };
+        // Beside the windows of tmux, not among their panes (TERM-113).
+        let tmux = self.is_tmux(pos, cx);
+        if tmux {
+            target.options.remote_command = None;
+        }
         let Some(cmd) = target.command_in_dir(dir) else {
             self.banner = Some(tr!("That folder name can't be passed to a shell.").to_owned());
             cx.notify();
@@ -5487,6 +5552,12 @@ impl Workspace {
             _ => None,
         };
         match self.new_pane(cmd, identity.clone(), session, window, cx) {
+            Ok(pane) if tmux => {
+                let tab = Tab::Terminal(TermTab::single(pane, cx));
+                let at = self.insert_tab(self.strip_of(pos), pos + 1, tab);
+                self.activate(at, window, cx);
+                self.tabs_changed(cx);
+            }
             Ok(pane) => {
                 let focus = pane.view.focus_handle(cx);
                 let at = match self.tabs.get(pos) {
@@ -5575,6 +5646,9 @@ impl Workspace {
     /// that isn't idle at its prompt (S3.01). Asked once per close request, never while drawing; the local shells are
     /// checked together (one `ps` on macOS) and only when nothing else already decided it.
     fn close_asks(&self, tabs: &[usize], cx: &App) -> bool {
+        // The window of a tmux tab goes on without it (TERM-113).
+        let asks = |i: &usize| !self.tmux_closes_quietly(*i, cx);
+        let tabs = &tabs.iter().copied().filter(asks).collect::<Vec<_>>();
         if !self.confirm_close {
             // "Confirm closing live sessions" off (issue #227): only a live PROD session, a running Run on hosts or
             // a files-only tab with transfers in progress still asks (UI_SPEC §5); other live sessions close at once.
@@ -5687,6 +5761,7 @@ impl Workspace {
             self.close_refocus = true;
         }
         self.pending_disconnect = false;
+        self.pending_tmux_kill = false;
         self.reconnect_after = None;
         self.pending_quit = false;
         self.pending_pane = None;
@@ -6656,6 +6731,9 @@ impl Workspace {
         match tab {
             // A split of several places: the first and how many others ("db-1 +3", MULTI_HOST_SPLIT.md §2.6).
             Tab::Terminal(t) => {
+                if let Some(title) = self.tmux_title(t, cx) {
+                    return title;
+                }
                 let mut places: SmallVec<[String; MAX_PANES]> = SmallVec::new();
                 for p in &t.panes {
                     let identity = p.view.read(cx).identity();
@@ -8217,6 +8295,10 @@ impl Workspace {
             }))
             .on_action(
                 cx.listener(|ws, _: &TmuxSessions, window, cx| ws.open_tmux_picker(window, cx)),
+            )
+            .on_action(cx.listener(|ws, _: &TmuxZoom, window, cx| ws.tmux_zoom(window, cx)))
+            .on_action(
+                cx.listener(|ws, _: &TmuxEndWindow, window, cx| ws.request_tmux_kill(window, cx)),
             )
             .on_action(
                 cx.listener(|ws, _: &SerialLines, window, cx| ws.open_port_lines(window, cx)),
@@ -12611,7 +12693,7 @@ impl Workspace {
     fn panes_view(&self, t: &TermTab, cx: &mut Context<Self>) -> gpui::AnyElement {
         let n = t.panes.len();
         let on = t.broadcast == Broadcast::On;
-        if n == 1 && !on {
+        if n == 1 && !on && t.tmux.is_none() {
             let view = t.panes[0].view.clone();
             return match self.tab_drop_zone(t.uid, 0, cx) {
                 None => view.into_any_element(),
@@ -12714,8 +12796,13 @@ impl Workspace {
                     .children(self.tab_drop_zone(t.uid, i, cx))
             };
         // APP_REVIEW_R1 #4: rows and panes with their shares, 1 px grabbable dividers and the grab zones.
-        let grid =
-            pane_split::pane_layout(&t.splits, cols, n, t.uid, t.area.clone(), &mut cell, cx);
+        // A tmux window: where tmux has them (TERM-113).
+        let grid = match &t.tmux {
+            Some(s) => self.tmux_grid(t, s, &mut cell, cx),
+            None => {
+                pane_split::pane_layout(&t.splits, cols, n, t.uid, t.area.clone(), &mut cell, cx)
+            }
+        };
         if t.broadcast == Broadcast::Ready {
             return div()
                 .size_full()
@@ -13980,6 +14067,11 @@ impl Workspace {
             });
             return;
         }
+        // Only the window of a tmux tab has ended: the connection is there (TERM-113).
+        if self.tmux_reopen_window(view, cx) {
+            cx.notify();
+            return;
+        }
         let sessions = match &current {
             Identity::Ssh(t) => self.jump_sessions(t.jump.as_deref()),
             _ => Vec::new(),
@@ -14008,6 +14100,21 @@ impl Workspace {
         )
         .and_then(|r| {
             crate::reconnect::launch(r, entry.as_ref(), &sessions, bound_prod, size, unattended)
+        });
+        let planned = planned.map(|(launch, identity, link)| {
+            let launch = match launch {
+                Launch::Engine {
+                    spec,
+                    requests,
+                    prod,
+                } => Launch::Engine {
+                    spec: self.tmux_reconnect(view, &identity, spec, link.as_ref(), cx),
+                    requests,
+                    prod,
+                },
+                other => other,
+            };
+            (launch, identity, link)
         });
         let new_link = view.update(cx, |v, cx| {
             let started = planned.and_then(|(launch, identity, link)| {

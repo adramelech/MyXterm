@@ -51,6 +51,7 @@ myxterm-s3 = { path = "../../crates/s3" }
 # MON-001: what a Linux host says about itself (text in, figures out).
 myxterm-monitor = { path = "../../crates/monitor" }
 myxterm-tmux = { path = "../../crates/tmux" }
+myxterm-tmux-tabs = { path = "../../crates/tmux-tabs" }
 myxterm-containers = { path = "../../crates/containers" }
 # A command-line program of this computer (kubectl, tailscale), found at known places and asked in bounds.
 myxterm-local-tool = { path = "../../crates/local-tool" }

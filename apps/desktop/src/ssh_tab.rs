@@ -532,6 +532,7 @@ pub fn open(
     entry: Option<&Entry>,
     sessions: &[Entry],
     prod: bool,
+    tmux: Option<&myxterm_tmux_tabs::Client>,
     cx: &mut App,
 ) -> Result<(Entity<TerminalView>, EngineLink), String> {
     let link = EngineLink::default();
@@ -544,9 +545,28 @@ pub fn open(
         link.clone(),
         false,
     )?;
+    Ok((started(target, spec, requests, prod, tmux, cx)?, link))
+}
+
+/// The terminal of a connection that starts now; `tmux`: it is the one of a session shown as tabs (TERM-113).
+fn started(
+    target: SshTarget,
+    spec: myxterm_terminal::StreamSpec,
+    requests: tokio::sync::mpsc::Receiver<myxterm_sshterm::Request>,
+    prod: bool,
+    tmux: Option<&myxterm_tmux_tabs::Client>,
+    cx: &mut App,
+) -> Result<Entity<TerminalView>, String> {
+    let spec = match tmux {
+        Some(client) => client.gateway(spec),
+        None => spec,
+    };
     let view = TerminalView::open_engine(spec, Identity::Ssh(target), requests, prod, cx)
         .map_err(|e| e.to_string())?;
-    Ok((view, link))
+    if let Some(client) = tmux {
+        view.update(cx, |v, cx| v.set_tmux(client.clone(), None, None, cx));
+    }
+    Ok(view)
 }
 
 /// A new built-in-engine connection to `target`, not yet started: the target with the credential's user name
@@ -584,6 +604,7 @@ pub fn open_duplicate(
     sessions: &[Entry],
     prod: bool,
     shared: myxterm_sshterm::SharedConnection,
+    tmux: Option<&myxterm_tmux_tabs::Client>,
     cx: &mut App,
 ) -> Result<(Entity<TerminalView>, EngineLink), String> {
     let link = EngineLink::default();
@@ -592,9 +613,7 @@ pub fn open_duplicate(
     let fallback = myxterm_sshterm::stream_spec_linked(&t, broker.clone(), size, link.clone());
     let spec =
         myxterm_sshterm::stream_spec_shared(shared, &t, broker, size, link.clone(), fallback);
-    let view = TerminalView::open_engine(spec, Identity::Ssh(target), requests, prod, cx)
-        .map_err(|e| e.to_string())?;
-    Ok((view, link))
+    Ok((started(target, spec, requests, prod, tmux, cx)?, link))
 }
 
 /// The engine target, broker and sign-in request queue for a new connection to `target` (see [`prepare`]).

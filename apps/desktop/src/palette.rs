@@ -1027,6 +1027,21 @@ pub fn commands() -> Vec<Cmd> {
             tr!("tmux sessions of this host\u{2026}"),
             TmuxSessions
         ),
+        // TERM-113: for a tab that shows a tmux window; anywhere else they say so.
+        p!(
+            "a-tmux-zoom",
+            TOOLS,
+            "terminal",
+            tr!("tmux: zoom pane on or off"),
+            TmuxZoom
+        ),
+        p!(
+            "a-tmux-end",
+            TOOLS,
+            "terminal",
+            tr!("tmux: end this window\u{2026}"),
+            TmuxEndWindow
+        ),
         // SSH-002: palette only, for the same reason.
         p!(
             "a-conn-details",

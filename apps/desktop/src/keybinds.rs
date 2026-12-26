@@ -158,6 +158,8 @@ fn table(mac: bool) -> Vec<Def> {
         def!("duplicate-tab", "a-tab-dup", [], [], DuplicateTab),
         def!("duplicate-tab-new-sign-in", "a-tab-dup-new", [], [], DuplicateTabNewSignIn),
         def!("tmux-sessions", "a-tmux", [], [], TmuxSessions),
+        def!("tmux-zoom", "a-tmux-zoom", [], [], TmuxZoom),
+        def!("tmux-end-window", "a-tmux-end", [], [], TmuxEndWindow),
         def!("serial-lines", "a-serial-lines", [], [], SerialLines),
         def!("paste-history", "a-paste-history", [], [], PasteHistory),
         def!("compose-text", "a-compose", [], [], ComposeText),

@@ -238,6 +238,8 @@ actions!(
         DuplicateTab,
         DuplicateTabNewSignIn,
         TmuxSessions,
+        TmuxZoom,
+        TmuxEndWindow,
         PasteHistory,
         ComposeText,
         SerialLines,

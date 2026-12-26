@@ -15,6 +15,8 @@ use std::time::Duration;
 /// The host has this long to answer.
 const ANSWER: Duration = Duration::from_secs(10);
 const NEW: &str = "new";
+/// Before the id of the row that opens the same session as tabs (TERM-113).
+const TABS: &str = "tabs ";
 
 pub(super) struct TmuxPick {
     /// The window it is drawn in.
@@ -99,9 +101,17 @@ fn rows(found: &[Session]) -> Vec<PickItem> {
         icon: Some(icon),
         words: None,
     };
+    let as_tabs = |id: &str, name: &str| {
+        row(
+            format!("{TABS}{id}"),
+            tr!("{name}: every window a tab", name = name),
+            None,
+            "columns",
+        )
+    };
     let mut v: Vec<PickItem> = found
         .iter()
-        .map(|s| {
+        .flat_map(|s| {
             let windows = trn!(
                 n = s.windows as usize,
                 one = "{n} window",
@@ -112,12 +122,23 @@ fn rows(found: &[Session]) -> Vec<PickItem> {
             } else {
                 windows
             };
-            row(s.id.to_string(), s.name.clone(), Some(detail), "terminal")
+            let id = s.id.to_string();
+            let tabs = as_tabs(&id, &s.name);
+            [row(id, s.name.clone(), Some(detail), "terminal"), tabs]
         })
         .collect();
     v.push(row(
         NEW.into(),
         tr!("New session \u{201C}{name}\u{201D}", name = new_name(found)),
+        None,
+        "plus",
+    ));
+    v.push(row(
+        format!("{TABS}{NEW}"),
+        tr!(
+            "New session \u{201C}{name}\u{201D}: every window a tab",
+            name = new_name(found)
+        ),
         None,
         "plus",
     ));
@@ -225,12 +246,17 @@ impl Workspace {
 
     /// A new tab on the same connection that shows the picked session.
     fn open_tmux(&mut self, p: &TmuxPick, id: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let command = if id == NEW {
-            myxterm_tmux::create(&new_name(&p.found))
-        } else {
-            (p.found.iter())
-                .find(|s| s.id.to_string() == id)
-                .and_then(|s| myxterm_tmux::attach(s.target()))
+        let (id, tabs) = match id.strip_prefix(TABS) {
+            Some(id) => (id, true),
+            None => (id, false),
+        };
+        let known = p.found.iter().find(|s| s.id.to_string() == id);
+        let command = match (known, tabs) {
+            _ if id == NEW && tabs => myxterm_tmux::create_control(&new_name(&p.found)),
+            _ if id == NEW => myxterm_tmux::create(&new_name(&p.found)),
+            (Some(s), true) => myxterm_tmux::control(s.target()),
+            (Some(s), false) => myxterm_tmux::attach(s.target()),
+            (None, _) => None,
         };
         // The pane it was opened from, by identity: tabs may have moved or closed meanwhile.
         let from = self.tabs.iter().find_map(|t| match t {
@@ -243,13 +269,19 @@ impl Workspace {
         let Identity::Ssh(target) = pane.view.read(cx).identity().clone() else {
             return;
         };
-        let mut target = target;
-        target.container = None;
-        target.options.remote_command = Some(command);
         let (session, shared) = (
             pane.session.clone(),
             pane.link.as_ref().and_then(|l| l.shared()),
         );
+        let mut target = target;
+        target.container = None;
+        target.options.remote_command = Some(command);
+        // Shown already: its closed tabs come back, and no second connection.
+        if let (Some(s), true) = (known, tabs)
+            && self.tmux_show_again(&target, s.id, window, cx)
+        {
+            return;
+        }
         self.open_ssh_with(target, session, shared, window, cx);
     }
 
@@ -420,8 +452,11 @@ mod tests {
         let f = found("$0 1 0 1 main\n$1 2 1 1 main-2\n$2 3 0 1 web\n");
         assert_eq!(new_name(&f), "main-3");
         let r = rows(&f);
-        assert_eq!(r.len(), 4);
-        assert_eq!(r[1].detail.as_deref(), Some("2 windows, open elsewhere"));
-        assert_eq!(r[3].id.as_ref(), NEW);
+        // Each session as it is, then as tabs.
+        assert_eq!(r.len(), 8);
+        assert_eq!(r[2].detail.as_deref(), Some("2 windows, open elsewhere"));
+        assert_eq!((r[2].id.as_ref(), r[3].id.as_ref()), ("1", "tabs 1"));
+        assert_eq!(r[6].id.as_ref(), NEW);
+        assert_eq!(r[7].id.strip_prefix(TABS), Some(NEW));
     }
 }

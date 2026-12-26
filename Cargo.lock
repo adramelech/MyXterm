@@ -4210,6 +4210,7 @@ dependencies = [
  "myxterm-title-bar",
  "myxterm-tlstrust",
  "myxterm-tmux",
+ "myxterm-tmux-tabs",
  "myxterm-tunnels",
  "myxterm-ui-scale",
  "myxterm-update",
@@ -4831,6 +4832,18 @@ dependencies = [
 [[package]]
 name = "myxterm-tmux"
 version = "0.1.0"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
+name = "myxterm-tmux-tabs"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "myxterm-terminal",
+ "myxterm-tmux",
+]
 
 [[package]]
 name = "myxterm-tunnels"
