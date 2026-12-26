@@ -12,10 +12,10 @@ Copyright 2016 Pierre-Étienne Meunier and the russh contributors, licensed unde
 the Apache License, Version 2.0. The modifications are described in
 third_party/russh/MYXTERM_PATCH.md.
 
-This product includes a modified copy of gpui_windows, part of Zed
+This product includes modified copies of gpui_windows and gpui_macos, part of Zed
 (https://github.com/zed-industries/zed), Copyright 2022 - 2025 Zed Industries, Inc.,
 licensed under the Apache License, Version 2.0. The modifications are described in
-third_party/gpui_windows/MYXTERM_PATCH.md.
+third_party/gpui_windows/MYXTERM_PATCH.md and third_party/gpui_macos/MYXTERM_PATCH.md.
 
 The Windows .zip and .msi carry myxterm-xserver.exe, a modified X server of the X.Org
 Foundation (https://www.x.org). The licences and copyright notices of everything in it

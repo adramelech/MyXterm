@@ -11,6 +11,8 @@ license.workspace = true
 # A page with no engine (records what it was asked to do) and a native view the GPUI test platform attaches without
 # reading it: the desktop app's behavioural tests, on every OS. Never in a release build.
 test-support = []
+# Only documented macOS classes by name: the Mac App Store edition (App Review Guidelines 2.5.1).
+public-api-only = []
 
 [dependencies]
 # The address rules every navigation is checked with (review M7, tab review W5).

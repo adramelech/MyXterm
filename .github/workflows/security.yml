@@ -66,14 +66,17 @@ jobs:
         run: cargo test --manifest-path third_party/russh/Cargo.toml --locked --target-dir target/russh --lib --tests
 
   # third_party/gpui_windows = Zed's crates/gpui_windows at the pinned gpui revision + myxterm.patch, file for file
-  # (issue #277). Its tests run on the Windows runner in ci-desktop.yml (the crate is empty elsewhere).
+  # (issue #277). Its tests run on the Windows runner in ci-desktop.yml (the crate is empty elsewhere). The same for
+  # third_party/gpui_macos (MAS-001).
   vendored-gpui-windows:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: The vendored copy is upstream plus myxterm.patch, at the app's gpui revision
-        run: scripts/vendor/gpui_windows.sh check
+        run: |
+          scripts/vendor/gpui_windows.sh check
+          scripts/vendor/gpui_macos.sh check
 
   secrets:
     runs-on: ubuntu-24.04

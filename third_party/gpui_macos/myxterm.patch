@@ -1,0 +1,266 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index c6362c4..33b528b 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1,12 +1,14 @@
++# Modified by the MyXterm project: Zed's workspace-inherited keys written out (values from Zed's root Cargo.toml at
++# the pinned revision, see MYXTERM_PATCH.md), so this copy builds outside Zed's workspace; feature `public-api-only`.
+ [package]
+ name = "gpui_macos"
+ version = "0.1.0"
+-edition.workspace = true
+-publish.workspace = true
++edition = "2024"
++publish = false
+ license = "Apache-2.0"
+ 
+-[lints]
+-workspace = true
++[lints.rust]
++unexpected_cfgs = { level = "allow" }
+ 
+ [lib]
+ path = "src/gpui_macos.rs"
+@@ -19,50 +21,49 @@ test-support = ["gpui/test-support", "gpui_apple/test-support"]
+ runtime_shaders = ["gpui_apple/runtime_shaders"]
+ font-kit = ["gpui_apple/font-kit"]
+ screen-capture = ["gpui/screen-capture", "dep:objc2-core-media", "dep:objc2-screen-capture-kit"]
++# MyXterm: no private AppKit selector or class in the binary (Mac App Store edition). Off: upstream's behaviour.
++public-api-only = []
+ 
+ [dependencies]
+-gpui.workspace = true
++gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", default-features = false }
+ 
+ [target.'cfg(target_os = "macos")'.dependencies]
+-accesskit.workspace = true
+-accesskit_macos.workspace = true
+-anyhow.workspace = true
+-block2.workspace = true
+-collections.workspace = true
+-core-foundation.workspace = true
+-core-foundation-sys.workspace = true
+-core-graphics.workspace = true
+-ctor.workspace = true
+-dispatch2 = { workspace = true, features = ["block2", "objc2"] }
+-foreign-types.workspace = true
+-futures.workspace = true
+-gpui_apple.workspace = true
+-gpui_util.workspace = true
+-image.workspace = true
+-itertools.workspace = true
+-log.workspace = true
+-objc2.workspace = true
+-objc2-app-kit = { workspace = true, features = ["objc2-uniform-type-identifiers"] }
+-objc2-core-graphics = { workspace = true, features = ["CGColor", "objc2"] }
+-objc2-core-media = { workspace = true, optional = true }
+-objc2-core-video = { workspace = true, features = ["CVHostTime"] }
+-objc2-foundation.workspace = true
+-objc2-quartz-core.workspace = true
+-objc2-screen-capture-kit = { workspace = true, optional = true }
+-objc2-uniform-type-identifiers.workspace = true
+-objc2-user-notifications.workspace = true
+-parking_lot.workspace = true
+-raw-window-handle.workspace = true
+-scheduler.workspace = true
+-semver.workspace = true
+-serde_json.workspace = true
+-smallvec.workspace = true
+-strum.workspace = true
+-uuid.workspace = true
++accesskit = { version = "0.24.0", features = ["enumn"] }
++accesskit_macos = "0.26.0"
++anyhow = "1.0.86"
++block2 = "0.6"
++collections = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
++core-foundation = "0.10"
++core-foundation-sys = "0.8.6"
++core-graphics = "0.24"
++ctor = "1.0.12"
++dispatch2 = { version = "0.3", default-features = false, features = ["std", "block2", "objc2"] }
++foreign-types = "0.5"
++futures = "0.3.34"
++gpui_apple = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
++gpui_util = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
++image = { version = "0.25.1", default-features = false, features = ["bmp", "dds", "exr", "ff", "gif", "hdr", "ico", "jpeg", "png", "pnm", "qoi", "rayon", "tga", "tiff", "webp"] }
++itertools = "0.14.0"
++log = { version = "0.4", default-features = false, features = ["std"] }
++objc2 = "0.6"
++objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSAlert", "NSAppearance", "NSApplication", "NSButton", "NSCell", "NSColor", "NSControl", "NSCursor", "NSDocumentController", "NSDragging", "NSDraggingItem", "NSEvent", "NSGraphics", "NSImage", "NSMenu", "NSMenuItem", "NSOpenPanel", "NSPanel", "NSPasteboard", "NSResponder", "NSRunningApplication", "NSSavePanel", "NSScreen", "NSScroller", "NSTrackingArea", "NSView", "NSVisualEffectView", "NSWindow", "NSWorkspace", "block2", "objc2-core-foundation", "objc2-uniform-type-identifiers"] }
++objc2-core-graphics = { version = "=0.3.2", default-features = false, features = ["CGDirectDisplay", "CGColor", "objc2"] }
++objc2-core-media = { version = "=0.3.2", default-features = false, features = ["CMSampleBuffer", "objc2-core-video"], optional = true }
++objc2-core-video = { version = "=0.3.2", default-features = false, features = ["CVBuffer", "CVImageBuffer", "CVHostTime"] }
++objc2-foundation = { version = "=0.3.2", default-features = false, features = ["NSArray", "NSAttributedString", "NSBundle", "NSCoder", "NSData", "NSDate", "NSDictionary", "NSEnumerator", "NSError", "NSGeometry", "NSNull", "NSObjCRuntime", "NSObject", "NSProcessInfo", "NSRange", "NSRunLoop", "NSSet", "NSString", "NSURL", "NSValue", "objc2-core-foundation", "std"] }
++objc2-quartz-core = { version = "=0.3.2", default-features = false, features = ["std", "CALayer", "CAMetalDisplayLink", "CAMetalLayer", "objc2-metal"] }
++objc2-screen-capture-kit = { version = "=0.3.2", default-features = false, features = ["block2", "dispatch2", "objc2-core-graphics", "objc2-core-media", "SCShareableContent", "SCStream", "std"], optional = true }
++objc2-uniform-type-identifiers = { version = "0.3", default-features = false, features = ["std", "UTCoreTypes", "UTType"] }
++objc2-user-notifications = { version = "0.3", default-features = false, features = ["std", "block2", "UNNotification", "UNNotificationAction", "UNNotificationCategory", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotificationTrigger", "UNUserNotificationCenter"] }
++parking_lot = "0.12.1"
++raw-window-handle = "0.6"
++scheduler = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
++semver = { version = "1.0", features = ["serde"] }
++serde_json = { version = "1.0.144", features = ["preserve_order", "raw_value"] }
++smallvec = { version = "1.6", features = ["union", "const_new"] }
++strum = { version = "0.28", features = ["derive"] }
++uuid = { version = "1.1", features = ["serde"] }
+ 
+-# The macOS test-only window implementation depends on test-only APIs from both
+-# GPUI and the extracted renderer. A dependency does not inherit this crate's
+-# `cfg(test)`, so dev-dependencies enable those APIs only for test builds.
+ [target.'cfg(target_os = "macos")'.dev-dependencies]
+-gpui = { workspace = true, features = ["test-support"] }
+-gpui_apple = { workspace = true, features = ["test-support"] }
++gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", default-features = false, features = ["test-support"] }
++gpui_apple = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["test-support"] }
+diff --git a/src/window.rs b/src/window.rs
+index 2601fc5..be6fa58 100644
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project: feature `public-api-only` (MYXTERM_PATCH.md).
+ use crate::{
+     BoolExt, MacDisplay, MetalFrames, NSRange, NSStringExt, TISCopyCurrentKeyboardInputSource,
+     TISGetInputSourceProperty, WindowFrameSource, events::platform_input_from_native,
+@@ -48,6 +49,7 @@ use objc2_app_kit::{
+     NSWindowButton, NSWindowCollectionBehavior, NSWindowOcclusionState, NSWindowOrderingMode,
+     NSWindowStyleMask, NSWindowTitleVisibility, NSWorkspace,
+ };
++#[cfg(not(feature = "public-api-only"))]
+ use objc2_core_graphics::CGColor;
+ use objc2_foundation::{
+     NSArray, NSInteger, NSNotFound, NSOperatingSystemVersion, NSPoint, NSProcessInfo, NSRect,
+@@ -262,6 +264,8 @@ unsafe fn build_classes() {
+                 accepts_first_mouse as extern "C" fn(_, Sel, *mut AnyObject) -> Bool,
+             );
+ 
++            // MyXterm: a private AppKit method; `public-api-only` leaves NSView's own answer (an empty rect).
++            #[cfg(not(feature = "public-api-only"))]
+             decl.add_method(
+                 sel!(_opaqueRectForWindowMoveWhenInTitlebar),
+                 opaque_rect_for_window_move_when_in_titlebar as extern "C" fn(_, Sel) -> NSRect,
+@@ -297,9 +301,13 @@ unsafe fn build_classes() {
+             decl.register()
+         };
+         WINDOW_STATE_UNARCHIVER_CLASS = {
++            // MyXterm: mutable only for the private method below.
++            #[cfg_attr(feature = "public-api-only", allow(unused_mut))]
+             let mut decl =
+                 ClassBuilder::new(c"GPUIWindowStateKeyedUnarchiver", class!(NSKeyedUnarchiver))
+                     .unwrap();
++            // MyXterm: a private AppKit method; without it a restored window opens on the current Space.
++            #[cfg(not(feature = "public-api-only"))]
+             decl.add_method(
+                 sel!(_windowRestorationOptions),
+                 window_state_unarchiver_restoration_options
+@@ -340,6 +348,7 @@ extern "C" fn window_state_archiver_will_encode_object(
+ // Returning a default-initialized `NSWindowRestorationOptions` tells AppKit to restore the
+ // window to its original Space. This is the macOS 15+ path (FB15644170: the
+ // `NSWindowRestoresWorkspaceAtLaunch` user default no longer works there).
++#[cfg(not(feature = "public-api-only"))]
+ extern "C" fn window_state_unarchiver_restoration_options(
+     _this: &AnyObject,
+     _sel: Sel,
+@@ -699,6 +708,7 @@ struct MacWindowState {
+     // `_opaqueRectForWindowMoveWhenInTitlebar`, so AppKit does not drag the window from
+     // the titlebar or delay titlebar clicks (a delay first observed on macOS 27). Such
+     // windows draw their own titlebar and move the window via `start_window_move`.
++    #[cfg_attr(feature = "public-api-only", allow(dead_code))] // MyXterm
+     app_owns_titlebar_drag: bool,
+     fullscreen_restore_bounds: Bounds<Pixels>,
+     is_exiting_fullscreen: bool,
+@@ -2360,6 +2370,9 @@ impl PlatformWindow for MacWindow {
+                                 if is_resizable {
+                                     // Unlike `zoom:`, AppKit's private Fill action honors the system's
+                                     // "Tiled windows have margins" setting.
++                                    // MyXterm: `public-api-only` always uses `zoom:`.
++                                    #[cfg(not(feature = "public-api-only"))]
++                                    {
+                                     let responds_to_zoom_fill: Bool =
+                                         msg_send![window, respondsToSelector: sel!(_zoomFill:)];
+                                     if responds_to_zoom_fill == Bool::YES {
+@@ -2367,6 +2380,9 @@ impl PlatformWindow for MacWindow {
+                                     } else {
+                                         let _: () = msg_send![window, zoom: ptr::null_mut::<AnyObject>()];
+                                     }
++                                    }
++                                    #[cfg(feature = "public-api-only")]
++                                    let _: () = msg_send![window, zoom: ptr::null_mut::<AnyObject>()];
+                                 }
+                             }
+                             _ => {
+@@ -2769,13 +2785,21 @@ pub(crate) unsafe fn native_cursor(style: CursorStyle) -> *mut AnyObject {
+ 
+             // Undocumented, private class methods:
+             // https://stackoverflow.com/questions/27242353/cocoa-predefined-resize-mouse-cursor
++            // MyXterm: `public-api-only` uses the public ones below instead.
++            #[cfg(not(feature = "public-api-only"))]
+             CursorStyle::ResizeUpLeftDownRight => {
+                 msg_send![class!(NSCursor), _windowResizeNorthWestSouthEastCursor]
+             }
++            #[cfg(not(feature = "public-api-only"))]
+             CursorStyle::ResizeUpRightDownLeft => {
+                 msg_send![class!(NSCursor), _windowResizeNorthEastSouthWestCursor]
+             }
+ 
++            #[cfg(feature = "public-api-only")]
++            CursorStyle::ResizeUpLeftDownRight => public_corner_cursor(1 | 2),
++            #[cfg(feature = "public-api-only")]
++            CursorStyle::ResizeUpRightDownLeft => public_corner_cursor(1 | 8),
++
+             CursorStyle::IBeamCursorForVerticalLayout => {
+                 msg_send![class!(NSCursor), IBeamCursorForVerticalLayout]
+             }
+@@ -2789,6 +2813,26 @@ pub(crate) unsafe fn native_cursor(style: CursorStyle) -> *mut AnyObject {
+     }
+ }
+ 
++/// MyXterm: the diagonal resize cursor through AppKit's public call (macOS 15), before that the left-right one.
++/// `corner`: an `NSCursorFrameResizePosition` (top 1, left 2, bottom 4, right 8; two of them name a corner).
++#[cfg(feature = "public-api-only")]
++unsafe fn public_corner_cursor(corner: NSUInteger) -> *mut AnyObject {
++    const ALL_DIRECTIONS: NSUInteger = 1 | 2;
++    let class = class!(NSCursor);
++    // SAFETY: public class methods of NSCursor with the types of its header; asked for before the call.
++    unsafe {
++        let known: Bool = msg_send![
++            class,
++            respondsToSelector: sel!(frameResizeCursorFromPosition:inDirections:)
++        ];
++        if known == Bool::YES {
++            msg_send![class, frameResizeCursorFromPosition: corner, inDirections: ALL_DIRECTIONS]
++        } else {
++            msg_send![class, resizeLeftRightCursor]
++        }
++    }
++}
++
+ extern "C" fn reset_cursor_rects(this: &AnyObject, _: Sel) {
+     // SAFETY: AppKit invokes cursor-rect updates on the main thread for GPUIView instances,
+     // whose WINDOW_STATE_IVAR is initialized when the view is created. The cursor registered
+@@ -3858,6 +3902,7 @@ extern "C" fn accepts_first_mouse(this: &AnyObject, _: Sel, _: *mut AnyObject) -
+ // Otherwise we return an empty rect so AppKit's native titlebar dragging keeps working.
+ // This is independent of `NSWindow.isMovable`, so the Window-menu tiling items stay
+ // enabled regardless.
++#[cfg(not(feature = "public-api-only"))]
+ extern "C" fn opaque_rect_for_window_move_when_in_titlebar(this: &AnyObject, _: Sel) -> NSRect {
+     let zero_rect = NSRect::new(NSPoint::new(0., 0.), NSSize::new(0., 0.));
+     let window_state = unsafe { get_window_state(this) };
+@@ -4148,13 +4193,18 @@ extern "C" fn blurred_view_init_with_frame(
+ extern "C" fn blurred_view_update_layer(this: &AnyObject, _: Sel) {
+     unsafe {
+         let _: () = msg_send![super(this, class!(NSVisualEffectView)), updateLayer];
++        // MyXterm: reaches into AppKit's private layers (`CAChameleonLayer`, the filters of the backdrop layer).
++        #[cfg(not(feature = "public-api-only"))]
++        {
+         let layer: *mut AnyObject = msg_send![this, layer];
+         if !layer.is_null() {
+             remove_layer_background(layer);
+         }
++        }
+     }
+ }
+ 
++#[cfg(not(feature = "public-api-only"))]
+ unsafe fn remove_layer_background(layer: *mut AnyObject) {
+     unsafe {
+         let _: () = msg_send![layer, setBackgroundColor: None::<&CGColor>];

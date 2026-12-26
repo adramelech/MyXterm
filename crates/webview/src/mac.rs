@@ -1499,6 +1499,37 @@ extern "C" fn did_move_to_window(this: *mut AnyObject, _: Sel) {
     );
 }
 
+/// Is this one of the recognizers of a force click? AppKit's class for them is in no public header.
+///
+/// # Safety
+///
+/// `g` is a live gesture recognizer, on the main thread.
+#[cfg(not(feature = "public-api-only"))]
+unsafe fn is_force_click(g: *mut AnyObject) -> bool {
+    AnyClass::get(c"NSImmediateActionGestureRecognizer")
+        // SAFETY: NSObject's own question to a live object.
+        .is_some_and(|cls| unsafe { msg_send![g, isKindOfClass: cls] })
+}
+
+/// The same for the Mac App Store edition, whose program must not name a private class (MAS-001): every recognizer that
+/// is none of the documented kinds. WebKit adds no other undocumented one (tests/engine.rs counts what is left).
+///
+/// # Safety
+///
+/// `g` is a live gesture recognizer, on the main thread.
+#[cfg(feature = "public-api-only")]
+unsafe fn is_force_click(g: *mut AnyObject) -> bool {
+    let known = [
+        class!(NSClickGestureRecognizer),
+        class!(NSMagnificationGestureRecognizer),
+        class!(NSPanGestureRecognizer),
+        class!(NSPressGestureRecognizer),
+        class!(NSRotationGestureRecognizer),
+    ];
+    // SAFETY: NSObject's own question to a live object.
+    (known.iter()).all(|cls| unsafe { !msg_send![g, isKindOfClass: *cls] })
+}
+
 /// Link previews off, and no immediate-action recognizer left on the view (force click, Look Up: M9).
 ///
 /// # Safety
@@ -1508,9 +1539,6 @@ unsafe fn no_previews(view: *mut AnyObject) {
     // SAFETY: public WebKit/AppKit API on a live view.
     unsafe {
         let _: () = msg_send![view, setAllowsLinkPreview: false];
-        let Some(cls) = AnyClass::get(c"NSImmediateActionGestureRecognizer") else {
-            return;
-        };
         let list: *mut AnyObject = msg_send![view, gestureRecognizers];
         if list.is_null() {
             return;
@@ -1518,7 +1546,7 @@ unsafe fn no_previews(view: *mut AnyObject) {
         let n: usize = msg_send![list, count];
         let found: Vec<*mut AnyObject> = (0..n)
             .map(|i| msg_send![list, objectAtIndex: i])
-            .filter(|g: &*mut AnyObject| msg_send![*g, isKindOfClass: cls])
+            .filter(|g: &*mut AnyObject| is_force_click(*g))
             .collect();
         // Removed after the walk: the view's own array isn't changed while it is read.
         for g in found {
@@ -1950,18 +1978,15 @@ impl Page {
                 .collect();
             let preview: bool = msg_send![self.vp(), allowsLinkPreview];
             let mut force = 0;
-            if let Some(cls) = AnyClass::get(c"NSImmediateActionGestureRecognizer") {
-                let list: *mut AnyObject = msg_send![self.vp(), gestureRecognizers];
-                let n: usize = if list.is_null() {
-                    0
-                } else {
-                    msg_send![list, count]
-                };
-                for i in 0..n {
-                    let g: *mut AnyObject = msg_send![list, objectAtIndex: i];
-                    let kind: bool = msg_send![g, isKindOfClass: cls];
-                    force += usize::from(kind);
-                }
+            let list: *mut AnyObject = msg_send![self.vp(), gestureRecognizers];
+            let n: usize = if list.is_null() {
+                0
+            } else {
+                msg_send![list, count]
+            };
+            for i in 0..n {
+                let g: *mut AnyObject = msg_send![list, objectAtIndex: i];
+                force += usize::from(is_force_click(g));
             }
             Probe {
                 menu_kept: kept,
