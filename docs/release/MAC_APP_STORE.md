@@ -206,7 +206,7 @@ address will be found and attacked. It does not exist yet.
 | Files over SFTP on the same connection | The connection opens. Copying was not tried by hand |
 | A local tunnel through that connection | A web page of the remote machine loads through it |
 | Telnet through that connection, carried by MyXterm's own engine | The remote port answers in the tab; no `ssh` program runs, nothing listens on the Mac |
-| VNC through that connection | The VNC tab opens (not the RDP card, BUG-301). The desktop itself: see `VNC_RESULT` |
+| VNC through that connection, carried the same way | The tab connects by itself and shows the desktop, marked "SSH tunnel"; no `ssh` program runs, nothing listens on the Mac. Mouse and keyboard were not tried in this build |
 | End of the app | No process of it is left |
 | A folder picked in the panel (tried with a small test program, not with MyXterm) | Reaches that folder only, and again after a restart |
 | The home folder, `~/Library` or a scripts folder picked in the panel (same test program) | macOS then lets an app write where it runs scripts **outside** the sandbox. MyXterm refuses such a pick and says so. macOS itself keeps the folder open until the app quits; no app can take that back |

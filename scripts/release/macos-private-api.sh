@@ -51,8 +51,10 @@ for p in "${programs[@]}"; do
   # Captured first: grep that finds its match early would end the pipe with an error.
   linked=$(otool -L "$p")
   if grep -q 'PrivateFrameworks' <<< "$linked"; then say "$name" "links a private framework"; fi
-  if grep -qE '^(CGS|SLS|_CGS|_SLS)[A-Z][A-Za-z]+$|^_AXUIElementGetWindow$|^responsibility_' "$tmp/words"; then
-    say "$name" "names a private function: $(grep -E '^(CGS|SLS|_CGS|_SLS)[A-Z][A-Za-z]+$|^_AXUIElementGetWindow$|^responsibility_' "$tmp/words" | tr '\n' ' ')"
+  # At least one word with small letters, as in every real name (CGSMainConnectionID): the tables of code addresses in a
+  # program give short runs of capitals by chance ("CGSLBG").
+  if LC_ALL=C grep -E '^_?(CGS|SLS)[A-Z][A-Za-z]*[a-z]{2}[A-Za-z]*$|^_AXUIElementGetWindow$|^responsibility_' "$tmp/words" > "$tmp/functions"; then
+    say "$name" "names a private function: $(tr '\n' ' ' < "$tmp/functions")"
   fi
   if strings -a "$p" | grep '/System/Library/PrivateFrameworks/' > "$tmp/paths"; then
     say "$name" "names a private framework: $(head -3 "$tmp/paths" | tr '\n' ' ')"
