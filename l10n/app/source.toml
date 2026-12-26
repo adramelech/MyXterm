@@ -362,6 +362,12 @@ ctx = "about row"
 src = "Data"
 files = ["apps/desktop/src/about.rs"]
 
+[msg.036f60a912bf2dfa]
+kind = "plain"
+ctx = "network tools form"
+src = "File"
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.0373029e4ab4383e]
 kind = "plain"
 src = "sudo on {host} ran the program, but not as root. Nothing was opened."
@@ -1123,6 +1129,11 @@ kind = "plain"
 src = "sudo on {host} didn't take the password."
 files = ["apps/desktop/src/root_conn.rs"]
 
+[msg.09f13e1c1396eeeb]
+kind = "plain"
+src = "Show the file"
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.0a080bd571b3112e]
 kind = "plain"
 src = "connect timeout must be 1–3600 seconds"
@@ -1757,6 +1768,11 @@ ctx = "network tool"
 src = "Ping"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.10f6ae8ab80b1658]
+kind = "plain"
+src = "The connection of this tab has ended. Connect it again and choose the host once more."
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.1107457608e625ab]
 kind = "plain"
 src = "Selected monitors"
@@ -2255,6 +2271,11 @@ files = ["apps/desktop/src/agents_page.rs", "apps/desktop/src/agents_ws.rs"]
 kind = "plain"
 src = "Enter: disconnect and close this tab"
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.154208aa52fd7d1a]
+kind = "plain"
+src = "The capture didn't work: {m}"
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.154c509bd3fc599f]
 kind = "plain"
@@ -2771,7 +2792,7 @@ files = ["apps/desktop/src/moba_passwords.rs"]
 kind = "plain"
 ctx = "network tools"
 src = "Stop"
-files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_serve.rs", "apps/desktop/src/nettools_view.rs"]
+files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_serve.rs", "apps/desktop/src/nettools_view.rs"]
 
 [msg.1a4b1d278b4fa1fc]
 kind = "plain"
@@ -2912,6 +2933,12 @@ kind = "plain"
 ctx = "protocol error"
 src = "{e}. The connection was closed."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.1b81ef9caba81a97]
+kind = "plain"
+ctx = "network tools form"
+src = "Where"
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.1b894b0d51b45ba9]
 kind = "safety"
@@ -3626,6 +3653,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "Stopped: it took too long. What was found so far:"
 files = ["apps/desktop/src/nettools_scan.rs"]
+
+[msg.215210ccccf1da0a]
+kind = "plain"
+src = "List cards"
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.21562b6848f1ac4a]
 kind = "plain"
@@ -5064,6 +5096,11 @@ kind = "plain"
 src = "unsaved host: never connects in bulk"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.2d8aeb01a8ba36f2]
+kind = "plain"
+src = "Wireshark isn't installed on this computer. Install it from wireshark.org together with Npcap, which its installer offers."
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.2d8d634f2976b714]
 kind = "safety"
 src = "Sessions will be closed, not suspended. They reopen as cold tabs; nothing reconnects by itself."
@@ -5123,6 +5160,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "button"
 src = "Replace in place"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.2df497574c95bc6f]
+kind = "plain"
+ctx = "network tool"
+src = "Packet capture"
+files = ["apps/desktop/src/nettools_view.rs"]
 
 [msg.2df72a550337db48]
 kind = "plain"
@@ -5623,6 +5666,11 @@ ctx = "zmodem"
 src = "Receive (confirm)"
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.32ecdee518bb70eb]
+kind = "plain"
+src = "The capture ended by itself: the program or the connection stopped. The file has everything up to then."
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.32ee3f1efc332d75]
 kind = "plain"
 src = "baud rate"
@@ -5855,6 +5903,11 @@ files = ["apps/desktop/src/preview_view.rs"]
 kind = "plain"
 src = "Unlock {key} to sign in. The passphrase never leaves this computer."
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.355e0b2a1dd98a9c]
+kind = "plain"
+src = "empty: everything. Example: host 192.0.2.1 and port 53"
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.356137ddb5407958]
 kind = "plain"
@@ -6343,6 +6396,11 @@ ctx = "session field"
 src = "Require TLS"
 files = ["apps/desktop/src/sync_page.rs"]
 
+[msg.39b20d48fc4d8643]
+kind = "plain"
+src = "Your user may not capture packets. Add it to the group “wireshark” and sign in again (Debian: first dpkg-reconfigure wireshark-common). MyXterm doesn't ask for more rights by itself."
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.39b2653f029ef6f1]
 kind = "plain"
 src = "Open this workspace when MyXterm starts, instead of the last session"
@@ -6374,6 +6432,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "Stop sharing folders"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.3a00ce4fb73e243e]
+kind = "plain"
+src = "Not even sudo may capture packets on this host."
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.3a1ed5d3caad0a1e]
 kind = "safety"
@@ -7486,6 +7549,12 @@ kind = "plain"
 src = "Font size"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.43d8a731979b680e]
+kind = "plain"
+ctx = "network tools form"
+src = "Filter"
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.43db4fc28508e77c]
 kind = "plain"
 src = "No records yet."
@@ -8140,6 +8209,11 @@ kind = "plain"
 src = "no SSH agent, key file or saved password"
 files = ["apps/desktop/src/run_on.rs"]
 
+[msg.4921ec469fe96f82]
+kind = "plain"
+src = "Use sudo there (only without a password)"
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.492751bb08af08b4]
 kind = "plain"
 src = "Classic VGA colours"
@@ -8568,6 +8642,11 @@ kind = "safety"
 src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Limited mode."
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.4cc494fd60fd1cf8]
+kind = "plain"
+src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it. Capture only where you are allowed to."
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.4cca47de1e1b496c]
 kind = "plain"
 src = "{size}/s"
@@ -8675,6 +8754,11 @@ kind = "plain"
 ctx = "toast action"
 src = "Not now"
 files = ["apps/desktop/src/toasts.rs"]
+
+[msg.4dbc5e1698db6c1d]
+kind = "plain"
+src = "Your user on this host may not capture packets. Switch on sudo below if it works without a password for you, or let the host's administrator run: setcap cap_net_raw,cap_net_admin+eip /usr/sbin/tcpdump"
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.4dc25114bd760032]
 kind = "plain"
@@ -9742,6 +9826,12 @@ kind = "safety"
 src = "Multi-input will be ready, not on: press Start once each host is signed in."
 files = ["apps/desktop/src/open_split.rs"]
 
+[msg.56ed52a32140770c]
+kind = "plain"
+ctx = "packet capture"
+src = "This computer"
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.56f05756d12f9a75]
 kind = "button"
 ctx = "card button"
@@ -9991,7 +10081,7 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 ctx = "network tools form"
 src = "Stops after"
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_serve.rs"]
 
 [msg.595b178fcf5e17d9]
 kind = "plain"
@@ -10789,6 +10879,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = 'Copied the address of "{name}".'
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.60cbca9900cb48fe]
+kind = "plain"
+src = "Neither tcpdump nor Wireshark's dumpcap is on this computer. Install one of them."
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.60ce23e9d74e90be]
 kind = "safety"
@@ -11739,6 +11834,11 @@ src_one = "Saved {n} line from {label} to {place}."
 src_other = "Saved {n} lines from {label} to {place}."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.6929a6dcf29abc5e]
+kind = "plain"
+src = "macOS lets only administrators capture packets. Wireshark's installer has “ChmodBPF”, which allows it for your user. MyXterm doesn't ask for more rights by itself."
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.69318a33e2ae880b]
 kind = "plain"
 src = "This computer hands out files to the network: {address}. Click for the page that stops it."
@@ -12009,6 +12109,11 @@ kind = "plain"
 src = "Select SSH sessions in the sidebar (⌘/Ctrl-click, Shift-click, a folder), or add them below."
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.6c34c98ced7b407e]
+kind = "plain"
+src = "The capture is starting…"
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.6c372171bd8a70b0]
 kind = "plain"
 src = "Save"
@@ -12018,6 +12123,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = "Nothing ran, and repeating ended: {path} changed."
 files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
+
+[msg.6c3e28b46d050872]
+kind = "plain"
+src = "Open in Wireshark"
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.6c42da95ddd166f3]
 kind = "button"
@@ -12610,6 +12720,12 @@ kind = "plain"
 src = "Security issues: SECURITY.md (private advisories). Third-party licences: THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1; russh, Apache-2.0, modified copy in third_party/russh)."
 files = ["apps/desktop/src/about.rs"]
 
+[msg.71df328de1291f7d]
+kind = "plain"
+ctx = "a time, or a size"
+src = "or"
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.71e1d7f7ee8c68fe]
 kind = "plain"
 src = "Ask for credentials on connect"
@@ -12672,6 +12788,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Passphrase of the sync folder"
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.729f899bbccfd81f]
+kind = "plain"
+src = "Stopped: the file has the chosen size."
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.72ac2ad88907c4d8]
 kind = "plain"
@@ -13664,6 +13785,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "safety"
 src = "Changed by the remote computer so far: {created} created, {changed} changed, {renamed} renamed, {deleted} deleted."
 files = ["apps/desktop/src/rdp_shares.rs"]
+
+[msg.7ae7af9fbccd225b]
+kind = "plain"
+src = "{n} min"
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.7b0154142b956de4]
 kind = "plain"
@@ -15882,6 +16008,11 @@ kind = "plain"
 src = "Backup history"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.9058818ac765a92a]
+kind = "plain"
+src = "The filter wasn't understood: {text}"
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.906062cb64131b21]
 kind = "plain"
 src = "Waiting for quiet: you are told once, when output came and then none for {n} s"
@@ -17602,7 +17733,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 ctx = "network tools status"
 src = "Stopped"
-files = ["apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_serve.rs", "apps/desktop/src/nettools_view.rs"]
+files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_scan.rs", "apps/desktop/src/nettools_serve.rs", "apps/desktop/src/nettools_view.rs"]
 
 [msg.9fc45569900b7b9e]
 kind = "button"
@@ -17743,6 +17874,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "TLS if offered"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.a0d79778a12b2194]
+kind = "plain"
+src = "sudo on this host wants a password or doesn't allow tcpdump. MyXterm uses it here only without a password."
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.a0e14fab41488257]
 kind = "button"
@@ -18524,6 +18660,11 @@ files = ["apps/desktop/src/containers_view.rs"]
 kind = "plain"
 src = "Move divider down"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.a75d67808f691a17]
+kind = "plain"
+src = "There is no network card with this name. “List cards” shows them."
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.a76b6bfba67f647f]
 kind = "plain"
@@ -19419,6 +19560,11 @@ kind = "plain"
 src = "Not accepted: repeating is not allowed for this host."
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.af6d3788b0af1b53]
+kind = "plain"
+src = "Nothing is recorded until you press Start and choose a file."
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.af7326140d55bc80]
 kind = "safety"
 src = "If you trust it, your sign-in goes there, and whoever runs it can try to guess the password from it. A gateway normally has a public certificate, so doubt an unknown one more than a computer's. Compare the fingerprint with the one the gateway's administrator sees."
@@ -19746,6 +19892,11 @@ kind = "safety"
 src = "“{name}” from {host} already exists on your computer"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.b254e88b841f1496]
+kind = "plain"
+src = "A host is offered while an SSH tab to it is open."
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.b25afbc6fe0cd13f]
 kind = "plain"
 src = "For your own network, or one you are allowed to scan. Whole TCP connections, ping and this computer's ARP table. At most 200 connections a second; in your own network 4 new addresses a second, so that no switch turns your port off. Up to 4096 addresses and 32 ports."
@@ -19788,6 +19939,11 @@ ctx = "backup contents"
 src_one = "{n} environment label"
 src_other = "{n} environment labels"
 files = ["apps/desktop/src/backup_page.rs"]
+
+[msg.b2bf678c13040511]
+kind = "safety"
+src = "Capture on PROD…"
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.b2c076737372eb98]
 kind = "plain"
@@ -19894,6 +20050,11 @@ kind = "plain"
 src_one = "{n} of {total} selected"
 src_other = "{n} of {total} selected"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.b3c88a2334e41c42]
+kind = "plain"
+src = "Only the first 128 bytes of each packet"
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.b3d2bca9ac405df2]
 kind = "plain"
@@ -20162,6 +20323,11 @@ ctx = "status bar hint"
 src = "Files"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.b5976f82e62b409c]
+kind = "plain"
+src = "There is no tcpdump on this host. Install the package “tcpdump” there."
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.b59811145d04390b]
 kind = "plain"
 ctx = "notifications"
@@ -20193,6 +20359,12 @@ files = ["apps/desktop/src/term_fonts.rs"]
 kind = "safety"
 src = "This server's certificate was trusted until now. {address} now presents one that this computer doesn't trust, so MyXterm stopped the connection and sent nothing more."
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.b5d9c27e01fbee34]
+kind = "plain"
+ctx = "network tools form"
+src = "Network card"
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.b5e84a296d5ec193]
 kind = "plain"
@@ -20690,6 +20862,11 @@ kind = "plain"
 ctx = "session icon"
 src = "Power (UPS, PDU)"
 files = ["apps/desktop/src/session_icons.rs"]
+
+[msg.bb0daf11d72bab0c]
+kind = "plain"
+src = "Windows doesn't let your user capture packets: Npcap was installed for administrators only. Install it again without that choice."
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.bb0e399bda5e0835]
 kind = "plain"
@@ -25340,7 +25517,7 @@ files = ["apps/desktop/src/agents_grant.rs"]
 [msg.e31f306173136cec]
 kind = "plain"
 src = "Stopped: the chosen time is over."
-files = ["apps/desktop/src/nettools_serve.rs"]
+files = ["apps/desktop/src/nettools_capture.rs", "apps/desktop/src/nettools_serve.rs"]
 
 [msg.e3322a8844a94ccb]
 kind = "plain"
@@ -26243,6 +26420,12 @@ ctx = "command suggestions"
 src = "While typing"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.ea174f3ae8163ea6]
+kind = "plain"
+src_one = "{n} packet, {size}"
+src_other = "{n} packets, {size}"
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.ea33b970a0a81057]
 kind = "plain"
 ctx = "session field"
@@ -26717,6 +26900,11 @@ src_one = "Saved {n} line from {label} to {place} (a full-screen program was sho
 src_other = "Saved {n} lines from {label} to {place} (a full-screen program was showing: only its screen was saved)."
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.ee0d4550692d9b85]
+kind = "plain"
+src = "The capture ended without saying why."
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.ee35e5556cd93acc]
 kind = "safety"
 src = "if the server is still finishing this upload, the file won't appear: press Remove again"
@@ -27164,6 +27352,11 @@ files = ["apps/desktop/src/snippet_sheet.rs"]
 kind = "plain"
 src = "{name}, process {pid}"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
+
+[msg.f2270bd0f94b28da]
+kind = "plain"
+src = "Wireshark didn't start: {m}"
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.f250ff78e079d489]
 kind = "plain"
@@ -27859,6 +28052,11 @@ kind = "plain"
 src = "Couldn't open the start folder {folder}: {why}. This is the folder the server opened."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.f7f894ea8dce4287]
+kind = "safety"
+src = "{host} is PROD. This starts a program there. Press once more to go on."
+files = ["apps/desktop/src/nettools_capture.rs"]
+
 [msg.f8057c160c10dbc1]
 kind = "plain"
 src = "The certificate is checked before the login name or a password is sent."
@@ -28227,6 +28425,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "plain"
 src = "Open a terminal here (new pane on this host, in the selected or current folder)"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.faeb8a664cefefc1]
+kind = "plain"
+src = "Start…"
+files = ["apps/desktop/src/nettools_capture.rs"]
 
 [msg.faf6958159147eee]
 kind = "plain"

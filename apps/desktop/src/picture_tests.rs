@@ -62,6 +62,20 @@ const PICTURES: &[(&str, Prepare)] = &[
             scan.update(cx, |v, cx| v.ask_for_test(cx));
         }
     }),
+    ("packet-capture", |ws, w, cx| {
+        ws.open_nettools(w, cx);
+        if let Some(v) = ws.nettools_page() {
+            let page = v.update(cx, |v, cx| v.capture_for_test(w, cx));
+            page.update(cx, |v, cx| v.show_for_test(false, cx));
+        }
+    }),
+    ("packet-capture-saved", |ws, w, cx| {
+        ws.open_nettools(w, cx);
+        if let Some(v) = ws.nettools_page() {
+            let page = v.update(cx, |v, cx| v.capture_for_test(w, cx));
+            page.update(cx, |v, cx| v.show_for_test(true, cx));
+        }
+    }),
     ("file-server", |ws, w, cx| {
         ws.open_nettools(w, cx);
         if let Some(v) = ws.nettools_page() {

@@ -36,6 +36,8 @@ myxterm-sshterm = { path = ".", features = ["test-hooks"] }
 myxterm-alloc-count = { path = "../alloc-count" }
 # Files as root with a program that plays sudo.
 myxterm-files = { path = "../files", features = ["fake-root"] }
+# The packet capture over a real connection (tests/capture_lab.rs).
+myxterm-nettools = { path = "../nettools" }
 # The in-process russh test server of crates/ssh (tests/support/mod.rs), included by path.
 russh = "0.65.4"
 tempfile = "3"

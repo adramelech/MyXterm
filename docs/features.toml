@@ -2745,11 +2745,19 @@ id = "TOOL-102"
 name = "Packet capture launcher (tcpdump/dumpcap/pktmon) to pcapng, local and remote over SSH"
 area = "toolbox"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#2_3"
 notes = "MobaXterm TCPCapture (docs §2.3, 11.1, 21.0). Requires capture privileges (Npcap on Windows, BPF on macOS)."
+acceptance = '''
+Built 2026-12-26: Network tools > Packet capture (crates/nettools/src/capture.rs, apps/desktop/src/nettools_capture.rs):
+starts the dumpcap or tcpdump that is there, with checked arguments, and writes a pcap file of at most 1 GB and 60 minutes; on
+this computer, or on a host over the connection of its SSH tab. No driver is installed and no right is taken; what is missing is said.
+Tried in the lab: Linux on itself, and from macOS over MyXterm's own SSH engine on a Linux host: cards, no rights, sudo without a
+password, filter, time limit, stop, unknown card, lost connection (nothing stays behind).
+Open: the page not tried by hand; Windows and macOS with ChmodBPF not tried; pktmon and pcapng are left out.
+'''
 
 [[feature]]
 id = "TOOL-103"

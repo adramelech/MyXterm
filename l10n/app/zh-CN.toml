@@ -371,6 +371,12 @@ src = "Data"
 tgt = "数据"
 draft = "machine"
 
+[msg.036f60a912bf2dfa]
+ctx = "network tools form"
+src = "File"
+tgt = "文件"
+draft = "machine"
+
 [msg.0373029e4ab4383e]
 src = "sudo on {host} ran the program, but not as root. Nothing was opened."
 tgt = "{host} 上的 sudo 运行了程序，但不是以 root 身份。未打开任何内容。"
@@ -1132,6 +1138,11 @@ src = "sudo on {host} didn't take the password."
 tgt = "{host} 上的 sudo 未接受该密码。"
 draft = "machine"
 
+[msg.09f13e1c1396eeeb]
+src = "Show the file"
+tgt = "显示文件"
+draft = "machine"
+
 [msg.0a080bd571b3112e]
 src = "connect timeout must be 1–3600 seconds"
 tgt = "连接超时必须为 1–3600 秒"
@@ -1766,6 +1777,11 @@ src = "Ping"
 tgt = "Ping"
 draft = "machine"
 
+[msg.10f6ae8ab80b1658]
+src = "The connection of this tab has ended. Connect it again and choose the host once more."
+tgt = "此标签页的连接已结束。请重新连接并再次选择主机。"
+draft = "machine"
+
 [msg.1107457608e625ab]
 src = "Selected monitors"
 tgt = "所选显示器"
@@ -2263,6 +2279,11 @@ draft = "machine"
 [msg.15418ef04d3bf687]
 src = "Enter: disconnect and close this tab"
 tgt = "Enter：断开连接并关闭此标签页"
+draft = "machine"
+
+[msg.154208aa52fd7d1a]
+src = "The capture didn't work: {m}"
+tgt = "抓包失败：{m}"
 draft = "machine"
 
 [msg.154c509bd3fc599f]
@@ -2920,6 +2941,12 @@ draft = "machine"
 ctx = "protocol error"
 src = "{e}. The connection was closed."
 tgt = "{e}。连接已关闭。"
+draft = "machine"
+
+[msg.1b81ef9caba81a97]
+ctx = "network tools form"
+src = "Where"
+tgt = "位置"
 draft = "machine"
 
 [msg.1b894b0d51b45ba9]
@@ -3633,6 +3660,11 @@ draft = "machine"
 [msg.214d6955ab6afa56]
 src = "Stopped: it took too long. What was found so far:"
 tgt = "已停止：耗时过长。目前已找到："
+draft = "machine"
+
+[msg.215210ccccf1da0a]
+src = "List cards"
+tgt = "列出网卡"
 draft = "machine"
 
 [msg.21562b6848f1ac4a]
@@ -5071,6 +5103,11 @@ src = "unsaved host: never connects in bulk"
 tgt = "未保存的主机：不参与批量连接"
 draft = "machine"
 
+[msg.2d8aeb01a8ba36f2]
+src = "Wireshark isn't installed on this computer. Install it from wireshark.org together with Npcap, which its installer offers."
+tgt = "此计算机未安装 Wireshark。请从 wireshark.org 安装，并同时安装其安装程序提供的 Npcap。"
+draft = "machine"
+
 [msg.2d8d634f2976b714]
 src = "Sessions will be closed, not suspended. They reopen as cold tabs; nothing reconnects by itself."
 tgt = "会话将被关闭而不是挂起。它们会作为未连接的标签页重新打开；不会自动重新连接。"
@@ -5129,6 +5166,12 @@ draft = "machine"
 [msg.2ded4190b2f07659]
 src = "Replace in place"
 tgt = "原地替换"
+draft = "machine"
+
+[msg.2df497574c95bc6f]
+ctx = "network tool"
+src = "Packet capture"
+tgt = "抓包"
 draft = "machine"
 
 [msg.2df72a550337db48]
@@ -5629,6 +5672,11 @@ src = "Receive (confirm)"
 tgt = "接收（确认）"
 draft = "machine"
 
+[msg.32ecdee518bb70eb]
+src = "The capture ended by itself: the program or the connection stopped. The file has everything up to then."
+tgt = "抓包自行结束：程序或连接已停止。文件包含此前的全部内容。"
+draft = "machine"
+
 [msg.32ee3f1efc332d75]
 src = "baud rate"
 tgt = "波特率"
@@ -5860,6 +5908,11 @@ draft = "machine"
 [msg.355cbd71f6a85c3f]
 src = "Unlock {key} to sign in. The passphrase never leaves this computer."
 tgt = "解锁 {key} 以登录。密码短语不会离开此计算机。"
+draft = "machine"
+
+[msg.355e0b2a1dd98a9c]
+src = "empty: everything. Example: host 192.0.2.1 and port 53"
+tgt = "留空：全部。示例：host 192.0.2.1 and port 53"
 draft = "machine"
 
 [msg.356137ddb5407958]
@@ -6349,6 +6402,11 @@ src = "Require TLS"
 tgt = "要求 TLS"
 draft = "machine"
 
+[msg.39b20d48fc4d8643]
+src = "Your user may not capture packets. Add it to the group “wireshark” and sign in again (Debian: first dpkg-reconfigure wireshark-common). MyXterm doesn't ask for more rights by itself."
+tgt = "您的用户无权抓包。请将其加入“wireshark”组并重新登录（Debian：先运行 dpkg-reconfigure wireshark-common）。MyXterm 不会自行请求更多权限。"
+draft = "machine"
+
 [msg.39b2653f029ef6f1]
 src = "Open this workspace when MyXterm starts, instead of the last session"
 tgt = "在 MyXterm 启动时打开此工作区，而不是上次会话"
@@ -6379,6 +6437,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Stop sharing folders"
 tgt = "停止共享文件夹"
+draft = "machine"
+
+[msg.3a00ce4fb73e243e]
+src = "Not even sudo may capture packets on this host."
+tgt = "在此主机上，即使使用 sudo 也无法抓包。"
 draft = "machine"
 
 [msg.3a1ed5d3caad0a1e]
@@ -7492,6 +7555,12 @@ src = "Font size"
 tgt = "字号"
 draft = "machine"
 
+[msg.43d8a731979b680e]
+ctx = "network tools form"
+src = "Filter"
+tgt = "过滤条件"
+draft = "machine"
+
 [msg.43db4fc28508e77c]
 src = "No records yet."
 tgt = "暂无记录。"
@@ -8146,6 +8215,11 @@ src = "no SSH agent, key file or saved password"
 tgt = "没有 SSH 代理、密钥文件或已保存的密码"
 draft = "machine"
 
+[msg.4921ec469fe96f82]
+src = "Use sudo there (only without a password)"
+tgt = "在该主机上使用 sudo（仅限无需密码时）"
+draft = "machine"
+
 [msg.492751bb08af08b4]
 src = "Classic VGA colours"
 tgt = "经典 VGA 颜色"
@@ -8574,6 +8648,11 @@ src = "A program on {host} wants to open a window on this computer. For it, MyXt
 tgt = "{host} 上的程序想在此计算机上打开窗口。为此，MyXterm 自带的 X 服务器（实验性）将以受限模式启动。"
 draft = "machine"
 
+[msg.4cc494fd60fd1cf8]
+src = "The file holds everything that goes over the wire, passwords of unencrypted logins too. Only your user can read it. Capture only where you are allowed to."
+tgt = "文件包含网络上传输的所有内容，包括未加密登录的密码。只有您的用户可以读取。请仅在获得许可的地方抓包。"
+draft = "machine"
+
 [msg.4cca47de1e1b496c]
 src = "{size}/s"
 tgt = "{size}/s"
@@ -8680,6 +8759,11 @@ draft = "machine"
 ctx = "toast action"
 src = "Not now"
 tgt = "暂不"
+draft = "machine"
+
+[msg.4dbc5e1698db6c1d]
+src = "Your user on this host may not capture packets. Switch on sudo below if it works without a password for you, or let the host's administrator run: setcap cap_net_raw,cap_net_admin+eip /usr/sbin/tcpdump"
+tgt = "您在此主机上的用户无权抓包。如果您的 sudo 无需密码，请在下方开启，或请主机管理员运行：setcap cap_net_raw,cap_net_admin+eip /usr/sbin/tcpdump"
 draft = "machine"
 
 [msg.4dc25114bd760032]
@@ -9748,6 +9832,12 @@ src = "Multi-input will be ready, not on: press Start once each host is signed i
 tgt = "同步输入将处于就绪状态而非开启：每台主机登录后请按“开始”。"
 draft = "machine"
 
+[msg.56ed52a32140770c]
+ctx = "packet capture"
+src = "This computer"
+tgt = "此计算机"
+draft = "machine"
+
 [msg.56f05756d12f9a75]
 ctx = "card button"
 src = "Connect"
@@ -10795,6 +10885,11 @@ src = 'Copied the address of "{name}".'
 tgt = "已复制“{name}”的地址。"
 draft = "machine"
 
+[msg.60cbca9900cb48fe]
+src = "Neither tcpdump nor Wireshark's dumpcap is on this computer. Install one of them."
+tgt = "此计算机上既没有 tcpdump，也没有 Wireshark 的 dumpcap。请安装其中之一。"
+draft = "machine"
+
 [msg.60ce23e9d74e90be]
 src_one = "Close “{name}” and {n} other host?"
 src_other = "Close “{name}” and {n} other hosts?"
@@ -11744,6 +11839,11 @@ src_other = "Saved {n} lines from {label} to {place}."
 tgt_other = "已将来自 {label} 的 {n} 行保存到 {place}。"
 draft = "machine"
 
+[msg.6929a6dcf29abc5e]
+src = "macOS lets only administrators capture packets. Wireshark's installer has “ChmodBPF”, which allows it for your user. MyXterm doesn't ask for more rights by itself."
+tgt = "macOS 只允许管理员抓包。Wireshark 安装程序中的“ChmodBPF”可为您的用户开放此权限。MyXterm 不会自行请求更多权限。"
+draft = "machine"
+
 [msg.69318a33e2ae880b]
 src = "This computer hands out files to the network: {address}. Click for the page that stops it."
 tgt = "此计算机正在向网络提供文件：{address}。点击打开可停止它的页面。"
@@ -12014,6 +12114,11 @@ src = "Select SSH sessions in the sidebar (⌘/Ctrl-click, Shift-click, a folder
 tgt = "在侧边栏中选择 SSH 会话（⌘/Ctrl-单击、Shift-单击、整个文件夹），或在下方添加。"
 draft = "machine"
 
+[msg.6c34c98ced7b407e]
+src = "The capture is starting…"
+tgt = "正在启动抓包…"
+draft = "machine"
+
 [msg.6c372171bd8a70b0]
 src = "Save"
 tgt = "保存"
@@ -12022,6 +12127,11 @@ draft = "machine"
 [msg.6c3e1db4b38efd88]
 src = "Nothing ran, and repeating ended: {path} changed."
 tgt = "未运行任何内容，重复已结束：{path} 已改变。"
+draft = "machine"
+
+[msg.6c3e28b46d050872]
+src = "Open in Wireshark"
+tgt = "在 Wireshark 中打开"
 draft = "machine"
 
 [msg.6c42da95ddd166f3]
@@ -12614,6 +12724,12 @@ src = "Security issues: SECURITY.md (private advisories). Third-party licences: 
 tgt = "安全问题：SECURITY.md（私密公告）。第三方许可证：THIRD_PARTY_LICENSES.md（JetBrains Mono，OFL-1.1；russh，Apache-2.0，修改版副本位于 third_party/russh）。"
 draft = "machine"
 
+[msg.71df328de1291f7d]
+ctx = "a time, or a size"
+src = "or"
+tgt = "或"
+draft = "machine"
+
 [msg.71e1d7f7ee8c68fe]
 src = "Ask for credentials on connect"
 tgt = "连接时询问凭据"
@@ -12675,6 +12791,11 @@ draft = "machine"
 [msg.729c99b7aa4e8dbc]
 src = "Passphrase of the sync folder"
 tgt = "同步文件夹的密码短语"
+draft = "machine"
+
+[msg.729f899bbccfd81f]
+src = "Stopped: the file has the chosen size."
+tgt = "已停止：文件已达到所选大小。"
 draft = "machine"
 
 [msg.72ac2ad88907c4d8]
@@ -13666,6 +13787,11 @@ draft = "machine"
 [msg.7ae541d246b01d2f]
 src = "Changed by the remote computer so far: {created} created, {changed} changed, {renamed} renamed, {deleted} deleted."
 tgt = "远程计算机至今的更改：新建 {created}，修改 {changed}，重命名 {renamed}，删除 {deleted}。"
+draft = "machine"
+
+[msg.7ae7af9fbccd225b]
+src = "{n} min"
+tgt = "{n} 分钟"
 draft = "machine"
 
 [msg.7b0154142b956de4]
@@ -15882,6 +16008,11 @@ src = "Backup history"
 tgt = "备份历史"
 draft = "machine"
 
+[msg.9058818ac765a92a]
+src = "The filter wasn't understood: {text}"
+tgt = "无法理解过滤条件：{text}"
+draft = "machine"
+
 [msg.906062cb64131b21]
 src = "Waiting for quiet: you are told once, when output came and then none for {n} s"
 tgt = "正在等待安静：有输出后连续 {n} 秒没有输出时，提醒您一次"
@@ -17744,6 +17875,11 @@ src = "TLS if offered"
 tgt = "如提供则用 TLS"
 draft = "machine"
 
+[msg.a0d79778a12b2194]
+src = "sudo on this host wants a password or doesn't allow tcpdump. MyXterm uses it here only without a password."
+tgt = "此主机上的 sudo 需要密码或不允许运行 tcpdump。MyXterm 在此仅使用无需密码的 sudo。"
+draft = "machine"
+
 [msg.a0e14fab41488257]
 ctx = "card button"
 src = "Open in system VNC app"
@@ -18523,6 +18659,11 @@ draft = "machine"
 [msg.a74dba490568be63]
 src = "Move divider down"
 tgt = "分隔条下移"
+draft = "machine"
+
+[msg.a75d67808f691a17]
+src = "There is no network card with this name. “List cards” shows them."
+tgt = "没有此名称的网卡。“列出网卡”可显示所有网卡。"
 draft = "machine"
 
 [msg.a76b6bfba67f647f]
@@ -19419,6 +19560,11 @@ src = "Not accepted: repeating is not allowed for this host."
 tgt = "未接受：此主机不允许重复。"
 draft = "machine"
 
+[msg.af6d3788b0af1b53]
+src = "Nothing is recorded until you press Start and choose a file."
+tgt = "在您点击“启动”并选择文件之前，不会记录任何内容。"
+draft = "machine"
+
 [msg.af7326140d55bc80]
 src = "If you trust it, your sign-in goes there, and whoever runs it can try to guess the password from it. A gateway normally has a public certificate, so doubt an unknown one more than a computer's. Compare the fingerprint with the one the gateway's administrator sees."
 tgt = "如果您信任它，您的登录信息会发送到那里，其运营者可能会尝试据此猜出密码。网关通常使用公共证书，因此对未知证书应比对计算机的证书更加警惕。请将指纹与网关管理员看到的指纹进行比较。"
@@ -19746,6 +19892,11 @@ src = "“{name}” from {host} already exists on your computer"
 tgt = "来自 {host} 的“{name}”在你的计算机上已存在"
 draft = "machine"
 
+[msg.b254e88b841f1496]
+src = "A host is offered while an SSH tab to it is open."
+tgt = "主机的 SSH 标签页打开时，才会在此处列出。"
+draft = "machine"
+
 [msg.b25afbc6fe0cd13f]
 src = "For your own network, or one you are allowed to scan. Whole TCP connections, ping and this computer's ARP table. At most 200 connections a second; in your own network 4 new addresses a second, so that no switch turns your port off. Up to 4096 addresses and 32 ports."
 tgt = "用于您自己的网络，或您获准扫描的网络。使用完整的 TCP 连接、ping 和本机的 ARP 表。每秒最多 200 个连接；在自己的网络中每秒只探测 4 个新地址，以免交换机关闭您的端口。最多 4096 个地址和 32 个端口。"
@@ -19787,6 +19938,11 @@ ctx = "backup contents"
 src_one = "{n} environment label"
 src_other = "{n} environment labels"
 tgt_other = "{n} 个环境标签"
+draft = "machine"
+
+[msg.b2bf678c13040511]
+src = "Capture on PROD…"
+tgt = "在 PROD 上抓包…"
 draft = "machine"
 
 [msg.b2c076737372eb98]
@@ -19893,6 +20049,11 @@ draft = "machine"
 src_one = "{n} of {total} selected"
 src_other = "{n} of {total} selected"
 tgt_other = "已选择 {n}/{total}"
+draft = "machine"
+
+[msg.b3c88a2334e41c42]
+src = "Only the first 128 bytes of each packet"
+tgt = "仅每个数据包的前 128 字节"
 draft = "machine"
 
 [msg.b3d2bca9ac405df2]
@@ -20162,6 +20323,11 @@ src = "Files"
 tgt = "文件"
 draft = "machine"
 
+[msg.b5976f82e62b409c]
+src = "There is no tcpdump on this host. Install the package “tcpdump” there."
+tgt = "此主机上没有 tcpdump。请在该主机上安装“tcpdump”软件包。"
+draft = "machine"
+
 [msg.b59811145d04390b]
 ctx = "notifications"
 src = "Clear all"
@@ -20192,6 +20358,12 @@ draft = "machine"
 [msg.b5d6b5a2fc5827cc]
 src = "This server's certificate was trusted until now. {address} now presents one that this computer doesn't trust, so MyXterm stopped the connection and sent nothing more."
 tgt = "此服务器的证书此前一直受信任。现在 {address} 出示了本计算机不信任的证书，因此 MyXterm 已停止连接，没有再发送任何内容。"
+draft = "machine"
+
+[msg.b5d9c27e01fbee34]
+ctx = "network tools form"
+src = "Network card"
+tgt = "网卡"
 draft = "machine"
 
 [msg.b5e84a296d5ec193]
@@ -20689,6 +20861,11 @@ draft = "machine"
 ctx = "session icon"
 src = "Power (UPS, PDU)"
 tgt = "电源（UPS、PDU）"
+draft = "machine"
+
+[msg.bb0daf11d72bab0c]
+src = "Windows doesn't let your user capture packets: Npcap was installed for administrators only. Install it again without that choice."
+tgt = "Windows 不允许您的用户抓包：Npcap 安装时仅限管理员使用。请重新安装并取消该选项。"
 draft = "machine"
 
 [msg.bb0e399bda5e0835]
@@ -26242,6 +26419,12 @@ src = "While typing"
 tgt = "输入时"
 draft = "machine"
 
+[msg.ea174f3ae8163ea6]
+src_one = "{n} packet, {size}"
+src_other = "{n} packets, {size}"
+tgt_other = "{n} 个数据包，{size}"
+draft = "machine"
+
 [msg.ea33b970a0a81057]
 ctx = "session field"
 src = "Cursor colour"
@@ -26715,6 +26898,11 @@ src_other = "Saved {n} lines from {label} to {place} (a full-screen program was 
 tgt_other = "已将来自 {label} 的 {n} 行保存到 {place}（当时显示的是全屏程序：只保存了其屏幕内容）。"
 draft = "machine"
 
+[msg.ee0d4550692d9b85]
+src = "The capture ended without saying why."
+tgt = "抓包已结束，未说明原因。"
+draft = "machine"
+
 [msg.ee35e5556cd93acc]
 src = "if the server is still finishing this upload, the file won't appear: press Remove again"
 tgt = "如果服务器仍在完成此上传，该文件将不会出现：请再次按“移除”"
@@ -27161,6 +27349,11 @@ draft = "machine"
 [msg.f20de5b8d0ca3fa4]
 src = "{name}, process {pid}"
 tgt = "{name}，进程 {pid}"
+draft = "machine"
+
+[msg.f2270bd0f94b28da]
+src = "Wireshark didn't start: {m}"
+tgt = "Wireshark 未能启动：{m}"
 draft = "machine"
 
 [msg.f250ff78e079d489]
@@ -27857,6 +28050,11 @@ src = "Couldn't open the start folder {folder}: {why}. This is the folder the se
 tgt = "无法打开起始文件夹 {folder}：{why}。当前是服务器打开的文件夹。"
 draft = "machine"
 
+[msg.f7f894ea8dce4287]
+src = "{host} is PROD. This starts a program there. Press once more to go on."
+tgt = "{host} 是 PROD。这会在该主机上启动一个程序。再按一次继续。"
+draft = "machine"
+
 [msg.f8057c160c10dbc1]
 src = "The certificate is checked before the login name or a password is sent."
 tgt = "在发送登录名或密码之前会先检查证书。"
@@ -28224,6 +28422,11 @@ draft = "machine"
 [msg.fae6e906ba7253c7]
 src = "Open a terminal here (new pane on this host, in the selected or current folder)"
 tgt = "在此打开终端（在此主机上新建窗格，位于所选或当前文件夹）"
+draft = "machine"
+
+[msg.faeb8a664cefefc1]
+src = "Start…"
+tgt = "启动…"
 draft = "machine"
 
 [msg.faf6958159147eee]
