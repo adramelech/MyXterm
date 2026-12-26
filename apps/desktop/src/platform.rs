@@ -56,6 +56,11 @@ pub const fn keys(
 /// Keycap label of the `secondary` modifier (dialogs and text fields).
 pub const SECONDARY: &str = if IS_MAC { "⌘" } else { "Ctrl" }; // l10n: not-ui key cap
 
+/// Whether the desktop is Wayland, where a program doesn't learn where on the screen its windows are.
+pub fn wayland() -> bool {
+    !IS_MAC && !IS_WINDOWS && std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty())
+}
+
 /// How the local machine is named in labels ("zsh · this Mac").
 pub fn local_label() -> &'static str {
     if IS_MAC {

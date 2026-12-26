@@ -106,11 +106,19 @@ pub(crate) fn detached_bounds(
     visible: Option<Bounds<Pixels>>,
 ) -> Bounds<Pixels> {
     const STEP: f32 = 32.0;
+    on_display(
+        Bounds::new(src.origin + gpui::point(px(STEP), px(STEP)), src.size),
+        visible,
+    )
+}
+
+/// `b`, never smaller than the window minimum, inside `visible`.
+fn on_display(b: Bounds<Pixels>, visible: Option<Bounds<Pixels>>) -> Bounds<Pixels> {
     let (min_w, min_h) = crate::window_geometry::MIN_SIZE;
-    let mut w = f32::from(src.size.width).max(min_w);
-    let mut h = f32::from(src.size.height).max(min_h);
-    let mut x = f32::from(src.origin.x) + STEP;
-    let mut y = f32::from(src.origin.y) + STEP;
+    let mut w = f32::from(b.size.width).max(min_w);
+    let mut h = f32::from(b.size.height).max(min_h);
+    let mut x = f32::from(b.origin.x);
+    let mut y = f32::from(b.origin.y);
     if let Some(v) = visible {
         let (vx, vy) = (f32::from(v.origin.x), f32::from(v.origin.y));
         let (vw, vh) = (f32::from(v.size.width), f32::from(v.size.height));
@@ -294,6 +302,17 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.move_tab_to_new_window_at(i, None, window, cx)
+    }
+
+    /// The same, with the new window's top left corner at `at` of the screen (a tab dragged there).
+    pub(super) fn move_tab_to_new_window_at(
+        &mut self,
+        i: usize,
+        at: Option<gpui::Point<Pixels>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if let Some(why) = self.new_window_blocked(i) {
             self.info = Some(why.to_owned());
             cx.notify();
@@ -308,21 +327,34 @@ impl Workspace {
         self.next_win += 1;
         self.strips.push(Strip::new(win, None));
         let ns = self.strips.len() - 1;
-        let at = self.push_tab(ns, tab);
-        self.set_active(ns, at);
+        let ti = self.push_tab(ns, tab);
+        self.set_active(ns, ti);
         // The source window shows its neighbour and its keyboard goes there (M4: nothing in it keeps the moved
         // tab's focus). It isn't raised.
         let next = self.active_of(s);
         self.activate(next, window, cx);
         debug_assert!(
-            !self.focus_in_tab(at, window, cx),
+            !self.focus_in_tab(ti, window, cx),
             "Fable M4: the window a tab left keeps none of its focus"
         );
-        let bounds = detached_bounds(
-            window.bounds(),
-            window.display(cx).map(|d| d.visible_bounds()),
-        );
-        let display = window.display(cx).map(|d| d.id());
+        let mut display = window.display(cx);
+        let bounds = match at {
+            None => detached_bounds(
+                window.bounds(),
+                display.as_ref().map(|d| d.visible_bounds()),
+            ),
+            Some(at) => {
+                let there = cx.displays().into_iter().find(|d| d.bounds().contains(&at));
+                display = there.or(display);
+                // The size this window has when it isn't maximized: as large as the screen, it can't be "there".
+                let size = window.window_bounds().get_bounds().size;
+                on_display(
+                    Bounds::new(at, size),
+                    display.as_ref().map(|d| d.visible_bounds()),
+                )
+            }
+        };
+        let display = display.map(|d| d.id());
         let hub = cx.entity();
         App::defer(cx, move |cx| {
             open_detached(hub, win, key, from, bounds, display, cx)
@@ -390,8 +422,19 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.move_tab_to_window(i, WinId::MAIN, window, cx)
+    }
+
+    /// Tab `i` (of `window`) goes to the end of the tabs of the open window `win`, which shows it and comes forward.
+    pub(super) fn move_tab_to_window(
+        &mut self,
+        i: usize,
+        win: WinId,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let s = self.strip_of(i);
-        if s == MAIN_STRIP {
+        if self.strips[s].win == win || self.strip_ix(win).is_none() {
             return;
         }
         if let Some(why) = self.window_move_blocked(i) {
@@ -402,8 +445,9 @@ impl Workspace {
         let key = self.tabs[i].key();
         self.leave_tab(i, cx);
         let tab = self.take_tab(i);
-        let at = self.push_tab(MAIN_STRIP, tab);
-        self.set_active(MAIN_STRIP, at);
+        let to = self.strip_ix(win).unwrap_or(MAIN_STRIP);
+        let at = self.push_tab(to, tab);
+        self.set_active(to, at);
         if !self.strip_range(s).is_empty() {
             let next = self.active_of(s);
             self.activate(next, window, cx);
@@ -412,7 +456,7 @@ impl Workspace {
                 "Fable M4: the window a tab left keeps none of its focus"
             );
         }
-        self.in_main(cx, move |ws, window, cx| {
+        self.in_strip(win, cx, move |ws, window, cx| {
             if let Some(i) = ws.tab_index(key) {
                 ws.enter_tab(i, window, cx);
                 ws.activate(i, window, cx);
@@ -1189,6 +1233,123 @@ mod ui_tests {
 
     fn windows(cx: &mut VisualTestContext) -> usize {
         cx.cx.update(|app| app.windows().len())
+    }
+
+    #[test]
+    fn a_tab_is_dragged_out_and_back() {
+        in_profile("workspace::tab_window::ui_tests::drag_out_child");
+    }
+
+    /// Issue #342 step 3: a tab released outside its window opens in one of its own there, released over another
+    /// window it goes to that one, and "New window" in the strip does it inside a maximized window. A slip over the
+    /// edge, Escape, and the only tab of its window move nothing.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_tab_is_dragged_out_and_back"]
+    fn drag_out_child(cx: &mut TestAppContext) {
+        use gpui::{MouseButton, point};
+        let (ws, cx) = open(cx, 0);
+        cx.simulate_resize(gpui::size(px(1000.0), px(600.0)));
+        let main = ws.read_with(cx, |ws, _| ws.main);
+        let (a, va) = quiet_tab(&ws, cx);
+        let (_, vb) = quiet_tab(&ws, cx);
+        let ka = ws.read_with(cx, |ws, _| ws.tabs[a].key());
+        let none = gpui::Modifiers::none();
+        // Picks the tab of `v` up in window `w` and moves the pointer to `to`.
+        let lift = |v: &Entity<TerminalView>,
+                    w: &mut VisualTestContext,
+                    to: gpui::Point<Pixels>| {
+            let i = ws.read_with(w, |ws, _| {
+                (0..ws.tabs.len())
+                    .find(|&i| {
+                        matches!(&ws.tabs[i], Tab::Terminal(t) if t.panes.iter().any(|p| p.view == *v))
+                    })
+                    .expect("tab")
+            });
+            let pill: &'static str = Box::leak(format!("tab-pill-{i}").into_boxed_str());
+            let b = w.debug_bounds(pill).expect("drawn");
+            let at = point(b.left() + px(20.0), b.center().y);
+            w.simulate_mouse_move(at, None, none);
+            w.simulate_mouse_down(at, MouseButton::Left, none);
+            for p in [
+                at + point(px(8.0), px(0.0)),
+                at + point(px(12.0), px(0.0)),
+                to,
+            ] {
+                w.simulate_mouse_move(p, MouseButton::Left, none);
+                w.run_until_parked();
+            }
+            assert!(w.update(|_, cx| cx.has_active_drag()), "lifted");
+        };
+        let strips = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.strips.len());
+
+        // A slip over the edge, and Escape far outside.
+        let slip = point(px(300.0), px(-10.0));
+        lift(&va, cx, slip);
+        assert!(cx.debug_bounds("tab-new-window").is_some(), "the target");
+        cx.simulate_mouse_up(slip, MouseButton::Left, none);
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("tab-new-window").is_none(), "gone");
+        let out = point(px(1300.0), px(200.0));
+        lift(&va, cx, out);
+        assert!(ws.read_with(cx, |ws, _| ws.tab_drag.as_ref().is_some_and(|d| d.away)));
+        cx.simulate_keystrokes("escape");
+        cx.simulate_mouse_up(out, MouseButton::Left, none);
+        cx.run_until_parked();
+        assert_eq!(strips(cx), 1);
+
+        // For real.
+        let origin = cx.update(|w, _| w.bounds().origin);
+        lift(&va, cx, out);
+        cx.simulate_mouse_up(out, MouseButton::Left, none);
+        cx.run_until_parked();
+        assert_eq!((strips(cx), place(&ws, &va, cx).1), (2, 1));
+        let own = handle_of(&ws, 1, cx);
+        let mut w = VisualTestContext::from_window(own, cx);
+        let b = w.update(|w, _| w.bounds());
+        let at = origin + out;
+        assert!(b.contains(&at) || b.right() <= at.x, "{b:?} is at {at:?}");
+        assert_ne!(
+            b.origin,
+            origin + point(px(32.0), px(32.0)),
+            "not the usual place"
+        );
+
+        // The only tab of its window: no target there; let go over nothing, it stays.
+        let far = point(px(300.0), px(3000.0));
+        lift(&va, &mut w, far);
+        assert!(w.debug_bounds("tab-new-window").is_none());
+        w.simulate_mouse_up(far, MouseButton::Left, none);
+        w.run_until_parked();
+        assert_eq!(strips(cx), 2);
+
+        // Over a part of the main window that its own window doesn't cover: back.
+        let on_main = origin + point(px(5.0), px(300.0));
+        let to = on_main - w.update(|w, _| w.bounds().origin);
+        assert!(super::super::tab_drag_out::far_outside(
+            to,
+            w.update(|w, _| w.viewport_size())
+        ));
+        lift(&va, &mut w, to);
+        w.simulate_mouse_up(to, MouseButton::Left, none);
+        cx.run_until_parked();
+        assert_eq!((strips(cx), place(&ws, &va, cx).1), (1, MAIN_STRIP));
+        assert_eq!(windows(cx), 1, "the empty window closed");
+        assert!(focused_in(&va, main, cx));
+        let i = place(&ws, &va, cx).0;
+        assert_eq!(
+            ws.read_with(cx, |ws, _| ws.tabs[i].key()),
+            ka,
+            "the same tab"
+        );
+
+        // The target in the strip.
+        lift(&vb, cx, point(px(600.0), px(300.0)));
+        let on = cx.debug_bounds("tab-new-window").expect("target").center();
+        cx.simulate_mouse_move(on, MouseButton::Left, none);
+        cx.simulate_mouse_up(on, MouseButton::Left, none);
+        cx.run_until_parked();
+        assert_eq!((strips(cx), place(&ws, &vb, cx).1), (2, 1));
+        assert_focus_in_place(&ws, cx);
     }
 
     #[test]

@@ -15947,6 +15947,11 @@ kind = "plain"
 src = "CPU: {cpu}. Load over 1, 5 and 15 minutes: {load}"
 files = ["apps/desktop/src/status_monitor.rs"]
 
+[msg.9675be01ccb68ae0]
+kind = "plain"
+src = "“{program}” is a batch file. Windows reads the arguments of a batch file as commands, and a host name could then run something. Use a program, or a script with its interpreter: powershell -File script.ps1"
+files = ["apps/desktop/src/external_tools.rs"]
+
 [msg.968a0d969e5888d0]
 kind = "plain"
 src = "{name}  {keys}"
@@ -24248,6 +24253,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Apply to the rest of this folder and batch (A)"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.e287aedfa32b7c40]
+kind = "plain"
+ctx = "drop a tab here"
+src = "New window"
+files = ["apps/desktop/src/tab_drag_out.rs"]
 
 [msg.e28a6b1975fe55d7]
 kind = "plain"
