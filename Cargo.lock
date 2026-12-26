@@ -4203,6 +4203,7 @@ dependencies = [
  "myxterm-sshterm",
  "myxterm-suggest",
  "myxterm-sync",
+ "myxterm-tailnet",
  "myxterm-telnet",
  "myxterm-terminal",
  "myxterm-title-bar",
@@ -4754,6 +4755,15 @@ dependencies = [
  "tempfile",
  "unicode-normalization",
  "zeroize",
+]
+
+[[package]]
+name = "myxterm-tailnet"
+version = "0.1.0"
+dependencies = [
+ "myxterm-local-tool",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

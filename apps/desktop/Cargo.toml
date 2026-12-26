@@ -54,6 +54,7 @@ myxterm-tmux = { path = "../../crates/tmux" }
 myxterm-containers = { path = "../../crates/containers" }
 # A command-line program of this computer (kubectl, tailscale), found at known places and asked in bounds.
 myxterm-local-tool = { path = "../../crates/local-tool" }
+myxterm-tailnet = { path = "../../crates/tailnet" }
 myxterm-snippets = { path = "../../crates/snippets" }
 # TERM-147: what a command suggestion may offer, and the hints that a line holds a secret (TERM-125).
 myxterm-suggest = { path = "../../crates/suggest" }

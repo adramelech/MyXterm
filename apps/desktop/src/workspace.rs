@@ -148,6 +148,8 @@ mod paste_history;
 mod port_lines;
 #[path = "saved_search.rs"]
 mod saved_search;
+#[path = "tailnet_view.rs"]
+mod tailnet_view;
 #[path = "tmux_view.rs"]
 mod tmux_view;
 #[path = "toasts.rs"]
@@ -8051,6 +8053,9 @@ impl Workspace {
             )
             .on_action(
                 cx.listener(|ws, _: &HostContainers, window, cx| ws.open_containers(window, cx)),
+            )
+            .on_action(
+                cx.listener(|ws, _: &TailnetDevices, window, cx| ws.open_tailnet(window, cx)),
             )
             .on_action(
                 cx.listener(|ws, _: &TerminalColours, window, cx| ws.open_scheme_float(window, cx)),

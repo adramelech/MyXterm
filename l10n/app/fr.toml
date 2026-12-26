@@ -263,6 +263,11 @@ src = "Include this pane in multi-input: press, then press again after half a se
 tgt = "Inclure ce volet dans la saisie multiple : appuyez, puis appuyez de nouveau après une demi-seconde"
 draft = "machine"
 
+[msg.028332914ed7ae0b]
+src = "Tailscale is off on this computer. Turn it on, then refresh."
+tgt = "Tailscale est désactivé sur cet ordinateur. Activez-le, puis actualisez."
+draft = "machine"
+
 [msg.0296cb6b3ffe97aa]
 src = "Generate"
 tgt = "Générer"
@@ -534,6 +539,11 @@ src = "it takes data"
 tgt = "il accepte des données"
 draft = "machine"
 
+[msg.04bee9e92d34bddd]
+src = "This computer waits for the approval of your tailnet's administrator."
+tgt = "Cet ordinateur attend l’accord de l’administrateur de votre tailnet."
+draft = "machine"
+
 [msg.04c92ac7e5ba7d86]
 src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
 tgt = "Si le propriétaire de l’hôte a confirmé le changement : Outils → Clés SSH et hôtes connus"
@@ -611,6 +621,12 @@ draft = "machine"
 ctx = "folder icon"
 src = "Site or building"
 tgt = "Site ou bâtiment"
+draft = "machine"
+
+[msg.05484649a6a17e1a]
+ctx = "palette search words"
+src = "tailnet vpn network machines"
+tgt = "tailnet vpn réseau machines"
 draft = "machine"
 
 [msg.05489ddb0f006069]
@@ -2387,6 +2403,12 @@ tgt_many = "{n} éléments"
 tgt_other = "{n} éléments"
 draft = "machine"
 
+[msg.161eab4ac8983312]
+ctx = "a device of a tailnet"
+src = "online"
+tgt = "en ligne"
+draft = "machine"
+
 [msg.1623bb61aac360c1]
 src = """"{name}" goes through a proxy, and remote-desktop tunnels can't use proxies yet. Pick another session for the tunnel."""
 tgt = "« {name} » passe par un proxy, et les tunnels de bureau à distance ne peuvent pas encore utiliser de proxys. Choisissez une autre session pour le tunnel."
@@ -3304,6 +3326,11 @@ src = "Files for {label} (PROD)  {keys}"
 tgt = "Fichiers de {label} (PROD)  {keys}"
 draft = "machine"
 
+[msg.1e489e37472e67cf]
+src = "Tailscale's command couldn't be started: {e}"
+tgt = "Impossible de lancer la commande de Tailscale : {e}"
+draft = "machine"
+
 [msg.1e52b4e9a33f9329]
 src = "has no usable name"
 tgt = "n’a pas de nom utilisable"
@@ -3888,6 +3915,11 @@ draft = "machine"
 [msg.2365b5352468b137]
 src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's traceroute."
 tgt = "Jusqu’à 30 sauts, 3 sondes par saut, 2 s d’attente, avec le traceroute de cet ordinateur."
+draft = "machine"
+
+[msg.2375462252324ec9]
+src = "There are more than this list shows."
+tgt = "Il y en a plus que cette liste n’en montre."
 draft = "machine"
 
 [msg.237d3048304376c5]
@@ -5041,6 +5073,11 @@ src = "Download the selection (folders with everything in them) to {dest}"
 tgt = "Télécharger la sélection (les dossiers avec tout leur contenu) dans {dest}"
 draft = "machine"
 
+[msg.2d0cf4115b6bad87]
+src = "Tailscale's answer can't be read. Is Tailscale running?"
+tgt = "La réponse de Tailscale est illisible. Tailscale est-il lancé ?"
+draft = "machine"
+
 [msg.2d0f5f86e9aecf55]
 src = "no answer in time ({step})"
 tgt = "pas de réponse à temps ({step})"
@@ -5182,6 +5219,11 @@ draft = "machine"
 [msg.2e1bff5a01be0aa8]
 src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
 tgt = "Quitte le bureau distant et affiche la carte de connexion, où vous pouvez coller un mot de passe. Les programmes de l’ordinateur distant continuent de tourner."
+draft = "machine"
+
+[msg.2e1d27bacd578ce2]
+src = "Tailscale is starting. Refresh in a moment."
+tgt = "Tailscale démarre. Actualisez dans un instant."
 draft = "machine"
 
 [msg.2e1feef685b37920]
@@ -6487,6 +6529,12 @@ src = "Compression is set for this session; the built-in SSH engine doesn't use 
 tgt = "La compression est activée pour cette session ; le moteur SSH intégré ne l’utilise pas."
 draft = "machine"
 
+[msg.3ab52963664adb30]
+ctx = "a device of a tailnet"
+src = "offline"
+tgt = "hors ligne"
+draft = "machine"
+
 [msg.3ad3e5062b24c023]
 src = "Typing was paused for a moment when this card appeared: nothing typed was sent."
 tgt = "La saisie a été suspendue un instant à l’apparition de cette carte : rien de ce qui a été tapé n’a été envoyé."
@@ -7124,6 +7172,11 @@ draft = "machine"
 [msg.40237fbcddc1110b]
 src = "{path} isn't an executable any more"
 tgt = "{path} n’est plus un exécutable"
+draft = "machine"
+
+[msg.40299bfab26e5d2e]
+src = "Asking Tailscale…"
+tgt = "Interrogation de Tailscale…"
 draft = "machine"
 
 [msg.404302101149a438]
@@ -7856,6 +7909,11 @@ src_other = "{n} items can't be synced, because their names or addresses have ch
 tgt_one = "{n} élément ne peut pas être synchronisé, car son nom ou son adresse contient des caractères trompeurs."
 tgt_many = "{n} éléments ne peuvent pas être synchronisés, car leurs noms ou adresses contiennent des caractères trompeurs."
 tgt_other = "{n} éléments ne peuvent pas être synchronisés, car leurs noms ou adresses contiennent des caractères trompeurs."
+draft = "machine"
+
+[msg.46cfd0ea17b93cf6]
+src = "Open the session"
+tgt = "Ouvrir la session"
 draft = "machine"
 
 [msg.46d2d476dbea0309]
@@ -13813,6 +13871,11 @@ src = "Not possible from a Flatpak."
 tgt = "Impossible depuis un Flatpak."
 draft = "machine"
 
+[msg.7b27d1c6acf2a6cc]
+src = "Tailscale devices"
+tgt = "Appareils Tailscale"
+draft = "machine"
+
 [msg.7b2ab46c79fb8d4f]
 src = "MyXterm's program path has characters that can't be quoted safely; use the built-in SSH engine for proxies"
 tgt = "Le chemin du programme MyXterm contient des caractères qui ne peuvent pas être protégés de façon sûre ; utilisez le moteur SSH intégré pour les proxys"
@@ -15256,6 +15319,11 @@ src = "Start when MyXterm opens (never for PROD sessions)"
 tgt = "Démarrer à l’ouverture de MyXterm (jamais pour les sessions PROD)"
 draft = "machine"
 
+[msg.88c7cc283e8c9483]
+src = "Tailscale isn't signed in on this computer."
+tgt = "Tailscale n’est pas connecté à un compte sur cet ordinateur."
+draft = "machine"
+
 [msg.88ca0ca1944ce394]
 src = "Show this file in Finder?"
 tgt = "Afficher ce fichier dans le Finder ?"
@@ -16243,6 +16311,11 @@ src = "Requests from this agent on this host appear here."
 tgt = "Les demandes de cet agent sur cet hôte apparaissent ici."
 draft = "machine"
 
+[msg.9244d5f97823bf42]
+src = "Tailscale's command isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
+tgt = "La commande de Tailscale n’est pas sur cet ordinateur, ou pas là où MyXterm cherche : les dossiers de PATH et les emplacements habituels."
+draft = "machine"
+
 [msg.9266bd4a0a525114]
 ctx = "sync: this computer adds"
 src = "a saved gateway password"
@@ -17228,6 +17301,11 @@ draft = "machine"
 [msg.9b607b10710793fb]
 src = "These words get a colour in every terminal, whatever their capital letters. They win over the built-in ones. Copied text and logs stay as they are."
 tgt = "Ces mots prennent une couleur dans tous les terminaux, en majuscules comme en minuscules. Ils passent avant ceux d’origine. Le texte copié et les journaux restent tels quels."
+draft = "machine"
+
+[msg.9b7383bacffe82c4]
+src = "saved as “{name}”"
+tgt = "enregistré sous « {name} »"
 draft = "machine"
 
 [msg.9b8494c62f7d5673]
@@ -22158,6 +22236,11 @@ src = "The system asked for an entry that wasn't dragged; nothing was saved."
 tgt = "Le système a demandé une entrée qui n’a pas été glissée ; rien n’a été enregistré."
 draft = "machine"
 
+[msg.c67254db7ef3c67b]
+src = "Tailscale didn't answer."
+tgt = "Tailscale n’a pas répondu."
+draft = "machine"
+
 [msg.c67316d0cf67f301]
 src = "The remembered tabs couldn't be deleted: {e}"
 tgt = "Impossible de supprimer les onglets mémorisés : {e}"
@@ -23718,6 +23801,11 @@ src = "Light"
 tgt = "Clair"
 draft = "machine"
 
+[msg.d3d2f098bec6ce25]
+src = "Save as a session…"
+tgt = "Enregistrer comme session…"
+draft = "machine"
+
 [msg.d3dba2870a92b081]
 src = "Remote desktop, {address}, {security}"
 tgt = "Bureau à distance, {address}, {security}"
@@ -24903,6 +24991,11 @@ src = "user@host, ssh command, or a saved name"
 tgt = "user@host, commande ssh ou nom enregistré"
 draft = "machine"
 
+[msg.de5d821cfa7f7ddd]
+src = "as this computer sees it"
+tgt = "vu depuis cet ordinateur"
+draft = "machine"
+
 [msg.de75a270fc6a3b63]
 src = "Overwrite theirs"
 tgt = "Écraser leur version"
@@ -25881,6 +25974,11 @@ src = "On this computer, in the places below. MyXterm has no account and no serv
 tgt = "Sur cet ordinateur, aux emplacements ci-dessous. MyXterm n’a ni compte ni serveur à lui, et n’envoie aucune statistique."
 draft = "machine"
 
+[msg.e69eccdaf3e98be8]
+src = "Tailscale devices…"
+tgt = "Appareils Tailscale…"
+draft = "machine"
+
 [msg.e6ccc07385a3383f]
 ctx = "workspace row"
 src = "Delete…"
@@ -26150,6 +26248,11 @@ draft = "machine"
 [msg.e8a96cede3a998d6]
 src = "Waiting for the SSH agent to sign with {fingerprint} (touch or confirm your key if it asks)…"
 tgt = "En attente de la signature de l’agent SSH avec {fingerprint} (touchez ou confirmez votre clé si elle le demande)…"
+draft = "machine"
+
+[msg.e8af7a7c951b01f5]
+src = "Connect with SSH"
+tgt = "Se connecter en SSH"
 draft = "machine"
 
 [msg.e8baa20d0f83527f]
@@ -26850,6 +26953,11 @@ draft = "machine"
 ctx = "host key card"
 src = "Expected"
 tgt = "Attendue"
+draft = "machine"
+
+[msg.ee7d97766c6c85a2]
+src = "this computer"
+tgt = "cet ordinateur"
 draft = "machine"
 
 [msg.ee8311fe3f00b324]

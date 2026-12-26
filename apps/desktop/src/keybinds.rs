@@ -162,6 +162,7 @@ fn table(mac: bool) -> Vec<Def> {
         def!("paste-history", "a-paste-history", [], [], PasteHistory),
         def!("compose-text", "a-compose", [], [], ComposeText),
         def!("containers", "a-containers", [], [], HostContainers),
+        def!("tailnet", "a-tailnet", [], [], TailnetDevices),
         def!("connection-details", "a-conn-details", [], [], ConnectionDetails),
         def!("terminal-colours", "a-term-scheme", [], [], TerminalColours),
         // View menu. Issue #337: the platforms' own full-screen keys. F11 is the one F-key an app takes off macOS

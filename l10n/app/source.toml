@@ -244,6 +244,11 @@ kind = "safety"
 src = "Include this pane in multi-input: press, then press again after half a second"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.028332914ed7ae0b]
+kind = "plain"
+src = "Tailscale is off on this computer. Turn it on, then refresh."
+files = ["apps/desktop/src/tailnet_view.rs"]
+
 [msg.0296cb6b3ffe97aa]
 kind = "plain"
 src = "Generate"
@@ -511,6 +516,11 @@ kind = "plain"
 src = "it takes data"
 files = ["apps/desktop/src/port_lines.rs"]
 
+[msg.04bee9e92d34bddd]
+kind = "plain"
+src = "This computer waits for the approval of your tailnet's administrator."
+files = ["apps/desktop/src/tailnet_view.rs"]
+
 [msg.04c92ac7e5ba7d86]
 kind = "safety"
 src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
@@ -587,6 +597,12 @@ kind = "plain"
 ctx = "folder icon"
 src = "Site or building"
 files = ["apps/desktop/src/session_icons.rs"]
+
+[msg.05484649a6a17e1a]
+kind = "plain"
+ctx = "palette search words"
+src = "tailnet vpn network machines"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.05489ddb0f006069]
 kind = "plain"
@@ -2312,6 +2328,12 @@ src_one = "{n} item"
 src_other = "{n} items"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.161eab4ac8983312]
+kind = "plain"
+ctx = "a device of a tailnet"
+src = "online"
+files = ["apps/desktop/src/tailnet_view.rs"]
+
 [msg.1623bb61aac360c1]
 kind = "plain"
 src = """"{name}" goes through a proxy, and remote-desktop tunnels can't use proxies yet. Pick another session for the tunnel."""
@@ -3219,6 +3241,11 @@ kind = "plain"
 src = "Files for {label} (PROD)  {keys}"
 files = ["apps/desktop/src/command_bar.rs"]
 
+[msg.1e489e37472e67cf]
+kind = "plain"
+src = "Tailscale's command couldn't be started: {e}"
+files = ["apps/desktop/src/tailnet_view.rs"]
+
 [msg.1e52b4e9a33f9329]
 kind = "plain"
 src = "has no usable name"
@@ -3798,6 +3825,11 @@ files = ["apps/desktop/src/file_conn.rs"]
 kind = "plain"
 src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's traceroute."
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.2375462252324ec9]
+kind = "plain"
+src = "There are more than this list shows."
+files = ["apps/desktop/src/tailnet_view.rs"]
 
 [msg.237d3048304376c5]
 kind = "plain"
@@ -4920,6 +4952,11 @@ kind = "plain"
 src = "Download the selection (folders with everything in them) to {dest}"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.2d0cf4115b6bad87]
+kind = "plain"
+src = "Tailscale's answer can't be read. Is Tailscale running?"
+files = ["apps/desktop/src/tailnet_view.rs"]
+
 [msg.2d0f5f86e9aecf55]
 kind = "plain"
 src = "no answer in time ({step})"
@@ -5058,6 +5095,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.2e1d27bacd578ce2]
+kind = "plain"
+src = "Tailscale is starting. Refresh in a moment."
+files = ["apps/desktop/src/tailnet_view.rs"]
 
 [msg.2e1feef685b37920]
 kind = "plain"
@@ -6347,6 +6389,12 @@ kind = "plain"
 src = "Compression is set for this session; the built-in SSH engine doesn't use it."
 files = ["apps/desktop/src/ssh_tab.rs"]
 
+[msg.3ab52963664adb30]
+kind = "plain"
+ctx = "a device of a tailnet"
+src = "offline"
+files = ["apps/desktop/src/tailnet_view.rs"]
+
 [msg.3ad3e5062b24c023]
 kind = "safety"
 src = "Typing was paused for a moment when this card appeared: nothing typed was sent."
@@ -6965,6 +7013,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "{path} isn't an executable any more"
 files = ["apps/desktop/src/shells.rs"]
+
+[msg.40299bfab26e5d2e]
+kind = "plain"
+src = "Asking Tailscale…"
+files = ["apps/desktop/src/tailnet_view.rs"]
 
 [msg.404302101149a438]
 kind = "plain"
@@ -7683,6 +7736,11 @@ kind = "plain"
 src_one = "{n} item can't be synced, because its name or address has characters that mislead."
 src_other = "{n} items can't be synced, because their names or addresses have characters that mislead."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.46cfd0ea17b93cf6]
+kind = "plain"
+src = "Open the session"
+files = ["apps/desktop/src/tailnet_view.rs"]
 
 [msg.46d2d476dbea0309]
 kind = "plain"
@@ -13530,6 +13588,11 @@ kind = "plain"
 src = "Not possible from a Flatpak."
 files = ["apps/desktop/src/desktop_shortcut.rs"]
 
+[msg.7b27d1c6acf2a6cc]
+kind = "plain"
+src = "Tailscale devices"
+files = ["apps/desktop/src/tailnet_view.rs"]
+
 [msg.7b2ab46c79fb8d4f]
 kind = "plain"
 src = "MyXterm's program path has characters that can't be quoted safely; use the built-in SSH engine for proxies"
@@ -14953,6 +15016,11 @@ kind = "safety"
 src = "Start when MyXterm opens (never for PROD sessions)"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.88c7cc283e8c9483]
+kind = "plain"
+src = "Tailscale isn't signed in on this computer."
+files = ["apps/desktop/src/tailnet_view.rs"]
+
 [msg.88ca0ca1944ce394]
 kind = "safety"
 src = "Show this file in Finder?"
@@ -15929,6 +15997,11 @@ kind = "plain"
 src = "Requests from this agent on this host appear here."
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
+[msg.9244d5f97823bf42]
+kind = "plain"
+src = "Tailscale's command isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
+files = ["apps/desktop/src/tailnet_view.rs"]
+
 [msg.9266bd4a0a525114]
 kind = "plain"
 ctx = "sync: this computer adds"
@@ -16897,6 +16970,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "These words get a colour in every terminal, whatever their capital letters. They win over the built-in ones. Copied text and logs stay as they are."
 files = ["apps/desktop/src/own_rules.rs"]
+
+[msg.9b7383bacffe82c4]
+kind = "plain"
+src = "saved as “{name}”"
+files = ["apps/desktop/src/tailnet_view.rs"]
 
 [msg.9b8494c62f7d5673]
 kind = "plain"
@@ -18229,7 +18307,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 ctx = "containers of a host"
 src = "Refresh"
-files = ["apps/desktop/src/containers_view.rs"]
+files = ["apps/desktop/src/containers_view.rs", "apps/desktop/src/tailnet_view.rs"]
 
 [msg.a74dba490568be63]
 kind = "plain"
@@ -21713,6 +21791,11 @@ ctx = "drag out"
 src = "The system asked for an entry that wasn't dragged; nothing was saved."
 files = ["apps/desktop/src/drag_out.rs"]
 
+[msg.c67254db7ef3c67b]
+kind = "plain"
+src = "Tailscale didn't answer."
+files = ["apps/desktop/src/tailnet_view.rs"]
+
 [msg.c67316d0cf67f301]
 kind = "plain"
 src = "The remembered tabs couldn't be deleted: {e}"
@@ -23247,6 +23330,11 @@ ctx = "colour scheme kind"
 src = "Light"
 files = ["apps/desktop/src/term_settings.rs"]
 
+[msg.d3d2f098bec6ce25]
+kind = "plain"
+src = "Save as a session…"
+files = ["apps/desktop/src/tailnet_view.rs"]
+
 [msg.d3dba2870a92b081]
 kind = "plain"
 src = "Remote desktop, {address}, {security}"
@@ -24408,6 +24496,11 @@ kind = "plain"
 src = "user@host, ssh command, or a saved name"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.de5d821cfa7f7ddd]
+kind = "plain"
+src = "as this computer sees it"
+files = ["apps/desktop/src/tailnet_view.rs"]
+
 [msg.de75a270fc6a3b63]
 kind = "button"
 src = "Overwrite theirs"
@@ -25362,6 +25455,11 @@ kind = "plain"
 src = "On this computer, in the places below. MyXterm has no account and no server of its own, and it sends no statistics."
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.e69eccdaf3e98be8]
+kind = "plain"
+src = "Tailscale devices…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.e6ccc07385a3383f]
 kind = "button"
 ctx = "workspace row"
@@ -25630,6 +25728,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Waiting for the SSH agent to sign with {fingerprint} (touch or confirm your key if it asks)…"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.e8af7a7c951b01f5]
+kind = "plain"
+src = "Connect with SSH"
+files = ["apps/desktop/src/tailnet_view.rs"]
 
 [msg.e8baa20d0f83527f]
 kind = "plain"
@@ -26313,6 +26416,11 @@ kind = "plain"
 ctx = "host key card"
 src = "Expected"
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.ee7d97766c6c85a2]
+kind = "plain"
+src = "this computer"
+files = ["apps/desktop/src/tailnet_view.rs"]
 
 [msg.ee8311fe3f00b324]
 kind = "button"

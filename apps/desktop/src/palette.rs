@@ -143,6 +143,7 @@ fn search_words(id: &str) -> Option<&'static str> {
             "sftp scp ftp upload download transfer browser"
         ),
         "a-creds" => tr!(ctx = "palette search words", "password login secret vault"),
+        "a-tailnet" => tr!(ctx = "palette search words", "tailnet vpn network machines"),
         "a-keys" => tr!(
             ctx = "palette search words",
             "fingerprint host key private key ssh-agent"
@@ -988,6 +989,14 @@ pub fn commands() -> Vec<Cmd> {
             "dev-container",
             tr!("Containers of this host\u{2026}"),
             HostContainers
+        ),
+        // Palette only: the Tools menu is full.
+        p!(
+            "a-tailnet",
+            TOOLS,
+            "globe",
+            tr!("Tailscale devices\u{2026}"),
+            TailnetDevices
         ),
         p!(
             "a-tmux",

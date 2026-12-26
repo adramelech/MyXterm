@@ -1,0 +1,15 @@
+[package]
+name = "myxterm-tailnet"
+version = "0.1.0"
+publish = false
+description = "MyXterm: the devices of this computer's tailnet, read from what `tailscale status --json` prints (SESS-110); untrusted text, no network, no UI"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+myxterm-local-tool = { path = "../local-tool" }

@@ -263,6 +263,11 @@ src = "Include this pane in multi-input: press, then press again after half a se
 tgt = "Увімкнути цю панель у групового введення: натисніть, потім натисніть ще раз через пів секунди"
 draft = "machine"
 
+[msg.028332914ed7ae0b]
+src = "Tailscale is off on this computer. Turn it on, then refresh."
+tgt = "Tailscale на цьому комп’ютері вимкнено. Увімкніть його й оновіть список."
+draft = "machine"
+
 [msg.0296cb6b3ffe97aa]
 src = "Generate"
 tgt = "Згенерувати"
@@ -534,6 +539,11 @@ src = "it takes data"
 tgt = "приймає дані"
 draft = "machine"
 
+[msg.04bee9e92d34bddd]
+src = "This computer waits for the approval of your tailnet's administrator."
+tgt = "Цей комп’ютер чекає на схвалення адміністратора вашої мережі Tailscale."
+draft = "machine"
+
 [msg.04c92ac7e5ba7d86]
 src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
 tgt = "Якщо власник хоста підтвердив зміну: Інструменти → Ключі SSH і відомі хости"
@@ -611,6 +621,12 @@ draft = "machine"
 ctx = "folder icon"
 src = "Site or building"
 tgt = "Майданчик або будівля"
+draft = "machine"
+
+[msg.05484649a6a17e1a]
+ctx = "palette search words"
+src = "tailnet vpn network machines"
+tgt = "tailnet vpn мережа комп’ютери"
 draft = "machine"
 
 [msg.05489ddb0f006069]
@@ -2387,6 +2403,12 @@ tgt_few = "{n} елементи"
 tgt_many = "{n} елементів"
 draft = "machine"
 
+[msg.161eab4ac8983312]
+ctx = "a device of a tailnet"
+src = "online"
+tgt = "у мережі"
+draft = "machine"
+
 [msg.1623bb61aac360c1]
 src = """"{name}" goes through a proxy, and remote-desktop tunnels can't use proxies yet. Pick another session for the tunnel."""
 tgt = "«{name}» працює через проксі, а тунелі віддаленого робочого столу поки не можуть використовувати проксі. Виберіть для тунелю інший сеанс."
@@ -3304,6 +3326,11 @@ src = "Files for {label} (PROD)  {keys}"
 tgt = "Файли для {label} (PROD)  {keys}"
 draft = "machine"
 
+[msg.1e489e37472e67cf]
+src = "Tailscale's command couldn't be started: {e}"
+tgt = "Не вдалося запустити команду Tailscale: {e}"
+draft = "machine"
+
 [msg.1e52b4e9a33f9329]
 src = "has no usable name"
 tgt = "не має придатної назви"
@@ -3888,6 +3915,11 @@ draft = "machine"
 [msg.2365b5352468b137]
 src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's traceroute."
 tgt = "До 30 стрибків, 3 проби на стрибок, очікування 2 с, за допомогою traceroute цього комп’ютера."
+draft = "machine"
+
+[msg.2375462252324ec9]
+src = "There are more than this list shows."
+tgt = "Їх більше, ніж показано в цьому списку."
 draft = "machine"
 
 [msg.237d3048304376c5]
@@ -5041,6 +5073,11 @@ src = "Download the selection (folders with everything in them) to {dest}"
 tgt = "Завантажити виділене (теки з усім вмістом) до {dest}"
 draft = "machine"
 
+[msg.2d0cf4115b6bad87]
+src = "Tailscale's answer can't be read. Is Tailscale running?"
+tgt = "Не вдалося прочитати відповідь Tailscale. Tailscale запущено?"
+draft = "machine"
+
 [msg.2d0f5f86e9aecf55]
 src = "no answer in time ({step})"
 tgt = "немає відповіді вчасно ({step})"
@@ -5182,6 +5219,11 @@ draft = "machine"
 [msg.2e1bff5a01be0aa8]
 src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
 tgt = "Виходить із віддаленого робочого стола й показує картку входу, куди можна вставити пароль. Програми на віддаленому комп’ютері працюють далі."
+draft = "machine"
+
+[msg.2e1d27bacd578ce2]
+src = "Tailscale is starting. Refresh in a moment."
+tgt = "Tailscale запускається. Оновіть список за хвилину."
 draft = "machine"
 
 [msg.2e1feef685b37920]
@@ -6487,6 +6529,12 @@ src = "Compression is set for this session; the built-in SSH engine doesn't use 
 tgt = "Для цього сеансу задано стиснення; вбудований рушій SSH його не використовує."
 draft = "machine"
 
+[msg.3ab52963664adb30]
+ctx = "a device of a tailnet"
+src = "offline"
+tgt = "не в мережі"
+draft = "machine"
+
 [msg.3ad3e5062b24c023]
 src = "Typing was paused for a moment when this card appeared: nothing typed was sent."
 tgt = "Уведення було на мить призупинено, коли з’явилася ця картка: нічого з набраного не надіслано."
@@ -7124,6 +7172,11 @@ draft = "machine"
 [msg.40237fbcddc1110b]
 src = "{path} isn't an executable any more"
 tgt = "{path} більше не є виконуваним файлом"
+draft = "machine"
+
+[msg.40299bfab26e5d2e]
+src = "Asking Tailscale…"
+tgt = "Запит до Tailscale…"
 draft = "machine"
 
 [msg.404302101149a438]
@@ -7856,6 +7909,11 @@ src_other = "{n} items can't be synced, because their names or addresses have ch
 tgt_one = "{n} елемент не можна синхронізувати: у його назві чи адресі є символи, що вводять в оману."
 tgt_few = "{n} елементи не можна синхронізувати: у їхніх назвах чи адресах є символи, що вводять в оману."
 tgt_many = "{n} елементів не можна синхронізувати: у їхніх назвах чи адресах є символи, що вводять в оману."
+draft = "machine"
+
+[msg.46cfd0ea17b93cf6]
+src = "Open the session"
+tgt = "Відкрити сеанс"
 draft = "machine"
 
 [msg.46d2d476dbea0309]
@@ -13813,6 +13871,11 @@ src = "Not possible from a Flatpak."
 tgt = "З Flatpak це неможливо."
 draft = "machine"
 
+[msg.7b27d1c6acf2a6cc]
+src = "Tailscale devices"
+tgt = "Пристрої Tailscale"
+draft = "machine"
+
 [msg.7b2ab46c79fb8d4f]
 src = "MyXterm's program path has characters that can't be quoted safely; use the built-in SSH engine for proxies"
 tgt = "Шлях до програми MyXterm містить символи, які не можна безпечно взяти в лапки; для проксі використовуйте вбудований рушій SSH"
@@ -15256,6 +15319,11 @@ src = "Start when MyXterm opens (never for PROD sessions)"
 tgt = "Запускати під час відкриття MyXterm (ніколи для сеансів PROD)"
 draft = "machine"
 
+[msg.88c7cc283e8c9483]
+src = "Tailscale isn't signed in on this computer."
+tgt = "У Tailscale на цьому комп’ютері не виконано вхід."
+draft = "machine"
+
 [msg.88ca0ca1944ce394]
 src = "Show this file in Finder?"
 tgt = "Показати цей файл у Finder?"
@@ -16243,6 +16311,11 @@ src = "Requests from this agent on this host appear here."
 tgt = "Тут з’являються запити цього агента на цьому хості."
 draft = "machine"
 
+[msg.9244d5f97823bf42]
+src = "Tailscale's command isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
+tgt = "На цьому комп’ютері немає команди Tailscale, або вона не там, де шукає MyXterm: у теках PATH і звичних місцях."
+draft = "machine"
+
 [msg.9266bd4a0a525114]
 ctx = "sync: this computer adds"
 src = "a saved gateway password"
@@ -17228,6 +17301,11 @@ draft = "machine"
 [msg.9b607b10710793fb]
 src = "These words get a colour in every terminal, whatever their capital letters. They win over the built-in ones. Copied text and logs stay as they are."
 tgt = "Ці слова отримують колір у всіх терміналах, великими літерами чи малими. Вони важливіші за вбудовані. Скопійований текст і журнали не змінюються."
+draft = "machine"
+
+[msg.9b7383bacffe82c4]
+src = "saved as “{name}”"
+tgt = "збережено як «{name}»"
 draft = "machine"
 
 [msg.9b8494c62f7d5673]
@@ -22158,6 +22236,11 @@ src = "The system asked for an entry that wasn't dragged; nothing was saved."
 tgt = "Система запросила елемент, який не перетягували; нічого не збережено."
 draft = "machine"
 
+[msg.c67254db7ef3c67b]
+src = "Tailscale didn't answer."
+tgt = "Tailscale не відповів."
+draft = "machine"
+
 [msg.c67316d0cf67f301]
 src = "The remembered tabs couldn't be deleted: {e}"
 tgt = "Не вдалося видалити запам’ятані вкладки: {e}"
@@ -23718,6 +23801,11 @@ src = "Light"
 tgt = "Світла"
 draft = "machine"
 
+[msg.d3d2f098bec6ce25]
+src = "Save as a session…"
+tgt = "Зберегти як сеанс…"
+draft = "machine"
+
 [msg.d3dba2870a92b081]
 src = "Remote desktop, {address}, {security}"
 tgt = "Віддалений робочий стіл, {address}, {security}"
@@ -24903,6 +24991,11 @@ src = "user@host, ssh command, or a saved name"
 tgt = "user@host, команда ssh або збережена назва"
 draft = "machine"
 
+[msg.de5d821cfa7f7ddd]
+src = "as this computer sees it"
+tgt = "як це бачить цей комп’ютер"
+draft = "machine"
+
 [msg.de75a270fc6a3b63]
 src = "Overwrite theirs"
 tgt = "Перезаписати їхні"
@@ -25881,6 +25974,11 @@ src = "On this computer, in the places below. MyXterm has no account and no serv
 tgt = "На цьому комп’ютері, у місцях нижче. MyXterm не має облікового запису й власного сервера, статистику він не надсилає."
 draft = "machine"
 
+[msg.e69eccdaf3e98be8]
+src = "Tailscale devices…"
+tgt = "Пристрої Tailscale…"
+draft = "machine"
+
 [msg.e6ccc07385a3383f]
 ctx = "workspace row"
 src = "Delete…"
@@ -26150,6 +26248,11 @@ draft = "machine"
 [msg.e8a96cede3a998d6]
 src = "Waiting for the SSH agent to sign with {fingerprint} (touch or confirm your key if it asks)…"
 tgt = "Очікування, поки агент SSH підпише ключем {fingerprint} (торкніться або підтвердьте ключ, якщо він запитає)…"
+draft = "machine"
+
+[msg.e8af7a7c951b01f5]
+src = "Connect with SSH"
+tgt = "Підключитися через SSH"
 draft = "machine"
 
 [msg.e8baa20d0f83527f]
@@ -26850,6 +26953,11 @@ draft = "machine"
 ctx = "host key card"
 src = "Expected"
 tgt = "Очікувалося"
+draft = "machine"
+
+[msg.ee7d97766c6c85a2]
+src = "this computer"
+tgt = "цей комп’ютер"
 draft = "machine"
 
 [msg.ee8311fe3f00b324]

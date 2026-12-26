@@ -2834,10 +2834,10 @@ id = "SESS-110"
 name = "Dynamic inventory folders: read-only folder generated on demand from a command or file (CMDB/NetBox/Ansible), schema-validated"
 area = "sessions"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
-notes = "Royal TSX gap 2026-11-28: also accept RoyalJSON-shaped script output (same schema validation; secrets in the output are refused, never stored)"
+notes = "Royal TSX gap 2026-11-28: also accept RoyalJSON-shaped script output (same schema validation; secrets in the output are refused, never stored). 2026-12-26: the devices of this computer's Tailscale network (palette), to connect to or save as a session (crates/tailnet, `tailscale status --json`). Read on macOS; not yet tried by hand in the app. Not done: folders filled by a command or a file."
 
 [[feature]]
 id = "AUTO-101"

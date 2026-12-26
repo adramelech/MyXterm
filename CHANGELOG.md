@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Tailscale devices (SESS-110)**, command box: the devices of your Tailscale network, to connect to with SSH or to save as a session. MyXterm only asks the Tailscale program on this computer. Not yet tried by hand in the app. See `docs/user/TAILSCALE.md`.
 - **Focus events (TERM-114)**: vim, tmux and other programs that ask for it are told when their terminal gets or loses the keyboard, so vim reloads a changed file when you come back to it.
 - **“Open in MyXterm” for a folder (APP-109)**: on Windows, *Open folders in MyXterm…* in the command box adds it to Explorer's right-click menu of folders and drives, and takes it away again. On every system `myxterm --folder <path>` opens a local terminal there.
 - **Import from Remote Desktop Connection Manager (SESS-120)**: Hosts > Import > *Other programs…* takes an `.rdg` file. Groups become folders; port, user and domain set on a group reach its servers. Saved passwords are only counted.

@@ -253,6 +253,11 @@ src = "Include this pane in multi-input: press, then press again after half a se
 tgt = "将此窗格加入同步输入：按一次，半秒后再按一次"
 draft = "machine"
 
+[msg.028332914ed7ae0b]
+src = "Tailscale is off on this computer. Turn it on, then refresh."
+tgt = "此电脑上的 Tailscale 已关闭。请打开它，然后刷新。"
+draft = "machine"
+
 [msg.0296cb6b3ffe97aa]
 src = "Generate"
 tgt = "生成"
@@ -520,6 +525,11 @@ src = "it takes data"
 tgt = "可接收数据"
 draft = "machine"
 
+[msg.04bee9e92d34bddd]
+src = "This computer waits for the approval of your tailnet's administrator."
+tgt = "此电脑正在等待您的 tailnet 管理员批准。"
+draft = "machine"
+
 [msg.04c92ac7e5ba7d86]
 src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
 tgt = "如果主机所有者已确认此更改：工具 → SSH 密钥和 known_hosts"
@@ -595,6 +605,12 @@ draft = "machine"
 ctx = "folder icon"
 src = "Site or building"
 tgt = "站点或建筑"
+draft = "machine"
+
+[msg.05484649a6a17e1a]
+ctx = "palette search words"
+src = "tailnet vpn network machines"
+tgt = "tailnet vpn 网络 机器"
 draft = "machine"
 
 [msg.05489ddb0f006069]
@@ -2321,6 +2337,12 @@ src_other = "{n} items"
 tgt_other = "{n} 项"
 draft = "machine"
 
+[msg.161eab4ac8983312]
+ctx = "a device of a tailnet"
+src = "online"
+tgt = "在线"
+draft = "machine"
+
 [msg.1623bb61aac360c1]
 src = """"{name}" goes through a proxy, and remote-desktop tunnels can't use proxies yet. Pick another session for the tunnel."""
 tgt = "“{name}”经过代理，而远程桌面隧道暂不支持代理。请为隧道选择另一个会话。"
@@ -3228,6 +3250,11 @@ src = "Files for {label} (PROD)  {keys}"
 tgt = "{label} 的文件（PROD）  {keys}"
 draft = "machine"
 
+[msg.1e489e37472e67cf]
+src = "Tailscale's command couldn't be started: {e}"
+tgt = "无法启动 Tailscale 命令：{e}"
+draft = "machine"
+
 [msg.1e52b4e9a33f9329]
 src = "has no usable name"
 tgt = "没有可用的名称"
@@ -3804,6 +3831,11 @@ draft = "machine"
 [msg.2365b5352468b137]
 src = "Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's traceroute."
 tgt = "最多 30 跳，每跳 3 次探测，等待 2 s，使用此计算机的 traceroute。"
+draft = "machine"
+
+[msg.2375462252324ec9]
+src = "There are more than this list shows."
+tgt = "数量超出此列表所显示的。"
 draft = "machine"
 
 [msg.237d3048304376c5]
@@ -4927,6 +4959,11 @@ src = "Download the selection (folders with everything in them) to {dest}"
 tgt = "将所选内容（文件夹及其全部内容）下载到 {dest}"
 draft = "machine"
 
+[msg.2d0cf4115b6bad87]
+src = "Tailscale's answer can't be read. Is Tailscale running?"
+tgt = "无法读取 Tailscale 的回答。Tailscale 在运行吗？"
+draft = "machine"
+
 [msg.2d0f5f86e9aecf55]
 src = "no answer in time ({step})"
 tgt = "未及时响应（{step}）"
@@ -5064,6 +5101,11 @@ draft = "machine"
 [msg.2e1bff5a01be0aa8]
 src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
 tgt = "离开远程桌面并显示登录卡片，你可以在其中粘贴密码。远程计算机上的程序会继续运行。"
+draft = "machine"
+
+[msg.2e1d27bacd578ce2]
+src = "Tailscale is starting. Refresh in a moment."
+tgt = "Tailscale 正在启动，请稍后刷新。"
 draft = "machine"
 
 [msg.2e1feef685b37920]
@@ -6353,6 +6395,12 @@ src = "Compression is set for this session; the built-in SSH engine doesn't use 
 tgt = "此会话已设置压缩；内置 SSH 引擎不使用压缩。"
 draft = "machine"
 
+[msg.3ab52963664adb30]
+ctx = "a device of a tailnet"
+src = "offline"
+tgt = "离线"
+draft = "machine"
+
 [msg.3ad3e5062b24c023]
 src = "Typing was paused for a moment when this card appeared: nothing typed was sent."
 tgt = "此卡片出现时输入曾暂停片刻：已输入的内容均未发送。"
@@ -6970,6 +7018,11 @@ draft = "machine"
 [msg.40237fbcddc1110b]
 src = "{path} isn't an executable any more"
 tgt = "{path} 已不再是可执行文件"
+draft = "machine"
+
+[msg.40299bfab26e5d2e]
+src = "Asking Tailscale…"
+tgt = "正在询问 Tailscale…"
 draft = "machine"
 
 [msg.404302101149a438]
@@ -7688,6 +7741,11 @@ draft = "machine"
 src_one = "{n} item can't be synced, because its name or address has characters that mislead."
 src_other = "{n} items can't be synced, because their names or addresses have characters that mislead."
 tgt_other = "有 {n} 项无法同步，因为其名称或地址包含易造成误导的字符。"
+draft = "machine"
+
+[msg.46cfd0ea17b93cf6]
+src = "Open the session"
+tgt = "打开会话"
 draft = "machine"
 
 [msg.46d2d476dbea0309]
@@ -13533,6 +13591,11 @@ src = "Not possible from a Flatpak."
 tgt = "Flatpak 版本不支持此操作。"
 draft = "machine"
 
+[msg.7b27d1c6acf2a6cc]
+src = "Tailscale devices"
+tgt = "Tailscale 设备"
+draft = "machine"
+
 [msg.7b2ab46c79fb8d4f]
 src = "MyXterm's program path has characters that can't be quoted safely; use the built-in SSH engine for proxies"
 tgt = "MyXterm 的程序路径含有无法安全加引号的字符；使用代理时请改用内置 SSH 引擎"
@@ -14954,6 +15017,11 @@ src = "Start when MyXterm opens (never for PROD sessions)"
 tgt = "在 MyXterm 打开时启动（PROD 会话永不启动）"
 draft = "machine"
 
+[msg.88c7cc283e8c9483]
+src = "Tailscale isn't signed in on this computer."
+tgt = "此电脑上的 Tailscale 尚未登录。"
+draft = "machine"
+
 [msg.88ca0ca1944ce394]
 src = "Show this file in Finder?"
 tgt = "在 Finder 中显示此文件？"
@@ -15929,6 +15997,11 @@ src = "Requests from this agent on this host appear here."
 tgt = "此代理在此主机上的请求显示在这里。"
 draft = "machine"
 
+[msg.9244d5f97823bf42]
+src = "Tailscale's command isn't on this computer, or not where MyXterm looks: the folders of PATH and the usual places."
+tgt = "此电脑上没有 Tailscale 命令，或不在 MyXterm 查找的位置：PATH 中的文件夹和常用位置。"
+draft = "machine"
+
 [msg.9266bd4a0a525114]
 ctx = "sync: this computer adds"
 src = "a saved gateway password"
@@ -16896,6 +16969,11 @@ draft = "machine"
 [msg.9b607b10710793fb]
 src = "These words get a colour in every terminal, whatever their capital letters. They win over the built-in ones. Copied text and logs stay as they are."
 tgt = "这些词在所有终端中都会着色，不区分大小写，并优先于内置规则。复制的文本和日志保持不变。"
+draft = "machine"
+
+[msg.9b7383bacffe82c4]
+src = "saved as “{name}”"
+tgt = "已保存为“{name}”"
 draft = "machine"
 
 [msg.9b8494c62f7d5673]
@@ -21712,6 +21790,11 @@ src = "The system asked for an entry that wasn't dragged; nothing was saved."
 tgt = "系统请求了未被拖动的项目，未保存任何内容。"
 draft = "machine"
 
+[msg.c67254db7ef3c67b]
+src = "Tailscale didn't answer."
+tgt = "Tailscale 没有响应。"
+draft = "machine"
+
 [msg.c67316d0cf67f301]
 src = "The remembered tabs couldn't be deleted: {e}"
 tgt = "无法删除已记住的标签页：{e}"
@@ -23246,6 +23329,11 @@ src = "Light"
 tgt = "浅色"
 draft = "machine"
 
+[msg.d3d2f098bec6ce25]
+src = "Save as a session…"
+tgt = "保存为会话…"
+draft = "machine"
+
 [msg.d3dba2870a92b081]
 src = "Remote desktop, {address}, {security}"
 tgt = "远程桌面，{address}，{security}"
@@ -24407,6 +24495,11 @@ src = "user@host, ssh command, or a saved name"
 tgt = "user@host、ssh 命令或已保存的名称"
 draft = "machine"
 
+[msg.de5d821cfa7f7ddd]
+src = "as this computer sees it"
+tgt = "从此电脑看到的情况"
+draft = "machine"
+
 [msg.de75a270fc6a3b63]
 src = "Overwrite theirs"
 tgt = "覆盖对方的"
@@ -25361,6 +25454,11 @@ src = "On this computer, in the places below. MyXterm has no account and no serv
 tgt = "在这台计算机上，位置如下。MyXterm 没有账户，也没有自己的服务器，不发送任何统计数据。"
 draft = "machine"
 
+[msg.e69eccdaf3e98be8]
+src = "Tailscale devices…"
+tgt = "Tailscale 设备…"
+draft = "machine"
+
 [msg.e6ccc07385a3383f]
 ctx = "workspace row"
 src = "Delete…"
@@ -25628,6 +25726,11 @@ draft = "machine"
 [msg.e8a96cede3a998d6]
 src = "Waiting for the SSH agent to sign with {fingerprint} (touch or confirm your key if it asks)…"
 tgt = "正在等待 SSH 代理使用 {fingerprint} 签名（如有提示，请触摸或确认你的密钥）…"
+draft = "machine"
+
+[msg.e8af7a7c951b01f5]
+src = "Connect with SSH"
+tgt = "用 SSH 连接"
 draft = "machine"
 
 [msg.e8baa20d0f83527f]
@@ -26310,6 +26413,11 @@ draft = "machine"
 ctx = "host key card"
 src = "Expected"
 tgt = "预期"
+draft = "machine"
+
+[msg.ee7d97766c6c85a2]
+src = "this computer"
+tgt = "此电脑"
 draft = "machine"
 
 [msg.ee8311fe3f00b324]

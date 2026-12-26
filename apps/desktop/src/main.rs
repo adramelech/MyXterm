@@ -239,6 +239,7 @@ actions!(
         ComposeText,
         SerialLines,
         HostContainers,
+        TailnetDevices,
         ConnectionDetails,
         TerminalColours,
         FocusNextControl,
