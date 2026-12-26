@@ -115,6 +115,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("myxterm-planted-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("folder");
         std::fs::write(dir.join("powershell.exe"), b"no program").expect("planted");
+        let before = std::env::current_dir().expect("folder");
         std::env::set_current_dir(&dir).expect("go there");
         let found = quoted("powershell.exe", &folders(), there).expect("Windows has it");
         let system = myxterm_elevation::shells::system_dir().expect("system folder");
@@ -123,7 +124,7 @@ mod tests {
             found.to_lowercase().starts_with(&format!("\"{system}")),
             "{found}"
         );
-        std::env::set_current_dir(std::env::temp_dir()).expect("leave");
+        std::env::set_current_dir(before).expect("leave");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

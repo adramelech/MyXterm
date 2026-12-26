@@ -13465,7 +13465,7 @@ impl Workspace {
 
     /// `e` as its pane guards it: a Telnet session that goes through an SSH session has the more severe environment of
     /// the two. The other kinds as they are; VNC does it in its own tab.
-    fn guarded<'a>(&self, e: &'a Entry) -> std::borrow::Cow<'a, Entry> {
+    pub(crate) fn guarded<'a>(&self, e: &'a Entry) -> std::borrow::Cow<'a, Entry> {
         let via = (e.desktop.tunnel_via.as_deref())
             .filter(|_| e.kind == Kind::Telnet)
             .and_then(|id| self.entry_by_id(id))

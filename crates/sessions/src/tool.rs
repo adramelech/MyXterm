@@ -41,6 +41,8 @@ fn usual_port(kind: Kind) -> Option<u16> {
 fn plain_letter(c: char) -> bool {
     c.is_alphanumeric()
         && match c as u32 {
+            // Clicks look like "|" and "!", the fillers like nothing.
+            0x1c0..=0x1c3 | 0x115f | 0x1160 | 0x3164 => false,
             0..=0x7f | 0xc0..=0x2af | 0x400..=0x558 | 0x561..=0x1cff | 0x1e00..=0x1fbc => true,
             0x370..=0x3ff => !matches!(c as u32, 0x374 | 0x37a),
             0x2c00..=0x2dff | 0x3041..=0x9fff | 0xac00..=0xd7a3 | 0x20000..=0x3ffff => true,
