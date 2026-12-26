@@ -718,7 +718,9 @@ impl RunOnView {
         div()
             .h(px(h))
             .w_full()
-            .child(
+            .child(crate::page_scroll::rows(
+                id,
+                div().size_full(),
                 uniform_list(
                     id,
                     count,
@@ -726,8 +728,9 @@ impl RunOnView {
                         rows(this, range, cx)
                     }),
                 )
-                .size_full(),
-            )
+                .size_full()
+                .pr(px(crate::page_scroll::ROOM)),
+            ))
             .into_any_element()
     }
 

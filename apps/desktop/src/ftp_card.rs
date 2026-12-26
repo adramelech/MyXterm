@@ -1182,34 +1182,38 @@ impl CommanderView {
             },
         };
         Some(
-            div()
-                .id("cmd-login-card")
-                .debug_selector(|| "cmd-login-card".into())
-                .track_focus(&f.root)
-                .capture_key_down(cx.listener(|v, ev: &KeyDownEvent, window, cx| {
-                    let k = &ev.keystroke;
-                    if k.key == "tab" && plain_tab(&k.modifiers) {
-                        v.login_tab(k.modifiers.shift, window, cx);
-                        cx.stop_propagation();
-                    }
-                }))
-                .on_action(cx.listener(|v, _: &crate::FocusNextControl, window, cx| {
-                    v.login_tab(false, window, cx)
-                }))
-                .on_action(cx.listener(|v, _: &crate::FocusPrevControl, window, cx| {
-                    v.login_tab(true, window, cx)
-                }))
-                .on_key_down(cx.listener(Self::login_key))
-                .flex_1()
-                .min_h_0()
-                .overflow_y_scroll()
-                .px(px(12.0))
-                .py(px(20.0))
-                .flex()
-                .flex_col()
-                .items_center()
-                .child(card.flex_none())
-                .into_any_element(),
+            crate::page_scroll::block(
+                "cmd-login-card-bar",
+                div().flex_1().min_h_0().flex().flex_col(),
+                div()
+                    .id("cmd-login-card")
+                    .debug_selector(|| "cmd-login-card".into())
+                    .track_focus(&f.root)
+                    .capture_key_down(cx.listener(|v, ev: &KeyDownEvent, window, cx| {
+                        let k = &ev.keystroke;
+                        if k.key == "tab" && plain_tab(&k.modifiers) {
+                            v.login_tab(k.modifiers.shift, window, cx);
+                            cx.stop_propagation();
+                        }
+                    }))
+                    .on_action(cx.listener(|v, _: &crate::FocusNextControl, window, cx| {
+                        v.login_tab(false, window, cx)
+                    }))
+                    .on_action(cx.listener(|v, _: &crate::FocusPrevControl, window, cx| {
+                        v.login_tab(true, window, cx)
+                    }))
+                    .on_key_down(cx.listener(Self::login_key))
+                    .flex_1()
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .px(px(12.0))
+                    .py(px(20.0))
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .child(card.flex_none()),
+            )
+            .into_any_element(),
         )
     }
 

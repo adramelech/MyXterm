@@ -3959,21 +3959,27 @@ impl CommanderView {
             self.queue_keys.scroll.scroll_to_item(i);
         }
         Some(
-            div()
-                .id("cmd-queue")
-                .debug_selector(|| "cmd-queue".into())
-                .track_focus(&self.queue_keys.focus)
-                .track_scroll(&self.queue_keys.scroll)
-                .on_key_down(cx.listener(Self::queue_key))
-                .flex_none()
-                .max_h(px(140.0))
-                .overflow_y_scroll()
-                .border_t_1()
-                .border_color(c(color::SEPARATOR))
-                .bg(c(color::SURFACE))
-                .py(px(2.0))
-                .children(rows.into_iter().map(|(_, row)| row))
-                .into_any_element(),
+            crate::page_scroll::tracked(
+                "cmd-queue-bar",
+                div().w_full().flex_none().flex().flex_col(),
+                &self.queue_keys.scroll,
+                div()
+                    .id("cmd-queue")
+                    .debug_selector(|| "cmd-queue".into())
+                    .track_focus(&self.queue_keys.focus)
+                    .track_scroll(&self.queue_keys.scroll)
+                    .on_key_down(cx.listener(Self::queue_key))
+                    .flex_none()
+                    .max_h(px(140.0))
+                    .overflow_y_scroll()
+                    .pr(px(crate::page_scroll::ROOM))
+                    .border_t_1()
+                    .border_color(c(color::SEPARATOR))
+                    .bg(c(color::SURFACE))
+                    .py(px(2.0))
+                    .children(rows.into_iter().map(|(_, row)| row)),
+            )
+            .into_any_element(),
         )
     }
 

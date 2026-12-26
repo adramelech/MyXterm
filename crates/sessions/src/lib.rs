@@ -7,6 +7,7 @@
 #![forbid(unsafe_code)]
 
 pub mod agent_class;
+pub mod bulk;
 pub mod code_page;
 pub mod csv;
 pub mod demo;
@@ -35,6 +36,7 @@ pub mod ssh_config;
 pub mod superputty;
 pub mod tabby;
 pub mod terminal;
+pub mod tool;
 pub mod web;
 pub mod windterm;
 pub mod workspaces;
@@ -1897,6 +1899,8 @@ impl Store {
             e.agent_notes = None;
             // PROTO-107: which folders of this computer are shared is chosen here, not by a file from elsewhere.
             e.desktop.shared_folders.clear();
+            // APP-123: a picture is a file of this computer; a path from elsewhere is never opened.
+            e.terminal.picture = None;
             if e.id.is_empty() {
                 e.id = new_id();
             }

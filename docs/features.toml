@@ -2826,8 +2826,10 @@ id = "AUTO-101"
 name = "Output triggers: regex on output → highlight / notify / mark; 'send text' opt-in, never on PROD, never credentials"
 area = "automation"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
+acceptance = "A word or pattern of the user's gets a colour and, when chosen, marks the background tab where a line with it arrives and sends a system notification if those are on; nothing is ever sent to a host because of output"
+notes = "Colour (HL-001) and 'Tell me when it appears', in all sessions, matched on the reading thread (crates/output-watch), one hit a second per session. Not there: unfinished lines, local shells on Windows, a rule for one session only, 'send text' (needs a design and security review of its own)."
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
 
 [[feature]]
@@ -3205,11 +3207,16 @@ id = "SESS-115"
 name = "External tools: run a user-defined local program for the selected session with ${host}/${port}/${user}/${session} variables (structured argv, no secret variables)"
 area = "sessions"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "none"
 source = "GAP_ANALYSIS_2026-11-28 §5; Royal TSX command tasks and External Apps (royalapps.com/ts/mac/features-all); mRemoteNG External Tools; SecureCRT button bar external programs"
-notes = "Never shell-interpolated; no password/secret variable (mRemoteNG %PASSWORD% is the anti-pattern); first run of each tool confirmed; the card names the session and host; policy-lockable (POL-001)."
+notes = "2026-12-26: built (session menu and command box; myxterm_sessions::tool, apps/desktop/src/external_tools.rs). The sheet shows the exact command for the session instead of a first-run question. Open: policy lock (POL-001), running for several sessions, by hand on Windows and Linux. Never shell-interpolated; no password/secret variable (mRemoteNG %PASSWORD% is the anti-pattern); first run of each tool confirmed; the card names the session and host; policy-lockable (POL-001)."
+acceptance = '''
+1. The command shown is the command run; no shell is involved. [all]
+2. A session's fields never add an argument, an option or a shell sign. [all]
+3. There is no variable for a password. [all]
+'''
 
 [[feature]]
 id = "AUTO-107"
@@ -3243,11 +3250,16 @@ id = "SESS-117"
 name = "Session templates: named protocol + settings presets with ${tokens}; new or ad hoc session from a template; bulk add from a pasted host list or IP range"
 area = "sessions"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "none"
 source = "Royal TSX connection templates and Bulk-Add (royalapps.com/ts/mac/features-all)"
-notes = "Templates are TOML like sessions (shareable in linked folders); bulk add previews every row before saving and caps a range at a confirmed count; templates hold credential references only, never secrets."
+notes = "2026-12-26: bulk add is there ('Add many sessions', tree folder menu and command box; myxterm_sessions::bulk, apps/desktop/src/add_many.rs): a pasted list, address ranges, CIDR, numbered names, name=host, at most 500, a preview of every row, settings and sign-in of the selected session as the model. Open: named templates kept as files, ${tokens}. Templates are TOML like sessions (shareable in linked folders); bulk add previews every row before saving and caps a range at a confirmed count; templates hold credential references only, never secrets."
+acceptance = '''
+1. A list with ranges shows every session it makes before anything is saved; what can't be read is named. [all]
+2. Never more than 500 sessions, whatever the range says. [all]
+3. A user written in the list never signs in with the model's saved password. [all]
+'''
 
 [[feature]]
 id = "SESS-118"
@@ -4146,11 +4158,12 @@ status = "implemented"
 test_status = "partial"
 mobaxterm = "none"
 source = "NyaTerm comparison (N11, owner 2026-12-21)"
-notes = "2026-12-25: apps/desktop/src/term_picture.rs, Settings > Terminal > Background image. The picture is mixed into the scheme's background once, off the window's thread; the share is limited so that white (black on a light scheme) at that share keeps the default foreground at 7:1, colours at 3:1 and dim ones at 70 % of what they have: 13 % on Night, 9.5 % on Slate, 17.5 % on Day, 19.5 % on Sand. A pane draws one quad per frame. Not done: window translucency, a picture per session, a path relative to the portable folder. Tests: term_picture::tests::*, terminal_view::tint_tests::a_picture_is_never_behind_production. Not looked at on a screen yet; no frame-time measurement."
+notes = "2026-12-25: apps/desktop/src/term_picture.rs, Settings > Terminal > Background image. The picture is mixed into the scheme's background once, off the window's thread; the share is limited so that white (black on a light scheme) at that share keeps the default foreground at 7:1, colours at 3:1 and dim ones at 70 % of what they have: 13 % on Night, 9.5 % on Slate, 17.5 % on Day, 19.5 % on Sand. A pane draws one quad per frame. 2026-12-26 (owner): a session's own picture or none, `[session.terminal.picture]`, chosen in Edit session > Terminal with a preview; up to 9 pictures held, the longest unused goes first; own_picture tests in term_picture, session_editor and crates/sessions. Resizing was not looked at by a person yet. Not done: window translucency, a path relative to the portable folder. Tests: term_picture::tests::*, terminal_view::tint_tests::a_picture_is_never_behind_production. Not looked at on a screen yet; no frame-time measurement."
 acceptance = '''
 1. Off by default. PNG, JPEG, GIF (first picture), WebP and BMP up to 16 MB and 40 megapixels; larger, damaged or missing files give a plain background and the reason in Settings. [all]
 2. Never behind a production pane, whatever the tint setting; never with the environment tint or a colour of the session's own; never in high contrast. [all]
 3. On every scheme the text stays readable on any picture. [all]
+4. A session can have its own picture or none, in every tab, pane and window; only a file on this computer is ever opened; an import or sync brings none. [all]
 '''
 
 [[feature]]

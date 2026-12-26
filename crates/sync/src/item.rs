@@ -117,6 +117,8 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("terminal.paste_block", Col::Free),
     ("terminal.paste_block_ms", Col::Free),
     ("terminal.paste_wait", Col::Free),
+    // A file of this computer.
+    ("terminal.picture", Col::Local),
     ("term", Col::Free),
     ("order", Col::Local),
     ("files_auto", Col::Free),

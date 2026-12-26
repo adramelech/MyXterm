@@ -446,6 +446,7 @@ impl NettoolsView {
         };
         let caption = |text: &'static str| {
             div()
+                .min_w_0()
                 .text_size(px(size::UI_SECONDARY))
                 .text_color(c(color::TEXT_TERTIARY))
                 .child(text)
@@ -497,7 +498,7 @@ impl NettoolsView {
                         .flex()
                         .items_center()
                         .gap_2()
-                        .child(div().w(px(64.0)).child(self.count.clone()))
+                        .child(div().w(px(64.0)).flex_none().child(self.count.clone()))
                         .child(caption(tr!(
                             "echo requests (1\u{2013}100), 2 s wait for each reply"
                         )))
@@ -532,12 +533,11 @@ impl NettoolsView {
                         .flex_col()
                         .gap_1()
                         .child(
-                            check_box("nt-resolve", on)
+                            check_box("nt-resolve", on, tr!("Resolve hop names (slower)"))
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     this.resolve_names = !this.resolve_names;
                                     cx.notify();
-                                }))
-                                .child(tr!("Resolve hop names (slower)")),
+                                })),
                         )
                         .child(caption(tr!("Up to 30 hops, 3 probes per hop, 2 s wait, using this computer's traceroute.")))
                         .into_any_element(),
@@ -572,12 +572,11 @@ impl NettoolsView {
                             .flex_col()
                             .gap_1()
                             .child(
-                                check_box("nt-connections", self.connections)
+                                check_box("nt-connections", self.connections, tr!("Show open connections too"))
                                     .on_click(cx.listener(|this, _, _, cx| {
                                         this.connections = !this.connections;
                                         cx.notify();
-                                    }))
-                                    .child(tr!("Show open connections too")),
+                                    })),
                             )
                             .child(caption(tr!(
                                 "Which program on this computer holds which port. Nothing is sent to the network."
@@ -594,12 +593,14 @@ impl NettoolsView {
         .child(
             div()
                 .flex()
+                .flex_wrap()
                 .items_center()
                 .gap_3()
                 .pt_1()
                 .child(
                     div()
                         .flex_1()
+                        .min_w(px(140.0))
                         .flex()
                         .items_center()
                         .gap_1()
@@ -721,9 +722,22 @@ impl NettoolsView {
     }
 
     fn row_view(&self, row: &Row, st: &ToolState) -> gpui::AnyElement {
-        let line = || div().flex().items_center().gap_3().min_h(px(18.0));
+        // In a narrow tab the last columns go to a line of their own.
+        let line = || {
+            div()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap_x_3()
+                .min_h(px(18.0))
+        };
         let cell = |w: f32, text: String, col: u32| {
-            div().w(px(w)).flex_none().text_color(c(col)).child(text)
+            div()
+                .w(px(w))
+                .max_w_full()
+                .flex_none()
+                .text_color(c(col))
+                .child(text)
         };
         match row {
             Row::Command(cmd) => line()
@@ -846,11 +860,13 @@ impl NettoolsView {
                     .child(cell(80.0, format!("{port}/tcp"), color::TEXT)) // l10n: not-ui protocol
                     .child(
                         div()
+                            .min_w_0()
+                            .max_w_full()
                             .flex()
                             .gap_3()
                             .text_color(c(col))
                             .child(div().w(px(96.0)).flex_none().child(word))
-                            .child(detail),
+                            .child(div().min_w_0().child(detail)),
                     )
                     .into_any_element()
             }
@@ -879,6 +895,7 @@ impl NettoolsView {
                 ))
                 .child(
                     div()
+                        .max_w_full()
                         .text_color(c(color::TEXT_SECONDARY))
                         .child(hop_rtts(h)),
                 )
@@ -892,6 +909,7 @@ impl NettoolsView {
                 .child(
                     div()
                         .w(px(230.0))
+                        .max_w_full()
                         .flex_none()
                         .truncate()
                         .child(s.program.clone().unwrap_or_else(|| "?".into())),
@@ -904,6 +922,7 @@ impl NettoolsView {
                 .child(
                     div()
                         .min_w_0()
+                        .max_w_full()
                         .truncate()
                         .text_color(c(if s.remote.is_none() && s.addr.is_unspecified() {
                             color::WARN
@@ -918,7 +937,7 @@ impl NettoolsView {
 }
 
 /// A check box with its label to come.
-fn check_box(id: &'static str, on: bool) -> gpui::Stateful<gpui::Div> {
+fn check_box(id: &'static str, on: bool, label: &'static str) -> gpui::Stateful<gpui::Div> {
     crate::workspace::focusable_flat(div().id(id))
         .flex()
         .items_center()
@@ -927,6 +946,7 @@ fn check_box(id: &'static str, on: bool) -> gpui::Stateful<gpui::Div> {
         .child(
             div()
                 .size(px(16.0))
+                .flex_none()
                 .flex()
                 .items_center()
                 .justify_center()
@@ -942,6 +962,7 @@ fn check_box(id: &'static str, on: bool) -> gpui::Stateful<gpui::Div> {
                         .child(icon("check", 12.0, color::ON_FILL))
                 }),
         )
+        .child(div().min_w_0().child(label))
 }
 
 fn socket_port(s: &Socket) -> String {
@@ -1080,6 +1101,7 @@ impl Render for NettoolsView {
         let header = div().flex().items_center().gap_3().child(
             div()
                 .flex_1()
+                .min_w_0()
                 .flex()
                 .flex_col()
                 .child(
@@ -1168,6 +1190,7 @@ impl Render for NettoolsView {
             .child(
                 div()
                     .w_full()
+                    .min_w_0()
                     .max_w(px(size::TOOL_PAGE))
                     .px_6()
                     .py_6()

@@ -40,6 +40,8 @@ mod copy_view;
 mod pane_title;
 #[path = "watch_only.rs"]
 mod watch_only;
+#[path = "watch_words.rs"]
+pub(crate) mod watch_words;
 pub(crate) use watch_only::TAG as LOCKED_TAG;
 
 #[path = "find_bar.rs"]
@@ -1359,6 +1361,7 @@ impl TerminalView {
         cx: &mut Context<Self>,
     ) -> TerminalView {
         let io = Self::pump(inbox, cx);
+        watch_words::watch(&session);
         let title = identity.default_title();
         let notes = initial_notes(&identity);
         let mut view = TerminalView {
@@ -2276,6 +2279,7 @@ impl TerminalView {
         // The old inbox goes with its task, so a late notice from the old session can't reach this one.
         self._io = Self::pump(inbox, cx);
         self.session = session;
+        watch_words::watch(&self.session);
         self.lock_session();
         self.slow = None;
         self.session.set_line_times(self.line_times);
@@ -3146,7 +3150,9 @@ impl TerminalView {
             self.bell_notice(cx);
         }
         if got.contains(Notice::Alert) {
-            for alert in self.session.alerts().take().into_iter().flatten() {
+            let found = self.session.alerts().take_found();
+            let others = self.session.alerts().take();
+            for alert in others.into_iter().chain([found]).flatten() {
                 cx.emit(TerminalEvent::Alert(alert));
             }
             self.arm_quiet_timer(cx);
@@ -5406,7 +5412,13 @@ impl TerminalView {
                     )),
             );
         }
-        list.into_any_element()
+        crate::page_scroll::tracked(
+            "paste-edit-bar",
+            div().w_full().min_h_0().flex().flex_col(),
+            &edit.scroll,
+            list.pr(px(crate::page_scroll::ROOM)),
+        )
+        .into_any_element()
     }
 
     fn paste_text(&mut self, text: Option<String>, cx: &mut Context<Self>) {
@@ -6697,13 +6709,15 @@ impl TerminalView {
                         .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
                         .child(div().text_color(c(color::TEXT_SECONDARY)).child(body))
                         .when_some(original, |d, (t, b)| {
-                            d.child(
+                            d.child(crate::page_scroll::block(
+                                "paste-original-bar",
+                                div().w_full().min_h_0().flex().flex_col(),
                                 div()
                                     .id("paste-original")
                                     .max_h(px(120.0))
                                     .overflow_y_scroll()
                                     .child(crate::lang::original_block(Some(t), vec![b])),
-                            )
+                            ))
                         })
                         .when_some(detail, |d, t| {
                             // The whole target, wrapped, in the terminal font: what opens is what you read.
@@ -6888,7 +6902,8 @@ impl Render for TerminalView {
         self.plate_bounds.set(None);
         let snapshot = self.session.snapshot(&self.palette);
         let palette = self.palette.clone();
-        let picture = crate::term_picture::for_pane(self.plain_ground, cx);
+        let picture =
+            crate::term_picture::for_pane(self.plain_ground, self.options.picture.as_ref(), cx);
         let roles = self.roles;
         let focused = self.focus.is_focused(window);
         // The keyboard never stays on a multi-input control that went away or whose pane is now a member (a second
@@ -14044,7 +14059,7 @@ mod tint_tests {
         });
         let shown = |cx: &mut VisualTestContext| {
             let plain = term.read_with(cx, |t, _| t.plain_ground);
-            cx.update(|_, cx| crate::term_picture::for_pane(plain, cx).is_some())
+            cx.update(|_, cx| crate::term_picture::for_pane(plain, None, cx).is_some())
         };
         assert!(shown(cx), "a session without an environment");
         let bind = |env: &str, cx: &mut VisualTestContext| {

@@ -22,7 +22,7 @@ impl<'a> Console<'a> {
     fn new(cx: &'a mut TestAppContext, options: TerminalOptions) -> Console<'a> {
         cx.executor().allow_parking();
         let (term, wire, feed, cx) = pane_fed(cx, b"sw1#");
-        term.update(cx, |t, _| t.set_options(options));
+        term.update(cx, |t, cx| t.set_options(options, cx));
         settle(cx);
         sent(&wire);
         Console {
@@ -104,7 +104,7 @@ fn lines_go_one_by_one_and_the_card_counts_them(cx: &mut TestAppContext) {
     // Without a pace, and for one line, nothing changes.
     c.paste("show version");
     assert_eq!((c.after(0), c.state()), ("show version".into(), None));
-    c.term.update(c.cx, |t, _| t.set_options(every(0)));
+    c.term.update(c.cx, |t, cx| t.set_options(every(0), cx));
     c.paste("a\nb\n");
     assert_eq!((c.after(0), c.state()), ("a\rb\r".into(), None));
 }

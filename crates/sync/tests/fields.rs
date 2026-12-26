@@ -129,6 +129,11 @@ fn full() -> Entry {
             paste_block: Some(16),
             paste_block_ms: Some(20),
             paste_wait: terminal::PasteWait::Echo,
+            picture: Some(terminal::Picture {
+                file: "/home/me/lab.png".into(),
+                fit: terminal::PictureFit::Tile,
+                strength: terminal::PictureStrength::Strong,
+            }),
         },
         term: s("xterm"),
         order: Some(3),

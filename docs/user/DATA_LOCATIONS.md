@@ -20,6 +20,9 @@ shows it in the file manager. The page reads names and sizes only and connects t
 | Known SSH hosts | `~/.ssh/known_hosts` | `%USERPROFILE%\.ssh\known_hosts` | `~/.ssh/known_hosts` |
 | Saved passwords | macOS Keychain | Windows Credential Manager | Secret Service (GNOME Keyring, KWallet, KeePassXC) |
 
+Beside some of these files there is one ending in `.bak`, the version before the last change, and one ending in `.lock`, which
+is empty and keeps two windows of MyXterm from writing at once.
+
 Files you copy in an RDP tab and paste on this computer are first downloaded into `rdp-clipboard` in the
 temporary folder. They stay there while MyXterm runs (so a paste in Finder or Explorer can still find them) and
 are deleted when MyXterm quits, or at its next start if it did not quit cleanly. Paste them somewhere else to keep them.

@@ -4,6 +4,7 @@
 //! - OSC 133 marks: a command counts from `C` (its output starts) to `D` (it ended), see [`Watch`];
 //! - a message a program sends for the user: OSC 9 (`9;text`) and OSC 777 (`777;notify;title;body`);
 //! - BEL (its own notice, [`crate::Notice::Bell`]);
+//! - a word of the user's appeared in the output (AUTO-101): found outside, see [`AlertSlot::put_found`];
 //! - "tell me when it goes quiet": output came, then none for [`QUIET_AFTER`]. For hosts whose shell sends no marks.
 //!
 //! The first two are found on the thread that reads the session's output. They go through one bounded [`AlertSlot`] and
@@ -16,8 +17,8 @@
 //! whatever could hide or reorder text.
 
 use crate::osc_filter::Mark;
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 /// Commands shorter than this never make an alert, whatever the setting says (its smallest choice).
@@ -43,6 +44,11 @@ pub enum Alert {
         body: String,
     },
     Bell,
+    /// A word the user watches for is in this line of output, already [`clean`].
+    Found {
+        word: String,
+        line: String,
+    },
     /// Output came, then none for [`QUIET_AFTER`].
     Quiet,
 }
@@ -63,7 +69,9 @@ impl Alert {
                 None | Some(0) => State::Done,
                 Some(_) => State::Failed,
             },
-            Alert::Message { .. } | Alert::Bell | Alert::Quiet => State::Waiting,
+            Alert::Message { .. } | Alert::Bell | Alert::Found { .. } | Alert::Quiet => {
+                State::Waiting
+            }
         }
     }
 
@@ -71,7 +79,7 @@ impl Alert {
     /// hides a message, and quiet never hides anything (a command that ended is quiet too).
     pub fn replaces(&self, old: &Alert) -> bool {
         match self {
-            Alert::CommandDone { .. } | Alert::Message { .. } => true,
+            Alert::CommandDone { .. } | Alert::Message { .. } | Alert::Found { .. } => true,
             Alert::Bell => old.state() != State::Waiting,
             Alert::Quiet => false,
         }
@@ -215,6 +223,9 @@ struct Held {
     /// The latest message, as received; read only when the UI takes it.
     message: Option<(Source, usize)>,
     bytes: [u8; MAX_MESSAGE],
+    /// The latest hit: the word as the user wrote it, and how much of its line is kept.
+    found: Option<(Arc<str>, usize)>,
+    line: [u8; MAX_MESSAGE],
 }
 
 /// "Tell me when it goes quiet" is off.
@@ -259,6 +270,8 @@ impl AlertSlot {
                 command: None,
                 message: None,
                 bytes: [0; MAX_MESSAGE],
+                found: None,
+                line: [0; MAX_MESSAGE],
             }),
             quiet: AtomicU64::new(OFF),
             base: Instant::now(),
@@ -295,6 +308,30 @@ impl AlertSlot {
             held.message = Some((source, n));
         }
         self.raise();
+    }
+
+    /// A word the user watches for is in `line` (untrusted). Called on the thread that reads the output; the latest wins.
+    pub fn put_found(&self, word: &Arc<str>, line: &str) {
+        {
+            let mut held = self.held();
+            let n = line.len().min(MAX_MESSAGE);
+            held.line[..n].copy_from_slice(&line.as_bytes()[..n]);
+            held.found = Some((word.clone(), n));
+        }
+        self.raise();
+    }
+
+    /// The latest hit of [`AlertSlot::put_found`] since the last call. Before [`AlertSlot::take`], which lets the next
+    /// notice through.
+    pub fn take_found(&self) -> Option<Alert> {
+        let mut held = self.held();
+        let (word, n) = held.found.take()?;
+        // Cut at the cap it may end in half a character.
+        let line = String::from_utf8_lossy(&held.line[..n]);
+        Some(Alert::Found {
+            word: clean(&word),
+            line: clean(line.trim_end_matches('\u{FFFD}')),
+        })
     }
 
     /// What was found since the last call: a message, then a command that ended. Lets the next notice through.
@@ -406,7 +443,6 @@ impl Limiter {
 mod tests {
     use super::*;
     use std::cell::Cell;
-    use std::sync::Arc;
     use std::sync::atomic::AtomicUsize;
 
     fn counted() -> (Arc<AtomicUsize>, AlertSlot) {
@@ -617,5 +653,25 @@ mod tests {
         assert!(l.allow(99, at(60_000)), "the first one is a minute old");
         assert!(!l.allow(98, at(60_001)));
         assert!(l.sent.len() <= PER_MINUTE);
+    }
+
+    #[test]
+    fn a_found_word_comes_with_its_line_cleaned_and_cut() {
+        let (wakes, slot) = counted();
+        assert_eq!(slot.take_found(), None);
+        let word: Arc<str> = "bgp".into();
+        slot.put_found(&word, "old");
+        slot.put_found(&word, &format!("bgp\u{202e} \x07down {}", "é".repeat(400)));
+        assert_eq!(
+            wakes.load(Ordering::SeqCst),
+            1,
+            "one notice until it is taken"
+        );
+        let Some(Alert::Found { word, line }) = slot.take_found() else {
+            panic!("nothing found");
+        };
+        assert!(word == "bgp" && line.starts_with("bgp down é"), "{line}");
+        assert_eq!(line.chars().count(), MAX_SHOWN);
+        assert_eq!((slot.take_found(), slot.take()), (None, [None, None]));
     }
 }

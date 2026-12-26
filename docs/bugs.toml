@@ -6226,3 +6226,30 @@ status = "fixed"
 # Fix: the tab keeps the edited session until its attempt is over and then takes it over; a password typed for another computer or
 # user is wiped, changed folders ask for consent again.
 notes = "Test: rdp_view reconnect_uses_the_edited_session. Not covered: tried by hand on Windows."
+
+[[bug]]
+id = "BUG-250"
+title = "Lists in panels and windows had no scroll bar: nothing showed that they go on, and there was nothing to drag"
+source = "Owner's question during development, checked in the code (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: GPUI draws no bar; BUG-110 gave one to the tool pages only.
+# Fix: page_scroll::{block, tracked, rows, tracked_rows}: the same bar over any scrolling block or virtual list, its state kept
+# by GPUI. Rows with buttons at the right end leave room for it.
+notes = "Test: page_scroll a_list_in_a_sheet_has_a_bar_that_can_be_dragged. Without a bar on purpose: the command on an agent's approval card (what covers it counts there) and the wrapping toolbar of a very low Files panel. Not covered: tried by hand on Windows and Linux."
+
+[[bug]]
+id = "BUG-251"
+title = "In a narrow tab (small window, interface at 200 %) Network tools ran past the right edge with its Run button out of reach, and a page of Help was a few letters wide"
+source = "Hand test on Windows 11 at 200 % (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: flex children without a minimum width of 0 grew to their longest line; Help kept its 220 px list beside the page at any width.
+# Fix: the header, form and result rows shrink and wrap; below 620 px Help shows its list or the page, not both.
+notes = "Test: help_view a_narrow_tab_shows_the_list_or_the_page. Network tools: looked at drawn pictures at 600x420, 600x700 and 1200x750. Not covered: tried by hand on Windows with the fix."

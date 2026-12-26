@@ -290,9 +290,124 @@ impl PageScroll {
     }
 }
 
+/// The bar over a list or block that has no [`PageScroll`] of its own: a sheet's rows, a card's preview, a panel's
+/// list. Its state lives as long as the element is drawn. `id` names that state; `outer` is sized by the caller as the
+/// block was before.
+pub fn block(id: &'static str, outer: Div, page: Stateful<Div>) -> Barred {
+    let page = Page::Block(Box::new(page));
+    Barred { id, outer, page }
+}
+
+/// [`block`] for one that tracks `handle` already.
+pub fn tracked(
+    id: &'static str,
+    outer: Div,
+    handle: &ScrollHandle,
+    page: impl IntoElement,
+) -> Barred {
+    let page = Page::Tracked(handle.clone(), page.into_any_element());
+    Barred { id, outer, page }
+}
+
+/// [`block`] for a virtualized list that nothing tracks.
+pub fn rows(id: &'static str, outer: Div, list: gpui::UniformList) -> Barred {
+    let page = Page::Rows(Box::new(list));
+    Barred { id, outer, page }
+}
+
+/// [`block`] for a virtualized list that tracks `handle` already.
+pub fn tracked_rows(
+    id: &'static str,
+    outer: Div,
+    handle: &gpui::UniformListScrollHandle,
+    list: impl IntoElement,
+) -> Barred {
+    let handle = handle.0.borrow().base_handle.clone();
+    tracked(id, outer, &handle, list)
+}
+
+/// Free room at the right of rows that have buttons there, so the bar's strip never covers one.
+pub const ROOM: f32 = HIT;
+
+enum Page {
+    Block(Box<Stateful<Div>>),
+    Rows(Box<gpui::UniformList>),
+    Tracked(ScrollHandle, gpui::AnyElement),
+}
+
+/// See [`block`].
+#[derive(IntoElement)]
+pub struct Barred {
+    id: &'static str,
+    outer: Div,
+    page: Page,
+}
+
+impl gpui::RenderOnce for Barred {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        type Kept = (PageScroll, gpui::UniformListScrollHandle);
+        let kept = window.use_keyed_state(self.id, cx, |_, _| Kept::default());
+        let (mut bar, list) = kept.read(cx).clone();
+        match self.page {
+            Page::Block(page) => bar.wrap_in(self.outer, *page),
+            Page::Rows(page) => {
+                bar.handle = list.0.borrow().base_handle.clone();
+                bar.over(self.outer, page.track_scroll(&list))
+            }
+            Page::Tracked(handle, page) => {
+                bar.handle = handle;
+                bar.over(self.outer, page)
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A sheet's list and a virtual list, twenty rows of 20 px in 100 px: each has a thumb at its right edge, dragging
+    /// it to the end shows the last row, and the bar keeps its grip from one frame to the next.
+    #[gpui::test]
+    fn a_list_in_a_sheet_has_a_bar_that_can_be_dragged(cx: &mut gpui::TestAppContext) {
+        use gpui::{InteractiveElement, Modifiers};
+        struct Sheet(ScrollHandle, gpui::UniformListScrollHandle);
+        impl gpui::Render for Sheet {
+            fn render(&mut self, _: &mut Window, _: &mut gpui::Context<Self>) -> impl IntoElement {
+                let list = div().id("l").w_full().h(px(100.0)).overflow_y_scroll();
+                let list = list.track_scroll(&self.0);
+                let list = list.children((0..20).map(|_| div().h(px(20.0))));
+                let many = gpui::uniform_list("u", 20, |r, _, _| {
+                    r.map(|_| div().h(px(20.0))).collect::<Vec<_>>()
+                });
+                let many = many.w_full().h(px(100.0)).track_scroll(&self.1);
+                let outer = || div().w(px(200.0)).flex().flex_col();
+                div()
+                    .child(tracked("l-bar", outer(), &self.0, list))
+                    .child(tracked_rows("u-bar", outer(), &self.1, many))
+            }
+        }
+        let (plain, many) = (ScrollHandle::new(), gpui::UniformListScrollHandle::new());
+        let (_, cx) = cx.add_window_view(|_, _| Sheet(plain.clone(), many.clone()));
+        cx.run_until_parked();
+        let many = many.0.borrow().base_handle.clone();
+        for (handle, top) in [(plain, 0.0), (many, 100.0)] {
+            let bar = PageScroll {
+                handle: handle.clone(),
+                ..Default::default()
+            };
+            let at = bar.thumb_centre().expect("a thumb");
+            assert!(f32::from(at.x) > 190.0 && f32::from(at.y) > top, "{at:?}");
+            cx.simulate_mouse_down(at, MouseButton::Left, Modifiers::none());
+            for step in [30.0, 200.0] {
+                let to = point(at.x, at.y + px(step));
+                cx.simulate_mouse_move(to, MouseButton::Left, Modifiers::none());
+                cx.run_until_parked();
+            }
+            assert_eq!(f32::from(handle.offset().y), -300.0);
+            cx.simulate_mouse_up(at, MouseButton::Left, Modifiers::none());
+        }
+    }
 
     #[test]
     fn the_thumb_follows_the_page_and_back() {

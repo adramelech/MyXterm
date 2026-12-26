@@ -1674,13 +1674,14 @@ impl KeysView {
                     let rows = self.shown.len();
                     s.child(
                         crate::reveal::region(Self::panel(), &self.kh_scroll.0.borrow().base_handle).h(px(LIST_H.min(rows as f32 * ROW_H + 2.0))).child(
-                            uniform_list(
+                            crate::page_scroll::tracked_rows("known-hosts-bar", div().size_full(), &self.kh_scroll, uniform_list(
                                 "known-hosts",
                                 rows,
                                 cx.processor(|this: &mut Self, range, _window, cx| this.host_rows(range, cx)),
                             )
                             .track_scroll(&self.kh_scroll)
-                            .size_full(),
+                            .size_full()
+.pr(px(crate::page_scroll::ROOM))),
                         ),
                     )
                 }

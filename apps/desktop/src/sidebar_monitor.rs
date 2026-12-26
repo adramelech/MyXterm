@@ -574,20 +574,25 @@ impl Workspace {
     }
 
     fn monitor_page(&self, body: Vec<gpui::AnyElement>) -> gpui::AnyElement {
-        div()
-            .id("side-monitor-body")
-            .debug_selector(|| "side-monitor-body".into())
-            .flex_1()
-            .min_h_0()
-            .overflow_y_scroll()
-            .track_scroll(&self.monitor.scroll)
-            .px_1()
-            .flex()
-            .flex_col()
-            .gap_1()
-            .text_size(px(size::UI_SECONDARY))
-            .children(body)
-            .into_any_element()
+        crate::page_scroll::tracked(
+            "side-monitor-body-bar",
+            div().flex_1().min_h_0().flex().flex_col(),
+            &self.monitor.scroll,
+            div()
+                .id("side-monitor-body")
+                .debug_selector(|| "side-monitor-body".into())
+                .flex_1()
+                .min_h_0()
+                .overflow_y_scroll()
+                .track_scroll(&self.monitor.scroll)
+                .px_1()
+                .flex()
+                .flex_col()
+                .gap_1()
+                .text_size(px(size::UI_SECONDARY))
+                .children(body),
+        )
+        .into_any_element()
     }
 
     fn monitor_button(

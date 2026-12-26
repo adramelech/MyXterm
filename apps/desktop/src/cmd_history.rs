@@ -532,13 +532,19 @@ impl gpui::Render for HistorySheet {
                 })
                 .into_any_element()
         } else {
-            uniform_list(
-                "history-list",
-                n,
-                cx.processor(|this, range: std::ops::Range<usize>, _, cx| this.rows(range, cx)),
+            crate::page_scroll::tracked_rows(
+                "history-list-bar",
+                div().w_full().min_h_0().flex().flex_col(),
+                &self.scroll,
+                uniform_list(
+                    "history-list",
+                    n,
+                    cx.processor(|this, range: std::ops::Range<usize>, _, cx| this.rows(range, cx)),
+                )
+                .track_scroll(&self.scroll)
+                .h(px(320.0))
+                .pr(px(crate::page_scroll::ROOM)),
             )
-            .track_scroll(&self.scroll)
-            .h(px(320.0))
             .into_any_element()
         };
         div()

@@ -120,6 +120,8 @@ impl HelpView {
             .child(
                 div()
                     .flex()
+                    // In a narrow tab a path keeps the whole line.
+                    .flex_wrap()
                     .items_start()
                     .gap_2()
                     .py_1()
@@ -128,7 +130,8 @@ impl HelpView {
                     .child(
                         div()
                             .flex_1()
-                            .min_w_0() // Said once for the files of one kind.
+                            .min_w(px(240.0))
+                            // Said once for the files of one kind.
                             .when(i == 0 || self.data[i - 1].what != d.what, |r| {
                                 r.child(d.what.clone())
                             })
@@ -218,6 +221,10 @@ impl HelpView {
                     .to_owned(),
             ),
             title(tr!("Files and folders"), 15.0),
+            text(
+                tr!("Beside some of these files are two more with the same name: one ending in .bak, the version before the last change, and one ending in .lock, which is empty and keeps two windows from writing at once.")
+                    .to_owned(),
+            ),
         ];
         out.extend((self.data.iter().enumerate()).map(|(i, d)| self.data_row(i, d, cx)));
         out

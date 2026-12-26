@@ -106,6 +106,8 @@ fn table(mac: bool) -> Vec<Def> {
         def!("import-securecrt", "a-imp-crt", [], [], ImportSecureCrt),
         def!("import-xshell", "a-imp-xsh", [], [], ImportXshell),
         def!("import-windterm", "a-imp-windterm", [], [], ImportWindTerm),
+        def!("external-tools", "a-external-tools", [], [], ExternalTools),
+        def!("add-many-sessions", "a-add-many", [], [], AddMany),
         def!("import-csv", "a-imp-csv", [], [], ImportCsv),
         def!("import-other", "a-imp-other", [], [], ImportOther),
         def!("export-csv", "a-exp-csv", [], [], ExportCsv),

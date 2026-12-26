@@ -1907,6 +1907,11 @@ kind = "plain"
 src = "Timestamps"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.131782a99c71d66e]
+kind = "plain"
+src = "Beside some of these files are two more with the same name: one ending in .bak, the version before the last change, and one ending in .lock, which is empty and keeps two windows from writing at once."
+files = ["apps/desktop/src/data_page.rs"]
+
 [msg.1323fff674d65316]
 kind = "plain"
 ctx = "web"
@@ -2071,6 +2076,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Restore last session on start"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.14c62be92b8f7767]
+kind = "plain"
+src = "Type or paste a list. Ranges such as 10.0.0.1-20, 10.0.0.0/28 and sw-[01-24] become one session each. A name goes before the host: edge-[1-3]=192.0.2.[1-3]."
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.14cf1cff21762c36]
 kind = "plain"
@@ -2499,6 +2509,11 @@ ctx = "palette hint"
 src = "Connect"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.191e5fb21204a6e0]
+kind = "plain"
+src = "Add many sessions"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.1923a33e7cc51f70]
 kind = "plain"
 src = "{n} saved"
@@ -2560,6 +2575,11 @@ files = ["apps/desktop/src/admin.rs"]
 kind = "plain"
 src = "host can't contain spaces or control characters"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.19b6cb782caa7c99]
+kind = "plain"
+src = "Couldn't save the sessions: {e}"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.19c2e9aeb30df9d7]
 kind = "plain"
@@ -2848,6 +2868,11 @@ ctx = "sidebar title"
 src = "Sessions"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.1c515bb4696f0b32]
+kind = "plain"
+src = "When a line with it arrives in a tab you aren't looking at, the tab gets a sign. With system notifications on, you also get one while MyXterm is in the background."
+files = ["apps/desktop/src/own_rules.rs"]
+
 [msg.1c531ec71223bb14]
 kind = "plain"
 src = "That terminal has ended: nothing was inserted."
@@ -2857,6 +2882,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "{keys} already does something in MyXterm's forms, file lists or remote desktops."
 files = ["apps/desktop/src/keys_page.rs"]
+
+[msg.1c765b465153e5ba]
+kind = "plain"
+ctx = "session menu"
+src = "External tools…"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.1c7945f11833974d]
 kind = "plain"
@@ -3018,6 +3049,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "safety"
 src = "{key} copy off in PROD:"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.1db7b43f10ced241]
+kind = "plain"
+ctx = "background image"
+src = "Own image"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.1de5f88e2347c05b]
 kind = "plain"
@@ -3227,6 +3264,11 @@ kind = "plain"
 ctx = "sign-in card title"
 src = "Key passphrase"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.1fc0d2fe1a9ccf92]
+kind = "plain"
+src = "Hosts, e.g. core1, admin@core2:2222, 10.0.0.1-20, sw-[01-24]"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.1fc318db3773601c]
 kind = "plain"
@@ -3664,6 +3706,11 @@ kind = "plain"
 src = "Update checks and downloads"
 files = ["apps/desktop/src/data_page.rs"]
 
+[msg.23ab58ddb9e4c351]
+kind = "plain"
+src = "the user name can't be used"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.23af0145e3ef8249]
 kind = "plain"
 src_one = "Run command on {n} hosts…"
@@ -3876,6 +3923,11 @@ files = ["apps/desktop/src/edit_guard.rs"]
 kind = "plain"
 src = "The sync folder can't be used: {e}."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.25634389d0c54fb2]
+kind = "plain"
+src = "Folder, e.g. DC-East / Firewalls"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.25679236452b4868]
 kind = "plain"
@@ -4303,6 +4355,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "Host keys MyXterm checks against, from {path}. A changed key is always refused when connecting. To accept a new key, use “Replace key…” on that connection's card."
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.2983586dd778b5d3]
+kind = "plain"
+src = "Behind this session's text, in every tab and pane. Never for production sessions, on a tinted background or in high contrast."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.2993b6853753dc52]
 kind = "safety"
@@ -4979,6 +5036,11 @@ ctx = "modified column"
 src = "{month} {year}"
 files = ["apps/desktop/src/file_list.rs"]
 
+[msg.303cd6e48534b17d]
+kind = "plain"
+src = "“{word}” appeared: “{line}”"
+files = ["apps/desktop/src/pane_alerts.rs"]
+
 [msg.304153d7321468da]
 kind = "plain"
 src = "It is PROD here, or has something that only this computer knows."
@@ -5036,6 +5098,12 @@ kind = "plain"
 ctx = "drag out"
 src = "Files isn't connected; nothing can be saved."
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.30b51e906d402035]
+kind = "plain"
+ctx = "background image"
+src = "Image file"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.30bab35dc862af3a]
 kind = "plain"
@@ -5634,6 +5702,11 @@ kind = "plain"
 src = "Use the selected session's host: {host}"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.3772389bb5cc3f30]
+kind = "plain"
+src = "there are more names than hosts, or fewer"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.377d38d059a2c8cb]
 kind = "safety"
 src = "Tab to choose, Enter or Space to press; destructive buttons need a second press on PROD. Esc is the safe choice."
@@ -5670,6 +5743,11 @@ kind = "plain"
 ctx = "this machine"
 src = "this Mac"
 files = ["apps/desktop/src/platform.rs"]
+
+[msg.37b9d98c73c425e8]
+kind = "plain"
+src = "No program."
+files = ["apps/desktop/src/external_tools.rs"]
 
 [msg.37c8453eac0e023a]
 kind = "plain"
@@ -5769,6 +5847,11 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "no user name: set Username in the session"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.38800cc659c6013f]
+kind = "plain"
+src = "Couldn't start “{program}”: {e}"
+files = ["apps/desktop/src/external_tools.rs"]
 
 [msg.3886ad14008c730e]
 kind = "plain"
@@ -5894,6 +5977,11 @@ files = ["apps/desktop/src/admin.rs"]
 kind = "plain"
 src = "Session token (only for temporary keys)"
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.397e74feedce695f]
+kind = "plain"
+src = "Tell me when it appears"
+files = ["apps/desktop/src/own_rules.rs"]
 
 [msg.39a8460eb6f2e76d]
 kind = "plain"
@@ -6051,6 +6139,11 @@ kind = "plain"
 ctx = "page title"
 src = "Credentials"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.3b396025f5f4df0f]
+kind = "plain"
+src = "External tools…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.3b4089a9ea71f1b3]
 kind = "plain"
@@ -8300,6 +8393,11 @@ ctx = "certificate"
 src = "Why"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.4efdd14310e1a4e0]
+kind = "plain"
+src = "This session's {variable} has characters that aren't passed on."
+files = ["apps/desktop/src/external_tools.rs"]
+
 [msg.4f03fe044d25afd7]
 kind = "plain"
 src = "user: at most 256 characters, no control or invisible characters"
@@ -8415,6 +8513,12 @@ kind = "plain"
 ctx = "duration"
 src = "{s} s"
 files = ["apps/desktop/src/pane_alerts.rs", "apps/desktop/src/settings_page.rs"]
+
+[msg.507b110ac91ef085]
+kind = "plain"
+ctx = "background image"
+src = "Strength"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.507df13f65837fbc]
 kind = "plain"
@@ -8820,6 +8924,12 @@ kind = "plain"
 src = "the secret-store task stopped unexpectedly; nothing was saved anywhere else"
 files = ["apps/desktop/src/vault_io.rs"]
 
+[msg.5446174d3df3e901]
+kind = "plain"
+ctx = "session editor"
+src = "Background image"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.54648eb9e6f3eeec]
 kind = "plain"
 src = "Add to favorites"
@@ -8840,6 +8950,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "Sessions sidebar"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.549e77862e95090a]
+kind = "plain"
+src = "The program itself can't hold a variable."
+files = ["apps/desktop/src/external_tools.rs"]
 
 [msg.54bbea253a3d184d]
 kind = "plain"
@@ -9827,6 +9942,11 @@ ctx = "agents page"
 src = "Pause"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.5deffc140ec7ef57]
+kind = "plain"
+src = "Choose the image file, or pick As in Settings for the background image."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.5e1025f418bb7f21]
 kind = "button"
 ctx = "settings"
@@ -9980,6 +10100,12 @@ kind = "plain"
 src = "Octal"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.5fd5fed6bea93020]
+kind = "button"
+ctx = "external tools"
+src = "Add"
+files = ["apps/desktop/src/external_tools.rs"]
+
 [msg.5fe90ab9dd73becb]
 kind = "safety"
 src = "Delete {what}, counting…"
@@ -9989,6 +10115,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "No folder of this computer is shared in this tab. Open the session again to share."
 files = ["apps/desktop/src/rdp_shares.rs", "apps/desktop/src/rdp_view/folders.rs"]
+
+[msg.5ff0c5b78a59e245]
+kind = "plain"
+src = "This session has nothing for {variable}."
+files = ["apps/desktop/src/external_tools.rs"]
 
 [msg.5ff593bac6a1bf73]
 kind = "plain"
@@ -10144,6 +10275,11 @@ kind = "safety"
 ctx = "tooltip of the identity strip: the key was in known_hosts"
 src = "host key verified"
 files = ["apps/desktop/src/strip_trust.rs"]
+
+[msg.61477103c2c4d7d7]
+kind = "plain"
+src = "There are {n} tools, the most there can be."
+files = ["apps/desktop/src/external_tools.rs"]
 
 [msg.615294d6a41db35c]
 kind = "plain"
@@ -10343,6 +10479,11 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 src = "From the keyboard: command palette, “Multi-input: not now”"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.63031693e7fab191]
+kind = "plain"
+src = "A program of yours, started on this computer for the selected session. These are filled in: {variables}. Passwords are never passed on."
+files = ["apps/desktop/src/external_tools.rs"]
 
 [msg.6310672dc9496883]
 kind = "button"
@@ -10608,7 +10749,7 @@ files = ["apps/desktop/src/sidebar_monitor.rs"]
 [msg.659bf5f010b415c1]
 kind = "plain"
 src = "Saved sessions are unavailable."
-files = ["apps/desktop/src/import_view.rs"]
+files = ["apps/desktop/src/add_many.rs", "apps/desktop/src/import_view.rs"]
 
 [msg.659d1f6f3257adad]
 kind = "plain"
@@ -11737,6 +11878,12 @@ ctx = "commander card"
 src = "folders"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.7138250fdf081ac2]
+kind = "button"
+ctx = "add many sessions"
+src = "Cancel"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.71415b6dce0c0a55]
 kind = "plain"
 ctx = "sync: this computer adds"
@@ -12038,6 +12185,11 @@ ctx = "setting"
 src = "Terminal type"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.743862a77f7a7ea3]
+kind = "plain"
+src = "No environment"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.74433cd618aa6b2f]
 kind = "safety"
 src = "Discard your changes to “{name}”?"
@@ -12286,6 +12438,11 @@ ctx = "session tree search word"
 src = "local terminal"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.7601d66f9040bb14]
+kind = "plain"
+src = "For example:"
+files = ["apps/desktop/src/external_tools.rs"]
+
 [msg.76092a7b5f8ae83c]
 kind = "plain"
 src = "The certificate is checked before the key is used."
@@ -12338,6 +12495,11 @@ files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/who_view.rs"]
 kind = "safety"
 src = "This sign-in travels unencrypted (HTTP)."
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.766650e257285f3b]
+kind = "plain"
+src = "“{program}” wasn't found. Give its full path, in double quotes if it has spaces."
+files = ["apps/desktop/src/external_tools.rs"]
 
 [msg.766b3b39e96d7991]
 kind = "plain"
@@ -13093,7 +13255,7 @@ kind = "plain"
 ctx = "import result"
 src_one = "{n} session added"
 src_other = "{n} sessions added"
-files = ["apps/desktop/src/import_view.rs"]
+files = ["apps/desktop/src/add_many.rs", "apps/desktop/src/import_view.rs"]
 
 [msg.7d4f971803af9542]
 kind = "plain"
@@ -13247,7 +13409,7 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 kind = "plain"
 ctx = "background image"
 src = "None"
-files = ["apps/desktop/src/term_settings.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/term_settings.rs"]
 
 [msg.7ea56131b6443da2]
 kind = "plain"
@@ -13914,6 +14076,12 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "Session logs, if you turned them on"
 files = ["apps/desktop/src/data_page.rs"]
+
+[msg.85847dd08d6c1aa7]
+kind = "button"
+ctx = "add many sessions"
+src = "Add {n}"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.85951ba58da12d7d]
 kind = "plain"
@@ -15016,6 +15184,11 @@ kind = "plain"
 src = "VNC client"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.913db2bcf2439143]
+kind = "plain"
+src = "the range can't be read"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.91494232bfd9e012]
 kind = "plain"
 src = "PROD · Choose files for {host}"
@@ -16010,6 +16183,11 @@ kind = "plain"
 src = "ZMODEM: the remote program wants to send files"
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.9aca07e5b4a47c22]
+kind = "plain"
+src = "the port isn't a number from 1 to 65535"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.9aca7349bf9edfb9]
 kind = "plain"
 src = "Not connected. ↩ connects without shared input; Tab, then ↩, connects with shared input ready."
@@ -16455,6 +16633,11 @@ kind = "plain"
 src = "the host took too long."
 files = ["apps/desktop/src/agents_file.rs"]
 
+[msg.9f80af7e52cf2a39]
+kind = "plain"
+src = "External tools"
+files = ["apps/desktop/src/external_tools.rs"]
+
 [msg.9f99df73da100cf6]
 kind = "plain"
 ctx = "reconnect bar"
@@ -16886,6 +17069,12 @@ kind = "plain"
 src = "Both"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.a34c0ba81617dc39]
+kind = "button"
+ctx = "external tools"
+src = "Change"
+files = ["apps/desktop/src/external_tools.rs"]
+
 [msg.a36418a084ac01c5]
 kind = "plain"
 ctx = "unfinished upload"
@@ -17242,6 +17431,12 @@ src_one = "{n} file on your clipboard: paste it in a folder ({keys}). {skipped}"
 src_other = "{n} files on your clipboard: paste them in a folder ({keys}). {skipped}"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.a68d9f2a7e141ddb]
+kind = "plain"
+src_one = "{n} is saved already and stays as it is"
+src_other = "{n} are saved already and stay as they are"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.a68dadbe2a581511]
 kind = "plain"
 ctx = "session type"
@@ -17489,7 +17684,7 @@ files = ["apps/desktop/src/paste_upload.rs"]
 kind = "plain"
 ctx = "file dialog"
 src = "Use this image"
-files = ["apps/desktop/src/term_settings.rs"]
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/term_settings.rs"]
 
 [msg.a8d3b20e80ef67d5]
 kind = "plain"
@@ -17563,6 +17758,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "safety"
 src = "If the server's certificate was replaced on purpose, remove the line “{line}” from {file} and connect again."
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.a9ba54540b26f87d]
+kind = "plain"
+src = "{variable} isn't a variable."
+files = ["apps/desktop/src/external_tools.rs"]
 
 [msg.a9cb5b95e460cf31]
 kind = "plain"
@@ -18289,6 +18489,11 @@ kind = "plain"
 src = "Can't delete: {why}."
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.b021ec5b71494ee5]
+kind = "plain"
+src = "not a host name or address"
+files = ["apps/desktop/src/add_many.rs"]
+
 [msg.b0446ac40649245c]
 kind = "plain"
 src = "Class {class} (label {label})"
@@ -18783,6 +18988,12 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Copy last command output"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.b4d4cc76ffcf7555]
+kind = "plain"
+ctx = "background image"
+src = "Size"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.b4f53d0f455574db]
 kind = "plain"
@@ -19519,6 +19730,11 @@ ctx = "keyboard shortcuts"
 src = "None changed"
 files = ["apps/desktop/src/keys_page.rs"]
 
+[msg.bc17041650b00c95]
+kind = "plain"
+src = "Select a session in the list, or open one, first."
+files = ["apps/desktop/src/external_tools.rs"]
+
 [msg.bc2130693a0cf8a1]
 kind = "button"
 src = "Retry"
@@ -19748,6 +19964,11 @@ kind = "plain"
 ctx = "files menu"
 src = "Download"
 files = ["apps/desktop/src/files_menu.rs"]
+
+[msg.be4b657485de5442]
+kind = "plain"
+src = "User name for all, if it isn't in the list"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.be601466538ab641]
 kind = "plain"
@@ -20089,6 +20310,11 @@ kind = "plain"
 src = "No session tabs to save"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.c15126caa5c7a162]
+kind = "plain"
+src = "A session's own image must be a file on this computer, not on a network share."
+files = ["apps/desktop/src/term_picture.rs"]
+
 [msg.c153b934049f5d5d]
 kind = "plain"
 ctx = "tab menu"
@@ -20142,6 +20368,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "No RDP app is installed on this computer, so the session opens in a MyXterm tab."
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.c1d28eb6908086de]
+kind = "plain"
+src = "Show it in a terminal tab"
+files = ["apps/desktop/src/external_tools.rs"]
 
 [msg.c1d9631009fdf045]
 kind = "plain"
@@ -21335,6 +21566,11 @@ kind = "plain"
 src = "MyXterm's program path isn't absolute; use the built-in SSH engine for proxies"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.ccb8896655d64c6e]
+kind = "plain"
+src = "Program and arguments, e.g. ping {host}"
+files = ["apps/desktop/src/external_tools.rs"]
+
 [msg.ccd6e021a2814741]
 kind = "plain"
 src = "The host key of {host}:{port} is not the one pinned. Revoke this grant and make a new one."
@@ -21691,10 +21927,20 @@ kind = "safety"
 src = "Each source file is deleted after a check of its copy: only the size, unless the server offers a checksum. Anything that fails stays where it is."
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.d0392fabc483f5ce]
+kind = "plain"
+src = "Add many sessions here…"
+files = ["apps/desktop/src/sidebar_tree.rs"]
+
 [msg.d04a3451fa50a16e]
 kind = "plain"
 src = "The list of one-time codes can't be read: {e}"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.d057a9f0c2cd8175]
+kind = "plain"
+src = "Settings and sign-in of “{name}”"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.d05fa0ff9e61b5a1]
 kind = "plain"
@@ -22047,6 +22293,11 @@ files = ["apps/desktop/src/sync_page.rs"]
 kind = "safety"
 src = "Host key changed: not connecting"
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.d2d683de710d6b37]
+kind = "plain"
+src = "too many: the list ends here"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.d2ec707d6d9b461c]
 kind = "plain"
@@ -22552,6 +22803,11 @@ kind = "safety"
 src_one = "{n} is open now: its tab stays open and becomes unsaved."
 src_other = "{n} are open now: their tabs stay open and become unsaved."
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.d7541470a9c037be]
+kind = "plain"
+src = "Run “{name}”"
+files = ["apps/desktop/src/external_tools.rs"]
 
 [msg.d754a00e50662962]
 kind = "plain"
@@ -23451,6 +23707,11 @@ files = ["apps/desktop/src/containers_view.rs"]
 kind = "safety"
 src = '"{name}" is PROD: open it again, or press R in the pane, to reconnect.'
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.e02cf65af8ef3830]
+kind = "plain"
+src = "tells you"
+files = ["apps/desktop/src/own_rules.rs"]
 
 [msg.e02eb70b06c38d5b]
 kind = "plain"
@@ -24902,6 +25163,18 @@ kind = "plain"
 src = "Use a saved session instead"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.ec702852521d0d57]
+kind = "button"
+ctx = "external tools"
+src = "Close"
+files = ["apps/desktop/src/external_tools.rs"]
+
+[msg.ec73f3d67c84e946]
+kind = "button"
+ctx = "external tools"
+src = "Run"
+files = ["apps/desktop/src/external_tools.rs"]
+
 [msg.ec9000037d86fd05]
 kind = "plain"
 ctx = "session tree"
@@ -25312,6 +25585,11 @@ kind = "plain"
 src = "Opens the folder with the copies; they stay until you delete them"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.f0b0a43e0073683a]
+kind = "plain"
+src = "No file chosen"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.f0ce2ccbf1b358f3]
 kind = "safety"
 src = "Delete the file {full} on {host}? This can't be undone."
@@ -25336,6 +25614,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "{n} prod"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.f0fa869c7b0fd41c]
+kind = "plain"
+src = "Add many sessions…"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.f0fae238808d094a]
 kind = "plain"
@@ -26186,6 +26469,11 @@ src_one = "Restarting will close {n} session"
 src_other = "Restarting will close {n} sessions"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.f8a1db87b1223b0f]
+kind = "plain"
+src = "All help pages"
+files = ["apps/desktop/src/help_view.rs"]
+
 [msg.f8aac8a66e9e6fed]
 kind = "plain"
 src_one = "A command can have {n} shortcut. Remove it first."
@@ -26285,6 +26573,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "“{name}” on {host} was started."
 files = ["apps/desktop/src/containers_view.rs"]
+
+[msg.f973d72af3bc81ba]
+kind = "plain"
+src = "Name of the tool, e.g. Wireshark"
+files = ["apps/desktop/src/external_tools.rs"]
 
 [msg.f975e263aee68671]
 kind = "safety"
@@ -26717,6 +27010,12 @@ kind = "plain"
 ctx = "tab menu"
 src = "‹ Back"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.fd575fd0117006f9]
+kind = "plain"
+src_one = "and {n} more that can't be read"
+src_other = "and {n} more that can't be read"
+files = ["apps/desktop/src/add_many.rs"]
 
 [msg.fd683548e5937454]
 kind = "plain"

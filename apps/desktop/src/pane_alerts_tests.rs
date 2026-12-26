@@ -243,11 +243,12 @@ fn bell_child(cx: &mut TestAppContext) {
     ring(&t.b, cx);
     assert_eq!(sounds(cx), 1);
     later(cx);
-    t.a.update(cx, |v, _| {
-        v.set_options(myxterm_sessions::terminal::TerminalOptions {
+    t.a.update(cx, |v, cx| {
+        let options = myxterm_sessions::terminal::TerminalOptions {
             bell: Some(BellMode::Off),
             ..Default::default()
-        })
+        };
+        v.set_options(options, cx)
     });
     ring(&t.a, cx);
     assert_eq!(sounds(cx), 1);
@@ -468,6 +469,19 @@ fn portable_windows_has_no_notifications_and_says_why() {
         myxterm_terminal::alerts::MIN_LONG
     );
     assert!(LONG_CHOICES.contains(&crate::app_settings::Settings::default().alert_after));
+}
+
+#[test]
+fn a_found_word_is_named_with_its_line() {
+    let alert = Alert::Found {
+        word: "BGP".into(),
+        line: "neighbor 192.0.2.1 BGP down".into(),
+    };
+    assert_eq!(
+        sentence(&alert),
+        "\u{201c}BGP\u{201d} appeared: \u{201c}neighbor 192.0.2.1 BGP down\u{201d}"
+    );
+    assert_eq!(alert.state(), State::Waiting);
 }
 
 #[test]

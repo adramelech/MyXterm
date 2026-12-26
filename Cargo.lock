@@ -4179,6 +4179,7 @@ dependencies = [
  "myxterm-monitor",
  "myxterm-nettools",
  "myxterm-open-running",
+ "myxterm-output-watch",
  "myxterm-package-identity",
  "myxterm-paste-upload",
  "myxterm-paths",
@@ -4428,6 +4429,15 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+]
+
+[[package]]
+name = "myxterm-output-watch"
+version = "0.1.0"
+dependencies = [
+ "myxterm-alloc-count",
+ "myxterm-highlight",
+ "myxterm-sessionlog",
 ]
 
 [[package]]

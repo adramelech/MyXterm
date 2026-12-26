@@ -189,10 +189,11 @@ fn locking_ends_a_slow_paste(cx: &mut TestAppContext) {
     feed.write_all(b"\x1b[?2004h").expect("feed");
     settle(cx);
     on(&term, cx, |t, cx| {
-        t.set_options(myxterm_sessions::terminal::TerminalOptions {
+        let options = myxterm_sessions::terminal::TerminalOptions {
             paste_line_ms: Some(500),
             ..Default::default()
-        });
+        };
+        t.set_options(options, cx);
         t.pasted("one\ntwo", false, cx);
     });
     for _ in 0..20 {

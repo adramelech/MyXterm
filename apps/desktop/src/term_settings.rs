@@ -228,6 +228,24 @@ pub(super) fn scheme_locked() -> Option<&'static str> {
     super::settings_page::Policy::current().lock_of("terminal_scheme")
 }
 
+/// In the order of `term_picture::Fit::ALL`; the session editor has them too.
+pub(crate) fn picture_fit_labels() -> [&'static str; 3] {
+    [
+        tr!(ctx = "background image", "Fill"),
+        tr!(ctx = "background image", "Fit"),
+        tr!(ctx = "background image", "Tile"),
+    ]
+}
+
+/// In the order of `term_picture::Strength::ALL`.
+pub(crate) fn picture_strength_labels() -> [&'static str; 3] {
+    [
+        tr!(ctx = "background image", "Faint"),
+        tr!(ctx = "background image", "Medium"),
+        tr!(ctx = "background image", "Strong"),
+    ]
+}
+
 impl Workspace {
     /// Builds the [`crate::theme::TerminalLook`] from the stored settings and installs it: every pane takes it on its
     /// next frame (visible ones now; background tabs when shown). A stored family that isn't installed draws the
@@ -450,11 +468,7 @@ impl Workspace {
             .when(!now.file.is_empty(), |d| {
                 d.child(self.segments_live(
                     "set-term-picture-fit",
-                    &[
-                        tr!(ctx = "background image", "Fill"),
-                        tr!(ctx = "background image", "Fit"),
-                        tr!(ctx = "background image", "Tile"),
-                    ],
+                    &picture_fit_labels(),
                     fit,
                     enabled,
                     cx,
@@ -468,11 +482,7 @@ impl Workspace {
                 ))
                 .child(self.segments_live(
                     "set-term-picture-strength",
-                    &[
-                        tr!(ctx = "background image", "Faint"),
-                        tr!(ctx = "background image", "Medium"),
-                        tr!(ctx = "background image", "Strong"),
-                    ],
+                    &picture_strength_labels(),
                     strength,
                     enabled,
                     cx,

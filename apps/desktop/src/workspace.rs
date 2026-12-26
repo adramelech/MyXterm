@@ -117,10 +117,15 @@ pub(crate) mod tab_window;
 #[path = "term_settings.rs"]
 mod term_settings;
 pub(crate) use term_settings::colour_sample;
+pub(crate) use term_settings::{picture_fit_labels, picture_strength_labels};
+#[path = "add_many.rs"]
+mod add_many;
 #[path = "conn_details_view.rs"]
 mod conn_details_view;
 #[path = "containers_view.rs"]
 mod containers_view;
+#[path = "external_tools.rs"]
+mod external_tools;
 #[path = "ftp_open.rs"]
 mod ftp_open;
 #[path = "notices.rs"]
@@ -1116,6 +1121,7 @@ pub struct Workspace {
     /// The Rich highlighting profile (ENV_COLOUR_R1 §4.2), app-wide.
     highlight_rich: bool,
     highlight_rules: Vec<crate::app_settings::HighlightRule>,
+    external_tools: Vec<crate::app_settings::ExternalTool>,
     /// "Copy on select" and "Paste with the mouse" (TERM-124), app-wide, both off by default.
     copy_on_select: bool,
     /// Issue #391: the I-beam pointer over terminal text.
@@ -1619,8 +1625,9 @@ impl Workspace {
                 crate::terminal_view::set_highlight(settings.highlight_output);
                 settings.highlight_output
             },
+            external_tools: settings.external_tools.clone(),
             highlight_rules: {
-                crate::terminal_view::set_own_rules(own_rules::compiled(&settings.highlight_rules));
+                own_rules::apply(&settings.highlight_rules);
                 settings.highlight_rules.clone()
             },
             highlight_rich: {
@@ -3329,7 +3336,7 @@ impl Workspace {
         view.update(cx, |v, cx| {
             v.bind_session(session.clone(), prod, env);
             v.set_colours(colours, cx);
-            v.set_options(options);
+            v.set_options(options, cx);
         });
         // Telnet / serial: "Send saved password" for a credential the user marked "may be sent unencrypted" (index
         // hint; the vault re-checks the keychain record, the host and PROD at every press). Never on PROD.
@@ -4432,7 +4439,11 @@ impl Workspace {
                                         .child(crate::close_sheet::more_label(sheet.more)),
                                 );
                             }
-                            d.child(list)
+                            d.child(crate::page_scroll::block(
+                                "close-hosts-bar",
+                                div().w_full().min_h_0().flex().flex_col(),
+                                list,
+                            ))
                         })
                         .when(!sheet.tail.is_empty(), |d| {
                             d.child(
@@ -4442,7 +4453,9 @@ impl Workspace {
                             )
                         })
                         .when_some(sheet.original.clone(), |d, o| {
-                            d.child(
+                            d.child(crate::page_scroll::block(
+                                "close-original-bar",
+                                div().w_full().min_h_0().flex().flex_col(),
                                 div()
                                     .id("close-original")
                                     .max_h(px(160.0))
@@ -4451,7 +4464,7 @@ impl Workspace {
                                         Some(o.title),
                                         vec![o.body, o.tail],
                                     )),
-                            )
+                            ))
                         })
                         .child(
                             div()
@@ -8072,6 +8085,10 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &ImportWindTerm, window, cx| {
                 ws.import_sessions(ImportSource::WindTerm, window, cx)
             }))
+            .on_action(cx.listener(|ws, _: &ExternalTools, window, cx| ws.open_tools(window, cx)))
+            .on_action(
+                cx.listener(|ws, _: &AddMany, window, cx| ws.open_add_many(None, window, cx)),
+            )
             .on_action(cx.listener(|ws, _: &ImportCsv, window, cx| {
                 ws.import_sessions(ImportSource::Csv, window, cx)
             }))
@@ -9680,7 +9697,10 @@ impl Workspace {
                                 .child(tr!(ctx = "hosts list column", "Environment")),
                         ),
                 )
-                .child(
+                .child(crate::page_scroll::tracked_rows(
+                    "home-list-bar",
+                    div().flex_1().min_h_0().flex().flex_col(),
+                    &self.home_list_scroll,
                     gpui::uniform_list(
                         "home-list",
                         n,
@@ -9691,7 +9711,7 @@ impl Workspace {
                     .track_scroll(&self.home_list_scroll)
                     .flex_1()
                     .min_h_0(),
-                );
+                ));
             return self
                 .home_frame(list.into_any_element(), total, focused, &f, cx)
                 .into_any_element();
@@ -10657,6 +10677,7 @@ impl Workspace {
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
             highlight_rules: self.highlight_rules.clone(),
+            external_tools: self.external_tools.clone(),
             copy_on_select: self.copy_on_select,
             text_pointer: self.text_pointer,
             long_lines: self.long_lines,
@@ -11603,6 +11624,23 @@ impl Workspace {
                         .on_click(cx.listener(move |ws, _, _, cx| {
                             ws.menu = None;
                             ws.check_hosts_with(&id, cx);
+                        })),
+                    );
+                }
+                if myxterm_sessions::bulk::fits(e.kind) {
+                    let e5 = e.clone();
+                    items = items.child(
+                        sidebar_tree::with_access_key(
+                            Self::menu_item(
+                                "m-tools",
+                                "",
+                                tr!(ctx = "session menu", "External tools…").into(),
+                                false,
+                            ),
+                            "x",
+                        )
+                        .on_click(cx.listener(move |ws, _, window, cx| {
+                            ws.open_tools_for(e5.clone(), window, cx);
                         })),
                     );
                 }
@@ -13530,7 +13568,7 @@ impl Workspace {
         for (view, colours, options) in tints {
             view.update(cx, |v, cx| {
                 v.set_colours(colours, cx);
-                v.set_options(options);
+                v.set_options(options, cx);
             });
         }
         // The whole edited session: Reconnect in an open VNC tab dials the new host, port and Require TLS.

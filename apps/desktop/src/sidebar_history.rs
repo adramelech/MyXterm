@@ -407,7 +407,7 @@ impl Workspace {
         let list: gpui::AnyElement = match &front {
             Some(f) if !rows.is_empty() => {
                 let view = f.view.downgrade();
-                uniform_list(
+                crate::page_scroll::tracked_rows("side-history-list-bar", div().flex_1().min_h_0().flex().flex_col(), &self.history.scroll, uniform_list(
                     "side-history-list",
                     rows.len(),
                     cx.processor(move |ws, range: std::ops::Range<usize>, window, cx| {
@@ -417,8 +417,7 @@ impl Workspace {
                 )
                 .track_scroll(&self.history.scroll)
                 .flex_1()
-                .min_h_0()
-                .into_any_element()
+                .min_h_0()).into_any_element()
             }
             f => div()
                 .flex_1()

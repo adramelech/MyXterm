@@ -427,7 +427,10 @@ impl Render for ListPicker {
                 )
             })
             .when(n > 0, |d| {
-                d.child(
+                d.child(crate::page_scroll::tracked_rows(
+                    "pick-list-bar",
+                    div().w_full().min_h_0().flex().flex_col(),
+                    &self.scroll,
                     uniform_list(
                         "pick-list",
                         n,
@@ -437,7 +440,7 @@ impl Render for ListPicker {
                     )
                     .track_scroll(&self.scroll)
                     .h(px(list_h)),
-                )
+                ))
             })
             .when_some(self.only_note.clone(), |d, s| {
                 d.child(

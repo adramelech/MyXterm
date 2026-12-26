@@ -722,15 +722,19 @@ impl Panel {
             .child(self.search.clone())
             .children(self.notes().into_iter().map(note))
             .when(n > 0, |d| {
-                d.child(
+                d.child(crate::page_scroll::tracked_rows(
+                    "container-list-bar",
+                    div().w_full().min_h_0().flex().flex_col(),
+                    &self.scroll,
                     gpui::uniform_list(
                         "container-list",
                         n,
                         cx.processor(|p, range: std::ops::Range<usize>, _, cx| p.rows(range, cx)),
                     )
                     .track_scroll(&self.scroll)
-                    .h(px(ROW_H * n.min(VISIBLE_ROWS) as f32)),
-                )
+                    .h(px(ROW_H * n.min(VISIBLE_ROWS) as f32))
+                    .pr(px(crate::page_scroll::ROOM)),
+                ))
             })
             .when(not_running, |d| {
                 d.child(note((

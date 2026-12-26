@@ -76,3 +76,15 @@ Put these lines after any prompt theme so the theme doesn't replace `PS1` afterw
 
 `MYXTERM_PTY_PARSER=alacritty` (environment variable, set before starting MyXterm) switches local shells on macOS and
 Linux back to the previous parser for this release: links are then not filtered and prompt marks are not recorded.
+
+## Your own highlighting
+
+**Settings › Terminal › Highlight output › Your own words…** (or **Your own highlighting…** in the command box) gives words a
+colour of your choice in every terminal: a customer, a circuit number, a host you must not touch. Capital letters don't matter,
+and a word is found only on its own: `BGP` isn't found inside `eBGPv4`. For parts of words and variants, turn on
+**Pattern (regular expression)**, e.g. `vlan ?(10|20)\b`.
+
+Your rules win over the built-in colours. Paste a line of output into the last field to see how it will look. Only the picture on
+the screen changes: copied text, session logs and what the server gets stay as they are. There can be 50 rules.
+
+**Tell me when it appears** also watches for the word in every session: see [Alerts](ALERTS.md#a-word-you-wait-for).

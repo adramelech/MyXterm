@@ -46,6 +46,7 @@ fn keys_move_mark_and_copy_and_the_program_hears_nothing(cx: &mut TestAppContext
     cx.update(|_, cx| cx.write_to_clipboard(ClipboardItem::new_string("rm -rf x".into())));
     cx.dispatch_action(Paste);
     assert!(note(&term, cx).contains("Not sent"));
+    settle(cx);
     assert_eq!(sent(&wire), "");
     cx.simulate_keystrokes("y");
     cx.run_until_parked();
@@ -58,8 +59,11 @@ fn keys_move_mark_and_copy_and_the_program_hears_nothing(cx: &mut TestAppContext
     assert!(on(cx) && !term.read_with(cx, |t, _| t.session.has_selection()));
     cx.simulate_keystrokes("escape");
     assert!(!on(cx));
+    // The session's own thread writes: give it time.
+    settle(cx);
     assert_eq!(sent(&wire), "");
     cx.simulate_keystrokes("escape");
+    settle(cx);
     assert_eq!(sent(&wire), "\u{1b}");
 }
 

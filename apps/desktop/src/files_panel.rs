@@ -3789,46 +3789,50 @@ impl FilesPanel {
             .iter()
             .map(|e| (display_name(&e.name).into_owned(), e.is_dir, e.is_symlink))
             .collect();
-        let list = uniform_list(
-            "files-delete-names",
-            names.len(),
-            move |range: std::ops::Range<usize>, _, _| {
-                range
-                    .map(|i| {
-                        let (name, dir, link) = &names[i];
-                        div()
-                            .h(px(DELETE_ROW_H))
-                            .flex()
-                            .items_center()
-                            .gap(px(6.0))
-                            .child(icon(
-                                if *dir {
-                                    "folder"
-                                } else if *link {
-                                    "link"
-                                } else {
-                                    "file"
-                                },
-                                12.0,
-                                color::TEXT_SECONDARY,
-                            ))
-                            .child(
-                                div()
-                                    .min_w_0()
-                                    .overflow_hidden()
-                                    .whitespace_nowrap()
-                                    .text_ellipsis()
-                                    .font_family(theme::MONO_FONT)
-                                    .text_size(px(11.0))
-                                    .child(name.clone()),
-                            )
-                            .into_any_element()
-                    })
-                    .collect()
-            },
-        )
-        .h(px(rows as f32 * DELETE_ROW_H))
-        .w_full();
+        let list = crate::page_scroll::rows(
+            "files-delete-names-bar",
+            div().w_full().flex_none().flex().flex_col(),
+            uniform_list(
+                "files-delete-names",
+                names.len(),
+                move |range: std::ops::Range<usize>, _, _| {
+                    range
+                        .map(|i| {
+                            let (name, dir, link) = &names[i];
+                            div()
+                                .h(px(DELETE_ROW_H))
+                                .flex()
+                                .items_center()
+                                .gap(px(6.0))
+                                .child(icon(
+                                    if *dir {
+                                        "folder"
+                                    } else if *link {
+                                        "link"
+                                    } else {
+                                        "file"
+                                    },
+                                    12.0,
+                                    color::TEXT_SECONDARY,
+                                ))
+                                .child(
+                                    div()
+                                        .min_w_0()
+                                        .overflow_hidden()
+                                        .whitespace_nowrap()
+                                        .text_ellipsis()
+                                        .font_family(theme::MONO_FONT)
+                                        .text_size(px(11.0))
+                                        .child(name.clone()),
+                                )
+                                .into_any_element()
+                        })
+                        .collect()
+                },
+            )
+            .h(px(rows as f32 * DELETE_ROW_H))
+            .w_full(),
+        );
         self.card_frame(
             "files-delete-card",
             color::ERROR,
@@ -4532,14 +4536,13 @@ impl FilesPanel {
                     .into_any_element();
                     // Its own scroll area in the space between the list chrome and the footer: at a large interface
                     // size in a short dock it scrolls instead of running under the item count (BUG-161).
-                    let message = div()
+                    let message = crate::page_scroll::block("files-empty-bar", div().size_full(), div()
                         .id("files-empty")
                         .debug_selector(|| "files-empty".into())
                         .size_full()
                         .min_h_0()
                         .overflow_y_scroll()
-                        .child(message)
-                        .into_any_element();
+                        .child(message)).into_any_element();
                     self.list.empty_with_parent_row(
                         "files-list",
                         Side::Remote,
@@ -5095,14 +5098,17 @@ impl FilesPanel {
                             )
                         }),
                 )
-                .child(
+                .child(crate::page_scroll::block(
+                    "transfers-list-bar",
+                    div().w_full().min_h_0().flex().flex_col(),
                     div()
                         .id("transfers-list")
                         .max_h(px(150.0))
                         .overflow_y_scroll()
+                        .pr(px(crate::page_scroll::ROOM))
                         .pb(px(4.0))
                         .child(list),
-                ),
+                )),
         )
     }
 }
@@ -5743,12 +5749,13 @@ impl FilesPanel {
                 )
                 .children(card)
                 .child(
-                    div()
+                    crate::page_scroll::block("edits-list-bar", div().w_full().min_h_0().flex().flex_col(), div()
                         .id("edits-list")
                         .max_h(px(180.0))
                         .overflow_y_scroll()
+.pr(px(crate::page_scroll::ROOM))
                         .pb(px(4.0))
-                        .child(rows),
+                        .child(rows)),
                 ),
         )
     }

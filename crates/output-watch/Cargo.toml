@@ -1,0 +1,17 @@
+[package]
+name = "myxterm-output-watch"
+version = "0.1.0"
+publish = false
+description = "MyXterm output triggers (AUTO-101): finds the user's words in a session's output, on the thread that reads it, no UI"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+# The rule itself: a word or a pattern, in any case, with its size limits (HL-001).
+myxterm-highlight = { path = "../highlight" }
+# Output as lines of text (the plain session log's reader).
+myxterm-sessionlog = { path = "../sessionlog" }
+
+[dev-dependencies]
+myxterm-alloc-count = { path = "../alloc-count" }

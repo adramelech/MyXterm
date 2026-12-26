@@ -49,6 +49,11 @@ fn sheet_child(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("enter");
     cx.run_until_parked();
     assert_eq!(kept()[0].text, "Customer-79");
+    assert!(!kept()[0].tell, "only when asked");
+    click("own-rule-edit-0", cx);
+    click("own-rule-tell", cx);
+    click("own-rule-add", cx);
+    assert!(kept().len() == 1 && kept()[0].tell);
     click("own-rule-remove-0", cx);
     assert!(kept().is_empty() && spans("customer-7").is_empty());
 
@@ -62,6 +67,7 @@ fn a_rule_that_does_not_work_is_kept_and_does_nothing() {
         text: text.into(),
         colour: colour.into(),
         pattern,
+        tell: false,
     };
     let rules = [
         rule("(", "error", true),

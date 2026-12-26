@@ -15,6 +15,8 @@ use gpui::{
 };
 use myxterm_help::{Block, Line, Link, Page, plain};
 use myxterm_l10n::tr;
+use std::cell::Cell;
+use std::rc::Rc;
 
 #[path = "data_page.rs"]
 mod data_page;
@@ -23,6 +25,8 @@ mod data_page;
 const LICENCE_WIDTH: usize = 76;
 const LICENCE_ROW: f32 = 18.0;
 const LIST_WIDTH: f32 = 220.0;
+/// A narrower tab (a small window, a large interface size) shows the list or the page, not both.
+const BOTH_FIT: f32 = 620.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Shown {
@@ -53,6 +57,10 @@ pub(crate) struct HelpView {
     /// The places of "Where is my data?", read when it is shown.
     data: Vec<data_page::Item>,
     focus: FocusHandle,
+    /// See [`BOTH_FIT`]; measured when the tab is laid out.
+    narrow: Rc<Cell<bool>>,
+    /// In a narrow tab: the list is shown.
+    listing: bool,
     pub(crate) scroll: PageScroll,
     list_scroll: PageScroll,
     lines_scroll: UniformListScrollHandle,
@@ -97,6 +105,8 @@ impl HelpView {
             copied: None,
             data: Vec::new(),
             focus: cx.focus_handle(),
+            narrow: Rc::default(),
+            listing: false,
             scroll: PageScroll::new(),
             list_scroll: PageScroll::new(),
             lines_scroll: UniformListScrollHandle::new(),
@@ -158,6 +168,8 @@ impl HelpView {
                 self.show(h.page, h.block, cx);
             }
         }
+        // In a narrow tab the hits are what the user looks for; Enter opens the first.
+        self.listing = !query.trim().is_empty();
         cx.notify();
     }
 
@@ -211,7 +223,10 @@ impl HelpView {
         };
         match ev.keystroke.key.as_str() {
             "enter" if finding && self.shown == Shown::Licences => self.next_line(cx),
-            "enter" if finding => window.focus(&self.focus, cx),
+            "enter" if finding => {
+                self.listing = false;
+                window.focus(&self.focus, cx);
+            }
             "down" if finding => self.step(1, cx),
             "up" if finding => self.step(-1, cx),
             "pagedown" => by(-screen),
@@ -439,7 +454,14 @@ impl HelpView {
             }))
             .when(on, |d| d.bg(c(color::SELECTED)))
             .hover(|s| s.bg(c(color::HOVER)))
-            .on_click(cx.listener(move |v, _, _, cx| go(v, cx)))
+            .on_click(cx.listener(move |v, _, window, cx| {
+                go(v, cx);
+                if v.narrow.get() {
+                    // The row that was pressed goes with the list.
+                    v.listing = false;
+                    window.focus(&v.focus, cx);
+                }
+            }))
             .child(name)
             .into_any_element()
     }
@@ -475,15 +497,19 @@ impl HelpView {
             |v, cx| v.show_licences(cx),
             cx,
         );
+        let narrow = self.narrow.get();
         div()
-            .w(px(LIST_WIDTH))
-            .flex_none()
-            .h_full()
+            .when(!narrow, |d| {
+                d.w(px(LIST_WIDTH))
+                    .flex_none()
+                    .h_full()
+                    .border_r_1()
+                    .border_color(c(color::SEPARATOR))
+                    .child(div().p_2().flex_none().child(self.query.clone()))
+            })
+            .when(narrow, |d| d.flex_1().min_h_0())
             .flex()
             .flex_col()
-            .border_r_1()
-            .border_color(c(color::SEPARATOR))
-            .child(div().p_2().flex_none().child(self.query.clone()))
             .child(
                 self.list_scroll.wrap_in(
                     div().flex_1().min_h_0(),
@@ -505,6 +531,56 @@ impl HelpView {
                     .child(data)
                     .child(licences),
             )
+            .into_any_element()
+    }
+
+    /// Notes whether the list and a page fit beside each other; the next frame follows.
+    fn measure(&self) -> impl IntoElement + use<> {
+        let narrow = self.narrow.clone();
+        gpui::canvas(
+            move |b, window, _| {
+                let now = f32::from(b.size.width) < BOTH_FIT;
+                if narrow.replace(now) != now {
+                    window.on_next_frame(|window, _| window.refresh());
+                }
+            },
+            |_, _, _, _| {},
+        )
+        .absolute()
+        .inset_0()
+    }
+
+    /// A narrow tab: the search, and what brings the list back.
+    fn narrow_top(&self, cx: &mut Context<Self>) -> AnyElement {
+        let label = tr!("All help pages");
+        div()
+            .flex_none()
+            .flex()
+            .items_center()
+            .gap_2()
+            .p_2()
+            .border_b_1()
+            .border_color(c(color::SEPARATOR))
+            .child(
+                focusable_flat(div().id("help-list"))
+                    .debug_selector(|| "help-list".into())
+                    .role(Role::Button)
+                    .aria_label(label)
+                    .aria_expanded(self.listing)
+                    .flex_none()
+                    .p_1()
+                    .rounded(px(size::R_SM))
+                    .cursor_pointer()
+                    .when(self.listing, |d| d.bg(c(color::SELECTED)))
+                    .hover(|s| s.bg(c(color::HOVER)))
+                    .tooltip(crate::files_panel::tip(label, &[]))
+                    .child(icon("list", 16.0, color::TEXT_SECONDARY))
+                    .on_click(cx.listener(|v, _, _, cx| {
+                        v.listing = !v.listing;
+                        cx.notify();
+                    })),
+            )
+            .child(div().flex_1().min_w_0().child(self.query.clone()))
             .into_any_element()
     }
 
@@ -553,6 +629,7 @@ impl Render for HelpView {
                 self.scroll.wrap(text_page(rows))
             }
         };
+        let narrow = self.narrow.get();
         let english = myxterm_l10n::current() != myxterm_l10n::Lang::En;
         div()
             .id("help")
@@ -560,39 +637,45 @@ impl Render for HelpView {
             .on_action(cx.listener(Self::find))
             .on_key_down(cx.listener(Self::on_key))
             .size_full()
+            .relative()
             .flex()
             .bg(c(color::TERMINAL))
             .text_size(px(size::UI_TEXT))
             .text_color(c(color::TEXT))
-            .child(self.page_list(cx))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .flex()
-                    .flex_col()
-                    .when(english && matches!(self.shown, Shown::Page(_)), |d| {
-                        d.child(
+            .child(self.measure())
+            .when(narrow, |d| d.flex_col().child(self.narrow_top(cx)))
+            .when(!narrow || self.listing, |d| d.child(self.page_list(cx)))
+            .when(!narrow || !self.listing, |d| {
+                d.child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .min_h_0()
+                        .when(!narrow, |d| d.h_full())
+                        .flex()
+                        .flex_col()
+                        .when(english && matches!(self.shown, Shown::Page(_)), |d| {
+                            d.child(
+                                div()
+                                    .px_6()
+                                    .pt_2()
+                                    .flex_none()
+                                    .text_size(px(size::UI_SECONDARY))
+                                    .text_color(c(color::TEXT_TERTIARY))
+                                    .child(tr!("The help pages are in English for now.")),
+                            )
+                        })
+                        .child(
                             div()
-                                .px_6()
-                                .pt_2()
-                                .flex_none()
-                                .text_size(px(size::UI_SECONDARY))
-                                .text_color(c(color::TEXT_TERTIARY))
-                                .child(tr!("The help pages are in English for now.")),
-                        )
-                    })
-                    .child(
-                        div()
-                            .id("help-body")
-                            .track_focus(&self.focus)
-                            .focus_visible(|s| s.shadow(theme::focus_ring_inside()))
-                            .flex_1()
-                            .min_h_0()
-                            .child(body),
-                    ),
-            )
+                                .id("help-body")
+                                .track_focus(&self.focus)
+                                .focus_visible(|s| s.shadow(theme::focus_ring_inside()))
+                                .flex_1()
+                                .min_h_0()
+                                .child(body),
+                        ),
+                )
+            })
     }
 }
 
@@ -650,6 +733,39 @@ mod tests {
             assert_eq!(v.line, Some(0));
             v.next_line(cx);
             assert!(v.line.expect("another") > 0);
+        });
+    }
+    /// A small window or a large interface size: one of the two at a time, and the page has the whole width.
+    #[gpui::test]
+    fn a_narrow_tab_shows_the_list_or_the_page(cx: &mut TestAppContext) {
+        let (v, cx) = cx.add_window_view(|_, cx| HelpView::new(cx));
+        let width = |v: &Entity<HelpView>, cx: &mut gpui::VisualTestContext| {
+            v.read_with(cx, |v, _| f32::from(v.scroll.handle.bounds().size.width))
+        };
+        cx.simulate_resize(gpui::size(px(1000.0), px(600.0)));
+        cx.run_until_parked();
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+        assert_eq!(width(&v, cx), 1000.0 - LIST_WIDTH);
+        assert!(cx.debug_bounds("help-list").is_none());
+
+        cx.simulate_resize(gpui::size(px(400.0), px(300.0)));
+        for _ in 0..3 {
+            cx.update(|window, _| window.refresh());
+            cx.run_until_parked();
+        }
+        assert!(v.read_with(cx, |v, _| v.narrow.get()));
+        assert_eq!(width(&v, cx), 400.0);
+        let at = cx.debug_bounds("help-list").expect("the list button");
+        cx.simulate_click(at.center(), gpui::Modifiers::default());
+        cx.run_until_parked();
+        assert!(v.read_with(cx, |v, _| v.listing));
+        // Enter in the search opens the page and gives it the keyboard.
+        v.update_in(cx, |v, window, cx| window.focus(&v.focus_handle(cx), cx));
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        v.update_in(cx, |v, window, _| {
+            assert!(!v.listing && v.focus.is_focused(window));
         });
     }
 }

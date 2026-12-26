@@ -753,7 +753,7 @@ impl FileList {
         width: f32,
         cx: &mut Context<V>,
     ) -> AnyElement {
-        uniform_list(
+        let list = uniform_list(
             id,
             self.row_count(),
             cx.processor(
@@ -769,8 +769,9 @@ impl FileList {
             ),
         )
         .track_scroll(&self.scroll)
-        .size_full()
-        .into_any_element()
+        .size_full();
+        crate::page_scroll::tracked_rows(id, div().size_full(), &self.scroll, list)
+            .into_any_element()
     }
 
     /// An empty folder's state message, under the `..` row when there is a parent (so `..`, Enter and double-click go
