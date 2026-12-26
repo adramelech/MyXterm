@@ -34,6 +34,7 @@ pub mod target;
 pub mod url;
 pub mod verify;
 pub mod version;
+pub mod xserver;
 
 #[cfg(feature = "checker")]
 pub mod check;

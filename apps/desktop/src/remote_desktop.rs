@@ -18,6 +18,7 @@
 
 use myxterm_l10n::tr;
 use myxterm_sessions::{Entry, Kind, RDP_PORT, VNC_PORT};
+use myxterm_spawn_lock::SpawnAlone as _;
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1345,14 +1346,17 @@ fn run(
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::piped());
     if l.hands_off {
-        let out = cmd.output().map_err(|e| {
-            remove_now(&file);
-            LaunchError::Failed(tr!(
-                "couldn't run {program}: {e}",
-                program = l.program.display(),
-                e = e
-            ))
-        })?;
+        let run = cmd.spawn_alone();
+        let out = run
+            .and_then(std::process::Child::wait_with_output)
+            .map_err(|e| {
+                remove_now(&file);
+                LaunchError::Failed(tr!(
+                    "couldn't run {program}: {e}",
+                    program = l.program.display(),
+                    e = e
+                ))
+            })?;
         if !out.status.success() {
             remove_now(&file);
             return Err(open_failure(&String::from_utf8_lossy(&out.stderr), t));
@@ -1360,7 +1364,7 @@ fn run(
         delete_later(file);
         return Ok(l.client);
     }
-    let child = cmd.spawn().map_err(|e| {
+    let child = cmd.spawn_alone().map_err(|e| {
         remove_now(&file);
         LaunchError::Failed(tr!(
             "couldn't start {client}: {e}",

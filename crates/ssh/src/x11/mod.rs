@@ -10,6 +10,9 @@
 //!   X server stalls the X client; 4 MiB memory backstop)
 //! ```
 //!
+//! With MyXterm's own X server ([`X11Forwarding::own`]) the task hands the whole channel to it instead: it checks the
+//! fake cookie itself, and there is no local display, no listener, no xauth and no real cookie on this side.
+//!
 //! - **Default deny**: every server-initiated channel is refused on every hop, except `x11` on the target while a
 //!   grant is live (X11_R1 M2).
 //! - **Lifetime**: the grant belongs to the shell that asked for it. It ends (its X connections are cut) when that
@@ -29,7 +32,9 @@ pub use detect::{ServerKind, X11Status, X11Why};
 pub use display::{Os, XDisplay, XTarget};
 use russh::Channel;
 use russh::client::Msg;
+use std::future::Future;
 use std::path::PathBuf;
+use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -60,12 +65,28 @@ impl X11Mode {
 /// Called (from the runtime) with a one-line note for the pane: expiry, channel cap reached.
 pub type X11Notify = Arc<dyn Fn(String) + Send + Sync>;
 
+/// MyXterm's own X server for one connection. It starts nothing before the first channel showed the right cookie.
+pub trait OwnXServer: Send + Sync {
+    /// Serves one x11 channel to its end. It checks that the remote program shows `cookie` (the fake one of this grant)
+    /// within its own time limit, and calls `checked` once it did.
+    fn serve(
+        &self,
+        channel: Box<dyn Duplex>,
+        cookie: Zeroizing<[u8; 16]>,
+        checked: Box<dyn Fn() + Send + Sync>,
+    ) -> Pin<Box<dyn Future<Output = ()> + Send>>;
+    /// The grant ended: the server ends now and never starts again.
+    fn end(&self);
+}
+
 /// What [`crate::Connection::open_shell_x11`] forwards to.
 #[derive(Clone)]
 pub struct X11Forwarding {
     pub mode: X11Mode,
     /// The local display (usually from [`detect::detect`]).
     pub display: XDisplay,
+    /// MyXterm's own X server instead of `display`, which is then never connected to.
+    pub own: Option<Arc<dyn OwnXServer>>,
     /// Xauthority file for the trusted cookie; `None` = `$XAUTHORITY` or `~/.Xauthority`.
     pub xauthority: Option<PathBuf>,
     /// The `xauth` program for untrusted cookies; `None` = searched ([`xauth::find_xauth`]).
@@ -117,6 +138,7 @@ impl X11Forwarding {
         X11Forwarding {
             mode,
             display,
+            own: None,
             xauthority: None,
             xauth_program: None,
             untrusted_lifetime: UNTRUSTED_LIFETIME,
@@ -129,7 +151,27 @@ impl X11Forwarding {
             close_in_handler: false,
         }
     }
+
+    /// To MyXterm's own X server.
+    pub fn to_own(mode: X11Mode, server: Arc<dyn OwnXServer>) -> X11Forwarding {
+        // Only `screen` (0) and the text are ever used of it.
+        let display = XDisplay {
+            raw: OWN_DISPLAY.into(),
+            target: XTarget::Tcp {
+                host: String::new(),
+                port: 0,
+            },
+            number: 0,
+            screen: 0,
+        };
+        X11Forwarding {
+            own: Some(server),
+            ..X11Forwarding::new(mode, display)
+        }
+    }
 }
+
+const OWN_DISPLAY: &str = "MyXterm's own X server (experimental)";
 
 /// How X11 forwarding went for a shell.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -144,6 +186,8 @@ pub enum X11Outcome {
         lifetime: Option<Duration>,
         /// The X server is on another machine: X traffic and cookie cross the network unencrypted.
         remote_display: bool,
+        /// To MyXterm's own X server ([`X11Forwarding::own`]).
+        own: bool,
     },
     Unavailable(String),
 }
@@ -158,8 +202,15 @@ impl X11Outcome {
                 cookie,
                 lifetime,
                 remote_display,
+                own,
             } => {
-                let mut s = format!("X11 forwarding on ({}) to {display}", mode.name());
+                let mut s = match (own, mode) {
+                    (false, _) => format!("X11 forwarding on ({}) to {display}", mode.name()),
+                    (true, X11Mode::Untrusted) => {
+                        format!("X11 forwarding on (Limited) to {display}")
+                    }
+                    (true, X11Mode::Trusted) => format!("X11 forwarding on (Full) to {display}"),
+                };
                 if let Some(l) = lifetime {
                     s.push_str(&format!(
                         "; new X windows can open for {} min (reconnect to renew)",
@@ -197,7 +248,8 @@ pub(crate) struct Prepared {
     pub real: Option<Zeroizing<Vec<u8>>>,
 }
 
-pub(crate) fn random_cookie() -> Result<Zeroizing<[u8; 16]>, String> {
+/// 16 fresh random bytes.
+pub fn random_cookie() -> Result<Zeroizing<[u8; 16]>, String> {
     let mut c = Zeroizing::new([0u8; 16]);
     getrandom::fill(&mut c[..]).map_err(|e| format!("no randomness for the X11 cookie: {e}"))?;
     Ok(c)
@@ -217,6 +269,9 @@ fn hostname() -> Option<String> {
 /// Gets the real cookie for `fwd` (untrusted: generated by xauth; trusted: from the Xauthority file) and a fresh fake.
 pub(crate) async fn prepare(fwd: &X11Forwarding) -> Result<Prepared, String> {
     let fake = random_cookie()?;
+    if fwd.own.is_some() {
+        return Ok(Prepared { fake, real: None });
+    }
     let real = match fwd.mode {
         X11Mode::Untrusted => {
             let program = match &fwd.xauth_program {
@@ -279,11 +334,17 @@ pub(crate) struct InboundGate {
     remote: Mutex<Vec<Arc<crate::forward::RemoteGrant>>>,
 }
 
+/// Where a grant's channels go. One or the other: there is no way from our own server to a display.
+enum To {
+    Display(XTarget),
+    Own(Arc<dyn OwnXServer>),
+}
+
 pub(crate) struct X11Grant {
     id: u64,
     fake: Zeroizing<[u8; 16]>,
     real: Option<Zeroizing<Vec<u8>>>,
-    target: XTarget,
+    to: To,
     deadline: Option<Instant>,
     max: usize,
     tasks: Mutex<JoinSet<()>>,
@@ -330,7 +391,10 @@ impl InboundGate {
             id,
             fake: p.fake,
             real: p.real,
-            target: fwd.display.target.clone(),
+            to: match &fwd.own {
+                Some(s) => To::Own(s.clone()),
+                None => To::Display(fwd.display.target.clone()),
+            },
             deadline: (fwd.mode == X11Mode::Untrusted)
                 .then(|| Instant::now() + fwd.untrusted_lifetime),
             max: fwd.max_channels.max(1),
@@ -500,6 +564,9 @@ impl X11Grant {
             t.abort_all();
             while t.try_join_next().is_some() {}
         }
+        if let To::Own(s) = &self.to {
+            s.end();
+        }
     }
 
     /// Starts serving an accepted channel. Called right after `accept()`; never waits.
@@ -541,6 +608,13 @@ impl X11Grant {
     }
 
     async fn serve(self: Arc<Self>, mut chan: ChannelStream, authed: Arc<AtomicBool>) {
+        let target = match &self.to {
+            To::Display(t) => t,
+            To::Own(s) => {
+                let checked = Box::new(move || authed.store(true, Ordering::Release));
+                return s.serve(Box::new(chan), self.fake.clone(), checked).await;
+            }
+        };
         let checked = tokio::time::timeout(SETUP_TIMEOUT, async {
             let mut h = [0u8; setup::HEADER];
             chan.read_exact(&mut h).await.map_err(|_| "closed")?;
@@ -555,12 +629,11 @@ impl X11Grant {
             return; // wrong cookie, malformed, or too slow: the channel closes, the X server never saw it
         };
         authed.store(true, Ordering::Release);
-        let mut local =
-            match tokio::time::timeout(CONNECT_TIMEOUT, connect_local(&self.target)).await {
-                Ok(Ok(l)) => l,
-                Ok(Err(e)) => return self.local_failed(&e.to_string()),
-                Err(_) => return self.local_failed("no answer within 5 s"),
-            };
+        let mut local = match tokio::time::timeout(CONNECT_TIMEOUT, connect_local(target)).await {
+            Ok(Ok(l)) => l,
+            Ok(Err(e)) => return self.local_failed(&e.to_string()),
+            Err(_) => return self.local_failed("no answer within 5 s"),
+        };
         let packet = setup::rewrite(hdr, self.real.as_deref().map(|v| &v[..]));
         if let Err(e) = local.write_all(&packet).await {
             return self.local_failed(&e.to_string());
@@ -570,7 +643,8 @@ impl X11Grant {
     }
 }
 
-trait Duplex: AsyncRead + AsyncWrite + Unpin + Send {}
+/// Both directions of a channel or socket.
+pub trait Duplex: AsyncRead + AsyncWrite + Unpin + Send {}
 impl<T: AsyncRead + AsyncWrite + Unpin + Send> Duplex for T {}
 
 /// Connects to the local X server. Unix sockets must belong to this user or root (X11_R1 S3): `/tmp/.X11-unix` and
@@ -694,6 +768,7 @@ mod tests {
             cookie: true,
             lifetime: Some(UNTRUSTED_LIFETIME),
             remote_display: false,
+            own: false,
         };
         assert_eq!(
             a.line(),

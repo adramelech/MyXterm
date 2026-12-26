@@ -36,6 +36,7 @@ fn full() -> Entry {
             compression: true,
             x11: true,
             x11_trusted: true,
+            x11_own: Some(OwnXServer::Full),
             agent_forwarding: true,
             keepalive_secs: Some(9),
             remote_command: s("MARK start"),

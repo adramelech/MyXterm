@@ -7,6 +7,7 @@
 //!   `ForwardX11Trusted no`. The program is found by absolute path (X11_R1 S1); no cookie is ever on a command line.
 
 use super::display::{XDisplay, XTarget};
+use myxterm_spawn_lock::SpawnAlone as _;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use zeroize::Zeroizing;
@@ -270,7 +271,7 @@ pub async fn generate_untrusted(
         .stderr(std::process::Stdio::piped())
         .kill_on_drop(true);
     let child = cmd
-        .spawn()
+        .spawn_alone()
         .map_err(|e| format!("can't run {}: {e}", xauth.display()))?;
     let out = tokio::time::timeout(timeout, child.wait_with_output())
         .await

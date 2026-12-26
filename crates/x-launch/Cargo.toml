@@ -1,0 +1,54 @@
+[package]
+name = "myxterm-x-launch"
+version = "0.1.0"
+publish = false
+description = "MyXterm: starts its X server on Windows in a strict app container and hands sockets into it; its only unsafe is these Windows calls"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+# The lab's test tool (examples/xlab.rs): a stand-in desktop for ssh sessions. Never in the app.
+lab = ["windows-sys/Win32_Graphics_Gdi", "windows-sys/Win32_System_StationsAndDesktops"]
+
+[[example]]
+name = "xlab"
+required-features = ["lab"]
+
+[dependencies]
+myxterm-x-server = { path = "../x-server" }
+tokio = { version = "1.47", features = ["sync"] }
+
+# The reviewed unsafe surface is src/win.rs. The windows-sys version already in the graph.
+[target.'cfg(windows)'.dependencies]
+myxterm-spawn-lock = { path = "../spawn-lock" }
+getrandom = "0.4"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Networking_WinSock",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Security_Isolation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_JobObjects",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_System_WindowsProgramming",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+zeroize = "1.7"
+tokio = { version = "1.47", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+getrandom = "0.4"
+
+# The tests of src/win.rs: the stand-in desktop, and memory that the cage must refuse.
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Graphics_Gdi",
+    "Win32_System_Memory",
+    "Win32_System_StationsAndDesktops",
+] }

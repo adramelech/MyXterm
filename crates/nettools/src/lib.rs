@@ -29,6 +29,7 @@ pub use port::{PortResult, PortState};
 pub use sockets::Socket;
 pub use trace::Hop;
 
+use myxterm_spawn_lock::SpawnAlone as _;
 use std::future::Future;
 use std::net::{IpAddr, SocketAddr, SocketAddrV4};
 use std::sync::Arc;
@@ -308,7 +309,7 @@ async fn run_process_up_to(
         // CREATE_NO_WINDOW: no console window flashes up from a GUI app.
         cmd.creation_flags(0x0800_0000);
     }
-    let mut child = cmd.spawn().map_err(|e| {
+    let mut child = cmd.spawn_alone().map_err(|e| {
         Outcome::Failed(if e.kind() == std::io::ErrorKind::NotFound {
             format!("{} isn't installed on this computer.", inv.program)
         } else {

@@ -1847,12 +1847,17 @@ version = "0.1.0"
 name = "myxterm-remote-display"
 version = "0.1.0"
 dependencies = [
+ "myxterm-spawn-lock",
  "win32job",
  "zeroize",
 ]
 
 [[package]]
 name = "myxterm-send-room"
+version = "0.1.0"
+
+[[package]]
+name = "myxterm-spawn-lock"
 version = "0.1.0"
 
 [[package]]

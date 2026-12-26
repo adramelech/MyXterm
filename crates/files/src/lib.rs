@@ -40,6 +40,7 @@ pub use edit::{EditAnswer, EditBaseline, EditQuestionKind, MAX_EDIT_BYTES};
 use edit::{EditApprovals, EditShown};
 pub use kept::Kept;
 use kept::{Part, Rest, Stranded, Taken};
+use myxterm_spawn_lock::SpawnAlone as _;
 pub use preview::{MAX_PREVIEW_BYTES, Preview, Want};
 pub use remote::{Caps, HashCap, NoclobberCommit, NotShown};
 use remote::{
@@ -2221,8 +2222,10 @@ async fn control_socket(remote: &Remote) -> Option<PathBuf> {
     }
     let mut c = ssh(remote, &["-G"]);
     c.stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null());
-    let out = tokio::time::timeout(Duration::from_secs(5), c.output())
+    let child = c.spawn_alone().ok()?;
+    let out = tokio::time::timeout(Duration::from_secs(5), child.wait_with_output())
         .await
         .ok()?
         .ok()?;
@@ -2247,7 +2250,10 @@ async fn master_ready(remote: &Remote, socket: Option<&Path>) -> bool {
     c.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
-    matches!(c.status().await, Ok(s) if s.success())
+    match c.spawn_alone() {
+        Ok(mut child) => matches!(child.wait().await, Ok(s) if s.success()),
+        Err(_) => false,
+    }
 }
 
 /// What carries the SFTP session, and how its end shows.
@@ -2442,7 +2448,7 @@ impl ChildIo {
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::null())
             .kill_on_drop(true)
-            .spawn()
+            .spawn_alone()
             .map_err(|e| e.to_string())?;
         ChildIo::from_child(child)
     }
@@ -2645,7 +2651,7 @@ async fn open_transport(
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null())
-        .spawn()
+        .spawn_alone()
     {
         Ok(c) => c,
         Err(e) => {
@@ -3436,7 +3442,7 @@ async fn run_helper(
     cmd.stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null());
-    let mut child = cmd.spawn().map_err(|e| e.to_string())?;
+    let mut child = cmd.spawn_alone().map_err(|e| e.to_string())?;
     if let Some(mut input) = child.stdin.take() {
         let _ = input.write_all(stdin).await;
         // Dropped here: EOF.

@@ -7,6 +7,7 @@
 
 use crate::args::{ArgOptions, build, command_line};
 use crate::{Bind, Kind, SshVia, Tunnel, ValidationError, host_port, parse_bind_host};
+use myxterm_spawn_lock::SpawnAlone as _;
 use std::collections::{HashMap, VecDeque};
 use std::io::{BufRead, BufReader, Read};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
@@ -535,7 +536,7 @@ fn clear_control_socket(ssh: &Path, cp: &Path, destination: &str) {
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-        if let Ok(child) = cmd.spawn() {
+        if let Ok(child) = cmd.spawn_alone() {
             let mut g = ChildGuard(Some(child));
             g.wait_for_exit(Duration::from_secs(3));
         }
@@ -786,7 +787,7 @@ fn spawn_ssh(ctx: &Ctx) -> std::io::Result<Child> {
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         cmd.creation_flags(CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW);
     }
-    cmd.spawn()
+    cmd.spawn_alone()
 }
 
 fn run_once(ctx: &Ctx, rx: &Receiver<Msg>, generation: u64) -> Outcome {

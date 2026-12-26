@@ -13,6 +13,7 @@
 //!   "notes_url": "https://github.com/adramelech/MyXterm/releases/tag/v1.3.0",
 //!   "security": { "severity": "high", "advisories": ["GHSA-xxxx: agent forwarding"] },
 //!   "min_safe_version": "1.2.0",              // advisory only: never blocks or degrades anything
+//!   "x_server": { "stop_up_to": 3 },          // only when needed: these builds of our X server must not start
 //!   "targets": {
 //!     "macos-arm64-app": { "url": "https://github.com/…/myxterm-macos-arm64-v1.3.0.zip", "sha256": "…", "size": 1234 }
 //!   },
@@ -85,6 +86,11 @@ struct RawSecurity {
 }
 
 #[derive(Deserialize)]
+struct RawXServer {
+    stop_up_to: u32,
+}
+
+#[derive(Deserialize)]
 struct RawTarget {
     url: String,
     sha256: String,
@@ -113,6 +119,8 @@ struct Raw {
     security: Option<RawSecurity>,
     #[serde(default)]
     min_safe_version: Option<String>,
+    #[serde(default)]
+    x_server: Option<RawXServer>,
     targets: BTreeMap<String, RawTarget>,
     #[serde(default)]
     provenance: Option<String>,
@@ -148,6 +156,8 @@ pub struct Release {
     pub advisories: Vec<String>,
     /// Advisory only: the app never blocks, disables or degrades anything because of it.
     pub min_safe_version: Option<Version>,
+    /// MyXterm's own X server up to this build must not start any more ([`crate::xserver`]).
+    pub x_server_stop: Option<u32>,
     pub targets: BTreeMap<String, Target>,
     pub provenance: Option<HttpsUrl>,
 }
@@ -302,6 +312,7 @@ pub fn parse(bytes: &[u8]) -> Result<Release, MetaError> {
         severity,
         advisories,
         min_safe_version,
+        x_server_stop: raw.x_server.map(|x| x.stop_up_to),
         targets,
         provenance,
     })

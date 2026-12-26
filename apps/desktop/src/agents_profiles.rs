@@ -54,6 +54,7 @@ pub(crate) fn live_profile(
         env: _,
         command: _,
         x11: _,
+        x11_own: _,
         // Forwards belong to the human's tab that owns them, never to an agent connection.
         forwards: _,
         // Whether a person is there to answer sign-in questions: how the broker asks, not where or how strongly the

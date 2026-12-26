@@ -78,6 +78,8 @@ struct PaneLog {
     /// One line per card: "<kind> hop<index> attempt<n> | <note>".
     cards: Arc<Mutex<Vec<String>>>,
     notes: Arc<Mutex<Vec<String>>>,
+    /// The notes' buttons.
+    actions: Arc<Mutex<Vec<myxterm_sshterm::NoteAction>>>,
     failures: Arc<Mutex<Vec<Failure>>>,
     connected: Arc<Mutex<usize>>,
     /// The rows of the latest `Request::Forwards`.
@@ -132,6 +134,9 @@ fn card_line(card: &Card) -> String {
         Ask::SystemPassword { hop } => format!("system-password {}@{}", hop.user, hop.host),
         Ask::ConfirmProxyRelease { proxy, user, .. } => format!("confirm-proxy {user}@{proxy}"),
         Ask::Sudo { hop, .. } => format!("sudo {}@{}", hop.user, hop.host),
+        Ask::StartXServer { hop, full } => {
+            format!("x-server {}@{} full:{full}", hop.user, hop.host)
+        }
     };
     let remember = match &card.remember {
         RememberOffer::None => String::new(),
@@ -159,7 +164,10 @@ fn pane(
                     card.answer(reply);
                 }
                 Request::Timeline(t) => l.timelines.lock().unwrap().push(t),
-                Request::Note(n) => l.notes.lock().unwrap().push(n.text),
+                Request::Note(n) => {
+                    l.actions.lock().unwrap().extend(n.action);
+                    l.notes.lock().unwrap().push(n.text)
+                }
                 Request::Failed(f) => l.failures.lock().unwrap().push(f),
                 Request::Connected(_) => *l.connected.lock().unwrap() += 1,
                 Request::Forwards(f) => {
@@ -3850,4 +3858,280 @@ fn a_refused_sign_in_is_in_the_panes_record_without_the_password() {
         (StepKind::SignIn, &Reason::SignInRefused)
     );
     assert!(!a.report(true).contains(CANARY) && !log.everything().contains(CANARY));
+}
+
+/// Stands in for the platform layer: records what it was asked to start and starts nothing.
+#[derive(Default)]
+struct NoStart {
+    ready: Option<String>,
+    started: Mutex<Vec<(myxterm_x_server::Mode, String)>>,
+}
+
+impl myxterm_x_server::Launcher for NoStart {
+    fn ready(&self) -> Result<(), String> {
+        self.ready.clone().map_or(Ok(()), Err)
+    }
+    fn launch(&self, l: &myxterm_x_server::Launch) -> Result<myxterm_x_server::Launched, String> {
+        self.started
+            .lock()
+            .unwrap()
+            .push((l.mode, l.mark.as_str().to_string()));
+        Err("no start in this test".into())
+    }
+}
+
+/// SSH-018: with MyXterm's own X server chosen, a remote window starts it once, in its mode and with the host's mark;
+/// a PROD tab asks first and a no starts nothing; no other X server is looked for or used instead.
+#[test]
+fn a_remote_window_starts_our_own_x_server_and_prod_asks_first() {
+    use myxterm_ssh::X11Mode;
+    use myxterm_x_server::Mode;
+    let key = ed25519(35);
+    struct Case {
+        mode: X11Mode,
+        prod: bool,
+        yes: bool,
+        starts: Option<(Mode, &'static str)>,
+        card: Option<&'static str>,
+        says: &'static str,
+    }
+    let cases = [
+        Case {
+            mode: X11Mode::Untrusted,
+            prod: false,
+            yes: false,
+            starts: Some((Mode::Limited, "127.0.0.1 [X11] | ")),
+            card: None,
+            says: "no start in this test",
+        },
+        Case {
+            mode: X11Mode::Trusted,
+            prod: true,
+            yes: true,
+            starts: Some((Mode::Full, "PROD 127.0.0.1 [X11] | ")),
+            card: Some("x-server alice@127.0.0.1 full:true"),
+            says: "no start in this test",
+        },
+        Case {
+            mode: X11Mode::Untrusted,
+            prod: true,
+            yes: false,
+            starts: None,
+            card: Some("x-server alice@127.0.0.1 full:false"),
+            says: "wasn't started",
+        },
+    ];
+    for c in cases {
+        let server = TestServer::start(
+            1,
+            ServerOpts {
+                methods: vec![MethodKind::PublicKey],
+                accepted_key: Some(key.public_key().clone()),
+                ..Default::default()
+            },
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let mut t = target(&server, "alice", known_hosts(dir.path(), &server));
+        t.hop.identity_files = vec![support::write_key(dir.path(), "id", &key)];
+        t.x11 = Some(c.mode);
+        let launcher = Arc::new(NoStart::default());
+        t.x11_own = Some(myxterm_sshterm::own_x::OwnX {
+            prod: c.prod,
+            launcher: launcher.clone(),
+        });
+        let (broker, rx) = UiBroker::new(&t, None, None);
+        let yes = c.yes;
+        let log = pane(rx, move |_| Reply::Confirm(yes));
+        let spec = myxterm_sshterm::stream_spec(&t, broker, (100, 30));
+        let _s = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+        wait_for("connected", || *log.connected.lock().unwrap() == 1);
+        wait_for("the note", || {
+            log.notes()
+                .iter()
+                .any(|n| n.contains("MyXterm's own X server"))
+        });
+        assert!(launcher.started.lock().unwrap().is_empty(), "lazily");
+
+        let ev = server.events();
+        let req = ev.iter().find(|e| e.starts_with("x11-req:")).unwrap();
+        let hex = req.split(':').nth(3).unwrap();
+        let cookie: Vec<u8> = (0..16)
+            .map(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap())
+            .collect();
+        let handle = server.handles.lock().unwrap().last().cloned().unwrap();
+        // The second window finds the connection's X server over: nothing more is started, asked or said.
+        for _ in 0..2 {
+            myxterm_sshterm::runtime().unwrap().block_on(async {
+                use tokio::io::{AsyncReadExt, AsyncWriteExt};
+                let ch = handle.channel_open_x11("127.0.0.1", 40000).await.unwrap();
+                let mut st = ch.into_stream();
+                let hello = myxterm_ssh::x11::setup::client_packet(
+                    b'l',
+                    myxterm_ssh::x11::setup::NAME,
+                    &cookie,
+                );
+                st.write_all(&hello).await.unwrap();
+                let mut rest = Vec::new();
+                tokio::time::timeout(Duration::from_secs(10), st.read_to_end(&mut rest))
+                    .await
+                    .expect("the channel is closed")
+                    .unwrap();
+            });
+        }
+        let said = |what: &str| log.notes().iter().filter(|n| n.contains(what)).count();
+        wait_for(c.says, || said(c.says) == 1);
+        let started: Vec<_> = launcher.started.lock().unwrap().clone();
+        let expected: Vec<_> = c.starts.iter().map(|(m, h)| (*m, h.to_string())).collect();
+        assert_eq!(started, expected);
+        let cards: Vec<String> = log.cards();
+        assert_eq!(cards.len(), usize::from(c.card.is_some()), "{cards:?}");
+        if let Some(card) = c.card {
+            assert!(cards[0].starts_with(card), "{cards:?}");
+        }
+    }
+
+    // Not installed: said when connecting, the shell opens, the server isn't asked for X11.
+    let server = TestServer::start(
+        1,
+        ServerOpts {
+            methods: vec![MethodKind::Password],
+            password: Some(RIGHT.into()),
+            ..Default::default()
+        },
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let mut t = target(&server, "alice", known_hosts(dir.path(), &server));
+    t.x11 = Some(X11Mode::Untrusted);
+    t.x11_own = Some(myxterm_sshterm::own_x::OwnX {
+        prod: false,
+        launcher: Arc::new(NoStart {
+            ready: Some("it isn't installed".into()),
+            ..Default::default()
+        }),
+    });
+    let (_s, _, log) = open_tab(&t, None);
+    wait_for("the note", || {
+        log.notes().iter().any(|n| n == "it isn't installed")
+    });
+    assert_eq!(server.count("x11-req"), 0, "{:?}", server.events());
+}
+
+/// Gate R2, M3: a host that drops the connection must not get another go at the X server while nobody is there. After an
+/// automatic reconnect it isn't started and X11 isn't even asked for, PROD or not; the note offers a reconnect by hand,
+/// and that one has the X server again.
+#[test]
+fn an_automatic_reconnect_never_brings_our_own_x_server_back() {
+    let key = ed25519(36);
+    for (prod, unattended) in [(false, true), (true, true), (false, false)] {
+        let server = TestServer::start(
+            1,
+            ServerOpts {
+                methods: vec![MethodKind::PublicKey],
+                accepted_key: Some(key.public_key().clone()),
+                ..Default::default()
+            },
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let mut t = target(&server, "alice", known_hosts(dir.path(), &server));
+        t.hop.identity_files = vec![support::write_key(dir.path(), "id", &key)];
+        t.unattended = unattended;
+        t.x11 = Some(myxterm_ssh::X11Mode::Untrusted);
+        let launcher = Arc::new(NoStart::default());
+        t.x11_own = Some(myxterm_sshterm::own_x::OwnX {
+            prod,
+            launcher: launcher.clone(),
+        });
+        let (broker, rx) = UiBroker::new(&t, None, None);
+        let log = pane(rx, move |_| Reply::Confirm(true));
+        let spec = myxterm_sshterm::stream_spec(&t, broker, (100, 30));
+        let _s = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+        wait_for("connected", || *log.connected.lock().unwrap() == 1);
+        wait_for("the note", || {
+            log.notes().iter().any(|n| n.contains("X server"))
+        });
+        let offers = log.actions.lock().unwrap().clone();
+        let asked = server.count("x11-req");
+        if unattended {
+            assert_eq!((asked, launcher.started.lock().unwrap().len()), (0, 0));
+            assert!(
+                log.notes()
+                    .iter()
+                    .any(|n| n.contains("reconnected by itself"))
+            );
+            assert_eq!(offers, [myxterm_sshterm::NoteAction::Reconnect]);
+        } else {
+            assert_eq!((asked, offers.len()), (1, 0));
+        }
+        assert!(log.cards().is_empty(), "nobody is asked");
+    }
+}
+
+/// Gate R2, SHOULD 4: a tab that is marked PROD while it is open loses the X server that was started without its question,
+/// whether the mark comes before the X server is set up or later.
+#[test]
+fn a_tab_that_becomes_prod_loses_our_own_x_server() {
+    for early in [true, false] {
+        let server = TestServer::start(
+            1,
+            ServerOpts {
+                methods: vec![MethodKind::Password],
+                password: Some(RIGHT.into()),
+                ..Default::default()
+            },
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let mut t = target(&server, "alice", known_hosts(dir.path(), &server));
+        t.x11 = Some(myxterm_ssh::X11Mode::Untrusted);
+        let launcher = Arc::new(NoStart::default());
+        t.x11_own = Some(myxterm_sshterm::own_x::OwnX {
+            prod: false,
+            launcher: launcher.clone(),
+        });
+        let link = myxterm_sshterm::EngineLink::default();
+        if early {
+            link.became_prod();
+        }
+        let (broker, rx) = UiBroker::new(&t, None, None);
+        let log = pane(rx, type_password(RIGHT));
+        let spec = myxterm_sshterm::stream_spec_linked(&t, broker, (100, 30), link.clone());
+        let _s = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+        wait_for("the link", || link.is_up());
+        let said = || {
+            let n = log.notes();
+            n.iter().filter(|n| n.contains("is PROD now")).count()
+        };
+        if !early {
+            assert_eq!(said(), 0);
+            link.became_prod();
+        }
+        wait_for("the line", || said() == 1);
+
+        let ev = server.events();
+        let req = ev.iter().find(|e| e.starts_with("x11-req:")).unwrap();
+        let hex = req.split(':').nth(3).unwrap();
+        let cookie: Vec<u8> = (0..16)
+            .map(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap())
+            .collect();
+        let handle = server.handles.lock().unwrap().last().cloned().unwrap();
+        myxterm_sshterm::runtime().unwrap().block_on(async {
+            use tokio::io::{AsyncReadExt, AsyncWriteExt};
+            let Ok(ch) = handle.channel_open_x11("127.0.0.1", 40000).await else {
+                return;
+            };
+            let mut st = ch.into_stream();
+            let hello = myxterm_ssh::x11::setup::client_packet(
+                b'l',
+                myxterm_ssh::x11::setup::NAME,
+                &cookie,
+            );
+            st.write_all(&hello).await.unwrap();
+            let mut rest = Vec::new();
+            tokio::time::timeout(Duration::from_secs(10), st.read_to_end(&mut rest))
+                .await
+                .expect("the channel is closed")
+                .unwrap();
+        });
+        assert!(launcher.started.lock().unwrap().is_empty());
+        assert_eq!(said(), 1, "once");
+    }
 }

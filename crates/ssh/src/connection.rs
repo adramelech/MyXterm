@@ -345,7 +345,8 @@ impl Connection {
         let (guard, outcome) = match prepared {
             Err(why) => (None, X11Outcome::Unavailable(why)),
             Ok(p) => {
-                let cookie = p.real.is_some();
+                // Our own server has its own cookie; nothing is looked for.
+                let cookie = p.real.is_some() || fwd.own.is_some();
                 let fake = x11::hex(&p.fake[..]);
                 // Installed before the request: a fast server may open a channel right after its reply.
                 match self.gate.install(p, fwd, &self.rt) {
@@ -362,7 +363,8 @@ impl Connection {
                                     display: fwd.display.raw.clone(),
                                     cookie,
                                     lifetime: (fwd.mode == X11Mode::Untrusted).then_some(fwd.untrusted_lifetime),
-                                    remote_display: !fwd.display.target.is_local(),
+                                    remote_display: fwd.own.is_none() && !fwd.display.target.is_local(),
+                                    own: fwd.own.is_some(),
                                 },
                             ),
                             // Dropping the guard revokes the grant, including any channel opened meanwhile.

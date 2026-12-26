@@ -41,7 +41,8 @@ pub fn stream_spec_linked(
     let config = target.connect_config();
     let label = target.label();
     let (term, env) = (target.term.clone(), target.env.clone());
-    let x11 = target.x11;
+    let (x11, own) = (target.x11, target.x11_own.clone());
+    let unattended = target.unattended;
     let command = target.command.clone();
     let forwards = target.forwards.clone();
     let hop_count = target.jumps.len() + 1;
@@ -59,7 +60,17 @@ pub fn stream_spec_linked(
             let guard = EndOnDrop(Some(link.clone()));
             let rt = crate::runtime()?;
             // Detection on this (the session's reader) thread: it may probe localhost:6000 on Windows.
-            let x11 = x11.map(|mode| x11_forwarding(mode, &broker));
+            let x11 = x11.map(|mode| match &own {
+                None => x11_forwarding(mode, &broker),
+                // Gate R2, M3: a host that breaks the connection gets no second try at the X server with nobody there.
+                Some(x) if unattended => Err(match x.launcher.ready() {
+                    Err(line) => X11Unavailable::Own(line),
+                    Ok(()) => X11Unavailable::Unattended,
+                }),
+                Some(x) => crate::own_x::forwarding(x, mode, target_label.clone(), &broker, &link)
+                    .map(|f| noting(f, &broker))
+                    .map_err(X11Unavailable::Own),
+            });
             let b = broker.clone();
             let rec = Recorder::new();
             broker.timeline(&rec);
@@ -366,9 +377,13 @@ fn note_x11(b: &UiBroker, held: Withheld) -> bool {
 }
 
 /// Why X11 forwarding can't be used.
-struct X11Unavailable {
-    reason: String,
-    why: X11Why,
+enum X11Unavailable {
+    /// None was found on this computer.
+    Found { reason: String, why: X11Why },
+    /// MyXterm's own can't be used: the whole line for the pane.
+    Own(String),
+    /// MyXterm's own isn't started for a connection that nobody asked for (an automatic reconnect).
+    Unattended,
 }
 
 /// Tests: the X server [`stream_spec`] uses instead of looking for one (a test machine may have none).
@@ -384,20 +399,24 @@ fn x11_status() -> X11Status {
     myxterm_ssh::x11::detect::detect(true)
 }
 
+/// `f`, with its notes going to the pane.
+fn noting(mut f: X11Forwarding, broker: &Arc<UiBroker>) -> X11Forwarding {
+    let weak = Arc::downgrade(broker);
+    f.notify = Some(Arc::new(move |text| {
+        if let Some(b) = weak.upgrade() {
+            b.note(NoteLevel::Warn, text);
+        }
+    }));
+    f
+}
+
 /// What X11 forwarding will use, or why it can't (reported as a note; the session connects anyway).
 fn x11_forwarding(mode: X11Mode, broker: &Arc<UiBroker>) -> Result<X11Forwarding, X11Unavailable> {
     match x11_status() {
         X11Status::Available { display, .. } => {
-            let mut f = X11Forwarding::new(mode, display);
-            let weak = Arc::downgrade(broker);
-            f.notify = Some(Arc::new(move |text| {
-                if let Some(b) = weak.upgrade() {
-                    b.note(NoteLevel::Warn, text);
-                }
-            }));
-            Ok(f)
+            Ok(noting(X11Forwarding::new(mode, display), broker))
         }
-        X11Status::Unavailable { reason, why } => Err(X11Unavailable { reason, why }),
+        X11Status::Unavailable { reason, why } => Err(X11Unavailable::Found { reason, why }),
     }
 }
 
@@ -432,6 +451,8 @@ fn exit_reason(command: bool, status: u32) -> String {
     }
 }
 
+const UNATTENDED_X: &str = "This tab reconnected by itself, so MyXterm's X server stays off and remote windows can't open. Reconnect it by hand to use them.";
+
 /// Opens the shell, with X11 forwarding when the session asks for it. X11 problems become a note, never a failure.
 /// With a remote command, that command runs on the PTY instead of the login shell (issue #292).
 async fn open_shell(
@@ -450,12 +471,14 @@ async fn open_shell(
     match x11 {
         None => plain(pty).await,
         Some(Err(why)) => {
-            let action = x11_action(why.why);
-            b.note_with(
-                NoteLevel::Warn,
-                X11Outcome::Unavailable(why.reason).line(),
-                action,
-            );
+            let (line, action) = match why {
+                X11Unavailable::Found { reason, why } => {
+                    (X11Outcome::Unavailable(reason).line(), x11_action(why))
+                }
+                X11Unavailable::Own(line) => (line, None),
+                X11Unavailable::Unattended => (UNATTENDED_X.into(), Some(NoteAction::Reconnect)),
+            };
+            b.note_with(NoteLevel::Warn, line, action);
             plain(pty).await
         }
         Some(Ok(f)) => {

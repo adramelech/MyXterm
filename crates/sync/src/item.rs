@@ -59,6 +59,7 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("ssh.compression", Col::Free),
     ("ssh.x11", Col::On),
     ("ssh.x11_trusted", Col::On),
+    ("ssh.x11_own", Col::Local),
     ("ssh.agent_forwarding", Col::On),
     ("ssh.keepalive_secs", Col::Free),
     ("ssh.connect_timeout_secs", Col::Free),
@@ -753,6 +754,8 @@ pub enum Add {
     KeyFile,
     AgentForwarding,
     TrustedX11,
+    /// MyXterm's own X server is on for it.
+    OwnXServer,
     Forwards(usize),
     StartCommand,
     ProxyCommand,
@@ -794,6 +797,7 @@ pub fn adds(e: &Entry) -> Vec<Add> {
     );
     add(s.agent_forwarding, Add::AgentForwarding);
     add(s.x11 && s.x11_trusted, Add::TrustedX11);
+    add(s.x11 && s.x11_own.is_some(), Add::OwnXServer);
     add(!s.forwards.is_empty(), Add::Forwards(s.forwards.len()));
     add(s.remote_command.is_some(), Add::StartCommand);
     add(!s.proxy_command.is_empty(), Add::ProxyCommand);

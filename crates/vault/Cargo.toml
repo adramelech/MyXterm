@@ -8,6 +8,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+myxterm-spawn-lock = { path = "../spawn-lock" }
 serde = { version = "1", features = ["derive"] }
 toml = "0.9"
 zeroize = "1.9"

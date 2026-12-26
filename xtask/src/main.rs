@@ -10,6 +10,7 @@ mod l10n;
 mod release_notes;
 mod status;
 mod update_meta;
+mod x_server_stop;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -31,6 +32,8 @@ Commands:
                     Write latest.json for a release from its artifacts (unsigned; signing is a separate step). Notes:
                     the version's CHANGELOG section, else a multi-line --notes-file, else the Unreleased section,
                     else the --notes-file, else a pointer to the release page
+  stop-x-server <build>
+                    From the next release on, MyXterm's own X server up to this build must not start. Can't be undone
   flatpak-symbols   Check that a build without the update checker contains none of its symbols (needs nm)
   l10n extract [--check]
                     Write l10n/app/source.toml, every tr!/trn! message of the app (--check: fail if out of date)
@@ -53,7 +56,8 @@ fn main() -> ExitCode {
         ["status"] => run(status::Mode::Write),
         ["status", "--check"] => run(status::Mode::Check),
         ["ssh-fixtures", action] => report(fixtures::run(&repo_root(), action)),
-        ["update-metadata", rest @ ..] => report(update_meta::run(rest)),
+        ["update-metadata", rest @ ..] => report(update_meta::run(&repo_root(), rest)),
+        ["stop-x-server", build] => report(x_server_stop::raise(&repo_root(), build)),
         ["l10n", rest @ ..] => report(l10n::run(&repo_root(), rest)),
         ["flatpak-symbols"] => report(update_meta::flatpak_symbols(&repo_root())),
         ["bundle-macos"] => report(bundle::macos(&repo_root(), "release")),

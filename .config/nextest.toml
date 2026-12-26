@@ -6,3 +6,8 @@
 [[profile.default.overrides]]
 filter = 'package(myxterm-files) & binary(scale)'
 slow-timeout = { period = "60s", terminate-after = 10 }
+
+# They start programs and wait for them (one test at a time, about a second each); one that hung held the whole job.
+[[profile.default.overrides]]
+filter = 'package(myxterm-x-launch)'
+slow-timeout = { period = "30s", terminate-after = 4 }

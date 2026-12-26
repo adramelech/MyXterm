@@ -3308,6 +3308,7 @@ impl Workspace {
                 TerminalEvent::AutoChanged => ws.auto_changed(view, cx),
                 TerminalEvent::TakenBack => ws.taken_back(view),
                 TerminalEvent::DuplicateRequested => ws.duplicate_pane(view, window, cx),
+                TerminalEvent::ReconnectLive => ws.reconnect_live(view, window, cx),
                 TerminalEvent::ConnectionDetails => ws.open_conn_details_of(view, window, cx),
                 TerminalEvent::EditSession => {
                     let id = (ws.tabs.iter())
@@ -10261,6 +10262,7 @@ impl Workspace {
             && myxterm_vnc::engine_path().is_some();
         let consent = self.forward_consent.clone();
         let agents_on = self.agents_enabled;
+        let update_checks = self.upd.checks_by_itself();
         let editor = cx.new(|cx| {
             let creds = crate::credentials_view::labels();
             let mut ed = SessionEditor::new(entry.as_ref(), folder, folders, creds, window, cx);
@@ -10269,6 +10271,7 @@ impl Workspace {
             ed.set_vnc_tab_possible(vnc_tab_possible);
             ed.set_agent_notes_allowed(cfg!(feature = "agents") && agents_on);
             ed.set_forward_consent(&consent);
+            ed.set_update_checks(update_checks);
             if entry.as_ref().is_some_and(|e| e.id.is_empty()) {
                 ed.mark_new();
             }
@@ -13572,6 +13575,7 @@ impl Workspace {
                             panes.push((
                                 p.view.clone(),
                                 p.conn.clone(),
+                                p.link.clone(),
                                 id.to_string(),
                                 next,
                                 saved,
@@ -13619,7 +13623,7 @@ impl Workspace {
                 _ => {}
             }
         }
-        for (view, conn, id, next, saved) in panes {
+        for (view, conn, link, id, next, saved) in panes {
             let became_prod = next.prod && !view.read(cx).link().prod();
             let env = next.env.clone();
             view.update(cx, |v, cx| {
@@ -13628,6 +13632,9 @@ impl Workspace {
             });
             if let Some(fc) = conn {
                 fc.update(cx, |f, cx| f.set_environment(env, cx));
+            }
+            if let Some(l) = link.filter(|_| became_prod) {
+                l.became_prod();
             }
             // TERM-014: a policy that logs PROD starts the log of a pane that has just become PROD.
             if became_prod
@@ -13850,6 +13857,34 @@ impl Workspace {
             t.focused = pi;
         }
         self.duplicate_tab(ti, window, cx);
+    }
+
+    /// "Reconnect" on a note of a live pane. It ends the connection as the tab menu's Disconnect does, with its question
+    /// for PROD or a connection that others use, then presses the bar's Reconnect (PROD: that arms). After the question
+    /// the bar waits for the user.
+    fn reconnect_live(
+        &mut self,
+        view: &Entity<TerminalView>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(ti) = self.tabs.iter().position(
+            |t| matches!(t, Tab::Terminal(tt) if tt.panes.iter().any(|p| &p.view == view)),
+        ) else {
+            return;
+        };
+        if self.disconnect_targets(ti, cx).len() > 1 {
+            // Disconnect is for the whole tab, and the other panes didn't ask for it.
+            self.banner = Some(
+                tr!("This tab has other live connections. Disconnect it in the tab menu, then press R in this pane.").into(),
+            );
+            cx.notify();
+            return;
+        }
+        self.request_disconnect(ti, window, cx);
+        if view.read(cx).link().is_down() {
+            view.update(cx, |v, cx| v.press(crate::reconnect::Ask::Reconnect, cx));
+        }
     }
 
     /// The panes of `t` that "Reconnect all dropped tabs" may connect again: the connection dropped or failed. Left as
@@ -14216,6 +14251,7 @@ mod tests {
             "v.rebind_safety(next.prod, next.env, cx);",
             "v.set_saved_password(saved);",
             "f.set_environment(env, cx)",
+            "l.became_prod();",
             "Tab::Rdp(v)",
             "Tab::Vnc(v)",
             "v.set_entry(&entry, cx)",
@@ -15014,7 +15050,7 @@ pub(crate) mod hosts_ui_tests {
 
     /// Runs test `name` of this binary in a child process whose home and config folders are a fresh temporary
     /// directory, so the workspace reads nothing of the user's own profile and writes nothing into it.
-    pub(super) fn in_profile(name: &str) {
+    pub(crate) fn in_profile(name: &str) {
         in_profile_with(name, &[]);
     }
 

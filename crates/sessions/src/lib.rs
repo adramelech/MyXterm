@@ -279,6 +279,11 @@ pub struct SshOptions {
     /// files with untrusted or no forwarding stay readable by earlier versions.
     #[serde(default, skip_serializing_if = "is_false")]
     pub x11_trusted: bool,
+    /// With `x11`, on Windows and the built-in engine: MyXterm's own X server instead of one on this computer, and
+    /// then `x11_trusted` says nothing. The user's choice on this computer: never from an import, never synced.
+    /// Written only when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub x11_own: Option<OwnXServer>,
     /// Agent forwarding (`ForwardAgent`): off by default, shown with a warning in the editor.
     #[serde(default, skip_serializing_if = "is_false")]
     pub agent_forwarding: bool,
@@ -328,6 +333,16 @@ pub struct SshOptions {
     /// its `AcceptEnv` allows. Plain text in this file. Checked by [`check_env`]. Written only when there are any.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub env: Vec<String>,
+}
+
+/// What the remote X programs may do in MyXterm's own X server ([`SshOptions::x11_own`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum OwnXServer {
+    /// What the X SECURITY extension leaves an untrusted program.
+    Limited,
+    /// Every function of the server; some programs need it. In both modes they see each other's windows.
+    Full,
 }
 
 /// Most variables one session may send.
@@ -1911,6 +1926,8 @@ impl Store {
             e.desktop.shared_folders.clear();
             // APP-123: a picture is a file of this computer; a path from elsewhere is never opened.
             e.terminal.picture = None;
+            // SSH-018: who may use MyXterm's own X server on this computer is chosen here.
+            e.ssh.x11_own = None;
             if e.id.is_empty() {
                 e.id = new_id();
             }
@@ -3966,6 +3983,34 @@ folder = "2026/december"
         assert_eq!(back.x11_mode(), X11Forward::Trusted);
         o.set_x11_mode(X11Forward::Off);
         assert!(o.is_default());
+    }
+
+    /// SSH-018: our own X server is off by default, written only when chosen, and never comes in with an import.
+    #[test]
+    fn our_own_x_server_is_chosen_here_and_nowhere_else() {
+        assert_eq!(SshOptions::default().x11_own, None);
+        let o: SshOptions = toml::from_str("x11 = true").expect("parse");
+        assert_eq!(o.x11_own, None);
+        assert!(!toml::to_string(&o).unwrap().contains("x11_own"));
+        for (mode, word) in [
+            (OwnXServer::Limited, "x11_own = \"limited\""),
+            (OwnXServer::Full, "x11_own = \"full\""),
+        ] {
+            let mut o = o.clone();
+            o.x11_own = Some(mode);
+            let text = toml::to_string(&o).unwrap();
+            assert!(text.contains(word), "{text}");
+            assert_eq!(toml::from_str::<SshOptions>(&text).unwrap(), o);
+        }
+        assert!(toml::from_str::<SshOptions>("x11_own = \"off\"").is_err());
+
+        let mut s = Store::load(tmp("x11-own")).expect("load");
+        let mut e = entry("web", "192.0.2.1", None, None);
+        (e.ssh.x11, e.ssh.x11_own) = (true, Some(OwnXServer::Full));
+        s.import(vec![e]).expect("import");
+        let got = &s.entries()[0].ssh;
+        assert!(got.x11);
+        assert_eq!(got.x11_own, None);
     }
 
     #[test]

@@ -11,6 +11,7 @@
 //! exact count instead ([`delete_permanently`], bounded, never following links).
 
 use crate::{FileEntry, MAX_DELETE_ENTRIES, sort_entries};
+use myxterm_spawn_lock::SpawnAlone as _;
 use std::path::{Path, PathBuf};
 
 /// Most entries one local listing returns; the rest is counted as cut.
@@ -316,7 +317,10 @@ pub fn trash(dir: &Path, names: &[String]) -> Result<(), TrashError> {
         .args(args)
         .args(&paths)
         .stdin(std::process::Stdio::null())
-        .output()
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn_alone()
+        .and_then(std::process::Child::wait_with_output)
         .map_err(|e| TrashError::Unavailable(format!("{program}: {e}")))?;
     if out.status.success() && paths.iter().all(|p| std::fs::symlink_metadata(p).is_err()) {
         Ok(())

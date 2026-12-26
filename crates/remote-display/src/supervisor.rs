@@ -23,6 +23,7 @@ use crate::framebuffer::{Framebuffer, Rect};
 use crate::pipe::{self, DecodeError};
 use crate::relay::{Relay, Wire, WireSpec};
 use crate::side::Side;
+use myxterm_spawn_lock::SpawnAlone as _;
 use std::collections::VecDeque;
 use std::io::{BufReader, Read, Write};
 use std::path::{Path, PathBuf};
@@ -321,7 +322,7 @@ impl<P: Protocol> Client<P> {
         notify: Box<dyn Fn() + Send + Sync>,
         side: Option<Arc<dyn Side>>,
     ) -> std::io::Result<Client<P>> {
-        let mut child = engine_command(engine, P::extra_env(&request)).spawn()?;
+        let mut child = engine_command(engine, P::extra_env(&request)).spawn_alone()?;
         // Windows: the helper dies with the job when the app's handle closes, also if the app is killed.
         #[cfg(windows)]
         let job = {

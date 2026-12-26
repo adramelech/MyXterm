@@ -163,6 +163,8 @@ pub enum Outcome {
         source: String,
         /// Root-signed key rotation accepted in this file: persist it even though nothing is offered.
         key_state: Option<KeyState>,
+        /// [`crate::metadata::Release::x_server_stop`] of this file: holds although nothing is offered.
+        x_server_stop: Option<u32>,
         /// The verified signing date (for "newest seen").
         date: Secs,
     },
@@ -210,6 +212,15 @@ pub fn nothing_published_text(installed: &Version, previews: bool) -> String {
 }
 
 impl Outcome {
+    /// What verified, fresh metadata says about our X server; the outer `None`: there was no such metadata.
+    pub fn x_server_stop(&self) -> Option<Option<u32>> {
+        match self {
+            Outcome::UpToDate { x_server_stop, .. } => Some(*x_server_stop),
+            Outcome::Available(f) => Some(f.verified.release.x_server_stop),
+            Outcome::NothingPublished { .. } | Outcome::Failed(_) => None,
+        }
+    }
+
     /// A key rotation to remember, whatever the outcome.
     pub fn key_state(&self) -> Option<&KeyState> {
         match self {
@@ -272,6 +283,7 @@ pub fn evaluate(
             installed: ctx.installed.clone(),
             source: source.into(),
             key_state: v.new_key_state,
+            x_server_stop: v.release.x_server_stop,
             date: v.release.date,
         };
     }
@@ -451,6 +463,9 @@ pub fn finish(state: &mut State, outcome: &Outcome, now: Secs) {
     // A root-signed key rotation is remembered whatever else the check found (the app writes `keys.json` first).
     if let Some(k) = outcome.key_state() {
         state.keys = KeyRecord::Known(k.clone());
+    }
+    if let Some(said) = outcome.x_server_stop() {
+        state.x_server = state.x_server.after(said);
     }
     let date = match outcome {
         Outcome::UpToDate { date, .. } => Some(*date),
@@ -720,6 +735,69 @@ mod tests {
             panic!("a failed version is still reported");
         };
         assert!(f.failed_here);
+    }
+
+    /// SSH-018: a signed entry switches our X server off, whether an update is offered or not, on either channel; it
+    /// holds without a network and through a restart; what isn't signed by us, or is old, says nothing.
+    #[test]
+    fn a_signed_entry_stops_the_x_server_and_nothing_unsigned_does() {
+        use crate::xserver::{Stop, Stopped, load, save};
+        let w = world();
+        let meta = |stop: &str, channel: &str| {
+            sample("1.3.0", channel).replacen(
+                "\"schema\": 1,",
+                &format!("\"schema\": 1, \"x_server\": {stop},"),
+                1,
+            )
+        };
+        let dir = tempfile::tempdir().expect("d");
+        let file = dir.path().join("x-server-stop");
+        for (installed, channel) in [
+            ("1.2.4", "stable"),
+            ("1.3.0", "stable"),
+            ("1.2.4", "preview"),
+        ] {
+            let _ = std::fs::remove_file(&file);
+            let cx = ctx(&w, installed, Policy::default(), false);
+            let m = meta("{\"stop_up_to\": 2}", channel);
+            let sig = w.release.sign(m.as_bytes());
+            let mut st = State::default();
+
+            let forged = crate::keys::tests::TestKey::new().sign(m.as_bytes());
+            let out = evaluate(m.as_bytes(), &forged, "x", &cx, &st, NOW);
+            finish(&mut st, &out, NOW);
+            assert_eq!(st.x_server, Stop::None, "not our signature");
+            let out = evaluate(m.as_bytes(), &sig, "x", &cx, &st, NOW + 200 * 86_400);
+            finish(&mut st, &out, NOW);
+            assert_eq!(st.x_server, Stop::None, "expired");
+
+            let out = evaluate(m.as_bytes(), &sig, "x", &cx, &st, NOW);
+            finish(&mut st, &out, NOW);
+            save(&file, st.x_server).expect("save");
+            // Later, offline: only the file is left.
+            let known = load(&file);
+            for build in [1, 2] {
+                assert_eq!(known.may_start(build), Err(Stopped::BySignedNotice));
+            }
+            assert_eq!(known.may_start(3), Ok(()), "the fixed one");
+            // The next file doesn't mention it: still off.
+            let plain = sample("1.3.0", channel);
+            let sig = w.release.sign(plain.as_bytes());
+            let out = evaluate(plain.as_bytes(), &sig, "x", &cx, &st, NOW);
+            finish(&mut st, &out, NOW);
+            assert_eq!(st.x_server, Stop::UpTo(2));
+        }
+        for bad in [
+            "{\"stop_up_to\": -1}",
+            "{\"stop_up_to\": \"all\"}",
+            "{}",
+            "3",
+        ] {
+            assert!(
+                crate::metadata::parse(meta(bad, "stable").as_bytes()).is_err(),
+                "{bad}"
+            );
+        }
     }
 
     #[test]

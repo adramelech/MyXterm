@@ -16,6 +16,9 @@ test-cards = []
 test-hooks = []
 
 [dependencies]
+myxterm-spawn-lock = { path = "../spawn-lock" }
+# MyXterm's own X server for one connection (SSH-018); how it is started comes from the desktop crate.
+myxterm-x-server = { path = "../x-server" }
 myxterm-ssh = { path = "../ssh" }
 # The Files engine's channel seam (SFTP over the tab's own connection).
 myxterm-files = { path = "../files" }

@@ -724,3 +724,77 @@ async fn revoked_after_accept_closes_the_confirmed_channel() {
         "nothing reached the X server"
     );
 }
+
+/// Plays MyXterm's own X server: takes the channel, remembers the cookie it should see, echoes.
+#[derive(Default)]
+struct FakeOwn {
+    cookies: Mutex<Vec<[u8; 16]>>,
+    ends: std::sync::atomic::AtomicUsize,
+}
+
+impl myxterm_ssh::x11::OwnXServer for FakeOwn {
+    fn serve(
+        &self,
+        mut channel: Box<dyn myxterm_ssh::x11::Duplex>,
+        cookie: zeroize::Zeroizing<[u8; 16]>,
+        checked: Box<dyn Fn() + Send + Sync>,
+    ) -> std::pin::Pin<Box<dyn Future<Output = ()> + Send>> {
+        self.cookies.lock().unwrap().push(*cookie);
+        Box::pin(async move {
+            checked();
+            let mut b = [0u8; 256];
+            while let Ok(n @ 1..) = channel.read(&mut b).await {
+                if channel.write_all(&b[..n]).await.is_err() {
+                    break;
+                }
+            }
+        })
+    }
+    fn end(&self) {
+        self.ends.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
+}
+
+/// SSH-018: our own X server gets the whole channel, first byte included, and the grant's cookie; it is told when the
+/// shell ends, and nothing reaches it after that.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn our_own_x_server_gets_the_channels_until_the_shell_ends() {
+    use std::sync::atomic::Ordering::SeqCst;
+    let s = server(false);
+    let dir = tempfile::tempdir().unwrap();
+    let conn = connected(&s, dir.path()).await;
+    let own = Arc::new(FakeOwn::default());
+    let fwd = X11Forwarding::to_own(X11Mode::Untrusted, own.clone());
+    let (shell, outcome) = conn
+        .open_shell_x11(Pty::new("xterm", 80, 24), &fwd)
+        .await
+        .unwrap();
+    let line = outcome.line();
+    assert!(
+        line.contains("(Limited) to MyXterm's own X server") && line.contains("20 min"),
+        "{line}"
+    );
+    let fake = fake_cookie(&s);
+    let mut st = open_x11(&s).await.expect("accepted").into_stream();
+    let hello = client_packet(b'l', NAME, &fake);
+    st.write_all(&hello).await.unwrap();
+    let mut back = vec![0u8; hello.len()];
+    tokio::time::timeout(Duration::from_secs(5), st.read_exact(&mut back))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(back, hello, "untouched: it checks the cookie itself");
+    assert_eq!(*own.cookies.lock().unwrap(), [fake]);
+    assert_eq!(own.ends.load(SeqCst), 0);
+
+    drop(shell);
+    for _ in 0..200 {
+        if own.ends.load(SeqCst) > 0 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert!(own.ends.load(SeqCst) > 0, "told that the connection ended");
+    assert!(open_x11(&s).await.is_err(), "nothing after the end");
+    assert_eq!(own.cookies.lock().unwrap().len(), 1);
+}

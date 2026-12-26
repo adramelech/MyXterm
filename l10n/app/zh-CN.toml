@@ -623,6 +623,11 @@ src = "On: closing a tab or split pane with a connected session or a running pro
 tgt = "开：关闭有已连接会话或正在运行程序的标签页或拆分窗格时先询问。关：直接关闭。PROD 会话、正在运行的“在多台主机上运行”以及退出 MyXterm 始终会询问。"
 draft = "machine"
 
+[msg.0561880ba07851df]
+src = "Start the X server"
+tgt = "启动 X 服务器"
+draft = "machine"
+
 [msg.0567ffd613a97e78]
 ctx = "identity strip: serial BREAK signal (keep BREAK)"
 src = "Send BREAK"
@@ -2709,6 +2714,11 @@ src = "Preview the selected file"
 tgt = "预览所选文件"
 draft = "machine"
 
+[msg.1aaf6411d5ac9eb2]
+src = "Don't start it"
+tgt = "不启动"
+draft = "machine"
+
 [msg.1ab0bf65dcfc8899]
 src = "Credentials"
 tgt = "凭据"
@@ -4472,6 +4482,11 @@ src = "syntax, keywords, colour, color, errors, warnings, highlighting"
 tgt = "语法, 关键字, 颜色, 错误, 警告, 高亮, syntax, keywords, colour, color, errors, warnings, highlighting"
 draft = "machine"
 
+[msg.29b9aa35dd0f887b]
+src = "In Full mode the remote programs can use every function of the X server, so a hostile one has more ways to attack it and, through it, this computer. Use Full mode?"
+tgt = "在完全模式下，远程程序可以使用 X 服务器的所有功能，因此恶意程序有更多方式攻击它，并通过它攻击此计算机。是否使用完全模式？"
+draft = "machine"
+
 [msg.29cda253f040567b]
 src = "Network over the last minutes: at most {rate}"
 tgt = "最近几分钟的网络：最高 {rate}"
@@ -4995,6 +5010,11 @@ draft = "machine"
 [msg.2e68e25b275682b5]
 src = "That's more than {max} files at once. The Files panel takes any number: drop them there."
 tgt = "一次超过了 {max} 个文件。文件面板没有数量限制：请拖放到那里。"
+draft = "machine"
+
+[msg.2e692f1ca554b334]
+src = "Use Full mode"
+tgt = "使用完全模式"
 draft = "machine"
 
 [msg.2e6da5ba9c8149ec]
@@ -6340,6 +6360,11 @@ draft = "machine"
 [msg.3baad82d8084a8e7]
 src = "Slowly"
 tgt = "慢速"
+draft = "machine"
+
+[msg.3bdfa8a996b92e22]
+src = "Stay with Limited"
+tgt = "保持受限模式"
 draft = "machine"
 
 [msg.3be9315fa1d20e73]
@@ -8299,6 +8324,11 @@ src = "No earlier prompt (needs shell integration, OSC 133)"
 tgt = "没有更早的提示符（需要 Shell 集成，OSC 133）"
 draft = "machine"
 
+[msg.4cc38b9f61fda133]
+src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Limited mode."
+tgt = "{host} 上的程序想在此计算机上打开窗口。为此，MyXterm 自带的 X 服务器（实验性）将以受限模式启动。"
+draft = "machine"
+
 [msg.4cca47de1e1b496c]
 src = "{size}/s"
 tgt = "{size}/s"
@@ -8523,6 +8553,11 @@ draft = "machine"
 [msg.4ec505209e066cca]
 src = "Nothing was replaced: what known_hosts records for this host is different now. Connect again to check it."
 tgt = "未替换任何内容：known_hosts 中此主机的记录现已不同。请重新连接以进行检查。"
+draft = "machine"
+
+[msg.4ece01c0aa1619a4]
+src = "A program on {host} wants to open a window on this computer. For it, MyXterm's own X server (experimental) would start in Full mode."
+tgt = "{host} 上的程序想在此计算机上打开窗口。为此，MyXterm 自带的 X 服务器（实验性）将以完全模式启动。"
 draft = "machine"
 
 [msg.4edaee55433f67af]
@@ -10131,6 +10166,11 @@ src = "Choose the image file, or pick As in Settings for the background image."
 tgt = "请选择图片文件，或让背景图片使用设置中的选项。"
 draft = "machine"
 
+[msg.5e009dea74fb3fe9]
+src = "Off = Limited: the remote programs get only the basic functions of the X server, so there is less to attack, and new windows can open for 20 minutes after connecting. Some programs need Full mode. In both modes the programs of a connection can see each other's windows and what is typed there."
+tgt = "关闭 = 受限：远程程序只能使用 X 服务器的基本功能，因此可攻击的内容更少，并且只能在连接后 20 分钟内打开新窗口。某些程序需要完全模式。在两种模式下，同一连接的程序都可以看到彼此的窗口以及在其中输入的内容。"
+draft = "machine"
+
 [msg.5e1025f418bb7f21]
 ctx = "settings"
 src = "Allow"
@@ -11250,6 +11290,11 @@ src = "The password goes only to this computer after its certificate is verified
 tgt = "密码仅在其证书验证通过后发送给这台计算机；如果服务器支持，则通过网络级别身份验证传输；没有 NLA 的服务器只有在你针对此主机同意后才会收到密码。留空则在服务器自己的屏幕上登录（无 NLA 的服务器）。"
 draft = "machine"
 
+[msg.681cbbc92e64fd0f]
+src = "Full mode"
+tgt = "完全模式"
+draft = "machine"
+
 [msg.681f86f64e591e0c]
 src = "PROD and ADMIN panes won't receive typing until you include each one."
 tgt = "在您逐个加入之前，PROD 和 ADMIN 窗格不会接收输入。"
@@ -11910,6 +11955,12 @@ draft = "machine"
 [msg.6f01a193e54b49b0]
 src = "Start XQuartz"
 tgt = "启动 XQuartz"
+draft = "machine"
+
+[msg.6f28779f7763f2fe]
+ctx = "sync: this computer adds"
+src = "MyXterm's own X server"
+tgt = "MyXterm 自带的 X 服务器"
 draft = "machine"
 
 [msg.6f3380b36b9a4b98]
@@ -13295,6 +13346,11 @@ draft = "machine"
 [msg.7b7ef2dcdb2732ca]
 src = "S3 over http, unencrypted"
 tgt = "S3 通过 http，未加密"
+draft = "machine"
+
+[msg.7baf98adf58d576c]
+src = "What Windows keeps for MyXterm's own X server while it runs"
+tgt = "MyXterm 自带的 X 服务器运行期间 Windows 为其保留的内容"
 draft = "machine"
 
 [msg.7bb804bdad5e1b5a]
@@ -14906,6 +14962,11 @@ src = "Nothing there is replaced: a taken name gets a number. Then the path is t
 tgt = "不会替换那里的任何文件：重名时会加上编号。随后路径会输入到提示符处，但不会按 Enter。"
 draft = "machine"
 
+[msg.8b8ec8a7f095ef0d]
+src = "MyXterm's own X server (experimental)"
+tgt = "MyXterm 自带的 X 服务器（实验性）"
+draft = "machine"
+
 [msg.8b9a84308c65d81d]
 src = "Where every terminal pane starts, 8 to 32. Zooming changes only the pane you are in."
 tgt = "每个终端窗格的初始字号，8 到 32。缩放只影响当前所在的窗格。"
@@ -16273,6 +16334,11 @@ draft = "machine"
 [msg.995faba959d28579]
 src = "Its name is easily taken for “{other}”, which is here."
 tgt = "其名称容易与此处的“{other}”混淆。"
+draft = "machine"
+
+[msg.9964dce638913cee]
+src = "MyXterm's X server is switched off by a signed security notice: this version of it has a flaw. Remote windows can't open until MyXterm is updated."
+tgt = "MyXterm 的 X 服务器已被一份签名的安全通知停用：此版本存在漏洞。在更新 MyXterm 之前，远程窗口无法打开。"
 draft = "machine"
 
 [msg.99650f262875b875]
@@ -18835,6 +18901,11 @@ src = "Only when I ask"
 tgt = "仅在我要求时"
 draft = "machine"
 
+[msg.b07c5a22805e2536]
+src = "No default: click Start, or Tab to it and press Enter · Esc: don't start it"
+tgt = "没有默认选项：点击“启动”，或按 Tab 移到该按钮后按 Enter · Esc：不启动"
+draft = "machine"
+
 [msg.b087366d3d53dab7]
 ctx = "drag out"
 src = "The connection to {host} was lost; nothing more was saved."
@@ -19653,6 +19724,11 @@ draft = "machine"
 [msg.b82d3334c2d2b26b]
 src = "OpenSSH format, encrypted with aes256-ctr and bcrypt-pbkdf (24 rounds) like ssh-keygen. Existing files are never overwritten. PuTTY (.ppk) export is not available yet."
 tgt = "OpenSSH 格式，与 ssh-keygen 一样使用 aes256-ctr 和 bcrypt-pbkdf（24 轮）加密。绝不会覆盖已有文件。暂不支持导出 PuTTY（.ppk）。"
+draft = "machine"
+
+[msg.b84ac8ffae44b1fd]
+src = "This tab has other live connections. Disconnect it in the tab menu, then press R in this pane."
+tgt = "此标签页还有其他活动连接。请在标签页菜单中断开它，然后在此窗格中按 R。"
 draft = "machine"
 
 [msg.b84d523353847b14]
@@ -22040,6 +22116,11 @@ src = "MobaXterm on this computer keeps its sessions here:"
 tgt = "此计算机上的 MobaXterm 将会话保存在此处："
 draft = "machine"
 
+[msg.cddbfa3c949b10fe]
+src = "MyXterm's own X server isn't offered with system ssh: that ssh would need a port open to every program on this computer. It works with MyXterm's SSH engine."
+tgt = "MyXterm 自带的 X 服务器不能与系统 ssh 一起使用：该 ssh 需要一个对此计算机上所有程序开放的端口。它可与 MyXterm 的 SSH 引擎一起使用。"
+draft = "machine"
+
 [msg.cdeed2f8a30cea9c]
 src = "The server refused the saved key ({reason}). The key is marked and isn't used again until you update it in Credentials."
 tgt = "服务器拒绝了已保存的密钥（{reason}）。该密钥已被标记，在“凭据”中更新之前不会再次使用。"
@@ -22069,6 +22150,11 @@ draft = "machine"
 [msg.ce381dddbd6fb971]
 src = "Another session here is tunnelled through it."
 tgt = "此处另一个会话的隧道经由它。"
+draft = "machine"
+
+[msg.ce3ab0c926fbcd41]
+src = "Start MyXterm's X server?"
+tgt = "启动 MyXterm 的 X 服务器？"
 draft = "machine"
 
 [msg.ce439802bd5271c8]
@@ -25220,6 +25306,11 @@ src = "Grant ends at {time}"
 tgt = "授权于 {time} 结束"
 draft = "machine"
 
+[msg.e954adca289908f1]
+src = "A program on the remote server can see this computer's screen. It can also open a window without a title that covers the whole screen and looks like the Windows sign-in, and it gets the password you type there. If the X server has a flaw, it could send keys to this computer. Use it only for servers you trust."
+tgt = "远程服务器上的程序可以看到这台计算机的屏幕。它还可以打开一个没有标题、覆盖整个屏幕、看起来像 Windows 登录界面的窗口，并得到你在那里输入的密码。如果 X 服务器有漏洞，它可能向这台计算机发送按键。只对你信任的服务器使用。"
+draft = "machine"
+
 [msg.e95de6fd8f19e2f0]
 src = "The host name has characters a shell would misread"
 tgt = "主机名包含 Shell 可能误解的字符"
@@ -25419,6 +25510,11 @@ draft = "machine"
 [msg.eb3f07c3c865acc4]
 src = "The Flatpak build can't be started by an agent program yet: use another MyXterm package for agents."
 tgt = "Flatpak 版本暂时无法由代理程序启动：请为代理使用其他 MyXterm 安装包。"
+draft = "machine"
+
+[msg.eb461315539ac697]
+src = "This MyXterm doesn't look for updates by itself, so it isn't told when a flaw is found in its X server and won't switch it off."
+tgt = "此 MyXterm 不会自动检查更新，因此在其 X 服务器被发现漏洞时不会得到通知，也不会将其关闭。"
 draft = "machine"
 
 [msg.eb4632e5de5e886b]
@@ -25644,6 +25740,11 @@ draft = "machine"
 [msg.eccefc783c1c15bc]
 src = "Saving “{label}”…"
 tgt = "正在保存“{label}”…"
+draft = "machine"
+
+[msg.ecd2681bfe63e1b7]
+src = "MyXterm's X server wasn't started: the file that says whether it is still safe can't be read. The next successful update check writes it anew."
+tgt = "未启动 MyXterm 的 X 服务器：无法读取记录其是否仍然安全的文件。下次成功检查更新时会重新写入该文件。"
 draft = "machine"
 
 [msg.ecfc8f6558189c2a]

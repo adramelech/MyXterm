@@ -4196,6 +4196,7 @@ dependencies = [
  "myxterm-sessions",
  "myxterm-shortcut",
  "myxterm-snippets",
+ "myxterm-spawn-lock",
  "myxterm-ssh",
  "myxterm-sshterm",
  "myxterm-suggest",
@@ -4212,6 +4213,8 @@ dependencies = [
  "myxterm-vnc",
  "myxterm-webview",
  "myxterm-win-key",
+ "myxterm-x-launch",
+ "myxterm-x-server",
  "myxterm-zmodem",
  "proptest",
  "raw-window-handle",
@@ -4292,6 +4295,7 @@ dependencies = [
  "myxterm-ftp",
  "myxterm-paths",
  "myxterm-s3",
+ "myxterm-spawn-lock",
  "myxterm-vault",
  "rcgen",
  "russh-sftp",
@@ -4418,6 +4422,7 @@ dependencies = [
 name = "myxterm-nettools"
 version = "0.1.0"
 dependencies = [
+ "myxterm-spawn-lock",
  "tokio",
 ]
 
@@ -4524,6 +4529,7 @@ dependencies = [
 name = "myxterm-remote-display"
 version = "0.1.0"
 dependencies = [
+ "myxterm-spawn-lock",
  "win32job",
  "zeroize",
 ]
@@ -4657,6 +4663,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-spawn-lock"
+version = "0.1.0"
+dependencies = [
+ "tokio",
+]
+
+[[package]]
 name = "myxterm-ssh"
 version = "0.1.0"
 dependencies = [
@@ -4669,6 +4682,7 @@ dependencies = [
  "md5",
  "myxterm-alloc-count",
  "myxterm-paths",
+ "myxterm-spawn-lock",
  "myxterm-ssh",
  "russh",
  "russh-sftp",
@@ -4688,11 +4702,13 @@ dependencies = [
  "bytes",
  "myxterm-alloc-count",
  "myxterm-files",
+ "myxterm-spawn-lock",
  "myxterm-ssh",
  "myxterm-sshterm",
  "myxterm-terminal",
  "myxterm-tunnels",
  "myxterm-vault",
+ "myxterm-x-server",
  "russh",
  "tempfile",
  "tokio",
@@ -4767,6 +4783,7 @@ dependencies = [
  "myxterm-paths",
  "myxterm-remote-display",
  "myxterm-sessions",
+ "myxterm-spawn-lock",
  "nix 0.31.4",
  "serde",
  "toml 0.9.12+spec-1.1.0",
@@ -4819,6 +4836,7 @@ dependencies = [
  "hmac 0.13.0",
  "keyring-core",
  "myxterm-paths",
+ "myxterm-spawn-lock",
  "nix 0.31.4",
  "percent-encoding",
  "secret-service",
@@ -4900,6 +4918,27 @@ dependencies = [
 [[package]]
 name = "myxterm-win-key"
 version = "0.1.0"
+
+[[package]]
+name = "myxterm-x-launch"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.3",
+ "myxterm-spawn-lock",
+ "myxterm-x-server",
+ "tempfile",
+ "tokio",
+ "windows-sys 0.61.2",
+ "zeroize",
+]
+
+[[package]]
+name = "myxterm-x-server"
+version = "0.1.0"
+dependencies = [
+ "tokio",
+ "zeroize",
+]
 
 [[package]]
 name = "myxterm-zmodem"
@@ -9470,6 +9509,7 @@ dependencies = [
  "proc-macro2",
  "serde",
  "serde_json",
+ "tempfile",
  "toml 0.9.12+spec-1.1.0",
 ]
 

@@ -443,3 +443,18 @@ jobs:
             exit 1
           fi
           echo "trust-anchor change, labelled update-keys"
+      - name: The X server's stop number only rises
+        # SSH-018: a copy of MyXterm may see only a later release, so a stop is repeated for ever.
+        if: always()
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          file=packaging/windows/x-server-stop
+          number() { grep -E '^[0-9]+$' || echo 0; }
+          before=$({ git show "$BASE:$file" 2>/dev/null || true; } | number)
+          now=$(number < "$file")
+          echo "before $before, now $now"
+          if (( now < before )); then
+            echo "::error file=$file::Builds up to $before were stopped; the number can only rise."
+            exit 1
+          fi
