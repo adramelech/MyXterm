@@ -69,6 +69,7 @@ const MENU_GROUPS: &[&[&str]] = &[
     // Help
     &["a-help", "a-shortcuts", "a-change-keys", "a-my-data"],
     &["a-notices", "a-updates", "a-check-updates"],
+    &["a-lock"],
     &["a-about"],
 ];
 
@@ -188,6 +189,10 @@ fn search_words(id: &str) -> Option<&'static str> {
         "a-record" | "a-recordings" => tr!(
             ctx = "palette search words",
             "capture play replay asciinema asciicast video of the terminal"
+        ),
+        "a-lock" => tr!(
+            ctx = "palette search words",
+            "lock screen, hide, cover the windows, away, password, privacy"
         ),
         "a-tab-dup" => tr!(
             ctx = "palette search words",
@@ -1166,6 +1171,7 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Change shortcuts…"),
             ChangeShortcuts
         ),
+        c!("a-lock", HELP, "lock", tr!("Lock MyXterm"), LockApp),
         c!("a-about", HELP, "info", tr!("About MyXterm"), OpenAbout),
     ];
     // MCP-001 design 7.8 / step-3 review M10: in the palette, whatever is on screen.

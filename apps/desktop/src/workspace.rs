@@ -49,6 +49,8 @@ mod agents_page;
 #[cfg(feature = "agents")]
 #[path = "agents_ws.rs"]
 pub(crate) mod agents_ws;
+#[path = "app_lock.rs"]
+pub(crate) mod app_lock;
 #[path = "backup_page.rs"]
 mod backup_page;
 #[path = "command_bar.rs"]
@@ -1045,6 +1047,8 @@ pub struct Workspace {
     /// Settings > Terminal: mark the tab, from how many seconds on, and tell the system too.
     alert_mark: bool,
     alert_after: u16,
+    /// APP-110.
+    lock: app_lock::Locking,
     alert_notify: bool,
     /// The tab being renamed inline in its pill.
     renaming: Option<TabRename>,
@@ -1584,6 +1588,7 @@ impl Workspace {
             bell: settings.bell,
             alert_mark: settings.alert_mark,
             alert_after: settings.alert_after,
+            lock: app_lock::Locking::new(settings.app_lock_minutes, cx),
             alert_notify: settings.alert_notify,
             renaming: None,
             wsp: workspaces_view::WsState::new(cx),
@@ -1921,6 +1926,8 @@ impl Workspace {
             })
             .unwrap_or(true)
         });
+        // Before any tab: its look at the keys comes first.
+        ws.lock_start(cx);
         // TERM-126: the terminal font, size and scheme, before the first pane draws.
         ws.apply_terminal_look(cx);
         ws.push_tab(MAIN_STRIP, Tab::Home);
@@ -8173,6 +8180,7 @@ impl Workspace {
                 cx.listener(|ws, _: &TypeClipboard, window, cx| ws.type_clipboard(window, cx)),
             )
             .on_action(cx.listener(|ws, _: &ShowNotices, window, cx| ws.open_notices(window, cx)))
+            .on_action(cx.listener(|ws, _: &LockApp, window, cx| ws.lock_now(window, cx)))
             .on_action(cx.listener(|ws, _: &OpenAbout, window, cx| ws.open_about(window, cx)))
             .on_action(
                 cx.listener(|ws, _: &OpenHelp, window, cx| ws.open_help(HelpAt::Pages, window, cx)),
@@ -8276,6 +8284,10 @@ fn workspace_key_context(shown: Option<&Tab>) -> gpui::KeyContext {
 
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Before anything of the content is made (APP-110), whatever window this is.
+        if self.is_locked() {
+            return self.lock_card(window, cx);
+        }
         // Issue #342: a detached window draws its own strip; a window that draws none (being closed) draws nothing.
         // What follows is the main window's.
         self.keep_banners(cx);
@@ -8493,6 +8505,7 @@ impl Render for Workspace {
             )
             .children(peek)
             .children(edges)
+            .child(self.input_watch())
             .children(overlays)
             .children(self.arm_clear_layer(cx))
             .children(self.toast_stack(Some(self.toast_room(window)), cx))
@@ -10591,6 +10604,10 @@ impl Workspace {
     /// Asks before quitting when sessions are live (same guard as closing tabs), or when tunnels, transfers or file
     /// operations are running (BUG-064: they used to stop without a question). True: nothing live, go ahead.
     fn request_quit(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        // APP-110: whoever passes by doesn't end the connections.
+        if self.is_locked() {
+            return false;
+        }
         let then = edit_guard::GuardThen::Quit {
             window_close: self.closing_window,
         };
@@ -10833,6 +10850,7 @@ impl Workspace {
             bell: self.bell,
             alert_mark: self.alert_mark,
             alert_after: self.alert_after,
+            app_lock_minutes: self.lock.minutes,
             alert_notify: self.alert_notify,
             open_many_cold: self.open_many_cold,
             prod_socks_proxy: self.prod_socks_proxy,

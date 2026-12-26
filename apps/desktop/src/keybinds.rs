@@ -277,6 +277,7 @@ fn table(mac: bool) -> Vec<Def> {
         def!("change-shortcuts", "a-change-keys", [], [], ChangeShortcuts),
         def!("help", "a-help", [], [], OpenHelp),
         def!("my-data", "a-my-data", [], [], OpenMyData),
+        def!("lock", "a-lock", ["ctrl-cmd-l"], ["ctrl-shift-f12"], LockApp),
         def!("about", "a-about", [], [], OpenAbout),
         // The Sessions tree (SESSION_TREE_R1 §1.8): its own keys while it has focus, never in a terminal. Some are also a
         // command's everywhere else (⌘F, ⌘V): the tree's win in the tree.

@@ -3180,11 +3180,11 @@ id = "APP-110"
 name = "App lock: lock the window after inactivity or on demand, unlock via OS authentication; sessions keep running, content hidden"
 area = "app"
 tier = "P2"
-status = "planned"
+status = "in_progress"
 test_status = "none"
 mobaxterm = "none"
 source = "WindTerm lock screen (github.com/kingToolbox/WindTerm)"
-notes = "Shares the unlock path with VAULT-003; never stores an app password of its own."
+notes = "2026-12-26: crates/app-lock (when it is locked, only a yes to the last question opens it), crates/os-unlock (macOS LAContext, Windows Hello or the account's password, polkit with packaging/linux/org.myxterm.unlock.policy), apps/desktop/src/app_lock.rs (every window shows one card and nothing of its content, keys, titles, notifications, idle time, sleep), docs/user/APP_LOCK.md. Off by default; setting and policy id app_lock (forced: 15 minutes at most). No password of its own. Not in it: unlocking with a vault's master password and locking the vault, because the app has no vault with one yet (VAULT-003); the lock of the computer's screen, which the platform layer doesn't tell. Not verified by hand on any system: Touch ID, Windows Hello, polkit."
 
 [[feature]]
 id = "AUTO-106"

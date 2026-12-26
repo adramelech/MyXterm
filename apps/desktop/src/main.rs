@@ -149,6 +149,8 @@ actions!(
         OpenHelp,
         OpenMyData,
         ShowNotices,
+        /// "Lock MyXterm" (APP-110).
+        LockApp,
         TypeClipboard,
         OwnHighlighting,
         ShowShortcuts,
@@ -346,6 +348,8 @@ fn menus(cx: &mut App) {
         MenuItem::separator(),
         MenuItem::os_submenu(tr!("Services"), SystemMenuType::Services),
         MenuItem::separator(),
+        MenuItem::action(tr!(ctx = "app menu", "Lock MyXterm"), LockApp),
+        MenuItem::separator(),
         MenuItem::action(tr!("Quit MyXterm"), Quit),
     ])];
     for name in palette::MENUS {
@@ -372,8 +376,8 @@ pub(crate) fn set_menu_checks(on: Vec<&'static str>, cx: &mut App) {
 /// One menu of the macOS menu bar, in the same groups as the menu drawn in the window.
 fn menu_items(name: &str, on: &[&str]) -> Vec<MenuItem> {
     let mut rows = palette::menu_rows(name);
-    // These two are in the app menu on macOS.
-    rows.retain(|c| !["a-about", "a-check-updates"].contains(&c.id));
+    // These are in the app menu on macOS.
+    rows.retain(|c| !["a-about", "a-check-updates", "a-lock"].contains(&c.id));
     let lines = palette::group_lines(&rows);
     (rows.iter().zip(lines))
         .flat_map(|(c, line)| {

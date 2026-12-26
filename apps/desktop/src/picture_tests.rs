@@ -307,6 +307,10 @@ const PICTURES: &[(&str, Prepare)] = &[
         ws.play_recording(folder.join("broken.cast"), w, cx);
         std::thread::sleep(std::time::Duration::from_millis(300));
     }),
+    ("lock-setting", |ws, w, cx| {
+        ws.open_settings_words("inactivity", w, cx)
+    }),
+    ("lock", |ws, _, cx| ws.lock_for_picture(cx)),
     ("editor-logging", |ws, w, cx| {
         ws.open_editor(None, Vec::new(), w, cx);
         if let Some(ed) = &ws.editor {
