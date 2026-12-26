@@ -503,6 +503,7 @@ mod tests {
             Identity::Telnet {
                 host: "sw01".into(),
                 port: 23,
+                via: None,
             },
             Identity::Serial {
                 port: "/dev/cu.usbserial".into(),

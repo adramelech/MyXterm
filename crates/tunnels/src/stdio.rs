@@ -12,8 +12,10 @@
 //!   time, KILL) and reaps the child.
 //! - [`ssh_failure`] and [`StderrTail`]: ssh's last stderr lines (8 of at most 200 characters), read all the time,
 //!   matched by whole fixed lines where ssh's wording is fixed.
+//! - [`carry`]: the same stream for a client inside the app (Telnet, TUN-101): blocking reads with a time limit.
 //! - [`relay`]: the tab's whole tunnel lifetime: relay threads, the first-byte timer and how the tunnel ended.
 
+pub mod carry;
 pub mod relay;
 
 use crate::{SshVia, ValidationError, err, host_port, valid_host};

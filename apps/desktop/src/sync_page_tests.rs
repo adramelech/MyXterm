@@ -489,6 +489,7 @@ fn bound_child(cx: &mut TestAppContext) {
             Some(e),
             crate::connect::from_entry,
             Default::default,
+            &[],
         )
     };
     assert!(plan(&bound).is_ok());

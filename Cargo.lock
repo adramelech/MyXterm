@@ -4194,6 +4194,7 @@ dependencies = [
  "myxterm-serial",
  "myxterm-sessionlog",
  "myxterm-sessions",
+ "myxterm-shortcut",
  "myxterm-snippets",
  "myxterm-ssh",
  "myxterm-sshterm",
@@ -4635,6 +4636,13 @@ dependencies = [
  "tempfile",
  "toml 0.9.12+spec-1.1.0",
  "url",
+]
+
+[[package]]
+name = "myxterm-shortcut"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
 ]
 
 [[package]]

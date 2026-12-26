@@ -1162,6 +1162,11 @@ src = "Find"
 tgt = "Localizar"
 draft = "machine"
 
+[msg.0a91272d45198cad]
+src = """"{via}" accepted none of your SSH keys. This way signs in only with a key from the SSH agent or the session's key file, never with a password"""
+tgt = '"{via}" não aceitou nenhuma das suas chaves SSH. Por aqui só se entra com uma chave do agente SSH ou do arquivo de chave da sessão, nunca com senha'
+draft = "machine"
+
 [msg.0a9eab5c0a33bb24]
 src = "The key can't be replaced here: {path} line {line} also records this host, and MyXterm doesn't write that file."
 tgt = "A chave não pode ser substituída aqui: a linha {line} de {path} também registra este host, e o MyXterm não grava nesse arquivo."
@@ -2410,6 +2415,11 @@ src = "Find in scrollback"
 tgt = "Localizar no histórico de rolagem"
 draft = "machine"
 
+[msg.175fb553af3a8419]
+src = "{target} closed the connection at once"
+tgt = "{target} fechou a conexão imediatamente"
+draft = "machine"
+
 [msg.1779860e2242797c]
 src = "Files as root isn't for a tab in a container: open a tab on the host itself."
 tgt = "“Arquivos como root” não funciona na aba de um contêiner: abra uma aba no próprio host."
@@ -2666,6 +2676,11 @@ draft = "machine"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on macOS yet."
 tgt = "Arrastar arquivos para fora do MyXterm ainda não é compatível com o macOS."
+draft = "machine"
+
+[msg.19c56c49ead8e03d]
+src = 'ssh to "{via}" ended without a connection: {why}'
+tgt = 'ssh para "{via}" terminou sem conexão: {why}'
 draft = "machine"
 
 [msg.19ca7a243ab50ee2]
@@ -3274,6 +3289,11 @@ src = "Edit"
 tgt = "Editar"
 draft = "machine"
 
+[msg.1f29ca629b1ef45b]
+src = "Forget these texts"
+tgt = "Esquecer estes textos"
+draft = "machine"
+
 [msg.1f366434d4af1552]
 src = '"{name}": {m}; opened {dname} instead.'
 tgt = "“{name}”: {m}; abriu {dname} no lugar."
@@ -3423,6 +3443,11 @@ draft = "machine"
 [msg.208c77509ff2f6c8]
 src = "Testing… {manager} may ask you to confirm."
 tgt = "Testando… {manager} pode pedir que você confirme."
+draft = "machine"
+
+[msg.208d99da36aacfa4]
+src = "Windows doesn't offer the command “myxterm” (Settings > Apps > App execution aliases)."
+tgt = "O Windows não oferece o comando “myxterm” (Configurações > Aplicativos > Aliases de execução do aplicativo)."
 draft = "machine"
 
 [msg.2091db6c1ad93000]
@@ -4524,6 +4549,11 @@ src = "Not reconnected because of a startup command: {n}."
 tgt = "Não reconectadas por terem um comando de início: {n}."
 draft = "machine"
 
+[msg.2a09fcceced89c24]
+src = "Nothing yet. What you paste into terminals appears here, except passwords."
+tgt = "Nada ainda. O que você cola nos terminais aparece aqui, exceto senhas."
+draft = "machine"
+
 [msg.2a1276e67eb1acf1]
 ctx = "why a backup was made"
 src = "Automatic"
@@ -5586,6 +5616,11 @@ src = "Red"
 tgt = "Vermelho"
 draft = "machine"
 
+[msg.341e6a9cac8f2216]
+src = "MyXterm can't tell where its own program is."
+tgt = "O MyXterm não consegue saber onde está o próprio programa."
+draft = "machine"
+
 [msg.343a3443cc8f39e0]
 src = "MyXterm can't read which VNC hosts used TLS before ({file}): {e}. Without it MyXterm can't tell whether {address} may connect without TLS, so nothing was sent. Repair the file, or remove it to start over: MyXterm then forgets which hosts used TLS, so every VNC host may connect without TLS again until it uses TLS once more."
 tgt = "O MyXterm não consegue ler quais hosts VNC já usaram TLS ({file}): {e}. Sem isso, o MyXterm não sabe se {address} pode conectar sem TLS, então nada foi enviado. Repare o arquivo ou remova-o para recomeçar: o MyXterm então esquece quais hosts usaram TLS, e qualquer host VNC poderá conectar novamente sem TLS até usar TLS mais uma vez."
@@ -5599,6 +5634,11 @@ draft = "machine"
 [msg.346cb459f35217fe]
 src = "{target} via {jump}"
 tgt = "{target} via {jump}"
+draft = "machine"
+
+[msg.347dc6eaefb2d161]
+src = '"{via}" did not answer'
+tgt = '"{via}" não respondeu'
 draft = "machine"
 
 [msg.34c19b4255b3a58b]
@@ -6353,6 +6393,11 @@ draft = "machine"
 [msg.3be9315fa1d20e73]
 src = "ZMODEM: Sending {file}"
 tgt = "ZMODEM: enviando {file}"
+draft = "machine"
+
+[msg.3bf3984b8a89fe6f]
+src = """"{name}", which it goes through, uses a jump host. That doesn't work yet on Windows and in a portable install."""
+tgt = '"{name}", pela qual ela passa, usa um host de salto. Isso ainda não funciona no Windows nem em uma instalação portátil.'
 draft = "machine"
 
 [msg.3bfaaeb0edabe230]
@@ -7607,6 +7652,11 @@ src = "Folders not accepted"
 tgt = "Pastas não aceitas"
 draft = "machine"
 
+[msg.472082c95412c4e4]
+src = "Paste history…"
+tgt = "Histórico de colagens…"
+draft = "machine"
+
 [msg.4724feb7a284feed]
 src = "{what}: downloading, installs when you quit."
 tgt = "{what}: baixando, será instalado ao sair."
@@ -8258,6 +8308,11 @@ src = "Reads the file from the server again"
 tgt = "Lê o arquivo do servidor outra vez"
 draft = "machine"
 
+[msg.4c23731178d95df0]
+src = '"{name}", which it goes through, uses a proxy. Pick another SSH session.'
+tgt = '"{name}", pela qual ela passa, usa um proxy. Escolha outra sessão SSH.'
+draft = "machine"
+
 [msg.4c26767f9cf553f8]
 src = "On"
 tgt = "Ativado"
@@ -8819,6 +8874,11 @@ src = "a saved password or key"
 tgt = "uma senha ou chave salva"
 draft = "machine"
 
+[msg.51f89a009d0bc78b]
+src = "Shortcut saved: {path}"
+tgt = "Atalho salvo: {path}"
+draft = "machine"
+
 [msg.52095f0eef153671]
 src = "This page can't be shown here: the web engine didn't start ({why})."
 tgt = "Esta página não pode ser mostrada aqui: o mecanismo web não iniciou ({why})."
@@ -9096,6 +9156,11 @@ draft = "machine"
 [msg.540ac3e79baaa953]
 src = "the address can't contain spaces, tabs or line breaks (write a space as %20)"
 tgt = "o endereço não pode conter espaços, tabulações ou quebras de linha (escreva um espaço como %20)"
+draft = "machine"
+
+[msg.5410023f1d8fda76]
+src = "uses a jump host: not possible here yet"
+tgt = "usa um host de salto: ainda não é possível aqui"
 draft = "machine"
 
 [msg.5425b470d3e974ab]
@@ -10300,6 +10365,11 @@ tgt_many = "{n} de {total} marcados · {size}"
 tgt_other = "{n} de {total} marcados · {size}"
 draft = "machine"
 
+[msg.5fb03d0d2e5a952a]
+src = '"{via}" stopped answering'
+tgt = '"{via}" parou de responder'
+draft = "machine"
+
 [msg.5fb7ccf53e4a11a3]
 src = "Can't move a folder into itself or one of its sub-folders."
 tgt = "Não é possível mover uma pasta para dentro dela mesma ou de uma de suas subpastas."
@@ -10859,6 +10929,11 @@ draft = "machine"
 [msg.647520cf49791bdc]
 src = "Type name"
 tgt = "Digite o nome"
+draft = "machine"
+
+[msg.647b7791c40efae3]
+src = """"{via}" can't be reached"""
+tgt = 'não é possível alcançar "{via}"'
 draft = "machine"
 
 [msg.648b642b02b8bd70]
@@ -11515,6 +11590,14 @@ src = "line {line}: {hosts} · {alg} {fp}"
 tgt = "linha {line}: {hosts} · {alg} {fp}"
 draft = "machine"
 
+[msg.6a90eefa6f4f3b4e]
+src_one = "{n} more line"
+src_other = "{n} more lines"
+tgt_one = "mais {n} linha"
+tgt_many = "mais {n} de linhas"
+tgt_other = "mais {n} linhas"
+draft = "machine"
+
 [msg.6aab96da65140dee]
 src = "Find   {c} case   {r} regex"
 tgt = "Localizar   {c} maiúsculas   {r} regex"
@@ -11582,6 +11665,11 @@ draft = "machine"
 [msg.6b4b67f4c25c0bf2]
 src = "Inside TLS (certificate {fingerprint}…, {how})."
 tgt = "Dentro do TLS (certificado {fingerprint}…, {how})."
+draft = "machine"
+
+[msg.6b6034c858bde16e]
+src = """"{via}" is connected, but it can't reach {target} or doesn't allow forwarding to it"""
+tgt = '"{via}" está conectado, mas não alcança {target} ou não permite o encaminhamento até lá'
 draft = "machine"
 
 [msg.6b6169a3a92b4eca]
@@ -11765,6 +11853,11 @@ src = "MyXterm signs in with a blank password, inside Network Level Authenticati
 tgt = "O MyXterm entra com uma senha em branco, dentro da autenticação em nível de rede (NLA), depois de verificar o certificado."
 draft = "machine"
 
+[msg.6d83bd87cd836fc6]
+src = 'the SSH connection to "{via}" was lost'
+tgt = 'a conexão SSH com "{via}" foi perdida'
+draft = "machine"
+
 [msg.6d8c350ff7213e95]
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
 tgt = "Algumas preferências em {name} não puderam ser lidas e usam aqui seus padrões: {list}. O arquivo as mantém. Entre elas estão as configurações de registro de sessões: verifique Configurações → Registro."
@@ -11903,6 +11996,11 @@ draft = "machine"
 [msg.6eb1e9296ba976a3]
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 tgt = "Se nada foi alterado nesse servidor de propósito, algo na rede pode estar interferindo: cancele. Continue só se você souber que o servidor foi reconfigurado."
+draft = "machine"
+
+[msg.6ebb3e4a62c1a776]
+src = "Paste history opens on a terminal tab."
+tgt = "O histórico de colagens abre em uma aba de terminal."
 draft = "machine"
 
 [msg.6ecb102e5e546b9d]
@@ -13284,10 +13382,20 @@ src = "Really remove"
 tgt = "Remover mesmo"
 draft = "machine"
 
+[msg.7b218ed9ded8db6d]
+src = "Move MyXterm to the Applications folder first."
+tgt = "Mova primeiro o MyXterm para a pasta Aplicativos."
+draft = "machine"
+
 [msg.7b218f5b42931529]
 ctx = "keyboard shortcuts"
 src = "Cancel"
 tgt = "Cancelar"
+draft = "machine"
+
+[msg.7b256df6c71cd3d1]
+src = "Not possible from a Flatpak."
+tgt = "Não é possível a partir de um Flatpak."
 draft = "machine"
 
 [msg.7b2ab46c79fb8d4f]
@@ -13839,6 +13947,11 @@ draft = "machine"
 [msg.8017c8b66ecbbe6f]
 src = "Connect to PROD"
 tgt = "Conectar a PROD"
+draft = "machine"
+
+[msg.801c310af059f10f]
+src = "this needs the system's OpenSSH client, which is not installed"
+tgt = "isto precisa do cliente OpenSSH do sistema, que não está instalado"
 draft = "machine"
 
 [msg.8021b02af74d5353]
@@ -14865,6 +14978,11 @@ draft = "machine"
 ctx = "host monitor"
 src = "Paused"
 tgt = "Pausado"
+draft = "machine"
+
+[msg.8af7ff8ae6b4e5f8]
+src = 'the address of "{via}" could not be found'
+tgt = 'o endereço de "{via}" não foi encontrado'
 draft = "machine"
 
 [msg.8b13abe1fef4851a]
@@ -17675,6 +17793,12 @@ src = "That forward is gone: the connection changed."
 tgt = "Esse encaminhamento não existe mais: a conexão mudou."
 draft = "machine"
 
+[msg.a5bf456adee4b77b]
+ctx = "list name"
+src = "Paste history"
+tgt = "Histórico de colagens"
+draft = "machine"
+
 [msg.a5c0cdb3053f3106]
 ctx = "drag chip"
 src_one = "{n} item"
@@ -18009,6 +18133,11 @@ src_other = "Contains {n} characters outside ASCII"
 tgt_one = "Contém {n} caractere fora do ASCII"
 tgt_many = "Contém {n} caracteres fora do ASCII"
 tgt_other = "Contém {n} caracteres fora do ASCII"
+draft = "machine"
+
+[msg.a84a10b8cd87b9c9]
+src = "Desktop shortcut…"
+tgt = "Atalho na área de trabalho…"
 draft = "machine"
 
 [msg.a85e1d4c0f922342]
@@ -19503,6 +19632,11 @@ src_other = "{n} AI agent requests waiting for you (withdrawn)"
 tgt_one = "{n} solicitação de agente de IA aguardando você (retirada)"
 tgt_many = "{n} solicitações de agentes de IA aguardando você (retiradas)"
 tgt_other = "{n} solicitações de agentes de IA aguardando você (retiradas)"
+draft = "machine"
+
+[msg.b5beab83aa205f81]
+src = "Connecting to {host}:{port} (Telnet) through {via}…"
+tgt = "Conectando a {host}:{port} (Telnet) por {via}…"
 draft = "machine"
 
 [msg.b5ccadaf13de36b4]
@@ -21656,6 +21790,11 @@ src = "type the address, starting with http:// or https://"
 tgt = "digite o endereço, começando com http:// ou https://"
 draft = "machine"
 
+[msg.c9206a0dbf9576ce]
+src = "The session's name has characters a shortcut can't hold."
+tgt = "O nome da sessão tem caracteres que um atalho não aceita."
+draft = "machine"
+
 [msg.c92ec96e9e96c61f]
 src = "PROD: MyXterm connects only with TLS, and the desktop opens view-only."
 tgt = "PROD: o MyXterm só conecta com TLS e a área de trabalho abre em modo somente visualização."
@@ -22303,6 +22442,11 @@ src = "click or press Enter to control"
 tgt = "clique ou pressione Enter para controlar"
 draft = "machine"
 
+[msg.cfae75518614de73]
+src = "Kept until you quit MyXterm, never on disk."
+tgt = "Guardado até você sair do MyXterm, nunca no disco."
+draft = "machine"
+
 [msg.cfaeb00e5e32e695]
 ctx = "sign-in card title"
 src = "Password"
@@ -22319,6 +22463,11 @@ draft = "machine"
 ctx = "session field"
 src = "Network Level Authentication"
 tgt = "Autenticação no nível da rede (NLA)"
+draft = "machine"
+
+[msg.cfd4f819a16b2204]
+src = "The saved session of this shortcut no longer exists."
+tgt = "A sessão salva deste atalho não existe mais."
 draft = "machine"
 
 [msg.cfd7caf199676a9e]
@@ -23934,6 +24083,11 @@ src = "Open files as root"
 tgt = "Abrir arquivos como root"
 draft = "machine"
 
+[msg.dd9d2a9134e106d1]
+src = """the host key of "{via}" isn't saved yet. Open that SSH session once and check it, then connect again here"""
+tgt = 'a chave de host de "{via}" ainda não está salva. Abra essa sessão SSH uma vez, confira-a e conecte de novo aqui'
+draft = "machine"
+
 [msg.dd9f111b61203ed1]
 src = "The picture can't be saved on this computer: {why}"
 tgt = "Não é possível salvar a imagem neste computador: {why}"
@@ -25052,6 +25206,11 @@ src = "The text editor that F4 (Edit) in the Files panel opens remote files in: 
 tgt = "O editor de texto em que F4 (Editar) no painel Arquivos abre os arquivos remotos: um comando, com {file} onde o arquivo vai (senão ele é adicionado no fim), executado sem shell. Vazio: o editor de texto padrão (open -t) no macOS, o Bloco de Notas no Windows, o editor de texto simples no Linux. Programas que abrem arquivos por tipo (open, xdg-open, start) são recusados."
 draft = "machine"
 
+[msg.e7a2765c2f6f31af]
+src = "the SSH session it goes through no longer exists. Edit the session."
+tgt = "a sessão SSH pela qual ela passa não existe mais. Edite a sessão."
+draft = "machine"
+
 [msg.e7ad653f3b15e6c7]
 ctx = "network tools"
 src = "Run"
@@ -25307,6 +25466,11 @@ draft = "machine"
 [msg.e9072183d0941a3a]
 src = "Help pages"
 tgt = "Páginas de ajuda"
+draft = "machine"
+
+[msg.e9082ae4afa5e8a3]
+src = "Can't make a shortcut: {why}"
+tgt = "Não foi possível criar o atalho: {why}"
 draft = "machine"
 
 [msg.e92267b7e319ff78]
@@ -26643,6 +26807,11 @@ src = "Link {n} of {total}   ·   Tab: next   ·   Enter: open   ·   C: copy   
 tgt = "Link {n} de {total}   ·   Tab: próximo   ·   Enter: abrir   ·   C: copiar   ·   Esc: concluir"
 draft = "machine"
 
+[msg.f53e5f9c46ae5eda]
+src = '"{via}" refused the connection'
+tgt = '"{via}" recusou a conexão'
+draft = "machine"
+
 [msg.f54d2e4b327c8d8c]
 src_one = "{n} session is back."
 src_other = "{n} sessions are back."
@@ -27165,6 +27334,11 @@ src = "Connected, but MyXterm couldn't note that {address} uses TLS: {e}"
 tgt = "Conectado, mas o MyXterm não conseguiu registrar que {address} usa TLS: {e}"
 draft = "machine"
 
+[msg.f9c2c22719238653]
+src = "The path of the MyXterm program doesn't fit into a shortcut."
+tgt = "O caminho do programa MyXterm não cabe em um atalho."
+draft = "machine"
+
 [msg.f9ca5d620f07840e]
 src = "AI agents are not available in demo mode."
 tgt = "Agentes de IA não estão disponíveis no modo de demonstração."
@@ -27237,6 +27411,11 @@ draft = "machine"
 ctx = "workspace row"
 src = "Open"
 tgt = "Abrir"
+draft = "machine"
+
+[msg.fa7011a5c3c40681]
+src = """"{name}", which it goes through, isn't an SSH session."""
+tgt = '"{name}", pela qual ela passa, não é uma sessão SSH.'
 draft = "machine"
 
 [msg.fa74d5cbc1e6f3b6]

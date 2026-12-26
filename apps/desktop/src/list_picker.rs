@@ -307,6 +307,7 @@ impl ListPicker {
                 Some(
                     div()
                         .id(("pick-row", pos))
+                        .w_full()
                         .h(px(ROW_H))
                         .px(px(8.0))
                         .flex()
@@ -439,6 +440,7 @@ impl Render for ListPicker {
                         }),
                     )
                     .track_scroll(&self.scroll)
+                    .w_full()
                     .h(px(list_h)),
                 ))
             })

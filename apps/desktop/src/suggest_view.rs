@@ -144,7 +144,10 @@ impl TerminalView {
             }
             Identity::Mosh { label, .. } => format!("mosh\n{label}").into(),
             Identity::Serial { port, .. } => format!("serial\n{port}").into(),
-            Identity::Telnet { host, port } => format!("telnet\n{host}\n{port}").into(),
+            Identity::Telnet { host, port, via } => match via {
+                Some(v) => format!("telnet\n{host}\n{port}\n{}", v.name).into(),
+                None => format!("telnet\n{host}\n{port}").into(),
+            },
         };
         self.sg.host = Some(host.clone());
         host

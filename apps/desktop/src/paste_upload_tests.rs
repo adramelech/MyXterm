@@ -417,6 +417,7 @@ fn hosts_without_a_file_channel_say_so(cx: &mut TestAppContext) {
         t.identity = Identity::Telnet {
             host: "127.0.0.1".into(),
             port: 23,
+            via: None,
         }
     });
     o.paste_file("a.txt");

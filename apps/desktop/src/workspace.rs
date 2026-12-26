@@ -124,6 +124,8 @@ mod add_many;
 mod conn_details_view;
 #[path = "containers_view.rs"]
 mod containers_view;
+#[path = "desktop_shortcut.rs"]
+mod desktop_shortcut;
 #[path = "external_tools.rs"]
 mod external_tools;
 #[path = "ftp_open.rs"]
@@ -132,6 +134,8 @@ mod ftp_open;
 pub(crate) mod notices;
 #[path = "own_rules.rs"]
 mod own_rules;
+#[path = "paste_history.rs"]
+mod paste_history;
 #[path = "saved_search.rs"]
 mod saved_search;
 #[path = "tmux_view.rs"]
@@ -1087,6 +1091,7 @@ pub struct Workspace {
     monitor: sidebar_monitor::MonitorPanel,
     /// "tmux sessions…" while it is open (SSH-108).
     tmux_pick: Option<tmux_view::TmuxPick>,
+    paste_pick: Option<paste_history::PastePick>,
     /// "Containers of this host…" while it is open (PROTO-104).
     containers: Option<containers_view::OpenList>,
     /// "Connection details" while it is open (SSH-002).
@@ -1599,6 +1604,7 @@ impl Workspace {
             sidebar_right: settings.sidebar_right,
             monitor: sidebar_monitor::MonitorPanel::new(cx),
             tmux_pick: None,
+            paste_pick: None,
             containers: None,
             conn_details: None,
             #[cfg(test)]
@@ -2330,10 +2336,25 @@ impl Workspace {
                     .term_type()
                     .unwrap_or(myxterm_sessions::DEFAULT_TERM)
                     .to_string();
-                let spec = crate::backends::telnet_spec(&entry.host, port, &term, (100, 30));
+                let via = match self.telnet_via(entry) {
+                    Ok(v) => v,
+                    Err(why) => {
+                        self.banner = Some(tr!(
+                            "Can't open \"{name}\": {why}",
+                            name = entry.name,
+                            why = why
+                        ));
+                        cx.notify();
+                        return;
+                    }
+                };
+                let size = (100, 30);
+                let spec =
+                    crate::backends::telnet_spec(&entry.host, port, &term, size, via.clone());
                 let identity = Identity::Telnet {
                     host: entry.host.trim().to_string(),
                     port,
+                    via,
                 };
                 self.open_stream(spec, identity, Some(entry.id.clone()), window, cx);
                 return;
@@ -3975,7 +3996,7 @@ impl Workspace {
                 ),
             )),
             // Another telnet connection to the same host.
-            Identity::Telnet { host, port } => {
+            Identity::Telnet { host, port, via } => {
                 // The split's saved session, if any, says which terminal type to announce (TERM-126).
                 let term = session
                     .as_deref()
@@ -3983,7 +4004,8 @@ impl Workspace {
                     .and_then(|e| e.term_type().ok())
                     .unwrap_or(myxterm_sessions::DEFAULT_TERM)
                     .to_string();
-                let spec = crate::backends::telnet_spec(host, *port, &term, (100, 30));
+                let size = (100, 30);
+                let spec = crate::backends::telnet_spec(host, *port, &term, size, via.clone());
                 TerminalView::open_stream(spec, identity, cx)
                     .map(|view| self.wire_pane(view, session, window, cx))
             }
@@ -4122,14 +4144,14 @@ impl Workspace {
                 address: format!("{label} (mosh)"),
                 jump: None,
             }),
-            Identity::Telnet { host, port } => Some(Remote {
+            Identity::Telnet { host, port, via } => Some(Remote {
                 name: saved.unwrap_or_else(|| host.clone()),
                 address: if *port == myxterm_sessions::TELNET_PORT {
                     format!("{host} (Telnet)")
                 } else {
                     format!("{host}:{port} (Telnet)")
                 },
-                jump: None,
+                jump: via.as_ref().map(|v| v.name.clone()),
             }),
             Identity::Serial { port, settings, .. } => Some(Remote {
                 name: saved.unwrap_or_else(|| port.clone()),
@@ -6230,6 +6252,23 @@ impl Workspace {
             .and_then(|id| self.entry_by_id(id))
     }
 
+    /// The SSH session a Telnet session goes through (TUN-101); an error when it names one that can't be used.
+    pub(crate) fn telnet_via(
+        &self,
+        e: &Entry,
+    ) -> Result<Option<Box<crate::telnet_via::Through>>, String> {
+        crate::telnet_via::of(e, &self.via_session_of(e))
+    }
+
+    /// The saved session `e` names as its way in.
+    fn via_session_of(&self, e: &Entry) -> Vec<Entry> {
+        (e.desktop.tunnel_via.as_deref())
+            .and_then(|id| self.entry_by_id(id))
+            .cloned()
+            .into_iter()
+            .collect()
+    }
+
     fn entry_by_id(&self, id: &str) -> Option<&Entry> {
         self.store
             .as_ref()
@@ -7488,7 +7527,7 @@ impl Workspace {
                             .child(mono_cut(settings.clone()))
                             .child("SERIAL"); // l10n: not-ui protocol name
                     }
-                    Identity::Telnet { host, port } => {
+                    Identity::Telnet { host, port, .. } => {
                         if let Some(env) = focused_env.clone() {
                             left = left.child(env_plate(&env, true));
                         }
@@ -7969,6 +8008,9 @@ impl Workspace {
                 cx.listener(|ws, _: &TmuxSessions, window, cx| ws.open_tmux_picker(window, cx)),
             )
             .on_action(
+                cx.listener(|ws, _: &PasteHistory, window, cx| ws.open_paste_history(window, cx)),
+            )
+            .on_action(
                 cx.listener(|ws, _: &ConnectionDetails, window, cx| {
                     ws.open_conn_details(window, cx)
                 }),
@@ -8086,6 +8128,9 @@ impl Workspace {
                 ws.import_sessions(ImportSource::WindTerm, window, cx)
             }))
             .on_action(cx.listener(|ws, _: &ExternalTools, window, cx| ws.open_tools(window, cx)))
+            .on_action(cx.listener(|ws, _: &DesktopShortcut, window, cx| {
+                ws.make_desktop_shortcut(window, cx)
+            }))
             .on_action(
                 cx.listener(|ws, _: &AddMany, window, cx| ws.open_add_many(None, window, cx)),
             )
@@ -8267,6 +8312,10 @@ impl Render for Workspace {
         overlays.extend(self.icon_picker_box().map(IntoElement::into_any_element));
         overlays.extend(
             self.tmux_picker_box(main, window)
+                .map(IntoElement::into_any_element),
+        );
+        overlays.extend(
+            self.paste_picker_box(main, window)
                 .map(IntoElement::into_any_element),
         );
         overlays.extend(
@@ -13658,6 +13707,9 @@ impl Workspace {
                 })
             },
             || local_command(None),
+            &entry
+                .as_ref()
+                .map_or_else(Vec::new, |e| self.via_session_of(e)),
         )
         .and_then(|r| {
             crate::reconnect::launch(r, entry.as_ref(), &sessions, bound_prod, size, unattended)
@@ -16116,6 +16168,7 @@ mod mouse_focus_ui_tests {
                     Identity::Telnet {
                         host: "127.0.0.1".into(),
                         port: 23,
+                        via: None,
                     },
                     out,
                     cx,
@@ -16213,6 +16266,7 @@ mod update_disclosure_ui_tests {
                 Identity::Telnet {
                     host: "127.0.0.1".into(),
                     port: 23,
+                    via: None,
                 },
                 b"",
                 cx,
@@ -16389,6 +16443,7 @@ mod scrollbar_ui_tests {
                 Identity::Telnet {
                     host: "127.0.0.1".into(),
                     port: 23,
+                    via: None,
                 },
                 &out,
                 cx,
@@ -20604,6 +20659,7 @@ mod pane_menu_ui_tests {
         let host = Identity::Telnet {
             host: "127.0.0.1".into(),
             port: 23,
+            via: None,
         };
         parked_as(host, out, cx)
     }

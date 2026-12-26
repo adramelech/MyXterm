@@ -468,7 +468,8 @@ impl Render for ToolsSheet {
 
 impl Workspace {
     /// The session the user means: the one in front, else where the tree stands.
-    fn tools_for(&self, window: &Window) -> Option<Entry> {
+    /// The session in front, else the one selected in the list.
+    pub(super) fn tools_for(&self, window: &Window) -> Option<Entry> {
         let in_tree = match &self.tree.cursor {
             Some(Key::Session(id) | Key::Favorite(id) | Key::LocalSaved(id)) => {
                 self.entry_by_id(id).cloned()

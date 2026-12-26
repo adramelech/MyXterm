@@ -177,6 +177,7 @@ mod tests {
         let id = crate::terminal_view::Identity::Telnet {
             host: "db1.lab.example".into(),
             port: 23,
+            via: None,
         };
         for automatic in [false, true] {
             let line = crate::reconnect::marker(&id, "14:02", automatic);

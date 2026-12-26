@@ -6253,3 +6253,16 @@ status = "fixed"
 # Root cause: flex children without a minimum width of 0 grew to their longest line; Help kept its 220 px list beside the page at any width.
 # Fix: the header, form and result rows shrink and wrap; below 620 px Help shows its list or the page, not both.
 notes = "Test: help_view a_narrow_tab_shows_the_list_or_the_page. Network tools: looked at drawn pictures at 600x420, 600x700 and 1200x750. Not covered: tried by hand on Windows with the fix."
+
+[[bug]]
+id = "BUG-252"
+title = "A saved local session marked PROD kept the background picture behind its text, where an SSH session marked so has a plain background"
+source = "Hand test on Windows 11 (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the check for the picture used the tint's rule, which leaves local panes out.
+# Fix: for the picture the mark alone counts.
+notes = "Test: a_picture_is_never_behind_production covers it for both kinds. Not covered: seen by hand on Windows with the fix."

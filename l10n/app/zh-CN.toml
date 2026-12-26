@@ -1132,6 +1132,11 @@ src = "Find"
 tgt = "查找"
 draft = "machine"
 
+[msg.0a91272d45198cad]
+src = """"{via}" accepted none of your SSH keys. This way signs in only with a key from the SSH agent or the session's key file, never with a password"""
+tgt = "“{via}”未接受您的任何 SSH 密钥。此方式只能用 SSH 代理中的密钥或会话的密钥文件登录，从不使用密码"
+draft = "machine"
+
 [msg.0a9eab5c0a33bb24]
 src = "The key can't be replaced here: {path} line {line} also records this host, and MyXterm doesn't write that file."
 tgt = "无法在此替换密钥：{path} 第 {line} 行也记录了此主机，而 MyXterm 不会写入该文件。"
@@ -2344,6 +2349,11 @@ src = "Find in scrollback"
 tgt = "在回滚缓冲区中查找"
 draft = "machine"
 
+[msg.175fb553af3a8419]
+src = "{target} closed the connection at once"
+tgt = "{target} 立即关闭了连接"
+draft = "machine"
+
 [msg.1779860e2242797c]
 src = "Files as root isn't for a tab in a container: open a tab on the host itself."
 tgt = "容器标签页中不能以 root 打开文件：请在主机本身上打开标签页。"
@@ -2594,6 +2604,11 @@ draft = "machine"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on macOS yet."
 tgt = "macOS 上暂不支持把文件从 MyXterm 拖出。"
+draft = "machine"
+
+[msg.19c56c49ead8e03d]
+src = 'ssh to "{via}" ended without a connection: {why}'
+tgt = "到“{via}”的 ssh 未建立连接就结束了：{why}"
 draft = "machine"
 
 [msg.19ca7a243ab50ee2]
@@ -3198,6 +3213,11 @@ src = "Edit"
 tgt = "编辑"
 draft = "machine"
 
+[msg.1f29ca629b1ef45b]
+src = "Forget these texts"
+tgt = "清除这些文本"
+draft = "machine"
+
 [msg.1f366434d4af1552]
 src = '"{name}": {m}; opened {dname} instead.'
 tgt = "“{name}”：{m}；已改为打开 {dname}。"
@@ -3345,6 +3365,11 @@ draft = "machine"
 [msg.208c77509ff2f6c8]
 src = "Testing… {manager} may ask you to confirm."
 tgt = "正在测试… {manager} 可能会要求你确认。"
+draft = "machine"
+
+[msg.208d99da36aacfa4]
+src = "Windows doesn't offer the command “myxterm” (Settings > Apps > App execution aliases)."
+tgt = "Windows 未提供“myxterm”命令（设置 > 应用 > 应用执行别名）。"
 draft = "machine"
 
 [msg.2091db6c1ad93000]
@@ -4418,6 +4443,11 @@ src = "Not reconnected because of a startup command: {n}."
 tgt = "因设有启动命令而未重新连接：{n}。"
 draft = "machine"
 
+[msg.2a09fcceced89c24]
+src = "Nothing yet. What you paste into terminals appears here, except passwords."
+tgt = "暂无内容。您粘贴到终端的内容会显示在这里，密码除外。"
+draft = "machine"
+
 [msg.2a1276e67eb1acf1]
 ctx = "why a backup was made"
 src = "Automatic"
@@ -5462,6 +5492,11 @@ src = "Red"
 tgt = "红色"
 draft = "machine"
 
+[msg.341e6a9cac8f2216]
+src = "MyXterm can't tell where its own program is."
+tgt = "MyXterm 无法确定自身程序的位置。"
+draft = "machine"
+
 [msg.343a3443cc8f39e0]
 src = "MyXterm can't read which VNC hosts used TLS before ({file}): {e}. Without it MyXterm can't tell whether {address} may connect without TLS, so nothing was sent. Repair the file, or remove it to start over: MyXterm then forgets which hosts used TLS, so every VNC host may connect without TLS again until it uses TLS once more."
 tgt = "MyXterm 无法读取哪些 VNC 主机以前使用过 TLS（{file}）：{e}。没有它，MyXterm 无法判断 {address} 是否可以不用 TLS 连接，因此未发送任何内容。请修复该文件，或删除它以重新开始：MyXterm 随后会忘记哪些主机使用过 TLS，每个 VNC 主机都可以再次不用 TLS 连接，直到它再使用一次 TLS。"
@@ -5475,6 +5510,11 @@ draft = "machine"
 [msg.346cb459f35217fe]
 src = "{target} via {jump}"
 tgt = "{target}，经 {jump}"
+draft = "machine"
+
+[msg.347dc6eaefb2d161]
+src = '"{via}" did not answer'
+tgt = "“{via}”没有响应"
 draft = "machine"
 
 [msg.34c19b4255b3a58b]
@@ -6217,6 +6257,11 @@ draft = "machine"
 [msg.3be9315fa1d20e73]
 src = "ZMODEM: Sending {file}"
 tgt = "ZMODEM：正在发送 {file}"
+draft = "machine"
+
+[msg.3bf3984b8a89fe6f]
+src = """"{name}", which it goes through, uses a jump host. That doesn't work yet on Windows and in a portable install."""
+tgt = "它所经过的“{name}”自身使用跳板主机。在 Windows 和便携安装中暂不支持。"
 draft = "machine"
 
 [msg.3bfaaeb0edabe230]
@@ -7441,6 +7486,11 @@ src = "Folders not accepted"
 tgt = "未接受文件夹"
 draft = "machine"
 
+[msg.472082c95412c4e4]
+src = "Paste history…"
+tgt = "粘贴历史…"
+draft = "machine"
+
 [msg.4724feb7a284feed]
 src = "{what}: downloading, installs when you quit."
 tgt = "{what}：正在下载，退出时安装。"
@@ -8084,6 +8134,11 @@ src = "Reads the file from the server again"
 tgt = "从服务器重新读取文件"
 draft = "machine"
 
+[msg.4c23731178d95df0]
+src = '"{name}", which it goes through, uses a proxy. Pick another SSH session.'
+tgt = "它所经过的“{name}”使用代理。请选择其他 SSH 会话。"
+draft = "machine"
+
 [msg.4c26767f9cf553f8]
 src = "On"
 tgt = "开"
@@ -8641,6 +8696,11 @@ src = "a saved password or key"
 tgt = "已保存的密码或密钥"
 draft = "machine"
 
+[msg.51f89a009d0bc78b]
+src = "Shortcut saved: {path}"
+tgt = "快捷方式已保存：{path}"
+draft = "machine"
+
 [msg.52095f0eef153671]
 src = "This page can't be shown here: the web engine didn't start ({why})."
 tgt = "无法在此显示该页面：网页引擎未启动（{why}）。"
@@ -8912,6 +8972,11 @@ draft = "machine"
 [msg.540ac3e79baaa953]
 src = "the address can't contain spaces, tabs or line breaks (write a space as %20)"
 tgt = "地址不能包含空格、制表符或换行符（空格请写作 %20）"
+draft = "machine"
+
+[msg.5410023f1d8fda76]
+src = "uses a jump host: not possible here yet"
+tgt = "使用跳板主机：此处暂不支持"
 draft = "machine"
 
 [msg.5425b470d3e974ab]
@@ -10090,6 +10155,11 @@ src_other = "{n} of {total} marked · {size}"
 tgt_other = "已标记 {n} / {total} · {size}"
 draft = "machine"
 
+[msg.5fb03d0d2e5a952a]
+src = '"{via}" stopped answering'
+tgt = "“{via}”停止响应"
+draft = "machine"
+
 [msg.5fb7ccf53e4a11a3]
 src = "Can't move a folder into itself or one of its sub-folders."
 tgt = "不能将文件夹移动到它自己或其子文件夹中。"
@@ -10635,6 +10705,11 @@ draft = "machine"
 [msg.647520cf49791bdc]
 src = "Type name"
 tgt = "输入名称"
+draft = "machine"
+
+[msg.647b7791c40efae3]
+src = """"{via}" can't be reached"""
+tgt = "无法连接到“{via}”"
 draft = "machine"
 
 [msg.648b642b02b8bd70]
@@ -11281,6 +11356,12 @@ src = "line {line}: {hosts} · {alg} {fp}"
 tgt = "第 {line} 行：{hosts} · {alg} {fp}"
 draft = "machine"
 
+[msg.6a90eefa6f4f3b4e]
+src_one = "{n} more line"
+src_other = "{n} more lines"
+tgt_other = "另有 {n} 行"
+draft = "machine"
+
 [msg.6aab96da65140dee]
 src = "Find   {c} case   {r} regex"
 tgt = "查找   {c} 区分大小写   {r} 正则"
@@ -11348,6 +11429,11 @@ draft = "machine"
 [msg.6b4b67f4c25c0bf2]
 src = "Inside TLS (certificate {fingerprint}…, {how})."
 tgt = "在 TLS 内（证书 {fingerprint}…，{how}）。"
+draft = "machine"
+
+[msg.6b6034c858bde16e]
+src = """"{via}" is connected, but it can't reach {target} or doesn't allow forwarding to it"""
+tgt = "“{via}”已连接，但无法到达 {target}，或不允许转发到该地址"
 draft = "machine"
 
 [msg.6b6169a3a92b4eca]
@@ -11523,6 +11609,11 @@ src = "MyXterm signs in with a blank password, inside Network Level Authenticati
 tgt = "MyXterm 会在验证证书后，通过网络级别身份验证（NLA）使用空密码登录。"
 draft = "machine"
 
+[msg.6d83bd87cd836fc6]
+src = 'the SSH connection to "{via}" was lost'
+tgt = "到“{via}”的 SSH 连接已断开"
+draft = "machine"
+
 [msg.6d8c350ff7213e95]
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
 tgt = "{name} 中的某些首选项无法读取，此处使用其默认值：{list}。文件仍会保留它们。会话日志设置也在其中：请检查“设置 → 日志”。"
@@ -11653,6 +11744,11 @@ draft = "machine"
 [msg.6eb1e9296ba976a3]
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 tgt = "如果没有人有意更改该服务器，网络上可能有东西在干扰：请取消。只有在你确定服务器已被重新配置时才继续。"
+draft = "machine"
+
+[msg.6ebb3e4a62c1a776]
+src = "Paste history opens on a terminal tab."
+tgt = "粘贴历史需在终端标签页中打开。"
 draft = "machine"
 
 [msg.6ecb102e5e546b9d]
@@ -13010,10 +13106,20 @@ src = "Really remove"
 tgt = "确定移除"
 draft = "machine"
 
+[msg.7b218ed9ded8db6d]
+src = "Move MyXterm to the Applications folder first."
+tgt = "请先将 MyXterm 移到“应用程序”文件夹。"
+draft = "machine"
+
 [msg.7b218f5b42931529]
 ctx = "keyboard shortcuts"
 src = "Cancel"
 tgt = "取消"
+draft = "machine"
+
+[msg.7b256df6c71cd3d1]
+src = "Not possible from a Flatpak."
+tgt = "Flatpak 版本不支持此操作。"
 draft = "machine"
 
 [msg.7b2ab46c79fb8d4f]
@@ -13555,6 +13661,11 @@ draft = "machine"
 [msg.8017c8b66ecbbe6f]
 src = "Connect to PROD"
 tgt = "连接到 PROD"
+draft = "machine"
+
+[msg.801c310af059f10f]
+src = "this needs the system's OpenSSH client, which is not installed"
+tgt = "这需要系统的 OpenSSH 客户端，但尚未安装"
 draft = "machine"
 
 [msg.8021b02af74d5353]
@@ -14565,6 +14676,11 @@ draft = "machine"
 ctx = "host monitor"
 src = "Paused"
 tgt = "已暂停"
+draft = "machine"
+
+[msg.8af7ff8ae6b4e5f8]
+src = 'the address of "{via}" could not be found'
+tgt = "找不到“{via}”的地址"
 draft = "machine"
 
 [msg.8b13abe1fef4851a]
@@ -17325,6 +17441,12 @@ src = "That forward is gone: the connection changed."
 tgt = "该转发已不存在：连接已变化。"
 draft = "machine"
 
+[msg.a5bf456adee4b77b]
+ctx = "list name"
+src = "Paste history"
+tgt = "粘贴历史"
+draft = "machine"
+
 [msg.a5c0cdb3053f3106]
 ctx = "drag chip"
 src_one = "{n} item"
@@ -17647,6 +17769,11 @@ draft = "machine"
 src_one = "Contains {n} character outside ASCII"
 src_other = "Contains {n} characters outside ASCII"
 tgt_other = "包含 {n} 个 ASCII 以外的字符"
+draft = "machine"
+
+[msg.a84a10b8cd87b9c9]
+src = "Desktop shortcut…"
+tgt = "桌面快捷方式…"
 draft = "machine"
 
 [msg.a85e1d4c0f922342]
@@ -19105,6 +19232,11 @@ draft = "machine"
 src_one = "{n} AI agent request waiting for you (withdrawn)"
 src_other = "{n} AI agent requests waiting for you (withdrawn)"
 tgt_other = "{n} 个 AI 智能体请求在等待你（已撤回）"
+draft = "machine"
+
+[msg.b5beab83aa205f81]
+src = "Connecting to {host}:{port} (Telnet) through {via}…"
+tgt = "正在通过 {via} 连接 {host}:{port}（Telnet）…"
 draft = "machine"
 
 [msg.b5ccadaf13de36b4]
@@ -21212,6 +21344,11 @@ src = "type the address, starting with http:// or https://"
 tgt = "输入地址，以 http:// 或 https:// 开头"
 draft = "machine"
 
+[msg.c9206a0dbf9576ce]
+src = "The session's name has characters a shortcut can't hold."
+tgt = "会话名称包含快捷方式无法保存的字符。"
+draft = "machine"
+
 [msg.c92ec96e9e96c61f]
 src = "PROD: MyXterm connects only with TLS, and the desktop opens view-only."
 tgt = "PROD：MyXterm 只通过 TLS 连接，且桌面以仅查看模式打开。"
@@ -21849,6 +21986,11 @@ src = "click or press Enter to control"
 tgt = "点击或按 Enter 以控制"
 draft = "machine"
 
+[msg.cfae75518614de73]
+src = "Kept until you quit MyXterm, never on disk."
+tgt = "保留到退出 MyXterm 为止，绝不写入磁盘。"
+draft = "machine"
+
 [msg.cfaeb00e5e32e695]
 ctx = "sign-in card title"
 src = "Password"
@@ -21865,6 +22007,11 @@ draft = "machine"
 ctx = "session field"
 src = "Network Level Authentication"
 tgt = "网络级别身份验证 (NLA)"
+draft = "machine"
+
+[msg.cfd4f819a16b2204]
+src = "The saved session of this shortcut no longer exists."
+tgt = "此快捷方式对应的已保存会话已不存在。"
 draft = "machine"
 
 [msg.cfd7caf199676a9e]
@@ -23446,6 +23593,11 @@ src = "Open files as root"
 tgt = "以 root 打开文件"
 draft = "machine"
 
+[msg.dd9d2a9134e106d1]
+src = """the host key of "{via}" isn't saved yet. Open that SSH session once and check it, then connect again here"""
+tgt = "“{via}”的主机密钥尚未保存。请先打开一次该 SSH 会话并核对，然后在此重新连接"
+draft = "machine"
+
 [msg.dd9f111b61203ed1]
 src = "The picture can't be saved on this computer: {why}"
 tgt = "无法在此计算机上保存图片：{why}"
@@ -24538,6 +24690,11 @@ src = "The text editor that F4 (Edit) in the Files panel opens remote files in: 
 tgt = "在文件面板中按 F4（编辑）打开远程文件所用的文本编辑器：一条命令，用 {file} 表示文件位置（否则追加在末尾），不经过 Shell 运行。留空：macOS 上用默认文本编辑器（open -t），Windows 上用记事本，Linux 上用纯文本编辑器。按文件类型打开文件的程序（open、xdg-open、start）会被拒绝。"
 draft = "machine"
 
+[msg.e7a2765c2f6f31af]
+src = "the SSH session it goes through no longer exists. Edit the session."
+tgt = "它所经过的 SSH 会话已不存在。请编辑该会话。"
+draft = "machine"
+
 [msg.e7ad653f3b15e6c7]
 ctx = "network tools"
 src = "Run"
@@ -24787,6 +24944,11 @@ draft = "machine"
 [msg.e9072183d0941a3a]
 src = "Help pages"
 tgt = "帮助页面"
+draft = "machine"
+
+[msg.e9082ae4afa5e8a3]
+src = "Can't make a shortcut: {why}"
+tgt = "无法创建快捷方式：{why}"
 draft = "machine"
 
 [msg.e92267b7e319ff78]
@@ -26101,6 +26263,11 @@ src = "Link {n} of {total}   ·   Tab: next   ·   Enter: open   ·   C: copy   
 tgt = "第 {n} / {total} 个链接   ·   Tab：下一个   ·   Enter：打开   ·   C：复制   ·   Esc：完成"
 draft = "machine"
 
+[msg.f53e5f9c46ae5eda]
+src = '"{via}" refused the connection'
+tgt = "“{via}”拒绝了连接"
+draft = "machine"
+
 [msg.f54d2e4b327c8d8c]
 src_one = "{n} session is back."
 src_other = "{n} sessions are back."
@@ -26605,6 +26772,11 @@ src = "Connected, but MyXterm couldn't note that {address} uses TLS: {e}"
 tgt = "已连接，但 MyXterm 无法记录 {address} 使用 TLS：{e}"
 draft = "machine"
 
+[msg.f9c2c22719238653]
+src = "The path of the MyXterm program doesn't fit into a shortcut."
+tgt = "MyXterm 程序的路径无法写入快捷方式。"
+draft = "machine"
+
 [msg.f9ca5d620f07840e]
 src = "AI agents are not available in demo mode."
 tgt = "演示模式下无法使用 AI 代理。"
@@ -26677,6 +26849,11 @@ draft = "machine"
 ctx = "workspace row"
 src = "Open"
 tgt = "打开"
+draft = "machine"
+
+[msg.fa7011a5c3c40681]
+src = """"{name}", which it goes through, isn't an SSH session."""
+tgt = "它所经过的“{name}”不是 SSH 会话。"
 draft = "machine"
 
 [msg.fa74d5cbc1e6f3b6]

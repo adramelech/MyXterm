@@ -1130,10 +1130,13 @@ impl Workspace {
                     .term_type()
                     .unwrap_or(myxterm_sessions::DEFAULT_TERM)
                     .to_string();
-                let spec = crate::backends::telnet_spec(&e.host, port, &term, (100, 30));
+                let via = self.telnet_via(e)?;
+                let size = (100, 30);
+                let spec = crate::backends::telnet_spec(&e.host, port, &term, size, via.clone());
                 let identity = Identity::Telnet {
                     host: e.host.trim().to_string(),
                     port,
+                    via,
                 };
                 TerminalView::open_stream(spec, identity, cx)
                     .map(|view| self.wire_pane(view, session, window, cx))
@@ -2155,6 +2158,9 @@ impl Workspace {
     /// The one saved session the command line means by `name`, or what to say.
     fn asked_session(&self, name: &str) -> Result<&Entry, String> {
         match crate::cli::sessions(self.saved_entries(), name)[..] {
+            [] if name.starts_with(crate::cli::BY_ID) => {
+                Err(tr!("The saved session of this shortcut no longer exists.").into())
+            }
             [] => Err(tr!(
                 "No saved session is called \u{201c}{name}\u{201d}.",
                 name = name

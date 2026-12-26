@@ -160,7 +160,38 @@ const PICTURES: &[(&str, Prepare)] = &[
             .and_then(|s| Some(s.entries().first()?.id.clone()));
         ws.open_editor(id, Vec::new(), w, cx)
     }),
-    ("editor-picture", |ws, _, cx| {
+    ("editor-telnet", |ws, w, cx| {
+        let made = ws.store.as_mut().and_then(|s| {
+            let first = |k| s.entries().iter().find(|e| e.kind == k).cloned();
+            let gate = first(Kind::Ssh)?;
+            let mut t = first(Kind::Telnet).unwrap_or_else(|| Entry {
+                kind: Kind::Telnet,
+                host: "192.0.2.7".into(),
+                name: "sw-7".into(),
+                ..Entry::default()
+            });
+            t.desktop.tunnel_via = Some(gate.id);
+            t.id = String::new();
+            s.add(t).ok()
+        });
+        ws.open_editor(made, Vec::new(), w, cx)
+    }),
+    ("paste-history", |ws, w, cx| {
+        ws.editor = None;
+        for t in [
+            "systemctl status nginx --no-pager",
+            "interface GigabitEthernet0/1\n description uplink to core\n no shutdown\n",
+            "journalctl -u sshd --since today",
+        ] {
+            cx.default_global::<crate::terminal_view::Kept>()
+                .0
+                .keep(t.into());
+        }
+        ws.open_paste_history(w, cx)
+    }),
+    ("editor-picture", |ws, w, cx| {
+        ws.paste_pick = None;
+        ws.open_editor(None, Vec::new(), w, cx);
         // A picture of its own: bands of color, so that cuts and stretching show.
         let file = std::env::temp_dir().join("myxterm-editor-picture.png");
         let bands = |x: u32, y: u32| match (x / 80 + y / 80) % 3 {

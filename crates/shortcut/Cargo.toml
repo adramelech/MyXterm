@@ -1,0 +1,11 @@
+[package]
+name = "myxterm-shortcut"
+version = "0.1.0"
+publish = false
+description = "MyXterm: writes a desktop shortcut that starts a program with arguments, for Windows, Linux and macOS (SESS-103), no UI"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
