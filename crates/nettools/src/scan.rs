@@ -6,7 +6,8 @@
 //!   administrator rights, no half-open probes, nothing sent over an open connection;
 //! - the first line is read where the server speaks first anyway (SSH, FTP, SMTP), at most 100 characters;
 //! - at most [`MAX_HOSTS`] addresses, [`MAX_PORTS`] ports, [`RATE`] connections a second and [`IN_FLIGHT`] at once, one
-//!   port over all hosts before the next, so that no single device gets a burst.
+//!   port over all hosts before the next;
+//! - in the own network [`ARP_RATE`] new addresses a second, for the sake of the switch.
 //!
 //! In what order: one connection to every address (in the same network that makes the system ask for its hardware
 //! address, so also a computer that drops everything is found by the ARP table), `ping` for those that said nothing,
@@ -26,9 +27,18 @@ pub const MAX_HOSTS: u32 = 4096;
 /// From here on the user is asked once more: a /24.
 pub const ASK_ABOVE: u32 = 256;
 pub const MAX_PORTS: usize = 32;
+/// Most addresses of the internet, or of a provider's network, in one scan.
+pub const MAX_FOREIGN: u32 = 256;
 /// Connections begun in a second.
 pub const RATE: u32 = 200;
-/// Connections open at once. A program started from the macOS desktop may have 256 files open in all.
+/// New addresses a second in the own network. Each makes the system ask for the hardware address, and Linux and Windows
+/// ask three times, a second apart, for one that nobody has (measured). Switches with ARP inspection turn a port off that
+/// sends more than 15 such questions a second (Cisco's default), so 12.
+pub const ARP_RATE: u32 = 4;
+/// After so many addresses of the own network the ARP table is read.
+const ARP_PART: usize = 64;
+/// Connections open at once. A program started from the macOS desktop may have 256 files open in all, before MyXterm
+/// raises that.
 pub const IN_FLIGHT: usize = if cfg!(windows) { 128 } else { 48 };
 /// Wait for one connection. Windows tries a port that refuses three times, for about 2 seconds, before it says so.
 const WAIT: Duration = Duration::from_millis(if cfg!(windows) { 2500 } else { 800 });
@@ -55,6 +65,8 @@ pub struct Plan {
     pub hosts: Vec<Ipv4Addr>,
     pub ports: Vec<u16>,
     pub names: bool,
+    /// The user has to say yes to this first.
+    pub ask: Option<Ask>,
 }
 
 /// Why the user has to say yes once more.
@@ -62,19 +74,11 @@ pub struct Plan {
 pub enum Ask {
     /// More than [`ASK_ABOVE`] addresses.
     Many(u32),
-    /// Addresses of the internet, which are somebody's.
-    Public,
+    /// So many addresses of the internet or of a provider's network, from this one on: they are somebody's.
+    Foreign(u32, Ipv4Addr),
 }
 
 impl Plan {
-    pub fn ask(&self) -> Option<Ask> {
-        if self.hosts.iter().any(|h| !private(*h)) {
-            return Some(Ask::Public);
-        }
-        let n = self.hosts.len() as u32;
-        (n > ASK_ABOVE).then_some(Ask::Many(n))
-    }
-
     /// How long it takes at worst, about.
     pub fn time_limit(&self) -> Duration {
         let hosts = self.hosts.len() as u64;
@@ -82,6 +86,7 @@ impl Plan {
             wait.as_millis() as u64 * n.div_ceil(at_once as u64) + n * 1000 / u64::from(RATE)
         };
         let ms = slow(hosts, WAIT, IN_FLIGHT)
+            + hosts * 1000 / u64::from(ARP_RATE)
             + hosts.div_ceil(PINGS as u64) * 1500
             + slow(hosts * self.ports.len() as u64, WAIT + LINE_WAIT, IN_FLIGHT)
             + if self.names { hosts * 500 + 40_000 } else { 0 };
@@ -89,15 +94,28 @@ impl Plan {
     }
 }
 
-/// Private, shared (RFC 6598), link-local and documentation addresses, and this computer.
+/// Private, link-local and documentation addresses, and this computer.
 fn private(a: Ipv4Addr) -> bool {
     let o = a.octets();
     a.is_private()
         || a.is_loopback()
         || a.is_link_local()
         || a.is_documentation()
-        || (o[0] == 100 && o[1] & 0xC0 == 64)
         || (o[0] == 198 && o[1] & 0xFE == 18)
+}
+
+/// 100.64.0.0/10 (RFC 6598): a provider's customers, or a tailnet.
+fn shared(a: Ipv4Addr) -> bool {
+    a.octets()[0] == 100 && a.octets()[1] & 0xC0 == 64
+}
+
+/// This computer is in a tailnet: it has such an address, and on a tunnel, not on its line to the provider.
+fn in_tailnet(own: &[Own]) -> bool {
+    own.iter().any(|o| {
+        matches!(o.ip, IpAddr::V4(a) if shared(a))
+            && crate::own::tunnel(&o.card)
+            && !o.card.starts_with("ppp")
+    })
 }
 
 fn range(part: &str) -> Result<(u32, u32), String> {
@@ -141,8 +159,9 @@ fn range(part: &str) -> Result<(u32, u32), String> {
     Ok((one, one))
 }
 
-/// Reads the fields. `net`: networks, ranges and addresses, separated by commas or spaces.
-pub fn plan(net: &str, ports: &str, names: bool) -> Result<Plan, String> {
+/// Reads the fields. `net`: networks, ranges and addresses, separated by commas or spaces. `own`: this computer's
+/// addresses ([`crate::own::addresses`]).
+pub fn plan(net: &str, ports: &str, names: bool, own: &[Own]) -> Result<Plan, String> {
     // "10 - 50" is one range.
     let net = net.trim().replace(" - ", "-").replace('\u{2013}', "-");
     let mut hosts: BTreeSet<Ipv4Addr> = BTreeSet::new();
@@ -170,10 +189,28 @@ pub fn plan(net: &str, ports: &str, names: bool) -> Result<Plan, String> {
     if ports.len() > MAX_PORTS {
         return Err(format!("At most {MAX_PORTS} ports in one scan."));
     }
+    let tailnet = in_tailnet(own);
+    let mut foreign = (hosts.iter()).filter(|h| !private(**h) && !(tailnet && shared(**h)));
+    let ask = match foreign.next() {
+        Some(first) => {
+            let n = 1 + foreign.count() as u32;
+            if n > MAX_FOREIGN {
+                return Err(format!(
+                    "{n} of these addresses, from {first} on, are not of a private network. At most {MAX_FOREIGN} such addresses in one scan."
+                ));
+            }
+            Some(Ask::Foreign(n, *first))
+        }
+        None => {
+            let n = hosts.len() as u32;
+            (n > ASK_ABOVE).then_some(Ask::Many(n))
+        }
+    };
     Ok(Plan {
         hosts: hosts.into_iter().collect(),
         ports,
         names,
+        ask,
     })
 }
 
@@ -244,6 +281,8 @@ enum Knock {
     Silent,
     /// The system has no way there, or isn't allowed to use it.
     NoWay,
+    /// This program may open no more files and connections: nothing was tried.
+    NoRoom,
 }
 
 async fn knock(to: SocketAddr, read: bool) -> Knock {
@@ -255,6 +294,9 @@ async fn knock(to: SocketAddr, read: bool) -> Knock {
             ConnectionRefused | ConnectionReset | ConnectionAborted => Knock::Refused,
             // EHOSTUNREACH: a router said so, or macOS for a program without the Local Network permission.
             _ if matches!(e.raw_os_error(), Some(65)) && cfg!(target_os = "macos") => Knock::NoWay,
+            // ENFILE, EMFILE; WSAEMFILE.
+            _ if matches!(e.raw_os_error(), Some(23 | 24)) && cfg!(unix) => Knock::NoRoom,
+            _ if matches!(e.raw_os_error(), Some(10024)) && cfg!(windows) => Knock::NoRoom,
             _ => Knock::Silent,
         },
     }
@@ -274,30 +316,40 @@ async fn first_line(mut s: tokio::net::TcpStream) -> Option<String> {
     })
     .await;
     let line = buf[..len].split(|b| *b == b'\n').next()?;
-    let text = crate::shown(String::from_utf8_lossy(line).trim(), LINE_MAX);
+    // These greetings are ASCII by their standards; anything else is somebody's idea of a joke.
+    let text: String = (line.trim_ascii().iter().take(LINE_MAX))
+        .map(|b| match b {
+            0x20..=0x7E => char::from(*b),
+            _ => '\u{b7}',
+        })
+        .collect();
     (!text.is_empty()).then_some(text)
 }
 
-/// Runs one connection per item, not faster than [`RATE`], reporting the progress. `Err` when stopped.
+/// Runs one connection per item, `rate` a second, reporting the progress. `Err` when stopped.
 async fn knock_all(
-    ctx: &Ctx,
-    part: Part,
+    progress: &mut Progress<'_>,
+    rate: u32,
     items: Vec<SocketAddr>,
     mut done: impl FnMut(SocketAddr, Knock),
 ) -> Result<(), Outcome> {
-    let all = items.len() as u32;
-    let mut progress = Progress::new(ctx, part, all);
-    let mut pace = tokio::time::interval(Duration::from_secs(1) / RATE);
+    let mut pace = tokio::time::interval(Duration::from_secs(1) / rate);
     pace.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     let mut items = items.into_iter();
     let mut left = true;
     let mut set = tokio::task::JoinSet::new();
+    let ctx = progress.ctx;
     ctx.guard(async {
         loop {
             tokio::select! {
                 r = set.join_next(), if !set.is_empty() => {
-                    if let Some(Ok((to, k))) = r {
-                        done(to, k);
+                    match r {
+                        // Better no answer than "nobody is there".
+                        Some(Ok((_, Knock::NoRoom))) => return Err(Outcome::Failed(
+                            "MyXterm has too many files and connections open. Close some tabs and scan again.".into(),
+                        )),
+                        Some(Ok((to, k))) => done(to, k),
+                        _ => {}
                     }
                     progress.one();
                 }
@@ -308,11 +360,11 @@ async fn knock_all(
                     }
                     None => left = false,
                 },
-                else => break,
+                else => return Ok(()),
             }
         }
     })
-    .await
+    .await?
 }
 
 /// Reports at most every 150 ms, and the end.
@@ -460,6 +512,7 @@ struct Table<'a> {
 impl Table<'_> {
     fn there(&mut self, ip: Ipv4Addr, seen: Seen, change: impl FnOnce(&mut Found)) {
         let own = self.own.contains(&ip);
+        let new = !self.found.contains_key(&ip);
         let f = self.found.entry(ip).or_insert(Found {
             ip,
             seen,
@@ -471,7 +524,7 @@ impl Table<'_> {
         let old = f.clone();
         f.seen = f.seen.max(seen);
         change(f);
-        if *f != old || f.open.is_empty() && f.name.is_none() {
+        if new || *f != old {
             self.ctx.emit(Event::Scan(Step::Host(Box::new(f.clone()))));
         }
     }
@@ -503,8 +556,9 @@ async fn run(ctx: &Ctx, plan: Plan) -> Result<(), Outcome> {
             .collect(),
         found: BTreeMap::new(),
     };
+    // In the same network, with hardware addresses: not a tunnel.
     let near = |ip: Ipv4Addr| {
-        own.iter().any(|o| match o.ip {
+        (own.iter().filter(|o| !crate::own::tunnel(&o.card))).any(|o| match o.ip {
             IpAddr::V4(a) if (1..=32).contains(&o.prefix) => {
                 (u32::from(a) ^ u32::from(ip)) >> (32 - u32::from(o.prefix)) == 0
             }
@@ -512,50 +566,41 @@ async fn run(ctx: &Ctx, plan: Plan) -> Result<(), Outcome> {
         })
     };
 
-    // One connection each. In parts, because Linux keeps only about a thousand unanswered ARP questions.
+    // One connection each. The own network slowly and in parts, so that what only the ARP table knows is seen soon, and
+    // because Linux keeps only about a thousand unanswered questions.
     let mut nobody: Vec<Ipv4Addr> = Vec::new();
     let mut no_way = 0;
     let all = plan.hosts.len() as u32;
-    ctx.emit(Event::Scan(Step::Progress {
-        part: Part::Looking,
-        done: 0,
-        all,
-    }));
-    for part in plan.hosts.chunks(256) {
-        let to = |ip: &Ipv4Addr| SocketAddr::new(IpAddr::V4(*ip), KNOCK);
-        let mut silent = Vec::new();
-        let items = part.iter().map(to).collect();
-        let quiet = Ctx {
-            notify: Arc::new(|_| {}),
-            ..ctx.clone()
-        };
-        knock_all(&quiet, Part::Looking, items, |to, k| {
+    let (here, far): (Vec<Ipv4Addr>, Vec<Ipv4Addr>) =
+        plan.hosts.iter().copied().partition(|ip| near(*ip));
+    let mut progress = Progress::new(ctx, Part::Looking, all);
+    let parts =
+        (here.chunks(ARP_PART).map(|p| (p, true))).chain(far.chunks(256).map(|p| (p, false)));
+    for (part, here) in parts {
+        let items = (part.iter())
+            .map(|ip| SocketAddr::new(IpAddr::V4(*ip), KNOCK))
+            .collect();
+        let rate = if here { ARP_RATE } else { RATE };
+        knock_all(&mut progress, rate, items, |to, k| {
             let IpAddr::V4(ip) = to.ip() else { return };
             match k {
                 Knock::Open(_) | Knock::Refused => t.there(ip, Seen::Tcp, |_| {}),
-                Knock::Silent => silent.push(ip),
                 Knock::NoWay => {
                     no_way += 1;
-                    silent.push(ip);
+                    nobody.push(ip);
                 }
+                Knock::Silent | Knock::NoRoom => nobody.push(ip),
             }
         })
         .await?;
-        if part.iter().any(|ip| near(*ip)) {
+        if here {
             let table = arp_table(ctx).await?;
             for ip in part {
-                if let Some(mac) = table.get(ip).filter(|_| near(*ip)) {
+                if let Some(mac) = table.get(ip) {
                     t.there(*ip, Seen::Arp, |f| f.mac = Some(*mac));
                 }
             }
         }
-        nobody.extend(silent);
-        let done = (nobody.len() + t.found.len()).min(plan.hosts.len()) as u32;
-        ctx.emit(Event::Scan(Step::Progress {
-            part: Part::Looking,
-            done,
-            all,
-        }));
     }
     if no_way == all
         && t.found.keys().all(|ip| t.own.contains(ip))
@@ -601,7 +646,8 @@ async fn run(ctx: &Ctx, plan: Plan) -> Result<(), Outcome> {
         .flat_map(|p| hosts.iter().map(|h| SocketAddr::new(IpAddr::V4(*h), *p)))
         .collect();
     if !items.is_empty() {
-        knock_all(ctx, Part::Ports, items, |to, k| {
+        let mut progress = Progress::new(ctx, Part::Ports, items.len() as u32);
+        knock_all(&mut progress, RATE, items, |to, k| {
             let IpAddr::V4(ip) = to.ip() else { return };
             match k {
                 Knock::Open(line) => t.there(ip, Seen::Tcp, |f| {
@@ -612,7 +658,7 @@ async fn run(ctx: &Ctx, plan: Plan) -> Result<(), Outcome> {
                     f.open.sort_by_key(|o| o.port);
                 }),
                 Knock::Refused => t.there(ip, Seen::Tcp, |_| {}),
-                Knock::Silent | Knock::NoWay => {}
+                Knock::Silent | Knock::NoWay | Knock::NoRoom => {}
             }
         })
         .await?;
@@ -705,7 +751,7 @@ mod tests {
 
     #[test]
     fn networks_ranges_and_addresses() {
-        let n = |t: &str| plan(t, "", false).map(|p| p.hosts);
+        let n = |t: &str| plan(t, "", false, &[]).map(|p| p.hosts);
         assert_eq!(n("192.0.2.0/24").expect("plan").len(), 254);
         assert_eq!(n("192.0.2.77/30").expect("plan").len(), 2);
         assert_eq!(
@@ -738,9 +784,9 @@ mod tests {
             let e = n(bad).map(|h| h.len()).expect_err(bad);
             assert!(!e.chars().any(char::is_control), "{e:?}");
         }
-        assert!(plan("192.0.2.1", "1-33", false).is_err());
+        assert!(plan("192.0.2.1", "1-33", false, &[]).is_err());
         assert_eq!(
-            plan("192.0.2.1", DEFAULT_PORTS, true)
+            plan("192.0.2.1", DEFAULT_PORTS, true, &[])
                 .expect("plan")
                 .ports
                 .len(),
@@ -750,16 +796,63 @@ mod tests {
 
     #[test]
     fn a_big_network_and_the_internet_are_asked_about() {
-        let ask = |t: &str| plan(t, "", false).expect(t).ask();
-        assert_eq!(ask("10.0.0.0/24"), None);
-        assert_eq!(ask("100.64.0.0/24"), None);
-        assert_eq!(ask("10.0.0.0/22"), Some(Ask::Many(1022)));
-        assert_eq!(ask("10.0.0.1, 1.1.1.1"), Some(Ask::Public));
+        let on = |card: &str, ip: &str| Own {
+            card: card.into(),
+            ip: ip.parse().expect("ip"),
+            prefix: 32,
+        };
+        let ask = |t: &str, own: &[Own]| plan(t, "", false, own).expect(t).ask;
+        let from = |n, ip: &str| Some(Ask::Foreign(n, ip.parse().expect("ip")));
+        assert_eq!(ask("10.0.0.0/24", &[]), None);
+        assert_eq!(ask("10.0.0.0/22", &[]), Some(Ask::Many(1022)));
+        assert_eq!(ask("10.0.0.1, 1.1.1.1-2", &[]), from(2, "1.1.1.1"));
+        // The neighbours on a provider's line, or the own tailnet.
+        let line = [on("ppp0", "100.64.9.9"), on("en0", "100.64.9.8")];
+        let tailnet = [on("utun4", "100.64.9.9")];
+        assert_eq!(ask("100.64.0.0/24", &[]), from(254, "100.64.0.1"));
+        assert_eq!(ask("100.64.0.0/24", &line), from(254, "100.64.0.1"));
+        assert_eq!(ask("100.64.0.0/24", &tailnet), None);
+        assert_eq!(ask("1.1.1.1", &tailnet), from(1, "1.1.1.1"));
+        // Never thousands of them, whatever is answered.
+        assert!(plan("8.8.8.0/24", "", false, &[]).is_ok());
+        let e = plan("8.8.0.0/20", "1-32", false, &[]).expect_err("too many");
+        assert!(e.contains("4094") && e.contains("8.8.0.1"), "{e}");
+        assert!(plan("100.64.0.0/20", "", false, &line).is_err());
+        assert!(plan("100.64.0.0/20", "", false, &tailnet).is_ok());
+        let big = plan("10.0.0.0/20", "1-32", true, &[]).expect("plan");
+        assert!(big.time_limit() <= MAX_TIME);
+    }
+
+    /// Three ARP questions for each address that nobody has: below the 15 a second at which a switch turns the port off.
+    #[test]
+    fn slow_enough_for_arp_inspection() {
+        const { assert!(ARP_RATE * 3 < 15) };
+        let (tx, rx) = std::sync::mpsc::channel();
+        let shut = std::net::TcpListener::bind("127.0.0.1:0")
+            .and_then(|l| l.local_addr())
+            .expect("addr");
+        let run = crate::spawn(
+            "pace",
+            Duration::from_secs(30),
+            move |e| {
+                let _ = tx.send(e);
+            },
+            move |ctx| async move {
+                let mut p = Progress::new(&ctx, Part::Looking, 5);
+                match knock_all(&mut p, ARP_RATE, vec![shut; 5], |_, _| {}).await {
+                    Ok(()) => Outcome::Done,
+                    Err(o) => o,
+                }
+            },
+        );
+        let t = std::time::Instant::now();
+        let _run = run.expect("run");
+        assert!(rx.iter().any(|e| e == Event::Finished(Outcome::Done)));
+        // The first at once, four more a quarter of a second apart.
         assert!(
-            plan("10.0.0.0/20", "1-32", true)
-                .expect("plan")
-                .time_limit()
-                <= MAX_TIME
+            t.elapsed() >= Duration::from_millis(950),
+            "{:?}",
+            t.elapsed()
         );
     }
 
@@ -861,7 +954,7 @@ mod tests {
             got
         });
         let ports = format!("{open},{shut}");
-        let (steps, end) = collect(plan("127.0.0.1", &ports, true).expect("plan"));
+        let (steps, end) = collect(plan("127.0.0.1", &ports, true, &[]).expect("plan"));
         assert_eq!(end, Some(Outcome::Done));
         let last = steps.iter().rev().find_map(|s| match s {
             Step::Host(f) => Some(f.clone()),
@@ -881,7 +974,9 @@ mod tests {
         let at = l.local_addr().expect("addr");
         std::thread::spawn(move || {
             let (mut s, _) = l.accept().expect("a connection");
-            let _ = s.write_all(b"SSH-2.0-\x1b[31mCisco-1.25\r\nmore\r\n");
+            let _ = s.write_all(
+                "SSH-2.0-\x1b[31m\u{202e}\u{2028}\u{e9}Cisco-1.25\r\nmore\r\n".as_bytes(),
+            );
         });
         let Knock::Open(Some(line)) = rt.block_on(knock(at, true)) else {
             panic!("a line");
@@ -890,7 +985,11 @@ mod tests {
             line.starts_with("SSH-2.0-") && line.ends_with("Cisco-1.25"),
             "{line:?}"
         );
-        assert!(!line.chars().any(char::is_control));
+        assert!(
+            line.chars()
+                .all(|c| c == '\u{b7}' || matches!(c, ' '..='~')),
+            "{line:?}"
+        );
     }
 
     #[test]
@@ -898,7 +997,7 @@ mod tests {
         let (tx, rx) = std::sync::mpsc::channel();
         // TEST-NET-1: nobody is there, so this would take minutes.
         let run = scan(
-            plan("192.0.2.0/24", "1-32", false).expect("plan"),
+            plan("192.0.2.0/24", "1-32", false, &[]).expect("plan"),
             move |e| {
                 let _ = tx.send(e);
             },

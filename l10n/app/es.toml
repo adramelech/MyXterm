@@ -3135,11 +3135,6 @@ src = "Sessions"
 tgt = "Sesiones"
 draft = "machine"
 
-[msg.1c4f5bfa85ec83a1]
-src = "There are addresses of the internet among these, not of a private network. Scan only what you are allowed to scan. Go on?"
-tgt = "Entre ellas hay direcciones de Internet, no de una red privada. Escanee solo lo que tenga permiso para escanear. ¿Continuar?"
-draft = "machine"
-
 [msg.1c515bb4696f0b32]
 src = "When a line with it arrives in a tab you aren't looking at, the tab gets a sign. With system notifications on, you also get one while MyXterm is in the background."
 tgt = "Cuando llega una línea que lo contiene a una pestaña que no está viendo, la pestaña recibe una señal. Con las notificaciones del sistema activadas, también recibe una mientras MyXterm está en segundo plano."
@@ -7109,6 +7104,11 @@ src = "Open adds a workspace's tabs after yours, not connected: each waits for C
 tgt = "Abrir agrega las pestañas de un espacio de trabajo después de las suyas, sin conectar: cada una espera a Conectar."
 draft = "machine"
 
+[msg.3f5e7b2967bf5bb2]
+src = "{n} of these addresses, from {first} on, belong to the internet or to a provider's network, not to a private one. Scan only what you are allowed to scan. Go on?"
+tgt = "{n} de estas direcciones, desde {first}, son de Internet o de la red de un proveedor, no de una red privada. Escanee solo lo que tenga permiso para escanear. ¿Continuar?"
+draft = "machine"
+
 [msg.3f6104a7b25bc5ba]
 src = "a file"
 tgt = "un archivo"
@@ -9169,11 +9169,6 @@ draft = "machine"
 ctx = "toast action"
 src = "Later"
 tgt = "Más tarde"
-draft = "machine"
-
-[msg.50d8d14bead27393]
-src = "For your own network. Whole TCP connections, ping and this computer's ARP table; at most 200 connections a second. Up to 4096 addresses and 32 ports."
-tgt = "Para su propia red. Conexiones TCP completas, ping y la tabla ARP de este equipo; como máximo 200 conexiones por segundo. Hasta 4096 direcciones y 32 puertos."
 draft = "machine"
 
 [msg.50d904a76ff4db87]
@@ -12876,11 +12871,6 @@ draft = "machine"
 ctx = "tab menu"
 src = "Open as administrator"
 tgt = "Abrir como administrador"
-draft = "machine"
-
-[msg.71cd97047b07967e]
-src = "{n} addresses: that takes minutes and shows in the logs of firewalls. Scan them all?"
-tgt = "{n} direcciones: tarda minutos y aparece en los registros de los cortafuegos. ¿Escanear todas?"
 draft = "machine"
 
 [msg.71db237bba27801f]
@@ -17272,6 +17262,11 @@ src = "New password saved for “{label}” in the {store}. Every session that u
 tgt = "Se guardó la contraseña nueva de «{label}» en {store}. Todas las sesiones que la usan enviarán la nueva a partir de ahora."
 draft = "machine"
 
+[msg.99d7ecf0f9fc1435]
+src = "{n} addresses: that can take {m} min or more, and shows in the logs of firewalls. Scan them all?"
+tgt = "{n} direcciones: puede tardar {m} min o más y se ve en los registros de los cortafuegos. ¿Escanearlas todas?"
+draft = "machine"
+
 [msg.99ddd6df9cd88533]
 src = "Fullest disk: {path}, {used} of {total} used"
 tgt = "Disco más lleno: {path}, {used} de {total} en uso"
@@ -20145,6 +20140,11 @@ draft = "machine"
 [msg.b254017df3cf6c22]
 src = "“{name}” from {host} already exists on your computer"
 tgt = "«{name}» de {host} ya existe en su equipo"
+draft = "machine"
+
+[msg.b25afbc6fe0cd13f]
+src = "For your own network, or one you are allowed to scan. Whole TCP connections, ping and this computer's ARP table. At most 200 connections a second; in your own network 4 new addresses a second, so that no switch turns your port off. Up to 4096 addresses and 32 ports."
+tgt = "Para su propia red o una que tenga permiso para escanear. Conexiones TCP completas, ping y la tabla ARP de este equipo. Como máximo 200 conexiones por segundo; en su propia red, 4 direcciones nuevas por segundo, para que ningún switch desactive su puerto. Hasta 4096 direcciones y 32 puertos."
 draft = "machine"
 
 [msg.b26790b599627c4b]

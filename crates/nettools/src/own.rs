@@ -44,6 +44,51 @@ pub fn addresses() -> Vec<Own> {
     out
 }
 
+/// What a card is, by its name: 0 an ordinary one, 1 one for virtual machines or containers inside this computer, 2 a
+/// tunnel (VPN), whose network is the company's or somebody else's.
+///
+/// By the usual names only: a Windows VPN connection has the name that its user gave it.
+pub fn card_kind(card: &str) -> u8 {
+    let c = card.to_lowercase();
+    let base = c.trim_end_matches(|d: char| d.is_ascii_digit());
+    let short = [
+        "utun", "tun", "tap", "wg", "wt", "ppp", "ipsec", "gpd", "cscotun", "zt", "nebula",
+    ];
+    let words = [
+        "tailscale",
+        "wireguard",
+        "openvpn",
+        "zerotier",
+        "netbird",
+        "wintun",
+        "tap-windows",
+        "vpn",
+    ];
+    if short.contains(&base) || c.starts_with("zt") || words.iter().any(|w| c.contains(w)) {
+        return 2;
+    }
+    let inner = [
+        "docker",
+        "br-",
+        "veth",
+        "virbr",
+        "vmnet",
+        "vboxnet",
+        "bridge",
+        "lxc",
+        "lxdbr",
+        "cni",
+        "podman",
+        "vethernet",
+    ];
+    u8::from(inner.iter().any(|w| c.starts_with(w)))
+}
+
+/// A tunnel: no hardware addresses there, and mostly not one's own network.
+pub fn tunnel(card: &str) -> bool {
+    card_kind(card) == 2
+}
+
 /// "This computer only", with the card's name where a name is needed (macOS, a port below 1024).
 pub fn loopback() -> Own {
     Own {
@@ -69,6 +114,37 @@ pub fn main_address() -> Option<IpAddr> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cards_by_their_names() {
+        for t in [
+            "utun4",
+            "tun0",
+            "wg0",
+            "ppp0",
+            "tailscale0",
+            "Tailscale",
+            "OpenVPN TAP-Windows6",
+            "ztabc12345",
+            "Company VPN",
+        ] {
+            assert!(tunnel(t), "{t}");
+        }
+        for (k, c) in [
+            (0, "en0"),
+            (0, "eth0"),
+            (0, "wlan0"),
+            (0, "wlp3s0"),
+            (0, "Ethernet 2"),
+            (0, "WLAN"),
+            (0, "br0"),
+            (1, "docker0"),
+            (1, "br-0a1b2c"),
+            (1, "vEthernet (WSL)"),
+        ] {
+            assert_eq!(card_kind(c), k, "{c}");
+        }
+    }
 
     #[test]
     fn only_addresses_worth_offering() {

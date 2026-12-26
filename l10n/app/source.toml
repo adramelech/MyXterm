@@ -3054,11 +3054,6 @@ ctx = "sidebar title"
 src = "Sessions"
 files = ["apps/desktop/src/workspace.rs"]
 
-[msg.1c4f5bfa85ec83a1]
-kind = "plain"
-src = "There are addresses of the internet among these, not of a private network. Scan only what you are allowed to scan. Go on?"
-files = ["apps/desktop/src/nettools_scan.rs"]
-
 [msg.1c515bb4696f0b32]
 kind = "plain"
 src = "When a line with it arrives in a tab you aren't looking at, the tab gets a sign. With system notifications on, you also get one while MyXterm is in the background."
@@ -6953,6 +6948,11 @@ kind = "plain"
 src = "Open adds a workspace's tabs after yours, not connected: each waits for Connect."
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.3f5e7b2967bf5bb2]
+kind = "plain"
+src = "{n} of these addresses, from {first} on, belong to the internet or to a provider's network, not to a private one. Scan only what you are allowed to scan. Go on?"
+files = ["apps/desktop/src/nettools_scan.rs"]
+
 [msg.3f6104a7b25bc5ba]
 kind = "plain"
 src = "a file"
@@ -8986,11 +8986,6 @@ kind = "plain"
 ctx = "toast action"
 src = "Later"
 files = ["apps/desktop/src/toasts.rs"]
-
-[msg.50d8d14bead27393]
-kind = "plain"
-src = "For your own network. Whole TCP connections, ping and this computer's ARP table; at most 200 connections a second. Up to 4096 addresses and 32 ports."
-files = ["apps/desktop/src/nettools_scan.rs"]
 
 [msg.50d904a76ff4db87]
 kind = "plain"
@@ -12609,11 +12604,6 @@ kind = "plain"
 ctx = "tab menu"
 src = "Open as administrator"
 files = ["apps/desktop/src/tab_menu.rs"]
-
-[msg.71cd97047b07967e]
-kind = "plain"
-src = "{n} addresses: that takes minutes and shows in the logs of firewalls. Scan them all?"
-files = ["apps/desktop/src/nettools_scan.rs"]
 
 [msg.71db237bba27801f]
 kind = "plain"
@@ -16940,6 +16930,11 @@ kind = "plain"
 src = "New password saved for “{label}” in the {store}. Every session that uses it sends the new one from now on."
 files = ["apps/desktop/src/password_change.rs"]
 
+[msg.99d7ecf0f9fc1435]
+kind = "plain"
+src = "{n} addresses: that can take {m} min or more, and shows in the logs of firewalls. Scan them all?"
+files = ["apps/desktop/src/nettools_scan.rs"]
+
 [msg.99ddd6df9cd88533]
 kind = "plain"
 src = "Fullest disk: {path}, {used} of {total} used"
@@ -19750,6 +19745,11 @@ files = ["apps/desktop/src/cold.rs"]
 kind = "safety"
 src = "“{name}” from {host} already exists on your computer"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.b25afbc6fe0cd13f]
+kind = "plain"
+src = "For your own network, or one you are allowed to scan. Whole TCP connections, ping and this computer's ARP table. At most 200 connections a second; in your own network 4 new addresses a second, so that no switch turns your port off. Up to 4096 addresses and 32 ports."
+files = ["apps/desktop/src/nettools_scan.rs"]
 
 [msg.b26790b599627c4b]
 kind = "safety"

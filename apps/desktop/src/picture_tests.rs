@@ -55,6 +55,13 @@ const PICTURES: &[(&str, Prepare)] = &[
             scan.update(cx, |v, cx| v.show_for_test(cx));
         }
     }),
+    ("network-scan-asked", |ws, w, cx| {
+        ws.open_nettools(w, cx);
+        if let Some(v) = ws.nettools_page() {
+            let scan = v.update(cx, |v, cx| v.scan_for_test(w, cx));
+            scan.update(cx, |v, cx| v.ask_for_test(cx));
+        }
+    }),
     ("file-server", |ws, w, cx| {
         ws.open_nettools(w, cx);
         if let Some(v) = ws.nettools_page() {

@@ -4,7 +4,7 @@
 use crate::assets::icon;
 use crate::nettools_serve::chip;
 use crate::nettools_view::{caption, check_box, form_card, form_row};
-use crate::text_input::TextInput;
+use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{self, c, color, size};
 use crate::workspace::Workspace;
 use futures::StreamExt;
@@ -89,12 +89,14 @@ pub struct ScanView {
     net: Entity<TextInput>,
     ports: Entity<TextInput>,
     names: bool,
-    /// Networks of this computer, to choose with a click.
+    /// This computer's addresses.
+    own: Vec<Own>,
+    /// Its networks and their cards, to choose with a click.
     offers: Vec<(String, String)>,
     /// The field got its first value from `offers`.
     filled: bool,
     run: Option<Run>,
-    /// "Yes, scan it" is asked for this plan.
+    /// "Yes, scan" is asked for this plan. A change of the fields takes the question away.
     asked: Option<(Plan, Ask)>,
     found: BTreeMap<Ipv4Addr, Found>,
     progress: Option<(Part, u32, u32)>,
@@ -104,6 +106,7 @@ pub struct ScanView {
     saved: Option<String>,
     _task: Option<Task<()>>,
     _look: Option<Task<()>>,
+    _fields: [gpui::Subscription; 2],
 }
 
 impl ScanView {
@@ -117,14 +120,22 @@ impl ScanView {
                     .max_len(400)
             })
         };
+        let net = field("192.0.2.0/24", "", cx); // l10n: not-ui an example network
+        let ports = field(
+            tr!("empty: only look who is there"),
+            scan::DEFAULT_PORTS,
+            cx,
+        );
+        let _fields = [&net, &ports].map(|f| {
+            cx.subscribe(f, |v: &mut Self, _, e: &InputEvent, cx| match e {
+                InputEvent::Changed => v.unask(cx),
+            })
+        });
         ScanView {
-            net: field("192.0.2.0/24", "", cx), // l10n: not-ui an example network
-            ports: field(
-                tr!("empty: only look who is there"),
-                scan::DEFAULT_PORTS,
-                cx,
-            ),
+            net,
+            ports,
             names: true,
+            own: Vec::new(),
             offers: Vec::new(),
             filled: false,
             run: None,
@@ -137,6 +148,13 @@ impl ScanView {
             saved: None,
             _task: None,
             _look: None,
+            _fields,
+        }
+    }
+
+    fn unask(&mut self, cx: &mut Context<Self>) {
+        if self.asked.take().is_some() {
+            cx.notify();
         }
     }
 
@@ -157,9 +175,14 @@ impl ScanView {
 
     pub(crate) fn offer(&mut self, own: Vec<Own>, main: Option<IpAddr>, cx: &mut Context<Self>) {
         self.offers.clear();
-        // The network with the way out first.
-        let (first, rest): (Vec<Own>, Vec<Own>) = own.into_iter().partition(|o| Some(o.ip) == main);
-        for o in first.iter().chain(&rest) {
+        self.own = own;
+        // The network with the way out first, unless that is a VPN: its other computers are the company's.
+        let mut order: Vec<&Own> = self.own.iter().collect();
+        order.sort_by_key(|o| {
+            let kind = own::card_kind(&o.card);
+            (kind == 2, Some(o.ip) != main, kind)
+        });
+        for o in order {
             if let Some(net) = scan::suggested(o)
                 && !self.offers.iter().any(|(n, _)| *n == net)
             {
@@ -176,13 +199,14 @@ impl ScanView {
         cx.notify();
     }
 
-    fn start(&mut self, cx: &mut Context<Self>) {
+    /// Start: never an answer to the question, so that a double click isn't one. `yes`: the question's own button.
+    fn start(&mut self, yes: bool, cx: &mut Context<Self>) {
         if self.running() {
             return;
         }
         (self.error, self.saved) = (None, None);
         let (net, ports) = (self.net.read(cx).text(), self.ports.read(cx).text());
-        let plan = match scan::plan(&net, &ports, self.names) {
+        let plan = match scan::plan(&net, &ports, self.names, &self.own) {
             Ok(p) => p,
             Err(e) => {
                 (self.error, self.asked) = (Some(e), None);
@@ -190,9 +214,9 @@ impl ScanView {
                 return;
             }
         };
-        // Asked for exactly this; a change of the fields asks again.
-        let yes = self.asked.take().is_some_and(|(p, _)| p == plan);
-        if let Some(ask) = plan.ask()
+        // Yes to exactly this.
+        let yes = self.asked.take().is_some_and(|(p, _)| p == plan) && yes;
+        if let Some(ask) = plan.ask
             && !yes
         {
             self.asked = Some((plan, ask));
@@ -293,7 +317,7 @@ impl ScanView {
                 )
                 .on_click(cx.listener(move |v, _, _, cx| {
                     v.net.update(cx, |t, cx| t.set_text(&set, cx));
-                    v.asked = None;
+                    v.unask(cx);
                     cx.notify();
                 })),
             );
@@ -301,10 +325,15 @@ impl ScanView {
         let running = self.running();
         let asked = self.asked.as_ref().map(|(_, a)| match a {
             Ask::Many(n) => tr!(
-                "{n} addresses: that takes minutes and shows in the logs of firewalls. Scan them all?",
-                n = n
+                "{n} addresses: that can take {m} min or more, and shows in the logs of firewalls. Scan them all?",
+                n = n,
+                m = n.div_ceil(scan::ARP_RATE * 60)
             ),
-            Ask::Public => tr!("There are addresses of the internet among these, not of a private network. Scan only what you are allowed to scan. Go on?").to_string(),
+            Ask::Foreign(n, first) => tr!(
+                "{n} of these addresses, from {first} on, belong to the internet or to a provider's network, not to a private one. Scan only what you are allowed to scan. Go on?",
+                n = n,
+                first = first
+            ),
         });
         let button = if running {
             Workspace::button(
@@ -320,19 +349,18 @@ impl ScanView {
                 cx.notify();
             }))
         } else {
-            let label = match asked {
-                Some(_) => tr!("Yes, scan"),
-                None => tr!(ctx = "network tools", "Start"),
-            };
-            Workspace::button("scan-start", "chevron-right", label, true)
-                .on_click(cx.listener(|v, _, _, cx| v.start(cx)))
+            // One primary button: with a question open, that is its answer.
+            let label = tr!(ctx = "network tools", "Start");
+            Workspace::button("scan-start", "chevron-right", label, asked.is_none())
+                .debug_selector(|| "scan-start".into())
+                .on_click(cx.listener(|v, _, _, cx| v.start(false, cx)))
         };
         form_card()
             .child(form_row(
                 tr!(ctx = "network tools form", "Network"),
                 self.net.clone().into_any_element(),
             ))
-            .when(self.offers.len() > 1, |d| {
+            .when(!self.offers.is_empty(), |d| {
                 d.child(form_row("", offers.into_any_element()))
             })
             .child(form_row(
@@ -349,10 +377,11 @@ impl ScanView {
                         check_box("scan-names", self.names, tr!("Ask the name server for names"))
                             .on_click(cx.listener(|v, _, _, cx| {
                                 v.names = !v.names;
+                                v.unask(cx);
                                 cx.notify();
                             })),
                     )
-                    .child(caption(tr!("For your own network. Whole TCP connections, ping and this computer's ARP table; at most 200 connections a second. Up to 4096 addresses and 32 ports.")))
+                    .child(caption(tr!("For your own network, or one you are allowed to scan. Whole TCP connections, ping and this computer's ARP table. At most 200 connections a second; in your own network 4 new addresses a second, so that no switch turns your port off. Up to 4096 addresses and 32 ports.")))
                     .into_any_element(),
             ))
             .when_some(self.error.clone(), |d, e| {
@@ -362,8 +391,17 @@ impl ScanView {
                 d.child(
                     div()
                         .debug_selector(|| "scan-ask".into())
+                        .flex()
+                        .flex_col()
+                        .items_start()
+                        .gap_2()
                         .text_color(c(color::WARN))
-                        .child(t),
+                        .child(t)
+                        .child(
+                            Workspace::button("scan-yes", "check", tr!("Yes, scan"), true)
+                                .debug_selector(|| "scan-yes".into())
+                                .on_click(cx.listener(|v, _, _, cx| v.start(true, cx))),
+                        ),
                 )
             })
             .child(div().flex().justify_end().pt_1().child(button))
@@ -483,14 +521,19 @@ impl ScanView {
             }
             (n, false) => n.clone().unwrap_or_default(),
         };
-        let mut ports = div().flex().flex_wrap().min_w_0().max_w_full().gap_1();
+        let mut ports = div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .min_w_0()
+            .max_w_full()
+            .gap_1();
         for o in &f.open {
-            let line = o.line.clone().map(|l| format!("  {l}")).unwrap_or_default();
             let id = gpui::SharedString::from(format!("scan-open-{}-{}", f.ip, o.port));
             ports = ports.child(match OpenAs::of(o) {
                 Some(how) => {
                     let (ip, port) = (f.ip, o.port);
-                    chip(id, false, format!("{port} {}{line}", how.name()))
+                    chip(id, false, format!("{port} {}", how.name()))
                         .debug_selector(move || format!("scan-open-{port}"))
                         .tooltip(crate::files_panel::tip(
                             tr!(
@@ -505,13 +548,19 @@ impl ScanView {
                         }))
                         .into_any_element()
                 }
-                None => div()
-                    .px_2()
-                    .min_w_0()
-                    .truncate()
-                    .child(format!("{}{line}", o.port))
-                    .into_any_element(),
+                None => div().px_2().child(o.port.to_string()).into_any_element(),
             });
+            // Beside the button, not in it: these are the other computer's words.
+            if let Some(line) = &o.line {
+                ports = ports.child(
+                    div()
+                        .min_w_0()
+                        .pr_2()
+                        .truncate()
+                        .text_color(c(color::TEXT_TERTIARY))
+                        .child(line.clone()),
+                );
+            }
         }
         let quiet = f.seen == Seen::Arp && f.open.is_empty() && !f.own;
         div()
@@ -608,6 +657,15 @@ impl Render for ScanView {
 
 #[cfg(test)]
 impl ScanView {
+    /// The question about somebody else's addresses.
+    pub(crate) fn ask_for_test(&mut self, cx: &mut Context<Self>) {
+        self._look = None;
+        let plan = scan::plan("198.51.99.0/28", "22", true, &[]).expect("plan");
+        let ask = plan.ask.expect("a question");
+        self.asked = Some((plan, ask));
+        cx.notify();
+    }
+
     /// Made-up computers; nothing is sent.
     pub(crate) fn show_for_test(&mut self, cx: &mut Context<Self>) {
         self._look = None;
@@ -726,22 +784,94 @@ mod tests {
         );
     }
 
-    /// A big network and the internet are asked about, for exactly what was in the fields; nothing runs before.
+    /// A big network and the internet are asked about, for exactly what is in the fields; a second click on Start is no
+    /// answer (review S1), and nothing runs before.
     #[gpui::test]
     fn asks_once_more(cx: &mut TestAppContext) {
         let (v, cx) = cx.add_window_view(|_, cx| ScanView::new(cx));
+        cx.simulate_resize(gpui::size(px(1000.0), px(900.0)));
+        let set = |net: &'static str, cx: &mut gpui::VisualTestContext| {
+            v.update(cx, |v, cx| {
+                v.ports.update(cx, |t, cx| t.set_text("", cx));
+                v.net.update(cx, |t, cx| t.set_text(net, cx));
+            });
+            cx.run_until_parked();
+        };
+        let press = |what: &'static str, times: usize, cx: &mut gpui::VisualTestContext| {
+            let at = cx.debug_bounds(what).expect("the button").center();
+            for _ in 0..times {
+                cx.simulate_click(at, gpui::Modifiers::none());
+            }
+        };
+        let first: Ipv4Addr = "198.51.99.1".parse().expect("ip");
+        set("198.51.99.1-3, 192.0.2.7", cx);
+        press("scan-start", 2, cx);
+        cx.run_until_parked();
+        press("scan-start", 2, cx);
+        v.read_with(cx, |v, _| {
+            assert!(
+                !v.running() && v.end.is_none(),
+                "a double click is no answer"
+            );
+            assert!(matches!(v.asked, Some((_, Ask::Foreign(3, f))) if f == first));
+        });
+        assert!(cx.debug_bounds("scan-yes").is_some());
+        // Another network: the question goes.
+        set("10.0.0.0/22", cx);
+        assert!(cx.debug_bounds("scan-yes").is_none());
         v.update(cx, |v, cx| {
-            v.net.update(cx, |t, cx| t.set_text("198.51.100.0/22", cx));
-            v.ports.update(cx, |t, cx| t.set_text("", cx));
-            v.start(cx);
-            assert!(!v.running());
-            assert!(matches!(v.asked, Some((_, Ask::Public | Ask::Many(_)))));
-            v.net.update(cx, |t, cx| t.set_text("10.0.0.0/22", cx));
-            v.start(cx);
-            assert!(!v.running(), "another network is another question");
-            v.net.update(cx, |t, cx| t.set_text("nonsense", cx));
-            v.start(cx);
+            v.start(true, cx);
+            assert!(!v.running(), "nobody said yes to this one");
+            assert!(matches!(v.asked, Some((_, Ask::Many(1022)))));
+        });
+        set("nonsense", cx);
+        v.update(cx, |v, cx| {
+            v.start(true, cx);
             assert!(!v.running() && v.asked.is_none() && v.error.is_some());
+        });
+    }
+
+    /// The question's own button starts, once.
+    #[gpui::test]
+    fn yes_scans(cx: &mut TestAppContext) {
+        let (v, cx) = cx.add_window_view(|_, cx| ScanView::new(cx));
+        v.update(cx, |v, cx| {
+            // This computer only, with the question put by hand: nothing leaves it.
+            v.net.update(cx, |t, cx| t.set_text("127.0.0.1", cx));
+            v.ports.update(cx, |t, cx| t.set_text("", cx));
+            v.names = false;
+        });
+        cx.run_until_parked();
+        v.update(cx, |v, cx| {
+            let mut plan = scan::plan("127.0.0.1", "", false, &[]).expect("plan");
+            plan.ask = None;
+            v.asked = Some((plan, Ask::Many(300)));
+            v.start(true, cx);
+            assert!(v.running() && v.asked.is_none());
+            v.run = None;
+        });
+    }
+
+    /// A VPN's network is offered, but never filled in while there is another one (review S4).
+    #[gpui::test]
+    fn the_own_network_before_the_vpn(cx: &mut TestAppContext) {
+        let own = |ip: &str, card: &str| Own {
+            card: card.into(),
+            ip: ip.parse().expect("ip"),
+            prefix: 24,
+        };
+        let main = Some("10.8.0.6".parse().expect("ip"));
+        let (v, cx) = cx.add_window_view(|_, cx| ScanView::new(cx));
+        v.update(cx, |v, cx| {
+            let all = vec![
+                own("172.17.0.1", "docker0"),
+                own("192.0.2.17", "en0"),
+                own("10.8.0.6", "utun4"),
+            ];
+            v.offer(all, main, cx);
+            assert_eq!(v.net.read(cx).text(), "192.0.2.0/24");
+            let cards: Vec<&str> = v.offers.iter().map(|(_, c)| c.as_str()).collect();
+            assert_eq!(cards, ["en0", "docker0", "utun4"]);
         });
     }
 

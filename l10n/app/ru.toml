@@ -3120,11 +3120,6 @@ src = "Sessions"
 tgt = "Сессии"
 draft = "machine"
 
-[msg.1c4f5bfa85ec83a1]
-src = "There are addresses of the internet among these, not of a private network. Scan only what you are allowed to scan. Go on?"
-tgt = "Среди них есть адреса интернета, а не частной сети. Сканируйте только то, что вам разрешено. Продолжить?"
-draft = "machine"
-
 [msg.1c515bb4696f0b32]
 src = "When a line with it arrives in a tab you aren't looking at, the tab gets a sign. With system notifications on, you also get one while MyXterm is in the background."
 tgt = "Когда такая строка приходит во вкладку, на которую вы не смотрите, на вкладке появляется знак. Если включены системные уведомления, вы получите и уведомление, пока MyXterm в фоне."
@@ -7091,6 +7086,11 @@ src = "Open adds a workspace's tabs after yours, not connected: each waits for C
 tgt = "«Открыть» добавляет вкладки рабочей области после ваших, без подключения: каждая ждёт «Подключиться»."
 draft = "machine"
 
+[msg.3f5e7b2967bf5bb2]
+src = "{n} of these addresses, from {first} on, belong to the internet or to a provider's network, not to a private one. Scan only what you are allowed to scan. Go on?"
+tgt = "Не из частной сети, а из интернета или сети провайдера: {n} (начиная с {first}). Сканируйте только то, что вам разрешено. Продолжить?"
+draft = "machine"
+
 [msg.3f6104a7b25bc5ba]
 src = "a file"
 tgt = "файл"
@@ -9151,11 +9151,6 @@ draft = "machine"
 ctx = "toast action"
 src = "Later"
 tgt = "Позже"
-draft = "machine"
-
-[msg.50d8d14bead27393]
-src = "For your own network. Whole TCP connections, ping and this computer's ARP table; at most 200 connections a second. Up to 4096 addresses and 32 ports."
-tgt = "Для вашей собственной сети. Полные TCP-соединения, ping и таблица ARP этого компьютера; не больше 200 соединений в секунду. До 4096 адресов и 32 портов."
 draft = "machine"
 
 [msg.50d904a76ff4db87]
@@ -12858,11 +12853,6 @@ draft = "machine"
 ctx = "tab menu"
 src = "Open as administrator"
 tgt = "Открыть от имени администратора"
-draft = "machine"
-
-[msg.71cd97047b07967e]
-src = "{n} addresses: that takes minutes and shows in the logs of firewalls. Scan them all?"
-tgt = "Адресов: {n}. Это займёт минуты и будет видно в журналах брандмауэров. Сканировать все?"
 draft = "machine"
 
 [msg.71db237bba27801f]
@@ -17254,6 +17244,11 @@ src = "New password saved for “{label}” in the {store}. Every session that u
 tgt = "Новый пароль для «{label}» сохранён в {store}. Все сессии, которые его используют, с этого момента отправляют новый."
 draft = "machine"
 
+[msg.99d7ecf0f9fc1435]
+src = "{n} addresses: that can take {m} min or more, and shows in the logs of firewalls. Scan them all?"
+tgt = "Адресов: {n}. Это может занять {m} мин или больше и будет видно в журналах брандмауэров. Сканировать все?"
+draft = "machine"
+
 [msg.99ddd6df9cd88533]
 src = "Fullest disk: {path}, {used} of {total} used"
 tgt = "Самый заполненный диск: {path}, занято {used} из {total}"
@@ -20127,6 +20122,11 @@ draft = "machine"
 [msg.b254017df3cf6c22]
 src = "“{name}” from {host} already exists on your computer"
 tgt = "«{name}» с {host} уже существует на вашем компьютере"
+draft = "machine"
+
+[msg.b25afbc6fe0cd13f]
+src = "For your own network, or one you are allowed to scan. Whole TCP connections, ping and this computer's ARP table. At most 200 connections a second; in your own network 4 new addresses a second, so that no switch turns your port off. Up to 4096 addresses and 32 ports."
+tgt = "Для вашей собственной сети или той, которую вам разрешено сканировать. Полные TCP-соединения, ping и таблица ARP этого компьютера. Не больше 200 соединений в секунду; в собственной сети 4 новых адреса в секунду, чтобы коммутатор не отключил ваш порт. До 4096 адресов и 32 портов."
 draft = "machine"
 
 [msg.b26790b599627c4b]

@@ -9,8 +9,14 @@ use myxterm_nettools::{
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let word = |i: usize| a.get(i).map_or("", String::as_str);
-    let plan = scan::plan(word(0), word(1), word(2) == "names").expect("a plan");
-    println!("{} hosts, asks: {:?}", plan.hosts.len(), plan.ask());
+    let plan = scan::plan(
+        word(0),
+        word(1),
+        word(2) == "names",
+        &myxterm_nettools::own::addresses(),
+    )
+    .expect("a plan");
+    println!("{} hosts, asks: {:?}", plan.hosts.len(), plan.ask);
     let (tx, rx) = std::sync::mpsc::channel();
     let run = scan::scan(plan, move |e| {
         let _ = tx.send(e);

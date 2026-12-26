@@ -3063,11 +3063,6 @@ src = "Sessions"
 tgt = "会话"
 draft = "machine"
 
-[msg.1c4f5bfa85ec83a1]
-src = "There are addresses of the internet among these, not of a private network. Scan only what you are allowed to scan. Go on?"
-tgt = "其中包含互联网地址，而非私有网络地址。请只扫描您有权扫描的目标。继续吗？"
-draft = "machine"
-
 [msg.1c515bb4696f0b32]
 src = "When a line with it arrives in a tab you aren't looking at, the tab gets a sign. With system notifications on, you also get one while MyXterm is in the background."
 tgt = "当您没有在看的标签页中出现包含它的行时，该标签页会显示标记。如果开启了系统通知，MyXterm 在后台时您还会收到一条通知。"
@@ -6959,6 +6954,11 @@ src = "Open adds a workspace's tabs after yours, not connected: each waits for C
 tgt = "“打开”会将工作区的标签页添加在你现有标签页之后，且不连接：每个都等待你点击“连接”。"
 draft = "machine"
 
+[msg.3f5e7b2967bf5bb2]
+src = "{n} of these addresses, from {first} on, belong to the internet or to a provider's network, not to a private one. Scan only what you are allowed to scan. Go on?"
+tgt = "其中 {n} 个地址（从 {first} 起）属于互联网或运营商网络，而不是专用网络。请只扫描您获准扫描的网络。继续？"
+draft = "machine"
+
 [msg.3f6104a7b25bc5ba]
 src = "a file"
 tgt = "一个文件"
@@ -8991,11 +8991,6 @@ draft = "machine"
 ctx = "toast action"
 src = "Later"
 tgt = "稍后"
-draft = "machine"
-
-[msg.50d8d14bead27393]
-src = "For your own network. Whole TCP connections, ping and this computer's ARP table; at most 200 connections a second. Up to 4096 addresses and 32 ports."
-tgt = "用于您自己的网络。使用完整的 TCP 连接、ping 和本机 ARP 表；每秒最多 200 个连接。最多 4096 个地址和 32 个端口。"
 draft = "machine"
 
 [msg.50d904a76ff4db87]
@@ -12612,11 +12607,6 @@ draft = "machine"
 ctx = "tab menu"
 src = "Open as administrator"
 tgt = "以管理员身份打开"
-draft = "machine"
-
-[msg.71cd97047b07967e]
-src = "{n} addresses: that takes minutes and shows in the logs of firewalls. Scan them all?"
-tgt = "{n} 个地址：需要几分钟，并会出现在防火墙日志中。全部扫描吗？"
 draft = "machine"
 
 [msg.71db237bba27801f]
@@ -16940,6 +16930,11 @@ src = "New password saved for “{label}” in the {store}. Every session that u
 tgt = "已将“{label}”的新密码保存到 {store}。所有使用它的会话此后都会发送新密码。"
 draft = "machine"
 
+[msg.99d7ecf0f9fc1435]
+src = "{n} addresses: that can take {m} min or more, and shows in the logs of firewalls. Scan them all?"
+tgt = "共 {n} 个地址：可能需要 {m} 分钟或更久，并会出现在防火墙日志中。全部扫描？"
+draft = "machine"
+
 [msg.99ddd6df9cd88533]
 src = "Fullest disk: {path}, {used} of {total} used"
 tgt = "最满的磁盘：{path}，已用 {used}，共 {total}"
@@ -19749,6 +19744,11 @@ draft = "machine"
 [msg.b254017df3cf6c22]
 src = "“{name}” from {host} already exists on your computer"
 tgt = "来自 {host} 的“{name}”在你的计算机上已存在"
+draft = "machine"
+
+[msg.b25afbc6fe0cd13f]
+src = "For your own network, or one you are allowed to scan. Whole TCP connections, ping and this computer's ARP table. At most 200 connections a second; in your own network 4 new addresses a second, so that no switch turns your port off. Up to 4096 addresses and 32 ports."
+tgt = "用于您自己的网络，或您获准扫描的网络。使用完整的 TCP 连接、ping 和本机的 ARP 表。每秒最多 200 个连接；在自己的网络中每秒只探测 4 个新地址，以免交换机关闭您的端口。最多 4096 个地址和 32 个端口。"
 draft = "machine"
 
 [msg.b26790b599627c4b]
