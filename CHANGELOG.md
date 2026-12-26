@@ -146,6 +146,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- **Remote Desktop: Ctrl+V sometimes pasted nothing (BUG-303)**: the key reached the server while it was still taking over the new
+  clipboard text. The key now waits for the server's answer, a few hundredths of a second as a rule and never more than 0.3 seconds.
 - **A VNC session opened together with others, by *Connect all*, in a restored window or with `--session` showed the Remote Desktop sign-in and couldn't connect (BUG-301)**: it opens as VNC now, as it always did from a click on the session. Open VNC tabs are also kept in saved workspaces and in the last session, like the others.
 - **Host monitoring no longer reports a full disk while an AppImage runs on the host (BUG-275)**: a running AppImage mounts itself as a read-only image that is always 100 % full; such images are left out now, like snaps were already.
 - **A second VNC address without a saved session showed the first one's tab (BUG-285)**: while one was connected, opening another `vnc://` address led to the wrong computer. Each address now gets a tab of its own.

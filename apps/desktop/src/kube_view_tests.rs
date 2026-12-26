@@ -1,7 +1,9 @@
 //! The pods sheet on a made-up host, and what a tab in a pod is to the rest of the window.
 
 use super::super::close_guard_ui_tests::live_tab_in;
-use super::super::hosts_ui_tests::{in_profile, in_profile_with, open};
+#[cfg(unix)]
+use super::super::hosts_ui_tests::in_profile_with;
+use super::super::hosts_ui_tests::{in_profile, open};
 use super::*;
 use crate::auth_card::TYPE_AHEAD_GRACE;
 use gpui::{Modifiers, TestAppContext, VisualTestContext};

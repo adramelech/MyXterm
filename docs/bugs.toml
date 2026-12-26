@@ -6625,3 +6625,16 @@ severity = "high"
 status = "fixed"
 # Root cause: names that start with a dot were refused by their text only, and Windows opens a file by its second name too.
 notes = "Names with ~ before a digit, and with characters nobody sees, are refused and not listed, on every system. Test: REG-272."
+
+[[bug]]
+id = "BUG-303"
+title = "Remote desktop: Ctrl+V sometimes pasted nothing"
+source = "Hand test on a Mac before 1.0.0 (2026-12-26): Ctrl+V twice without a result, Edit > Paste of the remote program worked"
+report_date = "2026-12-26"
+affected_version = "0.1.5"
+verification = "unverified"
+severity = "high"
+status = "fixed"
+# Root cause (from the code, to be confirmed by counting pastes by hand): the V key left right behind the offer of the new text, and
+# the program on the server read its clipboard while it was being replaced.
+notes = "A key pressed after an offer waits until the server has answered it, at most 300 ms, and everything after it keeps its order. Test: bug_303_a_key_after_an_offer_waits_for_the_answer_and_keeps_its_place."

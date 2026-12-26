@@ -202,6 +202,9 @@ fn guests_child(cx: &mut TestAppContext) {
         ["POST /api2/json/nodes/pve-1/lxc/166/status/start"]
     );
 
+    // The list and the addresses after the start are asked for over the trusted connection: they are in before the count.
+    until(&v, cx, |v| !v.s.asking && !v.s.addresses.is_empty());
+
     // Another certificate than the trusted one: a stop, and no way to trust it here.
     let pins = crate::rdp_view::pins_path().expect("a pin file");
     PinStore::open(&pins)
