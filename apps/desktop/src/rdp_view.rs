@@ -5701,6 +5701,15 @@ mod tests {
     #[test]
     fn tab_walks_the_sign_in_card_in_screen_order() {
         use CardStop::{Blank, Connect, Password, Remember, SystemClient, UseCredential, User};
+        // The App Store edition opens no other client; the walk is the same without that last stop.
+        let card_stops = |s: CardShape| {
+            let mut v = card_stops(s);
+            assert_eq!(v.contains(&SystemClient), !crate::edition::STORE);
+            if crate::edition::STORE {
+                v.push(SystemClient);
+            }
+            v
+        };
         let plain = CardShape {
             gateway: None,
             credential: false,
@@ -6347,6 +6356,8 @@ mod card_ui_tests {
             "the card starts on the user name"
         );
         press(cx, "a d m i n");
+        // The App Store edition opens no other client.
+        let here = |s: &CardStop| !(crate::edition::STORE && *s == SystemClient);
         for want in [
             Password,
             Blank,
@@ -6355,11 +6366,17 @@ mod card_ui_tests {
             SystemClient,
             User,
             Password,
-        ] {
+        ]
+        .into_iter()
+        .filter(here)
+        {
             press(cx, "tab");
             assert_eq!(focused(&rdp, cx), Some(want), "Tab");
         }
-        for want in [User, SystemClient, Connect, Remember, Blank, Password] {
+        for want in [User, SystemClient, Connect, Remember, Blank, Password]
+            .into_iter()
+            .filter(here)
+        {
             press(cx, "shift-tab");
             assert_eq!(focused(&rdp, cx), Some(want), "Shift+Tab");
         }

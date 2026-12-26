@@ -455,7 +455,9 @@ mod tests {
     #[test]
     fn version_info_names_the_mode_but_not_the_data_path() {
         let v = super::version_info();
-        assert!(v.contains("Installed") || v.contains("Portable"), "{v}");
+        let modes = ["Installed", "Portable", "Mac App Store"];
+        assert!(modes.iter().any(|m| v.contains(m)), "{v}");
+        assert_eq!(v.contains(modes[2]), crate::edition::STORE, "{v}");
         assert!(!v.contains(&super::data_location()), "{v}");
         assert!(super::portable_tooltip().contains(super::portable_passwords()));
     }

@@ -1256,7 +1256,13 @@ mod tests {
             local("cmd", &[]),
         ];
         let ix = Index::build(&entries, &folders_of(&entries, &[]), &[]);
-        let r = local_view(&ix, "", true);
+        let mut r = local_view(&ix, "", true);
+        // The App Store edition has no default shell; the saved ones stay and say why they don't open.
+        if crate::edition::STORE {
+            assert_eq!(r[0], Row::Group(Group::Local, 2));
+            r[0] = Row::Group(Group::Local, 3);
+            r.insert(1, Row::Local);
+        }
         assert_eq!(
             &r[..4],
             [
@@ -1281,7 +1287,12 @@ mod tests {
     fn a_local_copy_is_a_separate_key() {
         let entries = vec![local("cmd", &["Shells"])];
         let ix = Index::build(&entries, &folders_of(&entries, &[]), &[]);
-        let r = local_view(&ix, "", true);
+        let mut r = local_view(&ix, "", true);
+        // No default shell in the App Store edition.
+        if crate::edition::STORE {
+            assert!(!r.contains(&Row::Local));
+            r.insert(1, Row::Local);
+        }
         let keys: Vec<Key> = r
             .iter()
             .filter_map(|r| key_of(r, &ix, &entries, &[]))
@@ -1317,9 +1328,11 @@ mod tests {
         assert!(!r.iter().any(in_local_group), "{r:?}");
         // No saved local shells: Local is the default shell only, as before.
         let ix = Index::build(&entries[1..], &[], &[]);
-        assert_eq!(
-            &local_view(&ix, "", true)[..2],
-            [Row::Group(Group::Local, 1), Row::Local]
-        );
+        let r = local_view(&ix, "", true);
+        if crate::edition::STORE {
+            assert!(!r.iter().any(in_local_group), "nothing to list: {r:?}");
+        } else {
+            assert_eq!(&r[..2], [Row::Group(Group::Local, 1), Row::Local]);
+        }
     }
 }

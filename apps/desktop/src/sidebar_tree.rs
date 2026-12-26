@@ -5272,6 +5272,10 @@ mod local_group_ui_tests {
     }
 
     #[test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "works from the default shell's row, which this edition doesn't have"
+    )]
     fn saved_local_shells_work_from_the_local_group() {
         in_profile("workspace::sidebar_tree::local_group_ui_tests::local_group_child");
     }

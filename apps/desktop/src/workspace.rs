@@ -15066,8 +15066,14 @@ mod tests {
         for f in cases {
             let mut x = e.clone();
             f(&mut x);
-            let err = target_from_entry(&x).unwrap_err();
-            assert!(err.contains("proxy"), "{err}");
+            // The App Store edition has the one engine that combines a proxy with jump hosts, and refuses the program.
+            let err = target_from_entry(&x)
+                .and_then(|t| {
+                    assert!(crate::edition::STORE && t.has_proxy(), "{t:?}");
+                    t.builtin(Some("me")).map(|_| ())
+                })
+                .unwrap_err();
+            assert!(err.to_lowercase().contains("proxy"), "{err}");
         }
         // No proxy: the plain fallback stays (its error shows in the editor).
         let mut x = e.clone();
@@ -18872,10 +18878,17 @@ mod plus_ui_tests {
         });
         // Issue #360: on Windows "New terminal as administrator" sits under "New local terminal".
         let mut expected = vec!["New local terminal"];
+        if crate::edition::STORE {
+            expected.clear();
+        }
         if cfg!(windows) {
             expected.push("New terminal as administrator");
         }
-        expected.extend(["New session…", "Connect…", "imported-002", "imported-000"]);
+        expected.extend(["New session…", "Connect…"]);
+        if crate::edition::STORE {
+            expected.push("Where is the local terminal?");
+        }
+        expected.extend(["imported-002", "imported-000"]);
         assert_eq!(labels, expected);
         // It owns the keyboard: Esc closes it.
         cx.simulate_keystrokes("escape");

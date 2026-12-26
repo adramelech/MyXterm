@@ -340,6 +340,10 @@ mod tests {
     /// A shell stands in for ssh and the device behind it.
     #[cfg(unix)]
     #[test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a shell stands in for ssh, and this edition starts neither; its own way is tested in crates/sshterm/tests/inside.rs"
+    )]
     fn telnet_runs_over_the_carried_stream() {
         use std::io::Write;
         let sh = |script: &str| {

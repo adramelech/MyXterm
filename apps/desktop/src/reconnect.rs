@@ -981,7 +981,16 @@ mod tests {
         )
         .expect("plan");
         assert!(
-            matches!(&r, Relaunch::Pty { identity: Identity::Ssh(t), .. } if t.host == "db1.example")
+            match &r {
+                Relaunch::Pty {
+                    identity: Identity::Ssh(t),
+                    ..
+                } => !crate::edition::STORE && t.host == "db1.example",
+                // The App Store edition has only this engine.
+                Relaunch::Engine { target: t } => crate::edition::STORE && t.host == "db1.example",
+                _ => false,
+            },
+            "{r:?}"
         );
         // Host case and an explicit default port are the same destination.
         assert!(same_destination(

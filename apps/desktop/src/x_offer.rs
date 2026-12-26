@@ -219,6 +219,10 @@ mod tests {
     }
 
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "the system's ssh and X servers are not in this edition"
+    )]
     fn system_openssh_offers_it_only_when_there_is_no_server(cx: &mut TestAppContext) {
         let (term, _wire, _tx, cx) = pane(cx);
         let look = |why, x11: bool, cx: &mut VisualTestContext| {

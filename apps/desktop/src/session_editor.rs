@@ -500,6 +500,7 @@ struct Shape {
     /// The one-time code row (OTP-001).
     code: code::CodeShape,
     x11: bool,
+    agent: bool,
     own_x: OwnXShape,
     builtin: bool,
     proxy: ProxyMode,
@@ -562,6 +563,23 @@ fn signs_in(kind: Kind, anonymous: bool) -> bool {
 }
 
 fn tab_order(s: &Shape) -> Vec<Stop> {
+    order_in(crate::edition::STORE, s)
+}
+
+/// The stops of the form in one edition: only what it shows.
+fn order_in(store: bool, s: &Shape) -> Vec<Stop> {
+    let mut o = every_stop(s);
+    // The App Store edition has one SSH engine; the other two show while they are on, so they can be turned off.
+    o.retain(|stop| match stop {
+        Stop::Check(Check::Engine) => !store,
+        Stop::Check(Check::X11) => !store || s.x11,
+        Stop::Check(Check::Agent) => !store || s.agent,
+        _ => true,
+    });
+    o
+}
+
+fn every_stop(s: &Shape) -> Vec<Stop> {
     use Button as B;
     use Check as C;
     use Field as F;
@@ -3042,6 +3060,7 @@ impl SessionEditor {
                 && self.engine == Engine::System,
             code: self.code_shape(cx),
             x11: self.x11,
+            agent: self.agent,
             own_x: match self.x11_own {
                 _ if !self.own_x_offered || !self.own_x_fits() => OwnXShape::NotOffered,
                 None => OwnXShape::Off,
@@ -7869,6 +7888,7 @@ mod tests {
             engine_hint: false,
             code: (false, false, false),
             x11: false,
+            agent: false,
             own_x: OwnXShape::NotOffered,
             builtin: true,
             proxy: ProxyMode::None,
@@ -8111,7 +8131,7 @@ mod tests {
             ),
         ];
         for (kind, want) in cases {
-            assert_eq!(tab_order(&new_shape(kind)), want, "{kind:?}");
+            assert_eq!(order_in(false, &new_shape(kind)), want, "{kind:?}");
         }
     }
 
@@ -8344,6 +8364,7 @@ mod tests {
                             engine_hint: bit(4),
                             code: (bit(3), bit(4), bit(5)),
                             x11: bit(5),
+                            agent: bit(6),
                             own_x: [
                                 OwnXShape::NotOffered,
                                 OwnXShape::Off,
@@ -8583,10 +8604,42 @@ mod tests {
         )
         .chain((0..16).map(|i| Stop::Check(C::Screen(i))))
         .collect();
+        // The controls of a kind and of an engine this edition doesn't have.
+        let local = [
+            Stop::Field(F::Workdir),
+            Stop::Field(F::ShellPath),
+            Stop::Button(B::Shell),
+            Stop::Check(C::Engine),
+        ];
+        let all: Vec<Stop> = all
+            .into_iter()
+            .filter(|s| !(crate::edition::STORE && local.contains(s)))
+            .collect();
         for s in &all {
             assert!(seen.contains(s), "{s:?} is never reachable with Tab");
         }
         assert_eq!(seen.len(), all.len());
+    }
+
+    /// MAS-001: Tab never stops on a control the App Store edition doesn't show. X11 and agent forwarding show there only
+    /// while an imported session has them on.
+    #[test]
+    fn the_store_forms_tab_order_has_only_what_it_shows() {
+        let x = |s: &Shape, store| {
+            let o = order_in(store, s);
+            [Check::X11, Check::Agent, Check::Engine].map(|c| o.contains(&Stop::Check(c)))
+        };
+        let mut s = new_shape(Kind::Ssh);
+        assert_eq!(x(&s, false), [true, true, true]);
+        assert_eq!(x(&s, true), [false, false, false]);
+        s.x11 = true;
+        assert_eq!(x(&s, true), [true, false, false]);
+        s.agent = true;
+        assert_eq!(x(&s, true), [true, true, false]);
+        // Everything else stays where it was.
+        let mut all = order_in(false, &s);
+        all.retain(|s| *s != Stop::Check(Check::Engine));
+        assert_eq!(order_in(true, &s), all);
     }
 
     /// PROTO-008: a web session's form is the address, the user, then name and environment; no
@@ -9552,7 +9605,9 @@ mod env_custom_ui_tests {
             assert_eq!(connect::join_args(&e.ssh.env), good);
         }
         assert!(build("A=100%", true).is_ok());
-        for (text, builtin) in [("A=100%secret", false), ("A=1 'B", true), ("A", true)] {
+        // `%` is the system client's limit; the App Store edition never uses that one.
+        let system = (!crate::edition::STORE).then_some(("A=100%secret", false));
+        for (text, builtin) in (system.into_iter()).chain([("A=1 'B", true), ("A", true)]) {
             let why = build(text, builtin).expect_err("refused");
             assert!(
                 why.contains("environment variable") && !why.contains("secret"),

@@ -5047,6 +5047,10 @@ mod tests {
     /// opening and the close confirmation names the SSH server.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn a_tunnel_opens_after_the_prod_arm_and_the_helper_gets_no_address(cx: &mut TestAppContext) {
         let lab = Lab::new("tunnel-open");
         let (vnc, cx) = tunnel_view(
@@ -5109,6 +5113,49 @@ mod tests {
         assert_eq!(ended_title(&vnc, cx), "Disconnected");
     }
 
+    /// MAS-001: the App Store edition's own tunnel in the tab. Nothing starts before the PROD arm, the helper gets no
+    /// address, no program is started, and the failure is on the same card as ssh's.
+    #[cfg(feature = "mac-app-store")]
+    #[gpui::test]
+    fn the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed(cx: &mut TestAppContext) {
+        let lab = Lab::new("tunnel-inside");
+        let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut via = via_entry(true);
+        via.host = "127.0.0.1".into();
+        via.port = Some(free.local_addr().unwrap().port());
+        via.user = Some("nobody".into());
+        drop(free);
+        let (vnc, cx) = tunnel_view(
+            cx,
+            &lab,
+            tunnelled(false),
+            Some(via),
+            "exit 0",
+            Duration::from_secs(30),
+        );
+        show(&vnc, cx, true);
+        press_enter(cx);
+        assert!(matches!(phase(&vnc, cx), Phase::Start), "one press arms");
+        assert_eq!(lab.dialled(), 0, "nothing before the arm");
+        press_enter(cx);
+        let r = lab.request(0);
+        assert_eq!(r.transport, Transport::Relay);
+        assert_eq!((r.host.as_str(), r.port), ("", 0));
+        assert_eq!(r.allowed, allowed::TLS);
+        until(&vnc, cx, "the tunnel card", |v| {
+            matches!(v.phase, Phase::Ended { .. })
+        });
+        let (card, _) = ended_card_of(&vnc, cx);
+        assert_eq!(card.title, "SSH tunnel could not connect");
+        assert!(
+            card.body.contains("refused the connection"),
+            "{}",
+            card.body
+        );
+        assert!(lab.helper(0).stopped.get());
+        assert_eq!(ssh_runs(&lab).len(), 0, "no program");
+    }
+
     /// Reviews VNC-TUNNEL-R1 M9 and VNC-TUNNEL-R2 S4: a tunnel session that is gone, not SSH or behind a proxy
     /// starts nothing: no ssh, no helper.
     #[cfg(unix)]
@@ -5145,6 +5192,10 @@ mod tests {
     /// its whole lines; its card replaces the helper's, which is stopped; ssh's words are only under Details.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn an_ssh_failure_before_any_byte_shows_its_card_and_ssh_words_only_under_details(
         cx: &mut TestAppContext,
     ) {
@@ -5174,6 +5225,10 @@ mod tests {
     /// never the helper's own card.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn status_0_without_a_byte_is_the_tunnel_reaching_no_vnc_server(cx: &mut TestAppContext) {
         let lab = Lab::new("tunnel-nobyte");
         let (vnc, cx) = tunnel_view(
@@ -5216,6 +5271,10 @@ mod tests {
     /// host directly; Reconnect opens the tunnel, and a new ssh starts only once the old one is gone.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn reconnect_starts_a_new_ssh_only_after_the_old_one_is_gone(cx: &mut TestAppContext) {
         let lab = Lab::new("tunnel-again");
         // Ignores TERM: only the KILL after the grace ends it.
@@ -5253,6 +5312,10 @@ mod tests {
     /// a tunnel session with one starts nothing: no ssh, no helper, the jump card. The same session elsewhere opens.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn a_jump_host_the_tab_cant_use_starts_nothing(cx: &mut TestAppContext) {
         let mut jumping = via_entry(false);
         jumping.jump = Some("203.0.113.9".into());
@@ -5311,6 +5374,10 @@ mod tests {
     /// direct dial, no ssh); Reconnect then opens the tunnel.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn a_retry_after_a_tunnel_was_added_starts_nothing(cx: &mut TestAppContext) {
         let lab = Lab::new("route-added");
         let (vnc, cx) = tunnel_view(
@@ -5347,6 +5414,10 @@ mod tests {
     /// tunnel is never spawned.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn a_retry_after_the_tunnel_was_removed_starts_nothing(cx: &mut TestAppContext) {
         let lab = Lab::new("route-removed");
         let (vnc, cx) = tunnel_view(
@@ -5394,6 +5465,10 @@ mod tests {
     /// way out (the key releases) still reaches the server through ssh before ssh's stdin closes.
     #[cfg(unix)]
     #[gpui::test]
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "a script stands in for ssh; this edition's own: the_built_in_tunnel_waits_for_the_arm_and_says_why_it_failed"
+    )]
     fn closing_the_tab_lets_the_helpers_last_bytes_through_ssh(cx: &mut TestAppContext) {
         let lab = Lab::new("tunnel-drop");
         let typed = lab.dir.join("typed");

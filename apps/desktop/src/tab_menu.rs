@@ -1242,6 +1242,7 @@ mod plus_tests {
     /// Issue #360: "New terminal as administrator" sits under "New local terminal" in both New-tab menus on
     /// Windows, greyed with the reason where this copy can't offer it, and is absent elsewhere.
     #[test]
+    #[cfg_attr(feature = "mac-app-store", ignore = "a row of the Windows build")]
     fn the_new_tab_menus_offer_an_administrator_terminal_on_windows_only() {
         for rows in [strip_rows(0, Some(Ok(()))), plus_rows(&[], Some(Ok(())))] {
             assert_eq!(rows[0].action, Action::NewLocal);
@@ -1269,10 +1270,12 @@ mod plus_tests {
     #[test]
     fn the_plus_menu_lists_the_commands_and_up_to_eight_sessions() {
         let none = plus_rows(&[], None);
-        assert_eq!(
-            none.iter().map(|r| r.action).collect::<Vec<_>>(),
+        let commands = if crate::edition::STORE {
+            [Action::NewSession, Action::Connect, Action::WhereIsLocal]
+        } else {
             [Action::NewLocal, Action::NewSession, Action::Connect]
-        );
+        };
+        assert_eq!(none.iter().map(|r| r.action).collect::<Vec<_>>(), commands);
         let names: Vec<Option<String>> = (0..12).map(|i| Some(format!("host-{i}"))).collect();
         let rows = plus_rows(&names, None);
         assert_eq!(rows.len(), 3 + PLUS_RECENT_MAX);
@@ -1282,7 +1285,10 @@ mod plus_tests {
         assert_eq!(rows[10].key, "8");
         assert!(rows[3..].iter().all(|r| r.group == 2));
         assert_eq!(action_for_key(&rows, "8"), Some(Action::OpenSaved(7)));
-        assert_eq!(action_for_key(&rows, "t"), Some(Action::NewLocal));
+        assert_eq!(
+            action_for_key(&rows, "t"),
+            (!crate::edition::STORE).then_some(Action::NewLocal)
+        );
         let gone = plus_rows(&[Some("a".into()), None], None);
         assert_eq!(gone[4].enabled, Err(no_longer_saved()));
         assert_eq!(action_for_key(&gone, "2"), None);
@@ -1921,10 +1927,9 @@ mod tests {
             );
         }
         let s = strip_rows(0, None);
-        assert_eq!(
-            s.iter().map(|r| r.action).collect::<Vec<_>>(),
-            [NewLocal, NewSession, Connect, ReopenClosed]
-        );
+        let mut want = vec![NewLocal, NewSession, Connect, ReopenClosed];
+        want.retain(|a| !(crate::edition::STORE && *a == NewLocal));
+        assert_eq!(s.iter().map(|r| r.action).collect::<Vec<_>>(), want);
         let mut keys: Vec<&str> = s.iter().map(|r| r.key).collect();
         keys.sort_unstable();
         keys.dedup();

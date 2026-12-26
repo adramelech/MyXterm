@@ -6642,6 +6642,20 @@ status = "fixed"
 notes = "In the App Store edition the word update found Check for updates; on every Mac the Windows key in RDP tabs and Ctrl+PgUp for tabs were found. Tests: a_setting_that_is_not_shown_here_is_not_offered (palette.rs), REG-309 nothing_in_the_store_edition_leads_to_what_it_has_not (edition.rs): palette, menus, app menu, shortcuts and every search word of every setting. The Updates page itself doesn't open in that edition."
 
 [[bug]]
+id = "BUG-305"
+title = "App Store edition: Command+T in a web page didn't open Connect, Tab stopped on controls that aren't shown, and the drop-down terminal could take its key"
+source = "First full test run with the store switch, and reading the code after it (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "low"
+status = "fixed"
+# Root cause: three lists knew only the website's edition: the chords a web tab keeps from the page (new tab is Connect's
+# there), the Tab order of the SSH form (engine, X11 and agent forwarding are left out of it), and the switch of the drop-down
+# terminal, which settings brought from the website's edition may have on.
+notes = "Only in builds with the feature mac-app-store; found in the code and by tests, not seen by hand. Tests: reserved_chords_are_the_documented_list_and_all_bound (web_tab.rs; that a real page never gets the chord is tried by hand), the_store_forms_tab_order_has_only_what_it_shows (session_editor.rs), it_stays_off_in_the_app_store_edition (drop_terminal_tests.rs)."
+
+[[bug]]
 id = "BUG-286"
 title = "TFTP server on macOS, port 69: requests from every network were taken, not only those to the chosen address"
 source = "Security review of the file server before its first release (SRV-001, 2026-12-26)"

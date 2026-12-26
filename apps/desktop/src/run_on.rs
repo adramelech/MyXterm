@@ -325,7 +325,12 @@ mod tests {
     fn only_ssh_on_the_builtin_engine_runs() {
         let mut e = entry("a");
         e.ssh.engine = Engine::System;
-        assert_eq!(run(&e, &agent(), None), Err(Exclusion::SystemEngine));
+        // In the App Store edition such a session runs on the built-in engine, like every other.
+        if crate::edition::STORE {
+            assert!(run(&e, &agent(), None).is_ok());
+        } else {
+            assert_eq!(run(&e, &agent(), None), Err(Exclusion::SystemEngine));
+        }
         let mut e = entry("a");
         e.kind = Kind::Serial;
         assert!(matches!(run(&e, &agent(), None), Err(Exclusion::NotSsh(_))));

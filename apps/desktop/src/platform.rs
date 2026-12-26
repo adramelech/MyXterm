@@ -870,8 +870,12 @@ mod tests {
         assert!(may_need_quotes(&missing));
         assert!(!may_need_quotes("\"C:\\a b\\x.exe\""));
         assert!(!may_need_quotes("gedit"));
-        let err = open_in_editor(&missing, std::path::Path::new("a.txt")).expect_err("not found");
-        assert!(err.contains("double quotes"), "{err}");
+        // The App Store edition starts no editor of its own: macOS opens the file.
+        if !crate::edition::STORE {
+            let err =
+                open_in_editor(&missing, std::path::Path::new("a.txt")).expect_err("not found");
+            assert!(err.contains("double quotes"), "{err}");
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 
