@@ -1,0 +1,64 @@
+# tmux sessions, and their windows as tabs
+
+With an SSH tab in front, open the command palette and choose **tmux sessions of this host…**. MyXterm asks the host over the
+tab's own connection and lists its tmux sessions. Each one is there twice:
+
+| Row | What opens |
+|---|---|
+| the session's name | One tab that shows tmux as any terminal does, with its status line and its own keys. |
+| *name*: every window a tab | A tab for each window of the session. The panes of a window are the split of its tab. |
+
+The second row needs **tmux 3.2 or newer** on the host and MyXterm's own SSH engine. The rest of this page is about it.
+
+## In such a tab
+
+Everything goes over one connection. Scrolling, selecting, searching and copying are MyXterm's own, for each pane by
+itself, with up to 5000 lines of what was there before.
+
+| What you do in MyXterm | What tmux does |
+|---|---|
+| Split right, split down | Splits the pane |
+| Duplicate tab | Opens a new window behind this one |
+| Rename tab | Renames the window |
+| Drag the line between two panes; double-click it | Resizes the panes; makes them the same size |
+| Next layout | Goes to its next arrangement |
+| *tmux: zoom pane on or off* (command palette) | Zooms the pane |
+
+It works the other way round too: what somebody else, or a program, changes in this tmux session changes your tabs. A new
+window opens a tab behind the others; the keyboard stays where you are.
+
+Every pane has the bar with the host's name, and a PROD host is PROD in all of them.
+
+## Closing a tab ends nothing
+
+- **Closing a tab** puts it away. The window and its programs go on, on the host. *tmux sessions of this host… > every window a
+  tab* opens it again. When the last tab closes, MyXterm leaves the session.
+- **Closing one pane** of a split ends it, with its program, on the host. MyXterm always asks first.
+- *tmux: end this window…* (command palette) ends the window in front, after a question.
+- If a window ends on the host, its tab goes. The tab in front of you stays and says so, so that you never go on typing
+  into another one.
+
+## When the connection drops
+
+tmux and the programs in it go on. Press **Reconnect** in one tab: all tabs of the session come back, with what
+happened meanwhile. If tmux was started anew on the host, the tabs follow its new windows.
+
+It doesn't reconnect by itself.
+
+## Good to know
+
+- If somebody else has the same session open in a smaller terminal, tmux may make the windows as small as that one. The
+  tab then has a free margin.
+- tmux's own keys (Ctrl+B …) do nothing here, and there is no status line.
+- A program that prints more than a slow connection can carry is held back: tmux leaves out what nobody could have read,
+  and MyXterm fetches the current screen. When that happens again and again, only the screen is fetched: the scrollback then
+  has a gap. tmux on the host has it all.
+- Panes can't be moved to other tabs. Containers and Files of the host work as in any SSH tab.
+- A saved workspace keeps such a session as one tab; it opens as tabs again.
+- At most 40 windows open as tabs, and a window with more than 32 panes can't be shown: a tab that has 32 keeps them, further
+  ones stay hidden.
+- What you type before tmux has answered is dropped. A host that asks something first (a second sign-in in a start script)
+  can't be answered there: open the session in one terminal.
+- ZMODEM transfers don't work inside tmux.
+
+The connection to tmux was tried against tmux 3.2a and 3.8 on Linux.

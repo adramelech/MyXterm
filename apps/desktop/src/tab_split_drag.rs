@@ -88,6 +88,10 @@ impl Workspace {
         if si == di || self.strip_of(si) != self.strip_of(di) {
             return None;
         }
+        // tmux places the panes of its windows.
+        if s.tmux.is_some() || d.tmux.is_some() {
+            return None;
+        }
         let n = s.panes.len() + d.panes.len();
         Some(if pane_move::join_fits(d.panes.len(), s.panes.len()) {
             Ok(n)

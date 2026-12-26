@@ -43,6 +43,9 @@ pub(crate) use pane_bell::REST as BELL_REST;
 mod copy_view;
 #[path = "pane_title.rs"]
 mod pane_title;
+#[path = "tmux_pane.rs"]
+mod tmux_pane;
+pub(crate) use tmux_pane::SignIn as TmuxSignIn;
 #[path = "watch_only.rs"]
 mod watch_only;
 #[path = "watch_words.rs"]
@@ -530,6 +533,8 @@ pub enum Launch {
 
 pub struct TerminalView {
     session: Session,
+    /// TERM-113: this terminal shows a pane of a tmux session.
+    tmux: Option<tmux_pane::Seat>,
     focus: FocusHandle,
     /// When you last typed in this pane (not input mirrored from another pane): a remote program's clipboard write
     /// (OSC 52) is applied only right after (TERM-020).
@@ -1152,7 +1157,8 @@ fn container_note(identity: &Identity, prod: bool) -> Option<Note> {
 /// file never starts one unseen (BUILTIN_REMOTE_CMD_R1 M2). A warning on PROD (UI_SPEC §5).
 fn remote_command_note(identity: &Identity, prod: bool) -> Option<Note> {
     const SHOWN: usize = 120;
-    let cmd = remote_command(identity).filter(|_| identity.container().is_none())?;
+    let cmd = remote_command(identity)
+        .filter(|c| identity.container().is_none() && !myxterm_tmux::is_control(c))?;
     let mut shown: String = cmd
         .chars()
         .filter(|c| !c.is_control())
@@ -1383,6 +1389,7 @@ impl TerminalView {
         let notes = initial_notes(&identity);
         let mut view = TerminalView {
             session,
+            tmux: None,
             focus: cx.focus_handle(),
             typed_at: None,
             palette: crate::theme::terminal_palette(),
@@ -2892,7 +2899,7 @@ impl TerminalView {
         }
         match &self.identity {
             Identity::Local { .. } => SignIn::Done,
-            Identity::Ssh(_) if self.auth.as_ref().is_some_and(|a| a.read(cx).signed_in()) => {
+            Identity::Ssh(_) if self.vouching().is_some_and(|a| a.read(cx).signed_in()) => {
                 SignIn::Done
             }
             _ => SignIn::InTerminal,
@@ -3418,9 +3425,15 @@ impl TerminalView {
         if self.metrics_hold.is_some() {
             return None;
         }
+        if self.tmux.is_some()
+            && let Some(l) = &self.log
+        {
+            l.logger.set_columns(self.session.size().cols);
+        }
         if new == self.session.size() || self.resize_held {
             return None;
         }
+        // A pane of tmux has its size from there, and keeps it here (TERM-113).
         self.session.resize(new);
         if let Some(l) = &self.log {
             l.logger.set_columns(self.session.size().cols);
@@ -4364,8 +4377,7 @@ impl TerminalView {
         let link = match &self.identity {
             Identity::Ssh(t) if t.is_builtin() => {
                 let last = self
-                    .auth
-                    .as_ref()
+                    .vouching()
                     .and_then(|a| a.read(cx).connected().and_then(|c| c.hops.last()));
                 match last {
                     Some(h) if h.certificate_hold.is_some() => Link::CertificateHold,
@@ -5808,7 +5820,7 @@ impl TerminalView {
             ),
             Identity::Ssh(t) => {
                 let via = t.jump.as_deref().map(via_words).unwrap_or_default();
-                let used = self.auth.as_ref().and_then(|a| {
+                let used = self.vouching().and_then(|a| {
                     a.read(cx)
                         .connected()
                         .and_then(|c| c.hops.last())

@@ -299,7 +299,7 @@ fn var(name: &str) -> Option<String> {
 }
 
 /// A window of the program that no screen shows, in the size, theme and language asked for.
-fn open_headless() -> (HeadlessAppContext, gpui::WindowHandle<Workspace>) {
+pub(super) fn open_headless() -> (HeadlessAppContext, gpui::WindowHandle<Workspace>) {
     if let Some(l) = var("MYXTERM_PICTURE_LANG") {
         myxterm_l10n::install(myxterm_l10n::Lang::from_code(&l).expect("a language"));
     }
@@ -343,7 +343,11 @@ fn frame(cx: &mut HeadlessAppContext, window: gpui::WindowHandle<Workspace>) {
 }
 
 /// Draws the window into `<name>.png` in MYXTERM_PICTURES, or in the temporary folder.
-fn shoot(cx: &mut HeadlessAppContext, window: gpui::WindowHandle<Workspace>, name: &str) {
+pub(super) fn shoot(
+    cx: &mut HeadlessAppContext,
+    window: gpui::WindowHandle<Workspace>,
+    name: &str,
+) {
     // The second frame has what the first one measured.
     frame(cx, window);
     frame(cx, window);

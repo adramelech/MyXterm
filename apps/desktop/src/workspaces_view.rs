@@ -408,7 +408,15 @@ impl Workspace {
             Tab::Terminal(t) => {
                 let mut focused = 0;
                 let mut panes = Vec::new();
+                // A tmux session shown as tabs is kept as one tab of its host.
+                let only_one = match self.tmux_saves(t) {
+                    Some(false) => return None,
+                    first => first.is_some(),
+                };
                 for (j, p) in t.panes.iter().enumerate() {
+                    if only_one && !panes.is_empty() {
+                        break;
+                    }
                     if let Some(sp) = self.saved_pane_of(p, transient, cx) {
                         if j == t.focused {
                             focused = panes.len();
@@ -514,6 +522,9 @@ impl Workspace {
     /// (saved sessions by id, local shells with their folder, unsaved SSH destinations). No connection, scrollback or
     /// secret is kept; tool tabs aren't remembered.
     pub(super) fn remember_closed_tab(&mut self, i: usize, cx: &App) {
+        if self.tmux_closing(i) {
+            return;
+        }
         let Some(tab) = self.tabs.get(i) else { return };
         let closed = match self.saved_tab_of(tab, true, cx) {
             Some(saved) => Some(saved.into()),

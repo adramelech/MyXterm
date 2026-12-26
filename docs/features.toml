@@ -2911,9 +2911,10 @@ id = "TERM-113"
 name = "tmux control-mode integration: tmux windows/panes as native tabs and splits with per-pane identity"
 area = "terminal"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
+notes = "2026-12-26: crates/tmux (protocol, layouts, pictures; fuzz targets), crates/tmux-tabs (the connection), tmux_tabs.rs in the app; REG-280..289. Tried against tmux 3.2a and 3.8 on Linux over SSH (tests, whole workspace drawn off screen). Needs tmux 3.2 on the host and the built-in SSH engine. Not tried by hand in the app on any system. Not done: moving panes between tabs, tmux on the own computer."
 
 [[feature]]
 id = "TERM-114"

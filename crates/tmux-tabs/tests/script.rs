@@ -371,8 +371,9 @@ fn reg_289_a_tmux_without_flow_control_is_refused() {
         match want {
             None => ready(&c),
             Some(has) => {
-                let want =
-                    format!("tabs need tmux 3.2 or newer on the host{has}; open the session in one terminal instead");
+                let want = format!(
+                    "tabs need tmux 3.2 or newer on the host{has}; open the session in one terminal instead"
+                );
                 assert_eq!(end(&c), want, "{hello:?}");
                 assert_eq!(tmux.told("kill"), 0);
             }
