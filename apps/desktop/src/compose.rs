@@ -140,9 +140,39 @@ impl TerminalView {
         };
         cx.stop_propagation();
         if self.add_edit_rows(i, &lines[1..], window, cx) {
-            row.update(cx, |r, cx| {
-                gpui::EntityInputHandler::replace_text_in_range(r, None, lines[0], window, cx)
+            let rest = row.update(cx, |r, cx| {
+                gpui::EntityInputHandler::replace_text_in_range(r, None, lines[0], window, cx);
+                r.cut_after_caret(cx)
             });
+            self.put_after(i + lines.len() - 1, &rest, cx);
+        }
+    }
+
+    /// `rest` behind the text of row `at`, the caret between them.
+    fn put_after(&mut self, at: usize, rest: &str, cx: &mut Context<Self>) {
+        let rows = (self.pending_paste.as_ref()).and_then(|p| p.edit.as_ref());
+        if let Some(r) = rows
+            .and_then(|e| e.rows.get(at))
+            .filter(|_| !rest.is_empty())
+        {
+            r.update(cx, |r, cx| {
+                let before = r.text();
+                r.set_text(&(before.clone() + rest), cx);
+                r.set_caret(before.len(), cx);
+            });
+        }
+    }
+
+    /// Enter: a new line below, with what stood behind the caret.
+    pub(super) fn split_edit_row(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let at = self.focused_edit_row(window, cx);
+        let i = at.as_ref().map_or(usize::MAX - 1, |a| a.0);
+        if self.add_edit_rows(i, &[""], window, cx)
+            && let Some((i, row)) = at
+        {
+            let rest = row.update(cx, |r, cx| r.cut_after_caret(cx));
+            self.put_after(i + 1, &rest, cx);
+            // The caret stays where the text was cut: at the start of the new line.
         }
     }
 

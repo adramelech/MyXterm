@@ -39,7 +39,7 @@ impl Workspace {
                 self.saved_searches.remove(i);
             }
             None if self.saved_searches.len() >= MAX => {
-                return self.push_toast(
+                return self.push_hint(
                     tr!("The list of saved searches is full. Remove one first.").into(),
                     cx,
                 );

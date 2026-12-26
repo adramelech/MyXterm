@@ -74,7 +74,7 @@ impl Workspace {
     pub(super) fn after_change(&mut self, cx: &mut Context<Self>) {
         self.sync_output_watch(cx);
         if let Some(text) = self.info.take() {
-            self.push_toast(text, cx);
+            self.push_hint(text, cx);
         }
         // The bulk-connect queue is driven by pane events and has no ticking timer (BUG-076). A place freed any
         // other way, with tabs still waiting and nothing armed, is picked up right after this change.

@@ -1324,6 +1324,19 @@ impl TextInput {
         cx.notify();
     }
 
+    /// Takes away the text behind the caret (or the end of the selection) and gives it.
+    pub fn cut_after_caret(&mut self, cx: &mut Context<Self>) -> String {
+        let at = self.selected_range.end;
+        let (kept, rest) = (
+            self.content[..at].to_string(),
+            self.content[at..].to_string(),
+        );
+        if !rest.is_empty() {
+            self.set_text(&kept, cx);
+        }
+        rest
+    }
+
     /// Puts the caret at byte `offset`, nothing selected.
     pub fn set_caret(&mut self, offset: usize, cx: &mut Context<Self>) {
         let at = self.fit(offset);

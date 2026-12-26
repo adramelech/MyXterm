@@ -498,7 +498,7 @@ impl Workspace {
     pub(super) fn open_tools(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         match self.tools_for(window) {
             Some(e) => self.open_tools_for(e, window, cx),
-            None => self.push_toast(
+            None => self.push_hint(
                 tr!("Select a session in the list, or open one, first.").into(),
                 cx,
             ),

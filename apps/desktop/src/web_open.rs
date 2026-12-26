@@ -12,7 +12,7 @@ impl Workspace {
     /// PROD session over HTTP arms on the first press.
     pub(crate) fn open_web(&mut self, entry: &Entry, window: &mut Window, cx: &mut Context<Self>) {
         match self.web.press(entry) {
-            Press::Armed(text) | Press::Refused(text) => self.push_toast(text, cx),
+            Press::Armed(text) | Press::Refused(text) => self.push_hint(text, cx),
             Press::Open(_) => {
                 let tab = self.web_tab_for(entry, window, cx);
                 tab.update(cx, |t, cx| t.start(window, cx));
@@ -42,7 +42,7 @@ impl Workspace {
             self.activate(first, window, cx);
         }
         if let Some(note) = web_session::bulk_note(&prod, &bad) {
-            self.push_toast(note, cx);
+            self.push_hint(note, cx);
         }
     }
 
@@ -139,7 +139,7 @@ impl Workspace {
                 self.push_toast(tr!("Copied the user name of \"{name}\".", name = name), cx);
             }
             // Nothing to copy, or a value that isn't safe to paste (code review C1): the clipboard is left alone.
-            Err(text) => self.push_toast(text, cx),
+            Err(text) => self.push_hint(text, cx),
         }
     }
 }

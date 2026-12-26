@@ -8090,7 +8090,7 @@ impl Workspace {
                 if ws.arranged_by_hand(&[]) {
                     ws.sort_by_name(&[], cx);
                 } else {
-                    ws.push_toast(tr!("Already sorted by name.").to_string(), cx);
+                    ws.push_hint(tr!("Already sorted by name.").to_string(), cx);
                     cx.notify();
                 }
             }))

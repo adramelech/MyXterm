@@ -5,7 +5,7 @@ there in peace: nothing reaches the host yet.
 
 | Key | What it does |
 |---|---|
-| Enter | a new line below this one |
+| Enter | a new line; what stands behind the cursor moves into it |
 | Up, Down | the line above or below |
 | Backspace in an empty line | takes the line away; the × beside a line does the same |
 | ⌘Enter / Ctrl+Enter | sends all lines |
