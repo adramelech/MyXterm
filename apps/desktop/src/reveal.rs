@@ -76,6 +76,13 @@ impl Watch {
     }
 }
 
+/// The program gave the keyboard to a control that has to be in sight (a new line of a box that is higher than its
+/// pane): the pages around it scroll there, as after Tab.
+pub(crate) fn ask(window: &mut Window) {
+    WANTED.set(Some(window.window_handle()));
+    window.refresh();
+}
+
 fn send(window: &mut Window, cx: &mut App) {
     if WANTED.take().is_none() {
         return;

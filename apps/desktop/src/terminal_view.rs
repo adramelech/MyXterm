@@ -13749,6 +13749,55 @@ mod ctrl_clip_tests {
         assert_eq!(note(&term, cx), None, "no selection: no note");
     }
 
+    /// In a pane so low that the card around the lines scrolls as well, the line with the caret is in sight after every
+    /// step that makes, fills or removes lines (BUG-261).
+    #[gpui::test]
+    fn the_line_being_written_is_in_sight_in_a_very_low_pane(cx: &mut TestAppContext) {
+        let (term, _wire, cx) = pane(cx);
+        cx.update(|_, cx| crate::text_input::bind_keys(cx));
+        settle(cx);
+        cx.simulate_resize(gpui::size(px(320.0), px(130.0)));
+        cx.run_until_parked();
+        let in_sight = |what: &str, cx: &mut VisualTestContext| {
+            cx.run_until_parked();
+            let card = cx.debug_bounds("pane-card").expect("drawn");
+            assert!(card.bottom() <= px(130.0), "{what}: {card:?}");
+            let row = cx.update(|w, cx| {
+                let t = term.read(cx);
+                let e = (t.pending_paste.as_ref()).and_then(|p| p.edit.as_ref())?;
+                let r = (e.rows.iter()).find(|r| r.focus_handle(cx).is_focused(w))?;
+                r.read(cx).bounds_for_test()
+            });
+            let row = row.expect("a line with the caret");
+            assert!(
+                row.top() >= card.top() && row.bottom() <= card.bottom(),
+                "{what}: {row:?} in {card:?}"
+            );
+        };
+        term.update_in(cx, |t, w, cx| t.compose(w, cx))
+            .expect("opens");
+        in_sight("open", cx);
+        cx.write_to_clipboard(gpui::ClipboardItem::new_string("1\n2\n3\n4\n5".into()));
+        cx.simulate_keystrokes(if crate::platform::IS_MAC {
+            "cmd-v"
+        } else {
+            "ctrl-v"
+        });
+        in_sight("five lines pasted", cx);
+        for i in 0..3 {
+            cx.simulate_keystrokes("enter");
+            in_sight(&format!("Enter {i}"), cx);
+        }
+        for i in 0..3 {
+            cx.simulate_keystrokes("backspace");
+            in_sight(&format!("Backspace {i}"), cx);
+        }
+        cx.simulate_keystrokes("escape");
+        term.update_in(cx, |t, w, cx| t.compose(w, cx))
+            .expect("opens");
+        in_sight("open again", cx);
+    }
+
     /// AUTO-102: several lines are written first and sent together, the last one without its Enter. Esc keeps the text
     /// for the next time; a clipboard of several lines makes several rows; on PROD the card says so.
     #[gpui::test]

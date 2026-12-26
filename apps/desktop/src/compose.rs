@@ -62,6 +62,7 @@ impl TerminalView {
             .and_then(|e| e.rows.last());
         if let Some(r) = last {
             window.focus(&r.focus_handle(cx), cx);
+            crate::reveal::ask(window);
         }
         Ok(())
     }
@@ -113,6 +114,7 @@ impl TerminalView {
             }
             e.rows.splice(to..to, rows);
             e.scroll.scroll_to_item(to + lines.len() - 1);
+            crate::reveal::ask(window); // the card around the lines scrolls as well in a low pane
         }
         cx.notify();
         true
@@ -192,6 +194,7 @@ impl TerminalView {
             let rows = (self.pending_paste.as_ref()).and_then(|p| p.edit.as_ref());
             if let Some(r) = rows.and_then(|e| e.rows.get(i - 1)) {
                 window.focus(&r.focus_handle(cx), cx);
+                crate::reveal::ask(window);
             }
         }
     }

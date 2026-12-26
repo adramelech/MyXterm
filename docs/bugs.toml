@@ -6370,3 +6370,16 @@ status = "fixed"
 # Root cause: a request counted as running only when the server had confirmed the command, not when it was sent.
 # Fix: it counts as running from just before it is sent.
 notes = "Test: cancel_and_timeout_report_what_may_have_happened, with a server that has the command and doesn't answer. The final result was right before, too."
+
+[[bug]]
+id = "BUG-261"
+title = "Compose text in a very low pane: the line being written was cut off at the lower edge of the card"
+source = "Windows test of the build f6a3e2f2, four panes at 200 % (2026-12-26)"
+report_date = "2026-12-26"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: a new line scrolled the list of lines, but not the card around it, which scrolls too in a very low pane.
+# Fix: opening the box and every step that gives another line the keyboard scroll both, as Tab does.
+notes = "Test: the_line_being_written_is_in_sight_in_a_very_low_pane."
