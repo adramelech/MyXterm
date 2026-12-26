@@ -205,6 +205,38 @@ fn rows(v: &Entity<View>, cx: &mut VisualTestContext) -> Vec<String> {
 }
 
 #[test]
+fn without_a_kubectl_of_this_computer() {
+    in_profile(&format!("{CHILD}host_only_child"));
+}
+
+/// MAS-001: the App Store edition asks a host's kubectl and offers no other.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by without_a_kubectl_of_this_computer"]
+fn host_only_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    ws.update_in(cx, |ws, window, cx| {
+        ws.kubectl_here = false;
+        ws.open_kube(window, cx);
+        assert!(
+            ws.banner
+                .as_ref()
+                .is_some_and(|b| b.contains("open an SSH tab"))
+        );
+    });
+    assert!(sheet(&ws, cx).is_none());
+    let (_, v) = start(&ws, None, cx);
+    let offered = |cx: &mut VisualTestContext| {
+        v.update(cx, |v, _| {
+            let all = v.s.of_all();
+            all.iter().any(|p| p.id == "kube-here")
+        })
+    };
+    assert!(!offered(cx));
+    v.update(cx, |v, _| v.s.here = true);
+    assert!(offered(cx), "elsewhere it is");
+}
+
+#[test]
 fn the_cluster_is_chosen_first_and_always_named() {
     in_profile(&format!("{CHILD}choose_child"));
 }

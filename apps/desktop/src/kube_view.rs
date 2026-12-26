@@ -45,6 +45,8 @@ enum Page {
 
 pub(super) struct Kube {
     via: Via,
+    /// This computer's own can be asked ([`crate::platform::KUBECTL_HERE`]).
+    here: bool,
     /// The host of the tab in front when the sheet was opened, to switch back to.
     host: Option<(Arc<dyn Channels>, Entity<TerminalView>, String)>,
     page: Page,
@@ -578,6 +580,7 @@ impl Source for Kube {
         let mut v = Vec::new();
         match self.page {
             Page::Clusters => match (&self.via, &self.host) {
+                (Via::Host { .. }, _) if !self.here => {}
                 (Via::Host { .. }, _) => v.push(ghost(
                     "kube-here",
                     tr!("Use kubectl on this computer").to_owned(),
@@ -942,12 +945,18 @@ impl Workspace {
                 .is_none()
                 .then_some((link, view, name))
         });
+        let here = self.kubectl_here;
         let via = match host.clone() {
             Some((link, view, name)) => Via::Host { link, view, name },
-            None => Via::Here,
+            None if here => Via::Here,
+            None => {
+                self.banner = Some(crate::edition::pods_on_a_host().into());
+                return cx.notify();
+            }
         };
         let s = Kube {
             via,
+            here,
             host,
             page: Page::Clusters,
             clusters: Vec::new(),

@@ -5710,7 +5710,11 @@ impl TerminalView {
             let capture = captured.await;
             let result = cx
                 .background_spawn(async move {
-                    let (path, format) = saved_name(path, format);
+                    // The sandbox opens the chosen name and no other.
+                    let (path, format) = match crate::edition::STORE {
+                        true => (path, format),
+                        false => saved_name(path, format),
+                    };
                     let n = myxterm_sessionlog::save_atomic(&path, |w| {
                         capture.write(format, &label, w)
                     });

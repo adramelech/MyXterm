@@ -446,10 +446,16 @@ pub fn find_program(name: &str) -> Option<std::path::PathBuf> {
 
 /// Whether packets may be captured on this computer itself, or only on hosts over SSH. The Mac App Store edition sets it
 /// to `false`: the sandbox gives neither the network cards nor other programs.
-pub const CAPTURE_HERE: bool = true;
+pub const CAPTURE_HERE: bool = !myxterm_paths::MAC_APP_STORE;
 
-/// Wireshark, if it is installed.
+/// Whether this computer's own `kubectl` can be asked, or only that of a host over SSH.
+pub const KUBECTL_HERE: bool = !myxterm_paths::MAC_APP_STORE;
+
+/// Wireshark, if it is installed and may be started.
 pub fn wireshark() -> Option<std::path::PathBuf> {
+    if myxterm_paths::MAC_APP_STORE {
+        return None;
+    }
     let own = match () {
         () if IS_WINDOWS => program_files()
             .into_iter()

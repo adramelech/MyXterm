@@ -128,6 +128,7 @@ mod tests {
             ("files_panel.rs", 2),     // uploads
             ("import_view.rs", 1),     // sessions of another program
             ("moba_passwords.rs", 1),  // the same
+            ("nettools_serve.rs", 1),  // the folder of a file server, asked for at every start
             ("rdp_view.rs", 1),        // files for the remote computer
             ("web_tab.rs", 1),         // an upload in a web page
             ("zmodem_card.rs", 1),     // files to send

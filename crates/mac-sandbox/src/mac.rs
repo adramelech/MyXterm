@@ -59,7 +59,7 @@ fn open_with(ws: &NSWorkspace, file: &Retained<NSURL>, app: &NSURL) -> Option<Re
         },
     );
     ws.openURLs_withApplicationAtURL_configuration_completionHandler(
-        &NSArray::from_retained_slice(&[file.clone()]),
+        &NSArray::from_retained_slice(std::slice::from_ref(file)),
         app,
         &NSWorkspaceOpenConfiguration::configuration(),
         Some(&done),

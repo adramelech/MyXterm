@@ -7,6 +7,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+# The Mac App Store edition (ADR-0020): a file chosen in a panel is written without one beside it.
+mac-app-store = []
+
 [dependencies]
 # Newline search on the writer thread (already in the lockfile through the terminal crate).
 memchr = "2"

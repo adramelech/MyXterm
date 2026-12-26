@@ -29,6 +29,7 @@ mac-app-store = [
     "gpui_macos/public-api-only",
     "dep:myxterm-mac-sandbox",
     "myxterm-paths/mac-app-store",
+    "myxterm-sessionlog/mac-app-store",
     "myxterm-spawn-lock/mac-app-store",
     "myxterm-terminal/mac-app-store",
     "myxterm-zmodem/mac-app-store",

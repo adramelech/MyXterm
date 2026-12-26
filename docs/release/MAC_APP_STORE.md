@@ -23,8 +23,16 @@ submitted:** the button in "About this edition" opens it.
 | VNC and Telnet sessions through an SSH server | Yes, signing in with a key | Yes, the same | MyXterm's own engine carries them here, the `ssh` program of macOS there |
 | Telnet, serial consoles | Yes | Yes | |
 | Web pages of devices in tabs | Yes | Yes | |
-| Monitoring, tmux, containers on a host, snippets, run on several hosts | Yes | Yes | They run on the remote host |
+| Monitoring, tmux (also its windows as tabs), containers on a host, snippets, run on several hosts | Yes | Yes | They run on the remote host |
+| Kubernetes pods through `kubectl` on a host | Yes | Yes | From an SSH tab to that host |
+| Kubernetes pods through `kubectl` on this Mac | **No** | Yes | The app may start no other programs |
+| Proxmox virtual machines | Yes | Yes | Over the server's own web interface |
+| List of your Tailscale devices | **No** | Yes | It asks the `tailscale` program on this Mac. Sessions to those devices work |
 | Ping, DNS and port checks, certificate check | Yes | Yes | |
+| Network scan | Yes, without hardware addresses | Yes | The `arp` program of macOS may not be started. Silent computers are found by ping instead |
+| Packet capture on a host, over SSH | Yes | Yes | |
+| Packet capture on this Mac, opening a capture in Wireshark | **No** | Yes | The sandbox gives no access to the network cards, and no other programs |
+| File server for a folder (HTTP, TFTP) | Yes | Yes | |
 | Terminal on this Mac | **No** | Yes | A shell in Apple's sandbox has no working keyboard control and can't reach your files or programs |
 | The `ssh` program of macOS, and the settings in `~/.ssh/config` | **No** | Yes | The sandbox gives that program no terminal. MyXterm's own SSH engine is used instead |
 | Sessions through another program (ProxyCommand) | **No** | Yes | The app may start no other programs. A jump host or a proxy often does the same |

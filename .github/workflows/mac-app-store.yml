@@ -168,6 +168,25 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+  # The app's own tests with this edition's switch on. ci.yml runs them without it. Nothing waits for this job but `package`.
+  suite:
+    name: tests of this edition
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: cargo-nextest
+      - name: Clippy
+        run: cargo clippy -p myxterm-desktop --no-default-features --features mac-app-store --all-targets --locked -- -D warnings
+      - name: Tests
+        run: cargo nextest run -p myxterm-desktop --no-default-features --features mac-app-store --locked --no-fail-fast
+
   # The next macOS (review M6): the same finished app, started and scanned there. `xcode-27` runs macOS 27 (27.0.1 on
   # 2026-12-26); GitHub has no label `macos-27` yet.
   macos-27:
@@ -197,7 +216,7 @@ jobs:
   # `macos-signing` is open to `main` and `v*` tags only.
   package:
     name: sign, package${{ inputs.upload && ', upload' || '' }}
-    needs: [build, macos-27]
+    needs: [build, suite, macos-27]
     if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 45

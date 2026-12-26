@@ -22,7 +22,7 @@ pub(crate) const COMPARE: Option<&str> = if option_env!("MYXTERM_STORE_NO_LINK")
 };
 
 /// Commands that need another program, or that the App Store does itself.
-const NOT_IN_STORE: [&str; 8] = [
+const NOT_IN_STORE: [&str; 9] = [
     "a-local",
     "a-external-tools",
     "a-desktop-shortcut",
@@ -31,6 +31,7 @@ const NOT_IN_STORE: [&str; 8] = [
     "a-xquartz",
     "a-updates",
     "a-check-updates",
+    "a-tailnet",
 ];
 
 /// Settings about them.
@@ -125,6 +126,13 @@ pub(crate) fn agent_forwarding() -> &'static str {
 pub(crate) fn no_other_app() -> &'static str {
     tr!(
         "The App Store edition doesn't hand sessions to another app. To reach this desktop through an SSH server, start a tunnel and connect to its local port."
+    )
+}
+
+/// "Kubernetes pods…" without an SSH tab in front.
+pub(crate) fn pods_on_a_host() -> &'static str {
+    tr!(
+        "The App Store edition uses kubectl on a host, not the one on this Mac: open an SSH tab to a host with kubectl first."
     )
 }
 
@@ -262,6 +270,21 @@ mod tests {
         for c in &cmds {
             ok(c.id, (c.action)().name());
         }
+        // What works over SSH or the network stays: pods of a host, virtual machines, tmux.
+        for id in [
+            "a-nettools",
+            "a-kube",
+            "a-virt",
+            "a-tmux",
+            "a-tmux-zoom",
+            "a-tmux-end",
+        ] {
+            assert!(cmds.iter().any(|c| c.id == id), "{id}");
+        }
+        // The network tools' pages: capture only through a host (its page is tested in nettools_capture.rs).
+        assert_eq!(crate::platform::CAPTURE_HERE, !STORE);
+        assert_eq!(crate::platform::KUBECTL_HERE, !STORE);
+        assert!(!STORE || crate::platform::wireshark().is_none());
         for menu in palette::MENUS {
             for c in palette::menu_rows_of(palette::commands_of(true), menu) {
                 ok(menu, (c.action)().name());

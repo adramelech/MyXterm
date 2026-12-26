@@ -1238,6 +1238,8 @@ pub struct Workspace {
     saved_searches: Vec<String>,
     /// The Kubernetes contexts the user marked as production (CONT-001).
     prod_clusters: Vec<String>,
+    /// This computer's own kubectl may be asked (a field, so that the App Store edition is tested in every build).
+    kubectl_here: bool,
     side_filter: Entity<TextInput>,
     home_filter: Entity<TextInput>,
     selected: Option<String>,
@@ -1772,6 +1774,7 @@ impl Workspace {
             home_focus: home_filter.focus_handle(cx),
             saved_searches: saved_search::checked(&settings.saved_searches),
             prod_clusters: kube_view::checked_marks(&settings.prod_clusters),
+            kubectl_here: crate::platform::KUBECTL_HERE,
             side_filter: side_filter.clone(),
             home_filter: home_filter.clone(),
             selected: None,
