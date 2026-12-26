@@ -396,9 +396,12 @@ impl RdpView {
 
     /// Back to one window: all close, the desktop is in its tab. `why`: shown there as an error.
     pub(super) fn leave_monitors(&mut self, why: Option<String>, cx: &mut Context<Self>) {
-        if !self.monitors.on() {
-            return;
+        if self.monitors.on() {
+            self.back_to_tab(why, cx);
         }
+    }
+
+    fn back_to_tab(&mut self, why: Option<String>, cx: &mut Context<Self>) {
         let shown = std::mem::take(&mut self.monitors.shown);
         self.monitors.layout = None;
         self.monitors.answer = None;
@@ -442,12 +445,10 @@ impl RdpView {
             !gone.contains(&s.window)
         });
         if self.monitors.shown.len() < 2 {
-            gone.extend(self.monitors.shown.iter().skip(1).map(|s| s.window));
+            // Also when all went at once (a dock).
             close(gone, cx);
-            if self.monitors.on() {
-                let why = tr!("A monitor was disconnected: the desktop is in one window again.");
-                self.leave_monitors(Some(why.into()), cx);
-            }
+            let why = tr!("A monitor was disconnected: the desktop is in one window again.");
+            self.back_to_tab(Some(why.into()), cx);
             return;
         }
         // A window that goes with its monitor doesn't say that it lost the keyboard, and no other one may let go.

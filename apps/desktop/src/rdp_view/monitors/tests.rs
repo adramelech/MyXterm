@@ -325,3 +325,26 @@ fn unplugging_the_monitor_with_the_keyboard_lets_go(cx: &mut TestAppContext) {
     );
     assert!(said.iter().any(|c| c.starts_with("Monitors")), "{said:?}");
 }
+
+/// All monitors of the desktop go in one message (a dock): the tab has it back, says why, and can start again.
+#[gpui::test]
+fn all_monitors_can_go_at_once(cx: &mut TestAppContext) {
+    let (rdp, cx) = on_two(cx);
+    sent(&rdp, cx);
+    PLACES.with(|p| p.borrow_mut().clear());
+    cx.simulate_display_removed(DisplayId::new(2));
+    settle(cx);
+    assert_eq!((windows(&rdp, cx).len(), open_windows(cx)), (0, 1));
+    with(&rdp, cx, |v, _| {
+        assert!(v.notice.is_some(), "no word why");
+        assert!(v.monitors.layout.is_none() && v.monitors.answer.is_none());
+    });
+    let back = sent(&rdp, cx);
+    assert!(back.iter().any(|c| c.starts_with("Resize")), "{back:?}");
+
+    two_monitors_for_test(cx);
+    with(&rdp, cx, |v, cx| v.use_monitors(cx));
+    settle(cx);
+    let again = sent(&rdp, cx);
+    assert!(again.iter().any(|c| c.starts_with("Monitors")), "{again:?}");
+}
