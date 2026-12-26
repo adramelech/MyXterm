@@ -2466,11 +2466,16 @@ id = "SESS-105"
 name = "Per-session and per-folder icons (built-in set + custom PNG/SVG import), exported with sessions"
 area = "sessions"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/download-home-edition.html"
-notes = "MobaXterm custom session icons (10.0, 22.0, 26.1; Customizer/shared sessions)."
+notes = "MobaXterm custom session icons (10.0, 22.0, 26.1; Customizer/shared sessions). 2026-12-26 (partial): a built-in set of icons for sessions and folders, a colour each (crates/sessions/src/icon.rs, look.rs), kept with the session. Open: own PNG/SVG files."
+acceptance = '''
+1. A session and a folder can have an icon of the built-in set and a colour; it shows in the tree, the Hosts page and the tab. [all]
+2. Export and import keep it. [all]
+3. An own picture can be used; a broken or huge file is refused with a reason. [all]
+'''
 
 [[feature]]
 id = "SESS-106"
@@ -2914,9 +2919,10 @@ id = "TERM-114"
 name = "Synchronized output (DEC mode 2026) with safety timeout, focus events, modern bracketed paste"
 area = "terminal"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
+notes = "2026-12-26 (partial): synchronized output (2026) with its timeout, also for a pane nobody draws and for a quiet stream; bracketed paste. Tests in crates/terminal. Open: the DECRQM answer and focus events 1004 haven't been checked against this list."
 acceptance = '''
 1. With DEC mode 2026 set, no frame is presented between begin and end; if the end never arrives the pane presents after the safety timeout (ambiguity: timeout value not specified). [all]
 2. DECRQM for mode 2026 reports it supported; focus events 1004 send CSI I / CSI O on focus change. [all]
@@ -3479,10 +3485,10 @@ id = "SESS-121"
 name = "Import Windows Terminal profiles (settings.json) and Xshell (.xsh) sessions"
 area = "sessions"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "docs/research/USER_WANTS_2026-11-30.md"
-notes = "User research 2026-11-30: Small counts (tabby #7176 6, #5327); helps Windows switchers"
+notes = "User research 2026-11-30: Small counts (tabby #7176 6, #5327); helps Windows switchers. 2026-12-26 (partial): Xshell sessions are imported. Open: Windows Terminal profiles."
 acceptance = '''
 1. WT ssh/wsl profiles become sessions/shell profiles; unknown keys reported. [all]
 2. .xsh host/port/user/key paths imported; no passwords. [all]

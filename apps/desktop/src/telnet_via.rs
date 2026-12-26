@@ -23,6 +23,19 @@ pub struct Through {
     ssh: SshVia,
 }
 
+impl Through {
+    /// For the identity strip: the session's name and, unless the name says it, where it goes. A name is free text, and
+    /// two sessions can have the same.
+    pub fn shown(&self) -> String {
+        let to = &self.ssh.destination;
+        let host = to.rsplit_once('@').map_or(to.as_str(), |(_, h)| h);
+        match self.name.contains(host) {
+            true => self.name.clone(),
+            false => format!("{} ({host})", self.name),
+        }
+    }
+}
+
 /// The `desktop.tunnel_via` of `e`, looked up in `sessions`; `None`: the session connects directly.
 pub fn of(e: &Entry, sessions: &[Entry]) -> Result<Option<Box<Through>>, String> {
     let Some(id) = e.desktop.tunnel_via.as_deref() else {
@@ -231,6 +244,12 @@ mod tests {
         assert!(same(&a, &way(renamed)));
         assert!(!same(&a, &way(session("gate", Kind::Ssh, "192.0.2.2"))));
         assert!(!same(&a, &None));
+        assert_eq!(a.expect("a way").shown(), "name of gate (192.0.2.1)");
+        let named = way(Entry {
+            name: "gate 192.0.2.1".into(),
+            ..session("gate", Kind::Ssh, "192.0.2.1")
+        });
+        assert_eq!(named.expect("a way").shown(), "gate 192.0.2.1");
     }
 
     /// By hand: `MYXTERM_TEST_VIA=user@server MYXTERM_TEST_TARGET=host:port`; the target speaks first (an SSH port does).

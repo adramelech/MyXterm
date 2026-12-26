@@ -4380,7 +4380,7 @@ impl TerminalView {
                 match via {
                     Some(v) => format!(
                         "{at}  ·  {}",
-                        myxterm_l10n::tr!(ctx = "identity strip", "via {jump}", jump = v.name)
+                        myxterm_l10n::tr!(ctx = "identity strip", "via {jump}", jump = v.shown())
                     ),
                     None => at,
                 }
@@ -5767,7 +5767,10 @@ impl TerminalView {
             Identity::Mosh { label, .. } => ("", label.clone()),
             Identity::Serial { port, settings, .. } => ("SERIAL", format!("{port}  {settings}")),
             Identity::Telnet { host, port, via } => {
-                via_text = via.as_ref().map(|v| via_words(&v.name)).unwrap_or_default();
+                via_text = via
+                    .as_ref()
+                    .map(|v| via_words(&v.shown()))
+                    .unwrap_or_default();
                 const { assert!(myxterm_telnet::CLEARTEXT) };
                 warn_text = Some(crate::strip_fit::words::unencrypted());
                 (

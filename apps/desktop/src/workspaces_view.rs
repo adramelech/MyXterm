@@ -775,7 +775,7 @@ impl Workspace {
     pub(super) fn cold_env(&self, t: &ColdTab) -> Option<String> {
         most_severe_env(t.saved.panes.iter().map(|p| {
             match p.session.as_deref().and_then(|id| self.entry_by_id(id)) {
-                Some(e) => e.environment.clone(),
+                Some(e) => self.guarded(e).environment.clone(),
                 None => p.environment.clone(),
             }
         }))
@@ -1624,7 +1624,7 @@ impl Workspace {
         }
         let prod = ids
             .iter()
-            .filter(|id| self.entry_by_id(id).is_some_and(Entry::is_prod))
+            .filter(|id| self.session_is_prod(Some(id)))
             .count();
         let desktops = ids
             .iter()
@@ -1869,6 +1869,7 @@ impl Workspace {
         let hosts: Vec<os::Host> = terminals
             .iter()
             .filter_map(|id| self.entry_by_id(id))
+            .map(|e| self.guarded(e))
             .map(|e| os::Host {
                 name: e.name.clone(),
                 tag: e.environment.as_deref().map(crate::workspace::env_label),

@@ -61,6 +61,16 @@ fn program(name: &str) -> Result<std::path::PathBuf, String> {
     })
 }
 
+fn files(tools: &[ExternalTool]) -> Vec<Option<String>> {
+    (tools.iter())
+        .map(|t| {
+            let words = crate::platform::editor_words(&t.command, cfg!(windows)).ok()?;
+            let file = program(words.first()?).ok()?;
+            Some(file.to_string_lossy().into_owned())
+        })
+        .collect()
+}
+
 /// Something to start from, for a list that is empty.
 fn examples() -> Vec<ExternalTool> {
     let made = |name: &str, command: &str, in_tab| ExternalTool {
@@ -95,6 +105,8 @@ pub(super) struct ToolsSheet {
     ws: gpui::WeakEntity<Workspace>,
     entry: Entry,
     tools: Vec<ExternalTool>,
+    /// The file each one's program is, looked up when the list changes; `None`: not found.
+    files: Vec<Option<String>>,
     name: Entity<TextInput>,
     command: Entity<TextInput>,
     in_tab: bool,
@@ -134,6 +146,7 @@ impl ToolsSheet {
             ws: me,
             entry,
             tools: ws.external_tools.clone(),
+            files: files(&ws.external_tools),
             name,
             command,
             in_tab: false,
@@ -146,6 +159,7 @@ impl ToolsSheet {
 
     fn save(&mut self, cx: &mut Context<Self>) {
         let tools = self.tools.clone();
+        self.files = files(&tools);
         let _ = self.ws.update(cx, |ws, _| {
             ws.external_tools = tools;
             ws.save_settings();
@@ -253,7 +267,13 @@ impl ToolsSheet {
     }
 
     fn row(&self, i: usize, t: &ExternalTool, cx: &Context<Self>) -> gpui::AnyElement {
-        let command = command(t, &self.entry);
+        // The file that will run, not only the name that was typed.
+        let command = command(t, &self.entry).map(|mut words| {
+            if let Some(Some(file)) = self.files.get(i) {
+                words[0] = file.clone();
+            }
+            words
+        });
         let ready = command.is_ok();
         let run = tr!("Run “{name}”", name = t.name);
         let edit = super::own_rules::edit_label(&t.name);

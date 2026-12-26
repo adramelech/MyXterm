@@ -141,7 +141,9 @@ pub(crate) const BY_ID: &str = "id:"; // l10n: not-ui command line
 /// a session named like another one's id would take over its shortcut.
 pub(crate) fn sessions<'a>(entries: &'a [Entry], wanted: &str) -> Vec<&'a Entry> {
     if let Some(id) = wanted.strip_prefix(BY_ID) {
-        return entries.iter().filter(|e| e.id == id).collect();
+        return (entries.iter())
+            .filter(|e| !id.is_empty() && e.id == id)
+            .collect();
     }
     let at: Vec<&Entry> = entries.iter().filter(|e| path_of(e) == wanted).collect();
     if !at.is_empty() {
