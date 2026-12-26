@@ -400,8 +400,8 @@ impl Render for ToolsSheet {
                 variables = tool::VARIABLES.join("  ")
             )))
             .children(examples)
-            .child(self.name.clone())
-            .child(self.command.clone())
+            .child(div().flex_none().child(self.name.clone()))
+            .child(div().flex_none().child(self.command.clone()))
             .children(preview.map(|p| {
                 div().text_size(px(size::UI_SECONDARY)).map(|d| match p {
                     Ok(words) => d

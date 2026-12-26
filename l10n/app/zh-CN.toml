@@ -26467,6 +26467,11 @@ src_other = "Restarting will close {n} sessions"
 tgt_other = "重启将关闭 {n} 个会话"
 draft = "machine"
 
+[msg.f8a1db87b1223b0f]
+src = "All help pages"
+tgt = "所有帮助页面"
+draft = "machine"
+
 [msg.f8aac8a66e9e6fed]
 src_one = "A command can have {n} shortcut. Remove it first."
 src_other = "A command can have {n} shortcuts. Remove one first."

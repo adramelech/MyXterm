@@ -307,6 +307,7 @@ impl RulesSheet {
         Some(
             div()
                 .debug_selector(|| "own-rules-preview".into())
+                .flex_none()
                 .p_2()
                 .rounded(px(size::R_MD))
                 .bg(c(colours.bg))
@@ -376,7 +377,7 @@ impl Render for RulesSheet {
                     .text_color(c(color::TEXT))
                     .child(tr!("“Highlight output” is off in Settings > Terminal, so nothing is coloured now."))
             }))
-            .child(self.input.clone())
+            .child(div().flex_none().child(self.input.clone()))
             .child(div().flex().flex_none().flex_wrap().gap_1().children(swatches))
             .child(
                 div()
@@ -453,7 +454,7 @@ impl Render for RulesSheet {
                     .flex_col()
                     .children(rows))
             }))
-            .child(self.sample.clone())
+            .child(div().flex_none().child(self.sample.clone()))
             .children(preview)
             .child(
                 div().flex().flex_none().child(div().flex_1()).child(

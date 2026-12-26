@@ -26469,6 +26469,11 @@ src_one = "Restarting will close {n} session"
 src_other = "Restarting will close {n} sessions"
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.f8a1db87b1223b0f]
+kind = "plain"
+src = "All help pages"
+files = ["apps/desktop/src/help_view.rs"]
+
 [msg.f8aac8a66e9e6fed]
 kind = "plain"
 src_one = "A command can have {n} shortcut. Remove it first."

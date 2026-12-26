@@ -120,6 +120,8 @@ impl HelpView {
             .child(
                 div()
                     .flex()
+                    // In a narrow tab a path keeps the whole line.
+                    .flex_wrap()
                     .items_start()
                     .gap_2()
                     .py_1()
@@ -128,7 +130,8 @@ impl HelpView {
                     .child(
                         div()
                             .flex_1()
-                            .min_w_0() // Said once for the files of one kind.
+                            .min_w(px(240.0))
+                            // Said once for the files of one kind.
                             .when(i == 0 || self.data[i - 1].what != d.what, |r| {
                                 r.child(d.what.clone())
                             })
