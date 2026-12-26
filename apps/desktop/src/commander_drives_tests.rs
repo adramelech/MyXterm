@@ -312,6 +312,7 @@ fn a_closed_local_folder_offers_the_panel_in_the_store_edition(cx: &mut TestAppC
         Some(vec![given.clone()])
     });
     o.cx.run_until_parked();
-    assert_eq!(Path::new(&o.path()), picked.path());
+    let real = std::fs::canonicalize(picked.path()).expect("real");
+    assert_eq!(std::fs::canonicalize(o.path()).expect("shown"), real);
     assert!(!drawn(&mut o));
 }
