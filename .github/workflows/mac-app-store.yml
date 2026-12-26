@@ -1,11 +1,16 @@
 # The Mac App Store edition (MAS-001): its own build, checks, signature and package. It has nothing to do with
-# release-build.yml: neither can hold up or change the other. Started by hand only; it publishes nothing. With `upload` it
-# sends the package to App Store Connect, where it waits in TestFlight; handing it to App Review is always a click of the
-# owner's there. What the owner sets up once: docs/release/MAC_APP_STORE.md.
+# release-build.yml: neither can hold up or change the other. It publishes nothing.
+#  - Started by hand: with `upload` it sends the package to App Store Connect, where it waits in TestFlight; handing it to
+#    App Review is always a click of the owner's there.
+#  - A push to the branch test/mac-app-store: no inputs (0.0.0, no agents); it builds and checks, and never reaches the
+#    job with the secrets.
+# What the owner sets up once: docs/release/MAC_APP_STORE.md.
 name: mac-app-store
 run-name: Mac App Store ${{ inputs.version || '(development build)' }}${{ inputs.upload && ' → App Store Connect' || '' }}
 
 on:
+  push:
+    branches: ["test/mac-app-store"]
   workflow_dispatch:
     inputs:
       version:
@@ -190,6 +195,7 @@ jobs:
   package:
     name: sign, package${{ inputs.upload && ', upload' || '' }}
     needs: [build, macos-27]
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 45
     environment: mac-app-store
