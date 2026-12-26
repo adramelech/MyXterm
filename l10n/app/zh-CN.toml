@@ -10617,6 +10617,12 @@ src = "From the keyboard: command palette, “Multi-input: not now”"
 tgt = "键盘操作：命令面板中的“同步输入：暂不”"
 draft = "machine"
 
+[msg.630124790bf76822]
+src_one = "… and {n} more line"
+src_other = "… and {n} more lines"
+tgt_other = "…还有 {n} 行"
+draft = "machine"
+
 [msg.63031693e7fab191]
 src = "A program of yours, started on this computer for the selected session. These are filled in: {variables}. Passwords are never passed on."
 tgt = "在本机为所选会话启动您自己的程序。会自动填入：{variables}。绝不会传递密码。"
@@ -16129,6 +16135,11 @@ src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
 tgt = "“{name}”不是有效的文件夹名（不能是“/”、“.”或“..”）"
 draft = "machine"
 
+[msg.98f9eb68f06a6942]
+src = "{name}: {path} on {host}"
+tgt = "{name}：{host} 上的 {path}"
+draft = "machine"
+
 [msg.99061bc0639df674]
 ctx = "short month"
 src = "Feb"
@@ -19888,6 +19899,12 @@ draft = "machine"
 src_one = "{n} changed copy wasn't saved on the server. Start Files as root again to upload it, or stop tracking it to delete it."
 src_other = "{n} changed copies weren't saved on the server. Start Files as root again to upload them, or stop tracking them to delete them."
 tgt_other = "{n} 个已更改的副本尚未保存到服务器。请再次以 root 打开文件来上传，或停止跟踪以将其删除。"
+draft = "machine"
+
+[msg.bb6e10e2e78a72e2]
+src_one = "at least {n} minute"
+src_other = "at least {n} minutes"
+tgt_other = "至少 {n} 分钟"
 draft = "machine"
 
 [msg.bb7819665df3d753]
@@ -25007,6 +25024,12 @@ draft = "machine"
 [msg.e8baf943430e5426]
 src = "Passwords from MobaXterm"
 tgt = "来自 MobaXterm 的密码"
+draft = "machine"
+
+[msg.e8c1eb069d91a04a]
+src_one = "at least {n} second"
+src_other = "at least {n} seconds"
+tgt_other = "至少 {n} 秒"
 draft = "machine"
 
 [msg.e8c283b2fc2491da]

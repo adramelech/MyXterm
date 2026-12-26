@@ -423,6 +423,11 @@ impl Workspace {
             live_remote: false,
             muted: None,
             sharing: false,
+            typing: match &self.tabs[i] {
+                Tab::Rdp(v) => v.read(cx).can_type(),
+                Tab::Vnc(v) => v.read(cx).can_type(),
+                _ => false,
+            },
             others: tab_menu::others(n, i - base, is_home).len(),
             left: tab_menu::left_of(n, i - base, is_home).len(),
             can_left: tab_menu::step_target(n, i - base, true, is_home).is_some(),
@@ -679,6 +684,10 @@ impl Workspace {
                 if let Some(Tab::Rdp(v)) = self.tabs.get(i) {
                     v.clone().update(cx, |v, cx| v.toggle_mute(cx));
                 }
+            }
+            (Action::TypeClipboard, Some(_)) => {
+                self.menu_return = None;
+                self.type_clipboard(window, cx);
             }
             (Action::StopSharing, Some(i)) => {
                 self.give_focus_back(window, cx);

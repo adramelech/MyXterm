@@ -10839,6 +10839,14 @@ src = "From the keyboard: command palette, “Multi-input: not now”"
 tgt = "З клавіатури: палітра команд, «Групове введення: не зараз»"
 draft = "machine"
 
+[msg.630124790bf76822]
+src_one = "… and {n} more line"
+src_other = "… and {n} more lines"
+tgt_one = "… і ще {n} рядок"
+tgt_few = "… і ще {n} рядки"
+tgt_many = "… і ще {n} рядків"
+draft = "machine"
+
 [msg.63031693e7fab191]
 src = "A program of yours, started on this computer for the selected session. These are filled in: {variables}. Passwords are never passed on."
 tgt = "Ваша програма запускається на цьому комп’ютері для вибраного сеансу. Підставляються: {variables}. Паролі не передаються ніколи."
@@ -16455,6 +16463,11 @@ src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
 tgt = "«{name}» — недійсна назва папки (без «/», «.» або «..»)"
 draft = "machine"
 
+[msg.98f9eb68f06a6942]
+src = "{name}: {path} on {host}"
+tgt = "{name}: {path} на {host}"
+draft = "machine"
+
 [msg.99061bc0639df674]
 ctx = "short month"
 src = "Feb"
@@ -20298,6 +20311,14 @@ src_other = "{n} changed copies weren't saved on the server. Start Files as root
 tgt_one = "{n} змінену копію не збережено на сервері. Запустіть «Файли від root» знову, щоб вивантажити її, або припиніть відстеження, щоб видалити її."
 tgt_few = "{n} змінені копії не збережено на сервері. Запустіть «Файли від root» знову, щоб вивантажити їх, або припиніть відстеження, щоб видалити їх."
 tgt_many = "{n} змінених копій не збережено на сервері. Запустіть «Файли від root» знову, щоб вивантажити їх, або припиніть відстеження, щоб видалити їх."
+draft = "machine"
+
+[msg.bb6e10e2e78a72e2]
+src_one = "at least {n} minute"
+src_other = "at least {n} minutes"
+tgt_one = "щонайменше {n} хвилина"
+tgt_few = "щонайменше {n} хвилини"
+tgt_many = "щонайменше {n} хвилин"
 draft = "machine"
 
 [msg.bb7819665df3d753]
@@ -25523,6 +25544,14 @@ draft = "machine"
 [msg.e8baf943430e5426]
 src = "Passwords from MobaXterm"
 tgt = "Паролі з MobaXterm"
+draft = "machine"
+
+[msg.e8c1eb069d91a04a]
+src_one = "at least {n} second"
+src_other = "at least {n} seconds"
+tgt_one = "щонайменше {n} секунда"
+tgt_few = "щонайменше {n} секунди"
+tgt_many = "щонайменше {n} секунд"
 draft = "machine"
 
 [msg.e8c283b2fc2491da]

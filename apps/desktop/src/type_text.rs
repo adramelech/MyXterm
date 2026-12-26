@@ -104,6 +104,10 @@ impl TypeSheet {
         }
     }
 
+    fn pause(&self) -> Duration {
+        if self.slow { SLOW } else { NORMAL }
+    }
+
     fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.typing.is_some() || self.problem(cx).is_some() {
             return;
@@ -111,7 +115,7 @@ impl TypeSheet {
         (self.sent, self.stopped) = (0, false);
         // The button that was pressed goes away, and with it the keyboard: Esc must still get here (BUG-254).
         window.focus(&self.focus, cx);
-        let pause = if self.slow { SLOW } else { NORMAL };
+        let pause = self.pause();
         self.typing = Some(cx.spawn(async move |this, cx| {
             loop {
                 let more = this.update(cx, |v, cx| v.step(cx)).unwrap_or(false);
@@ -168,6 +172,24 @@ impl TypeSheet {
             return tr!("{sent} of {n} characters typed", sent = self.sent, n = n);
         }
         let mut s = trn!(n = n, one = "{n} character", other = "{n} characters");
+        // Said when it is long enough to wait for.
+        let secs = (n as u128 * self.pause().as_millis()).div_ceil(1000) as usize;
+        if secs >= 5 {
+            s += " · ";
+            s += &if secs < 90 {
+                trn!(
+                    n = secs,
+                    one = "at least {n} second",
+                    other = "at least {n} seconds"
+                )
+            } else {
+                trn!(
+                    n = secs / 60,
+                    one = "at least {n} minute",
+                    other = "at least {n} minutes"
+                )
+            };
+        }
         if self.text.enters > 0 {
             s += " · ";
             s += &trn!(

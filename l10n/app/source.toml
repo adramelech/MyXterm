@@ -10612,6 +10612,12 @@ kind = "plain"
 src = "From the keyboard: command palette, “Multi-input: not now”"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.630124790bf76822]
+kind = "plain"
+src_one = "… and {n} more line"
+src_other = "… and {n} more lines"
+files = ["apps/desktop/src/paste_guard.rs"]
+
 [msg.63031693e7fab191]
 kind = "plain"
 src = "A program of yours, started on this computer for the selected session. These are filled in: {variables}. Passwords are never passed on."
@@ -11980,7 +11986,7 @@ files = ["apps/desktop/src/workspace.rs"]
 [msg.70a2ee55938141b1]
 kind = "plain"
 src = "Type clipboard as keys…"
-files = ["apps/desktop/src/palette.rs"]
+files = ["apps/desktop/src/palette.rs", "apps/desktop/src/tab_menu.rs"]
 
 [msg.70bb93c35551c1e6]
 kind = "plain"
@@ -16129,6 +16135,11 @@ kind = "plain"
 src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.98f9eb68f06a6942]
+kind = "plain"
+src = "{name}: {path} on {host}"
+files = ["apps/desktop/src/edit_guard.rs"]
+
 [msg.99061bc0639df674]
 kind = "plain"
 ctx = "short month"
@@ -19899,6 +19910,12 @@ kind = "safety"
 src_one = "{n} changed copy wasn't saved on the server. Start Files as root again to upload it, or stop tracking it to delete it."
 src_other = "{n} changed copies weren't saved on the server. Start Files as root again to upload them, or stop tracking them to delete them."
 files = ["apps/desktop/src/root_panel.rs"]
+
+[msg.bb6e10e2e78a72e2]
+kind = "plain"
+src_one = "at least {n} minute"
+src_other = "at least {n} minutes"
+files = ["apps/desktop/src/type_text.rs"]
 
 [msg.bb7819665df3d753]
 kind = "plain"
@@ -25025,6 +25042,12 @@ kind = "plain"
 src = "Passwords from MobaXterm"
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.e8c1eb069d91a04a]
+kind = "plain"
+src_one = "at least {n} second"
+src_other = "at least {n} seconds"
+files = ["apps/desktop/src/type_text.rs"]
+
 [msg.e8c283b2fc2491da]
 kind = "plain"
 src = "Format"
@@ -27211,7 +27234,7 @@ files = ["apps/desktop/src/root_conn.rs"]
 kind = "plain"
 src_one = "… {n} more character"
 src_other = "… {n} more characters"
-files = ["apps/desktop/src/preview_view.rs"]
+files = ["apps/desktop/src/paste_guard.rs", "apps/desktop/src/preview_view.rs"]
 
 [msg.fc4199a622b8e658]
 kind = "plain"

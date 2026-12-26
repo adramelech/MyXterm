@@ -1509,7 +1509,12 @@ mod tests {
         assert!(!i.peer_gone());
         go.send(()).expect("send");
         h.join().expect("join");
-        assert!(i.peer_gone());
+        // Not at once: a program that another test starts right now holds a copy of the socket until it runs.
+        let until = std::time::Instant::now() + Duration::from_secs(5);
+        while !i.peer_gone() {
+            assert!(std::time::Instant::now() < until, "never noticed");
+            std::thread::sleep(Duration::from_millis(5));
+        }
     }
 
     #[test]

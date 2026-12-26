@@ -10728,6 +10728,13 @@ src = "From the keyboard: command palette, “Multi-input: not now”"
 tgt = "Per Tastatur: Befehlspalette, „Mehrfacheingabe: nicht jetzt“"
 draft = "machine"
 
+[msg.630124790bf76822]
+src_one = "… and {n} more line"
+src_other = "… and {n} more lines"
+tgt_one = "… und {n} weitere Zeile"
+tgt_other = "… und {n} weitere Zeilen"
+draft = "machine"
+
 [msg.63031693e7fab191]
 src = "A program of yours, started on this computer for the selected session. These are filled in: {variables}. Passwords are never passed on."
 tgt = "Ein Programm Ihrer Wahl, auf diesem Computer für die gewählte Sitzung gestartet. Eingesetzt werden: {variables}. Passwörter werden nie weitergegeben."
@@ -16292,6 +16299,11 @@ src = "“{name}” isn't a valid folder name (no “/”, “.” or “..”)"
 tgt = "„{name}“ ist kein gültiger Ordnername (kein „/“, „.“ oder „..“)"
 draft = "machine"
 
+[msg.98f9eb68f06a6942]
+src = "{name}: {path} on {host}"
+tgt = "{name}: {path} auf {host}"
+draft = "machine"
+
 [msg.99061bc0639df674]
 ctx = "short month"
 src = "Feb"
@@ -20093,6 +20105,13 @@ src_one = "{n} changed copy wasn't saved on the server. Start Files as root agai
 src_other = "{n} changed copies weren't saved on the server. Start Files as root again to upload them, or stop tracking them to delete them."
 tgt_one = "{n} geänderte Kopie wurde nicht auf dem Server gespeichert. Starten Sie „Dateien als root“ erneut, um sie hochzuladen, oder verfolgen Sie sie nicht mehr, um sie zu löschen."
 tgt_other = "{n} geänderte Kopien wurden nicht auf dem Server gespeichert. Starten Sie „Dateien als root“ erneut, um sie hochzuladen, oder verfolgen Sie sie nicht mehr, um sie zu löschen."
+draft = "machine"
+
+[msg.bb6e10e2e78a72e2]
+src_one = "at least {n} minute"
+src_other = "at least {n} minutes"
+tgt_one = "mindestens {n} Minute"
+tgt_other = "mindestens {n} Minuten"
 draft = "machine"
 
 [msg.bb7819665df3d753]
@@ -25265,6 +25284,13 @@ draft = "machine"
 [msg.e8baf943430e5426]
 src = "Passwords from MobaXterm"
 tgt = "Passwörter aus MobaXterm"
+draft = "machine"
+
+[msg.e8c1eb069d91a04a]
+src_one = "at least {n} second"
+src_other = "at least {n} seconds"
+tgt_one = "mindestens {n} Sekunde"
+tgt_other = "mindestens {n} Sekunden"
 draft = "machine"
 
 [msg.e8c283b2fc2491da]
