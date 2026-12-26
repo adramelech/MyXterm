@@ -338,7 +338,7 @@ pub struct SshOptions {
 pub enum OwnXServer {
     /// What the X SECURITY extension leaves an untrusted program.
     Limited,
-    /// They can read and control each other's windows; some programs need it.
+    /// Every function of the server; some programs need it. In both modes they see each other's windows.
     Full,
 }
 

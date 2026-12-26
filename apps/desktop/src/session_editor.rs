@@ -5038,14 +5038,14 @@ impl SessionEditor {
                 cx,
             ))
             .child(line(
-                tr!("Off = Limited: the remote programs can't look into each other's windows, and new windows can open for 20 minutes after connecting. Some programs need Full mode."),
+                tr!("Off = Limited: the remote programs get only the basic functions of the X server, so there is less to attack, and new windows can open for 20 minutes after connecting. Some programs need Full mode. In both modes the programs of a connection can see each other's windows and what is typed there."),
                 false,
             ));
         if !self.x11_full_asked {
             return g;
         }
         g.child(line(
-            tr!(safety, "In Full mode every remote program of this connection can see and control the windows of the others, and a hostile one has more ways to attack the X server. Use Full mode?"),
+            tr!(safety, "In Full mode the remote programs can use every function of the X server, so a hostile one has more ways to attack it and, through it, this computer. Use Full mode?"),
             true,
         ))
         .child(

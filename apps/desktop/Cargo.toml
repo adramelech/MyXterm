@@ -146,6 +146,7 @@ myxterm-drag-out = { path = "../../crates/drag-out" }
 
 # Linux needs a display backend: without these GPUI's Linux platform is headless-only (Zed itself enables both).
 [dev-dependencies]
+myxterm-x-server = { path = "../../crates/x-server" }
 # The made-up host of the monitor's tests: an in-memory byte stream.
 tokio = { version = "1.47", features = ["io-util", "rt", "net", "time", "sync", "macros"] }
 # The loopback FTP and FTPS servers of the FTP session tests (PROTO-006): the mocks of crates/ftp and crates/files.

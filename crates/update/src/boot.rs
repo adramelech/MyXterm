@@ -45,6 +45,10 @@ impl Layout {
     pub fn keys(&self) -> PathBuf {
         self.dir.join("keys.json")
     }
+    /// See [`crate::xserver`].
+    pub fn x_server_stop(&self) -> PathBuf {
+        self.dir.join("x-server-stop")
+    }
     pub fn lock(&self) -> PathBuf {
         self.dir.join("instance.lock")
     }

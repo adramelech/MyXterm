@@ -4212,6 +4212,7 @@ dependencies = [
  "myxterm-webview",
  "myxterm-win-key",
  "myxterm-x-launch",
+ "myxterm-x-server",
  "myxterm-zmodem",
  "proptest",
  "raw-window-handle",

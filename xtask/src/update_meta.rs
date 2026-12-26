@@ -93,6 +93,9 @@ pub struct Release<'a> {
     pub severity: &'a str,
     pub advisories: Vec<String>,
     pub min_safe_version: Option<&'a str>,
+    /// MyXterm's own X server up to this build must not start (SSH-018). Publisher rule: once set, every later file on
+    /// both channels repeats it, because a client may never have seen this one.
+    pub x_server_stop: Option<u32>,
 }
 
 /// Builds and validates `latest.json`.
@@ -144,6 +147,9 @@ pub fn build(rel: &Release, artifacts: &[Artifact]) -> Result<String, String> {
     if let Some(m) = rel.min_safe_version {
         doc["min_safe_version"] = serde_json::json!(m);
     }
+    if let Some(n) = rel.x_server_stop {
+        doc["x_server"] = serde_json::json!({ "stop_up_to": n });
+    }
     let text = serde_json::to_string_pretty(&doc).map_err(|e| e.to_string())? + "\n";
     // The app's own parser must accept it.
     metadata::parse(text.as_bytes())
@@ -169,7 +175,7 @@ pub fn choose_notes(version: &str, changelog: Option<&str>, notes_file: Option<&
 }
 
 /// `cargo xtask update-metadata --dist <dir> --version <v> --tag <t> --channel <c> [--notes-file <f>] [--date <unix>]
-/// [--severity <s>] [--advisory <text>]… [--min-safe <version>] --out <file>`
+/// [--severity <s>] [--advisory <text>]… [--min-safe <version>] [--stop-x-server <build>] --out <file>`
 pub fn run(args: &[&str]) -> Result<String, String> {
     let get = |flag: &str| {
         args.iter()
@@ -228,6 +234,9 @@ pub fn run(args: &[&str]) -> Result<String, String> {
                 .map(|w| w[1].to_string())
                 .collect(),
             min_safe_version: get("--min-safe"),
+            x_server_stop: get("--stop-x-server")
+                .map(|n| n.parse().map_err(|_| "--stop-x-server: a build number"))
+                .transpose()?,
         },
         &artifacts,
     )?;
@@ -325,6 +334,7 @@ mod tests {
             severity: r.severity,
             advisories: r.advisories.clone(),
             min_safe_version: r.min_safe_version,
+            x_server_stop: r.x_server_stop,
         }
     }
 
@@ -366,6 +376,7 @@ mod tests {
             severity: "none",
             advisories: vec![],
             min_safe_version: None,
+            x_server_stop: None,
         };
         let text = build(&rel, &arts).expect("build");
         let r = metadata::parse(text.as_bytes()).expect("parse");
@@ -452,6 +463,7 @@ mod tests {
             severity: "none",
             advisories: vec![],
             min_safe_version: None,
+            x_server_stop: None,
         };
         let r = metadata::parse(build(&rel, &arts).expect("build").as_bytes()).expect("parse");
         for kind in [
@@ -477,12 +489,14 @@ mod tests {
             severity: "none",
             advisories: vec![],
             min_safe_version: None,
+            x_server_stop: None,
         };
         assert!(build(&rel, &[art("surprise.exe")]).is_err());
         let sec = Release {
             severity: "high",
             advisories: vec!["GHSA-x: agent forwarding".into()],
             min_safe_version: Some("0.4.2"),
+            x_server_stop: Some(3),
             ..rel_clone(&rel)
         };
         let r = metadata::parse(
@@ -496,6 +510,9 @@ mod tests {
             r.min_safe_version.map(|v| v.to_string()).as_deref(),
             Some("0.4.2")
         );
+        assert_eq!(r.x_server_stop, Some(3));
+        let plain = build(&rel, &[art("myxterm_0.5.0_amd64.deb")]).expect("plain");
+        assert!(!plain.contains("x_server"), "only when needed");
         let typo = Release {
             severity: "urgent",
             ..rel_clone(&rel)

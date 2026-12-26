@@ -66,6 +66,7 @@ pub const PLACES: &[Place] = &[
     place("backups", Root::Config, &["history"]),
     place("fonts", Root::Config, &["fonts"]),
     place("updates", Root::Config, &["updates"]),
+    place("x-server", Root::Config, &["xserver"]),
     place("agent-log", Root::Logs, &["agents"]),
     place("run-on-log", Root::Logs, &["run-on-hosts"]),
     place("crash-reports", Root::Logs, &["crash-reports"]),

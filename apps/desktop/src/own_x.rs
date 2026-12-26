@@ -64,13 +64,63 @@ fn sweep(owners: &Path) {
     myxterm_x_launch::sweep(owners);
 }
 
-fn may_start(_build: u32) -> Result<(), String> {
-    Ok(())
+/// The off-switch in the signed update data, as this computer saw it last. Read anew before every start: a check may have
+/// come in since, in this MyXterm or in another one.
+fn may_start(build: u32) -> Result<(), String> {
+    match crate::updates::layout() {
+        Some(l) => allowed(&l.x_server_stop(), build),
+        None => Ok(()), // no profile, so no update check ever ran
+    }
+}
+
+fn allowed(record: &Path, build: u32) -> Result<(), String> {
+    use myxterm_update::xserver::{Stopped, load};
+    load(record).may_start(build).map_err(|why| {
+        match why {
+            Stopped::BySignedNotice => tr!(
+                safety,
+                "MyXterm's X server is switched off by a signed security notice: this version of it has a flaw. Remote windows can't open until MyXterm is updated."
+            ),
+            Stopped::Unreadable => tr!(
+                safety,
+                "MyXterm's X server wasn't started: the file that says whether it is still safe can't be read. The next successful update check writes it anew."
+            ),
+        }
+        .to_string()
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The program is there and the signed entry names its build: it must not start.
+    #[test]
+    fn a_build_that_the_update_data_stopped_refuses_to_start() {
+        use myxterm_x_launch::{FOLDER, PROGRAM};
+        use myxterm_x_server::{Launcher, SERVER_BUILD};
+        let dir = tempfile::tempdir().expect("dir");
+        std::fs::create_dir(dir.path().join(FOLDER)).expect("folder");
+        std::fs::write(dir.path().join(FOLDER).join(PROGRAM), b"").expect("program");
+        let record = dir.path().join("x-server-stop");
+        let r = record.clone();
+        let cage = Cage::beside(
+            &dir.path().join("myxterm.exe"),
+            dir.path(),
+            Box::new(move |build| allowed(&r, build)),
+        );
+        assert_eq!(cage.ready(), Ok(()));
+        std::fs::write(&record, format!("{}\n", SERVER_BUILD - 1)).expect("record");
+        assert_eq!(cage.ready(), Ok(()), "an earlier build");
+        std::fs::write(&record, format!("{SERVER_BUILD}\n")).expect("record");
+        assert!(
+            cage.ready()
+                .expect_err("stopped")
+                .contains("signed security notice")
+        );
+        std::fs::write(&record, "?").expect("record");
+        assert!(cage.ready().expect_err("damaged").contains("can't be read"));
+    }
 
     #[test]
     fn only_a_session_with_x11_and_our_server_on_uses_it() {

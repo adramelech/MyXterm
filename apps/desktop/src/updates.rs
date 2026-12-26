@@ -597,6 +597,7 @@ impl Updater {
             .unwrap_or_default();
         if let Some(l) = &layout {
             state.keys = state::load_keys(&l.keys());
+            state.x_server = myxterm_update::xserver::load(&l.x_server_stop());
         }
         state.count_launch();
         let policy_load = policy::load();
@@ -746,6 +747,7 @@ impl Updater {
             {
                 let _ = state::save_keys(&l.keys(), k);
             }
+            let _ = myxterm_update::xserver::save(&l.x_server_stop(), self.state.x_server);
             let _ = state::save(&l.state(), &self.state);
         }
     }

@@ -4390,6 +4390,11 @@ src = "syntax, keywords, colour, color, errors, warnings, highlighting"
 tgt = "Syntax, Schlüsselwörter, Farbe, Fehler, Warnungen, Hervorhebung"
 draft = "machine"
 
+[msg.29b9aa35dd0f887b]
+src = "In Full mode the remote programs can use every function of the X server, so a hostile one has more ways to attack it and, through it, this computer. Use Full mode?"
+tgt = "Im Modus „Voll“ können die entfernten Programme jede Funktion des X-Servers nutzen; ein bösartiges hat also mehr Möglichkeiten, ihn und über ihn diesen Computer anzugreifen. Modus „Voll“ verwenden?"
+draft = "machine"
+
 [msg.29cda253f040567b]
 src = "Network over the last minutes: at most {rate}"
 tgt = "Netzwerk in den letzten Minuten: höchstens {rate}"
@@ -4996,11 +5001,6 @@ draft = "machine"
 ctx = "files card"
 src = "Delete"
 tgt = "Löschen"
-draft = "machine"
-
-[msg.2f8e0d2d40e7bb3c]
-src = "In Full mode every remote program of this connection can see and control the windows of the others, and a hostile one has more ways to attack the X server. Use Full mode?"
-tgt = "Im Modus „Voll“ kann jedes entfernte Programm dieser Verbindung die Fenster der anderen sehen und steuern, und ein bösartiges hat mehr Möglichkeiten, den X-Server anzugreifen. Modus „Voll“ verwenden?"
 draft = "machine"
 
 [msg.2f98818591e7530f]
@@ -9977,6 +9977,11 @@ src = "Pause"
 tgt = "Pausieren"
 draft = "machine"
 
+[msg.5e009dea74fb3fe9]
+src = "Off = Limited: the remote programs get only the basic functions of the X server, so there is less to attack, and new windows can open for 20 minutes after connecting. Some programs need Full mode. In both modes the programs of a connection can see each other's windows and what is typed there."
+tgt = "Aus = Eingeschränkt: Die entfernten Programme bekommen nur die Grundfunktionen des X-Servers, es gibt also weniger anzugreifen, und neue Fenster können nach dem Verbinden 20 Minuten lang geöffnet werden. Manche Programme brauchen den Modus „Voll“. In beiden Modi sehen die Programme einer Verbindung die Fenster der anderen und was dort getippt wird."
+draft = "machine"
+
 [msg.5e1025f418bb7f21]
 ctx = "settings"
 src = "Allow"
@@ -12726,11 +12731,6 @@ src = "root files"
 tgt = "root-Dateien"
 draft = "machine"
 
-[msg.780dfb9a7265e19e]
-src = "Off = Limited: the remote programs can't look into each other's windows, and new windows can open for 20 minutes after connecting. Some programs need Full mode."
-tgt = "Aus = Eingeschränkt: Die entfernten Programme sehen die Fenster der anderen nicht, und neue Fenster können nach dem Verbinden 20 Minuten lang geöffnet werden. Manche Programme brauchen den Modus „Voll“."
-draft = "machine"
-
 [msg.7811d4831dfdc9b9]
 src = "A file didn't reach the remote: it was no longer on the remote clipboard when the remote asked for it. Copy it again."
 tgt = "Eine Datei ist nicht auf dem Remotecomputer angekommen: Sie war nicht mehr in der Zwischenablage des Remotecomputers, als dieser sie anforderte. Kopieren Sie sie erneut."
@@ -13081,6 +13081,11 @@ draft = "machine"
 [msg.7b7ef2dcdb2732ca]
 src = "S3 over http, unencrypted"
 tgt = "S3 über http, unverschlüsselt"
+draft = "machine"
+
+[msg.7baf98adf58d576c]
+src = "What Windows keeps for MyXterm's own X server while it runs"
+tgt = "Was Windows für den eigenen X-Server von MyXterm vorhält, solange er läuft"
 draft = "machine"
 
 [msg.7bb804bdad5e1b5a]
@@ -16038,6 +16043,11 @@ draft = "machine"
 [msg.995faba959d28579]
 src = "Its name is easily taken for “{other}”, which is here."
 tgt = "Der Name ist leicht mit „{other}“ zu verwechseln, das es hier gibt."
+draft = "machine"
+
+[msg.9964dce638913cee]
+src = "MyXterm's X server is switched off by a signed security notice: this version of it has a flaw. Remote windows can't open until MyXterm is updated."
+tgt = "Der X-Server von MyXterm ist durch einen signierten Sicherheitshinweis abgeschaltet: Diese Version hat eine Lücke. Entfernte Fenster können erst nach einem Update von MyXterm geöffnet werden."
 draft = "machine"
 
 [msg.99650f262875b875]
@@ -25290,6 +25300,11 @@ draft = "machine"
 [msg.eccefc783c1c15bc]
 src = "Saving “{label}”…"
 tgt = "„{label}“ wird gespeichert…"
+draft = "machine"
+
+[msg.ecd2681bfe63e1b7]
+src = "MyXterm's X server wasn't started: the file that says whether it is still safe can't be read. The next successful update check writes it anew."
+tgt = "Der X-Server von MyXterm wurde nicht gestartet: Die Datei, in der steht, ob er noch sicher ist, ist nicht lesbar. Die nächste erfolgreiche Updateprüfung schreibt sie neu."
 draft = "machine"
 
 [msg.ecfc8f6558189c2a]

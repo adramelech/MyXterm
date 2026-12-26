@@ -4338,6 +4338,11 @@ src = "syntax, keywords, colour, color, errors, warnings, highlighting"
 tgt = "语法, 关键字, 颜色, 错误, 警告, 高亮, syntax, keywords, colour, color, errors, warnings, highlighting"
 draft = "machine"
 
+[msg.29b9aa35dd0f887b]
+src = "In Full mode the remote programs can use every function of the X server, so a hostile one has more ways to attack it and, through it, this computer. Use Full mode?"
+tgt = "在完全模式下，远程程序可以使用 X 服务器的所有功能，因此恶意程序有更多方式攻击它，并通过它攻击此计算机。是否使用完全模式？"
+draft = "machine"
+
 [msg.29cda253f040567b]
 src = "Network over the last minutes: at most {rate}"
 tgt = "最近几分钟的网络：最高 {rate}"
@@ -4937,11 +4942,6 @@ draft = "machine"
 ctx = "files card"
 src = "Delete"
 tgt = "删除"
-draft = "machine"
-
-[msg.2f8e0d2d40e7bb3c]
-src = "In Full mode every remote program of this connection can see and control the windows of the others, and a hostile one has more ways to attack the X server. Use Full mode?"
-tgt = "在完全模式下，此连接的每个远程程序都可以查看和控制其他程序的窗口，恶意程序也有更多方式攻击 X 服务器。是否使用完全模式？"
 draft = "machine"
 
 [msg.2f98818591e7530f]
@@ -9873,6 +9873,11 @@ src = "Pause"
 tgt = "暂停"
 draft = "machine"
 
+[msg.5e009dea74fb3fe9]
+src = "Off = Limited: the remote programs get only the basic functions of the X server, so there is less to attack, and new windows can open for 20 minutes after connecting. Some programs need Full mode. In both modes the programs of a connection can see each other's windows and what is typed there."
+tgt = "关闭 = 受限：远程程序只能使用 X 服务器的基本功能，因此可攻击的内容更少，并且只能在连接后 20 分钟内打开新窗口。某些程序需要完全模式。在两种模式下，同一连接的程序都可以看到彼此的窗口以及在其中输入的内容。"
+draft = "machine"
+
 [msg.5e1025f418bb7f21]
 ctx = "settings"
 src = "Allow"
@@ -12591,11 +12596,6 @@ src = "root files"
 tgt = "root 文件"
 draft = "machine"
 
-[msg.780dfb9a7265e19e]
-src = "Off = Limited: the remote programs can't look into each other's windows, and new windows can open for 20 minutes after connecting. Some programs need Full mode."
-tgt = "关闭 = 受限：远程程序无法查看彼此的窗口，并且只能在连接后 20 分钟内打开新窗口。某些程序需要完全模式。"
-draft = "machine"
-
 [msg.7811d4831dfdc9b9]
 src = "A file didn't reach the remote: it was no longer on the remote clipboard when the remote asked for it. Copy it again."
 tgt = "有一个文件未到达远程：远程请求它时，它已不在远程剪贴板中。请重新复制。"
@@ -12944,6 +12944,11 @@ draft = "machine"
 [msg.7b7ef2dcdb2732ca]
 src = "S3 over http, unencrypted"
 tgt = "S3 通过 http，未加密"
+draft = "machine"
+
+[msg.7baf98adf58d576c]
+src = "What Windows keeps for MyXterm's own X server while it runs"
+tgt = "MyXterm 自带的 X 服务器运行期间 Windows 为其保留的内容"
 draft = "machine"
 
 [msg.7bb804bdad5e1b5a]
@@ -15876,6 +15881,11 @@ draft = "machine"
 [msg.995faba959d28579]
 src = "Its name is easily taken for “{other}”, which is here."
 tgt = "其名称容易与此处的“{other}”混淆。"
+draft = "machine"
+
+[msg.9964dce638913cee]
+src = "MyXterm's X server is switched off by a signed security notice: this version of it has a flaw. Remote windows can't open until MyXterm is updated."
+tgt = "MyXterm 的 X 服务器已被一份签名的安全通知停用：此版本存在漏洞。在更新 MyXterm 之前，远程窗口无法打开。"
 draft = "machine"
 
 [msg.99650f262875b875]
@@ -25027,6 +25037,11 @@ draft = "machine"
 [msg.eccefc783c1c15bc]
 src = "Saving “{label}”…"
 tgt = "正在保存“{label}”…"
+draft = "machine"
+
+[msg.ecd2681bfe63e1b7]
+src = "MyXterm's X server wasn't started: the file that says whether it is still safe can't be read. The next successful update check writes it anew."
+tgt = "未启动 MyXterm 的 X 服务器：无法读取记录其是否仍然安全的文件。下次成功检查更新时会重新写入该文件。"
 draft = "machine"
 
 [msg.ecfc8f6558189c2a]

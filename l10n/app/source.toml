@@ -4331,6 +4331,11 @@ ctx = "setting search words"
 src = "syntax, keywords, colour, color, errors, warnings, highlighting"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.29b9aa35dd0f887b]
+kind = "safety"
+src = "In Full mode the remote programs can use every function of the X server, so a hostile one has more ways to attack it and, through it, this computer. Use Full mode?"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.29cda253f040567b]
 kind = "plain"
 src = "Network over the last minutes: at most {rate}"
@@ -4931,11 +4936,6 @@ kind = "button"
 ctx = "files card"
 src = "Delete"
 files = ["apps/desktop/src/commander.rs", "apps/desktop/src/files_panel.rs"]
-
-[msg.2f8e0d2d40e7bb3c]
-kind = "safety"
-src = "In Full mode every remote program of this connection can see and control the windows of the others, and a hostile one has more ways to attack the X server. Use Full mode?"
-files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.2f98818591e7530f]
 kind = "plain"
@@ -9867,6 +9867,11 @@ ctx = "agents page"
 src = "Pause"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.5e009dea74fb3fe9]
+kind = "plain"
+src = "Off = Limited: the remote programs get only the basic functions of the X server, so there is less to attack, and new windows can open for 20 minutes after connecting. Some programs need Full mode. In both modes the programs of a connection can see each other's windows and what is typed there."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.5e1025f418bb7f21]
 kind = "button"
 ctx = "settings"
@@ -12588,11 +12593,6 @@ kind = "safety"
 src = "root files"
 files = ["apps/desktop/src/root_panel.rs"]
 
-[msg.780dfb9a7265e19e]
-kind = "plain"
-src = "Off = Limited: the remote programs can't look into each other's windows, and new windows can open for 20 minutes after connecting. Some programs need Full mode."
-files = ["apps/desktop/src/session_editor.rs"]
-
 [msg.7811d4831dfdc9b9]
 kind = "plain"
 src = "A file didn't reach the remote: it was no longer on the remote clipboard when the remote asked for it. Copy it again."
@@ -12942,6 +12942,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "safety"
 src = "S3 over http, unencrypted"
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.7baf98adf58d576c]
+kind = "plain"
+src = "What Windows keeps for MyXterm's own X server while it runs"
+files = ["apps/desktop/src/data_page.rs"]
 
 [msg.7bb804bdad5e1b5a]
 kind = "plain"
@@ -15877,6 +15882,11 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "safety"
 src = "Its name is easily taken for “{other}”, which is here."
 files = ["apps/desktop/src/sync_page.rs"]
+
+[msg.9964dce638913cee]
+kind = "safety"
+src = "MyXterm's X server is switched off by a signed security notice: this version of it has a flaw. Remote windows can't open until MyXterm is updated."
+files = ["apps/desktop/src/own_x.rs"]
 
 [msg.99650f262875b875]
 kind = "safety"
@@ -25030,6 +25040,11 @@ files = ["apps/desktop/src/backup_page.rs"]
 kind = "plain"
 src = "Saving “{label}”…"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.ecd2681bfe63e1b7]
+kind = "safety"
+src = "MyXterm's X server wasn't started: the file that says whether it is still safe can't be read. The next successful update check writes it anew."
+files = ["apps/desktop/src/own_x.rs"]
 
 [msg.ecfc8f6558189c2a]
 kind = "plain"

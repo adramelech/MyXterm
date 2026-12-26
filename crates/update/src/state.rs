@@ -61,6 +61,9 @@ pub struct State {
     /// make this client forget a rotation.
     #[serde(skip)]
     pub keys: KeyRecord,
+    /// Which builds of MyXterm's own X server must not start. In its own file ([`crate::xserver`]).
+    #[serde(skip)]
+    pub x_server: crate::xserver::Stop,
     /// The newest signed metadata seen (signing date, version): an older file from any source is "older
     /// information", never an offer (replay of a superseded `latest.json`).
     pub newest_seen: Option<(Secs, String)>,

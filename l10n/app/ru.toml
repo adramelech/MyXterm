@@ -4424,6 +4424,11 @@ src = "syntax, keywords, colour, color, errors, warnings, highlighting"
 tgt = "синтаксис, ключевые слова, цвет, цвета, ошибки, предупреждения, подсветка"
 draft = "machine"
 
+[msg.29b9aa35dd0f887b]
+src = "In Full mode the remote programs can use every function of the X server, so a hostile one has more ways to attack it and, through it, this computer. Use Full mode?"
+tgt = "В полном режиме удалённым программам доступны все функции X-сервера, поэтому у враждебной больше способов атаковать его, а через него и этот компьютер. Включить полный режим?"
+draft = "machine"
+
 [msg.29cda253f040567b]
 src = "Network over the last minutes: at most {rate}"
 tgt = "Сеть за последние минуты: не больше {rate}"
@@ -5037,11 +5042,6 @@ draft = "machine"
 ctx = "files card"
 src = "Delete"
 tgt = "Удалить"
-draft = "machine"
-
-[msg.2f8e0d2d40e7bb3c]
-src = "In Full mode every remote program of this connection can see and control the windows of the others, and a hostile one has more ways to attack the X server. Use Full mode?"
-tgt = "В полном режиме каждая удалённая программа этого подключения видит окна остальных и может ими управлять, а у враждебной больше способов атаковать X-сервер. Включить полный режим?"
 draft = "machine"
 
 [msg.2f98818591e7530f]
@@ -10063,6 +10063,11 @@ src = "Pause"
 tgt = "Приостановить"
 draft = "machine"
 
+[msg.5e009dea74fb3fe9]
+src = "Off = Limited: the remote programs get only the basic functions of the X server, so there is less to attack, and new windows can open for 20 minutes after connecting. Some programs need Full mode. In both modes the programs of a connection can see each other's windows and what is typed there."
+tgt = "Выключено = ограниченный: удалённым программам доступны только основные функции X-сервера, поэтому возможностей для атаки меньше, а новые окна открываются в течение 20 минут после подключения. Некоторым программам нужен полный режим. В обоих режимах программы одного подключения видят окна друг друга и то, что в них вводится."
+draft = "machine"
+
 [msg.5e1025f418bb7f21]
 ctx = "settings"
 src = "Allow"
@@ -12843,11 +12848,6 @@ src = "root files"
 tgt = "файлы root"
 draft = "machine"
 
-[msg.780dfb9a7265e19e]
-src = "Off = Limited: the remote programs can't look into each other's windows, and new windows can open for 20 minutes after connecting. Some programs need Full mode."
-tgt = "Выключено = ограниченный: удалённые программы не видят окна друг друга, а новые окна открываются в течение 20 минут после подключения. Некоторым программам нужен полный режим."
-draft = "machine"
-
 [msg.7811d4831dfdc9b9]
 src = "A file didn't reach the remote: it was no longer on the remote clipboard when the remote asked for it. Copy it again."
 tgt = "Файл не дошёл до удалённого компьютера: его уже не было в буфере обмена удалённого компьютера, когда тот его запросил. Скопируйте его снова."
@@ -13200,6 +13200,11 @@ draft = "machine"
 [msg.7b7ef2dcdb2732ca]
 src = "S3 over http, unencrypted"
 tgt = "S3 по http, без шифрования"
+draft = "machine"
+
+[msg.7baf98adf58d576c]
+src = "What Windows keeps for MyXterm's own X server while it runs"
+tgt = "Что Windows хранит для собственного X-сервера MyXterm, пока он работает"
 draft = "machine"
 
 [msg.7bb804bdad5e1b5a]
@@ -16182,6 +16187,11 @@ draft = "machine"
 [msg.995faba959d28579]
 src = "Its name is easily taken for “{other}”, which is here."
 tgt = "Имя легко спутать с «{other}», которое здесь есть."
+draft = "machine"
+
+[msg.9964dce638913cee]
+src = "MyXterm's X server is switched off by a signed security notice: this version of it has a flaw. Remote windows can't open until MyXterm is updated."
+tgt = "X-сервер MyXterm отключён подписанным уведомлением безопасности: в этой его версии есть уязвимость. Удалённые окна не откроются, пока MyXterm не обновлён."
 draft = "machine"
 
 [msg.99650f262875b875]
@@ -25535,6 +25545,11 @@ draft = "machine"
 [msg.eccefc783c1c15bc]
 src = "Saving “{label}”…"
 tgt = "Сохранение «{label}»…"
+draft = "machine"
+
+[msg.ecd2681bfe63e1b7]
+src = "MyXterm's X server wasn't started: the file that says whether it is still safe can't be read. The next successful update check writes it anew."
+tgt = "X-сервер MyXterm не запущен: файл, где записано, безопасен ли он ещё, не читается. Следующая успешная проверка обновлений запишет его заново."
 draft = "machine"
 
 [msg.ecfc8f6558189c2a]
