@@ -149,8 +149,9 @@ restart loses unsaved work in other programs. It gains no access to anything by 
 the X server and frees all of that memory at once. Use X11 only with servers you trust.
 
 Tried on 27 and 28 December 2026 on one Mac (M1 Pro, macOS 26.6) with xterm, xclock, a GTK program, Thunar, Firefox (only
-opened and resized) and SpeedCrunch (Qt) of one Linux server. Not there: sound, 3D (OpenGL), and input methods inside the
-remote program.
+opened and resized) and SpeedCrunch (Qt) of one Linux server. Not there: sound, 3D (OpenGL), input methods inside the
+remote program, and fonts of the X server beyond a small one with Western letters. Programs with their own fonts (GTK, Qt) show
+every script; old ones may need an option for it, `xterm` for example `-fa Monospace`.
 
 ## Untrusted or trusted
 

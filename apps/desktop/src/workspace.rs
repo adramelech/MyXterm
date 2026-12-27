@@ -97,6 +97,9 @@ mod sidebar_size;
 mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
+#[cfg(all(test, target_os = "macos", feature = "mac-x-server"))]
+#[path = "x_view_lab_tests.rs"]
+mod x_view_lab_tests;
 #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
 #[path = "x_view_ws.rs"]
 mod x_view_ws;

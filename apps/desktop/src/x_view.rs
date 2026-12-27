@@ -226,6 +226,13 @@ impl XView {
         }
     }
 
+    /// For the lab: whether it is shown, whether it has the keyboard, how many windows, whether the card is up.
+    #[cfg(test)]
+    pub fn state(&self) -> (bool, bool, usize, bool) {
+        let n = self.windows.len();
+        (self.visible, self.captured, n, self.asked.is_some())
+    }
+
     pub fn host(&self) -> String {
         self.host.clone()
     }
