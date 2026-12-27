@@ -671,7 +671,9 @@ async fn connect_local(t: &XTarget) -> std::io::Result<Box<dyn Duplex>> {
                     "the X socket belongs to another user",
                 ));
             }
-            Ok(Box::new(s))
+            // An X server can send open files along with an answer, for example to a program that asks for shared
+            // memory. A plain read would keep them open on macOS; this one closes them.
+            Ok(Box::new(myxterm_x_server::Near::from_std(s.into_std()?)?))
         }
         #[cfg(not(unix))]
         XTarget::Unix { .. } => Err(std::io::Error::new(
@@ -710,6 +712,50 @@ mod tests {
             fake: random_cookie().unwrap(),
             real: None,
         }
+    }
+
+    /// A remote program can make the X server send open files. None of them may stay open here.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn open_files_from_the_x_server_are_closed() {
+        use rustix::net::{SendAncillaryBuffer, SendAncillaryMessage, SendFlags, sendmsg};
+        use std::io::{IoSlice, Read as _};
+        use std::os::fd::AsFd as _;
+        use std::os::unix::net::{UnixListener, UnixStream};
+        let d = tempfile::tempdir().unwrap();
+        let path = d.path().join("x");
+        let server = UnixListener::bind(&path).unwrap();
+        let to = XTarget::Unix {
+            path,
+            abstract_too: false,
+        };
+        let mut local = connect_local(&to).await.unwrap();
+        let (theirs, _) = server.accept().unwrap();
+        let (mut far, near) = UnixStream::pair().unwrap();
+        far.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        for _ in 0..50 {
+            let what = [near.as_fd()];
+            let rights = SendAncillaryMessage::ScmRights(&what);
+            let mut space = vec![std::mem::MaybeUninit::uninit(); rights.size()];
+            let mut with = SendAncillaryBuffer::new(&mut space);
+            assert!(with.push(rights));
+            sendmsg(
+                &theirs,
+                &[IoSlice::new(b"x")],
+                &mut with,
+                SendFlags::empty(),
+            )
+            .unwrap();
+            assert_eq!(local.read_u8().await.unwrap(), b'x');
+        }
+        drop(near);
+        // The far end hears the end only when every copy is closed.
+        assert_eq!(far.read(&mut [0]).unwrap(), 0, "a copy is still open");
+        // Both directions still work.
+        local.write_all(b"yes").await.unwrap();
+        let mut b = [0; 3];
+        (&theirs).read_exact(&mut b).unwrap();
+        assert_eq!(&b, b"yes");
     }
 
     #[tokio::test]

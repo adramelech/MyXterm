@@ -41,6 +41,8 @@ unicode-normalization = "0.1.25"
 libc = "0.2"
 # Safe getuid() for the X socket owner check (X11_R1 S3). Already in the tree (through gethostname).
 rustix = { version = "1.1", default-features = false, features = ["std", "process"] }
+# X11 forwarding: reads the X server's socket without keeping open files that come along.
+myxterm-x-server = { path = "../x-server" }
 
 [features]
 # Builds the ProxyCommand test fixture below. Only this crate's own tests turn it on (through the self
@@ -54,6 +56,9 @@ path = "src/bin/proxy_fixture.rs"
 required-features = ["test-fixture"]
 test = false
 doc = false
+
+[target.'cfg(unix)'.dev-dependencies]
+rustix = { version = "1.1", default-features = false, features = ["std", "process", "net"] }
 
 [dev-dependencies]
 myxterm-alloc-count = { path = "../alloc-count" }

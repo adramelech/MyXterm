@@ -4766,6 +4766,7 @@ dependencies = [
  "myxterm-paths",
  "myxterm-spawn-lock",
  "myxterm-ssh",
+ "myxterm-x-server",
  "russh",
  "russh-sftp",
  "rustix",
