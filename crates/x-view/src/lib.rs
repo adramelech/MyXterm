@@ -38,7 +38,7 @@ pub use place::{Hints, place};
 #[cfg(unix)]
 pub use view::{Notice, View};
 
-/// Windows shown at most. A program that opens more gets them never shown.
+/// Windows shown at most. More of them wait until one has gone.
 pub const WINDOWS: usize = 64;
 /// Characters of a window title that are kept.
 pub const TITLE: usize = 120;

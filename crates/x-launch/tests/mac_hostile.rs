@@ -7,7 +7,7 @@
 use myxterm_vnc::proto::Command;
 use myxterm_x_launch::Cage;
 use myxterm_x_server::{Cookie, Mark, Mode, Outcome, Own, Pane};
-use myxterm_x_view::{Notice, View};
+use myxterm_x_view::{Notice, View, WindowInfo};
 use std::io::{Read as _, Write as _};
 use std::os::fd::AsRawFd as _;
 use std::os::unix::fs::PermissionsExt as _;
@@ -231,6 +231,32 @@ fn refused(r: Result<(), ReplyError>) {
     }
 }
 
+/// `myxterm --self-check --x-server`, which the release runs on the signed app.
+#[test]
+#[ignore = "needs the built server"]
+fn the_self_check_lets_a_program_in_and_leaves_no_server() {
+    let view: Arc<Mutex<Option<View>>> = Arc::default();
+    let to = view.clone();
+    let mut cage = Lab::cage(server());
+    let none = Arc::new(Lab::cage(server()));
+    assert!(
+        myxterm_x_launch::starts(none).is_err(),
+        "nobody takes the picture"
+    );
+    cage.show = Some(Box::new(move |v| {
+        let new = View::open(v.stream, &v.cookie, (800, 600), Box::new(|_| {}));
+        *to.lock().unwrap() = Some(new.map_err(|e| e.to_string())?);
+        Ok(())
+    }));
+    assert_eq!(myxterm_x_launch::starts(Arc::new(cage)), Ok(()));
+    let mut ps = std::process::Command::new("/bin/ps");
+    let all = ps.args(["-axo", "ppid=,comm="]).output().unwrap();
+    let mine = format!("{} ", std::process::id());
+    let all = String::from_utf8_lossy(&all.stdout).into_owned();
+    let server = |l: &&str| l.trim_start().starts_with(&mine) && l.contains("xserver");
+    assert_eq!(all.lines().find(server), None);
+}
+
 #[test]
 #[ignore = "needs the built server"]
 fn no_program_changes_what_the_keys_mean() {
@@ -374,10 +400,44 @@ fn storms_and_forged_events_do_not_stop_the_tab() {
     assert!(longest < STILL, "{longest:?}");
     let front = window(&good);
     let end = Instant::now() + Duration::from_secs(10);
-    while !lab.view(|v| v.windows().iter().any(|w| w.id == front && w.front)) {
-        assert!(Instant::now() < end, "the new window isn't in front");
+    let wait = |what: &str, is: &dyn Fn(&WindowInfo) -> bool| {
+        while !lab.view(|v| v.windows().iter().any(is)) {
+            assert!(Instant::now() < end, "the new window isn't {what}");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    };
+    wait("in the list", &|w| w.id == front);
+    // `touch` asked for another one until a moment ago, and that may still wait its turn. This comes after it.
+    lab.view(|v| v.bring_to_front(front));
+    wait("in front", &|w| w.id == front && w.front);
+    lab.key_arrives(&good);
+    lab.alive();
+}
+
+/// The list has room for 64 windows. One that comes later is shown when another has gone, and isn't forgotten.
+#[test]
+#[ignore = "needs the built server"]
+fn a_window_that_found_no_room_comes_when_another_goes() {
+    let lab = Lab::new(Mode::Limited);
+    let (many, good) = (lab.program(), lab.program());
+    let first: Vec<_> = (0..70).map(|_| window(&many)).collect();
+    let (gone, late) = (window(&good), window(&good));
+    good.destroy_window(gone).unwrap();
+    good.sync().unwrap();
+    let there = |id| lab.view(|v| v.windows().iter().any(|w| w.id == id && w.front));
+    std::thread::sleep(Duration::from_millis(300));
+    assert_eq!(lab.view(|v| v.windows().len()), myxterm_x_view::WINDOWS);
+    assert!(!there(late));
+    for w in &first[..7] {
+        many.destroy_window(*w).unwrap();
+    }
+    many.sync().unwrap();
+    let end = Instant::now() + Duration::from_secs(10);
+    while !there(late) {
+        assert!(Instant::now() < end, "the window never came");
         std::thread::sleep(Duration::from_millis(20));
     }
+    assert!(lab.view(|v| v.windows().iter().all(|w| w.id != gone)));
     lab.key_arrives(&good);
     lab.alive();
 }

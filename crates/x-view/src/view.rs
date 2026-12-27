@@ -8,6 +8,7 @@ use crate::keys::{Keymap, Step};
 use crate::{BAND, CLIP, Hints, WINDOWS, WindowInfo, fits, place, title};
 use myxterm_remote_display::{Framebuffer, Rect};
 use myxterm_vnc::proto::Command;
+use std::collections::VecDeque;
 use std::io::{self, Read, Write};
 use std::net::Shutdown;
 use std::os::unix::net::UnixStream;
@@ -43,6 +44,8 @@ const WAITING: usize = 256;
 /// Events, and windows they are about, that are taken together before anything is done.
 const TOGETHER: usize = 10_000;
 const ABOUT: usize = 256;
+/// Windows that wait for room in the list. The programs of a server are peers, so one that opens thousands can take all of it.
+const LATER: usize = 1024;
 /// The text of a paste is there for the program in front, for this long at most.
 const OFFER: Duration = Duration::from_secs(2);
 /// The largest piece of it in one request.
@@ -272,6 +275,8 @@ struct Work {
     shared: Arc<Shared>,
     /// The last one is in front.
     windows: Vec<Window>,
+    /// Windows that came when there were [`WINDOWS`] already, the oldest first.
+    later: VecDeque<u32>,
     keys: Keymap,
     held: u8,
     /// The screen has a change that was not copied yet; when the last one was.
@@ -343,6 +348,7 @@ impl Work {
             atoms,
             shared,
             windows: Vec::new(),
+            later: VecDeque::new(),
             keys,
             held: 0,
             changed: false,
@@ -456,6 +462,7 @@ impl Work {
                     // What was asked for before is over with it.
                     if news.iter().any(|n| n.0 == window)
                         || self.windows.iter().any(|w| w.id == window)
+                        || self.later.contains(&window)
                     {
                         *about(&mut news, window) = News {
                             gone: true,
@@ -489,6 +496,11 @@ impl Work {
             if n.map {
                 self.show(id)?;
             }
+        }
+        while self.windows.len() < WINDOWS
+            && let Some(id) = self.later.pop_front()
+        {
+            self.show(id)?;
         }
         Ok(())
     }
@@ -704,6 +716,9 @@ impl Work {
             return Ok(());
         }
         if self.windows.len() >= WINDOWS {
+            if self.later.len() < LATER && !self.later.contains(&id) {
+                self.later.push_back(id);
+            }
             return Ok(());
         }
         let x = &self.x;
@@ -799,6 +814,7 @@ impl Work {
     }
 
     fn gone(&mut self, id: u32) -> Done {
+        self.later.retain(|w| *w != id);
         let Some(i) = self.windows.iter().position(|w| w.id == id) else {
             return Ok(());
         };
