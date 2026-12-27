@@ -437,6 +437,96 @@ async fn refused_request_or_missing_xauth_keeps_the_shell() {
     echo_works(&mut shell).await;
 }
 
+/// The X server of a desktop, which lets every program of the user in: with a cookie it knows (`full` is false) limited,
+/// with one it doesn't know with full rights. Everything it is asked after the setup is a QueryExtension.
+fn desktop_x(dir: &Path, full: Arc<std::sync::atomic::AtomicBool>) -> XDisplay {
+    let sock = dir.join("d:0");
+    let listener = tokio::net::UnixListener::bind(&sock).unwrap();
+    tokio::spawn(async move {
+        while let Ok((mut c, _)) = listener.accept().await {
+            let full = full.clone();
+            tokio::spawn(async move {
+                let mut hello = [0u8; 48];
+                c.read_exact(&mut hello).await?;
+                assert_eq!(&hello[32..], &REAL);
+                c.write_all(&[1, 0, 11, 0, 0, 0, 0, 0]).await?;
+                loop {
+                    c.read_exact(&mut [0u8; 16]).await?;
+                    let mut reply = [0u8; 32];
+                    reply[0] = 1;
+                    reply[8] = full.load(std::sync::atomic::Ordering::SeqCst).into();
+                    c.write_all(&reply).await?;
+                }
+                #[allow(unreachable_code)]
+                std::io::Result::Ok(())
+            });
+        }
+    });
+    XDisplay::parse(sock.to_str().unwrap(), Os::current()).unwrap()
+}
+
+/// The X server was started again and no longer knows the limited cookie. It would let the remote program in with full
+/// rights, so the program is cut off before anything it asks gets there.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn untrusted_programs_never_get_full_rights_from_a_restarted_x_server() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let s = server(false);
+    let dir = tempfile::tempdir().unwrap();
+    let full: Arc<std::sync::atomic::AtomicBool> = Arc::default();
+    let conn = connected(&s, dir.path()).await;
+    let mut f = X11Forwarding::new(X11Mode::Untrusted, desktop_x(dir.path(), full.clone()));
+    // `xauth -q -f FILE generate …`
+    let xauth = dir.path().join("xauth");
+    let made = xauthority(dir.path());
+    std::fs::write(
+        &xauth,
+        format!("#!/bin/sh\ncp '{}' \"$3\"\n", made.display()),
+    )
+    .unwrap();
+    std::fs::set_permissions(&xauth, std::fs::Permissions::from_mode(0o700)).unwrap();
+    f.xauth_program = Some(xauth);
+    let notes: Arc<Mutex<Vec<String>>> = Arc::default();
+    let to = notes.clone();
+    f.notify = Some(Arc::new(move |n| to.lock().unwrap().push(n)));
+    let (mut shell, outcome) = conn
+        .open_shell_x11(Pty::new("xterm", 80, 24), &f)
+        .await
+        .unwrap();
+    assert!(outcome.is_active(), "{outcome:?}");
+    let hello = client_packet(b'l', NAME, &fake_cookie(&s));
+    let ask = b"\x62\0\x04\0\x08\0\0\0SECURITY";
+
+    let mut st = open_x11(&s).await.unwrap().into_stream();
+    st.write_all(&hello).await.unwrap();
+    st.write_all(ask).await.unwrap();
+    let mut answer = [0u8; 40];
+    st.read_exact(&mut answer).await.unwrap();
+    assert_eq!(
+        (answer[0], answer[8], answer[16]),
+        (1, 1, 0),
+        "limited, and served"
+    );
+    assert!(notes.lock().unwrap().is_empty());
+
+    full.store(true, std::sync::atomic::Ordering::SeqCst);
+    for _ in 0..2 {
+        let mut st = open_x11(&s).await.unwrap().into_stream();
+        st.write_all(&hello).await.unwrap();
+        let _ = st.write_all(ask).await;
+        let mut got = Vec::new();
+        let end = tokio::time::timeout(Duration::from_secs(10), st.read_to_end(&mut got));
+        let _ = end.await.expect("cut off");
+        assert!(got.is_empty(), "not even the setup got through: {got:?}");
+    }
+    let notes = notes.lock().unwrap().clone();
+    assert_eq!(notes.len(), 1, "{notes:?}");
+    assert!(
+        notes[0].contains("no longer limits remote programs"),
+        "{notes:?}"
+    );
+    echo_works(&mut shell).await;
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn finished_x_connections_free_their_slots() {
     let s = server(false);

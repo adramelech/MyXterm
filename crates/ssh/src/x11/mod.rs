@@ -24,6 +24,7 @@
 
 pub mod detect;
 pub mod display;
+pub mod probe;
 pub mod setup;
 pub mod xauth;
 
@@ -130,6 +131,7 @@ pub const PRE_AUTH_CAP: usize = 64 * 1024;
 /// (one [`crate::channel::WINDOW`], 2 MiB, per X connection), so this is never reached by a client that respects the
 /// window: two windows. Real worst case per shell: `MAX_CHANNELS` x about 2 MiB = 64 MiB (FLOW_CONTROL_R1 S6).
 pub const AUTHED_CAP: usize = 2 * crate::channel::WINDOW as usize;
+const NOT_LIMITED: &str = "X11: the X server of this computer no longer limits remote programs, probably because it was started again. New X windows are refused; reconnect the tab to forward again.";
 const SETUP_TIMEOUT: Duration = Duration::from_secs(10);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -558,6 +560,13 @@ impl X11Grant {
         }
     }
 
+    /// The X server would give the program full rights: one note per grant.
+    fn no_longer_limited(&self) {
+        if !self.local_noted.swap(true, Ordering::AcqRel) {
+            self.note(NOT_LIMITED);
+        }
+    }
+
     fn revoke(&self) {
         self.revoked.store(true, Ordering::Release);
         if let Ok(mut t) = self.tasks.lock() {
@@ -639,6 +648,17 @@ impl X11Grant {
             return self.local_failed(&e.to_string());
         }
         drop(packet);
+        // After the program's own setup, so that a server started in between is noticed too: a cookie that is unknown now
+        // was never better than that.
+        if let (Some(_), Some(real)) = (self.deadline, &self.real) {
+            let asked = async { probe::rights(connect_local(target).await?, real).await };
+            match tokio::time::timeout(CONNECT_TIMEOUT, asked).await {
+                Ok(Ok(probe::Rights::Limited | probe::Rights::None)) => {}
+                Ok(Ok(probe::Rights::Full)) => return self.no_longer_limited(),
+                Ok(Err(e)) => return self.local_failed(&e.to_string()),
+                Err(_) => return self.local_failed("no answer within 5 s"),
+            }
+        }
         let _ = tokio::io::copy_bidirectional(&mut chan, &mut local).await;
     }
 }

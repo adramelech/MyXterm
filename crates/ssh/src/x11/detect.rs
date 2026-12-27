@@ -186,8 +186,19 @@ pub fn classify(i: &Inputs) -> X11Status {
                 no_server("no X server: install XQuartz (xquartz.org) to show remote X11 windows")
             };
         }
+        (None, _) if i.wsl => {
+            return unavailable("no X server: DISPLAY isn't set (WSL without WSLg)");
+        }
+        // The desktop shows windows, only not those of X programs.
+        (None, _) if i.wayland_display.as_deref().is_some_and(|w| !w.is_empty()) => {
+            return unavailable(
+                "no X server: this Wayland desktop runs without XWayland (DISPLAY isn't set). Install or turn on XWayland, sign in again, start MyXterm and reconnect",
+            );
+        }
         (None, _) => {
-            return unavailable("no X server: DISPLAY isn't set (no graphical session)");
+            return unavailable(
+                "no X server: DISPLAY isn't set. Remote windows need a desktop: start MyXterm from the desktop, not from a text console or a service",
+            );
         }
     };
     let display = match XDisplay::parse(raw, os) {
@@ -475,7 +486,16 @@ mod tests {
     #[test]
     fn linux() {
         let mut i = base(Os::Linux);
-        assert!(classify(&i).line().contains("DISPLAY isn't set"));
+        let none = classify(&i).line();
+        assert!(
+            none.contains("DISPLAY isn't set") && none.contains("start MyXterm from the desktop")
+        );
+        i.wayland_display = Some("wayland-0".into());
+        let none = classify(&i).line();
+        assert!(none.contains("without XWayland"), "{none}");
+        i.wsl = true;
+        assert!(classify(&i).line().contains("WSL without WSLg"));
+        (i.wsl, i.wayland_display) = (false, None);
         i.display = Some(":0".into());
         i.socket_exists = Some(true);
         assert_eq!(kind(&classify(&i)), Some(ServerKind::Xorg));
