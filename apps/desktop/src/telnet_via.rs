@@ -27,10 +27,10 @@ pub struct Through {
     inside: Option<crate::ssh_inside::Way>,
 }
 
-/// The same way when it is the same session at the same place.
+/// The same way when it is the same session at the same place. What the built-in engine made of it doesn't count.
 impl PartialEq for Through {
     fn eq(&self, o: &Through) -> bool {
-        self.name == o.name && self.ssh == o.ssh
+        self.id == o.id && self.name == o.name && self.ssh == o.ssh
     }
 }
 
@@ -307,6 +307,12 @@ mod tests {
         assert!(same(&a, &way(renamed)));
         assert!(!same(&a, &way(session("gate", Kind::Ssh, "192.0.2.2"))));
         assert!(!same(&a, &None));
+        // Two saved sessions with the same name and the same server are two ways (review MAS code R1, L1).
+        let mut second = session("gate", Kind::Ssh, "192.0.2.1");
+        second.id = "gate2".into();
+        let mut e2 = e.clone();
+        e2.desktop.tunnel_via = Some("gate2".into());
+        assert_ne!(a, of(&e2, &[second]).expect("ok"));
         assert_eq!(a.expect("a way").shown(), "name of gate (192.0.2.1)");
         let named = way(Entry {
             name: "gate 192.0.2.1".into(),
