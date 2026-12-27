@@ -7153,6 +7153,12 @@ src = "Tell me when it appears"
 tgt = "Повідомити, коли з’явиться"
 draft = "machine"
 
+[msg.399aa441adc9c335]
+ctx = "list name"
+src = "Login"
+tgt = "Облікові дані"
+draft = "machine"
+
 [msg.39a8460eb6f2e76d]
 src = "Editing needs SFTP: over SCP a file can't be replaced safely. Download it instead."
 tgt = "Для редагування потрібен SFTP: через SCP файл не можна безпечно замінити. Натомість завантажте його."
@@ -12065,6 +12071,11 @@ draft = "machine"
 [msg.601376608c3e5645]
 src = "{host} uses HTTP: the login travels unencrypted."
 tgt = "{host} використовує HTTP: логін передається без шифрування."
+draft = "machine"
+
+[msg.6020e03f1425dbc4]
+src = "(not a saved login)"
+tgt = "(немає серед збережених облікових даних)"
 draft = "machine"
 
 [msg.602730a00fbbe836]

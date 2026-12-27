@@ -6997,6 +6997,12 @@ kind = "plain"
 src = "Tell me when it appears"
 files = ["apps/desktop/src/own_rules.rs"]
 
+[msg.399aa441adc9c335]
+kind = "plain"
+ctx = "list name"
+src = "Login"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.39a8460eb6f2e76d]
 kind = "plain"
 src = "Editing needs SFTP: over SCP a file can't be replaced safely. Download it instead."
@@ -11820,6 +11826,11 @@ files = ["apps/desktop/src/import_view.rs"]
 [msg.601376608c3e5645]
 kind = "plain"
 src = "{host} uses HTTP: the login travels unencrypted."
+files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.6020e03f1425dbc4]
+kind = "plain"
+src = "(not a saved login)"
 files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.602730a00fbbe836]

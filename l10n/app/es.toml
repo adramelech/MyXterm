@@ -7153,6 +7153,12 @@ src = "Tell me when it appears"
 tgt = "Avisarme cuando aparezca"
 draft = "machine"
 
+[msg.399aa441adc9c335]
+ctx = "list name"
+src = "Login"
+tgt = "Credencial"
+draft = "machine"
+
 [msg.39a8460eb6f2e76d]
 src = "Editing needs SFTP: over SCP a file can't be replaced safely. Download it instead."
 tgt = "Editar requiere SFTP: por SCP no se puede reemplazar un archivo de forma segura. Descárguelo en su lugar."
@@ -12065,6 +12071,11 @@ draft = "machine"
 [msg.601376608c3e5645]
 src = "{host} uses HTTP: the login travels unencrypted."
 tgt = "{host} usa HTTP: el inicio de sesión viaja sin cifrar."
+draft = "machine"
+
+[msg.6020e03f1425dbc4]
+src = "(not a saved login)"
+tgt = "(no es una credencial guardada)"
 draft = "machine"
 
 [msg.602730a00fbbe836]

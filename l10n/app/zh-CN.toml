@@ -7003,6 +7003,12 @@ src = "Tell me when it appears"
 tgt = "出现时通知我"
 draft = "machine"
 
+[msg.399aa441adc9c335]
+ctx = "list name"
+src = "Login"
+tgt = "凭据"
+draft = "machine"
+
 [msg.39a8460eb6f2e76d]
 src = "Editing needs SFTP: over SCP a file can't be replaced safely. Download it instead."
 tgt = "编辑需要 SFTP：通过 SCP 无法安全地替换文件。请改为下载。"
@@ -11825,6 +11831,11 @@ draft = "machine"
 [msg.601376608c3e5645]
 src = "{host} uses HTTP: the login travels unencrypted."
 tgt = "{host} 使用 HTTP：登录信息以未加密方式传输。"
+draft = "machine"
+
+[msg.6020e03f1425dbc4]
+src = "(not a saved login)"
+tgt = "（不是已保存的凭据）"
 draft = "machine"
 
 [msg.602730a00fbbe836]
