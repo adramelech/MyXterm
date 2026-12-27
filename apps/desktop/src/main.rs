@@ -130,13 +130,13 @@ mod updates;
 mod vault_io;
 mod vnc_console;
 mod vnc_view;
-#[cfg(all(target_os = "macos", feature = "mac-x-server"))]
-mod x_view;
 mod web_session;
 mod web_tab;
 mod who;
 mod window_geometry;
 mod workspace;
+#[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+mod x_view;
 
 use gpui::{
     App, Bounds, Menu, MenuItem, SystemMenuType, TitlebarOptions, WindowBounds, WindowOptions,

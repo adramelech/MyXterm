@@ -847,3 +847,48 @@ fn a_server_signed_with_entitlements_is_refused() {
         "without the hardened runtime"
     );
 }
+
+/// What a program gets that asks for the pasted text from this window.
+fn ask(c: &RustConnection, w: Window) -> Option<String> {
+    let atom = |n: &str| {
+        let a = c.intern_atom(false, n.as_bytes()).unwrap();
+        a.reply().unwrap().atom
+    };
+    let (clip, text, place) = (atom("CLIPBOARD"), atom("UTF8_STRING"), atom("HERE"));
+    c.convert_selection(w, clip, text, place, x11rb::CURRENT_TIME)
+        .unwrap();
+    c.flush().unwrap();
+    loop {
+        if let Event::SelectionNotify(e) = c.wait_for_event().unwrap() {
+            if e.property == x11rb::NONE {
+                return None;
+            }
+            let got = c.get_property(true, w, place, AtomEnum::ANY, 0, 1000);
+            return Some(String::from_utf8(got.unwrap().reply().unwrap().value).unwrap());
+        }
+    }
+}
+
+/// Qt reads a paste twice, and took nothing when the second time came back empty (SpeedCrunch, 2026-12-27).
+#[test]
+#[ignore = "needs the built server"]
+fn pasted_text_can_be_read_again_by_the_same_window_only() {
+    const TEXT: &str = "привет € grüße";
+    let lab = Lab::new(Mode::Limited);
+    let (other, front) = (lab.program(), lab.program());
+    let elsewhere = window(&other);
+    lab.key_arrives(&other);
+    let (second, w) = (window(&front), window(&front));
+    lab.key_arrives(&front);
+    assert_eq!(ask(&front, w), None, "nothing without a key press");
+    assert!(lab.view(|v| v.paste(TEXT.into())));
+    std::thread::sleep(Duration::from_millis(200));
+    assert_eq!(ask(&other, elsewhere), None, "another program");
+    for _ in 0..3 {
+        assert_eq!(ask(&front, w).as_deref(), Some(TEXT));
+    }
+    assert_eq!(ask(&front, second), None, "another window of the program");
+    std::thread::sleep(Duration::from_millis(2300));
+    assert_eq!(ask(&front, w), None, "for a moment only");
+    lab.alive();
+}

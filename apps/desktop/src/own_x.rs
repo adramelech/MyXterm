@@ -14,7 +14,10 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 
 /// Whether this build has a launcher for the server at all.
-const HERE: bool = cfg!(any(windows, all(target_os = "macos", feature = "mac-x-server")));
+const HERE: bool = cfg!(any(
+    windows,
+    all(target_os = "macos", feature = "mac-x-server")
+));
 
 /// Whether the editor shows the option: on Windows, with the server program really beside this MyXterm. `on`: the
 /// session has it on already (switched on elsewhere, or the program is gone since), so it can still be switched off.

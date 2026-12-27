@@ -102,6 +102,8 @@ struct Offer {
     text: String,
     /// The program: the part of a resource number that is its own.
     to: u32,
+    /// The window that has it already. Many programs read a paste more than once, Qt for one; no other window gets it then.
+    by: Option<u32>,
     end: Instant,
 }
 
@@ -238,7 +240,7 @@ impl View {
         self.send(Do::Close(id));
     }
 
-    /// Offers `text` to the program of the front window, once and for a moment, and presses Shift+Insert, which X programs
+    /// Offers `text` to the program of the front window for a moment, and presses Shift+Insert, which X programs
     /// take as "paste". False: nothing was offered (no text, more than [`CLIP`] bytes, or too much waits).
     pub fn paste(&self, text: String) -> bool {
         (1..=CLIP).contains(&text.len()) && self.send(Do::Paste(text))
@@ -875,6 +877,7 @@ impl Work {
         self.offer = Some(Offer {
             text,
             to: w.id & own,
+            by: None,
             end: Instant::now() + OFFER,
         });
         for s in [AtomEnum::PRIMARY.into(), self.atoms.CLIPBOARD] {
@@ -899,7 +902,7 @@ impl Work {
         Ok(())
     }
 
-    /// A program asks for the text. Only the one it was meant for gets it, and once.
+    /// A program asks for the text. Only one window of the one it was meant for gets it, and only for a moment.
     fn give(&mut self, e: &SelectionRequestEvent) -> Done {
         let x = &self.x;
         let own = !x.setup().resource_id_mask;
@@ -908,7 +911,10 @@ impl Work {
         } else {
             e.property
         };
-        let mine = self.offer.as_ref().filter(|o| o.to == e.requestor & own);
+        let mine = self
+            .offer
+            .as_ref()
+            .filter(|o| o.to == e.requestor & own && o.by.is_none_or(|w| w == e.requestor));
         let (mut given, mut property) = (false, x11rb::NONE);
         if let Some(o) = mine {
             let string = u32::from(AtomEnum::STRING);
@@ -951,8 +957,8 @@ impl Work {
         };
         x.send_event(false, e.requestor, EventMask::NO_EVENT, said)?
             .ignore_error();
-        if given {
-            self.offer_over()?;
+        if let Some(o) = self.offer.as_mut().filter(|_| given) {
+            o.by = Some(e.requestor);
         }
         Ok(())
     }

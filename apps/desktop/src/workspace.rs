@@ -47,9 +47,6 @@ mod agents_page;
 #[cfg(feature = "agents")]
 #[path = "agents_ws.rs"]
 pub(crate) mod agents_ws;
-#[cfg(all(target_os = "macos", feature = "mac-x-server"))]
-#[path = "x_view_ws.rs"]
-mod x_view_ws;
 #[path = "backup_page.rs"]
 mod backup_page;
 #[path = "command_bar.rs"]
@@ -100,6 +97,9 @@ mod sidebar_size;
 mod sidebar_snippets;
 #[path = "sidebar_tree.rs"]
 mod sidebar_tree;
+#[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+#[path = "x_view_ws.rs"]
+mod x_view_ws;
 use crate::help_view::HelpAt;
 pub(crate) use sidebar_tree::folders_n;
 #[path = "status_monitor.rs"]
