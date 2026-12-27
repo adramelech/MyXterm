@@ -128,6 +128,7 @@ mod tests {
         let packaged = myxterm_package_identity::is_packaged();
         assert_eq!(cage.copies.is_some(), packaged);
         cage.sum = ABC;
+        cage.sum_of = crate::whole;
         cage.copies = Some(data.join(COPIES));
         cage = cage.copies_in(None).copies_in(Some(d.path().join("cache")));
         let copies = d.path().join("cache").join(COPIES);
@@ -175,6 +176,7 @@ mod tests {
             Box::new(|_| Ok(())),
         );
         cage.sum = ABC;
+        cage.sum_of = crate::whole;
         let file = d.path().join("file");
         std::fs::write(&file, b"").unwrap();
         let e = cage.outside(&file).unwrap_err();

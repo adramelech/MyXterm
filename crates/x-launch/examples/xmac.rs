@@ -2,7 +2,7 @@
 //! Own → Cage → View. `xmac <folder with the server> <limited|full> <socket for the programs> <width>x<height>`
 //!
 //! Commands: `list`, `png <file>`, `type <text>`, `key <keysym hex>`, `click <x> <y> [button]`, `drag <x> <y> <x> <y>`,
-//! `size <w> <h>`, `front <n>`, `close <n>`, `hide`, `show`, `latency <n>`, `wait <ms>`, `quit`.
+//! `paste <text>`, `copy`, `size <w> <h>`, `front <n>`, `close <n>`, `hide`, `show`, `latency <n>`, `wait <ms>`, `quit`.
 
 #[cfg(not(target_os = "macos"))]
 fn main() {}
@@ -21,6 +21,11 @@ mod mac {
     use std::path::Path;
     use std::sync::{Arc, Mutex, mpsc};
     use std::time::{Duration, Instant};
+
+    type Door = (
+        Box<dyn Fn() -> std::io::Result<std::os::unix::net::UnixStream> + Send + Sync>,
+        Cookie,
+    );
 
     fn cookie() -> Cookie {
         let mut c = Cookie::new([0; 16]);
@@ -63,12 +68,17 @@ mod mac {
         cage.max = myxterm_x_view::MAX;
         cage.log = |l| println!("  server: {l}");
         let to = view.clone();
+        let back: Arc<Mutex<Option<Door>>> = Arc::default();
+        let its = back.clone();
         cage.show = Some(Box::new(move |v| {
             let tell = tell.clone();
             let t = Instant::now();
+            let look = v.look;
             let tell = Box::new(move |n| {
+                look();
                 let _ = tell.send((Instant::now(), n));
             });
+            *its.lock().expect("door") = Some((v.door, v.programs));
             let new = View::open(v.stream, &v.cookie, size, tell).map_err(|e| e.to_string())?;
             println!(
                 "window manager after {:.1} ms",
@@ -120,6 +130,21 @@ mod mac {
                 println!("no server yet ({line})");
                 continue;
             };
+            match what {
+                "paste" => {
+                    println!("paste {}", v.paste(line[6..].replace("\\n", "\n")));
+                    continue;
+                }
+                "copy" => {
+                    let t = Instant::now();
+                    let d = back.lock().expect("door");
+                    let (door, cookie) = d.as_ref().expect("a server");
+                    let got = door().and_then(|s| myxterm_x_view::copy(s, cookie));
+                    println!("copy {:.1} ms: {got:?}", t.elapsed().as_secs_f64() * 1e3);
+                    continue;
+                }
+                _ => {}
+            }
             run(
                 v,
                 what,

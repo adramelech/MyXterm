@@ -13,11 +13,13 @@
 //! It closes the person's files (on drives where Windows keeps permissions with each file) and registry, the network, the clipboard and other programs' processes. **It does not
 //! close the screen**: a server with windows on the desktop can copy it. Nothing here may claim otherwise.
 
-#![cfg_attr(not(windows), forbid(unsafe_code))]
+#![cfg_attr(not(any(windows, target_os = "macos")), forbid(unsafe_code))]
+#![cfg_attr(target_os = "macos", deny(unsafe_code))]
 
 pub mod keymap;
 #[cfg(all(target_os = "macos", feature = "mac"))]
 pub mod mac;
+mod macho;
 mod outside;
 pub mod owner;
 mod token;
@@ -77,6 +79,7 @@ pub struct Cage {
     pub may_start: MayStart,
     /// The SHA-256 in small hex letters that [`PROGRAM`] must have.
     sum: &'static str,
+    sum_of: SumOf,
     /// Takes any file as the program.
     #[cfg(any(test, feature = "lab"))]
     pub any_program: bool,
@@ -107,6 +110,7 @@ impl Cage {
             last: Mutex::new(None),
             may_start,
             sum: SUM,
+            sum_of: SUM_OF,
             #[cfg(any(test, feature = "lab"))]
             any_program: false,
             #[cfg(all(target_os = "macos", feature = "mac", any(test, feature = "lab")))]
@@ -148,17 +152,40 @@ impl Cage {
         if self.any_program {
             return Ok(file);
         }
-        let mut sum = Sha256::new();
-        let mut part = vec![0; 256 * 1024];
-        loop {
-            match file.read(&mut part).map_err(unread)? {
-                0 => break,
-                n => sum.update(&part[..n]),
-            }
-        }
-        let is: String = sum.finalize().iter().map(|b| format!("{b:02x}")).collect();
-        (is == self.sum).then_some(file).ok_or(OTHER_BUILD.into())
+        let is = (self.sum_of)(&mut file).map_err(unread)?;
+        (is.as_deref() == Some(self.sum))
+            .then_some(file)
+            .ok_or(OTHER_BUILD.into())
     }
+}
+
+/// The way to a file's sum. `None`: it is no program file of ours at all.
+type SumOf = fn(&mut File) -> std::io::Result<Option<String>>;
+
+/// What [`SUM`] is the sum of: the whole file, on macOS without its signature.
+const SUM_OF: SumOf = if cfg!(target_os = "macos") {
+    unsigned
+} else {
+    whole
+};
+
+fn unsigned(file: &mut File) -> std::io::Result<Option<String>> {
+    let mut all = Vec::new();
+    file.take(macho::LARGEST).read_to_end(&mut all)?;
+    Ok(macho::sum(all))
+}
+
+fn whole(file: &mut File) -> std::io::Result<Option<String>> {
+    let mut sum = Sha256::new();
+    let mut part = vec![0; 256 * 1024];
+    loop {
+        match file.read(&mut part)? {
+            0 => break,
+            n => sum.update(&part[..n]),
+        }
+    }
+    let sum = sum.finalize();
+    Ok(Some(sum.iter().map(|b| format!("{b:02x}")).collect()))
 }
 
 impl Launcher for Cage {
@@ -180,18 +207,25 @@ impl Launcher for Cage {
             return Err(NO_RIGHTS.into());
         }
         // Open until the server runs.
-        let (_program, folder) = match &self.copies {
+        #[cfg_attr(
+            not(all(target_os = "macos", feature = "mac")),
+            allow(unused_variables)
+        )]
+        let (program, folder) = match &self.copies {
             None => (vec![self.checked(&self.folder)?], self.folder.clone()),
             Some(copies) => self.outside(copies)?,
         };
         #[cfg(windows)]
         return win::launch(self, &folder, l);
         #[cfg(all(target_os = "macos", feature = "mac"))]
-        return mac::launch(self, &folder, l);
+        {
+            let checked = program.last().ok_or(MISSING)?;
+            mac::launch(self, &folder, checked, l)
+        }
         #[cfg(not(any(windows, all(target_os = "macos", feature = "mac"))))]
         {
             let _ = (l, folder);
-            Err("MyXterm's X server is for Windows only.".into())
+            Err("This MyXterm has no X server of its own.".into())
         }
     }
 }
@@ -302,15 +336,21 @@ pub mod lab {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(not(windows))]
+    use myxterm_x_server::Socket;
     use myxterm_x_server::{Mark, Mode, Sockets};
-    use std::net::{TcpListener, TcpStream};
     use std::sync::Arc;
     use std::sync::atomic::{AtomicU32, Ordering};
     use zeroize::Zeroizing;
 
     fn launch() -> Launch {
-        let l = TcpListener::bind("127.0.0.1:0").unwrap();
-        let s = || TcpStream::connect(l.local_addr().unwrap()).unwrap();
+        #[cfg(windows)]
+        let s = || {
+            let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            std::net::TcpStream::connect(l.local_addr().unwrap()).unwrap()
+        };
+        #[cfg(not(windows))]
+        let s = || Socket::pair().unwrap().0;
         Launch {
             mode: Mode::Limited,
             cookie: Zeroizing::new([1; 16]),
@@ -351,27 +391,53 @@ mod tests {
     /// raise `SERVER_BUILD` and `HANDED_BUILD` for a server that went out, then put the new fingerprint here.
     #[test]
     fn a_changed_server_gets_a_new_number() {
-        let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packaging/windows/x-server");
-        let mut files: Vec<_> = std::fs::read_dir(from.join("patches"))
-            .unwrap()
-            .map(|f| f.unwrap().path())
-            .filter(|f| f.extension().is_some_and(|e| e == "patch"))
-            .collect();
-        files.sort();
-        files.insert(0, from.join("sources.txt"));
-        let mut sum = Sha256::new();
-        for f in files {
-            let mut text = std::fs::read(f).unwrap();
-            text.retain(|b| *b != b'\r'); // a checkout on Windows
-            sum.update(&text);
-        }
-        let is: String = sum.finalize()[..8]
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect();
+        let windows = Path::new("../../packaging/windows/x-server");
+        let mac = Path::new("../../packaging/macos/x-server");
+        let patches = |of: &Path, some: &[&str]| {
+            let all = std::fs::read_dir(of.join("patches")).unwrap();
+            let mut all: Vec<_> = all.map(|f| f.unwrap().path()).collect();
+            all.retain(|f| {
+                let name = f.file_name().unwrap().to_str().unwrap();
+                name.ends_with(".patch")
+                    && (some.is_empty() || some.iter().any(|s| name.starts_with(s)))
+            });
+            all.sort();
+            all
+        };
+        let print = |files: Vec<PathBuf>| {
+            let mut sum = Sha256::new();
+            for f in files {
+                let mut text = std::fs::read(f).unwrap();
+                text.retain(|b| *b != b'\r'); // a checkout on Windows
+                sum.update(&text);
+            }
+            let sum = sum.finalize();
+            sum[..8]
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>()
+        };
+        let sources = vec![windows.join("sources.txt")];
+        let on_windows = [sources.clone(), patches(windows, &[])].concat();
+        // Those of Windows that packaging/macos/x-server/build.sh takes too.
+        let shared = ["09-", "10-", "11-", "15-", "17-", "22-"];
+        let build = std::fs::read_to_string(mac.join("build.sh")).unwrap();
+        assert!(build.contains("/patches/{09,10,11,15,17,22}-*.patch"));
+        let own = [mac.join("files.txt"), mac.join("ninja.py")];
+        let on_mac = [
+            sources,
+            patches(windows, &shared),
+            patches(mac, &[]),
+            own.into(),
+        ]
+        .concat();
         assert_eq!(
-            (myxterm_x_server::SERVER_BUILD, is.as_str()),
-            (1, "f126b3c4ff81a656")
+            (
+                myxterm_x_server::SERVER_BUILD,
+                print(on_windows).as_str(),
+                print(on_mac).as_str()
+            ),
+            (1, "f126b3c4ff81a656", "3802e7f65395736c")
         );
     }
 
@@ -395,6 +461,9 @@ mod tests {
         // A build that knows of no server takes none.
         assert_eq!(cage.launch(&launch()).err().as_deref(), Some(OTHER_BUILD));
         cage.sum = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        #[cfg(target_os = "macos")]
+        assert!(cage.checked(d.path()).is_err(), "no program for macOS");
+        cage.sum_of = whole;
         assert!(cage.checked(d.path()).is_ok());
         #[cfg(windows)]
         {

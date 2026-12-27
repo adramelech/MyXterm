@@ -6,8 +6,6 @@
 //! fill MyXterm's table that way, and then no tab could open anything. So whatever comes from the server is read with
 //! [`take`] and never with `read`.
 
-use std::io;
-
 #[cfg(not(unix))]
 pub use std::net::TcpStream as Socket;
 #[cfg(unix)]
@@ -19,7 +17,7 @@ pub use unix::{Near, take};
 
 /// (our end, the end for the server), and nobody else is part of it.
 #[cfg(unix)]
-pub async fn checked_pair() -> io::Result<(Near, Socket)> {
+pub async fn checked_pair() -> std::io::Result<(Near, Socket)> {
     let (ours, theirs) = Socket::pair()?;
     ours.set_nonblocking(true)?;
     theirs.set_nonblocking(true)?;

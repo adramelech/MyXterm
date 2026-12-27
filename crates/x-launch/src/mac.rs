@@ -4,22 +4,34 @@
 //! **The cage** is a sandbox profile that denies everything and allows only what a program needs to start (`mac.sb`). The
 //! server gets one descriptor, its standard input: an unnamed pair of Unix sockets. Over it come the start block, our own
 //! connection, the keymap and then every client. Unlike on Windows the server has no way to the screen, the keyboard or the
-//! clipboard: what it draws is a picture that MyXterm fetches.
+//! clipboard: what it draws is a picture that MyXterm fetches. Before it reads the start block the server itself makes sure
+//! that it is in this cage and has the hardened runtime, and ends with [`EXIT_NO_CAGE`] when it isn't.
+//!
+//! **Memory** has no hard limit on macOS for small pieces. The server counts what it uses between the programs' turns and ends
+//! itself. In case it no longer does as it should, it is also looked at from outside ([`MEMORY`]): when a program is let in,
+//! while it draws, and when the system says that memory is short.
+
+mod memory;
 
 use crate::{Cage, PROGRAM};
+use myxterm_spawn_lock::{SpawnAlone as _, start_alone};
 use myxterm_x_server::{
     Cookie, KEYMAP_MAX, Launch, Launched, LogText, Mark, Mode, Process, SERVER_BUILD, SOCKET_INFO,
+    Socket, take,
 };
 use rustix::net::{SendAncillaryBuffer, SendAncillaryMessage, SendFlags, sendmsg};
 use rustix::process::{Pid, Signal, WaitId, WaitIdOptions, kill_process, waitid};
 use std::collections::VecDeque;
+use std::fs::File;
 use std::io::{self, IoSlice, Read, Write};
-use std::net::{Shutdown, TcpStream};
+use std::net::Shutdown;
 use std::os::fd::{AsFd, OwnedFd};
+use std::os::unix::fs::MetadataExt as _;
 use std::os::unix::net::UnixStream;
 use std::process::{Child, Command, Stdio};
-use std::sync::{Arc, Mutex, PoisonError};
-use std::time::Duration;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
+use std::time::{Duration, Instant};
 use tokio::sync::oneshot;
 use zeroize::Zeroizing;
 
@@ -29,12 +41,30 @@ const START: usize = 7 * 4 + 2 * 16;
 /// The start block and every answer.
 const TIME: Duration = Duration::from_secs(3);
 const PROFILE: &str = include_str!("mac.sb");
+/// The server's word that it isn't caged as it should be.
+const EXIT_NO_CAGE: i32 = 4;
+/// Its word that the programs used more than [`MEMORY`].
+const EXIT_TOO_LARGE: i32 = 5;
+const NO_CAGE: &str = "MyXterm's X server found that macOS doesn't keep it away from your files, so it ended itself. Remote windows can't open; the terminal goes on.";
+const TOO_LARGE: &str = "MyXterm's X server used more than 512 MB of memory and was ended. Its windows are closed; the terminal goes on. Reconnect the tab to use X11 again.";
+/// A server that uses more is ended. A screen of 5120x2880 takes 60 MB, the pictures of large programs some hundred.
+pub const MEMORY: u64 = 512 << 20;
+/// Between two looks at it while the server draws.
+const LOOK: Duration = Duration::from_millis(250);
+
+/// Every running server, for the moment when memory gets short.
+static RUNNING: Mutex<Vec<Weak<Server>>> = Mutex::new(Vec::new());
 
 /// Our own connection to a server that has just been started. The windows are drawn from it, and nothing remote is let in
 /// before [`Show`] is done with it.
 pub struct Viewer {
     pub stream: UnixStream,
     pub cookie: Cookie,
+    /// Makes a new connection that counts as one of the remote programs, for the text they have marked, and the cookie for it.
+    pub door: Box<dyn Fn() -> io::Result<UnixStream> + Send + Sync>,
+    pub programs: Cookie,
+    /// To be called whenever the server has drawn. Looks at its memory now and then.
+    pub look: Box<dyn Fn() + Send + Sync>,
     /// Whose windows they are.
     pub mark: Mark,
     pub mode: Mode,
@@ -87,42 +117,89 @@ struct Server {
     /// `None`: it is gone and reaped, so its number may belong to another program.
     child: Mutex<Option<Child>>,
     control: UnixStream,
+    /// One question and its answer at a time.
+    asking: Mutex<()>,
     /// Sockets on their way to the relay thread, in the order of their records.
-    waiting: Mutex<VecDeque<TcpStream>>,
+    waiting: Mutex<VecDeque<Socket>>,
+    looked: Mutex<Option<Instant>>,
+    too_large: AtomicBool,
+    /// Set when the process is gone: its reason, when there is one to say.
+    ended: OnceLock<Option<&'static str>>,
+}
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// Pairs of sockets, made while MyXterm starts no program: macOS can't make them closed-on-start in one step.
+fn pairs<const N: usize>() -> io::Result<[(UnixStream, UnixStream); N]> {
+    let make = || {
+        let all: io::Result<Vec<_>> = (0..N).map(|_| UnixStream::pair()).collect();
+        all?.try_into().map_err(|_| io::ErrorKind::Other.into())
+    };
+    match start_alone(TIME, |_| {}, make) {
+        Ok((made, _)) => made,
+        Err(_) => Err(io::ErrorKind::ResourceBusy.into()),
+    }
 }
 
 impl Server {
     fn kill(&self) {
         let _ = self.control.shutdown(Shutdown::Both);
-        let child = self.child.lock().unwrap_or_else(PoisonError::into_inner);
+        let child = lock(&self.child);
         if let Some(pid) = child.as_ref().and_then(|c| Pid::from_raw(c.id() as i32)) {
             let _ = kill_process(pid, Signal::KILL);
         }
     }
 
+    /// Ends it when it uses too much memory.
+    fn look(&self) {
+        *lock(&self.looked) = Some(Instant::now());
+        let used = {
+            let child = lock(&self.child);
+            child.as_ref().and_then(|c| memory::used(c.id() as i32))
+        };
+        if used.is_some_and(|n| n > MEMORY) {
+            self.too_large.store(true, Ordering::SeqCst);
+            self.kill();
+        }
+    }
+
+    fn look_now_and_then(&self) {
+        let due = lock(&self.looked).is_none_or(|t| t.elapsed() >= LOOK);
+        if due {
+            self.look();
+        }
+    }
+
+    /// Gives one connection to the server. Returns its answer: 1 taken, 0 refused.
+    fn give(&self, socket: &Socket) -> io::Result<u8> {
+        let _one = lock(&self.asking);
+        self.look();
+        hand(&self.control, b"c", socket)?;
+        let mut answer = [0u8];
+        match take(&self.control, &mut answer)? {
+            0 => Err(io::ErrorKind::UnexpectedEof.into()),
+            _ => Ok(answer[0]),
+        }
+    }
+
     /// The shared part writes one record for each socket and waits for one byte. Here the record is only a sign: the socket
     /// itself goes over the server's own connection, and its answer comes back.
-    fn relay(&self, mut records: TcpStream) -> io::Result<()> {
+    fn relay(&self, mut records: Socket) -> io::Result<()> {
         loop {
             let mut record = [0u8; SOCKET_INFO];
             records.read_exact(&mut record)?;
-            let next = self
-                .waiting
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .pop_front();
+            let next = lock(&self.waiting).pop_front();
             let socket = next.ok_or(io::ErrorKind::InvalidData)?;
-            hand(&self.control, b"c", &socket)?;
-            let mut answer = [0u8];
-            (&self.control).read_exact(&mut answer)?;
-            records.write_all(&answer)?;
+            records.write_all(&[self.give(&socket)?])?;
         }
     }
 }
 
 impl Process for Server {
-    fn duplicate(&self, socket: &TcpStream) -> io::Result<[u8; SOCKET_INFO]> {
-        let mut waiting = self.waiting.lock().unwrap_or_else(PoisonError::into_inner);
+    fn duplicate(&self, socket: &Socket) -> io::Result<[u8; SOCKET_INFO]> {
+        let mut waiting = lock(&self.waiting);
         if waiting.len() > 8 {
             return Err(io::ErrorKind::WouldBlock.into());
         }
@@ -135,22 +212,17 @@ impl Process for Server {
     }
 }
 
-impl Drop for Server {
-    fn drop(&mut self) {
-        self.kill();
-    }
-}
-
 pub(crate) fn launch(
     cage: &Cage,
     folder: &std::path::Path,
+    checked: &File,
     l: &Launch,
 ) -> Result<Launched, String> {
     let show = cage
         .show
         .as_ref()
         .ok_or("MyXterm's X server has no tab to draw in.")?;
-    run(cage, folder, l, show).map_err(|e| match e {
+    run(cage, folder, checked, l, show).map_err(|e| match e {
         Failed::Line(s) => s,
         Failed::Io(e) => format!("MyXterm's X server can't be started: {e}."),
     })
@@ -167,7 +239,13 @@ impl From<io::Error> for Failed {
     }
 }
 
-fn run(cage: &Cage, folder: &std::path::Path, l: &Launch, show: &Show) -> Result<Launched, Failed> {
+fn run(
+    cage: &Cage,
+    folder: &std::path::Path,
+    checked: &File,
+    l: &Launch,
+    show: &Show,
+) -> Result<Launched, Failed> {
     let keymap = match &cage.keymap {
         Some(k) => &k[..],
         // The tab sends characters and puts missing ones on free keys, so one layout is enough.
@@ -180,8 +258,7 @@ fn run(cage: &Cage, folder: &std::path::Path, l: &Launch, show: &Show) -> Result
     let program = folder.join(PROGRAM).canonicalize()?;
     let mut viewer = Cookie::new([0; 16]);
     getrandom::fill(&mut viewer[..]).map_err(|e| Failed::Line(e.to_string()))?;
-    let (control, theirs) = UnixStream::pair()?;
-    let (ours, its) = UnixStream::pair()?;
+    let [(control, theirs), (ours, its)] = pairs()?;
     control.set_read_timeout(Some(TIME))?;
     control.set_write_timeout(Some(TIME))?;
     let mut name = std::ffi::OsString::from("SERVER=");
@@ -199,17 +276,67 @@ fn run(cage: &Cage, folder: &std::path::Path, l: &Launch, show: &Show) -> Result
         .stdin(Stdio::from(OwnedFd::from(theirs)))
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
-        .spawn()?;
+        .spawn_alone()?;
     let err = child.stderr.take();
     let server = Arc::new(Server {
         child: Mutex::new(Some(child)),
         control,
+        asking: Mutex::default(),
         waiting: Mutex::default(),
+        looked: Mutex::default(),
+        too_large: AtomicBool::new(false),
+        ended: OnceLock::new(),
     });
     // From here on every way out ends the process.
     let guard = End(&server);
     let (tell, gone) = oneshot::channel();
     watch(server.clone(), tell)?;
+    // The file is started by its name, and macOS lets it be replaced while it is open. This finds a replacement that was
+    // there at the start, before the server gets anything; a program of the user's own could also change MyXterm itself.
+    let what = |m: std::fs::Metadata| (m.dev(), m.ino(), m.size(), m.mtime(), m.mtime_nsec());
+    if what(program.metadata()?) != what(checked.metadata()?) {
+        return Err(Failed::Line(crate::OTHER_BUILD.into()));
+    }
+    memory::when_short(|| {
+        let all: Vec<_> = lock(&RUNNING).iter().filter_map(Weak::upgrade).collect();
+        all.iter().for_each(|s| s.look());
+    });
+    {
+        let mut all = lock(&RUNNING);
+        all.retain(|s| s.strong_count() > 0);
+        all.push(Arc::downgrade(&server));
+    }
+    if let Err(e) = begin(&server, err, l, viewer, keymap, cage, (ours, its), show) {
+        // When the server ended itself, its reason is the thing to say.
+        server.kill();
+        let its_own = (0..100).find_map(|_| {
+            std::thread::sleep(Duration::from_millis(10));
+            server.ended.get()
+        });
+        return Err(match its_own.copied().flatten() {
+            Some(line) => Failed::Line(line.into()),
+            None => e,
+        });
+    }
+    std::mem::forget(guard);
+    Ok(Launched {
+        process: server,
+        gone,
+    })
+}
+
+/// Everything the server gets before the first remote program.
+#[allow(clippy::too_many_arguments)]
+fn begin(
+    server: &Arc<Server>,
+    err: Option<std::process::ChildStderr>,
+    l: &Launch,
+    viewer: Cookie,
+    keymap: &[u8],
+    cage: &Cage,
+    (ours, its): (UnixStream, UnixStream),
+    show: &Show,
+) -> Result<(), Failed> {
     if let Some(err) = err {
         let log = cage.log;
         std::thread::Builder::new()
@@ -231,20 +358,31 @@ fn run(cage: &Cage, folder: &std::path::Path, l: &Launch, show: &Show) -> Result
             // Any end of it leaves the shared part without an answer, and that ends the server.
             let _ = relay.relay(records);
         })?;
+    let (door, look) = (Arc::downgrade(server), Arc::downgrade(server));
     show(Viewer {
         stream: ours,
         cookie: viewer,
+        door: Box::new(move || {
+            let server = door.upgrade().ok_or(io::ErrorKind::NotConnected)?;
+            let [(near, far)] = pairs()?;
+            match server.give(&far)? {
+                1 => Ok(near),
+                _ => Err(io::ErrorKind::ConnectionRefused.into()),
+            }
+        }),
+        programs: l.cookie.clone(),
+        look: Box::new(move || {
+            if let Some(s) = look.upgrade() {
+                s.look_now_and_then();
+            }
+        }),
         mark: l.mark.clone(),
         mode: l.mode,
     })
     .map_err(Failed::Line)?;
     // Not before: macOS throws a Unix socket away that is on its way while nobody else has it open.
     drop(its);
-    std::mem::forget(guard);
-    Ok(Launched {
-        process: server,
-        gone,
-    })
+    Ok(())
 }
 
 struct End<'a>(&'a Server);
@@ -257,10 +395,7 @@ impl Drop for End<'_> {
 
 /// Waits for the end of the process and reaps it under the lock, so that nobody signals a number that is free again.
 fn watch(server: Arc<Server>, tell: oneshot::Sender<Option<String>>) -> io::Result<()> {
-    let pid = server
-        .child
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
+    let pid = lock(&server.child)
         .as_ref()
         .and_then(|c| Pid::from_raw(c.id() as i32));
     std::thread::Builder::new()
@@ -270,15 +405,19 @@ fn watch(server: Arc<Server>, tell: oneshot::Sender<Option<String>>) -> io::Resu
                 let how = WaitIdOptions::EXITED | WaitIdOptions::NOWAIT;
                 while let Err(rustix::io::Errno::INTR) = waitid(WaitId::Pid(pid), how) {}
             }
-            let child = server
-                .child
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .take();
+            let child = lock(&server.child).take();
             let code = child.and_then(|mut c| c.wait().ok()).and_then(|s| s.code());
             let _ = server.control.shutdown(Shutdown::Both);
-            let other = code == Some(myxterm_x_server::EXIT_OTHER_BUILD as i32);
-            let _ = tell.send(other.then(|| crate::OTHER_BUILD.to_string()));
+            let why = match code {
+                Some(EXIT_NO_CAGE) => Some(NO_CAGE),
+                Some(EXIT_TOO_LARGE) => Some(TOO_LARGE),
+                Some(c) if c == myxterm_x_server::EXIT_OTHER_BUILD as i32 => {
+                    Some(crate::OTHER_BUILD)
+                }
+                _ => server.too_large.load(Ordering::SeqCst).then_some(TOO_LARGE),
+            };
+            let _ = server.ended.set(why);
+            let _ = tell.send(why.map(Into::into));
         })?;
     Ok(())
 }

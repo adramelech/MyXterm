@@ -96,11 +96,13 @@ impl Books {
                 *login_sent = h.len() >= 12;
                 return Ok(login_sent.then(|| 12 + pad(u16_at(h, 6)) + pad(u16_at(h, 8))));
             }
-            let len = match h.len() {
-                0..4 => return Ok(None),
-                4 if u16_at(h, 2) != 0 => usize::from(u16_at(h, 2)),
-                0..8 => return Ok(None),
-                _ => u32_at(h, 4) as usize,
+            if h.len() < 4 {
+                return Ok(None);
+            }
+            let len = match (u16_at(h, 2), h.len()) {
+                (0, 4..8) => return Ok(None),
+                (0, _) => u32_at(h, 4) as usize,
+                (n, _) => n.into(),
             };
             *sent += 1;
             Ok(Some(len * 4))
