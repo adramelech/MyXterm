@@ -1,7 +1,6 @@
 //! Real sockets for the pair, in-memory streams for the remote side, a stand-in for the server process.
 
 use myxterm_x_server::*;
-use std::net::TcpStream as StdStream;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -35,16 +34,16 @@ impl Server for Echo {
     fn cookie(&self) -> &Cookie {
         &self.cookie
     }
-    async fn hand_in(&self, end: StdStream) -> Result<(), HandInError> {
+    async fn hand_in(&self, end: Socket) -> Result<(), HandInError> {
         self.answer?;
         self.taken.fetch_add(1, Ordering::SeqCst);
         let seen = self.seen.clone();
-        let mut s = tokio::net::TcpStream::from_std(end).unwrap();
+        let mut s = Near::from_std(end).unwrap();
         tokio::spawn(async move {
             let mut head = [0u8; 48];
             if s.read_exact(&mut head).await.is_ok() {
                 *seen.lock().unwrap() = head.to_vec();
-                let (mut r, mut w) = s.split();
+                let (mut r, mut w) = tokio::io::split(s);
                 let _ = tokio::io::copy(&mut r, &mut w).await;
             }
         });
@@ -254,8 +253,9 @@ async fn the_answer_has_a_time_limit_and_only_two_values() {
 #[tokio::test]
 async fn the_pair_is_one_connection() {
     let (mut a, b) = checked_pair().await.unwrap();
+    #[cfg(not(unix))]
     assert_eq!(a.local_addr().unwrap(), b.peer_addr().unwrap());
-    let mut b = tokio::net::TcpStream::from_std(b).unwrap();
+    let mut b = Near::from_std(b).unwrap();
     a.write_all(b"ok").await.unwrap();
     let mut r = [0u8; 2];
     b.read_exact(&mut r).await.unwrap();

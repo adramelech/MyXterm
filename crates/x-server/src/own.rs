@@ -9,16 +9,16 @@
 //! Any failure on that way ends the server, says one line in the tab and is final: a hostile remote program could
 //! otherwise try as often as it likes. Reconnecting the tab makes a new [`Own`].
 
-use crate::{Control, Cookie, Gate, HandInError, Mark, Mode, Outcome, SOCKET_INFO, Server};
+use crate::{
+    Control, Cookie, Gate, HandInError, Mark, Mode, Near, Outcome, SOCKET_INFO, Server, Socket,
+};
 use std::future::Future;
 use std::io;
-use std::net::TcpStream as StdStream;
 use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex as StdMutex, PoisonError, Weak};
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt};
-use tokio::net::TcpStream;
 use tokio::sync::{Mutex, Semaphore, SemaphorePermit, oneshot};
 use tokio::time::timeout;
 
@@ -48,9 +48,9 @@ pub fn end_all(why: &str) {
 
 /// The sockets of the start block. Our copies stay open until the server has answered once: only then has it taken them.
 pub struct Sockets {
-    pub control: StdStream,
-    pub inner: [StdStream; 2],
-    pub outer: [StdStream; 2],
+    pub control: Socket,
+    pub inner: [Socket; 2],
+    pub outer: [Socket; 2],
 }
 
 /// What the platform layer starts a server with.
@@ -64,7 +64,7 @@ pub struct Launch {
 /// The server process. Dropping it must end the process.
 pub trait Process: Send + Sync {
     /// Duplicates `socket` into the process; the record it needs to take it.
-    fn duplicate(&self, socket: &StdStream) -> io::Result<[u8; SOCKET_INFO]>;
+    fn duplicate(&self, socket: &Socket) -> io::Result<[u8; SOCKET_INFO]>;
     /// Ends the process now. May come more than once.
     fn end(&self);
 }
@@ -104,7 +104,7 @@ enum State {
 
 struct Live {
     process: Arc<dyn Process>,
-    control: Control<TcpStream>,
+    control: Control<Near>,
 }
 
 /// The process and its place among [`SERVERS`].
@@ -184,7 +184,7 @@ impl Own {
         self.end();
     }
 
-    async fn hand_in(self: &Arc<Self>, socket: StdStream) -> Result<(), HandInError> {
+    async fn hand_in(self: &Arc<Self>, socket: Socket) -> Result<(), HandInError> {
         let mut state = self.state.lock().await;
         if matches!(*state, State::Idle) {
             *state = match self.start().await {
@@ -293,7 +293,7 @@ impl Own {
     }
 
     /// The server took our own connection, let its cookie in and offers exactly what its mode allows.
-    async fn prove(&self, process: &Arc<dyn Process>, control: &mut Control<TcpStream>) -> bool {
+    async fn prove(&self, process: &Arc<dyn Process>, control: &mut Control<Near>) -> bool {
         let Ok((mut ours, theirs)) = crate::checked_pair().await else {
             return false;
         };
@@ -343,7 +343,7 @@ impl<F: Fn() + Send + Sync> Server for One<'_, F> {
         &self.own.cookie
     }
 
-    async fn hand_in(&self, end: StdStream) -> Result<(), HandInError> {
+    async fn hand_in(&self, end: Socket) -> Result<(), HandInError> {
         (self.checked)();
         self.own.hand_in(end).await
     }

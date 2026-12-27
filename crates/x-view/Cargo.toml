@@ -15,8 +15,13 @@ unsafe_code = "forbid"
 myxterm-remote-display = { path = "../remote-display" }
 # Only the input commands of the VNC tab (keysyms, pointer mask): one keyboard translation for both.
 myxterm-vnc = { path = "../vnc" }
-zeroize = "1.7"
+# The reader that closes descriptors a hostile server sends along.
+myxterm-x-server = { path = "../x-server" }
 
 # The version already in the graph (GPUI on Linux). Pure Rust, no libX11, no libxcb.
 [target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1", features = ["event"] }
 x11rb = { version = "0.13.2", default-features = false, features = ["damage", "randr", "xfixes", "xtest"] }
+
+[target.'cfg(unix)'.dev-dependencies]
+rustix = { version = "1.1", features = ["net", "process"] }

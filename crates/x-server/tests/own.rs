@@ -1,7 +1,6 @@
 //! The server of one connection, with a stand-in for the process: when it starts, when it doesn't, when it ends.
 
 use myxterm_x_server::*;
-use std::net::TcpStream as StdStream;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
@@ -32,13 +31,13 @@ struct Fake {
 }
 
 struct FakeProcess {
-    sockets: Mutex<Sender<StdStream>>,
+    sockets: Mutex<Sender<Socket>>,
     ends: Arc<AtomicUsize>,
     ended: AtomicBool,
 }
 
 impl Process for FakeProcess {
-    fn duplicate(&self, socket: &StdStream) -> std::io::Result<[u8; SOCKET_INFO]> {
+    fn duplicate(&self, socket: &Socket) -> std::io::Result<[u8; SOCKET_INFO]> {
         let _ = self.sockets.lock().unwrap().send(socket.try_clone()?);
         Ok([1; SOCKET_INFO])
     }
@@ -79,7 +78,7 @@ impl Launcher for Fake {
     }
 }
 
-fn serve_fake(kind: Kind, mut control: StdStream, sockets: &Receiver<StdStream>) {
+fn serve_fake(kind: Kind, mut control: Socket, sockets: &Receiver<Socket>) {
     use std::io::{Read, Write};
     let mut record = [0u8; SOCKET_INFO];
     while control.read_exact(&mut record).is_ok() {

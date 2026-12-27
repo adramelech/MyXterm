@@ -1,10 +1,10 @@
-//! MyXterm's side of its own X server for Windows (experimental, off unless a session asks for it).
+//! MyXterm's side of its own X server for Windows and macOS (experimental, off unless a session asks for it).
 //!
 //! The X server is a separate, caged process that never listens and can open no connection. Every connection is made
 //! here and handed in. One [`Server`] belongs to one SSH connection and one [`Mode`]:
 //!
 //! ```text
-//! SSH channel (or any stream) -> cookie check -> checked pair on 127.0.0.1 -> one end into the server, pump on ours
+//! SSH channel (or any stream) -> cookie check -> checked pair of sockets -> one end into the server, pump on ours
 //! ```
 //!
 //! No listener for X clients exists: [`serve`] takes the bytes of a channel the SSH engine already has. The remote side
@@ -20,7 +20,9 @@ mod check;
 mod gate;
 mod mark;
 mod own;
+#[cfg(not(unix))]
 mod pair;
+mod sock;
 mod start;
 mod text;
 
@@ -31,12 +33,13 @@ pub use own::{
     ASK_TIME, Answer, Launch, Launched, Launcher, Own, Pane, Process, READY_TIME, SERVERS, Sockets,
     end_all,
 };
-pub use pair::checked_pair;
+#[cfg(unix)]
+pub use sock::take;
+pub use sock::{Near, Socket, checked_pair};
 pub use start::{EXIT_OTHER_BUILD, KEYMAP_MAX, SERVER_BUILD, SOCKET_INFO, START_SIZE, start_block};
 pub use text::{LOG_TOTAL, LogText};
 
 use std::future::Future;
-use std::net::TcpStream as StdStream;
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::time::{Instant, timeout, timeout_at};
@@ -69,7 +72,7 @@ pub trait Server: Send + Sync {
     /// The server's own cookie, never shown to a remote program.
     fn cookie(&self) -> &Cookie;
     /// Gives away one end of a checked pair. Must close its copy on every path.
-    fn hand_in(&self, end: StdStream) -> impl Future<Output = Result<(), HandInError>> + Send;
+    fn hand_in(&self, end: Socket) -> impl Future<Output = Result<(), HandInError>> + Send;
     /// Ends the process now. Called when it broke the rules.
     fn end(&self, why: &'static str);
 }

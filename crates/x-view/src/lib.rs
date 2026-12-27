@@ -12,14 +12,27 @@
 //! **Windows.** There is no title bar and no overlapping: a normal window fills the tab, a window of fixed size and a
 //! dialog stand in its middle, menus stay where the program puts them. The tab lists the windows and brings one to the front.
 //!
-//! **Cost.** Two threads that sleep until something happens. Nothing is copied while the tab is hidden. Everything that
-//! comes from the server is bounded here ([`WINDOWS`], [`TITLE`], the framebuffer's own limits).
+//! **Cost.** One thread that sleeps until something happens. Nothing is copied while the tab is hidden.
+//!
+//! **A hostile server or program.** The server's bytes go through `guard.rs`, which cuts it off when it breaks a rule or
+//! doesn't answer in time. The tab only reads finished copies and never waits for the server. What a program can cause is
+//! bounded ([`WINDOWS`], [`TITLE`], [`CLIP`], the framebuffer's own limits) and taken together before it costs anything.
+//!
+//! **Clipboard.** Nothing moves by itself: [`View::paste`] and [`copy()`] are called on a key press in the tab.
 
+#[cfg(unix)]
+mod copy;
+#[cfg(unix)]
+mod guard;
+#[cfg(all(test, unix))]
+mod hostile_tests;
 mod keys;
 mod place;
 #[cfg(unix)]
 mod view;
 
+#[cfg(unix)]
+pub use copy::copy;
 pub use myxterm_remote_display::Framebuffer;
 pub use place::{Hints, place};
 #[cfg(unix)]
@@ -33,6 +46,12 @@ pub const TITLE: usize = 120;
 pub const MAX: (u16, u16) = (5120, 2880);
 /// The smallest: programs do odd things in a smaller screen.
 pub const MIN: (u16, u16) = (320, 200);
+
+/// Pixels of one answer of the server: 4 MB.
+#[cfg(unix)]
+pub(crate) const BAND: u32 = 1 << 20;
+/// Bytes of text that one paste or one copy moves at most.
+pub const CLIP: usize = 1 << 20;
 
 /// One window as the tab lists it.
 #[derive(Debug, Clone, PartialEq, Eq)]
