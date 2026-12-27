@@ -164,6 +164,8 @@ pub(super) struct Monitors {
     layout: Option<Layout>,
     /// How often the windows weren't where they belong ([`PLACING`]).
     misplaced: u8,
+    /// Why the desktop came back into the tab, while the strip says so. The next try takes it away.
+    why: Option<String>,
     /// Waits for the remote's answer.
     answer: Option<Task<()>>,
     /// The window that has the keyboard.
@@ -425,6 +427,10 @@ impl RdpView {
             return;
         }
         self.monitors.opening = true;
+        let why = self.monitors.why.take();
+        if why.is_some() && self.notice.as_ref().map(|(text, _)| text) == why.as_ref() {
+            self.notice = None;
+        }
         // The keyboard is taken again by a click, on whichever monitor.
         self.release_keyboard(cx);
         let me = cx.entity();
@@ -448,6 +454,7 @@ impl RdpView {
         self.release_keyboard(cx);
         close(shown.iter().map(|s| s.window).collect(), cx);
         if let Some(text) = why {
+            self.monitors.why = Some(text.clone());
             self.notice = Some((text, true));
         }
         if matches!(self.phase, Phase::Connected) {

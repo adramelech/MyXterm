@@ -404,7 +404,13 @@ fn windows_on_the_wrong_monitor_are_waited_for_then_given_up(cx: &mut TestAppCon
     assert_eq!((windows(&rdp, cx).len(), open_windows(cx)), (0, 1));
     assert_eq!(asked(cx), 0);
     assert!(with(&rdp, cx, |v, _| v.notice.is_some()));
+
+    // The next try doesn't show the last one's reason.
     MISPLACED.with(|m| m.set(0));
+    with(&rdp, cx, |v, cx| v.use_monitors(cx));
+    settle(cx);
+    assert_eq!(windows(&rdp, cx).len(), 2);
+    assert!(with(&rdp, cx, |v, _| v.notice.is_none()));
 }
 
 /// A mirrored monitor shows the same twice: it isn't a second one. Monitors beside each other all count.
