@@ -738,6 +738,7 @@ impl Workspace {
             .children(self.context_menu(s, cx))
             .children(self.arm_clear_layer(cx))
             .children(self.toast_stack(None, cx))
+            .children(crate::select_text::menu_box(window, cx))
             .into_any_element()
     }
 }

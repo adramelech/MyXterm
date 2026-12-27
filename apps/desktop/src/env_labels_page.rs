@@ -7,8 +7,12 @@
 //! for a second press within [`ARM`] that names how many sessions it affects.
 
 use super::*;
+use crate::select_text::{list_text, page_text};
 use myxterm_sessions::env_labels::{self, EnvColour, EnvLabel, EnvLabels};
 use std::time::{Duration, Instant};
+
+/// The card's texts that can be selected, with the title that the Settings page draws above it.
+pub(super) const CARD: &str = "environment-labels";
 
 /// How long a guarded change stays armed after its first press.
 const ARM: Duration = Duration::from_secs(5);
@@ -425,16 +429,14 @@ impl Workspace {
                     div()
                         .flex_1()
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(tr!(
-                            safety,
-                            "Built in. PROD always has every production guard."
+                        .child(page_text(
+                            CARD,
+                            tr!(safety, "Built in. PROD always has every production guard."),
                         )),
                 ),
         );
         if env_labels::failed_closed() {
-            card = card.child(row().child(div().text_color(c(color::PROD_TEXT)).child(
-                tr!(safety, "environments.toml couldn't be read: every custom-labelled session is treated as PROD until it is fixed or replaced here."),
-            )));
+            card = card.child(row().child(div().text_color(c(color::PROD_TEXT)).child(page_text(CARD, tr!(safety, "environments.toml couldn't be read: every custom-labelled session is treated as PROD until it is fixed or replaced here.")))));
         }
         for (i, l) in labels.labels().iter().enumerate() {
             let name = l.name.clone();
@@ -475,25 +477,33 @@ impl Workspace {
                                     )
                                 },
                             ))
-                            .child(div().text_color(c(color::TEXT_SECONDARY)).child(if prod {
-                                tr!("Production-like: PROD guards")
-                            } else {
-                                tr!(ctx = "label list", "Production-like")
-                            })),
+                            .child(div().text_color(c(color::TEXT_SECONDARY)).child(list_text(
+                                CARD,
+                                i,
+                                if prod {
+                                    tr!("Production-like: PROD guards")
+                                } else {
+                                    tr!(ctx = "label list", "Production-like")
+                                },
+                            ))),
                     )
                     .child(
                         div()
                             .flex_none()
                             .text_color(c(color::TEXT_SECONDARY))
-                            .child(match n {
-                                0 => tr!(ctx = "label usage", "unused").to_string(),
-                                n => trn!(
-                                    ctx = "label usage",
-                                    n = n,
-                                    one = "{n} session",
-                                    other = "{n} sessions"
-                                ),
-                            }),
+                            .child(list_text(
+                                CARD,
+                                i,
+                                match n {
+                                    0 => tr!(ctx = "label usage", "unused").to_string(),
+                                    n => trn!(
+                                        ctx = "label usage",
+                                        n = n,
+                                        one = "{n} session",
+                                        other = "{n} sessions"
+                                    ),
+                                },
+                            )),
                     )
                     .child(
                         Self::button_kind(
@@ -510,8 +520,9 @@ impl Workspace {
         }
         if labels.is_empty() {
             card = card.child(
-                row().child(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(
-                    "No labels of your own yet. Add DEV, QA, DR, a customer name…"
+                row().child(div().text_color(c(color::TEXT_SECONDARY)).child(page_text(
+                    CARD,
+                    tr!("No labels of your own yet. Add DEV, QA, DR, a customer name…"),
                 ))),
             );
         }
@@ -545,11 +556,11 @@ impl Workspace {
                             ws.envl.production_like = !ws.envl.production_like;
                             cx.notify();
                         }))
-                        .child(
-                            div()
-                                .text_color(c(color::TEXT_SECONDARY))
-                                .child(tr!(ctx = "label form", "Production-like")),
-                        ),
+                        .child(div().text_color(c(color::TEXT_SECONDARY)).child(list_text(
+                            CARD,
+                            labels.labels().len(),
+                            tr!(ctx = "label form", "Production-like"),
+                        ))),
                 )
                 .child(
                     Self::button_kind(
@@ -595,7 +606,7 @@ impl Workspace {
                     } else {
                         color::TEXT_SECONDARY
                     }))
-                    .child(text.clone()),
+                    .child(list_text(CARD, labels.labels().len(), text.clone())),
             );
         }
         card.child(footer).into_any_element()

@@ -5268,7 +5268,11 @@ impl SessionEditor {
                     .aria_label(n.clone())
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(if *failed { color::WARN } else { color::OK }))
-                    .child(n.clone()),
+                    .child(crate::select_text::select_text(
+                        "password-notice",
+                        0,
+                        n.clone(),
+                    )),
             );
         }
         Some(col.into_any_element())
@@ -7658,7 +7662,11 @@ impl Render for SessionEditor {
                 .gap_2()
                 .text_size(px(size::UI_TEXT))
                 .text_color(c(color::ERROR))
-                .child(e.clone()),
+                .child(crate::select_text::select_text(
+                    "editor-error",
+                    0,
+                    e.clone(),
+                )),
             (None, Some(p)) => {
                 let p2 = p.clone();
                 div()

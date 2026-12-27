@@ -11,6 +11,7 @@ use crate::keys_view::KeysView;
 use crate::multi_input::{self, Broadcast, Guard, Member, Why};
 use crate::nettools_view::{NettoolsEvent, NettoolsView};
 use crate::run_on_view::RunOnView;
+use crate::select_text::page_text;
 use crate::session_editor::{EditorEvent, SessionEditor};
 use crate::splits::Splits;
 use crate::terminal_view::{Identity, Launch, PaneAction, TerminalEvent, TerminalView};
@@ -8233,7 +8234,7 @@ impl Workspace {
                         left = left.child(mono_cut(format!("{host}:{port}"))).child(
                             div()
                                 .text_color(c(color::WARN))
-                                .child(tr!("TELNET · unencrypted")),
+                                .child(page_text(STATUS_BAR, tr!("TELNET · unencrypted"))),
                         );
                     }
                     Identity::Mosh { label, .. } => {
@@ -8255,7 +8256,7 @@ impl Workspace {
                     div()
                         .font_family(theme::MONO_FONT)
                         .debug_selector(|| "status-size".into())
-                        .child(format!("{cols}×{rows}")),
+                        .child(page_text(STATUS_BAR, format!("{cols}×{rows}"))),
                 );
             }
             // DES-007 R2 D17: tool pages don't repeat the tab's name down here.
@@ -8287,7 +8288,9 @@ impl Workspace {
                     Some((n, of)) => tr!("Queued: {n} of {of}", n = n, of = of),
                     None => tr!(ctx = "tab title", "Not connected").into(),
                 };
-                left = left.child(mono_cut(self.cold_hosts(t))).child(state);
+                left = left
+                    .child(mono_cut(self.cold_hosts(t)))
+                    .child(page_text(STATUS_BAR, state));
             }
             Some(Tab::Home) => {
                 // DES-007 R2 S1: the selected host's identity, drawn like an identity strip.
@@ -8302,16 +8305,19 @@ impl Workspace {
                             left = left.child(env_plate(env, true));
                         }
                         left = left
-                            .child(div().text_color(c(color::TEXT)).child(e.name.clone()))
+                            .child(
+                                div()
+                                    .text_color(c(color::TEXT))
+                                    .child(page_text(STATUS_BAR, e.name.clone())),
+                            )
                             .child(hop_chain(&e.label(), e.jump.as_deref()));
                     }
                     None => {
                         let total = self.store.as_ref().map_or(0, |s| s.entries().len())
                             + self.imported.len();
-                        left = left.child(trn!(
-                            n = total,
-                            one = "{n} session",
-                            other = "{n} sessions"
+                        left = left.child(page_text(
+                            STATUS_BAR,
+                            trn!(n = total, one = "{n} session", other = "{n} sessions"),
                         ));
                     }
                 }
@@ -9199,6 +9205,7 @@ impl Render for Workspace {
             self.scheme_float_box(main, window)
                 .map(IntoElement::into_any_element),
         );
+        overlays.extend(crate::select_text::menu_box(window, cx));
         if self.palette.as_ref().is_none_or(|p| p.win == main) {
             overlays.extend(
                 self.palette_box(window, cx)
@@ -9820,10 +9827,14 @@ fn paged_offset(offset: f32, max: f32, page: f32, down: bool) -> f32 {
 /// Below this many hosts the Hosts page shows no "Recent" group (it would repeat cards already visible).
 const RECENT_SHORTCUT_MIN: usize = 8;
 
+/// The status bar's texts that can be selected.
+const STATUS_BAR: &str = "status-bar";
+
 /// A fact in the status bar (address, shell, port, size): mono, secondary. Prose stays in the UI font (R2 D17).
 /// A [`mono_fact`] that is cut with an ellipsis when its row is narrow (the status bar's host, B45).
+#[track_caller]
 fn mono_cut(text: impl Into<gpui::SharedString>) -> gpui::Div {
-    mono_fact(text)
+    mono_fact(page_text(STATUS_BAR, text))
         .debug_selector(|| "status-host".into())
         .min_w_0()
         .overflow_hidden()
@@ -9831,11 +9842,11 @@ fn mono_cut(text: impl Into<gpui::SharedString>) -> gpui::Div {
         .text_ellipsis()
 }
 
-fn mono_fact(text: impl Into<gpui::SharedString>) -> gpui::Div {
+fn mono_fact(text: impl IntoElement) -> gpui::Div {
     div()
         .font_family(theme::MONO_FONT)
         .text_color(c(color::TEXT_SECONDARY))
-        .child(text.into())
+        .child(text)
 }
 
 pub(crate) fn keycap(k: &'static str) -> gpui::Div {

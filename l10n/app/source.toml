@@ -24740,6 +24740,12 @@ kind = "plain"
 src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop, and + VM.Console for the screens."
 files = ["apps/desktop/src/virt_view.rs"]
 
+[msg.c7c5ffd54f2467b7]
+kind = "plain"
+ctx = "text menu"
+src = "Copy all"
+files = ["apps/desktop/src/select_text.rs"]
+
 [msg.c7c747fa3fe74921]
 kind = "plain"
 src = "Terminal and files over SSH."
@@ -27815,7 +27821,7 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "plain"
 ctx = "text field menu"
 src = "Copy"
-files = ["apps/desktop/src/text_input.rs"]
+files = ["apps/desktop/src/select_text.rs", "apps/desktop/src/text_input.rs"]
 
 [msg.dfbb3119700c92cc]
 kind = "plain"

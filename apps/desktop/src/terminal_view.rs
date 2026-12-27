@@ -6563,7 +6563,7 @@ impl TerminalView {
                                     color::TEXT_TERTIARY
                                 }))
                                 .tooltip(crate::files_panel::tip(detail.trim_start().to_string(), &[]))
-                                .child(detail),
+                                .child(crate::select_text::select_text("strip-detail", 0, detail)),
                         )
                     })
                     // B45 review M2: the kind is the first word to go when the host would go below its floor.
@@ -6719,7 +6719,7 @@ impl TerminalView {
                             None => note
                                 .line_clamp(NOTE_LINES)
                                 .text_ellipsis()
-                                .child(n.display()),
+                                .child(crate::select_text::select_text("strip-note", 0, n.display())),
                             Some(short) => note
                                 .flex()
                                 .flex_col()
@@ -9175,7 +9175,8 @@ fn strip_text(
                 d
             }
         })
-        .child(text)
+        // Each part for itself: together they would be copied as one line for each.
+        .child(crate::select_text::select_text(id, 0, text))
 }
 
 /// "as {user}" after an ADMIN shell's text on its strip, with the separator.
@@ -11230,6 +11231,15 @@ mod strip_ui_tests {
             "Mouse paste is off in PROD sessions: use\u{a0}Ctrl+Shift+V"
         );
         assert_eq!(StripNote::new("BREAK sent", false).display(), "BREAK sent");
+    }
+
+    /// The host on the strip can be marked and copied, alone: not in one with what is beside it.
+    #[gpui::test]
+    fn the_host_can_be_selected_and_copied(cx: &mut TestAppContext) {
+        cx.update(crate::select_text::init);
+        let (_, cx) = prod_ssh_pane(cx, "admin@fw-edge-01.lab", 1600.0);
+        let host = "fw-edge-01.lab";
+        assert_eq!(crate::select_text::testing::mark_and_copy(host, cx), host);
     }
 }
 
