@@ -1,0 +1,1078 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index a91818a..59ebea6 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1,12 +1,14 @@
++# Modified by the MyXterm project: Zed's workspace-inherited keys written out (values from Zed's root Cargo.toml at
++# the pinned revision, see MYXTERM_PATCH.md), so this copy builds outside Zed's workspace; "uuid/v5" for X11.
+ [package]
+ name = "gpui_linux"
+ version = "0.1.0"
+-edition.workspace = true
+-publish.workspace = true
++edition = "2024"
++publish = false
+ license = "Apache-2.0"
+ 
+-[lints]
+-workspace = true
++[lints.rust]
++unexpected_cfgs = { level = "allow" }
+ 
+ [lib]
+ path = "src/gpui_linux.rs"
+@@ -45,6 +47,8 @@ x11 = [
+     "filedescriptor",
+     "open",
+     "scap?/x11",
++    # MyXterm: a monitor's id is made from its name on X11 too.
++    "uuid/v5",
+ ]
+ screen-capture = [
+     "gpui/screen-capture",
+@@ -53,42 +57,48 @@ screen-capture = [
+ 
+ 
+ [target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
+-accesskit.workspace = true
+-accesskit_unix = { workspace = true, optional = true }
+-anyhow.workspace = true
+-bytemuck.workspace = true
+-collections.workspace = true
+-futures.workspace = true
+-gpui.workspace = true
+-gpui_util.workspace = true
+-gpui_wgpu = { workspace = true, optional = true, features = ["font-kit"] }
+-http_client.workspace = true
+-libc.workspace = true
+-log.workspace = true
+-parking_lot.workspace = true
+-smallvec.workspace = true
+-smol.workspace = true
+-strum.workspace = true
+-url.workspace = true
+-uuid.workspace = true
++accesskit = { version = "0.24.0", features = ["enumn"] }
++accesskit_unix = { version = "0.22", optional = true }
++anyhow = "1.0.86"
++bytemuck = "1"
++collections = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
++futures = "0.3.34"
++gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", default-features = false }
++gpui_util = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
++gpui_wgpu = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", optional = true, features = ["font-kit"] }
++http_client = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377" }
++libc = "0.2"
++log = { version = "0.4", default-features = false, features = ["std"] }
++parking_lot = "0.12.1"
++smallvec = { version = "1.6", features = ["union", "const_new"] }
++smol = "2.0"
++strum = { version = "0.28", features = ["derive"] }
++url = "2.2"
++uuid = { version = "1.1", features = ["serde"] }
+ 
+ # Always used
+-oo7 = { workspace = true, features = [
++oo7 = { git = "https://github.com/zed-industries/oo7", rev = "731c1215edb6905876c6137ab300428c7b8d7c13", version = "0.6", default-features = false, features = [
+     "async-std",
+     "native_crypto",
+ ] }
+ calloop = "0.14.3"
+-notify-rust.workspace = true
+-raw-window-handle.workspace = true
++notify-rust = "4"
++raw-window-handle = "0.6"
+ 
+ # Used in both windowing options
+-ashpd = { workspace = true, optional = true }
++ashpd = { version = "0.13", default-features = false, features = [
++    "async-io",
++    "inhibit",
++    "open_uri",
++    "file_chooser",
++    "settings",
++], optional = true }
+ filedescriptor = { version = "0.8.2", optional = true }
+ open = { version = "5.2.0", optional = true }
+-xkbcommon = { workspace = true, optional = true }
++xkbcommon = { version = "0.8", default-features = false, optional = true }
+ 
+ # Screen capture
+-scap = { workspace = true, optional = true }
++scap = { git = "https://github.com/zed-industries/scap", rev = "b5c86ec58dd4b6b7732bf6ac8be03d6b1f190a82", default-features = false, package = "zed-scap", version = "0.0.8-zed", optional = true }
+ 
+ # Wayland
+ calloop-wayland-source = { version = "0.4.1", optional = true }
+@@ -130,7 +140,7 @@ xim = { git = "https://github.com/zed-industries/xim-rs.git", rev = "16f35a2c881
+ ], package = "zed-xim", version = "0.4.0-zed", optional = true }
+ 
+ [target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dev-dependencies]
+-gpui = { workspace = true, features = ["test-support"] }
++gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", default-features = false, features = ["test-support"] }
+ 
+ [package.metadata.cargo-shear]
+ ignored = ["scap"]
+diff --git a/src/linux/wayland/client.rs b/src/linux/wayland/client.rs
+index 5fd2bd7..98b6a8d 100644
+--- a/src/linux/wayland/client.rs
++++ b/src/linux/wayland/client.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project: see MYXTERM_PATCH.md.
+ use std::{
+     cell::{RefCell, RefMut},
+     hash::Hash,
+@@ -69,6 +70,7 @@ use wayland_protocols::xdg::shell::client::{
+     xdg_popup, xdg_positioner, xdg_surface, xdg_toplevel, xdg_wm_base,
+ };
+ use wayland_protocols::xdg::system_bell::v1::client::xdg_system_bell_v1;
++use wayland_protocols::xdg::xdg_output::zv1::client::{zxdg_output_manager_v1, zxdg_output_v1};
+ use wayland_protocols::{
+     wp::cursor_shape::v1::client::{wp_cursor_shape_device_v1, wp_cursor_shape_manager_v1},
+     xdg::dialog::v1::client::xdg_wm_dialog_v1::{self, XdgWmDialogV1},
+@@ -263,6 +265,7 @@ pub struct Globals {
+     pub gesture_manager: Option<zwp_pointer_gestures_v1::ZwpPointerGesturesV1>,
+     pub dialog: Option<xdg_wm_dialog_v1::XdgWmDialogV1>,
+     pub system_bell: Option<xdg_system_bell_v1::XdgSystemBellV1>,
++    pub xdg_output_manager: Option<zxdg_output_manager_v1::ZxdgOutputManagerV1>,
+     pub executor: ForegroundExecutor,
+     pub frame_ping: Ping,
+ }
+@@ -314,6 +317,7 @@ impl Globals {
+             gesture_manager: globals.bind(&qh, 1..=3, ()).ok(),
+             dialog: globals.bind(&qh, dialog_v..=dialog_v, ()).ok(),
+             system_bell: globals.bind(&qh, 1..=1, ()).ok(),
++            xdg_output_manager: globals.bind(&qh, 1..=3, ()).ok(),
+             executor,
+             qh,
+             frame_ping,
+@@ -329,6 +333,8 @@ pub struct InProgressOutput {
+     size: Option<Size<DevicePixels>>,
+     subpixel: Option<wl_output::Subpixel>,
+     refresh_interval: Option<Duration>,
++    logical_position: Option<Point<DevicePixels>>,
++    logical_size: Option<Size<DevicePixels>>,
+ }
+ 
+ impl InProgressOutput {
+@@ -341,6 +347,8 @@ impl InProgressOutput {
+                 bounds: Bounds::new(position, size),
+                 subpixel: self.subpixel,
+                 refresh_interval: self.refresh_interval,
++                logical: (self.logical_position.zip(self.logical_size))
++                    .map(|(position, size)| Bounds::new(position, size)),
+             })
+         } else {
+             None
+@@ -355,6 +363,20 @@ pub struct Output {
+     pub bounds: Bounds<DevicePixels>,
+     pub subpixel: Option<wl_output::Subpixel>,
+     pub refresh_interval: Option<Duration>,
++    /// Its place on the desktop in logical pixels (not device pixels, whatever the type says: that one can be
++    /// compared), from xdg-output. `bounds` is no such place: its size ignores a turned monitor and a fractional scale.
++    pub logical: Option<Bounds<DevicePixels>>,
++}
++
++impl Output {
++    /// What GPUI is told: the place on the desktop, one unit for all outputs. `scale` for a compositor without
++    /// xdg-output.
++    pub fn desktop_bounds(&self, scale: f32) -> Bounds<Pixels> {
++        match self.logical {
++            Some(logical) => logical.to_pixels(1.0),
++            None => self.bounds.to_pixels(scale),
++        }
++    }
+ }
+ 
+ pub(crate) struct WaylandClientState {
+@@ -385,6 +407,7 @@ pub(crate) struct WaylandClientState {
+     wl_outputs: HashMap<ObjectId, wl_output::WlOutput>,
+     // Registry global names of the outputs, for `global_remove`.
+     output_globals: HashMap<u32, ObjectId>,
++    xdg_outputs: HashMap<ObjectId, zxdg_output_v1::ZxdgOutputV1>,
+     keyboard_layout: LinuxKeyboardLayout,
+     keymap_state: Option<xkb::State>,
+     compose_state: Option<xkb::compose::State>,
+@@ -599,6 +622,22 @@ impl WaylandClientStatePtr {
+         }
+     }
+ 
++    /// The compositor has described a change of an output completely.
++    fn output_done(&self, id: &ObjectId) {
++        let client = self.get_client();
++        let mut state = client.borrow_mut();
++        let Some(complete) = (state.in_progress_outputs.get(id)).and_then(|o| o.complete()) else {
++            return;
++        };
++        state.outputs.insert(id.clone(), complete.clone());
++        let windows = state.windows.values().cloned().collect::<Vec<_>>();
++        drop(state);
++        for window in windows {
++            window.handle_output_changed(id, &complete);
++        }
++        self.report_displays_changed();
++    }
++
+     /// Returns the client, or `None` if it was dropped, for example by a switch to headless mode.
+     pub fn try_get_client(&self) -> Option<Rc<RefCell<WaylandClientState>>> {
+         self.0.upgrade()
+@@ -1050,6 +1089,14 @@ impl WaylandConnection {
+         )
+         .context("failed to bind required Wayland globals")?;
+ 
++        #[allow(clippy::mutable_key_type)]
++        let mut xdg_outputs = HashMap::default();
++        if let Some(manager) = globals.xdg_output_manager.as_ref() {
++            for (id, output) in &wl_outputs {
++                xdg_outputs.insert(id.clone(), manager.get_xdg_output(output, &qh, id.clone()));
++            }
++        }
++
+         let data_device = globals
+             .data_device_manager
+             .as_ref()
+@@ -1083,6 +1130,7 @@ impl WaylandConnection {
+             outputs: HashMap::default(),
+             in_progress_outputs,
+             output_globals,
++            xdg_outputs,
+             wl_outputs,
+             windows: HashMap::default(),
+             common,
+@@ -1273,7 +1321,7 @@ impl WaylandConnection {
+                 Rc::new(WaylandDisplay {
+                     id: id.clone(),
+                     name: output.name.clone(),
+-                    bounds: output.bounds.to_pixels(output.scale as f32),
++                    bounds: output.desktop_bounds(output.scale as f32),
+                     refresh_interval: output.refresh_interval,
+                 }) as Rc<dyn PlatformDisplay>
+             })
+@@ -1653,6 +1701,10 @@ impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for WaylandClientStat
+                         .in_progress_outputs
+                         .insert(output.id(), InProgressOutput::default());
+                     state.output_globals.insert(name, output.id());
++                    if let Some(manager) = state.globals.xdg_output_manager.clone() {
++                        let xdg_output = manager.get_xdg_output(&output, qh, output.id());
++                        state.xdg_outputs.insert(output.id(), xdg_output);
++                    }
+                     state.wl_outputs.insert(output.id(), output);
+                 }
+                 _ => {}
+@@ -1663,6 +1715,9 @@ impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for WaylandClientStat
+                 };
+                 let was_complete = state.outputs.remove(&id).is_some();
+                 state.in_progress_outputs.remove(&id);
++                if let Some(xdg_output) = state.xdg_outputs.remove(&id) {
++                    xdg_output.destroy();
++                }
+                 if let Some(output) = state.wl_outputs.remove(&id)
+                     && output.version() >= wl_output::REQ_RELEASE_SINCE
+                 {
+@@ -1680,6 +1735,7 @@ impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for WaylandClientStat
+ 
+ delegate_noop!(WaylandClientStatePtr: ignore xdg_activation_v1::XdgActivationV1);
+ delegate_noop!(WaylandClientStatePtr: ignore xdg_system_bell_v1::XdgSystemBellV1);
++delegate_noop!(WaylandClientStatePtr: ignore zxdg_output_manager_v1::ZxdgOutputManagerV1);
+ delegate_noop!(WaylandClientStatePtr: ignore wl_compositor::WlCompositor);
+ delegate_noop!(WaylandClientStatePtr: ignore wp_cursor_shape_device_v1::WpCursorShapeDeviceV1);
+ delegate_noop!(WaylandClientStatePtr: ignore wp_cursor_shape_manager_v1::WpCursorShapeManagerV1);
+@@ -1800,17 +1856,40 @@ impl Dispatch<wl_output::WlOutput, ()> for WaylandClientStatePtr {
+                 }
+             }
+             wl_output::Event::Done => {
+-                let Some(complete) = in_progress_output.complete() else {
+-                    return;
+-                };
+-                let id = output.id();
+-                state.outputs.insert(id.clone(), complete.clone());
+-                let windows = state.windows.values().cloned().collect::<Vec<_>>();
+                 drop(state);
+-                for window in windows {
+-                    window.handle_output_changed(&id, &complete);
+-                }
+-                this.report_displays_changed();
++                this.output_done(&output.id());
++            }
++            _ => {}
++        }
++    }
++}
++
++impl Dispatch<zxdg_output_v1::ZxdgOutputV1, ObjectId> for WaylandClientStatePtr {
++    fn event(
++        this: &mut Self,
++        xdg_output: &zxdg_output_v1::ZxdgOutputV1,
++        event: zxdg_output_v1::Event,
++        output_id: &ObjectId,
++        _: &Connection,
++        _: &QueueHandle<Self>,
++    ) {
++        let client = this.get_client();
++        let mut state = client.borrow_mut();
++        let Some(in_progress_output) = state.in_progress_outputs.get_mut(output_id) else {
++            return;
++        };
++        match event {
++            zxdg_output_v1::Event::LogicalPosition { x, y } => {
++                in_progress_output.logical_position = Some(point(DevicePixels(x), DevicePixels(y)));
++            }
++            zxdg_output_v1::Event::LogicalSize { width, height } => {
++                in_progress_output.logical_size =
++                    Some(size(DevicePixels(width), DevicePixels(height)));
++            }
++            // Since version 3 `wl_output.done` ends a change of this one too.
++            zxdg_output_v1::Event::Done if xdg_output.version() < 3 => {
++                drop(state);
++                this.output_done(output_id);
+             }
+             _ => {}
+         }
+diff --git a/src/linux/wayland/window.rs b/src/linux/wayland/window.rs
+index df2476d..9fee153 100644
+--- a/src/linux/wayland/window.rs
++++ b/src/linux/wayland/window.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project: see MYXTERM_PATCH.md.
+ use std::{
+     cell::{Cell, Ref, RefCell, RefMut},
+     ffi::c_void,
+@@ -114,6 +115,8 @@ pub struct WaylandWindowState {
+     viewport: Option<wp_viewport::WpViewport>,
+     outputs: HashMap<ObjectId, Output>,
+     display: Option<(ObjectId, Output)>,
++    /// The output of `WindowOptions::display_id`, for a window that opens full screen. Until it first shows.
++    wanted_output: Option<wl_output::WlOutput>,
+     globals: Globals,
+     /// Taken when the window is dropped. Its GPU objects use the Wayland connection, so they
+     /// mustn't outlive the window, which a display mode switch relies on.
+@@ -566,6 +569,7 @@ impl WaylandWindowState {
+         compositor_gpu: Option<CompositorGpuHint>,
+         options: WindowParams,
+         parent: Option<WaylandWindowStatePtr>,
++        wanted_output: Option<wl_output::WlOutput>,
+     ) -> anyhow::Result<Self> {
+         let renderer = {
+             let raw_window = RawWindow {
+@@ -618,6 +622,7 @@ impl WaylandWindowState {
+             globals,
+             outputs: HashMap::default(),
+             display: None,
++            wanted_output,
+             renderer: Some(renderer),
+             bounds: options.bounds,
+             scale: 1.0,
+@@ -856,7 +861,7 @@ impl WaylandWindow {
+             &params,
+             parent.clone(),
+             popup_grab,
+-            target_output,
++            target_output.clone(),
+         )?;
+ 
+         if let Some(fractional_scale_manager) = globals.fractional_scale_manager.as_ref() {
+@@ -882,6 +887,7 @@ impl WaylandWindow {
+                 compositor_gpu,
+                 params,
+                 parent,
++                target_output,
+             )?)),
+             callbacks: Rc::new(RefCell::new(Callbacks::default())),
+             frame_loop: Rc::new(Cell::new(FrameLoop::Unconfigured)),
+@@ -1429,6 +1435,17 @@ impl WaylandWindowStatePtr {
+         match event {
+             wl_surface::Event::Enter { output } => {
+                 let id = output.id();
++                // Mutter shows a window on an output of its own choice when the request came before it was shown, as
++                // it has to for a window that opens full screen. So it is made once more, and never again: the window
++                // is the person's to move then.
++                if let Some(wanted) = state.wanted_output.take()
++                    && wanted != output
++                    && wanted.is_alive()
++                    && state.fullscreen
++                    && let Some(toplevel) = state.surface_state.toplevel()
++                {
++                    toplevel.set_fullscreen(Some(&wanted));
++                }
+ 
+                 let Some(output) = outputs.get(&id) else {
+                     return;
+@@ -1850,7 +1867,7 @@ impl PlatformWindow for WaylandWindow {
+         Some(Rc::new(WaylandDisplay {
+             id,
+             name: display.name.clone(),
+-            bounds: display.bounds.to_pixels(state.scale),
++            bounds: display.desktop_bounds(state.scale),
+             refresh_interval: display.refresh_interval,
+         }))
+     }
+@@ -1985,7 +2002,8 @@ impl PlatformWindow for WaylandWindow {
+         let state = self.borrow();
+         if let Some(toplevel) = state.surface_state.toplevel() {
+             if !state.fullscreen {
+-                toplevel.set_fullscreen(None);
++                let wanted = state.wanted_output.as_ref().filter(|o| o.is_alive());
++                toplevel.set_fullscreen(wanted);
+             } else {
+                 toplevel.unset_fullscreen();
+             }
+diff --git a/src/linux/x11/client.rs b/src/linux/x11/client.rs
+index 1a5fc8f..f376132 100644
+--- a/src/linux/x11/client.rs
++++ b/src/linux/x11/client.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project: see MYXTERM_PATCH.md.
+ use anyhow::{Context as _, anyhow};
+ use ashpd::WindowIdentifier;
+ use calloop::{
+@@ -44,7 +45,7 @@ use super::{
+     ButtonOrScroll, ScrollDirection, X11Display, X11WindowStatePtr, XcbAtoms, XimCallbackEvent,
+     XimHandler, button_or_scroll_from_event_detail, check_reply,
+     clipboard::{self, Clipboard},
+-    get_reply, get_valuator_axis_index, handle_connection_error, modifiers_from_state,
++    display, get_reply, get_valuator_axis_index, handle_connection_error, modifiers_from_state,
+     pressed_button_from_mask, xcb_flush,
+ };
+ 
+@@ -199,6 +200,8 @@ pub struct X11ClientState {
+     pub(crate) compositor_gpu: Option<CompositorGpuHint>,
+ 
+     pub(crate) scale_factor: f32,
++    /// The monitors, as last told by the server.
++    displays: Vec<X11Display>,
+ 
+     xkb_context: xkbc::Context,
+     pub(crate) xcb_connection: Rc<XCBConnection>,
+@@ -478,6 +481,10 @@ impl X11Connection {
+         let resource_database = x11rb::resource_manager::new_from_default(&xcb_connection)
+             .context("Failed to create resource database")?;
+         let scale_factor = get_scale_factor(&xcb_connection, &resource_database, x_root_index);
++        display::watch(&xcb_connection)
++            .context("X11: changes of the monitors aren't watched")
++            .log_err();
++        let displays = display::read(&xcb_connection, scale_factor);
+         let cursor_handle = cursor::Handle::new(&xcb_connection, x_root_index, &resource_database)
+             .context("Failed to initialize cursor theme handler")?
+             .reply()
+@@ -520,6 +527,7 @@ impl X11Connection {
+                 gpu_context: Rc::new(RefCell::new(None)),
+                 compositor_gpu,
+                 scale_factor,
++                displays,
+ 
+                 xkb_context,
+                 xcb_connection,
+@@ -1039,7 +1047,12 @@ impl X11Client {
+                     self.0.borrow_mut().xdnd_state.retrieved = true;
+                 }
+             }
++            Event::RandrScreenChangeNotify(_) | Event::RandrNotify(_) => self.read_displays(),
+             Event::ConfigureNotify(event) => {
++                if self.is_root(event.window) {
++                    self.read_displays();
++                    return Some(());
++                }
+                 let bounds = Bounds {
+                     origin: Point {
+                         x: event.x.into(),
+@@ -1055,6 +1068,13 @@ impl X11Client {
+                     .set_bounds(bounds)
+                     .context("X11: Failed to set window bounds")
+                     .log_err();
++                let several = {
++                    let state = self.0.borrow();
++                    (state.displays.len() > 1).then(|| state.displays.clone())
++                };
++                if let Some(displays) = several {
++                    window.update_display(&displays);
++                }
+             }
+             Event::PropertyNotify(event) => {
+                 let window = self.get_window(event.window)?;
+@@ -1651,29 +1671,48 @@ impl X11Client {
+     }
+ 
+     pub(crate) fn displays(&self) -> Vec<Rc<dyn PlatformDisplay>> {
+-        let state = self.0.borrow();
+-        let setup = state.xcb_connection.setup();
+-        setup
+-            .roots
+-            .iter()
+-            .enumerate()
+-            .filter_map(|(root_id, _)| {
+-                Some(Rc::new(
+-                    X11Display::new(&state.xcb_connection, state.scale_factor, root_id).ok()?,
+-                ) as Rc<dyn PlatformDisplay>)
+-            })
++        (self.0.borrow().displays.iter())
++            .map(|display| Rc::new(display.clone()) as Rc<dyn PlatformDisplay>)
+             .collect()
+     }
+ 
++    fn is_root(&self, window: xproto::Window) -> bool {
++        let state = self.0.borrow();
++        let roots = &state.xcb_connection.setup().roots;
++        roots.iter().any(|screen| screen.root == window)
++    }
++
++    /// The server said that something about the monitors changed; it says so several times for one change.
++    fn read_displays(&self) {
++        let (displays, windows, common) = {
++            let mut state = self.0.borrow_mut();
++            let displays = display::read(&state.xcb_connection, state.scale_factor);
++            if displays == state.displays {
++                return;
++            }
++            state.displays = displays.clone();
++            let windows: Vec<_> = state.windows.values().map(|w| w.window.clone()).collect();
++            (displays, windows, state.common.clone())
++        };
++        // Neither the client nor `common` is borrowed here: GPUI reads the displays while handling it.
++        let callback = common.borrow_mut().callbacks.displays_changed.take();
++        if let Some(mut callback) = callback {
++            callback();
++            common
++                .borrow_mut()
++                .callbacks
++                .displays_changed
++                .get_or_insert(callback);
++        }
++        for window in windows {
++            window.update_display(&displays);
++        }
++    }
++
+     pub(crate) fn primary_display(&self) -> Option<Rc<dyn PlatformDisplay>> {
+         let state = self.0.borrow();
+-        X11Display::new(
+-            &state.xcb_connection,
+-            state.scale_factor,
+-            state.x_root_index,
+-        )
+-        .log_err()
+-        .map(|display| Rc::new(display) as Rc<dyn PlatformDisplay>)
++        display::primary(&state.displays, state.x_root_index)
++            .map(|display| Rc::new(display.clone()) as Rc<dyn PlatformDisplay>)
+     }
+ 
+     #[cfg(feature = "screen-capture")]
+@@ -1730,6 +1769,7 @@ impl X11Client {
+             x_window,
+             &atoms,
+             scale_factor,
++            &state.displays,
+             appearance,
+             parent_window,
+             supports_xinput_gestures,
+diff --git a/src/linux/x11/display.rs b/src/linux/x11/display.rs
+index 61b43c6..659ede0 100644
+--- a/src/linux/x11/display.rs
++++ b/src/linux/x11/display.rs
+@@ -1,49 +1,166 @@
+-use anyhow::Context as _;
++// Modified by the MyXterm project: see MYXTERM_PATCH.md. A display is a monitor (RandR 1.5), not the whole X screen.
+ use uuid::Uuid;
+-use x11rb::{connection::Connection as _, xcb_ffi::XCBConnection};
++use x11rb::{
++    connection::Connection as _,
++    protocol::{
++        randr::{self, ConnectionExt as _},
++        xproto::{self, ConnectionExt as _},
++    },
++    xcb_ffi::XCBConnection,
++};
+ 
+-use gpui::{Bounds, DisplayId, Pixels, PlatformDisplay, Size, px};
++use gpui::{Bounds, DisplayId, Pixels, PlatformDisplay, Point, point, px, size};
+ 
+-#[derive(Debug)]
++/// A monitor; the whole X screen where the server doesn't name its monitors.
++#[derive(Clone, Debug, PartialEq)]
+ pub(crate) struct X11Display {
+-    x_screen_index: usize,
++    id: u64,
+     bounds: Bounds<Pixels>,
+     uuid: Uuid,
++    primary: bool,
+ }
+ 
+-impl X11Display {
+-    pub(crate) fn new(
+-        xcb: &XCBConnection,
+-        scale_factor: f32,
+-        x_screen_index: usize,
+-    ) -> anyhow::Result<Self> {
+-        let screen = xcb
+-            .setup()
+-            .roots
+-            .get(x_screen_index)
+-            .with_context(|| format!("No screen found with index {x_screen_index}"))?;
+-        Ok(Self {
+-            x_screen_index,
+-            bounds: Bounds {
+-                origin: Default::default(),
+-                size: Size {
+-                    width: px(screen.width_in_pixels as f32 / scale_factor),
+-                    height: px(screen.height_in_pixels as f32 / scale_factor),
+-                },
+-            },
+-            uuid: Uuid::from_bytes([0; 16]),
+-        })
++/// What RandR says about one monitor.
++struct Monitor {
++    /// The atom of its name: the same as long as the X server runs, for as long as it is connected.
++    atom: xproto::Atom,
++    name: Vec<u8>,
++    primary: bool,
++    /// Position and size in pixels of the X screen.
++    area: (i32, i32, u32, u32),
++}
++
++/// The X screen in a display's id. Its upper half is the monitor's name, or 0 for the whole screen.
++pub(super) fn screen_of(id: DisplayId) -> usize {
++    u64::from(id) as u32 as usize
++}
++
++fn from_monitors(
++    screen_index: usize,
++    screen_size: (u32, u32),
++    scale_factor: f32,
++    monitors: Option<Vec<Monitor>>,
++) -> Vec<X11Display> {
++    let to_bounds = |(x, y, w, h): (i32, i32, u32, u32)| {
++        let scaled = |v: f32| px(v / scale_factor);
++        Bounds::new(
++            point(scaled(x as f32), scaled(y as f32)),
++            size(scaled(w as f32), scaled(h as f32)),
++        )
++    };
++    let named = monitors
++        .filter(|all| !all.is_empty() && all.iter().all(|m| m.atom != 0 && !m.name.is_empty()));
++    match named {
++        Some(all) => all
++            .into_iter()
++            .filter(|m| m.area.2 > 0 && m.area.3 > 0)
++            .map(|m| X11Display {
++                id: u64::from(m.atom) << 32 | screen_index as u64,
++                bounds: to_bounds(m.area),
++                // As on Wayland: from the connector's name, so the same after a restart.
++                uuid: Uuid::new_v5(&Uuid::NAMESPACE_DNS, &m.name),
++                primary: m.primary,
++            })
++            .collect(),
++        None => vec![X11Display {
++            id: screen_index as u64,
++            bounds: to_bounds((0, 0, screen_size.0, screen_size.1)),
++            uuid: Uuid::nil(),
++            primary: true,
++        }],
++    }
++}
++
++/// Asks to be told when monitors of any X screen change. Before the first [`read`], so that nothing is missed.
++pub(super) fn watch(xcb: &XCBConnection) -> anyhow::Result<()> {
++    // A client has to say which RandR it speaks before anything else.
++    xcb.randr_query_version(1, 5)?.reply()?;
++    for screen in &xcb.setup().roots {
++        xcb.randr_select_input(
++            screen.root,
++            randr::NotifyMask::SCREEN_CHANGE
++                | randr::NotifyMask::CRTC_CHANGE
++                | randr::NotifyMask::OUTPUT_CHANGE,
++        )?
++        .check()?;
++        // `xrandr --setmonitor` is told as a change of the root window only.
++        xcb.change_window_attributes(
++            screen.root,
++            &xproto::ChangeWindowAttributesAux::new()
++                .event_mask(xproto::EventMask::STRUCTURE_NOTIFY),
++        )?
++        .check()?;
++    }
++    Ok(())
++}
++
++fn monitors(xcb: &XCBConnection, root: xproto::Window) -> anyhow::Result<Vec<Monitor>> {
++    let reply = xcb.randr_get_monitors(root, true)?.reply()?;
++    let mut all = Vec::with_capacity(reply.monitors.len());
++    for m in reply.monitors {
++        all.push(Monitor {
++            atom: m.name,
++            name: xcb.get_atom_name(m.name)?.reply()?.name,
++            primary: m.primary,
++            area: (m.x.into(), m.y.into(), m.width.into(), m.height.into()),
++        });
++    }
++    Ok(all)
++}
++
++/// The monitors of all X screens as they are now.
++pub(super) fn read(xcb: &XCBConnection, scale_factor: f32) -> Vec<X11Display> {
++    let mut all = Vec::new();
++    for (index, screen) in xcb.setup().roots.iter().enumerate() {
++        let known = monitors(xcb, screen.root)
++            .inspect_err(|error| log::info!("X11: no list of monitors: {error:#}"))
++            .ok();
++        // The connection's own record of the size is the one from when it was made.
++        let now = (xcb.get_geometry(screen.root).ok()).and_then(|cookie| cookie.reply().ok());
++        let screen_size = now.map_or(
++            (
++                screen.width_in_pixels.into(),
++                screen.height_in_pixels.into(),
++            ),
++            |g| (g.width.into(), g.height.into()),
++        );
++        all.extend(from_monitors(index, screen_size, scale_factor, known));
+     }
++    all
++}
++
++/// The main monitor of an X screen; its first one if none is.
++pub(super) fn primary(all: &[X11Display], screen_index: usize) -> Option<&X11Display> {
++    let mut here = all.iter().filter(|d| screen_of(d.id()) == screen_index);
++    here.clone().find(|d| d.primary).or_else(|| here.next())
++}
++
++/// The monitor of an X screen under a point, else the nearest one.
++pub(super) fn at(
++    all: &[X11Display],
++    screen_index: usize,
++    at: Point<Pixels>,
++) -> Option<&X11Display> {
++    let away = |d: &X11Display| {
++        let b = d.bounds;
++        let dx = (b.left() - at.x).max(at.x - b.right()).max(px(0.));
++        let dy = (b.top() - at.y).max(at.y - b.bottom()).max(px(0.));
++        f32::from(dx).hypot(f32::from(dy))
++    };
++    let here = all.iter().filter(|d| screen_of(d.id()) == screen_index);
++    here.clone()
++        .find(|d| d.bounds.contains(&at))
++        .or_else(|| here.min_by(|a, b| away(a).total_cmp(&away(b))))
+ }
+ 
+ impl PlatformDisplay for X11Display {
+-    // An X screen spans every monitor, so it has no single refresh rate.
++    // The refresh loop runs at one rate for the whole X screen (`update_refresh_loop`).
+     fn refresh_interval(&self) -> Option<std::time::Duration> {
+         None
+     }
+ 
+     fn id(&self) -> DisplayId {
+-        DisplayId::new(self.x_screen_index as u64)
++        DisplayId::new(self.id)
+     }
+ 
+     fn uuid(&self) -> anyhow::Result<Uuid> {
+@@ -54,3 +171,75 @@ impl PlatformDisplay for X11Display {
+         self.bounds
+     }
+ }
++
++#[cfg(test)]
++mod myxterm_tests {
++    use super::*;
++
++    fn monitor(atom: u32, name: &str, x: i32, w: u32, primary: bool) -> Monitor {
++        Monitor {
++            atom,
++            name: name.as_bytes().to_vec(),
++            primary,
++            area: (x, 0, w, 1000),
++        }
++    }
++
++    fn two() -> Vec<X11Display> {
++        let all = vec![
++            monitor(70, "HDMI-1", 0, 1000, false),
++            monitor(71, "DP-1", 1000, 2000, true),
++        ];
++        from_monitors(0, (3000, 1000), 2.0, Some(all))
++    }
++
++    #[test]
++    fn a_display_is_a_monitor() {
++        let all = two();
++        let left: Vec<f32> = all.iter().map(|d| f32::from(d.bounds.left())).collect();
++        assert_eq!(left, [0.0, 500.0]);
++        assert_eq!(all[1].bounds.size, size(px(1000.), px(500.)));
++        assert_ne!(all[0].id(), all[1].id());
++        assert_ne!(all[0].uuid, all[1].uuid);
++        assert!(all.iter().all(|d| screen_of(d.id()) == 0));
++        assert_eq!(primary(&all, 0), Some(&all[1]));
++        assert_eq!(primary(&all, 1), None);
++    }
++
++    /// The ids stay when the list is read again in another order, and with another main monitor.
++    #[test]
++    fn a_monitor_keeps_its_id() {
++        let all = two();
++        let turned = vec![
++            monitor(71, "DP-1", 0, 2000, false),
++            monitor(70, "HDMI-1", 2000, 1000, true),
++        ];
++        let turned = from_monitors(0, (3000, 1000), 2.0, Some(turned));
++        assert_eq!((all[0].id(), all[0].uuid), (turned[1].id(), turned[1].uuid));
++        assert_eq!((all[1].id(), all[1].uuid), (turned[0].id(), turned[0].uuid));
++    }
++
++    #[test]
++    fn a_point_beside_the_monitors_counts_for_the_nearest() {
++        let all = two();
++        let on = |x: f32, y: f32| at(&all, 0, point(px(x), px(y))).map(|d| d.id());
++        assert_eq!(on(10., 10.), Some(all[0].id()));
++        assert_eq!(on(500., 10.), Some(all[1].id()));
++        assert_eq!(on(-50., 10.), Some(all[0].id()));
++        assert_eq!(on(1600., 900.), Some(all[1].id()));
++        assert_eq!(at(&all, 3, point(px(0.), px(0.))), None);
++    }
++
++    /// Without RandR 1.5 it is one display with the screen's number as its id, as before.
++    #[test]
++    fn a_server_without_monitors_has_one_display() {
++        let nameless = vec![monitor(0, "", 0, 1000, true)];
++        for unknown in [None, Some(Vec::new()), Some(nameless)] {
++            let all = from_monitors(1, (3000, 1000), 1.0, unknown);
++            assert_eq!(all.len(), 1);
++            assert_eq!(all[0].id(), DisplayId::new(1));
++            assert!(all[0].uuid.is_nil());
++            assert_eq!(all[0].bounds.size.width, px(3000.));
++        }
++    }
++}
+diff --git a/src/linux/x11/window.rs b/src/linux/x11/window.rs
+index fc280b8..d39107b 100644
+--- a/src/linux/x11/window.rs
++++ b/src/linux/x11/window.rs
+@@ -1,3 +1,4 @@
++// Modified by the MyXterm project: see MYXTERM_PATCH.md.
+ use anyhow::{Context as _, anyhow};
+ use x11rb::connection::RequestConnection;
+ 
+@@ -19,7 +20,7 @@ use x11rb::{
+     connection::Connection,
+     cookie::{Cookie, VoidCookie},
+     errors::ConnectionError,
+-    properties::{WmHints, WmSizeHints},
++    properties::{WmHints, WmSizeHints, WmSizeHintsSpecification},
+     protocol::{
+         sync,
+         xinput::{self, ConnectionExt as _},
+@@ -33,7 +34,7 @@ use std::{
+     cell::RefCell, ffi::c_void, fmt::Display, num::NonZeroU32, ptr::NonNull, rc::Rc, sync::Arc,
+ };
+ 
+-use super::{X11Display, XINPUT_ALL_DEVICE_GROUPS, XINPUT_ALL_DEVICES};
++use super::{X11Display, XINPUT_ALL_DEVICE_GROUPS, XINPUT_ALL_DEVICES, display};
+ 
+ x11rb::atom_manager! {
+     pub XcbAtoms: AtomsCookie {
+@@ -250,6 +251,7 @@ pub struct Callbacks {
+     hovered_status_change: Option<Box<dyn FnMut(bool)>>,
+     resize: Option<Box<dyn FnMut(Size<Pixels>, f32)>>,
+     moved: Option<Box<dyn FnMut()>>,
++    display_changed: Option<Box<dyn FnMut()>>,
+     should_close: Option<Box<dyn FnMut() -> bool>>,
+     close: Option<Box<dyn FnOnce()>>,
+     appearance_changed: Option<Box<dyn FnMut()>>,
+@@ -286,6 +288,8 @@ pub struct X11WindowState {
+     hovered: bool,
+     force_render_after_recovery: bool,
+     fullscreen: bool,
++    /// [`PlatformWindow::map_window`] was called.
++    mapped: bool,
+     client_side_decorations_supported: bool,
+     decorations: WindowDecorations,
+     edge_constraints: Option<EdgeConstraints>,
+@@ -362,7 +366,7 @@ impl rwh::HasDisplayHandle for X11Window {
+         };
+         let screen_id = {
+             let state = self.0.state.borrow();
+-            u64::from(state.display.id()) as i32
++            state.x_screen_index as i32
+         };
+         let handle = rwh::XcbDisplayHandle::new(Some(non_zero), screen_id);
+         Ok(unsafe { rwh::DisplayHandle::borrow_raw(handle.into()) })
+@@ -474,6 +478,7 @@ impl X11WindowState {
+         x_window: xproto::Window,
+         atoms: &XcbAtoms,
+         scale_factor: f32,
++        displays: &[X11Display],
+         appearance: WindowAppearance,
+         parent_window: Option<X11WindowStatePtr>,
+         supports_xinput_gestures: bool,
+@@ -487,7 +492,7 @@ impl X11WindowState {
+ 
+         let x_screen_index = params
+             .display_id
+-            .map_or(x_main_screen_index, |did| u64::from(did) as usize);
++            .map_or(x_main_screen_index, display::screen_of);
+ 
+         let visual_set = find_visuals(xcb, x_screen_index);
+ 
+@@ -828,7 +833,9 @@ impl X11WindowState {
+                 )?;
+             }
+ 
+-            let display = Rc::new(X11Display::new(xcb, scale_factor, x_screen_index)?);
++            let display = display::at(displays, x_screen_index, params.bounds.center())
++                .with_context(|| format!("no monitor on X screen {x_screen_index}"))?;
++            let display = Rc::new(display.clone());
+ 
+             Ok(Self {
+                 parent,
+@@ -850,6 +857,7 @@ impl X11WindowState {
+                 hovered: false,
+                 force_render_after_recovery: false,
+                 fullscreen: false,
++                mapped: false,
+                 maximized_vertical: false,
+                 maximized_horizontal: false,
+                 hidden: false,
+@@ -936,6 +944,7 @@ impl X11Window {
+         x_window: xproto::Window,
+         atoms: &XcbAtoms,
+         scale_factor: f32,
++        displays: &[X11Display],
+         appearance: WindowAppearance,
+         parent_window: Option<X11WindowStatePtr>,
+         supports_xinput_gestures: bool,
+@@ -955,6 +964,7 @@ impl X11Window {
+                 x_window,
+                 atoms,
+                 scale_factor,
++                displays,
+                 appearance,
+                 parent_window,
+                 supports_xinput_gestures,
+@@ -1354,6 +1364,96 @@ impl X11WindowStatePtr {
+         Ok(())
+     }
+ 
++    /// Finds the monitor under the middle of the window among `displays`, and reports it when it is another one.
++    pub(super) fn update_display(&self, displays: &[X11Display]) {
++        let (root, screen_index, scale_factor, size, before) = {
++            let state = self.state.borrow();
++            let state = &*state;
++            (
++                state.x_root_window,
++                state.x_screen_index,
++                state.scale_factor,
++                state.bounds.size,
++                state.display.id(),
++            )
++        };
++        let middle = |v: Pixels| (f32::from(v) * scale_factor / 2.0) as i16;
++        let place = get_reply(
++            || "X11 TranslateCoordinates failed.",
++            self.xcb.translate_coordinates(
++                self.x_window,
++                root,
++                middle(size.width),
++                middle(size.height),
++            ),
++        );
++        let Some(place) = place.log_err() else {
++            return;
++        };
++        let middle = Point::new(
++            px(f32::from(place.dst_x) / scale_factor),
++            px(f32::from(place.dst_y) / scale_factor),
++        );
++        let Some(display) = display::at(displays, screen_index, middle) else {
++            return;
++        };
++        self.state.borrow_mut().display = Rc::new(display.clone());
++        if display.id() != before {
++            let callback = self.callbacks.borrow_mut().display_changed.take();
++            if let Some(mut callback) = callback {
++                callback();
++                self.callbacks.borrow_mut().display_changed = Some(callback);
++            }
++        }
++    }
++
++    /// A window that isn't shown yet asks for full screen by its properties: window managers ignore messages about
++    /// windows they don't know (EWMH, _NET_WM_STATE). They take the monitor the window stands on, so its position must
++    /// count: without a hint they put it where they like.
++    fn set_fullscreen_before_map(&self) -> anyhow::Result<()> {
++        let mut state = self.state.borrow_mut();
++        let state = &mut *state;
++        if state.fullscreen {
++            return Ok(());
++        }
++        check_reply(
++            || "X11 ChangeProperty32 for the full-screen state failed.",
++            self.xcb.change_property32(
++                xproto::PropMode::APPEND,
++                self.x_window,
++                state.atoms._NET_WM_STATE,
++                xproto::AtomEnum::ATOM,
++                &[state.atoms._NET_WM_STATE_FULLSCREEN],
++            ),
++        )?;
++        let place = state.display.bounds().to_device_pixels(state.scale_factor);
++        let own = state.bounds.to_device_pixels(state.scale_factor);
++        // Opened for the whole monitor: exactly there, also without a window manager.
++        let origin = if own.size == place.size {
++            place.origin
++        } else {
++            own.origin
++        };
++        let (x, y) = (origin.x.0, origin.y.0);
++        check_reply(
++            || "X11 ConfigureWindow before full screen failed.",
++            self.xcb
++                .configure_window(self.x_window, &xproto::ConfigureWindowAux::new().x(x).y(y)),
++        )?;
++        let mut hints = WmSizeHints::get_normal_hints(&*self.xcb, self.x_window)?
++            .reply()
++            .context("X11 reading WM_NORMAL_HINTS failed.")?
++            .unwrap_or_default();
++        hints.position = Some((WmSizeHintsSpecification::UserSpecified, x, y));
++        check_reply(
++            || "X11 change of WM_NORMAL_HINTS failed.",
++            hints.set_normal_hints(&*self.xcb, self.x_window),
++        )?;
++        state.fullscreen = true;
++        xcb_flush(&self.xcb);
++        Ok(())
++    }
++
+     fn notify_resize(&self) {
+         let (content_size, scale_factor) = {
+             let state = self.state.borrow();
+@@ -1650,6 +1750,7 @@ impl PlatformWindow for X11Window {
+             || "X11 MapWindow failed.",
+             self.0.xcb.map_window(self.0.x_window),
+         )?;
++        self.0.state.borrow_mut().mapped = true;
+         Ok(())
+     }
+ 
+@@ -1714,6 +1815,13 @@ impl PlatformWindow for X11Window {
+     }
+ 
+     fn toggle_fullscreen(&self) {
++        if !self.0.state.borrow().mapped {
++            self.0
++                .set_fullscreen_before_map()
++                .context("X11: full screen before the window is shown")
++                .log_err();
++            return;
++        }
+         let state = self.0.state.borrow();
+         self.set_wm_hints(
+             || "X11 SendEvent to fullscreen a window failed.",
+@@ -1756,9 +1864,9 @@ impl PlatformWindow for X11Window {
+         self.0.callbacks.borrow_mut().moved = Some(callback);
+     }
+ 
+-    // A GPUI display on X11 is an X screen, which spans every monitor, and a
+-    // window never changes screen.
+-    fn on_display_changed(&self, _callback: Box<dyn FnMut()>) {}
++    fn on_display_changed(&self, callback: Box<dyn FnMut()>) {
++        self.0.callbacks.borrow_mut().display_changed = Some(callback);
++    }
+ 
+     fn on_should_close(&self, callback: Box<dyn FnMut() -> bool>) {
+         self.0.callbacks.borrow_mut().should_close = Some(callback);

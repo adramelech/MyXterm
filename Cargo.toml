@@ -49,3 +49,6 @@ russh = { path = "third_party/russh" }
 # Keep that revision equal to the gpui revision in apps/desktop/Cargo.toml (the check enforces it).
 [patch."https://github.com/zed-industries/zed"]
 gpui_windows = { path = "third_party/gpui_windows" }
+# GPUI's Linux backend, the same arrangement (PROTO-105: monitors on X11 and Wayland, a full-screen window on a chosen
+# one): third_party/gpui_linux + scripts/vendor/gpui_linux.env and .sh.
+gpui_linux = { path = "third_party/gpui_linux" }

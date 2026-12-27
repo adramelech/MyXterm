@@ -74,6 +74,13 @@ jobs:
         env:
           MYXTERM_NEEDS_SSHD: "1" # XFER-106: the folder copies over a real sshd are never skipped here
         run: cargo nextest run --workspace --locked --no-fail-fast
+      - name: Vendored gpui_linux tests
+        # third_party/gpui_linux is a path dependency outside the workspace, so nextest above skips it. Only the
+        # MyXterm patch's tests (PROTO-105); upstream's own tests are Zed's to run.
+        run: |
+          cargo test -p gpui_linux --lib --locked -- myxterm_ 2>&1 | tee gpui-linux-tests.txt
+          # A filter that matches nothing would pass silently: the patch has 4 tests.
+          grep -q "test result: ok. 4 passed" gpui-linux-tests.txt
       - name: SSH flow-control release gate at full volume (F-COR-1, 128 MiB, 5 s pause)
         env:
           MXT_FLOW_TEST_BYTES: "134217728"

@@ -75,6 +75,15 @@ jobs:
       - name: The vendored copy is upstream plus myxterm.patch, at the app's gpui revision
         run: scripts/vendor/gpui_windows.sh check
 
+  # third_party/gpui_linux: the same for GPUI's Linux backend (PROTO-105). Its tests run in ci.yml.
+  vendored-gpui-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The vendored copy is upstream plus myxterm.patch, at the app's gpui revision
+        run: scripts/vendor/gpui_linux.sh check
+
   secrets:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
