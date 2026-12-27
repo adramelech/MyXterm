@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>本机没有 kubectl 时打开 Kubernetes Pod 的 Shell | MyXterm</title>
+  <meta name="description" content="经由已有 kubectl 的主机，通过 SSH 打开 Kubernetes Pod 的 Shell 或日志：命令、常见陷阱，以及一键完成同样的事。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/articles/kubernetes-pod-shell-without-kubectl">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/kubernetes-pod-shell-without-kubectl">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="本机没有 kubectl 时打开 Kubernetes Pod 的 Shell | MyXterm">
+  <meta property="og:description" content="经由已有 kubectl 的主机，通过 SSH 打开 Kubernetes Pod 的 Shell 或日志：命令、常见陷阱，以及一键完成同样的事。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/articles/kubernetes-pod-shell-without-kubectl">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="本机没有 kubectl 时打开 Kubernetes Pod 的 Shell | MyXterm">
+  <meta name="twitter:description" content="经由已有 kubectl 的主机，通过 SSH 打开 Kubernetes Pod 的 Shell 或日志：命令、常见陷阱，以及一键完成同样的事。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "通过 SSH 打开 Kubernetes Pod 的 Shell", "item": "https://myxterm.org/zh-cn/articles/kubernetes-pod-shell-without-kubectl"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "电脑上没有 kubectl 时，如何打开 Kubernetes Pod 的 Shell", "description": "经由已有 kubectl 的主机，通过 SSH 打开 Kubernetes Pod 的 Shell 或日志：命令、常见陷阱，以及一键完成同样的事。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/kubernetes-pod-shell-without-kubectl", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "我的电脑上需要 kubectl 吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要，只要你能通过 SSH 访问的某台主机上有它。命令在那里运行，你的电脑上只有终端。使用 MyXterm 时，你也可以使用自己电脑上的 kubectl。"}}, {"@type": "Question", "name": "这和 SSH 到 Pod 里是一回事吗？", "acceptedAnswer": {"@type": "Answer", "text": "不是。Pod 里通常没有 SSH 服务器。kubectl exec 通过集群的 API 在容器中启动一个进程，SSH 只是把你带到运行 kubectl 的主机。"}}, {"@type": "Question", "name": "没有 kubectl 也能看 Pod 的日志吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，方法一样：kubectl logs 在主机上运行，输出通过 SSH 传回来。在 MyXterm 中，点击 Pod 列表里的“查看日志”。"}}, {"@type": "Question", "name": "它能用于云端的托管集群吗？", "acceptedAnswer": {"@type": "Answer", "text": "只要主机上的 kubectl 能用，这些命令就能用。MyXterm 本身只在 k3s 上试过，所以请告诉我们它在你的集群上表现如何。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/kubernetes-pod-shell-without-kubectl" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/kubernetes-pod-shell-without-kubectl" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/kubernetes-pod-shell-without-kubectl" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/kubernetes-pod-shell-without-kubectl" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/kubernetes-pod-shell-without-kubectl" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/kubernetes-pod-shell-without-kubectl" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/kubernetes-pod-shell-without-kubectl" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/kubernetes-pod-shell-without-kubectl" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/kubernetes-pod-shell-without-kubectl" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 通过 SSH 打开 Kubernetes Pod 的 Shell</p>
+      <article class="doc guide">
+      <h1>电脑上没有 kubectl 时，如何打开 Kubernetes Pod 的 Shell</h1>
+      <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-27">2026-12-27</time> · <a href="/zh-cn/articles/">全部文章</a></p>
+      <div class="tldr">
+        <p><strong>简短回答。</strong>通过 SSH 在一台已经能访问集群的主机上运行 <code>kubectl exec</code>。这样你的电脑就不需要 kubectl、kubeconfig，也不需要能直接访问集群。在终端里这是一条命令；在 MyXterm 1.0.0 里则是一个 Pod 列表，一个按钮打开 Shell，另一个打开日志。</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-kubernetes-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-kubernetes-dark.webp"><img src="/assets/shots1120/v1-kubernetes-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 中一个 Kubernetes 集群的 Pod：状态、重启次数、节点和已运行时间，以及打开 Shell 和日志的按钮。"></picture></a><figcaption>一个集群的 Pod。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#why">为什么要经由主机</a></li><li><a href="#command">用一条 SSH 命令</a></li><li><a href="#myxterm">用 MyXterm</a></li><li><a href="#wrong">正确的集群</a></li><li><a href="#trouble">出问题时</a></li><li><a href="#limits">限制</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+
+      <h2 id="why">为什么要经由主机</h2>
+      <p>kubeconfig 文件里有集群的地址和登录方式 <a class="src" href="#s-ctx">[1]</a>。每台笔记本上都放一份，就多了一个可能泄露的地方。许多团队把它放在跳板机或控制节点上，而且集群的 API 往往只能从那里访问。</p>
+
+      <h2 id="command">用一条 SSH 命令</h2>
+      <p>先看看主机知道哪些集群、有哪些 Pod 在运行，然后打开 Shell <a class="src" href="#s-exec">[2]</a>。<code>-t</code> 选项会给你一个真正的终端：</p>
+      <pre data-i18n="skip"><code>ssh admin@jump.example.com kubectl config get-contexts
+ssh admin@jump.example.com kubectl --context lab -n shop get pods
+
+# a shell in one container of the pod
+ssh -t admin@jump.example.com kubectl --context lab -n shop exec -it web-7d4b9 -c app -- sh
+
+# the last 500 lines of its log, and what comes next
+ssh -t admin@jump.example.com kubectl --context lab -n shop logs web-7d4b9 -c app --tail=500 -f</code></pre>
+      <p>请始终写上 <code>--context</code>。不写的话，kubectl 会使用当前上下文 <a class="src" href="#s-ctx">[1]</a>，而使用同一账号的同事可能一分钟前刚改过它。</p>
+
+      <h2 id="myxterm">用 MyXterm，分步说明</h2>
+      <p data-i18n="fact">MyXterm 是免费的开源（Apache-2.0）SSH 客户端和连接管理器，适用于 macOS、Windows 和 Linux。Pod 列表是 1.0.0 版本的一部分 <a class="src" href="#s-mx">[5]</a>。</p>
+      <ol data-i18n="fact">
+      <li>打开到装有 kubectl 的主机的 SSH 标签页。</li>
+      <li>在搜索框中输入“Kubernetes”，选择 <strong>Kubernetes Pod…</strong>。MyXterm 会通过该标签页的连接查询这台主机上的 kubectl。如果你自己的电脑上有 kubectl，可以用按钮切换过去。</li>
+      <li>选择集群。MyXterm 会标出当前集群，但从不自行使用它。</li>
+      <li>输入文字来查找 Pod。每个容器占一行，显示状态、节点和已运行时间。</li>
+      <li><strong>打开 Shell</strong> 会在新标签页中启动 bash；没有 bash 时启动 sh。<strong>查看日志</strong>会打开最后 500 行并持续跟踪日志。</li>
+      <li><strong>重启…</strong>会删除一个由控制器（例如 Deployment）重新创建的 Pod。<strong>删除…</strong>用于其余的 Pod。两者都会先询问。</li>
+      </ol>
+      <p data-i18n="fact">MyXterm 不读取集群的密码，也不更改 kubectl 的设置。</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-kubernetes-shell-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-kubernetes-shell-dark.webp"><img src="/assets/shots1120/v1-kubernetes-shell-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 单独标签页中的 Kubernetes Pod Shell，终端上方带有 K8S 标记。"></picture></a><figcaption>单独标签页中的 Pod Shell。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+
+      <h2 id="wrong">清楚自己在哪个集群</h2>
+      <ul data-i18n="fact">
+      <li>终端上方的横条会写明集群、命名空间、Pod 和容器，并带有 K8S 标记。</li>
+      <li>名称中含有 <code>prod</code> 或 <code>production</code> 的集群会被标记为 PROD。你也可以标记其他任何集群。在那里删除 Pod 之前，需要输入它的名称。</li>
+      <li>如果某个 Pod 已被同名的新 Pod 取代，MyXterm 会说明这一点，不会打开或删除它。</li>
+      </ul>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-kubernetes-clusters-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-kubernetes-clusters-dark.webp"><img src="/assets/shots1120/v1-kubernetes-clusters-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="在 MyXterm 中选择集群；其中一个标记为 PROD。"></picture></a><figcaption>集群由你选择。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+
+      <h2 id="trouble">出问题时</h2>
+      <ul>
+      <li><strong>没有查询主机。</strong>该列表需要使用 MyXterm 自带 SSH 引擎的标签页。macOS 和 Linux 默认使用系统的 OpenSSH：可在“编辑会话”的“高级 SSH”中更改。</li>
+      <li><strong>没有 Shell。</strong>小型镜像往往没有 Shell。<code>kubectl debug</code> 可以给运行中的 Pod 添加一个带工具的容器 <a class="src" href="#s-debug">[3]</a>。</li>
+      <li><strong>日志是空的，或者只有崩溃之后的内容。</strong><code>kubectl logs --previous</code> 会显示容器重启之前的日志 <a class="src" href="#s-logs">[4]</a>。</li>
+      <li><strong>集群要求在浏览器中登录。</strong>先在终端里运行一次 kubectl 命令并在那里登录，然后刷新列表。</li>
+      <li><strong>看不到你自己的集群。</strong>从 Dock 或菜单启动的程序看不到 Shell 配置文件中的 <code>KUBECONFIG</code>。请把集群写入 <code>~/.kube/config</code>。</li>
+      </ul>
+
+      <h2 id="limits">限制</h2>
+      <ul data-i18n="fact">
+      <li>MyXterm 中没有的功能：端口转发、复制 Pod 中的文件、init 容器和调试容器、指标，以及 Pod 以外的对象。</li>
+      <li>在 Linux 上的 k3s 1.37 上试过。云端集群及其登录程序没有测试。</li>
+      <li>如果你整天管理集群，专为 Kubernetes 制作的程序能显示更多内容。MyXterm 适合在主机上工作、偶尔需要用到 Pod 的人。</li>
+      </ul>
+      <p>相关内容：<a href="/zh-cn/articles/ssh-jump-host-proxyjump">SSH 跳板机说明</a>、<a href="/zh-cn/articles/wrong-production-server-ssh">如何避免在错误的服务器上运行命令</a>和<a href="/zh-cn/articles/monitor-linux-server-over-ssh">通过 SSH 查看 Linux 服务器的负载</a>。</p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">功能与状态</a></p>
+
+      <h2 id="faq">常见问题</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-kpsw-1">
+        <h3 id="faq-kpsw-1">我的电脑上需要 kubectl 吗？</h3>
+        <p>不需要，只要你能通过 SSH 访问的某台主机上有它。命令在那里运行，你的电脑上只有终端。使用 MyXterm 时，你也可以使用自己电脑上的 kubectl。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-kpsw-2">
+        <h3 id="faq-kpsw-2">这和 SSH 到 Pod 里是一回事吗？</h3>
+        <p>不是。Pod 里通常没有 SSH 服务器。kubectl exec 通过集群的 API 在容器中启动一个进程，SSH 只是把你带到运行 kubectl 的主机。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-kpsw-3">
+        <h3 id="faq-kpsw-3">没有 kubectl 也能看 Pod 的日志吗？</h3>
+        <p>能，方法一样：kubectl logs 在主机上运行，输出通过 SSH 传回来。在 MyXterm 中，点击 Pod 列表里的“查看日志”。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-kpsw-4">
+        <h3 id="faq-kpsw-4">它能用于云端的托管集群吗？</h3>
+        <p>只要主机上的 kubectl 能用，这些命令就能用。MyXterm 本身只在 k3s 上试过，所以请告诉我们它在你的集群上表现如何。</p>
+      </section>
+
+      <h2 id="sources">来源</h2>
+      <p data-i18n="fact" class="small muted">全部读取于2026年12月26日。示例中的主机和地址是文档专用地址和 <code>example.com</code>。MyXterm 的事实取自其 1.0.0 版的变更日志、用户指南和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ctx">Kubernetes 文档，访问多个集群：<a href="https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/">kubernetes.io, configure-access-multiple-clusters</a></li>
+        <li id="s-exec">Kubernetes 文档，运行中容器的 Shell：<a href="https://kubernetes.io/docs/tasks/debug/debug-application/get-shell-running-container/">kubernetes.io, get-shell-running-container</a></li>
+        <li id="s-debug">Kubernetes 文档，调试运行中的 Pod：<a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/">kubernetes.io, debug-running-pod</a></li>
+        <li id="s-logs">Kubernetes 参考，kubectl logs：<a href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/">kubernetes.io, kubectl_logs</a></li>
+        <li id="s-mx">MyXterm 用户指南，Kubernetes Pod：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/KUBERNETES.md">docs/user/KUBERNETES.md</a></li>
+      </ol>
+      <p class="updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/articles/">文章</a></li>
+            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/articles/kubernetes-pod-shell-without-kubectl" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/kubernetes-pod-shell-without-kubectl" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/kubernetes-pod-shell-without-kubectl" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/kubernetes-pod-shell-without-kubectl" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/kubernetes-pod-shell-without-kubectl" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/kubernetes-pod-shell-without-kubectl" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/kubernetes-pod-shell-without-kubectl" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/kubernetes-pod-shell-without-kubectl" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/kubernetes-pod-shell-without-kubectl" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/kubernetes-pod-shell-without-kubectl" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

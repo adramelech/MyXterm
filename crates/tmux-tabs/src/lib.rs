@@ -218,8 +218,7 @@ struct Inner {
     /// Typing goes to tmux ([`Client::accept`]).
     accepted: AtomicBool,
     notify: Box<dyn Fn() + Send + Sync>,
-    /// The pane the connection's own terminal showed before, on that server.
-    before: Option<((u32, u64), u32)>,
+    before: Option<Before>,
     /// What answers that quote a pane's text must end in ([`command::capture`]).
     proof: String,
     /// Cells on the screens of all panes.
@@ -234,6 +233,17 @@ fn secret() -> String {
     let mut b = [0u8; 8];
     getrandom::fill(&mut b).expect("the system's random numbers");
     format!("{:016x}", u64::from_le_bytes(b))
+}
+
+/// What a connection's own terminal showed before a reconnect.
+#[derive(Clone, Copy, Debug)]
+pub struct Before {
+    /// `Model::server`: only that one still has the pane.
+    pub server: (u32, u64),
+    pub pane: u32,
+    /// The index of its window and its place there, for a session made anew.
+    pub window: u32,
+    pub place: usize,
 }
 
 /// A connection to a tmux in control mode. Clones are the same one; the last one gone detaches.
@@ -258,12 +268,8 @@ impl Client {
         Client::again(None, notify)
     }
 
-    /// [`Client::new`] after a lost connection: its terminal gets the same pane once more if this is still the server
-    /// (`Model::server`) that has it.
-    pub fn again(
-        before: Option<((u32, u64), u32)>,
-        notify: impl Fn() + Send + Sync + 'static,
-    ) -> Client {
+    /// [`Client::new`] after a lost connection: its terminal gets the same pane once more, or the one in its place.
+    pub fn again(before: Option<Before>, notify: impl Fn() + Send + Sync + 'static) -> Client {
         Client(Arc::new(Guard(Arc::new(Inner {
             out: Mutex::default(),
             seen: AtomicU64::new(0),
@@ -446,6 +452,11 @@ impl Client {
     /// connection's own terminal has a pane before anybody could look: what is typed until now is dropped.
     pub fn accept(&self) {
         self.inner().accepted.store(true, Ordering::Release);
+    }
+
+    /// Whether [`Client::accept`] was called.
+    pub fn accepted(&self) -> bool {
+        self.inner().accepted.load(Ordering::Acquire)
     }
 
     /// Leaves tmux, and says why in every pane.
@@ -1291,9 +1302,13 @@ impl Reading {
         }
         let first = first.or_else(|| list.first().map(|w| w.pane));
         let server = lock(&self.inner.model).server;
-        let again = (self.inner.before)
-            .filter(|(s, id)| *s == server && list.iter().any(|w| w.all.has(*id)))
-            .map(|b| b.1);
+        let again = self.inner.before.and_then(|b| {
+            if b.server == server && list.iter().any(|w| w.all.has(b.pane)) {
+                return Some(b.pane);
+            }
+            let w = list.iter().find(|w| w.index == b.window)?;
+            Some(w.all.panes().get(b.place).map_or(w.pane, |p| p.0))
+        });
         let first = again.or(first);
         self.inner.change(|m| m.windows = list);
         self.settle();

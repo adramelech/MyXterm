@@ -1390,8 +1390,100 @@ fn saved_password_of(e: &Entry) -> Option<crate::terminal_view::SavedPassword> {
             id: row.id.clone(),
             label: row.label.clone(),
             host,
+            still: crate::place::still(e, &row.id),
         },
     )
+}
+
+/// Why a remembered password wasn't put under its session.
+#[derive(Debug)]
+pub(crate) enum NotAssigned {
+    /// The session was changed after the password was asked for, and leads to another machine now.
+    Moved,
+    Failed(String),
+}
+
+/// Points saved session `session` at credential `credential`: one update of the sessions file (an id, no secret).
+/// Only while the session leads where it led when the password was asked for (`made_for`, [`crate::place::of`]):
+/// otherwise the password of one machine would be sent to another at the next sign-in (GHSA-46cm-f6wh-mw2h).
+pub(crate) fn assign_credential(
+    store: &mut Store,
+    session: &str,
+    made_for: &str,
+    credential: &str,
+) -> Result<(), NotAssigned> {
+    let mut e = store
+        .get(session)
+        .cloned()
+        .ok_or_else(|| NotAssigned::Failed(tr!("the session no longer exists").to_owned()))?;
+    if crate::place::of(&e) != made_for {
+        return Err(NotAssigned::Moved);
+    }
+    e.credential = Some(credential.to_string());
+    // The account has a password now: "This account has no password" would come back ticked later (issue #471).
+    e.desktop.blank_password = false;
+    store
+        .update(e)
+        .map(|_| ())
+        .map_err(|e| NotAssigned::Failed(e.to_string()))
+}
+
+/// Whether saved session `e` was edited to point elsewhere since `target` was made from it: another host, user, port or
+/// jump host, or another proxy (the same address on another route is another machine). A session that no longer makes a
+/// target counts as moved, and so does one of another kind: its login is an RDP or a Telnet login now.
+fn moved_from(e: &Entry, target: &SshTarget) -> bool {
+    use crate::place::Via;
+    if e.kind != Kind::Ssh {
+        return true;
+    }
+    let Ok(mut now) = target_of(e) else {
+        return true;
+    };
+    crate::who::keep_name(e, target, &mut now);
+    // A pane in a container of its host is on the same way (PROTO-104).
+    now.stay_in(target);
+    Via::of(&now.options) != Via::of(&target.options)
+        || !crate::reconnect::same_destination(&Identity::Ssh(now), &Identity::Ssh(target.clone()))
+}
+
+/// Whether pane `p` is still what saved session `id` opens. A session edited to lead elsewhere isn't open in its old tab:
+/// that one is another machine (GHSA-46cm-f6wh-mw2h).
+fn shows_session(p: &Pane, id: &str, entry: Option<&Entry>, cx: &App) -> bool {
+    p.is_session(id, cx)
+        && match (p.view.read(cx).identity(), entry) {
+            // A session without a user name takes its login's (`target_of`), else this computer's.
+            (Identity::Ssh(t), Some(e)) if e.user.is_none() && !login_names_user(e) => {
+                let named = Entry {
+                    user: t.user.clone(),
+                    ..e.clone()
+                };
+                !moved_from(&named, t)
+            }
+            (Identity::Ssh(t), Some(e)) => !moved_from(e, t),
+            (at @ (Identity::Telnet { .. } | Identity::Serial { .. }), Some(e)) => {
+                crate::terminal_view::is_device_of(at, e)
+            }
+            _ => true,
+        }
+}
+
+fn add_moved_note(view: &Entity<TerminalView>, cx: &mut App) {
+    view.update(cx, |v, cx| {
+        v.add_note(
+            myxterm_sshterm::NoteLevel::Info,
+            tr!("This session was changed after this tab was opened: it now connects somewhere else, or another way. So its saved sign-in and port forwards aren't used in this tab. Open it from Hosts to use them.")
+                .to_owned(),
+            cx,
+        )
+    });
+}
+
+/// Whether the saved login of `e` is known to name a user.
+fn login_names_user(e: &Entry) -> bool {
+    !e.ssh.ask_sign_in
+        && (e.credential.as_ref())
+            .and_then(|id| crate::vault_io::cached(id))
+            .is_some_and(|c| c.username.is_some())
 }
 
 fn target_of(e: &Entry) -> Result<SshTarget, String> {
@@ -1510,6 +1602,9 @@ impl Workspace {
             }
             (store, banner)
         };
+        if let Some(s) = &store {
+            crate::place::follow(s.now());
+        }
         // Custom environment labels (discussion #86), before anything is drawn or gated.
         let banner = match (load_env_labels(), banner) {
             (Some(l), Some(b)) => Some(format!("{l} {b}")),
@@ -1834,6 +1929,8 @@ impl Workspace {
                 ws.disarm(cx);
             }
         });
+        ws._subs.push(sub);
+        let sub = cx.on_focus_lost(window, Workspace::keep_on_page);
         ws._subs.push(sub);
         let sub = cx.observe_window_activation(window, |ws, window, cx| {
             let active = window.is_window_active();
@@ -2199,10 +2296,11 @@ impl Workspace {
     /// The tab and pane where session `id` is open: a live pane first, else the first one (dropped or exited).
     fn open_pane_of(&self, id: &str, cx: &App) -> Option<(usize, usize)> {
         let mut first = None;
+        let entry = self.entry_by_id(id);
         for (ti, t) in self.tabs.iter().enumerate() {
             let Tab::Terminal(tt) = t else { continue };
             for (pi, p) in tt.panes.iter().enumerate() {
-                if p.session.as_deref() != Some(id) {
+                if !shows_session(p, id, entry, cx) {
                     continue;
                 }
                 let v = p.view.read(cx);
@@ -2553,19 +2651,33 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> std::io::Result<Pane> {
-        // Issue #335: only the tab that owns the session's forwards runs them (decided from the saved session, never
-        // from the target this pane was copied from).
-        let forwards = {
-            let entry = session
-                .as_deref()
-                .and_then(|id| self.entry_by_id(id))
-                .cloned();
-            self.forward_plan(session.as_deref(), entry.as_ref(), None, cx)
-        };
+        let forwards = self.new_pane_forwards(session.as_deref(), &target, cx);
         target.options.forwards = forwards.run.clone();
         let pane = self.ssh_pane_inner(target, session, share, window, cx)?;
         self.forwards_started(&pane.view, pane.session.as_deref(), forwards, cx);
         Ok(pane)
+    }
+
+    /// Issue #335: only the tab that owns the session's forwards runs them (decided from the saved session, never from
+    /// the target a pane was copied from). A session that leads elsewhere by now has its forwards for there: none.
+    fn new_pane_forwards(
+        &self,
+        id: Option<&str>,
+        target: &SshTarget,
+        cx: &App,
+    ) -> crate::session_forwards::Plan {
+        let entry = id
+            .and_then(|id| self.entry_by_id(id))
+            .filter(|e| !moved_from(e, target));
+        self.forward_plan(id, entry, None, cx)
+    }
+
+    /// The tab that runs saved session `e`'s forwards. A tab opened before the session was pointed elsewhere runs the
+    /// old ones, on the old machine: it isn't the owner of these.
+    fn forwards_owner(&self, e: &Entry, cx: &App) -> Option<Entity<TerminalView>> {
+        let owner = self.forward_owner.get(&e.id)?.upgrade()?;
+        let same = matches!(owner.read(cx).identity(), Identity::Ssh(t) if !moved_from(e, t));
+        same.then_some(owner)
     }
 
     /// Issue #335: what a tab of session `id` does about its forwards. `view`: the tab itself when it reconnects
@@ -2583,11 +2695,7 @@ impl Workspace {
         if e.kind != Kind::Ssh || e.ssh.forwards.is_empty() {
             return Default::default();
         }
-        let owner = self
-            .forward_owner
-            .get(id)
-            .and_then(|w| w.upgrade())
-            .filter(|o| Some(o) != view);
+        let owner = self.forwards_owner(e, cx).filter(|o| Some(o) != view);
         let owner_label = owner.map(|o| self.view_tab_label(&o, cx));
         crate::session_forwards::plan(
             &e.ssh.forwards,
@@ -2740,7 +2848,7 @@ impl Workspace {
             proxy: false,
         };
         // Saved rules run in one tab (M6.5); another tab's are named, not controlled here (M5).
-        let owner = entry.and_then(|e| self.forward_owner.get(&e.id).and_then(|w| w.upgrade()));
+        let owner = entry.and_then(|e| self.forwards_owner(e, cx));
         let other_owner = owner.as_ref().filter(|o| *o != view);
         if let (Some(o), Some(e)) = (other_owner, entry)
             && !e.ssh.forwards.is_empty()
@@ -2859,6 +2967,16 @@ impl Workspace {
             // For "used by N sessions" when the card offers to update a refused saved password.
             self.credential_usage();
         }
+        // A pane copied from a tab (Duplicate, split) whose saved session was edited since to point elsewhere: its
+        // stored credentials are for the new destination, so this sign-in uses none of them (as Reconnect refuses
+        // the same case). The session's PROD marking still applies.
+        let moved = entry.as_ref().is_some_and(|e| moved_from(e, &target));
+        let without = entry.as_ref().map(crate::ssh_tab::without_saved_sign_in);
+        let sign_in_entry = if moved {
+            without.as_ref()
+        } else {
+            entry.as_ref()
+        };
         if !target.is_builtin() {
             // A tmux session as tabs needs the built-in engine; the system's ssh shows it as it is (TERM-113).
             let command = target.options.remote_command.as_deref().unwrap_or_default();
@@ -2871,7 +2989,7 @@ impl Workspace {
             #[cfg_attr(not(unix), allow(unused_mut))]
             let mut cmd = target.command();
             #[cfg(unix)]
-            let plan = crate::ssh_tab::system_sign_in(&target, entry.as_ref(), prod, &mut cmd);
+            let plan = crate::ssh_tab::system_sign_in(&target, sign_in_entry, prod, &mut cmd);
             #[cfg(not(unix))]
             let plan: Result<(), String> =
                 Err(tr!("Windows OpenSSH can't hand its password prompt to MyXterm").to_owned());
@@ -2883,36 +3001,19 @@ impl Workspace {
                 Ok(()) => {}
                 // Said in the pane instead of a Remember box that would do nothing (BUG-020).
                 Err(why) => {
-                    if let Some(text) = crate::ssh_tab::unavailable_note(entry.as_ref(), &why) {
+                    if let Some(text) = crate::ssh_tab::unavailable_note(sign_in_entry, &why) {
                         view.update(cx, |v, cx| {
                             v.add_note(myxterm_sshterm::NoteLevel::Info, text, cx)
                         });
                     }
                 }
             }
+            if moved {
+                add_moved_note(&view, cx);
+            }
             return Ok(self.wire_pane(view, session, window, cx));
         }
         let sessions = self.jump_sessions(target.jump.as_deref());
-        // A pane copied from a tab (Duplicate, split) whose saved session was edited since to point elsewhere: its
-        // stored credentials are for the new destination, so this sign-in uses none of them (as Reconnect refuses
-        // the same case). The session's PROD marking still applies.
-        let moved = entry.as_ref().is_some_and(|e| {
-            e.kind == Kind::Ssh
-                && target_of(e).is_ok_and(|mut now| {
-                    crate::who::keep_name(e, &target, &mut now);
-                    now.stay_in(&target);
-                    !crate::reconnect::same_destination(
-                        &Identity::Ssh(now),
-                        &Identity::Ssh(target.clone()),
-                    )
-                })
-        });
-        let without = entry.as_ref().map(crate::ssh_tab::without_saved_sign_in);
-        let sign_in_entry = if moved {
-            without.as_ref()
-        } else {
-            entry.as_ref()
-        };
         let tmux = self.tmux_opening(&target, session.clone(), cx);
         let opened = match share {
             Some(shared) => crate::ssh_tab::open_duplicate(
@@ -2933,14 +3034,7 @@ impl Workspace {
         }
         let (view, link) = opened.map_err(std::io::Error::other)?;
         if moved {
-            view.update(cx, |v, cx| {
-                v.add_note(
-                    myxterm_sshterm::NoteLevel::Info,
-                    tr!("The saved session now points to another host, so its saved sign-in isn't used for this tab.")
-                        .to_owned(),
-                    cx,
-                )
-            });
+            add_moved_note(&view, cx);
         }
         let mut pane = self.wire_pane(view, session, window, cx);
         pane.link = Some(link.clone());
@@ -3095,8 +3189,38 @@ impl Workspace {
         });
         let last = self.watch_last(&view, &entry.id, crate::vnc_view::VncView::link_now, cx);
         self._subs.push(last);
+        self.vnc_ids.insert(view.entity_id(), entry.id.clone());
+        self.wire_vnc(&view, cx);
+        Ok(view)
+    }
+
+    /// The screen of a virtual machine (VIRT-001) in a tab. No saved session belongs to it: nothing opens it again at
+    /// the next start.
+    fn open_screen_tab(
+        &mut self,
+        entry: &Entry,
+        screen: crate::vnc_console::Screen,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let view = cx.new(|cx| {
+            crate::vnc_view::VncView::screen(
+                entry,
+                screen,
+                #[cfg(test)]
+                None,
+                window,
+                cx,
+            )
+        });
+        self.wire_vnc(&view, cx);
+        let i = self.push_tab(MAIN_STRIP, Tab::Vnc(view));
+        self.activate(i, window, cx);
+    }
+
+    fn wire_vnc(&mut self, view: &Entity<crate::vnc_view::VncView>, cx: &mut Context<Self>) {
         let sub = self.hub_subscribe(
-            &view,
+            view,
             cx,
             |ws, v, ev: &crate::vnc_view::VncEvent, window, cx| match ev {
                 crate::vnc_view::VncEvent::OpenInSystemClient(e) => {
@@ -3123,8 +3247,6 @@ impl Workspace {
             },
         );
         self._subs.push(sub);
-        self.vnc_ids.insert(view.entity_id(), entry.id.clone());
-        Ok(view)
     }
 
     /// The built-in RDP view of `entry`, wired to the workspace; the caller places it in a tab. Creating it moves
@@ -3154,49 +3276,27 @@ impl Workspace {
         let view = cx.new(|cx| crate::rdp_view::RdpView::new(entry, saved, window, cx));
         let last = self.watch_last(&view, &entry.id, crate::rdp_view::RdpView::link_now, cx);
         self._subs.push(last);
-        let sub = self.hub_subscribe(
-            &view,
-            cx,
-            |ws, _, ev: &crate::rdp_view::RdpEvent, _, cx| match ev {
-                // Asked for from the tab itself: a missing client is reported, never answered with another tab.
-                crate::rdp_view::RdpEvent::OpenInSystemClient(e) => {
-                    ws.open_in_system_client(e, false, cx)
-                }
-                crate::rdp_view::RdpEvent::AssignCredential {
-                    session,
-                    credential,
-                    label,
-                    gateway,
-                } => {
-                    let result = match (ws.store.as_mut(), gateway) {
-                        (Some(store), None) => {
-                            crate::rdp_view::assign_credential(store, session, credential)
-                        }
-                        (Some(store), Some(at)) => crate::rdp_view::assign_gateway_credential(
-                            store, session, credential, at,
-                        ),
-                        (None, _) => Err(tr!("saved sessions are unavailable").to_owned()),
-                    };
-                    match result {
-                        Ok(()) => {
-                            ws.info = Some(tr!(
-                                "Password remembered as \u{201c}{label}\u{201d} in the {store}.",
-                                label = label,
-                                store = crate::credentials_view::store_name()
-                            ))
-                        }
-                        Err(e) => {
-                            ws.banner = Some(tr!(
-                                "The password was saved as \u{201c}{label}\u{201d}, but the session couldn't be updated: {e}. Pick the credential in the session editor.",
-                                label = label,
-                                e = e
-                            ))
-                        }
+        let sub =
+            self.hub_subscribe(
+                &view,
+                cx,
+                |ws, _, ev: &crate::rdp_view::RdpEvent, _, cx| match ev {
+                    // Asked for from the tab itself: a missing client is reported, never answered with another tab.
+                    crate::rdp_view::RdpEvent::OpenInSystemClient(e) => {
+                        ws.open_in_system_client(e, false, cx)
                     }
-                    cx.notify();
-                }
-            },
-        );
+                    crate::rdp_view::RdpEvent::AssignCredential {
+                        session,
+                        made_for,
+                        credential,
+                        label,
+                        gateway,
+                    } => {
+                        let at = gateway.as_deref();
+                        ws.assign_login(session, made_for, credential, label, at, cx)
+                    }
+                },
+            );
         self._subs.push(sub);
         self.rdp_ids.insert(view.entity_id(), entry.id.clone());
         Ok(view)
@@ -3492,9 +3592,10 @@ impl Workspace {
                 }
                 TerminalEvent::AssignCredential {
                     session,
+                    made_for,
                     credential,
                     label,
-                } => ws.assign_remembered(session, credential, label, cx),
+                } => ws.assign_remembered(session, made_for, credential, label, cx),
                 TerminalEvent::Pane(a) => ws.pane_action(view, *a, window, cx),
                 TerminalEvent::MultiInputPress(press) => {
                     ws.pane_multi_input_press(view, *press, cx)
@@ -3537,7 +3638,8 @@ impl Workspace {
         });
         // Telnet / serial: "Send saved password" for a credential the user marked "may be sent unencrypted" (index
         // hint; the vault re-checks the keychain record, the host and PROD at every press). Never on PROD.
-        let saved = self.saved_password_for(session.as_deref(), prod);
+        let identity = view.read(cx).identity().clone();
+        let saved = self.saved_password_for(session.as_deref(), &identity, prod);
         view.update(cx, |v, _| v.set_saved_password(saved));
         // TERM-014: "Log sessions", the saved session's own "Log automatically" or a policy for PROD starts the
         // pane's log at once. Demo mode never logs.
@@ -5180,6 +5282,35 @@ impl Workspace {
         }
     }
 
+    /// BUG-282: a pressed button that goes away, such as Run when it becomes Stop, had the keyboard, and then no key
+    /// reached anything. The page it was on takes it. Only pages: a terminal never gets the keyboard by itself.
+    fn keep_on_page(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let page = matches!(
+            self.tabs.get(self.active_in(window)),
+            Some(
+                Tab::Credentials(_)
+                    | Tab::Tunnels(_)
+                    | Tab::NetTools(_)
+                    | Tab::Help(_)
+                    | Tab::Keys(_)
+                    | Tab::RunOn(_)
+                    | Tab::Workspaces
+            )
+        );
+        if !page || self.asks_in(window) {
+            return;
+        }
+        // A click quicker than a frame: the button was never drawn with the keyboard, so what GPUI names is what lies
+        // around the place that had it before, which may be the root. Then the page itself takes it.
+        match window.focus_lost_restore_target(cx) {
+            Some(near) if near != self.root_focus(window) => window.focus(&near, cx),
+            _ => self.refocus_active(window, cx),
+        }
+        // GPUI doesn't draw again for this, and tells of a lost keyboard only against a frame that had it: without the
+        // frame a second quick click, on the Stop that took Run's place, would go unseen.
+        window.defer(cx, |window, _| window.refresh());
+    }
+
     /// Where `window`'s keyboard rests when no tab content has it: the main window's root, or a detached window's.
     fn root_focus(&self, window: &Window) -> FocusHandle {
         let s = self.strip_in(window);
@@ -6029,10 +6160,11 @@ impl Workspace {
                         |ws, _, ev: &crate::tunnels_view::TunnelsEvent, cx| match ev {
                             crate::tunnels_view::TunnelsEvent::AssignCredential {
                                 session,
+                                made_for,
                                 credential,
                                 label,
                             } => {
-                                ws.assign_remembered(session, credential, label, cx);
+                                ws.assign_remembered(session, made_for, credential, label, cx);
                                 // The page signs in from its own copy of the sessions: give it the updated one.
                                 let sessions = ws.session_snapshot();
                                 if let Some(t) = ws.tunnels.clone() {
@@ -6478,10 +6610,15 @@ impl Workspace {
     fn already_open(&self, id: &str, cx: &App) -> crate::cold::AlreadyOpen {
         use crate::cold::AlreadyOpen;
         let (mut ended, mut cold) = (None, None);
+        let entry = self.entry_by_id(id);
         for t in &self.tabs {
             match t {
                 Tab::Terminal(tt) => {
-                    let mut mine = tt.panes.iter().filter(|p| p.is_session(id, cx)).peekable();
+                    let mut mine = tt
+                        .panes
+                        .iter()
+                        .filter(|p| shows_session(p, id, entry, cx))
+                        .peekable();
                     if mine.peek().is_none() {
                         continue;
                     }
@@ -6490,7 +6627,12 @@ impl Workspace {
                     }
                     ended.get_or_insert(tt.uid);
                 }
-                Tab::Rdp(v) if self.rdp_session_is(v, id) => return AlreadyOpen::Live,
+                Tab::Rdp(v)
+                    if self.rdp_session_is(v, id)
+                        && v.read(cx).leads_there(self.entry_by_id(id)) =>
+                {
+                    return AlreadyOpen::Live;
+                }
                 Tab::Vnc(v) if self.vnc_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
                     return AlreadyOpen::Live;
                 }
@@ -6558,14 +6700,35 @@ impl Workspace {
     fn assign_remembered(
         &mut self,
         session: &str,
+        made_for: &str,
         credential: &str,
         label: &str,
         cx: &mut Context<Self>,
     ) {
+        self.assign_login(session, made_for, credential, label, None, cx);
+    }
+
+    /// `gateway`: the password is the one of the session's Remote Desktop Gateway at this address.
+    fn assign_login(
+        &mut self,
+        session: &str,
+        made_for: &str,
+        credential: &str,
+        label: &str,
+        gateway: Option<&str>,
+        cx: &mut Context<Self>,
+    ) {
         let s3 = (self.entry_by_id(session)).is_some_and(|e| e.kind == myxterm_sessions::Kind::S3);
         let result = match self.store.as_mut() {
-            Some(store) => crate::rdp_view::assign_credential(store, session, credential),
-            None => Err(tr!("saved sessions are unavailable").to_owned()),
+            Some(store) => match gateway {
+                None => assign_credential(store, session, made_for, credential),
+                Some(at) => crate::rdp_view::assign_gateway_credential(
+                    store, session, made_for, credential, at,
+                ),
+            },
+            None => Err(NotAssigned::Failed(
+                tr!("saved sessions are unavailable").to_owned(),
+            )),
         };
         match result {
             Ok(()) => {
@@ -6591,14 +6754,20 @@ impl Workspace {
                     }
                 }
             }
-            Err(e) if s3 => {
+            Err(NotAssigned::Moved) => {
+                self.banner = Some(tr!(
+                    "The password was saved as \u{201c}{label}\u{201d}, but not set for the session: the session was changed meanwhile and now connects somewhere else, or another way. If the password belongs there too, pick it in the session editor.",
+                    label = label,
+                ));
+            }
+            Err(NotAssigned::Failed(e)) if s3 => {
                 self.banner = Some(tr!(
                     "The key was saved as \u{201c}{label}\u{201d}, but the session couldn't be updated: {e}. Pick the credential in the session editor.",
                     label = label,
                     e = e
                 ));
             }
-            Err(e) => {
+            Err(NotAssigned::Failed(e)) => {
                 self.banner = Some(tr!(
                     "The password was saved as \u{201c}{label}\u{201d}, but the session couldn't be updated: {e}. Pick the credential in the session editor.",
                     label = label,
@@ -8155,6 +8324,21 @@ impl Workspace {
 }
 
 impl Workspace {
+    /// The handler of a command that does nothing while its window asks something (BUG-276): it would act behind the
+    /// question, and a tab, pane or page it brings forward would take what is typed next. Not for the few commands of
+    /// [`Self::bind_actions`] that change neither, or that must always work, such as stopping every agent.
+    fn unasked<A: gpui::Action>(
+        cx: &mut Context<Self>,
+        run: impl Fn(&mut Self, &A, &mut Window, &mut Context<Self>) + 'static,
+    ) -> impl Fn(&A, &mut Window, &mut App) + 'static {
+        cx.listener(move |ws, a: &A, window, cx| {
+            let win = ws.strips[ws.strip_in(window)].win;
+            if !ws.asks_in(window) && ws.palette.as_ref().is_none_or(|p| p.win != win) {
+                run(ws, a, window, cx)
+            }
+        })
+    }
+
     /// Every workspace action, bound on a window's root (issue #342: the main window's and each detached window's).
     /// Each handler acts on the strip of the window it runs in.
     fn bind_actions(root: gpui::Div, cx: &mut Context<Self>) -> gpui::Div {
@@ -8168,6 +8352,21 @@ impl Workspace {
                     ws.disarm(cx);
                 }
                 if ev.keystroke.key == "escape" && ws.cancel_tree_drag(window, cx) {
+                    cx.stop_propagation();
+                }
+                // BUG-283: a menu opened with a click has no row with the keyboard yet, so its own Esc never came.
+                let m = ev.keystroke.modifiers;
+                if ev.keystroke.key == "escape"
+                    && !(m.control || m.alt || m.platform || m.shift)
+                    && matches!(
+                        ws.menu.as_ref().map(|m| &m.target),
+                        Some(MenuTarget::Menu(_) | MenuTarget::Menus)
+                    )
+                {
+                    ws.menu = None;
+                    ws.bar_peek = false;
+                    ws.refocus_active(window, cx);
+                    cx.notify();
                     cx.stop_propagation();
                 }
             }))
@@ -8191,11 +8390,13 @@ impl Workspace {
                 }
                 cx.stop_propagation();
             }))
-            .on_action(cx.listener(|ws, _: &NewTab, window, cx| ws.open_local(window, cx)))
-            .on_action(
-                cx.listener(|ws, _: &AboutEdition, window, cx| ws.open_edition(None, window, cx)),
-            )
-            .on_action(cx.listener(|ws, _: &CloseTab, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &NewTab, window, cx| {
+                ws.open_local(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &AboutEdition, window, cx| {
+                ws.open_edition(None, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &CloseTab, window, cx| {
                 // Split tab: close the focused pane; otherwise the tab.
                 let ti = ws.active_in(window);
                 match ws.tabs.get(ti) {
@@ -8206,77 +8407,97 @@ impl Workspace {
                     _ => ws.request_close(vec![ti], window, cx),
                 }
             }))
-            .on_action(
-                cx.listener(|ws, _: &SplitRight, window, cx| ws.split(Layout::Columns, window, cx)),
-            )
-            .on_action(
-                cx.listener(|ws, _: &SplitDown, window, cx| ws.split(Layout::Rows, window, cx)),
-            )
+            .on_action(Self::unasked(cx, |ws, _: &SplitRight, window, cx| {
+                ws.split(Layout::Columns, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &SplitDown, window, cx| {
+                ws.split(Layout::Rows, window, cx)
+            }))
             // Issue #342: the active tab's focused pane out into a tab of its own (also in the tab menu).
-            .on_action(cx.listener(|ws, _: &MovePaneToTab, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &MovePaneToTab, window, cx| {
                 ws.pane_to_new_tab(ws.active_in(window), window, cx)
             }))
             // Issue #213: the tabs the active one can be joined with.
-            .on_action(
-                cx.listener(|ws, _: &SplitWithTab, window, cx| ws.open_join_menu(window, cx)),
-            )
+            .on_action(Self::unasked(cx, |ws, _: &SplitWithTab, window, cx| {
+                ws.open_join_menu(window, cx)
+            }))
             // Issue #342 step 2b: the active tab into a window of its own, and back.
-            .on_action(cx.listener(|ws, _: &MoveTabToNewWindow, window, cx| {
-                ws.move_tab_to_new_window(ws.active_in(window), window, cx)
-            }))
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &MoveTabToNewWindow, window, cx| {
+                    ws.move_tab_to_new_window(ws.active_in(window), window, cx)
+                },
+            ))
             .on_action(cx.listener(|ws, _: &ToggleDropTerminal, _, cx| ws.drop_toggle(cx)))
-            .on_action(cx.listener(|ws, _: &MoveTabToMainWindow, window, cx| {
-                ws.move_tab_to_main(ws.active_in(window), window, cx)
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &MoveTabToMainWindow, window, cx| {
+                    ws.move_tab_to_main(ws.active_in(window), window, cx)
+                },
+            ))
+            .on_action(Self::unasked(cx, |ws, _: &NextPane, window, cx| {
+                ws.focus_pane(1, window, cx)
             }))
-            .on_action(cx.listener(|ws, _: &NextPane, window, cx| ws.focus_pane(1, window, cx)))
-            .on_action(cx.listener(|ws, _: &PrevPane, window, cx| ws.focus_pane(-1, window, cx)))
-            .on_action(cx.listener(|ws, _: &CycleLayout, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &PrevPane, window, cx| {
+                ws.focus_pane(-1, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &CycleLayout, window, cx| {
                 ws.cycle_layout(ws.strip_in(window), cx)
             }))
-            .on_action(cx.listener(|ws, _: &ResizePaneLeft, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ResizePaneLeft, window, cx| {
                 ws.nudge_split(ws.strip_in(window), crate::splits::Dir::Left, cx)
             }))
-            .on_action(cx.listener(|ws, _: &ResizePaneRight, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ResizePaneRight, window, cx| {
                 ws.nudge_split(ws.strip_in(window), crate::splits::Dir::Right, cx)
             }))
-            .on_action(cx.listener(|ws, _: &ResizePaneUp, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ResizePaneUp, window, cx| {
                 ws.nudge_split(ws.strip_in(window), crate::splits::Dir::Up, cx)
             }))
-            .on_action(cx.listener(|ws, _: &ResizePaneDown, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ResizePaneDown, window, cx| {
                 ws.nudge_split(ws.strip_in(window), crate::splits::Dir::Down, cx)
             }))
-            .on_action(cx.listener(|ws, _: &EqualPaneSizes, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &EqualPaneSizes, window, cx| {
                 ws.equal_splits(ws.strip_in(window), cx)
             }))
-            .on_action(cx.listener(|ws, _: &ToggleMultiInput, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ToggleMultiInput, window, cx| {
                 ws.toggle_broadcast(ws.strip_in(window), cx)
             }))
-            .on_action(cx.listener(|ws, _: &OpenSelectionSplit, window, cx| {
-                ws.open_tree_selection_split(false, window, cx)
-            }))
-            .on_action(cx.listener(|ws, _: &OpenSelectionShared, window, cx| {
-                ws.open_tree_selection_split(true, window, cx)
-            }))
-            .on_action(cx.listener(|ws, _: &MultiInputIncludePane, window, cx| {
-                ws.palette_include_pane(window, cx)
-            }))
-            .on_action(cx.listener(|ws, _: &MultiInputNotNow, window, cx| {
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &OpenSelectionSplit, window, cx| {
+                    ws.open_tree_selection_split(false, window, cx)
+                },
+            ))
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &OpenSelectionShared, window, cx| {
+                    ws.open_tree_selection_split(true, window, cx)
+                },
+            ))
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &MultiInputIncludePane, window, cx| ws.palette_include_pane(window, cx),
+            ))
+            .on_action(Self::unasked(cx, |ws, _: &MultiInputNotNow, window, cx| {
                 ws.dismiss_ready(ws.active_in(window), cx);
                 ws.refocus_active(window, cx);
             }))
-            .on_action(cx.listener(|ws, _: &MultiInputExcludePane, window, cx| {
-                if let Some(Tab::Terminal(t)) = ws.tabs.get(ws.active_in(window))
-                    && t.broadcast == Broadcast::On
-                    && t.pane().member.is_in()
-                {
-                    let id = t.pane().view.entity_id().as_u64();
-                    ws.exclude_pane(ws.strip_in(window), id, cx);
-                }
-            }))
-            .on_action(cx.listener(|ws, _: &ToggleLogging, window, cx| {
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &MultiInputExcludePane, window, cx| {
+                    if let Some(Tab::Terminal(t)) = ws.tabs.get(ws.active_in(window))
+                        && t.broadcast == Broadcast::On
+                        && t.pane().member.is_in()
+                    {
+                        let id = t.pane().view.entity_id().as_u64();
+                        ws.exclude_pane(ws.strip_in(window), id, cx);
+                    }
+                },
+            ))
+            .on_action(Self::unasked(cx, |ws, _: &ToggleLogging, window, cx| {
                 ws.toggle_logging(ws.strip_in(window), cx)
             }))
-            .on_action(cx.listener(|ws, _: &SaveOutput, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &SaveOutput, window, cx| {
                 let s = ws.strip_in(window);
                 ws.save_output(
                     s,
@@ -8285,7 +8506,7 @@ impl Workspace {
                     cx,
                 )
             }))
-            .on_action(cx.listener(|ws, _: &SaveOutputHtml, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &SaveOutputHtml, window, cx| {
                 let s = ws.strip_in(window);
                 ws.save_output(
                     s,
@@ -8294,7 +8515,7 @@ impl Workspace {
                     cx,
                 )
             }))
-            .on_action(cx.listener(|ws, _: &SaveScreen, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &SaveScreen, window, cx| {
                 let s = ws.strip_in(window);
                 ws.save_output(
                     s,
@@ -8303,7 +8524,7 @@ impl Workspace {
                     cx,
                 )
             }))
-            .on_action(cx.listener(|ws, _: &SaveOutputAnsi, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &SaveOutputAnsi, window, cx| {
                 let s = ws.strip_in(window);
                 ws.save_output(
                     s,
@@ -8312,7 +8533,7 @@ impl Workspace {
                     cx,
                 )
             }))
-            .on_action(cx.listener(|ws, _: &SaveSelection, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &SaveSelection, window, cx| {
                 let s = ws.strip_in(window);
                 ws.save_output(
                     s,
@@ -8321,44 +8542,50 @@ impl Workspace {
                     cx,
                 )
             }))
-            .on_action(cx.listener(|ws, _: &ReconnectDropped, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ReconnectDropped, window, cx| {
                 // On PROD the first press asks and the second connects: never one press held (BUG-241).
                 if crate::held_key::shortcut_repeats(cx) {
                     return;
                 }
                 ws.reconnect_dropped(ws.strip_in(window), cx)
             }))
-            .on_action(cx.listener(|ws, _: &ReconnectAllDropped, window, cx| {
-                ws.reconnect_all_dropped(window, cx)
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &ReconnectAllDropped, window, cx| ws.reconnect_all_dropped(window, cx),
+            ))
+            .on_action(Self::unasked(cx, |ws, _: &OpenCredentials, window, cx| {
+                ws.open_credentials(window, cx)
             }))
-            .on_action(
-                cx.listener(|ws, _: &OpenCredentials, window, cx| ws.open_credentials(window, cx)),
-            )
             .on_action(cx.listener(|ws, _: &OpenPalette, window, cx| ws.open_palette(window, cx)))
-            .on_action(cx.listener(|_ws, _: &OpenAgentsPage, _window, _cx| {
-                #[cfg(feature = "agents")]
-                _ws.open_agents_page(_window, _cx);
-            }))
+            .on_action(Self::unasked(
+                cx,
+                |_ws, _: &OpenAgentsPage, _window, _cx| {
+                    #[cfg(feature = "agents")]
+                    _ws.open_agents_page(_window, _cx);
+                },
+            ))
             .on_action(cx.listener(|_ws, _: &StopAllAgents, _window, _cx| {
                 #[cfg(feature = "agents")]
                 _ws.agents_stop_all(_window, _cx);
             }))
-            .on_action(cx.listener(|ws, _: &ShowOpenTabs, window, cx| ws.open_tab_list(window, cx)))
-            .on_action(cx.listener(|ws, _: &MoveTabLeft, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ShowOpenTabs, window, cx| {
+                ws.open_tab_list(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &MoveTabLeft, window, cx| {
                 ws.move_tab_step(ws.active_in(window), true, cx)
             }))
-            .on_action(cx.listener(|ws, _: &MoveTabRight, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &MoveTabRight, window, cx| {
                 ws.move_tab_step(ws.active_in(window), false, cx)
             }))
-            .on_action(cx.listener(|ws, _: &RenameTab, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &RenameTab, window, cx| {
                 if let Some(key) = ws.tabs.get(ws.active_in(window)).map(Tab::key) {
                     ws.start_tab_rename(key, window, cx);
                 }
             }))
-            .on_action(cx.listener(|ws, _: &ToggleTitleLock, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ToggleTitleLock, window, cx| {
                 ws.toggle_title_lock(ws.active_in(window), cx)
             }))
-            .on_action(cx.listener(|ws, _: &TabActions, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &TabActions, window, cx| {
                 if let Some(key) = ws.tabs.get(ws.active_in(window)).map(Tab::key) {
                     ws.open_tab_menu_by_key(key, window, cx);
                 }
@@ -8383,143 +8610,183 @@ impl Workspace {
                 ws.tab_nav = true;
                 window.focus_prev(cx)
             }))
-            .on_action(cx.listener(|ws, _: &OpenTunnels, window, cx| ws.open_tunnels(window, cx)))
-            .on_action(cx.listener(|ws, _: &SaveWorkspace, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &OpenTunnels, window, cx| {
+                ws.open_tunnels(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &SaveWorkspace, window, cx| {
                 ws.open_name_sheet(workspaces_view::NameMode::SaveWorkspace, window, cx)
             }))
-            .on_action(cx.listener(|ws, _: &SaveTemplate, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &SaveTemplate, window, cx| {
                 ws.open_name_sheet(workspaces_view::NameMode::SaveTemplate, window, cx)
             }))
-            .on_action(
-                cx.listener(|ws, _: &OpenWorkspaces, window, cx| {
-                    ws.open_workspaces_page(window, cx)
-                }),
-            )
-            .on_action(
-                cx.listener(|ws, _: &CommandHistory, window, cx| ws.open_history(window, cx)),
-            )
-            .on_action(cx.listener(|ws, _: &ConnectColdTabs, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &OpenWorkspaces, window, cx| {
+                ws.open_workspaces_page(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &CommandHistory, window, cx| {
+                ws.open_history(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &ConnectColdTabs, window, cx| {
                 ws.connect_all_eligible(window, cx)
             }))
-            .on_action(cx.listener(|ws, _: &EditInLocalEditor, window, cx| {
-                ws.edit_in_local_editor(ws.strip_in(window), cx)
-            }))
-            .on_action(cx.listener(|ws, _: &crate::PreviewFile, window, cx| {
-                ws.preview_file(ws.strip_in(window), cx)
-            }))
-            .on_action(cx.listener(|ws, _: &crate::PauseTransfers, window, cx| {
-                ws.pause_transfers(ws.strip_in(window), cx)
-            }))
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &EditInLocalEditor, window, cx| {
+                    ws.edit_in_local_editor(ws.strip_in(window), cx)
+                },
+            ))
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &crate::PreviewFile, window, cx| ws.preview_file(ws.strip_in(window), cx),
+            ))
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &crate::PauseTransfers, window, cx| {
+                    ws.pause_transfers(ws.strip_in(window), cx)
+                },
+            ))
             .on_action(cx.listener(|ws, _: &Quit, window, cx| {
                 if ws.request_quit(window, cx) {
                     quit_app(cx);
                 }
             }))
-            .on_action(cx.listener(|ws, _: &ToggleCommandBar, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ToggleCommandBar, window, cx| {
                 ws.bar_pinned = !ws.bar_pinned;
                 ws.bar_peek = false;
                 ws.save_settings();
                 ws.refocus_active(window, cx);
                 cx.notify();
             }))
-            .on_action(cx.listener(|ws, _: &ToggleCommandBarLabels, _, cx| {
-                ws.bar_labels = !ws.bar_labels;
-                ws.save_settings();
-                cx.notify();
-            }))
-            .on_action(cx.listener(|ws, _: &ShowCommandBar, _, cx| {
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &ToggleCommandBarLabels, _, cx| {
+                    ws.bar_labels = !ws.bar_labels;
+                    ws.save_settings();
+                    cx.notify();
+                },
+            ))
+            .on_action(Self::unasked(cx, |ws, _: &ShowCommandBar, _, cx| {
                 if !ws.bar_pinned {
                     ws.bar_peek = !ws.bar_peek;
                     cx.notify();
                 }
             }))
-            .on_action(cx.listener(|ws, _: &OpenNetTools, window, cx| ws.open_nettools(window, cx)))
-            .on_action(cx.listener(|ws, _: &OpenSshKeys, window, cx| ws.open_keys(window, cx)))
-            .on_action(cx.listener(|ws, _: &RunOnHosts, window, cx| ws.open_run_on(window, cx)))
-            .on_action(cx.listener(|ws, _: &OpenSettings, window, cx| ws.open_settings(window, cx)))
-            .on_action(cx.listener(|ws, _: &OpenUpdates, window, cx| ws.open_updates(window, cx)))
-            .on_action(cx.listener(|ws, _: &CheckForUpdates, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &OpenNetTools, window, cx| {
+                ws.open_nettools(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &OpenSshKeys, window, cx| {
+                ws.open_keys(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &RunOnHosts, window, cx| {
+                ws.open_run_on(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &OpenSettings, window, cx| {
+                ws.open_settings(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &OpenUpdates, window, cx| {
+                ws.open_updates(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &CheckForUpdates, window, cx| {
                 ws.open_updates(window, cx);
                 ws.updates_run(myxterm_update::schedule::Trigger::Manual, cx)
             }))
-            .on_action(
-                cx.listener(|ws, _: &OpenCommander, window, cx| ws.open_commander(window, cx)),
-            )
-            .on_action(cx.listener(|ws, _: &DuplicateTab, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &OpenCommander, window, cx| {
+                ws.open_commander(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &DuplicateTab, window, cx| {
                 ws.duplicate_tab_with(ws.active_in(window), true, window, cx)
             }))
-            .on_action(
-                cx.listener(|ws, _: &TmuxSessions, window, cx| ws.open_tmux_picker(window, cx)),
-            )
-            .on_action(cx.listener(|ws, _: &TmuxZoom, window, cx| ws.tmux_zoom(window, cx)))
-            .on_action(
-                cx.listener(|ws, _: &TmuxEndWindow, window, cx| ws.request_tmux_kill(window, cx)),
-            )
-            .on_action(
-                cx.listener(|ws, _: &SerialLines, window, cx| ws.open_port_lines(window, cx)),
-            )
-            .on_action(
-                cx.listener(|ws, _: &PasteHistory, window, cx| ws.open_paste_history(window, cx)),
-            )
-            .on_action(cx.listener(|ws, _: &ComposeText, window, cx| ws.open_compose(window, cx)))
-            .on_action(
-                cx.listener(|ws, _: &ConnectionDetails, window, cx| {
-                    ws.open_conn_details(window, cx)
-                }),
-            )
-            .on_action(
-                cx.listener(|ws, _: &HostContainers, window, cx| ws.open_containers(window, cx)),
-            )
-            .on_action(cx.listener(|ws, _: &KubePods, window, cx| ws.open_kube(window, cx)))
-            .on_action(
-                cx.listener(|ws, _: &TailnetDevices, window, cx| ws.open_tailnet(window, cx)),
-            )
-            .on_action(cx.listener(|ws, _: &VirtualMachines, window, cx| ws.open_virt(window, cx)))
-            .on_action(
-                cx.listener(|ws, _: &TerminalColours, window, cx| ws.open_scheme_float(window, cx)),
-            )
-            .on_action(cx.listener(|ws, _: &DuplicateTabNewSignIn, window, cx| {
-                ws.duplicate_tab_with(ws.active_in(window), false, window, cx)
+            .on_action(Self::unasked(cx, |ws, _: &TmuxSessions, window, cx| {
+                ws.open_tmux_picker(window, cx)
             }))
-            .on_action(cx.listener(|ws, _: &NextTab, window, cx| {
-                if ws.asks_in(window) {
-                    return;
-                }
+            .on_action(Self::unasked(cx, |ws, _: &TmuxZoom, window, cx| {
+                ws.tmux_zoom(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &TmuxEndWindow, window, cx| {
+                ws.request_tmux_kill(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &SerialLines, window, cx| {
+                ws.open_port_lines(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &PasteHistory, window, cx| {
+                ws.open_paste_history(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &ComposeText, window, cx| {
+                ws.open_compose(window, cx)
+            }))
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &ConnectionDetails, window, cx| ws.open_conn_details(window, cx),
+            ))
+            .on_action(Self::unasked(cx, |ws, _: &HostContainers, window, cx| {
+                ws.open_containers(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &KubePods, window, cx| {
+                ws.open_kube(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &TailnetDevices, window, cx| {
+                ws.open_tailnet(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &VirtualMachines, window, cx| {
+                ws.open_virt(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &TerminalColours, window, cx| {
+                ws.open_scheme_float(window, cx)
+            }))
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &DuplicateTabNewSignIn, window, cx| {
+                    ws.duplicate_tab_with(ws.active_in(window), false, window, cx)
+                },
+            ))
+            .on_action(Self::unasked(cx, |ws, _: &NextTab, window, cx| {
                 let next = ws.strip_step(ws.strip_in(window), 1);
                 ws.activate(next, window, cx)
             }))
-            .on_action(cx.listener(|ws, _: &PrevTab, window, cx| {
-                if ws.asks_in(window) {
-                    return;
-                }
+            .on_action(Self::unasked(cx, |ws, _: &PrevTab, window, cx| {
                 let prev = ws.strip_step(ws.strip_in(window), -1);
                 ws.activate(prev, window, cx)
             }))
-            .on_action(cx.listener(|ws, _: &SelectTab1, window, cx| ws.select_nth(0, window, cx)))
-            .on_action(cx.listener(|ws, _: &SelectTab2, window, cx| ws.select_nth(1, window, cx)))
-            .on_action(cx.listener(|ws, _: &SelectTab3, window, cx| ws.select_nth(2, window, cx)))
-            .on_action(cx.listener(|ws, _: &SelectTab4, window, cx| ws.select_nth(3, window, cx)))
-            .on_action(cx.listener(|ws, _: &SelectTab5, window, cx| ws.select_nth(4, window, cx)))
-            .on_action(cx.listener(|ws, _: &SelectTab6, window, cx| ws.select_nth(5, window, cx)))
-            .on_action(cx.listener(|ws, _: &SelectTab7, window, cx| ws.select_nth(6, window, cx)))
-            .on_action(cx.listener(|ws, _: &SelectTab8, window, cx| ws.select_nth(7, window, cx)))
-            .on_action(cx.listener(|ws, _: &SelectTab9, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &SelectTab1, window, cx| {
+                ws.select_nth(0, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &SelectTab2, window, cx| {
+                ws.select_nth(1, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &SelectTab3, window, cx| {
+                ws.select_nth(2, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &SelectTab4, window, cx| {
+                ws.select_nth(3, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &SelectTab5, window, cx| {
+                ws.select_nth(4, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &SelectTab6, window, cx| {
+                ws.select_nth(5, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &SelectTab7, window, cx| {
+                ws.select_nth(6, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &SelectTab8, window, cx| {
+                ws.select_nth(7, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &SelectTab9, window, cx| {
                 let last = ws.strip_range(ws.strip_in(window)).end.saturating_sub(1);
                 ws.activate(last, window, cx)
             }))
             .on_action(cx.listener(|_, _: &Minimize, window, _| window.minimize_window()))
             // Issue #337: the window's own full screen (macOS: its own Space). The layout follows the new size.
             .on_action(cx.listener(|_, _: &ToggleFullScreen, window, _| window.toggle_fullscreen()))
-            .on_action(cx.listener(|ws, _: &ToggleSidebar, _, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ToggleSidebar, _, cx| {
                 ws.sidebar_open = !ws.sidebar_open;
                 // Issue #212 item 6: the next start opens the same way.
                 ws.save_settings();
                 cx.notify();
             }))
-            .on_action(cx.listener(|ws, _: &WidenSidebar, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &WidenSidebar, window, cx| {
                 ws.step_sidebar(sidebar_size::STEP, window, cx)
             }))
-            .on_action(cx.listener(|ws, _: &SortTopLevel, _, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &SortTopLevel, _, cx| {
                 if ws.arranged_by_hand(&[]) {
                     ws.sort_by_name(&[], cx);
                 } else {
@@ -8527,23 +8794,26 @@ impl Workspace {
                     cx.notify();
                 }
             }))
-            .on_action(cx.listener(|ws, _: &NarrowSidebar, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &NarrowSidebar, window, cx| {
                 ws.step_sidebar(-sidebar_size::STEP, window, cx)
             }))
-            .on_action(cx.listener(|ws, _: &ToggleFiles, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ToggleFiles, window, cx| {
                 ws.toggle_files(ws.strip_in(window), cx)
             }))
-            .on_action(cx.listener(|ws, _: &crate::FilesAsRoot, window, cx| {
-                ws.files_as_root(ws.strip_in(window), cx)
+            .on_action(Self::unasked(
+                cx,
+                |ws, _: &crate::FilesAsRoot, window, cx| ws.files_as_root(ws.strip_in(window), cx),
+            ))
+            .on_action(Self::unasked(cx, |ws, _: &ToggleHistoryPanel, _, cx| {
+                ws.toggle_history_panel(cx)
             }))
-            .on_action(cx.listener(|ws, _: &ToggleHistoryPanel, _, cx| ws.toggle_history_panel(cx)))
-            .on_action(cx.listener(|ws, _: &ToggleMonitorPanel, _, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ToggleMonitorPanel, _, cx| {
                 ws.toggle_side_panel(sidebar_history::Side::Monitor, cx)
             }))
-            .on_action(cx.listener(|ws, _: &ToggleSnippetsPanel, _, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ToggleSnippetsPanel, _, cx| {
                 ws.toggle_side_panel(sidebar_history::Side::Snippets, cx)
             }))
-            .on_action(cx.listener(|ws, _: &ToggleFilesAuto, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ToggleFilesAuto, window, cx| {
                 ws.files_auto = !ws.files_auto;
                 if ws.files_auto {
                     // Switched on: the dock follows SFTP again, whatever it was closed by hand before.
@@ -8553,83 +8823,93 @@ impl Workspace {
                 ws.save_settings();
                 cx.notify();
             }))
-            .on_action(
-                cx.listener(|ws, _: &ShowShortcuts, window, cx| ws.open_shortcuts(window, cx)),
-            )
-            .on_action(
-                cx.listener(|ws, _: &ChangeShortcuts, window, cx| ws.open_keys_page(window, cx)),
-            )
-            .on_action(
-                cx.listener(|ws, _: &OwnHighlighting, window, cx| ws.open_own_rules(window, cx)),
-            )
-            .on_action(
-                cx.listener(|ws, _: &TypeClipboard, window, cx| ws.type_clipboard(window, cx)),
-            )
-            .on_action(cx.listener(|ws, _: &ShowNotices, window, cx| ws.open_notices(window, cx)))
-            .on_action(cx.listener(|ws, _: &OpenAbout, window, cx| ws.open_about(window, cx)))
-            .on_action(
-                cx.listener(|ws, _: &OpenHelp, window, cx| ws.open_help(HelpAt::Pages, window, cx)),
-            )
-            .on_action(
-                cx.listener(|ws, _: &OpenMyData, window, cx| {
-                    ws.open_help(HelpAt::Data, window, cx)
-                }),
-            )
-            .on_action(
-                cx.listener(|ws, _: &ImportMobaXterm, window, cx| ws.import_mobaxterm(window, cx)),
-            )
-            .on_action(cx.listener(|ws, _: &ImportPutty, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ShowShortcuts, window, cx| {
+                ws.open_shortcuts(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &ChangeShortcuts, window, cx| {
+                ws.open_keys_page(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &OwnHighlighting, window, cx| {
+                ws.open_own_rules(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &TypeClipboard, window, cx| {
+                ws.type_clipboard(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &ShowNotices, window, cx| {
+                ws.open_notices(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &OpenAbout, window, cx| {
+                ws.open_about(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &OpenHelp, window, cx| {
+                ws.open_help(HelpAt::Pages, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &OpenMyData, window, cx| {
+                ws.open_help(HelpAt::Data, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &ImportMobaXterm, window, cx| {
+                ws.import_mobaxterm(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &ImportPutty, window, cx| {
                 ws.import_sessions(ImportSource::Putty, window, cx)
             }))
-            .on_action(cx.listener(|ws, _: &ImportSecureCrt, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ImportSecureCrt, window, cx| {
                 ws.import_sessions(ImportSource::SecureCrt, window, cx)
             }))
-            .on_action(cx.listener(|ws, _: &ImportXshell, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ImportXshell, window, cx| {
                 ws.import_sessions(ImportSource::Xshell, window, cx)
             }))
-            .on_action(cx.listener(|ws, _: &ImportWindTerm, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ImportWindTerm, window, cx| {
                 ws.import_sessions(ImportSource::WindTerm, window, cx)
             }))
-            .on_action(cx.listener(|ws, _: &ExternalTools, window, cx| ws.open_tools(window, cx)))
-            .on_action(cx.listener(|ws, _: &DesktopShortcut, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ExternalTools, window, cx| {
+                ws.open_tools(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &DesktopShortcut, window, cx| {
                 ws.make_desktop_shortcut(window, cx)
             }))
-            .on_action(
-                cx.listener(|ws, _: &FolderMenu, window, cx| ws.open_folder_menu(window, cx)),
-            )
-            .on_action(
-                cx.listener(|ws, _: &AddMany, window, cx| ws.open_add_many(None, window, cx)),
-            )
-            .on_action(cx.listener(|ws, _: &ImportCsv, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &FolderMenu, window, cx| {
+                ws.open_folder_menu(window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &AddMany, window, cx| {
+                ws.open_add_many(None, window, cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &ImportCsv, window, cx| {
                 ws.import_sessions(ImportSource::Csv, window, cx)
             }))
-            .on_action(cx.listener(|ws, _: &ImportOther, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ImportOther, window, cx| {
                 ws.import_sessions(ImportSource::Other, window, cx)
             }))
-            .on_action(cx.listener(|ws, _: &ExportCsv, _, cx| ws.export_csv(cx)))
-            .on_action(cx.listener(|ws, _: &CheckHosts, _, cx| ws.check_selected_hosts(cx)))
-            .on_action(cx.listener(|ws, _: &RecentlyDeleted, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &ExportCsv, _, cx| {
+                ws.export_csv(cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &CheckHosts, _, cx| {
+                ws.check_selected_hosts(cx)
+            }))
+            .on_action(Self::unasked(cx, |ws, _: &RecentlyDeleted, window, cx| {
                 ws.open_settings(window, cx);
                 ws.show_settings_section("Backups", cx); // l10n: not-ui key
             }))
-            .on_action(cx.listener(|ws, _: &ShowHosts, window, cx| ws.activate(0, window, cx)))
+            .on_action(Self::unasked(cx, |ws, _: &ShowHosts, window, cx| {
+                ws.activate(0, window, cx)
+            }))
             .on_action(
                 // R3 P4: one box. "Connect" opens it with a connect-first placeholder.
                 cx.listener(|ws, _: &QuickConnect, window, cx| {
                     ws.open_palette_with(connect_placeholder(), "", window, cx)
                 }),
             )
-            .on_action(cx.listener(|ws, _: &EditSession, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &EditSession, window, cx| {
                 if let Some(id) = ws.selected.clone().filter(|id| id != "local") {
                     ws.open_editor(Some(id), Vec::new(), window, cx)
                 }
             }))
-            .on_action(cx.listener(|ws, _: &DuplicateSession, _, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &DuplicateSession, _, cx| {
                 if let Some(id) = ws.selected.clone() {
                     ws.duplicate_session(&id, cx);
                 }
             }))
-            .on_action(cx.listener(|ws, _: &SessionActions, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &SessionActions, window, cx| {
                 // Shift+F10 in the tree: the cursor row's menu (folders too, R1 §1.8), anchored at the row.
                 if ws.tree.focus.is_focused(window) && ws.open_cursor_menu(window, cx) {
                     return;
@@ -8640,12 +8920,12 @@ impl Workspace {
                     ws.open_menu(MenuTarget::Session(id), at, cx)
                 }
             }))
-            .on_action(cx.listener(|ws, _: &NewSession, window, cx| {
+            .on_action(Self::unasked(cx, |ws, _: &NewSession, window, cx| {
                 ws.open_editor(None, Vec::new(), window, cx)
             }))
-            .on_action(
-                cx.listener(|ws, _: &NewFolder, window, cx| ws.start_new_folder(None, window, cx)),
-            )
+            .on_action(Self::unasked(cx, |ws, _: &NewFolder, window, cx| {
+                ws.start_new_folder(None, window, cx)
+            }))
     }
 }
 
@@ -10759,6 +11039,7 @@ impl Workspace {
         let editor = cx.new(|cx| {
             let creds = crate::credentials_view::labels();
             let mut ed = SessionEditor::new(entry.as_ref(), folder, folders, creds, window, cx);
+            ed.set_key_passphrases(crate::credentials_view::key_passphrases());
             ed.set_tunnel_hosts(ssh_hosts, cx);
             ed.set_app_log(log_settings);
             ed.set_vnc_tab_possible(vnc_tab_possible);
@@ -13984,10 +14265,12 @@ impl Workspace {
         std::borrow::Cow::Owned(e)
     }
 
-    /// Telnet / serial: the credential "Send saved password" offers in a pane of `session`. Never on PROD.
+    /// Telnet / serial: the credential "Send saved password" offers in a pane of `session` that is connected to
+    /// `identity`. Never on PROD, and never the login of a device the session was changed to since.
     fn saved_password_for(
         &self,
         session: Option<&str>,
+        identity: &Identity,
         prod: bool,
     ) -> Option<crate::terminal_view::SavedPassword> {
         if prod {
@@ -13995,6 +14278,14 @@ impl Workspace {
         }
         session
             .and_then(|id| self.entry_by_id(id))
+            .filter(|e| crate::terminal_view::is_device_of(identity, e))
+            // The SSH session it goes through may lead to another server by now.
+            .filter(|e| match identity {
+                Identity::Telnet { via: Some(v), .. } => {
+                    (self.telnet_via(e)).is_ok_and(|now| now.is_some_and(|now| now.same_way(v)))
+                }
+                _ => true,
+            })
             .and_then(saved_password_of)
     }
 
@@ -14054,6 +14345,7 @@ impl Workspace {
     /// and every RDP tab from their saved sessions as they are now; a VNC tab gets its whole edited session.
     fn rebind_open(&mut self, cx: &mut Context<Self>) {
         let mut panes = Vec::new();
+        let mut logins = Vec::new();
         let mut desktops = Vec::new();
         let mut vnc_desktops = Vec::new();
         let mut webs: Vec<(Entity<crate::web_tab::WebTab>, Entry)> = Vec::new();
@@ -14075,7 +14367,11 @@ impl Workspace {
                         };
                         let entry = self.entry_by_id(id).map(|e| self.guarded(e));
                         if let Some(next) = bound.now(entry.as_deref()) {
-                            let saved = self.saved_password_for(Some(id), next.prod);
+                            let saved = self.saved_password_for(
+                                Some(id),
+                                p.view.read(cx).identity(),
+                                next.prod,
+                            );
                             panes.push((
                                 p.view.clone(),
                                 p.conn.clone(),
@@ -14084,6 +14380,14 @@ impl Workspace {
                                 next,
                                 saved,
                             ));
+                        } else {
+                            // The session's device or login may be another one now, with the same PROD state.
+                            let v = p.view.read(cx);
+                            let saved =
+                                self.saved_password_for(Some(id), v.identity(), v.link().prod());
+                            if v.saved_password() != saved.as_ref() {
+                                logins.push((p.view.clone(), saved));
+                            }
                         }
                     }
                 }
@@ -14148,6 +14452,9 @@ impl Workspace {
             {
                 self.start_pane_log(&view, Some(&id), true, cx);
             }
+        }
+        for (view, saved) in logins {
+            view.update(cx, |v, _| v.set_saved_password(saved));
         }
         for (view, entry) in desktops {
             view.update(cx, |v, cx| v.set_entry(&entry, cx));
@@ -15058,7 +15365,8 @@ mod tests {
             false,
         );
         let (cred, _) = held.store(&mut creds).expect("store");
-        crate::rdp_view::assign_credential(&mut sessions, &id, &cred).expect("assign");
+        let made_for = crate::place::of(sessions.get(&id).expect("entry"));
+        assign_credential(&mut sessions, &id, &made_for, &cred).expect("assign");
         let reloaded = Store::load(dir.join("sessions.toml")).expect("reload");
         assert_eq!(
             reloaded.get(&id).and_then(|e| e.credential.clone()),
@@ -15082,9 +15390,19 @@ mod tests {
             );
         }
         assert!(matches!(
-            crate::rdp_view::assign_credential(&mut sessions, "missing", &cred),
-            Err(e) if e.contains("no longer exists")
+            assign_credential(&mut sessions, "missing", &made_for, &cred),
+            Err(NotAssigned::Failed(e)) if e.contains("no longer exists")
         ));
+        // GHSA-46cm-f6wh-mw2h: changed while the sign-in ran, to the same address behind a gateway: another machine.
+        let mut e = reloaded.get(&id).cloned().expect("entry");
+        e.jump = Some("ops@gw.example".into());
+        e.credential = None;
+        sessions.update(e).expect("update");
+        assert!(matches!(
+            assign_credential(&mut sessions, &id, &made_for, &cred),
+            Err(NotAssigned::Moved)
+        ));
+        assert_eq!(sessions.get(&id).and_then(|e| e.credential.clone()), None);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -15124,6 +15442,119 @@ mod tests {
             crate::terminal_view::saved_password_bytes(b"pw"),
             b"pw\r".to_vec()
         );
+    }
+
+    /// GHSA-46cm-f6wh-mw2h case 3: a copy of a tab whose session was edited since signs in without the session's login,
+    /// with both engines; a change that keeps the machine and the user changes nothing.
+    #[test]
+    fn a_tab_whose_session_moved_is_recognised() {
+        let mut e = myxterm_sessions::entry("db", "db.example", Some("ops"), None);
+        let target = target_of(&e).expect("target");
+        assert!(!moved_from(&e, &target));
+        e.name = "renamed".into();
+        e.environment = Some("LAB".into());
+        e.credential = Some("another".into());
+        assert!(!moved_from(&e, &target), "the same machine");
+        let proxy = |kind| myxterm_sessions::Proxy {
+            kind,
+            host: "proxy.example".into(),
+            port: 1080,
+            username: None,
+            credential: None,
+        };
+        for kind in [
+            myxterm_sessions::ProxyKind::Socks5,
+            myxterm_sessions::ProxyKind::Http,
+        ] {
+            let mut e = e.clone();
+            // Only the built-in engine signs in at a proxy.
+            e.ssh.engine = myxterm_sessions::Engine::Builtin;
+            e.ssh.proxy = Some(proxy(kind));
+            assert!(moved_from(&e, &target), "{kind:?}");
+            let through = target_of(&e).expect("target");
+            assert!(!moved_from(&e, &through));
+            e.ssh.proxy.as_mut().expect("proxy").credential = Some("c-2".into());
+            assert!(!moved_from(&e, &through), "another login at the same proxy");
+        }
+        let edits: [fn(&mut Entry); 7] = [
+            |e| e.kind = Kind::Rdp,
+            |e| e.host = "other.example".into(),
+            |e| e.user = Some("root".into()),
+            |e| e.port = Some(2222),
+            |e| e.jump = Some("ops@bastion.example".into()),
+            |e| e.ssh.proxy_command = vec!["nc".into(), "%h".into(), "%p".into()],
+            |e| e.host = "-oProxyCommand=x".into(),
+        ];
+        for (n, edit) in edits.iter().enumerate() {
+            let mut e = e.clone();
+            edit(&mut e);
+            assert!(moved_from(&e, &target), "edit {n}");
+        }
+        // Both ways to open the pane take the entry without its login.
+        let src = include_str!("workspace.rs");
+        let pane = &src[src.find("fn ssh_pane_inner").expect("fn")..];
+        let pane = &pane[..pane.find("\n    }\n").expect("end")];
+        assert!(!pane.contains("system_sign_in(&target, entry"));
+        assert!(
+            !pane.contains("open(&target, entry")
+                && !pane.contains("open_duplicate(&target, entry")
+        );
+        assert_eq!(pane.matches("add_moved_note(").count(), 2);
+    }
+
+    /// GHSA-46cm-f6wh-mw2h case 1: a pane keeps its session's login only while the session names the device the pane
+    /// is connected to.
+    #[test]
+    fn a_console_is_offered_the_login_of_its_own_device_only() {
+        use crate::terminal_view::{is_device_of, is_scope_of};
+        let pane = Identity::Telnet {
+            host: "192.0.2.10".into(),
+            port: 23,
+            via: None,
+        };
+        let mut e = Entry {
+            kind: Kind::Telnet,
+            host: " 192.0.2.10 ".into(),
+            ..Entry::default()
+        };
+        assert!(is_device_of(&pane, &e));
+        assert!(is_scope_of(&pane, "192.0.2.10") && !is_scope_of(&pane, "192.0.2.11"));
+        e.port = Some(2323);
+        assert!(!is_device_of(&pane, &e), "another port");
+        e.port = None;
+        e.host = "sw2.example".into();
+        assert!(!is_device_of(&pane, &e), "another host");
+        e.kind = Kind::Ssh;
+        e.host = "192.0.2.10".into();
+        assert!(!is_device_of(&pane, &e), "another protocol");
+        let mut e = Entry {
+            kind: Kind::Serial,
+            ..Entry::default()
+        };
+        e.serial.port = "COM3".into();
+        let pane = Identity::Serial {
+            port: "COM3".into(),
+            settings: String::new(),
+            break_len: std::time::Duration::ZERO,
+        };
+        assert!(is_device_of(&pane, &e));
+        assert!(is_scope_of(&pane, "serial:COM3"));
+        assert!(!is_scope_of(&pane, "serial:COM4") && !is_scope_of(&pane, "COM3"));
+        assert!(!is_scope_of(&pane, "serial:"));
+        // macOS opens the call-out twin of the saved device: the login is still this device's.
+        e.serial.port = "/dev/tty.usb-1".into();
+        let pane_of = |port: String| Identity::Serial {
+            port,
+            settings: String::new(),
+            break_len: std::time::Duration::ZERO,
+        };
+        let twin = pane_of(myxterm_serial::preferred_path(&e.serial.port));
+        assert!(is_device_of(&twin, &e));
+        let scope = crate::terminal_view::saved_password_host(&e).expect("scope");
+        assert!(is_scope_of(&twin, &scope));
+        assert!(!is_scope_of(&pane_of("/dev/cu.usb-2".into()), &scope));
+        e.serial.port = "COM4".into();
+        assert!(!is_device_of(&pane, &e));
     }
 
     /// SSH_PROXIES_R1 B2: a proxy session that fails validation never becomes a direct target; other broken entries
@@ -15709,6 +16140,256 @@ pub(crate) mod hosts_ui_tests {
         cx.simulate_resize(gpui::size(px(1024.0), px(700.0)));
         cx.run_until_parked();
         (ws, cx)
+    }
+
+    #[test]
+    fn an_old_tab_isnt_taken_for_its_edited_session() {
+        // Demo mode: credentials in memory, never the real keychain.
+        in_profile_with(
+            "workspace::hosts_ui_tests::edited_session_child",
+            &[("MYXTERM_DEMO", "1")],
+        );
+    }
+
+    /// GHSA-46cm-f6wh-mw2h: a tab of a session that leads elsewhere now is another machine: its menu doesn't change the
+    /// session's password, opening the session makes a tab of its own, and a Telnet tab forgets the login.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by an_old_tab_isnt_taken_for_its_edited_session"]
+    fn edited_session_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        cx.executor().allow_parking();
+        let mut dir = crate::credentials_view::open_store().expect("credentials");
+        let mut c = myxterm_vault::Credential::new("sw", myxterm_vault::Kind::Password);
+        c.hosts = vec!["127.0.0.1".into(), "localhost".into()];
+        c.allow_unencrypted = true;
+        let login = dir
+            .add(c, &myxterm_vault::Secret::from_slice(b"generated-test"))
+            .expect("credential");
+        for kind in [Kind::Telnet, Kind::Ssh] {
+            let id = ws.update_in(cx, |ws, window, cx| {
+                let store = ws.store.as_mut().expect("store");
+                let id = store
+                    .add(Entry {
+                        name: "sw".into(),
+                        host: "127.0.0.1".into(),
+                        port: Some(1),
+                        user: (kind == Kind::Ssh).then(|| "u".into()),
+                        // Reading an SSH login before connecting takes the vault's own threads.
+                        credential: (kind == Kind::Telnet).then(|| login.clone()),
+                        kind,
+                        ..Entry::default()
+                    })
+                    .expect("add");
+                let e = ws.entry_by_id(&id).expect("session").clone();
+                ws.open_entry(&e, false, window, cx);
+                id
+            });
+            cx.run_until_parked();
+            let edit = |host: &str, cx: &mut VisualTestContext| {
+                ws.update_in(cx, |ws, _, cx| {
+                    let mut e = ws.entry_by_id(&id).expect("session").clone();
+                    e.host = host.into();
+                    ws.store.as_mut().expect("store").update(e).expect("update");
+                    ws.sync_safety(cx);
+                });
+                cx.run_until_parked();
+            };
+            let seen = |cx: &mut VisualTestContext| {
+                ws.update_in(cx, |ws, _, cx| {
+                    let i = ws.tabs.len() - 1;
+                    let Tab::Terminal(t) = &ws.tabs[i] else {
+                        panic!("a terminal tab")
+                    };
+                    (
+                        ws.open_pane_of(&id, cx).is_some(),
+                        ws.password_tab(i, cx).is_some(),
+                        t.panes[0].view.read(cx).saved_password().is_some(),
+                    )
+                })
+            };
+            let telnet = kind == Kind::Telnet;
+            assert_eq!(seen(cx), (true, true, telnet), "{kind:?}");
+            edit("localhost", cx);
+            assert_eq!(seen(cx), (false, false, false), "{kind:?} edited");
+            edit("127.0.0.1", cx);
+            assert_eq!(seen(cx), (true, true, telnet), "{kind:?} back");
+        }
+    }
+
+    #[test]
+    fn a_sessions_login_counts_as_it_is_now() {
+        // Demo mode: credentials in memory, never the real keychain.
+        in_profile_with(
+            "workspace::hosts_ui_tests::login_now_child",
+            &[("MYXTERM_DEMO", "1")],
+        );
+    }
+
+    /// GHSA-46cm-f6wh-mw2h (review 3): a restored tab signs in as the user its session's login names, although no record
+    /// was read yet; with another user's login the session isn't open in that tab any more; an RDP tab takes the login
+    /// that was chosen for its session meanwhile.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_sessions_login_counts_as_it_is_now"]
+    fn login_now_child(cx: &mut TestAppContext) {
+        use myxterm_sessions::workspaces::{PaneKind, SavedPane, SavedTab};
+        let (ws, cx) = open(cx, 0);
+        cx.executor().allow_parking();
+        let login = |user: &str| {
+            let mut dir = crate::credentials_view::open_store().expect("credentials");
+            let mut c = myxterm_vault::Credential::new(user, myxterm_vault::Kind::Password);
+            c.username = Some(user.into());
+            c.hosts = vec!["127.0.0.1".into()];
+            dir.add(c, &myxterm_vault::Secret::from_slice(b"generated-test"))
+                .expect("credential")
+        };
+        let (ops, root) = (login("ops"), login("root"));
+        let add = |kind: Kind, cx: &mut VisualTestContext| {
+            ws.update(cx, |ws, _| {
+                let store = ws.store.as_mut().expect("store");
+                store
+                    .add(Entry {
+                        name: "one".into(),
+                        host: "127.0.0.1".into(),
+                        port: Some(1),
+                        credential: Some(ops.clone()),
+                        kind,
+                        ..Entry::default()
+                    })
+                    .expect("add")
+            })
+        };
+        let choose = |id: &str, login: &str, cx: &mut VisualTestContext| {
+            ws.update_in(cx, |ws, _, cx| {
+                let mut e = ws.entry_by_id(id).expect("session").clone();
+                e.credential = Some(login.into());
+                ws.store.as_mut().expect("store").update(e).expect("update");
+                ws.sync_safety(cx);
+            });
+            cx.run_until_parked();
+        };
+
+        let id = add(Kind::Ssh, cx);
+        crate::vault_io::forget_details(&ops);
+        ws.update_in(cx, |ws, window, cx| {
+            let saved = SavedTab {
+                panes: vec![SavedPane {
+                    kind: PaneKind::Session,
+                    session: Some(id.clone()),
+                    ..SavedPane::default()
+                }],
+                ..SavedTab::default()
+            };
+            let t = ws.new_cold(saved, cx);
+            let i = ws.push_tab(MAIN_STRIP, Tab::Cold(t));
+            assert!(ws.connect_cold(i, workspaces_view::Why::Asked, window, cx));
+            assert!(
+                matches!(ws.tabs[i], Tab::Cold(_)),
+                "the record is read first"
+            );
+        });
+        for _ in 0..200 {
+            cx.run_until_parked();
+            if ws.read_with(cx, |ws, _| matches!(ws.tabs.last(), Some(Tab::Terminal(_)))) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        ws.read_with(cx, |ws, cx| {
+            let Some(Tab::Terminal(t)) = ws.tabs.last() else {
+                panic!("connected")
+            };
+            match t.panes[0].view.read(cx).identity() {
+                Identity::Ssh(t) => assert_eq!(t.user.as_deref(), Some("ops")),
+                _ => panic!("an SSH pane"),
+            }
+            assert!(ws.open_pane_of(&id, cx).is_some());
+        });
+        crate::vault_io::read_details_blocking(std::slice::from_ref(&root)).expect("details");
+        choose(&id, &root, cx);
+        ws.read_with(cx, |ws, cx| {
+            assert!(ws.open_pane_of(&id, cx).is_none(), "another account")
+        });
+
+        let id = add(Kind::Rdp, cx);
+        let view = ws.update_in(cx, |ws, window, cx| {
+            let e = ws.entry_by_id(&id).expect("session").clone();
+            let view = ws.new_rdp_view(&e, window, cx).expect("a tab");
+            ws.push_tab(MAIN_STRIP, Tab::Rdp(view.clone()));
+            view
+        });
+        let chosen = |cx: &mut VisualTestContext| view.read_with(cx, |v, _| v.login_id_for_test());
+        assert_eq!(chosen(cx), Some(ops.clone()));
+        choose(&id, &root, cx);
+        assert_eq!(chosen(cx), Some(root.clone()));
+        crate::ssh_tab::mark_rejected(&ops);
+        choose(&id, &ops, cx);
+        assert_eq!(chosen(cx), None, "refused in this run: the card asks");
+        crate::ssh_tab::clear_rejected(&ops);
+    }
+
+    #[test]
+    fn a_console_login_stays_with_its_way() {
+        // Demo mode: credentials in memory, never the real keychain.
+        in_profile_with(
+            "workspace::hosts_ui_tests::console_way_child",
+            &[("MYXTERM_DEMO", "1")],
+        );
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_console_login_stays_with_its_way"]
+    fn console_way_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let add = |cx: &mut VisualTestContext, name: &str, kind, via: Option<&String>| {
+            let mut e = Entry {
+                name: name.into(),
+                host: "192.0.2.7".into(),
+                kind,
+                ..Entry::default()
+            };
+            e.desktop.tunnel_via = via.cloned();
+            ws.update(cx, |ws, _| {
+                ws.store.as_mut().expect("store").add(e).expect("add")
+            })
+        };
+        let jump = add(cx, "way-1", Kind::Ssh, None);
+        let bastion = add(cx, "way-2", Kind::Ssh, None);
+        let sw = add(cx, "way-sw", Kind::Telnet, Some(&jump));
+        // GHSA-46cm-f6wh-mw2h: a pane's saved login is for the device behind that server, not behind another.
+        let login = {
+            let mut dir = crate::credentials_view::open_store().expect("credentials");
+            let mut c = myxterm_vault::Credential::new("sw", myxterm_vault::Kind::Password);
+            c.hosts = vec!["192.0.2.7".into()];
+            c.allow_unencrypted = true;
+            dir.add(c, &myxterm_vault::Secret::from_slice(b"generated-test"))
+                .expect("credential")
+        };
+        ws.update(cx, |ws, _| {
+            let edit = |ws: &mut Workspace, id: &str, f: &dyn Fn(&mut Entry)| {
+                let mut e = ws.entry_by_id(id).expect("session").clone();
+                f(&mut e);
+                ws.store.as_mut().expect("store").update(e).expect("update");
+            };
+            edit(ws, &sw, &|e| e.credential = Some(login.clone()));
+            let e = ws.entry_by_id(&sw).expect("session").clone();
+            let at = Identity::Telnet {
+                host: "192.0.2.7".into(),
+                port: 23,
+                via: ws.telnet_via(&e).expect("a way"),
+            };
+            let offered = |ws: &Workspace| ws.saved_password_for(Some(&sw), &at, false).is_some();
+            assert!(offered(ws));
+            edit(ws, &jump, &|e| e.name = "renamed".into());
+            assert!(offered(ws), "the same server");
+            edit(ws, &jump, &|e| e.host = "192.0.2.8".into());
+            assert!(!offered(ws), "its server is another one now");
+            edit(ws, &jump, &|e| e.host = "192.0.2.7".into());
+            assert!(offered(ws));
+            for via in [None, Some(bastion.clone())] {
+                edit(ws, &sw, &|e| e.desktop.tunnel_via = via.clone());
+                assert!(!offered(ws), "{via:?}");
+            }
+        });
     }
 
     #[test]
@@ -22553,6 +23234,47 @@ mod forward_controls_ui_tests {
                 ..network_rule()
             };
             assert!(ws.forward_may_start(Some(&prod), &other).is_err());
+        });
+    }
+
+    #[test]
+    fn a_session_pointed_elsewhere_takes_its_forwards_along() {
+        in_profile("workspace::forward_controls_ui_tests::moved_forwards_child");
+    }
+
+    /// GHSA-46cm-f6wh-mw2h R1 S4, R2 S1: a copy of a tab whose session was edited since runs none of the session's
+    /// forwards, and that old tab doesn't keep a tab opened from the session as it is now from running them.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_session_pointed_elsewhere_takes_its_forwards_along"]
+    fn moved_forwards_child(cx: &mut TestAppContext) {
+        let (ws, cx, _, lab) = open_two(cx);
+        ws.update_in(cx, |ws, window, cx| {
+            let set_host = |ws: &mut Workspace, host: &str| {
+                let store = ws.store.as_mut().expect("store");
+                let mut e = store.get(&lab).cloned().expect("entry");
+                e.host = host.into();
+                e.user = Some("ops".into());
+                store.update(e.clone()).expect("update");
+                target_of(&e).expect("target")
+            };
+            let old = set_host(ws, "db.example");
+            assert!(ws.new_pane_forwards(Some(&lab), &old, cx).owns);
+            let (key, _) = ssh_tab(ws, Some(lab.clone()), Vec::new(), false, window, cx);
+            let i = ws.tab_index(key).expect("tab");
+            let Some(Tab::Terminal(t)) = ws.tabs.get(i) else {
+                panic!("terminal tab");
+            };
+            let view = t.pane().view.clone();
+            ws.forward_owner.insert(lab.clone(), view.downgrade());
+            let second = ws.new_pane_forwards(Some(&lab), &old, cx);
+            assert!(
+                !second.owns && !second.notes.is_empty(),
+                "the first tab runs them"
+            );
+            let new = set_host(ws, "elsewhere.example");
+            let copy = ws.new_pane_forwards(Some(&lab), &old, cx);
+            assert!(!copy.owns && copy.run.is_empty() && copy.notes.is_empty());
+            assert!(ws.new_pane_forwards(Some(&lab), &new, cx).owns);
         });
     }
 

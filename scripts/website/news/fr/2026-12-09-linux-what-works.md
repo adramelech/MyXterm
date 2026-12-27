@@ -7,7 +7,7 @@ summary: MobaXterm n’existe que sous Windows. MyXterm 0.1.0 est un client SSH 
 image: assets/os/linux-hosts-dark.png
 image_alt: La page Hosts sous Linux avec des sessions enregistrées marquées PROD, STG et LAB, thème sombre.
 image_caption: Linux, 6 décembre 2026. Hôtes de démonstration sur des adresses de documentation.
-source: 408f6d5d92db
+source: ea9e70f42dea
 ---
 
 MobaXterm est un programme Windows : il ne fonctionne pas sous Linux. MyXterm en est une alternative gratuite et open source, un client SSH avec navigateur SFTP, et la 0.1.0 fonctionne sur les bureaux Linux x64, sous Wayland ou X11, avec un pilote Vulkan. Voici ce qui marche, comment l’installer et ce qui n’est pas encore testé. Le détail, des règles de fenêtre au groupe `dialout`, se trouve dans le nouveau guide [MyXterm sous Linux](/articles/myxterm-on-linux).
@@ -34,10 +34,6 @@ Chaque nuit, la CI installe, démarre, met à jour et supprime les paquets dans 
 Ces captures viennent d’un bureau Linux le 6 décembre, avec SSH vers le même ordinateur :
 
 ![Un onglet divisé en deux volets de terminal](/assets/os/linux-terminal-split-dark.png)
-![Fiche de nouvelle clé d’hôte avec l’empreinte SHA256](/assets/os/linux-hostkey-dark.png)
-![Un terminal SSH avec le panneau Files (SFTP) à côté](/assets/os/linux-files-dark.png)
-![Commander : cet ordinateur et le serveur côte à côte, avec une copie vérifiée](/assets/os/linux-commander-dark.png)
-![Une session SSH marquée PROD sur le bandeau d’identité, l’onglet et la barre d’état](/assets/os/linux-prod-strip-dark.png)
 
 ## Limites connues
 

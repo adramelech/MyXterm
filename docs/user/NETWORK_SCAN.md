@@ -38,4 +38,4 @@ A computer that drops everything silently and sits behind a router can't be seen
 **macOS** may ask whether MyXterm may use the local network. Without that nothing is found; the page says so. It can be changed in
 System Settings > Privacy & Security > Local Network.
 
-Tried on Linux and macOS. Not yet tried by hand on Windows.
+Tried by hand on macOS, Windows and Linux.

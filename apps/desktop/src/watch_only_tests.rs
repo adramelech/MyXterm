@@ -171,6 +171,8 @@ fn the_ways_are_all_listed() {
         "terminal_view.rs send_saved_password write(",
         "terminal_view.rs settle_type_ahead write(",
         "terminal_view.rs typed write(",
+        // Built for tests only. A paste into a tmux pane goes past the session and asks `input_dropped` itself.
+        "tmux_pane.rs write_for_test write(",
         "zmodem_card.rs zm_accept raw_writer(",
         "zmodem_card.rs zm_decline raw_writer(",
     ];

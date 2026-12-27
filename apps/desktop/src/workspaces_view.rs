@@ -53,6 +53,8 @@ pub(super) struct ColdTab {
     pub moves: std::collections::HashMap<String, Result<gpui::EntityId, pane_move::Refusal>>,
     /// Issue #465: a user name to ask for before the tab connects.
     pub ask: Box<who_view::Asking>,
+    /// The records of the panes' saved logins were asked for: it connects with what is known now.
+    pub logins_read: bool,
 }
 
 #[cfg(test)]
@@ -716,6 +718,7 @@ impl Workspace {
             ready_on_connect: false,
             ready_asked: false,
             ready_queued: false,
+            logins_read: false,
             moves: std::collections::HashMap::new(),
             ask: Default::default(),
             ready_focus: cx.focus_handle(),
@@ -1174,6 +1177,36 @@ impl Workspace {
         }
     }
 
+    /// The logins of cold tab `uid` were read (or can't be): it connects, unless it was closed, connected or left
+    /// meanwhile.
+    fn cold_logins_read(
+        &mut self,
+        uid: u64,
+        why: Why,
+        ready_asked: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(i) = self.tab_index(uid) else { return };
+        let shown = self.is_shown(i);
+        let Some(Tab::Cold(t)) = self.tabs.get_mut(i) else {
+            return;
+        };
+        t.logins_read = true;
+        if why == Why::Looked && !shown {
+            return;
+        }
+        t.ready_asked = ready_asked;
+        let started = self.connect_cold(i, why, window, cx);
+        if let Some(Tab::Cold(t)) = self.tabs.get_mut(i) {
+            t.ready_asked = false;
+        }
+        if !started && why == Why::Queue {
+            self.wsp.queue.release(uid);
+            self.queue_event(window, cx);
+        }
+    }
+
     /// Connects cold tab `i` in place: same position, key, title and layout (R1 M7). Every pane is checked first;
     /// if one can't connect as saved, nothing starts and the card says why per pane. Returns whether it started.
     pub(super) fn connect_cold(
@@ -1308,6 +1341,36 @@ impl Workspace {
             }
             cx.notify();
             return false;
+        }
+        // A saved login may name the session's user: its record is read first, off the UI thread, as for every open
+        // (BUG-019). The cold tab stays until that is done.
+        let entries: Vec<Entry> = plans
+            .iter()
+            .flatten()
+            .filter_map(|p| match p {
+                Ok(Plan::Entry(e)) => Some((**e).clone()),
+                _ => None,
+            })
+            .collect();
+        if let Some(Tab::Cold(t)) = self.tabs.get(i)
+            && !t.logins_read
+        {
+            let mut unread: Vec<(Entry, Vec<String>)> = Vec::new();
+            for e in entries {
+                let ids = crate::vault_io::uncached_for(&e, &self.jump_sessions(e.jump.as_deref()));
+                if !ids.is_empty() {
+                    unread.push((e, ids));
+                }
+            }
+            if let Some((first, _)) = unread.first().cloned() {
+                let mut ids: Vec<String> = unread.into_iter().flat_map(|(_, ids)| ids).collect();
+                ids.sort();
+                ids.dedup();
+                self.read_credentials_then(first, ids, window, cx, move |ws, _, window, cx| {
+                    ws.cold_logins_read(uid, why, ready_asked, window, cx);
+                });
+                return true;
+            }
         }
         // Issue #465: a pane that needs a user name asks for it on the card, one pane after another, before anything of
         // this tab starts.

@@ -60,7 +60,7 @@
 /assets/news/*
   Cache-Control: public, max-age=604800
 
-/assets/og-card.png
+/assets/og-card-1-0.png
   Cache-Control: public, max-age=604800
 
 /news.xml

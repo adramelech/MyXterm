@@ -123,7 +123,7 @@ impl Workspace {
         self.menu_password = match &target {
             MenuTarget::Tab(k) => self
                 .tab_index(*k)
-                .and_then(|i| self.tab_session(&self.tabs[i]))
+                .and_then(|i| self.password_tab(i, cx))
                 .filter(|id| self.session_password(id).is_some()),
             _ => None,
         };
@@ -138,6 +138,25 @@ impl Workspace {
         });
         window.focus(&self.menu_focus, cx);
         cx.notify();
+    }
+
+    /// The saved session whose password tab `i` may change: not when the session was edited to lead elsewhere, because the
+    /// password typed for the machine in this tab would replace the other one's.
+    pub(super) fn password_tab(&self, i: usize, cx: &App) -> Option<String> {
+        let t = &self.tabs[i];
+        let id = self.tab_session(t)?;
+        let here = match t {
+            Tab::Terminal(tt) => {
+                let e = self.entry_by_id(&id);
+                tt.panes
+                    .iter()
+                    .filter(|p| p.session.as_deref() == Some(&id))
+                    .all(|p| super::shows_session(p, &id, e, cx))
+            }
+            Tab::Rdp(v) => v.read(cx).leads_there(self.entry_by_id(&id)),
+            _ => true,
+        };
+        here.then_some(id)
     }
 
     /// Shift+F10 / the Menu key on a tab, and "Tab actions…": the menu opens under the tab (the Hosts tab: the
@@ -711,7 +730,7 @@ impl Workspace {
                 }
             }
             (Action::ChangePassword, Some(i)) => {
-                if let Some(id) = self.tab_session(&self.tabs[i]) {
+                if let Some(id) = self.password_tab(i, cx) {
                     self.menu_return = None;
                     self.open_password_sheet(&id, window, cx);
                 }

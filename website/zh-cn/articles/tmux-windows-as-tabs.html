@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>tmux 窗口作为标签页：Windows、Mac 和 Linux | MyXterm</title>
+  <meta name="description" content="把服务器上的每个 tmux 窗口打开为单独的标签页，正常滚动，不需要前缀键：tmux -CC 的作用、操作步骤和限制。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/articles/tmux-windows-as-tabs">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tmux-windows-as-tabs">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="tmux 窗口作为标签页：Windows、Mac 和 Linux | MyXterm">
+  <meta property="og:description" content="把服务器上的每个 tmux 窗口打开为单独的标签页，正常滚动，不需要前缀键：tmux -CC 的作用、操作步骤和限制。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/articles/tmux-windows-as-tabs">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="tmux 窗口作为标签页：Windows、Mac 和 Linux | MyXterm">
+  <meta name="twitter:description" content="把服务器上的每个 tmux 窗口打开为单独的标签页，正常滚动，不需要前缀键：tmux -CC 的作用、操作步骤和限制。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "tmux 窗口作为标签页", "item": "https://myxterm.org/zh-cn/articles/tmux-windows-as-tabs"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "在 Windows、macOS 和 Linux 上把 tmux 窗口作为原生标签页", "description": "把服务器上的每个 tmux 窗口打开为单独的标签页，正常滚动，不需要前缀键：tmux -CC 的作用、操作步骤和限制。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/tmux-windows-as-tabs", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "可以在 Windows 或 Linux 上使用 tmux -CC 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，需要一个支持控制模式的程序。MyXterm 在 Windows、Linux 和 macOS 上都支持。你不用输入命令：在列表中选择会话，选“每个窗口一个标签页”那一行。"}}, {"@type": "Question", "name": "还需要前缀键吗？", "acceptedAnswer": {"@type": "Answer", "text": "在这些标签页中不需要。你用 MyXterm 的菜单和快捷键来拆分、重命名、调整大小和缩放。如果想用 tmux 的按键，请按会话名称在一个标签页中打开它。"}}, {"@type": "Question", "name": "关闭标签页会结束我的 tmux 会话吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。窗口及其中的程序在主机上继续运行。MyXterm 在结束窗格或窗口之前会先询问。"}}, {"@type": "Question", "name": "需要在服务器上安装什么吗？", "acceptedAnswer": {"@type": "Answer", "text": "只需要 tmux 本身，3.2 或更高版本。MyXterm 不会在那里安装任何东西。"}}, {"@type": "Question", "name": "同事可以在同一个会话中工作吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。双方看到相同的窗口，一方所做的更改会出现在另一方的标签页中，而不会抢走键盘焦点。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/tmux-windows-as-tabs" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/tmux-windows-as-tabs" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/tmux-windows-as-tabs" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tmux-windows-as-tabs" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tmux-windows-as-tabs" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/tmux-windows-as-tabs" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/tmux-windows-as-tabs" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/tmux-windows-as-tabs" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/tmux-windows-as-tabs" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / tmux 窗口作为标签页</p>
+      <article class="doc guide">
+      <h1>在 Windows、macOS 和 Linux 上把 tmux 窗口作为原生标签页</h1>
+      <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-27">2026-12-27</time> · <a href="/zh-cn/articles/">全部文章</a></p>
+      <div class="tldr">
+        <p><strong>简短回答。</strong>连接断开时，tmux 会让你的程序在服务器上继续运行。借助它的控制模式 <code>tmux -CC</code>，终端程序可以把 tmux 的窗口显示为自己的标签页，这样滚动、复制和拆分都不需要前缀键。MyXterm 1.0.0 在 macOS、Windows 和 Linux 上都能做到：你从列表中选择会话，每个窗口就成为一个标签页。</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tmux-tabs-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tmux-tabs-dark.webp"><img src="/assets/shots1120/v1-tmux-tabs-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="一个 tmux 会话的各个窗口显示在 MyXterm 的标签页中，当前窗口的窗格显示为分屏。"></picture></a><figcaption>tmux 窗口作为标签页。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#keep">保留会话</a></li><li><a href="#control">tmux -CC</a></li><li><a href="#steps">分步说明</a></li><li><a href="#table">操作对照</a></li><li><a href="#close">关闭标签页</a></li><li><a href="#reconnect">断线之后</a></li><li><a href="#together">同事与生产环境</a></li><li><a href="#needs">需要什么</a></li><li><a href="#limits">限制</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+
+      <h2 id="keep">断线后保留 SSH 会话</h2>
+      <p>在普通 SSH 会话中启动的程序，通常会随连接一起结束。在 tmux 中它会继续运行：每个 tmux 会话都是持久的，意外断线后依然存在 <a class="src" href="#s-man">[1]</a>。这适用于任何 SSH 客户端：</p>
+      <pre data-i18n="skip"><code>ssh admin@web-02.example.com
+
+# opens the session "work", or starts it if it isn't there
+tmux new-session -A -s work
+
+# leave it running: press Ctrl+B, then d
+# later, also from another computer: the same command again
+tmux new-session -A -s work</code></pre>
+      <p>代价是要养成另一套习惯。每条 tmux 命令都以前缀键开头，默认是 Ctrl+B；要向上滚动，得先进入 tmux 的复制模式 <a class="src" href="#s-man">[1]</a>。</p>
+
+      <h2 id="control">tmux -CC 的作用</h2>
+      <p>控制模式是 tmux 与另一个程序之间的文本协议 <a class="src" href="#s-control">[2]</a>。tmux 不再自己绘制窗口和状态行，而是报告每个窗口中发生的事情，由终端程序以自己的方式显示。控制模式最初是为 macOS 上的 iTerm2 设计的，iTerm2 把 tmux 的窗口打开为自己的窗口或标签页 <a class="src" href="#s-control">[2]</a> <a class="src" href="#s-iterm">[3]</a>。</p>
+      <p data-i18n="fact">MyXterm 是免费的开源（Apache-2.0）SSH 客户端和连接管理器。从 1.0.0 版起，它在 macOS、Windows 和 Linux 上做同样的事 <a class="src" href="#s-mx">[4]</a>。你不用输入 <code>-CC</code>：MyXterm 会替你启动它。</p>
+
+      <h2 id="steps">用 MyXterm，分步说明</h2>
+      <ol data-i18n="fact">
+      <li>打开到主机的 SSH 标签页。</li>
+      <li>在搜索框中输入“tmux”，选择<strong>此主机的 tmux 会话…</strong>。MyXterm 通过该标签页的连接询问主机，并列出它的会话，包括窗口数量以及是否有其他人正在打开。</li>
+      <li>选择会话的打开方式。如表所示，每个会话在列表中出现两次。</li>
+      <li>还没有会话？列表的最后几行可以新建一个，同样有两种方式。</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tmux-list-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tmux-list-dark.webp"><img src="/assets/shots1120/v1-tmux-list-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 中一台主机的 tmux 会话：每个会话可以在一个标签页中打开，也可以让每个窗口各占一个标签页。"></picture></a><figcaption>每个会话在列表中出现两次。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">行</th><th scope="col">打开的内容</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">会话名称</th><td data-label="打开的内容">一个标签页，像任何终端一样显示 tmux，带有它的状态行和它自己的按键</td></tr>
+            <tr><th scope="row">名称加“每个窗口一个标签页”</th><td data-label="打开的内容">每个窗口一个标签页；窗口的窗格就是该标签页的分屏</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="table">你在 MyXterm 中的操作，以及 tmux 的动作</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">MyXterm 中</th><th scope="col">在 tmux 中</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">向右拆分、向下拆分</th><td data-label="在 tmux 中">拆分窗格</td></tr>
+            <tr><th scope="row">复制标签页</th><td data-label="在 tmux 中">在此窗口后面打开一个新窗口</td></tr>
+            <tr><th scope="row">重命名标签页</th><td data-label="在 tmux 中">重命名窗口</td></tr>
+            <tr><th scope="row">拖动两个窗格之间的分隔线</th><td data-label="在 tmux 中">调整窗格大小</td></tr>
+            <tr><th scope="row">双击该分隔线</th><td data-label="在 tmux 中">让窗格大小相同</td></tr>
+            <tr><th scope="row">更改拆分布局</th><td data-label="在 tmux 中">切换到它的下一种布局</td></tr>
+            <tr><th scope="row">tmux：切换窗格缩放</th><td data-label="在 tmux 中">放大窗格，或结束放大</td></tr>
+            <tr><th scope="row">滚动、选择、搜索、复制</th><td data-label="在 tmux 中">无。由 MyXterm 完成，每个窗格各自独立，并带有此前最多 5,000 行内容</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">在搜索框中输入“tmux”即可使用缩放和其他 tmux 命令。tmux 自己的按键（例如 Ctrl+B）在这些标签页中不起作用。</p>
+
+      <h2 id="close">关闭标签页不会结束任何东西</h2>
+      <ul data-i18n="fact">
+      <li><strong>关闭标签页</strong>只是把它收起来。窗口及其中的程序在主机上继续运行。用列表中的同一行可以再次打开。</li>
+      <li><strong>关闭分屏中的一个窗格</strong>，它就会在主机上结束，其中的程序也随之结束。MyXterm 总是先询问。</li>
+      <li><strong>tmux：结束此窗口…</strong>会在询问之后结束当前窗口。</li>
+      <li><strong>在主机上结束的窗口</strong>会带走它的标签页。只有你面前的标签页会留下并给出说明，这样你就不会误在另一个标签页里继续输入。</li>
+      </ul>
+
+      <h2 id="reconnect">连接断开时</h2>
+      <p data-i18n="fact">tmux 及其中的程序继续运行。在一个标签页中按<strong>重新连接</strong>，该会话的所有标签页都会恢复，并包含这段时间里发生的内容。如果主机上的 tmux 已重新启动，标签页会跟随同名会话的新窗口。如果 tmux 给出的是另一个名称的会话，标签页会停下并说明，你输入的内容不会发送到那里。在一个标签页中按<strong>断开连接</strong>会断开该会话的所有标签页，而会话本身继续运行。</p>
+
+      <h2 id="together">同事与生产主机</h2>
+      <ul data-i18n="fact">
+      <li>其他人或程序在会话中所做的更改，也会改变你的标签页。新窗口会在其他标签页后面打开，键盘焦点留在原处。</li>
+      <li>你自己请求的拆分或窗口会获得键盘焦点，除非在它出现之前你已在别处输入或点击。</li>
+      <li>每个窗格都有一个显示主机名称的标识栏。在标记为 PROD 的主机上，每个窗格都是 PROD。</li>
+      </ul>
+
+      <h2 id="needs">需要什么</h2>
+      <ul data-i18n="fact">
+      <li>主机上需要 <strong>tmux 3.2 或更高版本</strong>。<code>tmux -V</code> 会显示版本。只有会话名称的那一行没有这个要求。</li>
+      <li>SSH 标签页需要使用<strong>MyXterm 自带的 SSH 引擎</strong>。macOS 和 Linux 默认使用系统的 OpenSSH：可在“编辑会话”的“高级 SSH”中更改。</li>
+      </ul>
+
+      <h2 id="limits">限制</h2>
+      <ul data-i18n="fact">
+      <li>最多可将 40 个窗口打开为标签页，每个窗口最多 32 个窗格。窗格不能移到其他标签页。</li>
+      <li>MyXterm 不会自动重新连接这些标签页。保存的工作区会为它们保留该主机的一个普通标签页。</li>
+      <li>如果有人在更小的终端中打开了该会话，tmux 可能会把窗口缩到那个大小。此时标签页会有一块空白边缘。</li>
+      <li>如果程序的输出超过慢速连接的承载能力，MyXterm 的回滚内容可能会有缺口。主机上的 tmux 保存着全部内容。</li>
+      <li>在 tmux 响应之前输入的内容会被丢弃，不会留到以后发送。在此之前，标识栏会显示正在连接。</li>
+      <li>ZMODEM 传输在 tmux 中不起作用。</li>
+      <li>已手动试用：在 macOS 和 Windows 11 上使用 tmux 3.2a，在 Linux 上使用 3.2a 和 3.8。没有在慢速线路上试用。</li>
+      </ul>
+      <p>相关内容：<a href="/zh-cn/articles/wrong-production-server-ssh">如何避免在错误的服务器上运行命令</a>、<a href="/zh-cn/articles/run-command-on-multiple-servers">一条命令在多台服务器上运行</a>和<a href="/zh-cn/articles/monitor-linux-server-over-ssh">通过 SSH 查看 Linux 服务器的负载</a>。</p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">功能与状态</a></p>
+
+      <h2 id="faq">常见问题</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-1">
+        <h3 id="faq-tmuxt-1">可以在 Windows 或 Linux 上使用 tmux -CC 吗？</h3>
+        <p>可以，需要一个支持控制模式的程序。MyXterm 在 Windows、Linux 和 macOS 上都支持。你不用输入命令：在列表中选择会话，选“每个窗口一个标签页”那一行。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-2">
+        <h3 id="faq-tmuxt-2">还需要前缀键吗？</h3>
+        <p>在这些标签页中不需要。你用 MyXterm 的菜单和快捷键来拆分、重命名、调整大小和缩放。如果想用 tmux 的按键，请按会话名称在一个标签页中打开它。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-3">
+        <h3 id="faq-tmuxt-3">关闭标签页会结束我的 tmux 会话吗？</h3>
+        <p>不会。窗口及其中的程序在主机上继续运行。MyXterm 在结束窗格或窗口之前会先询问。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-4">
+        <h3 id="faq-tmuxt-4">需要在服务器上安装什么吗？</h3>
+        <p>只需要 tmux 本身，3.2 或更高版本。MyXterm 不会在那里安装任何东西。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-5">
+        <h3 id="faq-tmuxt-5">同事可以在同一个会话中工作吗？</h3>
+        <p>可以。双方看到相同的窗口，一方所做的更改会出现在另一方的标签页中，而不会抢走键盘焦点。</p>
+      </section>
+
+      <h2 id="sources">来源</h2>
+      <p data-i18n="fact" class="small muted">以上全部于 2026 年 12 月 27 日查阅。示例中的主机和地址是文档专用地址和 <code>example.com</code>。MyXterm 的事实取自其 1.0.0 版的变更日志、用户指南和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-man">tmux 手册页（会话、前缀键、复制模式、<code>new-session -A</code>）：<a href="https://man.openbsd.org/tmux">man.openbsd.org/tmux</a></li>
+        <li id="s-control">tmux 维基，控制模式：<a href="https://github.com/tmux/tmux/wiki/Control-Mode">github.com/tmux/tmux/wiki/Control-Mode</a></li>
+        <li id="s-iterm">iTerm2 文档，tmux 集成：<a href="https://iterm2.com/documentation-tmux-integration.html">iterm2.com/documentation-tmux-integration.html</a></li>
+        <li id="s-mx">MyXterm 用户指南，tmux 会话及其窗口作为标签页：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/TMUX_TABS.md">docs/user/TMUX_TABS.md</a></li>
+      </ol>
+      <p class="updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/articles/">文章</a></li>
+            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/articles/tmux-windows-as-tabs" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/tmux-windows-as-tabs" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/tmux-windows-as-tabs" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tmux-windows-as-tabs" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tmux-windows-as-tabs" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tmux-windows-as-tabs" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/tmux-windows-as-tabs" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/tmux-windows-as-tabs" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/tmux-windows-as-tabs" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/tmux-windows-as-tabs" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

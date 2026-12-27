@@ -2198,22 +2198,32 @@ impl Inner {
         });
     }
 
-    fn release_hook(this: &Arc<Inner>, request_id: &str) -> ReleaseHook {
+    fn release_hook(this: &Arc<Inner>, request_id: &str, pin: &ProfilePin) -> ReleaseHook {
         let weak = Arc::downgrade(this);
         let rid = request_id.to_string();
+        let pin = Arc::new(pin.clone());
         Arc::new(move |rel: Release| {
-            let (weak, rid) = (weak.clone(), rid.clone());
+            let (weak, rid, pin) = (weak.clone(), rid.clone(), pin.clone());
             Box::pin(async move {
                 let Some(inner) = weak.upgrade() else {
                     return false;
                 };
+                // The session may have been edited, and its login given a new password, since the connection started: a
+                // secret read just now goes only where the session still leads (GHSA-46cm-f6wh-mw2h).
+                let same = !rel.released
+                    || (inner.profiles.live(&pin.profile_id)).is_some_and(|live| {
+                        matches!(
+                            check_pin(&pin, &live.pin, live.class),
+                            PinCheck::Unchanged | PinCheck::Stricter(_)
+                        )
+                    });
                 let used = match rel.used_for {
                     SecretUse::SshHop(i) => format!("hop {i}"),
                     SecretUse::Proxy => "proxy".to_string(),
                 };
                 inner
                     .record(
-                        if rel.released {
+                        if rel.released && same {
                             "secret_released"
                         } else {
                             "secret_refused"
@@ -2225,6 +2235,7 @@ impl Inner {
                         ]),
                     )
                     .await
+                    && same
             })
         })
     }
@@ -2249,7 +2260,7 @@ impl Inner {
             .collect();
         let rel = Releaser {
             secrets: this.secrets.clone(),
-            hook: Inner::release_hook(this, request_id),
+            hook: Inner::release_hook(this, request_id, pin),
             needles: this.needles.clone(),
         };
         Ok(SignIn { cfg, hops, rel })

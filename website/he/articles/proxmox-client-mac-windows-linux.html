@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>לקוח Proxmox ל־Mac, ל־Windows ול־Linux | MyXterm</title>
+  <meta name="description" content="מכונות וירטואליות ו־containers של שרת Proxmox לצד לשוניות ה־SSH שלכם: אסימון API מוגבל, התעודה, הפעלה, עצירה והתחברות.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/proxmox-client-mac-windows-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/proxmox-client-mac-windows-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="לקוח Proxmox ל־Mac, ל־Windows ול־Linux | MyXterm">
+  <meta property="og:description" content="מכונות וירטואליות ו־containers של שרת Proxmox לצד לשוניות ה־SSH שלכם: אסימון API מוגבל, התעודה, הפעלה, עצירה והתחברות.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/proxmox-client-mac-windows-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="לקוח Proxmox ל־Mac, ל־Windows ול־Linux | MyXterm">
+  <meta name="twitter:description" content="מכונות וירטואליות ו־containers של שרת Proxmox לצד לשוניות ה־SSH שלכם: אסימון API מוגבל, התעודה, הפעלה, עצירה והתחברות.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "לקוח Proxmox", "item": "https://myxterm.org/he/articles/proxmox-client-mac-windows-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "לקוח Proxmox חינמי ל־Mac, ל־Windows ול־Linux, לצד ה־sessions של SSH", "description": "מכונות וירטואליות ו־containers של שרת Proxmox לצד לשוניות ה־SSH שלכם: אסימון API מוגבל, התעודה, הפעלה, עצירה והתחברות.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/proxmox-client-mac-windows-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "יש אפליקציית Proxmox ל־Mac?", "acceptedAnswer": {"@type": "Answer", "text": "MyXterm רץ על macOS, על Windows ועל Linux ומציג את המכונות הווירטואליות ואת ה־containers של שרת Proxmox VE לצד ה־sessions של SSH. הוא מפעיל ועוצר אותם, ופותח session לאחד מהם. כל השאר נמצא בדף האינטרנט של Proxmox."}}, {"@type": "Question", "name": "האם MyXterm צריך את סיסמת ה־root של Proxmox?", "acceptedAnswer": {"@type": "Answer", "text": "לא. הוא מקבל רק אסימון API. הסוד נשאר ב־keychain של המערכת שלכם ונשלח רק לשרת האחד הזה. אפשר למחוק את האסימון בשרת בכל רגע."}}, {"@type": "Question", "name": "למה מכונה לא מציגה כתובת?", "acceptedAnswer": {"@type": "Answer", "text": "מכונה וירטואלית מדווחת על הכתובת שלה דרך ה־QEMU guest agent. ה־agent צריך לפעול במכונה ולהיות מופעל באפשרויות שלה, ולאסימון צריכה להיות הרשאה לשאול אותו."}}, {"@type": "Question", "name": "האם MyXterm הוא חלק מ־Proxmox?", "acceptedAnswer": {"@type": "Answer", "text": "לא. זו תוכנה עצמאית בקוד פתוח, ללא קשר ל־Proxmox Server Solutions. היא משתמשת ב־API הציבורי של Proxmox VE."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/proxmox-client-mac-windows-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/proxmox-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/proxmox-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/proxmox-client-mac-windows-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/proxmox-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/proxmox-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/proxmox-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/proxmox-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/proxmox-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואות</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / לקוח <bdi dir="ltr">Proxmox</bdi></p>
+      <article class="doc guide">
+      <h1>לקוח <bdi dir="ltr">Proxmox</bdi> חינמי ל־<bdi dir="ltr">Mac</bdi>, ל־<bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">Linux</bdi>, לצד ה־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi></h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-27">27.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>בקצרה.</strong> ל־<bdi dir="ltr">Proxmox VE</bdi> יש דף אינטרנט מלא, והוא לא צריך לקוח לצורך ניהול. לקוח במחשב עוזר בחלק היומיומי: למצוא מכונה, לראות אם היא פועלת, להפעיל אותה ולהיכנס אליה. <bdi dir="ltr">MyXterm 1.0.0</bdi> עושה את זה ב־<bdi dir="ltr">macOS</bdi>, ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi> עם אסימון <bdi dir="ltr">API</bdi> שאפשר להגביל להרשאות האלה.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-proxmox-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-proxmox-dark.webp"><img src="/assets/shots1120/v1-proxmox-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Proxmox ב־MyXterm: מכונות וירטואליות ו־containers עם מצב, צומת וכתובת, והכפתורים לפתיחה, להפעלה ולעצירה."></picture></a><figcaption>מכונות וירטואליות ו־<bdi dir="ltr">containers</bdi> של שרת <bdi dir="ltr">Proxmox</bdi>. נתוני הדגמה. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#token">יצירת אסימון <bdi dir="ltr">API</bdi></a></li><li><a href="#connect">הוספת השרת</a></li><li><a href="#cert">בדיקת התעודה</a></li><li><a href="#work">הפעלה, עצירה, התחברות</a></li><li><a href="#address">כשלא מוצגת כתובת</a></li><li><a href="#limits">מגבלות</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="token">1. צרו אסימון <bdi dir="ltr">API</bdi> עם מעט הרשאות</h2>
+      <p>אסימון נכנס בלי הסיסמה שלכם, ואפשר למחוק אותו בשרת בכל רגע. השאירו את <strong><bdi dir="ltr">Privilege Separation</bdi></strong> פעיל: כך יש לאסימון רק ההרשאות שנתתם לו, ואף פעם לא יותר מלמשתמש שלו <a class="src" href="#s-pveum">[1]</a>. צרו לו משתמש משלו במקום להשתמש ב־<code>root@pam</code>.</p>
+      <p>הפקודות האלה יוצרות בשרת משתמש ואסימון שיכולים לראות הכול ולא לשנות דבר:</p>
+      <pre data-i18n="skip"><code>pveum user add myxterm@pve
+pveum user token add myxterm@pve desktop -privsep 1     # shows the secret once
+pveum acl modify / -user myxterm@pve -role PVEAuditor
+pveum acl modify / -token 'myxterm@pve!desktop' -role PVEAuditor</code></pre>
+      <p>כדי גם להפעיל ולעצור מכונות, צרו לשם כך תפקיד ותנו אותו לשניהם על <code>/vms</code>:</p>
+      <pre data-i18n="skip"><code>pveum role add MyXtermPower -privs "VM.Audit VM.GuestAgent.Audit VM.PowerMgmt"
+pveum acl modify /vms -user myxterm@pve -role MyXtermPower
+pveum acl modify /vms -token 'myxterm@pve!desktop' -role MyXtermPower</code></pre>
+      <p>התפקיד חוזר על הרשאות הצפייה, כי הרשאה בנתיב עמוק יותר מחליפה את זו שמעליה <a class="src" href="#s-pveum">[1]</a>. אותן הגדרות נמצאות בדף האינטרנט תחת <bdi dir="ltr">Datacenter</bdi>, <bdi dir="ltr">Permissions</bdi>.</p>
+
+      <h2 id="connect">2. הוסיפו את השרת ב־<bdi dir="ltr">MyXterm</bdi></h2>
+      <ol data-i18n="fact">
+      <li>הקלידו “<bdi dir="ltr">Proxmox</bdi>” בתיבת החיפוש ובחרו <strong><bdi dir="ltr">Proxmox virtual machines</bdi>…</strong> ואז <strong><bdi dir="ltr">Add a server</bdi>…</strong>.</li>
+      <li>הזינו את הכתובת. בלי פורט משתמש <bdi dir="ltr">MyXterm</bdi> ב־8006, הפורט של דף האינטרנט <a class="src" href="#s-fw">[2]</a>.</li>
+      <li>הזינו את מזהה האסימון, למשל <code>myxterm@pve!desktop</code>, ואת הסוד. הסוד נשמר ב־<bdi dir="ltr">keychain</bdi> של המערכת שלכם.</li>
+      <li>תנו לשרת סביבה, אם תרצו. עם <bdi dir="ltr">PROD</bdi>, מבקש <bdi dir="ltr">MyXterm</bdi> את שם המכונה לפני שהוא משנה את המצב שלה.</li>
+      </ol>
+
+      <h2 id="cert">3. בדקו את התעודה</h2>
+      <p data-i18n="fact"><bdi dir="ltr">Proxmox</bdi> חותם בעצמו על התעודה שלו, ובהתחלה שום מחשב לא סומך עליה <a class="src" href="#s-sys">[3]</a>. <bdi dir="ltr">MyXterm</bdi> מציג את טביעת האצבע ולא שולח דבר לפני שתאשרו. השוו אותה בשרת:</p>
+      <pre data-i18n="skip"><code>pvenode cert info</code></pre>
+      <p data-i18n="fact">אם השרת מציג אחר כך תעודה אחרת, <bdi dir="ltr">MyXterm</bdi> נעצר. זה קורה גם אחרי ש־<bdi dir="ltr">Proxmox</bdi> חידש אותה; במדריך המשתמש כתוב איך לקבל את החדשה <a class="src" href="#s-mx">[5]</a>.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-proxmox-certificate-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-proxmox-certificate-dark.webp"><img src="/assets/shots1120/v1-proxmox-certificate-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm מציג את טביעת האצבע של תעודת השרת ושואל לפני שהוא שולח משהו."></picture></a><figcaption>השאלה על התעודה. נתוני הדגמה. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
+      <h2 id="work">4. הפעלה, עצירה והתחברות</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">כפתור</th><th scope="col">מה הוא עושה</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">Open</bdi></th><td data-label="מה הוא עושה">פותח את ה־<bdi dir="ltr">session</bdi> של <bdi dir="ltr">SSH</bdi> ששמרתם לכתובת הזאת</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">SSH</bdi>…, <bdi dir="ltr">RDP</bdi>…, <bdi dir="ltr">VNC</bdi>…</th><td data-label="מה הוא עושה"><bdi dir="ltr">session</bdi> חדש שבו השם, הכתובת והסביבה כבר מלאים</td></tr>
+            <tr><th scope="row">קונסולה</th><td data-label="מה הוא עושה">מציג בלשונית את המסך של מכונה וירטואלית פעילה, גם כשאין לה רשת. לאסימון צריכה להיות ההרשאה <code>VM.Console</code></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Start</bdi>…</th><td data-label="מה הוא עושה">מפעיל את המכונה, אחרי שאלה</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Shut down</bdi>…</th><td data-label="מה הוא עושה">מבקש מהמערכת שבתוך המכונה להיכבות</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Stop</bdi>…</th><td data-label="מה הוא עושה">מנתק את החשמל, אחרי שאלה</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">כל שאלה מציינת את המכונה, המספר שלה והצומת שלה. מכונה עם התג <code>prod</code> נחשבת <bdi dir="ltr">PROD</bdi>, לא משנה איזו סביבה יש לשרת. <bdi dir="ltr">MyXterm</bdi> פונה לשרת כשאתם פותחים או מרעננים את הרשימה ולפני ואחרי שינוי, אף פעם לא לפי שעון.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-proxmox-stop-prod-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-proxmox-stop-prod-dark.webp"><img src="/assets/shots1120/v1-proxmox-stop-prod-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm מבקש את השם של מכונת PROD לפני שהוא עוצר אותה."></picture></a><figcaption>לפני שמכונת <bdi dir="ltr">PROD</bdi> נעצרת, מקלידים את השם שלה. נתוני הדגמה. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-proxmox-console-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-proxmox-console-dark.webp"><img src="/assets/shots1120/v1-proxmox-console-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="הקונסולה של מכונה וירטואלית בלשונית של MyXterm: המסך שלה עצמה, ומעליו שם המכונה."></picture></a><figcaption>הקונסולה של מכונה וירטואלית. נתוני הדגמה. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
+      <h2 id="address">כשלא מוצגת כתובת</h2>
+      <p><bdi dir="ltr">Proxmox</bdi> לומד את הכתובת של מכונה וירטואלית מה־<bdi dir="ltr">QEMU guest agent</bdi>. התקינו אותו במכונה והפעילו אותו באפשרויות שלה <a class="src" href="#s-qga">[4]</a>. ב־<bdi dir="ltr">Debian</bdi> או ב־<bdi dir="ltr">Ubuntu</bdi>:</p>
+      <pre data-i18n="skip"><code>sudo apt install qemu-guest-agent
+sudo systemctl start qemu-guest-agent</code></pre>
+      <p>אחר כך כבו את המכונה והפעילו אותה שוב מתוך <bdi dir="ltr">Proxmox</bdi>, כדי שהאפשרות החדשה תיכנס לתוקף.</p>
+
+      <h2 id="limits">מגבלות</h2>
+      <ul data-i18n="fact">
+      <li>ל־<bdi dir="ltr">containers</bdi> אין קונסולה ב־<bdi dir="ltr">MyXterm</bdi>: השתמשו ב־<bdi dir="ltr">SSH</bdi> או בדף האינטרנט.</li>
+      <li>יצירה ושינוי של מכונות, <bdi dir="ltr">snapshots</bdi>, גיבויים ואחסון נשארים בדף האינטרנט.</li>
+      <li>נוסה מול <bdi dir="ltr">Proxmox VE 9.3</bdi> עם צומת אחד. אשכולות של כמה צמתים וגרסאות ישנות יותר לא נבדקו.</li>
+      </ul>
+      <p>קשורים: <a href="/he/articles/monitor-linux-server-over-ssh">מעבד, זיכרון ודיסקים של שרת <bdi dir="ltr">Linux</bdi> דרך <bdi dir="ltr">SSH</bdi></a>, <a href="/he/articles/vnc-client-mac-windows-linux"><bdi dir="ltr">VNC</bdi> ב־<bdi dir="ltr">Mac</bdi>, ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi></a> ו<a href="/he/articles/free-rdp-client-mac">לקוח <bdi dir="ltr">RDP</bdi> חינמי ל־<bdi dir="ltr">Mac</bdi></a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/docs/features">יכולות וסטטוס</a></p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcmw-1">
+        <h3 id="faq-pcmw-1">יש אפליקציית <bdi dir="ltr">Proxmox</bdi> ל־<bdi dir="ltr">Mac</bdi>?</h3>
+        <p><bdi dir="ltr">MyXterm</bdi> רץ על <bdi dir="ltr">macOS</bdi>, על <bdi dir="ltr">Windows</bdi> ועל <bdi dir="ltr">Linux</bdi> ומציג את המכונות הווירטואליות ואת ה־<bdi dir="ltr">containers</bdi> של שרת <bdi dir="ltr">Proxmox VE</bdi> לצד ה־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi>. הוא מפעיל ועוצר אותם, ופותח <bdi dir="ltr">session</bdi> לאחד מהם. כל השאר נמצא בדף האינטרנט של <bdi dir="ltr">Proxmox</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcmw-2">
+        <h3 id="faq-pcmw-2">האם <bdi dir="ltr">MyXterm</bdi> צריך את סיסמת ה־<bdi dir="ltr">root</bdi> של <bdi dir="ltr">Proxmox</bdi>?</h3>
+        <p>לא. הוא מקבל רק אסימון <bdi dir="ltr">API</bdi>. הסוד נשאר ב־<bdi dir="ltr">keychain</bdi> של המערכת שלכם ונשלח רק לשרת האחד הזה. אפשר למחוק את האסימון בשרת בכל רגע.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcmw-3">
+        <h3 id="faq-pcmw-3">למה מכונה לא מציגה כתובת?</h3>
+        <p>מכונה וירטואלית מדווחת על הכתובת שלה דרך ה־<bdi dir="ltr">QEMU guest agent</bdi>. ה־<bdi dir="ltr">agent</bdi> צריך לפעול במכונה ולהיות מופעל באפשרויות שלה, ולאסימון צריכה להיות הרשאה לשאול אותו.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcmw-4">
+        <h3 id="faq-pcmw-4">האם <bdi dir="ltr">MyXterm</bdi> הוא חלק מ־<bdi dir="ltr">Proxmox</bdi>?</h3>
+        <p>לא. זו תוכנה עצמאית בקוד פתוח, ללא קשר ל־<bdi dir="ltr">Proxmox Server Solutions</bdi>. היא משתמשת ב־<bdi dir="ltr">API</bdi> הציבורי של <bdi dir="ltr">Proxmox VE</bdi>.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">הכול נקרא ב־26 בדצמבר 2026. ה־<bdi dir="ltr">hosts</bdi> והכתובות בדוגמאות הם כתובות תיעוד ו־<code>example.com</code>. העובדות על <bdi dir="ltr">MyXterm</bdi> לקוחות מה־<bdi dir="ltr">changelog</bdi>, מהמדריך למשתמש ומ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> של גרסה 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pveum">התיעוד של <bdi dir="ltr">Proxmox VE</bdi>, ניהול משתמשים: <a href="https://pve.proxmox.com/pve-docs/chapter-pveum.html"><bdi dir="ltr">pve.proxmox.com</bdi>, <bdi dir="ltr">chapter-pveum</bdi></a></li>
+        <li id="s-fw">התיעוד של <bdi dir="ltr">Proxmox VE</bdi>, חומת אש, פורטים: <a href="https://pve.proxmox.com/pve-docs/chapter-pve-firewall.html"><bdi dir="ltr">pve.proxmox.com</bdi>, <bdi dir="ltr">chapter-pve-firewall</bdi></a></li>
+        <li id="s-sys">התיעוד של <bdi dir="ltr">Proxmox VE</bdi>, ניהול תעודות: <a href="https://pve.proxmox.com/pve-docs/chapter-sysadmin.html"><bdi dir="ltr">pve.proxmox.com</bdi>, <bdi dir="ltr">chapter-sysadmin</bdi></a></li>
+        <li id="s-qga">ה־<bdi dir="ltr">wiki</bdi> של <bdi dir="ltr">Proxmox VE</bdi>, <bdi dir="ltr">QEMU guest agent</bdi>: <a href="https://pve.proxmox.com/wiki/Qemu-guest-agent"><bdi dir="ltr">pve.proxmox.com/wiki/Qemu-guest-agent</bdi></a></li>
+        <li id="s-mx">מדריך המשתמש של <bdi dir="ltr">MyXterm</bdi>, <bdi dir="ltr">Proxmox</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/PROXMOX.md"><bdi dir="ltr">docs/user/PROXMOX.md</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/proxmox-client-mac-windows-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/proxmox-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/proxmox-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/proxmox-client-mac-windows-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/proxmox-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/proxmox-client-mac-windows-linux" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/proxmox-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/proxmox-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/proxmox-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/proxmox-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין לא נבדק על ידי דובר עברית שפת אם. אפשר לעזור לשפר אותו ב־GitHub: <a href="/he/docs/contributing#translations">איך לעזור בתרגום</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

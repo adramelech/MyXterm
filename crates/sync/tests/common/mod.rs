@@ -147,8 +147,6 @@ pub struct Disk {
     pub keychain: RefCell<BTreeMap<String, Vec<u8>>>,
     pub fuse: Rc<Fuse>,
     pub now: Cell<u64>,
-    /// Credentials that may go to any host.
-    pub open: RefCell<Vec<String>>,
     /// Tunnels of the Tunnels page by session.
     pub tunnels: RefCell<BTreeMap<String, usize>>,
     /// The state can't be written just now.
@@ -198,9 +196,6 @@ impl Home for Disk {
     }
     fn now(&self) -> u64 {
         self.now.get()
-    }
-    fn any_host(&self, c: &str) -> bool {
-        self.open.borrow().iter().any(|o| o == c)
     }
     fn tunnels(&self) -> Result<BTreeMap<String, usize>, String> {
         if self.no_tunnels.get() {

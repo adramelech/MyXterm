@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>TFTP server for router and switch firmware | MyXterm</title>
+  <meta name="description" content="Load firmware into a router or switch by TFTP or HTTP from a Mac, Windows or Linux computer: commands, ports, firewalls, and the checksum at the end.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:title" content="TFTP server for router and switch firmware | MyXterm">
+  <meta property="og:description" content="Load firmware into a router or switch by TFTP or HTTP from a Mac, Windows or Linux computer: commands, ports, firewalls, and the checksum at the end.">
+  <meta property="og:url" content="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TFTP server for router and switch firmware | MyXterm">
+  <meta name="twitter:description" content="Load firmware into a router or switch by TFTP or HTTP from a Mac, Windows or Linux computer: commands, ports, firewalls, and the checksum at the end.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm articles" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "TFTP server for firmware", "item": "https://myxterm.org/articles/tftp-server-router-switch-firmware"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "How to load firmware into a router or switch with a TFTP server on your computer", "description": "Load firmware into a router or switch by TFTP or HTTP from a Mac, Windows or Linux computer: commands, ports, firewalls, and the checksum at the end.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/tftp-server-router-switch-firmware", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is TFTP safe?", "acceptedAnswer": {"@type": "Answer", "text": "Only on a network you control. TFTP has no sign-in and no encryption, so everybody who reaches the server can read its files. Run it for one transfer, on a management network, and stop it afterwards."}}, {"@type": "Question", "name": "Can TFTP copy files larger than 32 MB?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if both sides use larger blocks or let the block number start again. The original protocol counts blocks of 512 bytes with 16 bits, which ends at 32 MB. MyXterm's server supports larger blocks."}}, {"@type": "Question", "name": "Does a TFTP server need administrator rights?", "acceptedAnswer": {"@type": "Answer", "text": "On Linux it does for port 69, because the system keeps low ports for administrators. On macOS and Windows MyXterm starts it as a normal user; Windows asks once about the firewall."}}, {"@type": "Question", "name": "Can I load firmware without a TFTP server?", "acceptedAnswer": {"@type": "Answer", "text": "Often yes. Many devices accept HTTP or SCP too. HTTP needs one port, and SCP uses the SSH connection you already have."}}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/">MyXterm</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/alternatives">Compare</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/roadmap">Roadmap</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/ar/articles/tftp-server-router-switch-firmware" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/tftp-server-router-switch-firmware" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tftp-server-router-switch-firmware" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tftp-server-router-switch-firmware" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/tftp-server-router-switch-firmware" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/tftp-server-router-switch-firmware" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/tftp-server-router-switch-firmware" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/tftp-server-router-switch-firmware" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/tftp-server-router-switch-firmware" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/download">Download</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / TFTP server for firmware</p>
+      <article class="doc guide">
+      <h1>How to load firmware into a router or switch with a TFTP server on your computer</h1>
+      <p class="guide-meta">By Pavel Stegnii · Published <time datetime="2026-12-27">2026-12-27</time> · <a href="/articles/">All articles</a></p>
+      <div class="tldr">
+        <p><strong>Short answer.</strong> Put the image into a folder of its own, serve that folder on the address the device can reach, let the device fetch it, compare the checksum and stop the server. Take HTTP instead of TFTP when the device offers both: it needs one port and passes firewalls more easily. MyXterm 1.0.0 has both servers built in, on macOS, Windows and Linux.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-dark.webp"><img src="/assets/shots1120/v1-file-server-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="The file server of MyXterm: a folder with firmware served over TFTP and HTTP, with a list of the transfers."></picture></a><figcaption>The file server at work. Demo data. <span class="view-hint">View full window</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#which">TFTP, HTTP or SCP</a></li><li><a href="#steps">Step by step</a></li><li><a href="#check">Check the image</a></li><li><a href="#save">Save a configuration</a></li><li><a href="#trouble">When the device finds no server</a></li><li><a href="#limits">Limits</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="which">TFTP, HTTP or SCP: which one to use</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Protocol</th><th scope="col">Port</th><th scope="col">Protection</th><th scope="col">Good for</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SCP or SFTP</th><td data-label="Port">TCP 22</td><td data-label="Protection">Sign-in and encryption of SSH</td><td data-label="Good for">Every device that has it; no server on your computer is needed</td></tr>
+            <tr><th scope="row">HTTP</th><td data-label="Port">One TCP port, for example 8080</td><td data-label="Protection">None</td><td data-label="Good for">Large images, and a firewall or NAT in between</td></tr>
+            <tr><th scope="row">TFTP</th><td data-label="Port">UDP 69 for the request, another port for the data <a class="src" href="#s-tftp">[1]</a></td><td data-label="Protection">None: no login and no access control <a class="src" href="#s-tftp">[1]</a></td><td data-label="Good for">Boot loaders, phones and old devices that know nothing else</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>TFTP is slow by design: it sends 512 bytes and waits for an answer <a class="src" href="#s-tftp">[1]</a>. Larger blocks <a class="src" href="#s-blk">[2]</a> and several blocks per answer <a class="src" href="#s-win">[3]</a> came later, and both sides have to know them. MyXterm's server does.</p>
+
+      <h2 id="steps">Serve the image from MyXterm, step by step</h2>
+      <p data-i18n="fact">MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager. The file server is part of version 1.0.0 <a class="src" href="#s-mx">[4]</a>.</p>
+      <ol data-i18n="fact">
+      <li>Put the image into a folder with nothing else in it. Everybody who reaches the server can read that folder.</li>
+      <li>Open <strong>Network tools</strong>, <strong>File server</strong> and choose the folder. Whole disks and your home folder are refused.</li>
+      <li>Choose the address that the device can reach. The first choice, <strong>This computer only</strong>, serves no other device.</li>
+      <li>Choose TFTP, HTTP or both and press <strong>Start</strong>. The status bar says SERVING for as long as it runs.</li>
+      <li>Type the copy command on the device. The page shows the address to use.</li>
+      <li>Press <strong>Stop</strong> when the copy is done. If you forget, it ends by itself after an hour.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-setup-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-setup-dark.webp"><img src="/assets/shots1120/v1-file-server-setup-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="The form of the file server before Start: folder, address, protocols, uploads and the time after which it ends."></picture></a><figcaption>Before the start: folder, address and time. Demo data. <span class="view-hint">View full window</span></figcaption></figure>
+      <p>On a Cisco IOS switch the command is one of these two; other makers have their own words for it:</p>
+      <pre data-i18n="skip"><code>copy tftp://192.0.2.17/c2960.bin flash:
+copy http://192.0.2.17:8080/c2960.bin flash:</code></pre>
+      <p data-i18n="fact">Under the buttons, MyXterm lists every transfer with the address of the device, how far it is, and why a request was refused. Your SSH or serial session to the same switch stays open in the next tab.</p>
+
+      <h2 id="check">Check the image before you restart the device</h2>
+      <p>A broken image can leave a switch without a system. Compare the checksum of the copy with the one the maker publishes:</p>
+      <pre data-i18n="skip"><code># on the switch (Cisco IOS)
+verify /md5 flash:c2960.bin
+
+# on your computer
+md5 c2960.bin                            # macOS
+md5sum c2960.bin                         # Linux
+Get-FileHash c2960.bin -Algorithm MD5    # Windows PowerShell</code></pre>
+
+      <h2 id="save">Save a configuration to your computer</h2>
+      <p data-i18n="fact">The same page can take files from devices, over TFTP only. Switch on <strong>Devices may also send files here (TFTP)</strong>, press Start, and type on the switch:</p>
+      <pre data-i18n="skip"><code>copy running-config tftp://192.0.2.17/sw-31.cfg</code></pre>
+      <p data-i18n="fact">A file that is already there is replaced only if you allow that too, and an upload that breaks off leaves nothing behind. A configuration holds passwords or their hashes and travels in clear text, so do this on a management network, or use SCP.</p>
+
+      <h2 id="trouble">When the device finds no server</h2>
+      <ul data-i18n="fact">
+      <li><strong>Wrong address.</strong> Ping the address of your computer from the device first. A computer with Wi-Fi and a cable has two.</li>
+      <li><strong>A firewall or NAT in between.</strong> TFTP answers from a new port, and many firewalls drop that. HTTP goes through.</li>
+      <li><strong>Windows</strong> asks once whether MyXterm may take connections from the network. Without a yes nothing arrives.</li>
+      <li><strong>macOS</strong> needs a yes under System Settings, Privacy &amp; Security, Local Network.</li>
+      <li><strong>Linux</strong> keeps port 69 for administrators. Use port 6969 if the device can be told a port. If not, let an administrator pass port 69 on until the next restart:</li>
+      </ul>
+      <pre data-i18n="skip"><code>sudo iptables -t nat -A PREROUTING -p udp -d 192.0.2.17 --dport 69 -j DNAT --to 192.0.2.17:6969</code></pre>
+      <p>The same line with <code>-D</code> instead of <code>-A</code> takes it back.</p>
+
+      <h2 id="limits">Limits</h2>
+      <ul data-i18n="fact">
+      <li>It is made for a transfer, not for a whole year. For phones that load their system from a server at every start, set up a service on a Linux machine.</li>
+      <li>It answers private addresses and the network of the chosen address, or a list that you write. Requests from the internet get no answer.</li>
+      <li>It was tested with tftp-hpa, BusyBox, curl, wget and the tftp command of macOS, not with a real switch. Receiving files has automated tests only. If yours behaves differently, please <a href="https://github.com/adramelech/MyXterm/issues">open an issue</a>.</li>
+      </ul>
+      <p>Related: <a href="/docs/guides/network-engineer-ssh-serial-telnet">SSH, serial and Telnet for network engineers</a>, <a href="/articles/cisco-console-mac-usb-serial">a Cisco console from a Mac</a> and <a href="/articles/ssh-no-matching-host-key-type-ssh-rsa">old switches that offer only ssh-rsa</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/download">Download MyXterm</a> <a class="btn" href="/docs/features">Features and status</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-1">
+        <h3 id="faq-tsrf-1">Is TFTP safe?</h3>
+        <p>Only on a network you control. TFTP has no sign-in and no encryption, so everybody who reaches the server can read its files. Run it for one transfer, on a management network, and stop it afterwards.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-2">
+        <h3 id="faq-tsrf-2">Can TFTP copy files larger than 32 MB?</h3>
+        <p>Yes, if both sides use larger blocks or let the block number start again. The original protocol counts blocks of 512 bytes with 16 bits, which ends at 32 MB. MyXterm&#x27;s server supports larger blocks.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-3">
+        <h3 id="faq-tsrf-3">Does a TFTP server need administrator rights?</h3>
+        <p>On Linux it does for port 69, because the system keeps low ports for administrators. On macOS and Windows MyXterm starts it as a normal user; Windows asks once about the firewall.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-4">
+        <h3 id="faq-tsrf-4">Can I load firmware without a TFTP server?</h3>
+        <p>Often yes. Many devices accept HTTP or SCP too. HTTP needs one port, and SCP uses the SSH connection you already have.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">All read on 26 December 2026. Hosts and addresses in the examples are documentation addresses and <code>example.com</code>. MyXterm facts are from its changelog, user guide and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> for version 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tftp">RFC 1350, The TFTP Protocol: <a href="https://www.rfc-editor.org/rfc/rfc1350">rfc-editor.org/rfc/rfc1350</a></li>
+        <li id="s-blk">RFC 2348, TFTP Blocksize Option: <a href="https://www.rfc-editor.org/rfc/rfc2348">rfc-editor.org/rfc/rfc2348</a></li>
+        <li id="s-win">RFC 7440, TFTP Windowsize Option: <a href="https://www.rfc-editor.org/rfc/rfc7440">rfc-editor.org/rfc/rfc7440</a></li>
+        <li id="s-mx">MyXterm user guide, file server: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/FILE_SERVER.md">docs/user/FILE_SERVER.md</a></li>
+      </ol>
+      <p class="updated">Last updated <time datetime="2026-12-27">2026-12-27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Free and open source forever. No accounts. No telemetry.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/download">Download</a></li>
+            <li><a href="/docs/">Docs</a></li>
+            <li><a href="/alternatives">Compare</a></li>
+            <li><a href="/free">Free forever</a></li>
+            <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/articles/">Articles</a></li>
+            <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
+            <li><a href="/roadmap">Roadmap</a></li>
+            <li><a href="/docs/security">Security</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repository</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Security policy</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Language">
+          <h2 class="footer-h">Language</h2>
+          <ul><li><a href="/articles/tftp-server-router-switch-firmware" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/ar/articles/tftp-server-router-switch-firmware" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/tftp-server-router-switch-firmware" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tftp-server-router-switch-firmware" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tftp-server-router-switch-firmware" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tftp-server-router-switch-firmware" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/tftp-server-router-switch-firmware" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/tftp-server-router-switch-firmware" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/tftp-server-router-switch-firmware" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/tftp-server-router-switch-firmware" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden and KeePassXC are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
+      <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-27">2026-12-27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Kubernetes pod shell without kubectl on your PC | MyXterm</title>
+  <meta name="description" content="Open a shell or the log of a Kubernetes pod through a host that already has kubectl, over SSH: the commands, the traps, and the same with a click.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/articles/kubernetes-pod-shell-without-kubectl">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/kubernetes-pod-shell-without-kubectl">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/kubernetes-pod-shell-without-kubectl">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:title" content="Kubernetes pod shell without kubectl on your PC | MyXterm">
+  <meta property="og:description" content="Open a shell or the log of a Kubernetes pod through a host that already has kubectl, over SSH: the commands, the traps, and the same with a click.">
+  <meta property="og:url" content="https://myxterm.org/articles/kubernetes-pod-shell-without-kubectl">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kubernetes pod shell without kubectl on your PC | MyXterm">
+  <meta name="twitter:description" content="Open a shell or the log of a Kubernetes pod through a host that already has kubectl, over SSH: the commands, the traps, and the same with a click.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm articles" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "Kubernetes pod shell over SSH", "item": "https://myxterm.org/articles/kubernetes-pod-shell-without-kubectl"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Open a shell in a Kubernetes pod without kubectl on your computer", "description": "Open a shell or the log of a Kubernetes pod through a host that already has kubectl, over SSH: the commands, the traps, and the same with a click.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/kubernetes-pod-shell-without-kubectl", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need kubectl on my computer?", "acceptedAnswer": {"@type": "Answer", "text": "No, if a host you reach by SSH has it. The command runs there, and only the terminal is on your computer. With MyXterm you can also use the kubectl of your own computer."}}, {"@type": "Question", "name": "Is that the same as SSH into a pod?", "acceptedAnswer": {"@type": "Answer", "text": "No. A pod usually has no SSH server. kubectl exec starts a process in the container through the API of the cluster, and SSH only brings you to the host where kubectl runs."}}, {"@type": "Question", "name": "Can I see the logs of a pod without kubectl?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, in the same way: kubectl logs runs on the host, and its output comes over SSH. In MyXterm press Show logs in the list of pods."}}, {"@type": "Question", "name": "Does it work with a managed cluster in a cloud?", "acceptedAnswer": {"@type": "Answer", "text": "The commands work wherever kubectl on the host works. MyXterm itself was tried against k3s only, so please tell us how it goes with yours."}}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/">MyXterm</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/alternatives">Compare</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/roadmap">Roadmap</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/ar/articles/kubernetes-pod-shell-without-kubectl" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/kubernetes-pod-shell-without-kubectl" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/kubernetes-pod-shell-without-kubectl" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/kubernetes-pod-shell-without-kubectl" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/kubernetes-pod-shell-without-kubectl" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/kubernetes-pod-shell-without-kubectl" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/kubernetes-pod-shell-without-kubectl" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/kubernetes-pod-shell-without-kubectl" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/kubernetes-pod-shell-without-kubectl" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/download">Download</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / Kubernetes pod shell over SSH</p>
+      <article class="doc guide">
+      <h1>Open a shell in a Kubernetes pod without kubectl on your computer</h1>
+      <p class="guide-meta">By Pavel Stegnii · Published <time datetime="2026-12-27">2026-12-27</time> · <a href="/articles/">All articles</a></p>
+      <div class="tldr">
+        <p><strong>Short answer.</strong> Run <code>kubectl exec</code> on a host that can already reach the cluster, over SSH. Your computer then needs no kubectl, no kubeconfig and no route to the cluster. In a terminal that is one command; in MyXterm 1.0.0 it is a list of pods with a button for the shell and one for the log.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-kubernetes-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-kubernetes-dark.webp"><img src="/assets/shots1120/v1-kubernetes-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="The pods of a Kubernetes cluster in MyXterm with state, restarts, node and age, and the buttons for a shell and the log."></picture></a><figcaption>The pods of a cluster. Demo data. <span class="view-hint">View full window</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#why">Why through a host</a></li><li><a href="#command">With one SSH command</a></li><li><a href="#myxterm">With MyXterm</a></li><li><a href="#wrong">The right cluster</a></li><li><a href="#trouble">When it fails</a></li><li><a href="#limits">Limits</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="why">Why go through a host</h2>
+      <p>A kubeconfig file holds the address of a cluster and the way to sign in to it <a class="src" href="#s-ctx">[1]</a>. A copy on every laptop is one more place it can leak from. Many teams keep it on a jump host or on a control node, and the API of the cluster is often reachable only from there.</p>
+
+      <h2 id="command">With one SSH command</h2>
+      <p>First see which clusters the host knows and which pods run, then open the shell <a class="src" href="#s-exec">[2]</a>. The option <code>-t</code> gives you a real terminal:</p>
+      <pre data-i18n="skip"><code>ssh admin@jump.example.com kubectl config get-contexts
+ssh admin@jump.example.com kubectl --context lab -n shop get pods
+
+# a shell in one container of the pod
+ssh -t admin@jump.example.com kubectl --context lab -n shop exec -it web-7d4b9 -c app -- sh
+
+# the last 500 lines of its log, and what comes next
+ssh -t admin@jump.example.com kubectl --context lab -n shop logs web-7d4b9 -c app --tail=500 -f</code></pre>
+      <p>Always write <code>--context</code>. Without it kubectl takes the current one <a class="src" href="#s-ctx">[1]</a>, and a colleague on the same account may have changed that a minute ago.</p>
+
+      <h2 id="myxterm">With MyXterm, step by step</h2>
+      <p data-i18n="fact">MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Windows and Linux. The list of pods is part of version 1.0.0 <a class="src" href="#s-mx">[5]</a>.</p>
+      <ol data-i18n="fact">
+      <li>Open an SSH tab to the host that has kubectl.</li>
+      <li>Type “Kubernetes” in the search box and choose <strong>Kubernetes pods…</strong>. MyXterm asks the kubectl of that host, over the connection of the tab. A button switches to the kubectl of your own computer, if you have one.</li>
+      <li>Choose the cluster. MyXterm marks the current one and never takes it by itself.</li>
+      <li>Type to find the pod. Each container has a row with its state, node and age.</li>
+      <li><strong>Open a shell</strong> starts bash, or sh if there is no bash, in a new tab. <strong>Show logs</strong> opens the last 500 lines and follows the log.</li>
+      <li><strong>Restart…</strong> deletes a pod that a controller, such as a Deployment, creates again. <strong>Delete…</strong> is for the others. Both ask first.</li>
+      </ol>
+      <p data-i18n="fact">MyXterm reads no passwords of the cluster and changes nothing in the settings of kubectl.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-kubernetes-shell-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-kubernetes-shell-dark.webp"><img src="/assets/shots1120/v1-kubernetes-shell-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="A shell in a Kubernetes pod in a MyXterm tab of its own, with the mark K8S above the terminal."></picture></a><figcaption>A shell in a pod, in a tab of its own. Demo data. <span class="view-hint">View full window</span></figcaption></figure>
+
+      <h2 id="wrong">Know which cluster you are in</h2>
+      <ul data-i18n="fact">
+      <li>The bar over the terminal names cluster, namespace, pod and container, and has a K8S mark.</li>
+      <li>A cluster with <code>prod</code> or <code>production</code> in its name is marked PROD. You can mark any other one too. There you type the name of a pod before it is deleted.</li>
+      <li>If a pod was replaced by a new one with the same name, MyXterm says so and neither opens nor deletes it.</li>
+      </ul>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-kubernetes-clusters-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-kubernetes-clusters-dark.webp"><img src="/assets/shots1120/v1-kubernetes-clusters-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="The choice of the cluster in MyXterm; one of them is marked PROD."></picture></a><figcaption>You choose the cluster. Demo data. <span class="view-hint">View full window</span></figcaption></figure>
+
+      <h2 id="trouble">When it fails</h2>
+      <ul>
+      <li><strong>The host is not asked.</strong> The list needs a tab with MyXterm's own SSH engine. macOS and Linux start with the system's OpenSSH: change it under Edit session, Advanced SSH.</li>
+      <li><strong>There is no shell.</strong> Small images often have none. <code>kubectl debug</code> can add a container with tools to the running pod <a class="src" href="#s-debug">[3]</a>.</li>
+      <li><strong>The log is empty or from after the crash.</strong> <code>kubectl logs --previous</code> shows the log of the container before the restart <a class="src" href="#s-logs">[4]</a>.</li>
+      <li><strong>The cluster wants a sign-in in the browser.</strong> Run a kubectl command once in a terminal and sign in there, then refresh the list.</li>
+      <li><strong>Your own clusters are missing.</strong> A program started from the Dock or a menu doesn't see a <code>KUBECONFIG</code> from your shell profile. Put the clusters into <code>~/.kube/config</code>.</li>
+      </ul>
+
+      <h2 id="limits">Limits</h2>
+      <ul data-i18n="fact">
+      <li>Not in MyXterm: port forwarding, copying files of a pod, init and debug containers, metrics, and objects other than pods.</li>
+      <li>It was tried against k3s 1.37 on Linux. Clusters in a cloud and their sign-in programs are not tested.</li>
+      <li>If you run clusters all day, a program made for Kubernetes shows you more. MyXterm is for people who work on hosts and need a pod now and then.</li>
+      </ul>
+      <p>Related: <a href="/articles/ssh-jump-host-proxyjump">SSH jump hosts explained</a>, <a href="/articles/wrong-production-server-ssh">how not to run a command on the wrong server</a> and <a href="/articles/monitor-linux-server-over-ssh">the load of a Linux server over SSH</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/download">Download MyXterm</a> <a class="btn" href="/docs/features">Features and status</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-kpsw-1">
+        <h3 id="faq-kpsw-1">Do I need kubectl on my computer?</h3>
+        <p>No, if a host you reach by SSH has it. The command runs there, and only the terminal is on your computer. With MyXterm you can also use the kubectl of your own computer.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-kpsw-2">
+        <h3 id="faq-kpsw-2">Is that the same as SSH into a pod?</h3>
+        <p>No. A pod usually has no SSH server. kubectl exec starts a process in the container through the API of the cluster, and SSH only brings you to the host where kubectl runs.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-kpsw-3">
+        <h3 id="faq-kpsw-3">Can I see the logs of a pod without kubectl?</h3>
+        <p>Yes, in the same way: kubectl logs runs on the host, and its output comes over SSH. In MyXterm press Show logs in the list of pods.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-kpsw-4">
+        <h3 id="faq-kpsw-4">Does it work with a managed cluster in a cloud?</h3>
+        <p>The commands work wherever kubectl on the host works. MyXterm itself was tried against k3s only, so please tell us how it goes with yours.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">All read on 26 December 2026. Hosts and addresses in the examples are documentation addresses and <code>example.com</code>. MyXterm facts are from its changelog, user guide and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> for version 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ctx">Kubernetes documentation, access to several clusters: <a href="https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/">kubernetes.io, configure-access-multiple-clusters</a></li>
+        <li id="s-exec">Kubernetes documentation, a shell in a running container: <a href="https://kubernetes.io/docs/tasks/debug/debug-application/get-shell-running-container/">kubernetes.io, get-shell-running-container</a></li>
+        <li id="s-debug">Kubernetes documentation, debug running pods: <a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/">kubernetes.io, debug-running-pod</a></li>
+        <li id="s-logs">Kubernetes reference, kubectl logs: <a href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/">kubernetes.io, kubectl_logs</a></li>
+        <li id="s-mx">MyXterm user guide, Kubernetes pods: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/KUBERNETES.md">docs/user/KUBERNETES.md</a></li>
+      </ol>
+      <p class="updated">Last updated <time datetime="2026-12-27">2026-12-27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Free and open source forever. No accounts. No telemetry.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/download">Download</a></li>
+            <li><a href="/docs/">Docs</a></li>
+            <li><a href="/alternatives">Compare</a></li>
+            <li><a href="/free">Free forever</a></li>
+            <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/articles/">Articles</a></li>
+            <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
+            <li><a href="/roadmap">Roadmap</a></li>
+            <li><a href="/docs/security">Security</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repository</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Security policy</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Language">
+          <h2 class="footer-h">Language</h2>
+          <ul><li><a href="/articles/kubernetes-pod-shell-without-kubectl" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/ar/articles/kubernetes-pod-shell-without-kubectl" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/kubernetes-pod-shell-without-kubectl" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/kubernetes-pod-shell-without-kubectl" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/kubernetes-pod-shell-without-kubectl" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/kubernetes-pod-shell-without-kubectl" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/kubernetes-pod-shell-without-kubectl" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/kubernetes-pod-shell-without-kubectl" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/kubernetes-pod-shell-without-kubectl" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/kubernetes-pod-shell-without-kubectl" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden and KeePassXC are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
+      <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-27">2026-12-27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

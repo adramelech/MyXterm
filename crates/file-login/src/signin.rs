@@ -100,6 +100,16 @@ impl Login {
         matches!(p, FtpPassword::Stored { .. })
     }
 
+    /// Has `wrap` look at everything the engine asks the vault for.
+    pub fn guard(mut self, wrap: impl FnOnce(Arc<dyn FtpVault>) -> Arc<dyn FtpVault>) -> Login {
+        let v = match &mut self {
+            Login::Ftp(l) => &mut l.vault,
+            Login::S3(l) => &mut l.vault,
+        };
+        *v = wrap(v.clone());
+        self
+    }
+
     pub fn start(
         self,
         label: impl Into<String>,
@@ -703,6 +713,16 @@ impl SignIn {
         new
     }
 
+    /// The session doesn't name the login `new` after all ([`Kept::Assign`] couldn't be written): it names `real`. The
+    /// next connect asks for what the session names, and nothing else would be given out.
+    pub fn not_assigned(&mut self, new: &str, real: Option<String>) {
+        for t in std::iter::once(&mut self.target).chain(&mut self.next) {
+            if t.credential.as_deref() == Some(new) {
+                t.credential.clone_from(&real);
+            }
+        }
+    }
+
     /// Whether the session, edited while the sign-in ran, still means the login `user` that just worked.
     fn still_for(&self, user: &str) -> bool {
         let Some(next) = &self.next else { return true };
@@ -715,6 +735,17 @@ impl SignIn {
     /// The sign-in failed, or the connection is over for good.
     pub fn stopped(&mut self, stop: Stop) -> Step {
         self.signed = None;
+        // The session was edited meanwhile. Whatever would be asked now is about the old server, and the answer would go
+        // there. (What only ended is told as it is; the next connect takes the edited session.)
+        let asks = !matches!(
+            stop,
+            Stop::Ftp(FtpStop::Failed { .. }) | Stop::S3(S3Stop::Failed { .. })
+        );
+        if asks && let Some(next) = self.next.take() {
+            self.credential_off = None;
+            self.take_target(next);
+            return self.cancel(Some(Note::SessionChanged));
+        }
         let before = self.worked;
         let ftp_host = self.target.host_port().0;
         // The certificate and the bucket question are the two stops that the typed secret (or the yes to the saved one)
@@ -733,7 +764,9 @@ impl SignIn {
             Stop::S3(S3Stop::BucketNeeded { .. }) => self.ask(Ask::Bucket { why: None }),
             // Most likely the name that was just typed: no need to type the secret again for another one.
             Stop::S3(S3Stop::Failed { reason })
-                if self.holds_login() && matches!(self.bucket, Some((_, false))) =>
+                if self.next.is_none()
+                    && self.holds_login()
+                    && matches!(self.bucket, Some((_, false))) =>
             {
                 self.ask(Ask::Bucket { why: Some(reason) })
             }
@@ -1112,6 +1145,44 @@ mod tests {
         }
     }
 
+    /// Review GHSA-46cm R4, S2: the question about the old server stayed, and what was typed went there.
+    #[test]
+    fn an_edit_during_the_sign_in_asks_nothing_more_about_the_old_server() {
+        for e in entries() {
+            for refused in [false, true] {
+                let dir = tempfile::tempdir().unwrap();
+                let mut s = signin(&e, dir.path());
+                s.begin(false);
+                s.typed(typed(), false);
+                let mut other = e.clone();
+                other.host = "other.example".into();
+                let other = Target::of(&other).unwrap();
+                assert!(s.retarget(other.clone()).is_none(), "it still connects");
+                let reason = "the session changed meanwhile".to_string();
+                let stop = match (e.kind, refused) {
+                    (Kind::S3, false) => Stop::S3(S3Stop::Vault { reason }),
+                    (Kind::S3, true) => Stop::S3(S3Stop::Refused {
+                        reason,
+                        stored: None,
+                    }),
+                    (_, false) => Stop::Ftp(FtpStop::Vault { reason }),
+                    (_, true) => Stop::Ftp(FtpStop::Refused {
+                        reason,
+                        stored: None,
+                    }),
+                };
+                assert!(matches!(
+                    s.stopped(stop),
+                    Step::Ask(Ask::Connect {
+                        note: Some(Note::SessionChanged)
+                    })
+                ));
+                assert_eq!(s.target(), &other);
+                assert!(!s.holds_login(), "typed for the old one");
+            }
+        }
+    }
+
     fn caps() -> Caps {
         Caps {
             exclusive_create: false,
@@ -1437,6 +1508,30 @@ mod tests {
         ));
         let l = started(s.begin(false));
         assert!(matches!(l.password, FtpPassword::Stored { .. }));
+    }
+
+    /// The saved login was made, but the session's file couldn't be written: the tab goes on as the session says.
+    #[test]
+    fn a_login_that_could_not_be_assigned_is_not_the_sessions() {
+        for before in [None, Some("old".to_string())] {
+            for mut e in entries() {
+                e.credential.clone_from(&before);
+                let dir = tempfile::tempdir().unwrap();
+                let mut s = signin(&e, dir.path());
+                s.begin(false);
+                s.typed(typed(), false);
+                let kept = worked(&mut s, Some(Ok(("new".into(), "label".into())))).unwrap();
+                assert!(matches!(kept, Kept::Assign { .. }));
+                s.not_assigned("another", None);
+                assert_eq!(s.target().credential.as_deref(), Some("new"));
+                s.not_assigned("new", before.clone());
+                assert_eq!(
+                    s.target(),
+                    &Target::of(&e).unwrap(),
+                    "what the session says"
+                );
+            }
+        }
     }
 
     /// "Remember" belongs to the session as it was when the button was pressed.

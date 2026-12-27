@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Пристрої та відкриті порти у своїй мережі | MyXterm</title>
+  <meta name="description" content="Як побачити, які пристрої відповідають у вашій мережі та які порти відкриті: командою Nmap або списком, де клацання відкриває SSH чи RDP.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/uk/articles/find-devices-open-ports-network">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/find-devices-open-ports-network">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Пристрої та відкриті порти у своїй мережі | MyXterm">
+  <meta property="og:description" content="Як побачити, які пристрої відповідають у вашій мережі та які порти відкриті: командою Nmap або списком, де клацання відкриває SSH чи RDP.">
+  <meta property="og:url" content="https://myxterm.org/uk/articles/find-devices-open-ports-network">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сесій, SSH-термінал і панель Files (SFTP) в одному вікні.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Пристрої та відкриті порти у своїй мережі | MyXterm">
+  <meta name="twitter:description" content="Як побачити, які пристрої відповідають у вашій мережі та які порти відкриті: командою Nmap або списком, де клацання відкриває SSH чи RDP.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Статті MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Статті", "item": "https://myxterm.org/uk/articles/"}, {"@type": "ListItem", "position": 3, "name": "Пристрої та відкриті порти", "item": "https://myxterm.org/uk/articles/find-devices-open-ports-network"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Як знайти пристрої та відкриті порти у своїй мережі", "description": "Як побачити, які пристрої відповідають у вашій мережі та які порти відкриті: командою Nmap або списком, де клацання відкриває SSH чи RDP.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/uk/"}, "mainEntityOfPage": "https://myxterm.org/uk/articles/find-devices-open-ports-network", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи потрібні для сканування мережі права адміністратора?", "acceptedAnswer": {"@type": "Answer", "text": "У MyXterm ні. Він використовує звичайні TCP-з’єднання, ping і таблицю адрес вашої системи. Nmap має види сканування, яким вони потрібні, але не для простого списку пристроїв."}}, {"@type": "Question", "name": "Чи дозволено сканувати мережу?", "acceptedAnswer": {"@type": "Answer", "text": "Свою так. Про мережу своєї компанії запитайте тих, хто нею опікується: сканування видно в журналах фаєрволів, і воно може скидатися на атаку. Чужих мереж не чіпайте."}}, {"@type": "Question", "name": "Чи можна зберегти знайдене?", "acceptedAnswer": {"@type": "Answer", "text": "Так, у файл CSV для таблиць. Щоб зберегти один пристрій, підключіться до нього й збережіть його як сесію."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти до вмісту</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/uk/">MyXterm</a>
+      <nav class="site-nav" aria-label="Основна навігація">
+        <ul>
+          <li><a href="/uk/docs/">Документація</a></li>
+          <li><a href="/uk/articles/" aria-current="true">Статті</a></li>
+          <li><a href="/uk/alternatives">Порівняння</a></li>
+          <li><a href="/uk/faq">FAQ</a></li>
+          <li><a href="/uk/roadmap">Дорожня карта</a></li>
+          <li><a href="/uk/news">Новини</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Мова: Українська UK"><span class="lang-name" lang="uk">Українська</span><span class="lang-code" aria-hidden="true">UK</span></summary><nav aria-label="Мова"><a class="lang-link" href="/articles/find-devices-open-ports-network" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/find-devices-open-ports-network" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/find-devices-open-ports-network" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/find-devices-open-ports-network" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/find-devices-open-ports-network" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/find-devices-open-ports-network" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/find-devices-open-ports-network" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/find-devices-open-ports-network" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/zh-cn/articles/find-devices-open-ports-network" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/uk/download">Завантажити</a>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Трекер завдань (issues) на GitHub — англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
+      <p class="breadcrumbs"><a href="/uk/">Головна</a> / <a href="/uk/articles/">Статті</a> / Пристрої та відкриті порти</p>
+      <article class="doc guide">
+      <h1>Як знайти пристрої та відкриті порти у своїй мережі</h1>
+      <p class="guide-meta">Автор: Pavel Stegnii · Опубліковано <time datetime="2026-12-27">27.12.2026</time> · <a href="/uk/articles/">Усі статті</a></p>
+      <div class="tldr">
+        <p><strong>Коротко.</strong> У терміналі <code>nmap -sn 192.0.2.0/24</code> показує пристрої, які відповідають. У MyXterm 1.0.0 відкрийте «Мережеві інструменти», «Сканер мережі» і натисніть «Запустити»: ви отримаєте адреси, імена, апаратні адреси й відкриті порти своєї мережі, а клацання на порту відкриє сесію. Скануйте лише ті мережі, які вам дозволено сканувати.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-network-scan-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-network-scan-dark.webp"><img src="/assets/shots1120/v1-network-scan-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Результат сканування мережі в MyXterm: пристрої з іменем, адресою, апаратною адресою й відкритими портами у вигляді кнопок."></picture></a><figcaption>Пристрої мережі з відкритими портами. Демонстраційні дані. <span class="view-hint">Відкрити вікно повністю</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#command">Однією командою</a></li><li><a href="#steps">З MyXterm</a></li><li><a href="#read">Як читати список</a></li><li><a href="#missing">Коли пристрою немає у списку</a></li><li><a href="#limits">Обмеження</a></li><li><a href="#faq">Питання й відповіді</a></li><li><a href="#sources">Джерела</a></li></ul></nav>
+
+      <h2 id="command">Однією командою</h2>
+      <p>Nmap&nbsp;— класичний інструмент. Перший рядок лише запитує, хто є в мережі <a class="src" href="#s-nmap">[1]</a>; другий ще пробує чотири порти на кожному пристрої:</p>
+      <pre data-i18n="skip"><code>nmap -sn 192.0.2.0/24
+nmap -p 22,80,443,3389 192.0.2.0/24</code></pre>
+      <p>Якщо мережа не ваша, спершу отримайте дозвіл. Багато провайдерів забороняють сканувати чужі мережі <a class="src" href="#s-legal">[2]</a>.</p>
+
+      <h2 id="steps">З MyXterm, крок за кроком</h2>
+      <p data-i18n="fact">MyXterm&nbsp;— безкоштовний SSH-клієнт і менеджер підключень із відкритим кодом (Apache-2.0) для macOS, Windows і Linux. Сканер мережі входить у версію 1.0.0 <a class="src" href="#s-mx">[3]</a>.</p>
+      <ol data-i18n="fact">
+      <li>Відкрийте <strong>Мережеві інструменти</strong>, <strong>Сканер мережі</strong>. Вашу власну мережу вже вписано.</li>
+      <li>За бажання змініть її: мережа, наприклад <code>192.0.2.0/24</code>, діапазон, наприклад <code>192.0.2.10-40</code>, або одна адреса.</li>
+      <li>Впишіть порти, які потрібно спробувати, щонайбільше 32. Без портів MyXterm лише дивиться, хто є в мережі.</li>
+      <li>Натисніть <strong>Запустити</strong>. Пристрої з’являються у списку, щойно їх знайдено, а <strong>Зупинити</strong> зберігає те, що вже є.</li>
+      <li>Клацніть порт, щоб відкрити його як SSH, Telnet, RDP, VNC або вебсторінку, або збережіть список у CSV.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-network-scan-running-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-network-scan-running-dark.webp"><img src="/assets/shots1120/v1-network-scan-running-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Сканування мережі в MyXterm ще триває, а перші пристрої вже у списку."></picture></a><figcaption>Пристрої з’являються, доки сканування ще триває. Демонстраційні дані. <span class="view-hint">Відкрити вікно повністю</span></figcaption></figure>
+      <p data-i18n="fact">Мережа з 254 адрес забирає трохи більше хвилини. MyXterm навмисно не поспішає, бо деякі комутатори вимикають порт, який запитує забагато адрес одразу.</p>
+
+      <h2 id="read">Як читати список</h2>
+      <ul data-i18n="fact">
+      <li>Апаратна адреса (MAC) відома лише для пристроїв тієї самої мережі, а не за маршрутизатором.</li>
+      <li>«(випадкова)» поруч із нею означає, що телефон, контейнер або віртуальна машина вибрали адресу самі.</li>
+      <li>Поруч із портом стоїть перший рядок сервера, який заговорив першим, наприклад <code>SSH-2.0-OpenSSH_9.9</code>. MyXterm йому нічого не надсилає.</li>
+      <li>«Мовчить» означає, що пристрій не відповів ні на підключення, ні на ping, але ваш комп’ютер нещодавно з ним спілкувався.</li>
+      </ul>
+
+      <h2 id="missing">Коли пристрою немає у списку</h2>
+      <ul data-i18n="fact">
+      <li>Пристрій за маршрутизатором, який усе відкидає, таке сканування побачити не може.</li>
+      <li>macOS запитує, чи може MyXterm використовувати локальну мережу. Без дозволу в «Системні параметри», «Приватність і безпека», «Локальна мережа» нічого не знайдеться.</li>
+      <li>Якщо ввімкнено VPN, подивіться на назву мережевої карти поруч із мережею: з двох може бути вибрано не ту.</li>
+      </ul>
+
+      <h2 id="limits">Обмеження</h2>
+      <ul data-i18n="fact">
+      <li>Лише IPv4, щонайбільше 4096 адрес і 32 TCP-порти за раз. Перед скануванням понад 256 адрес або чужої мережі MyXterm запитує.</li>
+      <li>Він установлює повні TCP-з’єднання й використовує ping. Він не визначає операційні системи й вразливості; для цього є Nmap.</li>
+      <li>Випробувано в Linux, macOS і Windows.</li>
+      </ul>
+      <p>Дивіться також: <a href="/uk/docs/guides/network-engineer-ssh-serial-telnet">SSH, послідовний порт і Telnet для мережевих інженерів</a>, <a href="/uk/docs/guides/manage-many-ssh-sessions">як тримати багато сесій у порядку</a> і <a href="/uk/articles/monitor-linux-server-over-ssh">навантаження Linux-сервера через SSH</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/uk/download">Завантажити MyXterm</a> <a class="btn" href="/uk/docs/features">Функції та стан</a></p>
+
+      <h2 id="faq">Поширені запитання</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fdop-1">
+        <h3 id="faq-fdop-1">Чи потрібні для сканування мережі права адміністратора?</h3>
+        <p>У MyXterm ні. Він використовує звичайні TCP-з’єднання, ping і таблицю адрес вашої системи. Nmap має види сканування, яким вони потрібні, але не для простого списку пристроїв.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fdop-2">
+        <h3 id="faq-fdop-2">Чи дозволено сканувати мережу?</h3>
+        <p>Свою так. Про мережу своєї компанії запитайте тих, хто нею опікується: сканування видно в журналах фаєрволів, і воно може скидатися на атаку. Чужих мереж не чіпайте.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fdop-3">
+        <h3 id="faq-fdop-3">Чи можна зберегти знайдене?</h3>
+        <p>Так, у файл CSV для таблиць. Щоб зберегти один пристрій, підключіться до нього й збережіть його як сесію.</p>
+      </section>
+
+      <h2 id="sources">Джерела</h2>
+      <p data-i18n="fact" class="small muted">Усе прочитано 26&nbsp;грудня 2026&nbsp;р. Хости та адреси в прикладах є адресами для документації та <code>example.com</code>. Факти про MyXterm взято з його changelog, посібника користувача та <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> для версії 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-nmap">Довідник Nmap, виявлення хостів: <a href="https://nmap.org/book/man-host-discovery.html">nmap.org, man-host-discovery</a></li>
+        <li id="s-legal">Nmap, правові питання: <a href="https://nmap.org/book/legal-issues.html">nmap.org, legal-issues</a></li>
+        <li id="s-mx">Посібник користувача MyXterm, сканер мережі: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/NETWORK_SCAN.md">docs/user/NETWORK_SCAN.md</a></li>
+      </ol>
+      <p class="updated">Оновлено <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Безкоштовно й з відкритим кодом назавжди. Без облікових записів. Без телеметрії.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Сайт">
+          <h2 class="footer-h">Сайт</h2>
+          <ul>
+            <li><a href="/uk/download">Завантажити</a></li>
+            <li><a href="/uk/docs/">Документація</a></li>
+            <li><a href="/uk/alternatives">Порівняння</a></li>
+            <li><a href="/uk/free">Безкоштовно назавжди</a></li>
+            <li><a href="/uk/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/uk/docs/guides/">Посібники</a></li>
+            <li><a href="/uk/articles/">Статті</a></li>
+            <li><a href="/uk/termius-securecrt-alternative">Альтернатива Termius і SecureCRT</a></li>
+            <li><a href="/uk/faq">FAQ</a></li>
+            <li><a href="/uk/news">Новини</a></li>
+            <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
+            <li><a href="/uk/roadmap">Дорожня карта</a></li>
+            <li><a href="/uk/docs/security">Безпека</a></li>
+            <li><a href="/uk/privacy">Конфіденційність</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Репозиторій</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Завдання (issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Обговорення</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Релізи</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Політика безпеки</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Мова">
+          <h2 class="footer-h">Мова</h2>
+          <ul><li><a href="/articles/find-devices-open-ports-network" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/find-devices-open-ports-network" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/find-devices-open-ports-network" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/find-devices-open-ports-network" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/find-devices-open-ports-network" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/find-devices-open-ports-network" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/find-devices-open-ports-network" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/find-devices-open-ports-network" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/find-devices-open-ports-network" hreflang="uk" lang="uk" aria-current="true">Українська</a></li><li><a href="/zh-cn/articles/find-devices-open-ports-network" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Цей переклад ще не перевірив носій мови&nbsp;— допоможіть покращити його на GitHub: <a href="/uk/docs/contributing#translations">як допомогти з перекладом</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden і KeePassXC&nbsp;— торговельні марки їхніх власників; MyXterm не пов’язаний із жодним із них, і жоден із них не схвалює й не спонсорує MyXterm. Їх згадано лише для опису сумісності та відмінностей.</p>
+      <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -42,7 +42,12 @@ pub(super) struct Gateway {
     pub(super) cfg: Option<RdpGateway>,
     pub(super) user: gpui::Entity<TextInput>,
     pub(super) password: gpui::Entity<SecureInput>,
+    /// Read it through [`Gateway::login`].
     pub(super) credential: Named,
+    /// Whether the session still goes through this gateway and names that credential, asked anew at every use.
+    still: myxterm_sshterm::broker::Still,
+    /// What `still` said, while the card is being drawn.
+    drawing: std::cell::Cell<Option<bool>>,
     pub(super) use_credential: bool,
     pub(super) remember: bool,
     pub(super) credential_focus: FocusHandle,
@@ -144,6 +149,8 @@ fn message_text(text: &str) -> Message {
 
 fn destination(host: &str, prod: bool) -> myxterm_vault::Destination<'_> {
     myxterm_vault::Destination {
+        // Judged in `gateway_request` and `release`: a name with and without its domain can be one account.
+        user: None,
         host,
         encrypted: true,
         prod,
@@ -154,17 +161,49 @@ fn destination(host: &str, prod: bool) -> myxterm_vault::Destination<'_> {
     }
 }
 
-/// A saved password for the gateway `host`, as text. Blocks on the keychain.
-fn release(id: &str, host: &str, prod: bool) -> Result<Zeroizing<String>, String> {
+/// Who signs in at the gateway: the name sent, and the one saved with the session (or its gateway).
+struct Who {
+    sent: String,
+    own: Option<String>,
+}
+
+impl Who {
+    /// Why the saved password of user `of` isn't for this one.
+    fn refuses(&self, of: &Option<String>) -> Option<String> {
+        other_user(of, &self.own, &self.sent).map(|of| {
+            tr!(
+                "The saved credential can't be used: {e}",
+                e = tr!("it is for user {user}", user = of)
+            )
+        })
+    }
+}
+
+/// A saved password for the gateway `host`, as text, unless the session was changed meanwhile. Blocks on the keychain.
+fn release(
+    id: &str,
+    still: &myxterm_sshterm::broker::Still,
+    who: &Who,
+    host: &str,
+    prod: bool,
+) -> Result<Zeroizing<String>, String> {
     use myxterm_vault::Error as E;
-    let rel = crate::ssh_tab::release_to(id, &destination(host, prod)).map_err(|e| match e {
-        E::ScopeNotExact { .. } | E::HostNotAllowed { .. } | E::AnyHostToProd(_) => tr!(
+    let rel = crate::ssh_tab::release_if(id, still, &destination(host, prod)).map_err(|e| match e {
+        None => tr!(
+            "The saved credential can't be used: {e}",
+            e = tr!("the session changed meanwhile")
+        ),
+        Some(E::ScopeNotExact { .. } | E::HostNotAllowed { .. } | E::AnyHostToProd(_)) => tr!(
             safety,
             "The saved password isn't meant for the gateway {gateway}: nothing was sent. Type the password, or add the gateway to the hosts of that credential in Credentials.",
             gateway = host
         ),
-        e => tr!("The saved credential can't be used: {e}", e = e),
+        Some(e) => tr!("The saved credential can't be used: {e}", e = e),
     })?;
+    // The tab may have been opened before the record could be read.
+    if let Some(said) = who.refuses(&rel.username) {
+        return Err(said);
+    }
     String::from_utf8(rel.secret.expose().to_vec())
         .map(Zeroizing::new)
         .map_err(|_| tr!("the saved password isn't valid text").to_string())
@@ -178,6 +217,8 @@ impl Gateway {
                 .new(|cx| TextInput::new(tr!("User name (DOMAIN\\user or user@domain)"), "", cx)),
             password: cx.new(|cx| SecureInput::new(tr!(ctx = "sign-in card", "Password"), cx)),
             credential: None,
+            still: Default::default(),
+            drawing: Default::default(),
             use_credential: false,
             remember: false,
             credential_focus: cx.focus_handle().tab_stop(true),
@@ -198,9 +239,12 @@ impl Gateway {
     pub(super) fn set(&mut self, entry: &Entry, cx: &mut Context<RdpView>) {
         let new = entry.desktop.gateway.clone();
         if self.cfg == new {
+            // The computer behind it may be another one now.
+            self.follow(entry);
             return;
         }
         self.credential = named(new.as_ref());
+        self.follow(entry);
         let refused = (self.credential.as_ref()).is_some_and(|c| crate::ssh_tab::is_rejected(&c.0));
         self.use_credential = self.credential.is_some() && !refused;
         self.remember = false;
@@ -212,17 +256,35 @@ impl Gateway {
         self.cfg = new;
     }
 
+    /// `still` for the credential held now.
+    fn follow(&mut self, entry: &Entry) {
+        self.still = (self.credential.as_ref()).map_or_else(Default::default, |c| {
+            crate::place::still_gateway(entry, &c.0)
+        });
+    }
+
+    /// The saved credential, as long as the session goes through this gateway and names it (as `RdpView::login`).
+    pub(super) fn login(&self) -> Option<&(String, String, Option<String>)> {
+        (self.credential.as_ref())
+            .filter(|_| self.drawing.get().unwrap_or_else(|| self.still.holds()))
+    }
+
+    /// The card is being drawn (or no longer): the sessions file is asked once per drawing.
+    pub(super) fn draw(&self, now: bool) {
+        self.drawing.set(now.then(|| self.still.holds()));
+    }
+
     /// Its own user name and password are asked on the card.
     pub(super) fn asks(&self) -> bool {
         self.cfg.as_ref().is_some_and(|g| !g.same_user)
     }
 
     pub(super) fn uses_saved(&self) -> bool {
-        self.use_credential && self.credential.is_some()
+        self.use_credential && self.login().is_some()
     }
 
     fn refused(&self) -> Option<(String, String)> {
-        (self.credential.as_ref())
+        self.login()
             .filter(|c| crate::ssh_tab::is_rejected(&c.0))
             .map(|(id, label, _)| (id.clone(), label.clone()))
     }
@@ -310,8 +372,14 @@ impl RdpView {
             }
             self.gateway.sends_saved = saved;
             let typed = self.gateway.user.read(cx).text().trim().to_string();
-            match &self.gateway.credential {
-                Some((_, _, Some(u))) if saved && typed.is_empty() => u.clone(),
+            let login = self.gateway.login().filter(|_| saved).cloned();
+            match login {
+                Some((_, _, Some(u))) if typed.is_empty() => u,
+                Some((_, label, of)) if let Some(of) = other_user(&of, &g.user, &typed) => {
+                    self.gateway.use_credential = false;
+                    self.gateway.sends_saved = false;
+                    return Err(other_user_text(&label, &of, &typed));
+                }
                 _ => typed,
             }
         };
@@ -335,17 +403,35 @@ impl RdpView {
         let Some(g) = self.gateway.cfg.clone() else {
             return;
         };
-        let saved = if g.same_user {
-            (self.credential.as_ref()).filter(|_| self.gate.source() == Source::Credential)
+        let (by_vault, saved, still) = if g.same_user {
+            let by_vault = self.gate.source() == Source::Credential;
+            (by_vault, self.login().cloned(), self.still.clone())
         } else {
-            (self.gateway.credential.as_ref()).filter(|_| self.gateway.sends_saved)
+            let still = self.gateway.still.clone();
+            (
+                self.gateway.sends_saved,
+                self.gateway.login().cloned(),
+                still,
+            )
         };
-        if let Some((id, _, _)) = saved.cloned() {
+        if by_vault {
+            let Some((id, _, _)) = saved else {
+                // Edited since Connect.
+                return self.back_to_card(Some(tr!("the saved credential is gone").into()), cx);
+            };
             let (host, prod) = (g.host.trim().to_string(), self.prod);
+            let who = Who {
+                sent: self.gateway.sent_user.clone(),
+                own: if g.same_user {
+                    self.entry.user.clone()
+                } else {
+                    g.user.clone()
+                },
+            };
             let generation = self.gate.generation();
             let read = cx
                 .background_executor()
-                .spawn(async move { release(&id, &host, prod) });
+                .spawn(async move { release(&id, &still, &who, &host, prod) });
             self.gateway.task = Some(cx.spawn(async move |this, cx| {
                 let result = read.await;
                 let _ = this.update(cx, |v, cx| {
@@ -378,12 +464,21 @@ impl RdpView {
         }
         self.gateway.typed_sent = true;
         if !g.same_user && self.saved && self.gateway.remember {
-            self.gateway.pending = Some(PendingRemember {
-                username: self.gateway.sent_user.clone(),
-                password: password.clone(),
-                update: self.gateway.refused(),
-                gateway: None,
-            });
+            let (update, sent) = (self.gateway.refused(), self.gateway.sent_user.clone());
+            let of = self.gateway.login().and_then(|c| c.2.clone());
+            match &update {
+                Some((_, label)) if let Some(of) = other_user(&of, &g.user, &sent) => {
+                    self.notice = Some((other_user_text(label, &of, &sent), false));
+                }
+                _ => {
+                    self.gateway.pending = Some(PendingRemember {
+                        username: sent,
+                        password: password.clone(),
+                        update,
+                        gateway: None,
+                    });
+                }
+            }
         }
         self.send_gateway_password(nonce, password, cx);
     }
@@ -452,7 +547,7 @@ impl RdpView {
             self.shares.end();
         }
         if self.gateway.sends_saved
-            && let Some((id, _, _)) = self.gateway.credential.clone()
+            && let Some((id, _, _)) = self.gateway.login().cloned()
         {
             cx.background_executor()
                 .spawn(async move { crate::ssh_tab::credential_accepted(&id) })
@@ -461,11 +556,17 @@ impl RdpView {
         let (Some(p), Some(g)) = (self.gateway.pending.take(), self.gateway.cfg.clone()) else {
             return;
         };
+        let made_for = crate::place::of(&self.entry);
+        let still = self.gateway.still.clone();
         let write = cx.background_executor().spawn(async move {
             // Off the UI thread, serialized with every other credential write (BUG-019).
             let _one_at_a_time = crate::vault_io::write_lock();
-            let saved = crate::credentials_view::open_store()
-                .and_then(|mut store| save_gateway_password(&mut store, &g, &p));
+            let saved = if p.update.is_some() && !still.holds() {
+                Err(tr!("the session changed meanwhile").to_owned())
+            } else {
+                crate::credentials_view::open_store()
+            };
+            let saved = saved.and_then(|mut store| save_gateway_password(&mut store, &g, &p));
             if p.update.is_some()
                 && let Ok((id, _)) = &saved
             {
@@ -479,13 +580,16 @@ impl RdpView {
                 let connected = matches!(v.phase, Phase::Connected);
                 v.notice = Some(remember_notice(&saved, connected));
                 if let Ok((id, label)) = saved {
-                    if v.gw().is_some_and(|now| now.address() == g.address()) {
+                    let same = v.gw().is_some_and(|now| now.user == g.user);
+                    if same && crate::place::of(&v.entry) == made_for {
                         v.gateway.credential = Some((id.clone(), label.clone(), Some(username)));
+                        v.gateway.follow(&v.entry);
                         v.gateway.use_credential = true;
                         v.gateway.remember = false;
                     }
                     cx.emit(RdpEvent::AssignCredential {
                         session: v.entry.id.clone(),
+                        made_for,
                         credential: id,
                         label,
                         gateway: Some(g.address()),
@@ -628,7 +732,7 @@ impl RdpView {
             let who = self.gateway.user.read(cx).text();
             let text = myxterm_vault::remember::refused_text(&who);
             d = d.child(Self::note(text, color::WARN));
-        } else if let Some((_, label, _)) = &self.gateway.credential {
+        } else if let Some((_, label, _)) = self.gateway.login() {
             d = d.child(checkbox(
                 "rdp-gateway-use-cred",
                 &self.gateway.credential_focus,
@@ -683,7 +787,7 @@ impl RdpView {
 
     pub(super) fn gateway_shape(&self) -> Option<GatewayShape> {
         self.gateway.asks().then(|| GatewayShape {
-            credential: self.gateway.credential.is_some() && self.gateway.refused().is_none(),
+            credential: self.gateway.login().is_some() && self.gateway.refused().is_none(),
             password: !self.gateway.uses_saved(),
             remember: !self.gateway.uses_saved() && self.saved,
         })
@@ -755,7 +859,12 @@ pub(super) fn save_gateway_password<S: myxterm_vault::SecretStore>(
     g: &RdpGateway,
     p: &PendingRemember,
 ) -> Result<(String, String), String> {
-    if p.update.is_some() {
+    if let Some((id, label)) = &p.update {
+        // The record may name a user this tab didn't know of.
+        let of = store.details(id).map_err(|e| e.to_string())?.username;
+        if let Some(of) = other_user(&of, &g.user, &p.username) {
+            return Err(other_user_text(label, &of, &p.username));
+        }
         return save_held(store, "", "", p);
     }
     // l10n: not-ui the name of a credential, as "RDP <session>"
@@ -769,20 +878,26 @@ pub(super) fn save_gateway_password<S: myxterm_vault::SecretStore>(
     )
 }
 
-/// Points the gateway of saved session `session` at a credential, if it is still the gateway `at` that took it.
+/// Points the gateway of saved session `session` at a credential, if the session still leads where it led when the
+/// password was asked for (`made_for`), and that is through the gateway `at` that took it.
 pub(crate) fn assign_gateway_credential(
     store: &mut myxterm_sessions::Store,
     session: &str,
+    made_for: &str,
     credential: &str,
     at: &str,
-) -> Result<(), String> {
+) -> Result<(), crate::workspace::NotAssigned> {
+    use crate::workspace::NotAssigned;
     let mut e = (store.get(session).cloned())
-        .ok_or_else(|| tr!("the session no longer exists").to_string())?;
+        .ok_or_else(|| NotAssigned::Failed(tr!("the session no longer exists").to_string()))?;
+    if crate::place::of(&e) != made_for {
+        return Err(NotAssigned::Moved);
+    }
     let g = (e.desktop.gateway.as_mut())
         .filter(|g| g.address() == at && !g.same_user)
-        .ok_or_else(|| tr!("the session goes through another gateway now").to_string())?;
+        .ok_or(NotAssigned::Moved)?;
     g.credential = Some(credential.to_string());
-    store.update(e).map(|_| ()).map_err(|e| e.to_string())
+    (store.update(e).map(|_| ())).map_err(|e| NotAssigned::Failed(e.to_string()))
 }
 
 #[cfg(test)]

@@ -113,6 +113,8 @@ struct Vault {
     /// The host's key was replaced in the app and nobody signed in to it since.
     replaced: std::sync::atomic::AtomicBool,
     reads: std::sync::atomic::AtomicUsize,
+    /// The session is edited to another port while its login is read.
+    edits: Mutex<Option<Arc<Live>>>,
 }
 
 impl Secrets for Vault {
@@ -126,6 +128,9 @@ impl Secrets for Vault {
     ) -> Option<Secret> {
         assert_eq!(used_for, SecretUse::SshHop(0));
         self.reads.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        if let Some(live) = self.edits.lock().unwrap().take() {
+            live.0.lock().unwrap().pin.target.port ^= 1;
+        }
         (self.exact && c == "cred-1" && host == "127.0.0.1" && port == self.port && user == USER)
             .then(|| Secret::new("pw-lab-1"))
     }
@@ -300,6 +305,22 @@ fn audit_events(r: &Rig) -> Vec<String> {
         }
     }
     out
+}
+
+/// GHSA-46cm-f6wh-mw2h: a login read for a session that was edited meanwhile isn't sent.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_login_of_a_session_edited_meanwhile_isnt_sent() {
+    let r = rig();
+    *r.vault.edits.lock().unwrap() = Some(r.live.clone());
+    let id = call(&r, run("uptime", 0)).await.request_id.unwrap();
+    approve(&r, &id).await;
+    let done = call(&r, status(&id, 10)).await;
+    assert_ne!(done.status, Status::Completed, "{done:?}");
+    assert_eq!(r.vault.reads.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert!(!r.server.events().iter().any(|e| e.starts_with("exec:")));
+    let ev = audit_events(&r);
+    assert!(ev.iter().any(|e| e == "secret_refused"), "{ev:?}");
+    assert!(!ev.iter().any(|e| e == "secret_released"), "{ev:?}");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>RDP על שני מסכים או יותר, ב־Mac או ב־Windows</title>
+  <meta name="description" content="session אחד של Remote Desktop על שני מסכים או יותר, ב־Mac או ב־Windows: צעד אחר צעד, עם קנה מידה, ניתוק, מגבלות והדרך של Microsoft.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/rdp-multiple-monitors-mac-windows">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/rdp-multiple-monitors-mac-windows">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="RDP על שני מסכים או יותר, ב־Mac או ב־Windows">
+  <meta property="og:description" content="session אחד של Remote Desktop על שני מסכים או יותר, ב־Mac או ב־Windows: צעד אחר צעד, עם קנה מידה, ניתוק, מגבלות והדרך של Microsoft.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/rdp-multiple-monitors-mac-windows">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RDP על שני מסכים או יותר, ב־Mac או ב־Windows">
+  <meta name="twitter:description" content="session אחד של Remote Desktop על שני מסכים או יותר, ב־Mac או ב־Windows: צעד אחר צעד, עם קנה מידה, ניתוק, מגבלות והדרך של Microsoft.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "RDP על כמה מסכים", "item": "https://myxterm.org/he/articles/rdp-multiple-monitors-mac-windows"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "איך להשתמש ב־session אחד של RDP על שני מסכים או יותר, ב־Mac או ב־Windows", "description": "session אחד של Remote Desktop על שני מסכים או יותר, ב־Mac או ב־Windows: צעד אחר צעד, עם קנה מידה, ניתוק, מגבלות והדרך של Microsoft.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/rdp-multiple-monitors-mac-windows", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "אפשר להשתמש בשני מסכים עם Remote Desktop ב־Mac?", "acceptedAnswer": {"@type": "Answer", "text": "כן. ב־MyXterm לחצו על ”Use monitors” מעל שולחן העבודה המחובר: כל מסך של ה־Mac מקבל חלון במסך מלא. גם Windows App של Microsoft יכול להשתמש בכל המסכים."}}, {"@type": "Question", "name": "אפשר לבחור באילו מסכים שולחן העבודה המרוחק משתמש?", "acceptedAnswer": {"@type": "Answer", "text": "כן. ערכו את ה־session, הגדירו את ”Show the desktop on” ל־”Selected monitors” ובחרו אותם. האחרים נשארים פנויים לתוכנות שלכם."}}, {"@type": "Question", "name": "מה קורה אם סוגרים את אחד החלונות?", "acceptedAnswer": {"@type": "Answer", "text": "שולחן העבודה חוזר ללשונית שלו. החיבור נשאר, והתוכנות במחשב המרוחק ממשיכות לרוץ."}}, {"@type": "Question", "name": "יכולים להיות למסכים רזולוציות וקנה מידה שונים?", "acceptedAnswer": {"@type": "Answer", "text": "כן. כל מסך מרוחק מקבל את הגודל וקנה המידה של המסך שלפניכם. כולם יחד יכולים להיות עד 8192 על 8192 פיקסלים ובסך הכול כ־35 מיליון פיקסלים."}}, {"@type": "Question", "name": "זה חינמי?", "acceptedAnswer": {"@type": "Answer", "text": "כן. MyXterm חינמי ובקוד פתוח תחת Apache-2.0, לשימוש פרטי ובעבודה. אין מהדורה בתשלום."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/features">יכולות</a></li>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/rdp-multiple-monitors-mac-windows" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/rdp-multiple-monitors-mac-windows" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/rdp-multiple-monitors-mac-windows" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/rdp-multiple-monitors-mac-windows" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/rdp-multiple-monitors-mac-windows" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/rdp-multiple-monitors-mac-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/rdp-multiple-monitors-mac-windows" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/rdp-multiple-monitors-mac-windows" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/rdp-multiple-monitors-mac-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/features">יכולות</a><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / <bdi dir="ltr">RDP</bdi> על כמה מסכים</p>
+      <article class="doc guide">
+      <h1>איך להשתמש ב־<bdi dir="ltr">session</bdi> אחד של <bdi dir="ltr">RDP</bdi> על שני מסכים או יותר, ב־<bdi dir="ltr">Mac</bdi> או ב־<bdi dir="ltr">Windows</bdi></h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-27">27.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>בקצרה.</strong> התחברו למחשב ה־<bdi dir="ltr">Windows</bdi> ב־<bdi dir="ltr">MyXterm</bdi> ולחצו <strong><bdi dir="ltr">Use monitors</bdi></strong> בפס שמעל שולחן העבודה. ב־<bdi dir="ltr">Mac</bdi> או ב־<bdi dir="ltr">PC</bdi> עם <bdi dir="ltr">Windows</bdi>, שולחן העבודה המרוחק האחד ממלא אז את כל המסכים שלכם, ו־<bdi dir="ltr">Windows</bdi> בצד השני רואה אותם כמסכים אמיתיים. כדי לבחור מסכים מסוימים, או לפתוח אותם בכל חיבור, הגדירו <strong><bdi dir="ltr">Show the desktop on</bdi></strong> ב־<bdi dir="ltr">session. MyXterm</bdi> חינמי ובקוד פתוח. גם התוכנות של <bdi dir="ltr">Microsoft</bdi> יכולות: <bdi dir="ltr">Windows App</bdi> ב־<bdi dir="ltr">Mac</bdi>, ו־<bdi dir="ltr">Remote Desktop Connection</bdi> ב־<bdi dir="ltr">Windows</bdi> עם <code>mstsc /multimon</code>.</p>
+      </div>
+
+      <p data-i18n="fact">מה שהדף הזה אומר על תוכנות אחרות מגיע מהדפים שלהן, המפורטים תחת <bdi dir="ltr">Sources</bdi> ונקראו ב־26 בדצמבר <bdi dir="ltr">2026. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation</bdi>, <bdi dir="ltr">Mac</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. MyXterm</bdi> הוא פרויקט עצמאי שלא קשור לאף אחת מהן.</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="שולחן עבודה אחד של Windows Server 2022 על שני מסכים: Notepad בשמאלי, File Explorer בימני, כל אחד מתחת לפס של MyXterm שמציין את ה־gateway ואת המחשב."></picture></a><figcaption><bdi dir="ltr">Windows Server 2022</bdi> דרך <bdi dir="ltr">gateway</bdi>, על שני מסכים של <bdi dir="ltr">PC</bdi> עם <bdi dir="ltr">Windows 11</bdi>. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#kinds">מתוחה או אמיתית</a></li><li><a href="#need">מה צריך</a></li><li><a href="#now">צעד אחר צעד</a></li><li><a href="#always">בכל חיבור</a></li><li><a href="#scaling">קנה מידה</a></li><li><a href="#unplug">ניתוק מסך</a></li><li><a href="#limits">מגבלות</a></li><li><a href="#others">התוכנות של <bdi dir="ltr">Microsoft</bdi></a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="kinds">תמונה מתוחה או מסכים אמיתיים: מה ההבדל</h2>
+      <p>יש שתי דרכים להציג שולחן עבודה מרוחק על שני מסכים, ורק אחת מהן נוחה.</p>
+      <ul>
+        <li><strong>תמונה אחת רחבה.</strong> המחשב המרוחק חושב שיש לו מסך יחיד ורחב מאוד. חלון מוגדל נמתח על שני המסכים, ותיבות דו־שיח נפתחות באמצע, על התפר שביניהם.</li>
+        <li><strong>מסכים אמיתיים.</strong> המחשב המרוחק יודע איפה עומד כל מסך וכמה הוא גדול. חלון מוגדל ממלא אחד מהם, שורת המשימות מכירה את האחרים, ולכל אחד קנה מידה משלו.</li>
+      </ul>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> עושה את השנייה. ב־<bdi dir="ltr">Remote Desktop Connection</bdi> של <bdi dir="ltr">Microsoft</bdi> הראשונה היא <code>/span</code>, שדורשת מסכים באותה רזולוציה זה לצד זה, והשנייה היא <code>/multimon</code> <a class="src" href="#s-mstsc">[1]</a>.</p>
+
+      <h2 id="need">מה צריך</h2>
+      <ul data-i18n="fact">
+        <li><bdi dir="ltr">Mac</bdi> או <bdi dir="ltr">PC</bdi> עם <bdi dir="ltr">Windows</bdi> עם שני מסכים או יותר. המסך המובנה של מחשב נייד נספר.</li>
+        <li>מחשב מרוחק עם <bdi dir="ltr">Windows 8.1</bdi>, <bdi dir="ltr">Windows Server 2012 R2</bdi> או מאוחר יותר. זו חייבת להיות מהדורה שמקבלת חיבורי <bdi dir="ltr">Remote Desktop: Pro</bdi>, <bdi dir="ltr">Enterprise</bdi>, <bdi dir="ltr">Education</bdi> או <bdi dir="ltr">Server</bdi>, לא <bdi dir="ltr">Home</bdi> <a class="src" href="#s-allow">[2]</a>.</li>
+        <li><bdi dir="ltr">MyXterm 1.0</bdi> מ<a href="/he/download">דף ההורדה</a>. אין מהדורה בתשלום ואין חשבון.</li>
+      </ul>
+
+      <h2 id="now">שימוש בכמה מסכים עכשיו, צעד אחר צעד</h2>
+      <ol data-i18n="fact">
+        <li>פתחו את ה־<bdi dir="ltr">session</bdi> של <bdi dir="ltr">RDP</bdi>. הוא מתחבר בלשונית שלו כרגיל.</li>
+        <li>לחצו <strong><bdi dir="ltr">Use monitors</bdi></strong> בפס שמעל שולחן העבודה. הכפתור מופיע ברגע שיותר ממסך אחד מחובר למחשב שלכם.</li>
+        <li>עכשיו לכל מסך יש חלון במסך מלא עם החלק שלו בשולחן העבודה. בראשו פס צר עם שם ה־<bdi dir="ltr">session</bdi> ותג הסביבה שלו, כמו <bdi dir="ltr">PROD</bdi>.</li>
+        <li>לחצו על מסך כדי להקליד בו. גררו חלונות ממסך למסך כאילו אתם יושבים מול המחשב המרוחק.</li>
+        <li>כשסיימתם, לחצו <strong><bdi dir="ltr">Back to one window</bdi></strong> על אחד המסכים. שולחן העבודה חוזר ללשונית שלו, והתוכנות שלכם נשארות פתוחות.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-strip-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-strip-1-0.webp"><img src="/assets/remote/rdp-gateway-strip-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="שולחן עבודה של Windows Server 2022 בלשונית של MyXterm; בפס שמעליו כתוב gateway.example.net › anna@app-01.example.net ויש בו את הכפתור Use monitors."></picture></a><figcaption>שולחן העבודה בלשונית שלו ב־<bdi dir="ltr">Windows 11</bdi>: הפס מציין <bdi dir="ltr">gateway</bdi> › מחשב ויש בו את הכפתור <bdi dir="ltr">Use monitors</bdi>. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <p data-i18n="fact">סגירה של אחד החלונות עושה את אותו הדבר. היא אף פעם לא מנתקת אתכם. בינתיים הלשונית מציינת על כמה מסכים נמצא שולחן העבודה, והכפתור <strong><bdi dir="ltr">Show the monitor windows</bdi></strong> שלה מביא אותם לחזית אם תוכנה אחרת מכסה אותם.</p>
+
+      <h2 id="always">פתיחת אותם מסכים בכל חיבור</h2>
+      <ol data-i18n="fact">
+        <li>לחצו לחיצה ימנית על ה־<bdi dir="ltr">session</bdi> ובחרו <strong><bdi dir="ltr">Edit session</bdi></strong>.</li>
+        <li>תחת <strong><bdi dir="ltr">Show the desktop on</bdi></strong> בחרו <strong><bdi dir="ltr">All monitors</bdi></strong>, או <strong><bdi dir="ltr">Selected monitors</bdi></strong> ואז את אלה שאתם רוצים. הרשימה מציגה את הגודל של כל אחד ואיזה מהם הראשי.</li>
+        <li>שמרו. מעתה המסכים נפתחים אחרי שה־<bdi dir="ltr">session</bdi> התחבר.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot shot-small"><a class="zoom detail-frame" href="/assets/remote/rdp-monitors-choice-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-monitors-choice-1-0.webp"><img src="/assets/remote/rdp-monitors-choice-1-0.png" width="681" height="684" loading="lazy" decoding="async" alt="עורך ה־session של MyXterm: ”Show the desktop on” מוגדר ל־”Selected monitors”, ונבחרו מסך 1 ומסך 2."></picture></a><figcaption>”<bdi dir="ltr">Show the desktop on</bdi>” עם שני מסכים שנבחרו. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <p data-i18n="fact">הם נפתחים רק אם באותו רגע אתם מסתכלים על הלשונית הזאת. אם עברתם למשהו אחר, שום דבר לא מכסה את העבודה שלכם; לחצו <strong><bdi dir="ltr">Use monitors</bdi></strong> כשתהיו מוכנים. ייבוא אף פעם לא מפעיל את זה. אם קובץ <code>.rdp</code> מבקש את כל המסכים, סיכום הייבוא אומר זאת.</p>
+      <p data-i18n="fact">כדאי שתהיה בחירה של מסכים ב־<bdi dir="ltr">Mac</bdi>: להשאיר מסך אחד לדואר ולמסוף, ולתת את השאר ל־<bdi dir="ltr">Windows</bdi>. הטבלה של <bdi dir="ltr">Microsoft</bdi> עצמה על <bdi dir="ltr">Windows App</bdi> מציינת כמה מסכים ל־<bdi dir="ltr">macOS</bdi>, אבל מסכים נבחרים רק למערכות אחרות <a class="src" href="#s-winappcmp">[3]</a>.</p>
+
+      <h2 id="scaling">גדלים וקנה מידה שונים</h2>
+      <p data-i18n="fact">כל מסך שומר על הגודל וקנה המידה שלו. מסך חד של מחשב נייד ב־200 % יכול לעמוד לצד מסך רגיל ב־100 %, והטקסט בגודל נכון בשניהם. המסכים יכולים לעמוד זה לצד זה, זה מעל זה או לא בקו אחד. <bdi dir="ltr">MyXterm</bdi> מעביר את הפריסה כפי שהיא בהגדרות המערכת שלכם, כך שאם העכבר יוצא בצד הלא נכון, תקנו את הפריסה שם.</p>
+      <p data-i18n="fact">יש גבול עליון: כל המסכים יחד יכולים להיות ברוחב 8192 פיקסלים, בגובה 8192 ובסך הכול כ־35 מיליון פיקסלים. שני מסכי <bdi dir="ltr">4K</bdi> זה לצד זה בתוך הגבול, עם 16.6 מיליון פיקסלים. אם התמונה החדה גדולה מדי, <bdi dir="ltr">MyXterm</bdi> לוקח תמונה פחות חדה. אם גם היא גדולה מדי, שולחן העבודה נשאר בלשונית שלו ואומר לכם; בחרו אז פחות מסכים.</p>
+
+      <h2 id="unplug">ניתוק מסך או סגירת המחשב הנייד</h2>
+      <p data-i18n="fact">כשמסך נעלם, שולחן העבודה מסודר מחדש על אלה שנשארו. כשנשאר רק אחד, הוא חוזר ללשונית שלו. החיבור נשאר, וכך גם התוכנות הפתוחות. כשתחזרו לשולחן, לחצו שוב <strong><bdi dir="ltr">Use monitors</bdi></strong>.</p>
+
+      <h2 id="limits">מה לא עובד</h2>
+      <ul data-i18n="fact">
+        <li><strong><bdi dir="ltr">Linux</bdi> כמחשב שלכם:</strong> שולחן עבודה מרוחק אחד על כמה מסכים עדיין לא קיים שם. שולחן העבודה נשאר בלשונית שלו.</li>
+        <li><strong>מחשבים מרוחקים ישנים:</strong> לפני <bdi dir="ltr">Windows 8.1</bdi> ו־<bdi dir="ltr">Windows Server 2012 R2</bdi> זה לא עובד. <bdi dir="ltr">MyXterm</bdi> מבחין בכך תוך עשר שניות ומחזיר את שולחן העבודה ללשונית עם הודעה.</li>
+        <li><strong>הפס נשאר בכל מסך,</strong> ולכן המסך המרוחק מעט נמוך משלכם. הוא שם כדי שלעולם לא תטעו על איזה מחשב אתם עובדים.</li>
+        <li><strong>בחירת המסכים שלכם שייכת למחשב הזה.</strong> הסנכרון לא מעביר אותה למחשבים האחרים שלכם.</li>
+        <li><strong>התוכנה של המערכת לא מקבלת את ההגדרה.</strong> אם אתם פותחים את ה־<bdi dir="ltr">session</bdi> ב־<bdi dir="ltr">Windows App</bdi> או ב־<bdi dir="ltr">Remote Desktop Connection</bdi>, בחרו את המסכים שם.</li>
+      </ul>
+      <p data-i18n="fact">ניסינו את זה ב־<bdi dir="ltr">Windows 11</bdi> עם שני מסכים, דרך <bdi dir="ltr">gateway</bdi> אמיתי, כשהמחשב המרוחק הוא <bdi dir="ltr">Windows Server 2022</bdi>. בבדיקות של הפרוטוקול בלבד, השרת הזה קיבל גם שלושה מסכים, חלקם מעל המסך הראשי ומשמאלו, וקנה מידה של 150 %. ב־<bdi dir="ltr">Mac</bdi> יש בינתיים לחלונות המסכים רק בדיקות אוטומטיות. גרסאות <bdi dir="ltr">Windows</bdi> אחרות ו־<bdi dir="ltr">xrdp</bdi> לא נבדקו.</p>
+
+      <h2 id="others">אותו דבר עם התוכנות של <bdi dir="ltr">Microsoft</bdi></h2>
+      <ul data-i18n="fact">
+        <li><strong><bdi dir="ltr">Remote Desktop Connection</bdi> ב־<bdi dir="ltr">Windows</bdi>.</strong> הפעילו <code>mstsc /multimon</code>. עבור מסכים מסוימים, <code>mstsc /l</code> מציג את המספרים שלהם, שנכנסים לקובץ <code>.rdp</code> כ־<code>selectedmonitors:s:0,1</code> יחד עם <code>use multimon:i:1</code> <a class="src" href="#s-mstsc">[1]</a> <a class="src" href="#s-rdpprop">[4]</a>. המסכים הנבחרים חייבים להיות צמודים זה לזה.</li>
+        <li><strong><bdi dir="ltr">Windows App</bdi> ב־<bdi dir="ltr">Mac</bdi>.</strong> חינמי ב־<bdi dir="ltr">App Store</bdi>; הוא משתמש בכל המסכים <a class="src" href="#s-winappcmp">[3]</a>.</li>
+      </ul>
+      <p data-i18n="fact">שניהם טובים אם שולחנות עבודה מרוחקים הם כל מה שאתם צריכים. אם אתם עובדים גם עם <bdi dir="ltr">SSH</bdi> וקבצים, ב־<bdi dir="ltr">MyXterm</bdi> יש הכול בחלון אחד. <bdi dir="ltr">MyXterm</bdi> היא התוכנה החינמית בקוד פתוח היחידה שמצאנו שעושה את שני הדברים בעצמה, בחלונות שלה, גם ב־<bdi dir="ltr">macOS</bdi> וגם ב־<bdi dir="ltr">Windows</bdi>, לצד <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">SFTP</bdi> ו־<bdi dir="ltr">VNC</bdi>. גם ב־<bdi dir="ltr">Remote Desktop Manager</bdi> של <bdi dir="ltr">Devolutions</bdi> יש את שניהם בשתי המערכות <a class="src" href="#s-rdm">[5]</a>, אבל הוא לא בקוד פתוח; ב־<bdi dir="ltr">MobaXterm</bdi> יש את שניהם, ב־<bdi dir="ltr">Windows</bdi> בלבד <a class="src" href="#s-moba">[6]</a>. <a href="/he/articles/rd-gateway-client-mac-windows-linux#compare">הטבלה עם המקורות</a> מונה עוד, נבדקה ב־26 בדצמבר 2026.</p>
+      <p data-i18n="fact">המחשב שלכם מאחורי <bdi dir="ltr">gateway</bdi>? זה עובד יחד עם כמה מסכים: <a href="/he/articles/rd-gateway-client-mac-windows-linux">איך להתחבר דרך <bdi dir="ltr">Remote Desktop Gateway</bdi></a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi> בחינם</a> <a class="btn" href="/he/articles/free-rdp-client-mac">לקוחות <bdi dir="ltr">RDP</bdi> חינמיים ל־<bdi dir="ltr">Mac</bdi></a></p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-1">
+        <h3 id="faq-1">אפשר להשתמש בשני מסכים עם <bdi dir="ltr">Remote Desktop</bdi> ב־<bdi dir="ltr">Mac</bdi>?</h3>
+        <p>כן. ב־<bdi dir="ltr">MyXterm</bdi> לחצו על ”<bdi dir="ltr">Use monitors</bdi>” מעל שולחן העבודה המחובר: כל מסך של ה־<bdi dir="ltr">Mac</bdi> מקבל חלון במסך מלא. גם <bdi dir="ltr">Windows App</bdi> של <bdi dir="ltr">Microsoft</bdi> יכול להשתמש בכל המסכים.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-2">
+        <h3 id="faq-2">אפשר לבחור באילו מסכים שולחן העבודה המרוחק משתמש?</h3>
+        <p>כן. ערכו את ה־<bdi dir="ltr">session</bdi>, הגדירו את ”<bdi dir="ltr">Show the desktop on</bdi>” ל־”<bdi dir="ltr">Selected monitors</bdi>” ובחרו אותם. האחרים נשארים פנויים לתוכנות שלכם.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-3">
+        <h3 id="faq-3">מה קורה אם סוגרים את אחד החלונות?</h3>
+        <p>שולחן העבודה חוזר ללשונית שלו. החיבור נשאר, והתוכנות במחשב המרוחק ממשיכות לרוץ.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-4">
+        <h3 id="faq-4">יכולים להיות למסכים רזולוציות וקנה מידה שונים?</h3>
+        <p>כן. כל מסך מרוחק מקבל את הגודל וקנה המידה של המסך שלפניכם. כולם יחד יכולים להיות עד 8192 על 8192 פיקסלים ובסך הכול כ־35 מיליון פיקסלים.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-5">
+        <h3 id="faq-5">זה חינמי?</h3>
+        <p>כן. <bdi dir="ltr">MyXterm</bdi> חינמי ובקוד פתוח תחת <bdi dir="ltr">Apache-2.0</bdi>, לשימוש פרטי ובעבודה. אין מהדורה בתשלום.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">הכול נקרא ב־26 בדצמבר 2026. מה ש־<bdi dir="ltr">MyXterm</bdi> עושה לקוח מהדף <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_MONITORS.md"><bdi dir="ltr">docs/user/RDP_MONITORS.md</bdi></a> ומה־<bdi dir="ltr">changelog</bdi> של גרסה 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-mstsc"><bdi dir="ltr">Microsoft Learn</bdi>, <bdi dir="ltr">mstsc</bdi>: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc"><bdi dir="ltr">learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc</bdi></a></li>
+        <li id="s-allow"><bdi dir="ltr">Microsoft Learn</bdi>, מתן גישה למחשב שלכם ב־<bdi dir="ltr">Remote Desktop</bdi>: <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access"><bdi dir="ltr">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access</bdi></a></li>
+        <li id="s-winappcmp"><bdi dir="ltr">Microsoft Learn</bdi>, יכולות <bdi dir="ltr">Windows App</bdi> לפי פלטפורמה: <a href="https://learn.microsoft.com/en-us/windows-app/compare-platforms-features"><bdi dir="ltr">learn.microsoft.com/en-us/windows-app/compare-platforms-features</bdi></a></li>
+        <li id="s-rdpprop"><bdi dir="ltr">Microsoft Learn</bdi>, מאפייני <bdi dir="ltr">RDP</bdi>: <a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties"><bdi dir="ltr">learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties</bdi></a></li>
+        <li id="s-rdm"><bdi dir="ltr">Devolutions</bdi>, <bdi dir="ltr">RDP</bdi> על כמה מסכים: <a href="https://docs.devolutions.net/rdm/knowledge-base/how-to-articles/display-rdp-on-multiple-monitors"><bdi dir="ltr">docs.devolutions.net</bdi></a></li>
+        <li id="s-moba"><bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">changelog</bdi>, גרסה 24.2: <a href="https://mobaxterm.mobatek.net/download-home-edition.html"><bdi dir="ltr">mobaxterm.mobatek.net/download-home-edition.html</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/features">יכולות</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> למק: השוואת חלופות</a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/rdp-multiple-monitors-mac-windows" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/rdp-multiple-monitors-mac-windows" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/rdp-multiple-monitors-mac-windows" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/rdp-multiple-monitors-mac-windows" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/rdp-multiple-monitors-mac-windows" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/rdp-multiple-monitors-mac-windows" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/rdp-multiple-monitors-mac-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/rdp-multiple-monitors-mac-windows" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/rdp-multiple-monitors-mac-windows" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/rdp-multiple-monitors-mac-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין לא נבדק על ידי דובר עברית שפת אם. אפשר לעזור לשפר אותו ב־GitHub: <a href="/he/docs/contributing#translations">איך לעזור בתרגום</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

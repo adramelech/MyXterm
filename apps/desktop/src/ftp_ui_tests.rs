@@ -1222,6 +1222,109 @@ fn lost_child(cx: &mut TestAppContext) {
 }
 
 both!(
+    a_saved_login_stays_here_when_the_session_moved_meanwhile,
+    moved_child,
+    s3_moved_child,
+    moved
+);
+
+/// A store that answers when the test says so, as the system's keychain does while it asks the user.
+struct Waits {
+    vault: Vault,
+    asked: std::sync::mpsc::Sender<()>,
+    answer: Mutex<std::sync::mpsc::Receiver<()>>,
+}
+
+impl myxterm_files::ftp_signin::FtpVault for Waits {
+    fn asks_first(
+        &self,
+        id: &str,
+    ) -> Result<Option<myxterm_files::ftp_signin::AskFirst>, myxterm_vault::Error> {
+        self.vault.asks_first(id)
+    }
+    fn login_name(&self, id: &str) -> myxterm_files::ftp_signin::LoginName {
+        self.vault.login_name(id)
+    }
+    fn release_to(
+        &self,
+        id: &str,
+        to: &myxterm_vault::Destination<'_>,
+    ) -> Result<myxterm_vault::Release, myxterm_vault::Error> {
+        self.asked.send(()).expect("the test");
+        let _ = self.answer.lock().unwrap().recv();
+        self.vault.release_to(id, to)
+    }
+    fn mark_rejected(&self, id: &str) {
+        self.vault.mark_rejected(id)
+    }
+    fn accepted(&self, id: &str) {
+        self.vault.accepted(id)
+    }
+    fn remember(
+        &self,
+        held: myxterm_vault::remember::Held,
+    ) -> Result<(String, String), myxterm_vault::Error> {
+        self.vault.remember(held)
+    }
+}
+
+/// GHSA-46cm-f6wh-mw2h: the session is sent to another server while the store still answers for the old one. The login
+/// it names is the new server's by now: the old one gets nothing.
+fn moved(cx: &mut TestAppContext, p: Proto) {
+    let mock = Server::plain(p);
+    let mut ui = ui(cx);
+    let vault = vault();
+    let id = {
+        let mut c = myxterm_vault::Credential::new("files", myxterm_vault::Kind::Password);
+        c.username = Some(p.user().into());
+        c.hosts = vec!["127.0.0.1".into(), "192.0.2.9".into()];
+        c.allow_unencrypted = true;
+        let secret = myxterm_vault::Secret::from_slice(p.secret().as_bytes());
+        vault.lock().unwrap().add(c, &secret).unwrap()
+    };
+    let mut e = mock.session("files", None);
+    e.credential = Some(id);
+    let e = ui.add(e);
+    let v = ui.open(&e);
+    let (asked, was_asked) = std::sync::mpsc::channel();
+    let (go, answer) = std::sync::mpsc::channel();
+    let waits = Arc::new(Waits {
+        vault,
+        asked,
+        answer: Mutex::new(answer),
+    });
+    v.update(ui.cx, |v, cx| {
+        v.connection()
+            .clone()
+            .update(cx, |c, _| c.set_login_vault(waits))
+    });
+    ui.click("login-plain-yes");
+    was_asked
+        .recv_timeout(Duration::from_secs(20))
+        .expect("the store is asked");
+    ui.ws.update(ui.cx, |ws, _| {
+        let mut now = e.clone();
+        now.host = "192.0.2.9".into();
+        ws.store
+            .as_mut()
+            .expect("store")
+            .update(now)
+            .expect("update");
+    });
+    go.send(()).expect("the store waits");
+    ui.wait(&v, "not used, and said why", |c| {
+        !matches!(c.conn, Conn::Starting)
+    });
+    assert_eq!(mock.logins(), 0, "{:?}", mock.sent());
+    let ask = ui.login(&v, |l| l.asked().cloned());
+    assert!(
+        matches!(&ask, Some(Ask::Secret { why: Some(Why::Vault { reason }) }) if reason.contains("changed meanwhile"))
+            || matches!(&ask, Some(Ask::Connect { .. })),
+        "{ask:?}"
+    );
+}
+
+both!(
     a_credential_that_asks_first_is_sent_only_after_the_card,
     confirm_child,
     s3_confirm_child,
@@ -2111,8 +2214,10 @@ fn s3_left_child(cx: &mut TestAppContext) {
     ui.upload(&v, "small.txt", 0);
     ui.until("the last step", || mock.s3().count("PutObject") == 1);
     mock.s3().fail_n("UploadPart", 0, 1000, Silence);
+    let before = mock.s3().count("UploadPart");
     ui.upload(&v, "second.bin", 20 << 20);
-    ui.until("parts", || mock.s3().count("CreateMultipartUpload") == 2);
+    // A part on its way, not only the server's word that it began: before that nobody here knows the upload's name.
+    ui.until("parts", || mock.s3().count("UploadPart") > before);
     again(&mut ui);
     ui.wait(&v, "a row for the second", |c| {
         (left(c).iter()).any(|l| l.upload.path == "/bucket/second.bin" && l.failed.is_some())

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Пристрої Tailscale списком в SSH-клієнті | MyXterm</title>
+  <meta name="description" content="Підключення через SSH до пристроїв вашої мережі Tailscale: команда, імена й адреси та список усіх пристроїв поруч зі збереженими сесіями.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/uk/articles/tailscale-devices-ssh-client">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tailscale-devices-ssh-client">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Пристрої Tailscale списком в SSH-клієнті | MyXterm">
+  <meta property="og:description" content="Підключення через SSH до пристроїв вашої мережі Tailscale: команда, імена й адреси та список усіх пристроїв поруч зі збереженими сесіями.">
+  <meta property="og:url" content="https://myxterm.org/uk/articles/tailscale-devices-ssh-client">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сесій, SSH-термінал і панель Files (SFTP) в одному вікні.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Пристрої Tailscale списком в SSH-клієнті | MyXterm">
+  <meta name="twitter:description" content="Підключення через SSH до пристроїв вашої мережі Tailscale: команда, імена й адреси та список усіх пристроїв поруч зі збереженими сесіями.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Статті MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Статті", "item": "https://myxterm.org/uk/articles/"}, {"@type": "ListItem", "position": 3, "name": "Пристрої Tailscale", "item": "https://myxterm.org/uk/articles/tailscale-devices-ssh-client"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Підключення через SSH до пристроїв Tailscale зі списку", "description": "Підключення через SSH до пристроїв вашої мережі Tailscale: команда, імена й адреси та список усіх пристроїв поруч зі збереженими сесіями.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/uk/"}, "mainEntityOfPage": "https://myxterm.org/uk/articles/tailscale-devices-ssh-client", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи потрібен MyXterm ключ API від Tailscale?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Він бере список у програми Tailscale, яка працює на вашому комп’ютері. Нічого не треба вводити й нічого не зберігається."}}, {"@type": "Question", "name": "Це те саме, що Tailscale SSH?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Tailscale SSH — функція Tailscale, яка бере на себе вхід на сервері. MyXterm відкриває звичайне SSH-з’єднання до адреси пристрою й перевіряє його ключ хоста."}}, {"@type": "Question", "name": "MyXterm — це частина Tailscale?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Це незалежна програма з відкритим кодом, не пов’язана з Tailscale Inc."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти до вмісту</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/uk/">MyXterm</a>
+      <nav class="site-nav" aria-label="Основна навігація">
+        <ul>
+          <li><a href="/uk/docs/">Документація</a></li>
+          <li><a href="/uk/articles/" aria-current="true">Статті</a></li>
+          <li><a href="/uk/alternatives">Порівняння</a></li>
+          <li><a href="/uk/faq">FAQ</a></li>
+          <li><a href="/uk/roadmap">Дорожня карта</a></li>
+          <li><a href="/uk/news">Новини</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Мова: Українська UK"><span class="lang-name" lang="uk">Українська</span><span class="lang-code" aria-hidden="true">UK</span></summary><nav aria-label="Мова"><a class="lang-link" href="/articles/tailscale-devices-ssh-client" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/tailscale-devices-ssh-client" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/tailscale-devices-ssh-client" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tailscale-devices-ssh-client" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tailscale-devices-ssh-client" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/tailscale-devices-ssh-client" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/tailscale-devices-ssh-client" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/tailscale-devices-ssh-client" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/zh-cn/articles/tailscale-devices-ssh-client" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/uk/download">Завантажити</a>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Трекер завдань (issues) на GitHub — англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
+      <p class="breadcrumbs"><a href="/uk/">Головна</a> / <a href="/uk/articles/">Статті</a> / Пристрої Tailscale</p>
+      <article class="doc guide">
+      <h1>Підключення через SSH до пристроїв Tailscale зі списку</h1>
+      <p class="guide-meta">Автор: Pavel Stegnii · Опубліковано <time datetime="2026-12-27">27.12.2026</time> · <a href="/uk/articles/">Усі статті</a></p>
+      <div class="tldr">
+        <p><strong>Коротко.</strong> Пристрій із SSH-сервером у вашій мережі Tailscale відкривається як будь-який інший хост: <code>ssh admin@web-01</code>. У MyXterm 1.0.0 «Пристрої Tailscale…» у полі пошуку показує їх усі із системою, адресою й станом і підключається одним клацанням. Ключ для цього MyXterm не потрібен, і у вашій мережі він нічого не змінює.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tailscale-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tailscale-dark.webp"><img src="/assets/shots1120/v1-tailscale-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Пристрої Tailscale у MyXterm: ім’я, адреса, система і стан кожного та кнопка для підключення."></picture></a><figcaption>Пристрої мережі Tailscale. Демонстраційні дані. <span class="view-hint">Відкрити вікно повністю</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#command">Однією командою</a></li><li><a href="#steps">З MyXterm</a></li><li><a href="#who">Чий це пристрій?</a></li><li><a href="#missing">Коли список порожній</a></li><li><a href="#limits">Обмеження</a></li><li><a href="#faq">Питання й відповіді</a></li><li><a href="#sources">Джерела</a></li></ul></nav>
+
+      <h2 id="command">Однією командою</h2>
+      <p>Tailscale дає кожному пристрою адресу з 100.64.0.0/10 <a class="src" href="#s-addr">[1]</a>, а з увімкненим MagicDNS ще й ім’я <a class="src" href="#s-dns">[2]</a>. Перша команда показує їх <a class="src" href="#s-cli">[3]</a>, друга підключається:</p>
+      <pre data-i18n="skip"><code>tailscale status
+ssh admin@web-01</code></pre>
+
+      <h2 id="steps">З MyXterm, крок за кроком</h2>
+      <p data-i18n="fact">MyXterm&nbsp;— безкоштовний SSH-клієнт і менеджер підключень із відкритим кодом (Apache-2.0) для macOS, Windows і Linux. Список пристроїв входить у версію 1.0.0 <a class="src" href="#s-mx">[4]</a>.</p>
+      <ol data-i18n="fact">
+      <li>Tailscale має бути встановлений на вашому комп’ютері, увімкнений, і вхід до нього має бути виконано.</li>
+      <li>Введіть «Tailscale» у полі пошуку й виберіть <strong>Пристрої Tailscale…</strong>.</li>
+      <li>У кожному рядку видно ім’я, адресу, яку візьме сесія, систему і те, чи пристрій у мережі.</li>
+      <li>Натисніть <strong>Підключитися через SSH</strong>, щоб відкрити вкладку, або <strong>Зберегти як сеанс…</strong>, щоб залишити пристрій. Комп’ютер із Windows зберігається як сесія віддаленого робочого стола.</li>
+      <li>Для пристрою, який ви вже зберегли, кнопка називається <strong>Відкрити сеанс</strong>. Вона бере ваше ім’я користувача, ключ і середовище, тому хост PROD залишається з позначкою PROD.</li>
+      </ol>
+      <p data-i18n="fact">MyXterm запитує програму Tailscale на вашому комп’ютері, коли ви відкриваєте або оновлюєте список, і ніколи не звертається до служби Tailscale в інтернеті.</p>
+
+      <h2 id="who">Чий це пристрій?</h2>
+      <p data-i18n="fact">Інші люди можуть поділитися з вами пристроєм, і його ім’я може бути схожим на одне з ваших. MyXterm показує такий пристрій із повним іменем, словами <strong>надано іншою людиною</strong> і власником. Ключ хоста перевіряється, як у будь-якій іншій SSH-сесії.</p>
+
+      <h2 id="missing">Коли список порожній</h2>
+      <ul data-i18n="fact">
+      <li><strong>Tailscale вимкнений або вхід не виконано.</strong> Увімкніть його й натисніть «Оновити».</li>
+      <li><strong>Tailscale лежить у незвичному місці.</strong> MyXterm шукає програму лише там, куди її ставлять розробники, щоб її місце не зайняла жодна інша програма.</li>
+      <li><strong>Пристрій не в мережі.</strong> Він залишається у списку, але сесія до нього не підключиться.</li>
+      </ul>
+
+      <h2 id="limits">Обмеження</h2>
+      <ul data-i18n="fact">
+      <li>Список лише читає. Щоб додати, прибрати пристрій або поділитися ним, користуйтеся самим Tailscale.</li>
+      <li>Ваш комп’ютер має бути в цій мережі: MyXterm не замінює програму Tailscale.</li>
+      <li>Список випробувано з Tailscale у macOS.</li>
+      </ul>
+      <p>Дивіться також: <a href="/uk/docs/guides/manage-many-ssh-sessions">як тримати багато сесій у порядку</a>, <a href="/uk/articles/ssh-jump-host-proxyjump">jump-хости SSH простими словами</a> і <a href="/uk/articles/wrong-production-server-ssh">як не виконати команду не на тому сервері</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/uk/download">Завантажити MyXterm</a> <a class="btn" href="/uk/docs/features">Функції та стан</a></p>
+
+      <h2 id="faq">Поширені запитання</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tdsc-1">
+        <h3 id="faq-tdsc-1">Чи потрібен MyXterm ключ API від Tailscale?</h3>
+        <p>Ні. Він бере список у програми Tailscale, яка працює на вашому комп’ютері. Нічого не треба вводити й нічого не зберігається.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tdsc-2">
+        <h3 id="faq-tdsc-2">Це те саме, що Tailscale SSH?</h3>
+        <p>Ні. Tailscale SSH&nbsp;— функція Tailscale, яка бере на себе вхід на сервері. MyXterm відкриває звичайне SSH-з’єднання до адреси пристрою й перевіряє його ключ хоста.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tdsc-3">
+        <h3 id="faq-tdsc-3">MyXterm&nbsp;— це частина Tailscale?</h3>
+        <p>Ні. Це незалежна програма з відкритим кодом, не пов’язана з Tailscale Inc.</p>
+      </section>
+
+      <h2 id="sources">Джерела</h2>
+      <p data-i18n="fact" class="small muted">Усе прочитано 26&nbsp;грудня 2026&nbsp;р. Хости та адреси в прикладах є адресами для документації та <code>example.com</code>. Факти про MyXterm взято з його changelog, посібника користувача та <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> для версії 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-addr">Документація Tailscale, адреси: <a href="https://tailscale.com/docs/concepts/tailscale-ip-addresses">tailscale.com, tailscale-ip-addresses</a></li>
+        <li id="s-dns">Документація Tailscale, MagicDNS: <a href="https://tailscale.com/docs/features/magicdns">tailscale.com, magicdns</a></li>
+        <li id="s-cli">Документація Tailscale, командний рядок: <a href="https://tailscale.com/docs/reference/tailscale-cli">tailscale.com, tailscale-cli</a></li>
+        <li id="s-mx">Посібник користувача MyXterm, пристрої Tailscale: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/TAILSCALE.md">docs/user/TAILSCALE.md</a></li>
+      </ol>
+      <p class="updated">Оновлено <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Безкоштовно й з відкритим кодом назавжди. Без облікових записів. Без телеметрії.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Сайт">
+          <h2 class="footer-h">Сайт</h2>
+          <ul>
+            <li><a href="/uk/download">Завантажити</a></li>
+            <li><a href="/uk/docs/">Документація</a></li>
+            <li><a href="/uk/alternatives">Порівняння</a></li>
+            <li><a href="/uk/free">Безкоштовно назавжди</a></li>
+            <li><a href="/uk/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/uk/docs/guides/">Посібники</a></li>
+            <li><a href="/uk/articles/">Статті</a></li>
+            <li><a href="/uk/termius-securecrt-alternative">Альтернатива Termius і SecureCRT</a></li>
+            <li><a href="/uk/faq">FAQ</a></li>
+            <li><a href="/uk/news">Новини</a></li>
+            <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
+            <li><a href="/uk/roadmap">Дорожня карта</a></li>
+            <li><a href="/uk/docs/security">Безпека</a></li>
+            <li><a href="/uk/privacy">Конфіденційність</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Репозиторій</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Завдання (issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Обговорення</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Релізи</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Політика безпеки</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Мова">
+          <h2 class="footer-h">Мова</h2>
+          <ul><li><a href="/articles/tailscale-devices-ssh-client" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/tailscale-devices-ssh-client" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/tailscale-devices-ssh-client" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tailscale-devices-ssh-client" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tailscale-devices-ssh-client" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tailscale-devices-ssh-client" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/tailscale-devices-ssh-client" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/tailscale-devices-ssh-client" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/tailscale-devices-ssh-client" hreflang="uk" lang="uk" aria-current="true">Українська</a></li><li><a href="/zh-cn/articles/tailscale-devices-ssh-client" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Цей переклад ще не перевірив носій мови&nbsp;— допоможіть покращити його на GitHub: <a href="/uk/docs/contributing#translations">як допомогти з перекладом</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden і KeePassXC&nbsp;— торговельні марки їхніх власників; MyXterm не пов’язаний із жодним із них, і жоден із них не схвалює й не спонсорує MyXterm. Їх згадано лише для опису сумісності та відмінностей.</p>
+      <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

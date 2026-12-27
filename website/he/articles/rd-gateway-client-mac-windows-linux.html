@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>RD Gateway ב־Mac, Windows ו־Linux: לקוח RDP חינמי</title>
+  <meta name="description" content="איך להתחבר דרך Remote Desktop Gateway מ־Mac, Windows או Linux עם לקוח חינמי: מה לבקש, השלבים, ייבוא .rdp ושגיאות נפוצות.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="RD Gateway ב־Mac, Windows ו־Linux: לקוח RDP חינמי">
+  <meta property="og:description" content="איך להתחבר דרך Remote Desktop Gateway מ־Mac, Windows או Linux עם לקוח חינמי: מה לבקש, השלבים, ייבוא .rdp ושגיאות נפוצות.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RD Gateway ב־Mac, Windows ו־Linux: לקוח RDP חינמי">
+  <meta name="twitter:description" content="איך להתחבר דרך Remote Desktop Gateway מ־Mac, Windows או Linux עם לקוח חינמי: מה לבקש, השלבים, ייבוא .rdp ושגיאות נפוצות.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "Remote Desktop Gateway", "item": "https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "התחברות דרך Remote Desktop Gateway מ־Mac, Windows או Linux עם לקוח חינמי", "description": "איך להתחבר דרך Remote Desktop Gateway מ־Mac, Windows או Linux עם לקוח חינמי: מה לבקש, השלבים, ייבוא .rdp ושגיאות נפוצות.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "יש לקוח RDP חינמי ל־Mac עם RD Gateway?", "acceptedAnswer": {"@type": "Answer", "text": "כן. Windows App של Microsoft חינמי ומתחבר דרך gateway. MyXterm חינמי ובקוד פתוח, עושה זאת בלשונית לצד ה־sessions של SSH, ועובד עם gateways שמקבלים שם משתמש וסיסמה."}}, {"@type": "Question", "name": "צריך VPN עם Remote Desktop Gateway?", "acceptedAnswer": {"@type": "Answer", "text": "לא. בשביל זה ה־gateway קיים: הוא מעביר את החיבור המוצפן שלכם למחשב אחד בתוך הרשת. חלק מהחברות משתמשות בכל זאת בשניהם."}}, {"@type": "Question", "name": "באיזה פורט משתמש RD Gateway?", "acceptedAnswer": {"@type": "Answer", "text": "TCP 443, כמו אתרי HTTPS, אלא אם מנהל המערכת בחר פורט אחר. ה־gateway יכול להשתמש גם ב־UDP 3391. MyXterm משתמש רק בפורט ה־TCP."}}, {"@type": "Question", "name": "אפשר להשתמש בסיסמה אחת ל־gateway ולמחשב?", "acceptedAnswer": {"@type": "Answer", "text": "כן. ”Sign in to the gateway as the same user as on the computer” שולח את אותם פרטי התחברות לשניהם, לכל אחד אחרי שהתעודה שלו נבדקה. כבו אותו אם ל־gateway יש התחברות משלו."}}, {"@type": "Question", "name": "האם MyXterm עובד עם MFA או Microsoft Entra ID ב־gateway?", "acceptedAnswer": {"@type": "Answer", "text": "לא. הוא מתחבר עם שם משתמש וסיסמה (NTLM). ל־gateway שדורש קוד, דף אינטרנט, כרטיס חכם או Kerberos השתמשו באפליקציה של Microsoft."}}, {"@type": "Question", "name": "מה ההבדל בין RD Gateway לבין jump host של SSH?", "acceptedAnswer": {"@type": "Answer", "text": "שניהם מאפשרים להגיע למחשב בתוך רשת דרך שרת אחד. gateway הוא שרת Windows שמעביר Remote Desktop בלבד. jump host הוא כל שרת SSH. ב־MyXterm session משתמש באחד מהשניים."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/features">יכולות</a></li>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/features">יכולות</a><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / <bdi dir="ltr">Remote Desktop Gateway</bdi></p>
+      <article class="doc guide">
+      <h1>התחברות דרך <bdi dir="ltr">Remote Desktop Gateway</bdi> מ־<bdi dir="ltr">Mac</bdi>, <bdi dir="ltr">Windows</bdi> או <bdi dir="ltr">Linux</bdi> עם לקוח חינמי</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-27">27.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>בקצרה.</strong> <bdi dir="ltr">Remote Desktop Gateway</bdi> מאפשר להגיע למחשב <bdi dir="ltr">Windows</bdi> בתוך רשת של חברה דרך פורט 443, בלי <bdi dir="ltr">VPN. MyXterm</bdi> מתחבר דרכו בלשונית, ב־<bdi dir="ltr">macOS</bdi>, ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi>, והוא חינמי ובקוד פתוח: ערכו את ה־<bdi dir="ltr">session</bdi> של <bdi dir="ltr">RDP</bdi>, סמנו <strong><bdi dir="ltr">Through a Remote Desktop Gateway</bdi></strong>, הקלידו את כתובת ה־<bdi dir="ltr">gateway</bdi> והתחברו. קובץ <code>.rdp</code> ממנהל המערכת ממלא את זה בשבילכם. זה עובד עם שם משתמש וסיסמה. אם ה־<bdi dir="ltr">gateway</bdi> שלכם דורש <bdi dir="ltr">Microsoft Entra ID</bdi>, גורם אימות שני או כרטיס חכם, השתמשו באפליקציה של <bdi dir="ltr">Microsoft</bdi>.</p>
+      </div>
+
+      <p data-i18n="fact">הדף הזה מיועד למי שאמרו לו ”להתחבר דרך ה־<bdi dir="ltr">gateway</bdi>” ולמי שמפעילים <bdi dir="ltr">gateway</bdi> כזה. מה שנאמר כאן על תוכנות אחרות מגיע מהדפים שלהן, המפורטים תחת <bdi dir="ltr">Sources</bdi> ונקראו ב־26 בדצמבר <bdi dir="ltr">2026. Windows</bdi> ו־<bdi dir="ltr">Windows Server</bdi> הם סימנים מסחריים של <bdi dir="ltr">Microsoft Corporation. MyXterm</bdi> הוא פרויקט עצמאי, לא קשור ל־<bdi dir="ltr">Microsoft</bdi> או לכל מוצר אחר שמוזכר כאן.</p>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#what">מה זה</a></li><li><a href="#ask">מה לבקש</a></li><li><a href="#setup">צעד אחר צעד</a></li><li><a href="#import">ייבוא קובץ <bdi dir="ltr">.rdp</bdi></a></li><li><a href="#errors">שגיאות נפוצות</a></li><li><a href="#passwords">לאן הסיסמה שלכם נשלחת</a></li><li><a href="#limits">מגבלות</a></li><li><a href="#compare">למי יש את זה</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="what">מה זה <bdi dir="ltr">Remote Desktop Gateway</bdi></h2>
+      <p data-i18n="fact">זה תפקיד <bdi dir="ltr">(role)</bdi> של <bdi dir="ltr">Windows Server</bdi>, ובקיצור <bdi dir="ltr">RD Gateway</bdi>. ה־<bdi dir="ltr">gateway</bdi> עומד בקצה הרשת, מקבל חיבורים מוצפנים מבחוץ ומעביר אותם הלאה למחשבים שבפנים, כך שאף אחד לא צריך <bdi dir="ltr">VPN</bdi> בשביל שולחן עבודה מרוחק <a class="src" href="#s-msrole">[1]</a>. הוא מאזין בפורט <bdi dir="ltr">TCP 443</bdi>, הפורט של כל אתר <bdi dir="ltr">HTTPS</bdi> <a class="src" href="#s-msroles">[2]</a>. לכן הוא עובד לעתים קרובות ממלונות ומרשתות אורחים שבהן פורט 3389, הפורט של <bdi dir="ltr">Remote Desktop</bdi> עצמו, חסום.</p>
+      <p>מעורבים כאן שני מחשבים, וכדאי להבחין ביניהם:</p>
+      <ul>
+        <li><strong>ל־<bdi dir="ltr">gateway</bdi></strong> יש שם ציבורי, כמו <code>gateway.example.com</code>. המחשב שלכם מתחבר רק אליו.</li>
+        <li><strong>למחשב</strong> שעליו אתם רוצים לעבוד יש שם בתוך רשת החברה, כמו <code>pc-0231</code>. ה־<bdi dir="ltr">gateway</bdi> מאתר אותו; המחשב שלכם לא יכול, וגם לא צריך.</li>
+      </ul>
+      <p>לכל אחד מהם תעודה משלו, וכל אחד בודק מי אתם. לעתים קרובות שניהם מקבלים אותו שם משתמש ואותה סיסמה, אבל לא תמיד.</p>
+
+      <h2 id="ask">מה לבקש ממנהל המערכת</h2>
+      <p>חמש שאלות קצרות חוסכות את רוב הצרות. קובץ <code>.rdp</code> עונה על שלוש הראשונות.</p>
+      <ol>
+        <li><strong>כתובת ה־<bdi dir="ltr">gateway</bdi>,</strong> והפורט שלו אם הוא לא 443.</li>
+        <li><strong>שם המחשב שלכם,</strong> בדיוק כפי שה־<bdi dir="ltr">gateway</bdi> מכיר אותו.</li>
+        <li><strong>שם המשתמש שלכם, בכתיבה מלאה:</strong> <code>COMPANY\anna</code> או <code>anna@company.example</code>. שאלו גם אם ה־<bdi dir="ltr">gateway</bdi> דורש שם אחר מזה של המחשב.</li>
+        <li><strong>איך ה־<bdi dir="ltr">gateway</bdi> מאמת משתמשים.</strong> עם שם משתמש וסיסמה, <bdi dir="ltr">MyXterm</bdi> עובד. אם נדרשים <bdi dir="ltr">Microsoft Entra ID</bdi>, קוד מהטלפון, כרטיס חכם או <bdi dir="ltr">Kerberos</bdi>, הוא לא עובד.</li>
+        <li><strong>האם התעודה של ה־<bdi dir="ltr">gateway</bdi> היא ציבורית.</strong> <bdi dir="ltr">Microsoft</bdi> ממליצה על כך <a class="src" href="#s-msrole">[1]</a>. אם זו תעודה של החברה עצמה, בקשו את ה־<bdi dir="ltr">fingerprint</bdi> שלה כדי שתוכלו להשוות.</li>
+      </ol>
+      <p>החשבון שלכם צריך גם שתי הרשאות: להשתמש ב־<bdi dir="ltr">gateway</bdi> בכלל, ולהגיע דרכו לאותו מחשב. אם אתם חדשים, בקשו את שתיהן.</p>
+
+      <h2 id="setup">התחברות צעד אחר צעד עם <bdi dir="ltr">MyXterm</bdi></h2>
+      <p>השלבים זהים ב־<bdi dir="ltr">Mac</bdi>, ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi>.</p>
+      <ol data-i18n="fact">
+        <li>התקינו את <bdi dir="ltr">MyXterm</bdi> מ<a href="/he/download">דף ההורדה</a>. אין חשבון ואין מהדורה בתשלום.</li>
+        <li>צרו <bdi dir="ltr">session</bdi> מסוג <bdi dir="ltr">RDP</bdi>. בשדה ה־<bdi dir="ltr">host</bdi> הזינו <strong>את המחשב שמאחורי ה־<bdi dir="ltr">gateway</bdi></strong>, לא את ה־<bdi dir="ltr">gateway</bdi>. אם כבר יש לכם <bdi dir="ltr">session</bdi> כזה, לחצו עליו לחיצה ימנית ובחרו <strong><bdi dir="ltr">Edit session</bdi></strong>.</li>
+        <li>סמנו <strong><bdi dir="ltr">Through a Remote Desktop Gateway</bdi></strong> והקלידו את כתובת ה־<bdi dir="ltr">gateway</bdi>. הפורט הוא 443, אלא אם תשנו אותו.</li>
+        <li>השאירו את <strong><bdi dir="ltr">Sign in to the gateway as the same user as on the computer</bdi></strong> מופעל אם אותם פרטי התחברות טובים לשניהם. כבו אותו אם ל־<bdi dir="ltr">gateway</bdi> יש פרטים משלו; אפשר להזין את שם המשתמש הזה שם.</li>
+        <li>שמרו ופתחו את ה־<bdi dir="ltr">session</bdi>. הלשונית מציגה את תעודת ה־<bdi dir="ltr">gateway</bdi> אם המחשב שלכם לא מכיר אותה. השוו את ה־<bdi dir="ltr">fingerprint</bdi> לפני שתאשרו אמון.</li>
+        <li>הקלידו את הסיסמה בלשונית. אם יש שתי התחברויות, זו של ה־<bdi dir="ltr">gateway</bdi> באה ראשונה.</li>
+        <li>חלק מה־<bdi dir="ltr">gateways</bdi> מציגים הודעה של החברה. קראו אותה ולחצו <strong><bdi dir="ltr">Accept and continue</bdi></strong>.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot shot-small"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-fields-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-fields-1-0.webp"><img src="/assets/remote/rdp-gateway-fields-1-0.png" width="681" height="684" loading="lazy" decoding="async" alt="עורך ה־session של MyXterm: ”Through a Remote Desktop Gateway” מסומן, ומולאו ה־gateway בשם gateway.example.net בפורט 443 ושם משתמש משלו."></picture></a><figcaption>ה־<bdi dir="ltr">gateway</bdi> ב־<bdi dir="ltr">session</bdi> של <bdi dir="ltr">RDP</bdi>, כאן עם התחברות משלו. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-two-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-two-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-two-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="כרטיס ההתחברות בלשונית של MyXterm: קודם שם משתמש וסיסמה ל־gateway, אחר כך אלה של המחשב."></picture></a><figcaption>שתי התחברויות: ה־<bdi dir="ltr">gateway</bdi> שואל ראשון, המחשב שני. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <p data-i18n="fact">שולחן העבודה נפתח אז בלשונית לצד ה־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi>. הפס שמעליו מציין תמיד את הדרך: <bdi dir="ltr">gateway</bdi> › מחשב. <bdi dir="ltr">session</bdi> עובר דרך <bdi dir="ltr">gateway</bdi> או דרך <bdi dir="ltr">tunnel</bdi> של <bdi dir="ltr">SSH</bdi>, לא שניהם. אם יש לכם כמה מסכים, שולחן העבודה <a href="/he/articles/rdp-multiple-monitors-mac-windows">יכול למלא אותם</a>.</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-strip-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-strip-1-0.webp"><img src="/assets/remote/rdp-gateway-strip-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="שולחן עבודה של Windows Server 2022 בלשונית של MyXterm; בפס שמעליו כתוב gateway.example.net › anna@app-01.example.net ויש בו את הכפתור Use monitors."></picture></a><figcaption>שולחן העבודה בלשונית שלו ב־<bdi dir="ltr">Windows 11</bdi>: הפס מציין <bdi dir="ltr">gateway</bdi> › מחשב ויש בו את הכפתור <bdi dir="ltr">Use monitors</bdi>. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <h2 id="import">ייבוא קובץ <bdi dir="ltr">.rdp</bdi>, או <bdi dir="ltr">sessions</bdi> מתוכנה אחרת</h2>
+      <p data-i18n="fact">בחרו <strong><bdi dir="ltr">Hosts</bdi></strong>, <strong><bdi dir="ltr">Import</bdi></strong>, <strong><bdi dir="ltr">Other programs</bdi>…</strong> ובחרו את הקובץ או תיקייה של קובצי <code>.rdp</code>. <bdi dir="ltr">MyXterm</bdi> לוקח את השם, המחשב, הפורט, המשתמש וה־<bdi dir="ltr">gateway</bdi>, ומציג לכם סיכום לפני שהוא שומר משהו. אותו תפריט קורא את ה־<bdi dir="ltr">gateways</bdi> של <bdi dir="ltr">Remote Desktop Connection Manager</bdi> (<code>.rdg</code>), <bdi dir="ltr">mRemoteNG</bdi> ו־<bdi dir="ltr">Remmina</bdi>. סיסמאות מהקבצים האלה אף פעם לא מיובאות. עוד ב<a href="/he/articles/move-mremoteng-rdcman-remmina-sessions">העברת <bdi dir="ltr">sessions</bdi> מ־<bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">RDCMan</bdi> ו־<bdi dir="ltr">Remmina</bdi></a>.</p>
+
+      <h2 id="errors">שגיאות נפוצות ומה משמעותן</h2>
+      <p data-i18n="fact">כשהדרך דרך ה־<bdi dir="ltr">gateway</bdi> נכשלת, <bdi dir="ltr">MyXterm</bdi> מציין את ה־<bdi dir="ltr">gateway</bdi> ולא את המחשב, ונותן את הסיבה תחת <strong><bdi dir="ltr">Details</bdi></strong>. הקודים הם של ה־<bdi dir="ltr">gateway</bdi> עצמו.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="שגיאות של Remote Desktop Gateway" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">מה רואים</th><th scope="col">מה זה אומר</th><th scope="col">מה לעשות</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ה־<bdi dir="ltr">gateway</bdi> דחה את שם המשתמש או את הסיסמה</th><td data-label="מה זה אומר">ה־<bdi dir="ltr">gateway</bdi> מסרב; את המחשב עדיין לא שאלו. חשבון מושבת מקבל אותה תשובה</td><td data-label="מה לעשות">בדקו איך שם המשתמש כתוב. חשבון של שרת ה־<bdi dir="ltr">gateway</bdi> עצמו הוא <code>GATEWAY\user</code> או פשוט <code>user</code>; <code>user@GATEWAY</code> לא עובד עבורו</td></tr>
+            <tr><th scope="row">מדיניות חיבור, <code>0x800759DB</code></th><td data-label="מה זה אומר">הסיסמה נכונה, אבל המשתמש הזה לא רשאי להשתמש ב־<bdi dir="ltr">gateway</bdi></td><td data-label="מה לעשות">בקשו להצטרף לקבוצה שרשאית</td></tr>
+            <tr><th scope="row">מדיניות משאבים, <code>0x800759DA</code></th><td data-label="מה זה אומר">אתם רשאים להשתמש ב־<bdi dir="ltr">gateway</bdi>, אבל לא עבור המחשב או הפורט הזה</td><td data-label="מה לעשות">בדקו את שם המחשב, ואז בקשו גישה אליו</td></tr>
+            <tr><th scope="row">ה־<bdi dir="ltr">gateway</bdi> לא הצליח להגיע למחשב, <code>0x800759DD</code></th><td data-label="מה זה אומר">המחשב כבוי, או שה־<bdi dir="ltr">gateway</bdi> לא מכיר את השם. התשובה הזאת לקחה כ־20 שניות בבדיקה שלנו</td><td data-label="מה לעשות">נסו את השם המלא; בקשו ממישהו להדליק את המחשב</td></tr>
+            <tr><th scope="row">כנראה <bdi dir="ltr">NTLM</bdi> כבוי שם</th><td data-label="מה זה אומר">ה־<bdi dir="ltr">gateway</bdi> דורש <bdi dir="ltr">Kerberos</bdi>, שאין ב־<bdi dir="ltr">MyXterm</bdi></td><td data-label="מה לעשות">פתחו את ה־<bdi dir="ltr">session</bdi> באפליקציה של המערכת שלכם</td></tr>
+            <tr><th scope="row">ה־<bdi dir="ltr">gateway</bdi> עונה בלי <bdi dir="ltr">WebSocket</bdi></th><td data-label="מה זה אומר">רק דרכי החיבור הישנות פתוחות שם; <bdi dir="ltr">MyXterm</bdi> מדבר <bdi dir="ltr">WebSocket</bdi> בלבד</td><td data-label="מה לעשות">אותו דבר, או שאלו את מנהל המערכת על <bdi dir="ltr">WebSocket</bdi></td></tr>
+            <tr><th scope="row">ה־<bdi dir="ltr">gateway</bdi> סגר את החיבור בזמן ההתחברות</th><td data-label="מה זה אומר">לעתים קרובות <bdi dir="ltr">proxy</bdi> לפני ה־<bdi dir="ltr">gateway</bdi> שפותח את ההצפנה. ההתחברות קשורה לתעודה של ה־<bdi dir="ltr">gateway</bdi>, ולכן הוא מבחין בזה</td><td data-label="מה לעשות">עניין למנהל המערכת: הבדיקה נקראת <code>EnforceChannelBinding</code></td></tr>
+            <tr><th scope="row">התעודה השתנתה</th><td data-label="מה זה אומר"><bdi dir="ltr">MyXterm</bdi> עוצר לפני שהוא שולח משהו. ייתכן שזו תעודה חדשה, או שמישהו נמצא ביניכם לבין ה־<bdi dir="ltr">gateway</bdi></td><td data-label="מה לעשות">בקשו ממנהל המערכת את ה־<bdi dir="ltr">fingerprint</bdi> החדש לפני שתמשיכו</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact"><bdi dir="ltr">gateway</bdi> יכול גם לאסור את לוח ההעתקה או תיקיות משותפות, לסיים <bdi dir="ltr">session</bdi> אחרי כמה דקות בלי קלט, או להגביל את אורכו. <bdi dir="ltr">MyXterm</bdi> אומר את זה בפס שמעל שולחן העבודה, כך שלא צריך לחפש תקלה אצלכם. אחרי מגבלת זמן, <strong><bdi dir="ltr">Reconnect</bdi></strong> מתחבר מחדש; התוכנות שלכם בדרך כלל עדיין פתוחות.</p>
+
+      <h2 id="passwords">לאן הסיסמה שלכם נשלחת</h2>
+      <ul data-i18n="fact">
+        <li>כל סיסמה נשלחת רק אחרי שנבדקה התעודה של המקום שאליו היא מיועדת: קודם ה־<bdi dir="ltr">gateway</bdi>, אחר כך המחשב.</li>
+        <li>אם אותם פרטי התחברות משמשים את שניהם, כרטיס ההתחברות מציין את שני המקומות לפני שאתם מקלידים.</li>
+        <li>סיסמה שמורה משמשת ל־<bdi dir="ltr">gateway</bdi> רק אם נשמרה עבור אותו <bdi dir="ltr">gateway</bdi>. אם תשנו את ה־<bdi dir="ltr">session</bdi> ל־<bdi dir="ltr">gateway</bdi> אחר, <bdi dir="ltr">MyXterm</bdi> ישאל שוב.</li>
+        <li>ה־<bdi dir="ltr">gateway</bdi> מקבל תשובה שמחושבת מהסיסמה <bdi dir="ltr">(NTLM)</bdi>, לא את הסיסמה. מי שמפעיל <bdi dir="ltr">gateway</bdi> מזויף עדיין יכול לנסות לנחש את הסיסמה מהתשובה הזאת. לכן השוו <bdi dir="ltr">fingerprints</bdi> לא מוכרים, והשתמשו בסיסמה ארוכה.</li>
+      </ul>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-one-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-one-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-one-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="כרטיס ההתחברות בלשונית של MyXterm עבור התחברות אחת; השורות הראשונות שלו אומרות ששם המשתמש והסיסמה נשלחים ל־gateway ואחר כך למחשב."></picture></a><figcaption>התחברות אחת לשניהם: הכרטיס אומר לאן הסיסמה נשלחת. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <h2 id="limits">מה לא עובד, ומה ניסינו</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> לא יכול להשתמש ב־<bdi dir="ltr">gateway</bdi> שדורש <bdi dir="ltr">Kerberos</bdi> בלבד, כרטיס חכם או תעודת לקוח, <bdi dir="ltr">Microsoft Entra ID</bdi>, גורם אימות שני או דף אינטרנט להתחברות, או בחיבור בלי <bdi dir="ltr">WebSocket</bdi>. הוא גם לא יכול לעבור דרך <bdi dir="ltr">proxy</bdi> בדרך ל־<bdi dir="ltr">gateway. sessions</bdi> כאלה יכולים להיפתח באפליקציה של המערכת ב־<bdi dir="ltr">Mac</bdi> או ב־<bdi dir="ltr">Windows</bdi>, ו־<bdi dir="ltr">MyXterm</bdi> מעביר אליה את ה־<bdi dir="ltr">gateway. Remmina</bdi> ו־<bdi dir="ltr">FreeRDP</bdi> לא מקבלים אותו מ־<bdi dir="ltr">MyXterm</bdi>.</p>
+      <p data-i18n="fact">ניסינו את זה מ־<bdi dir="ltr">Mac</bdi> עם <bdi dir="ltr">gateway</bdi> אמיתי אחד, <bdi dir="ltr">Windows Server 2022</bdi> עם הגדרות ברירת המחדל וחשבונות משלו, שהיה גם המחשב שמאחוריו: התחברות, <bdi dir="ltr">session</bdi> של עשר דקות, חיבור מחדש, סיסמה שגויה, תעודה שהשתנתה ומה שהמדיניות אוסרת או מגבילה. מ־<bdi dir="ltr">Windows 11</bdi> פתחנו שולחן עבודה של <bdi dir="ltr">Windows Server 2022</bdi> דרך <bdi dir="ltr">gateway</bdi> אמיתי, בלשונית ועל שני מסכים. חשבונות דומיין, גרסאות <bdi dir="ltr">Windows</bdi> אחרות, קבוצה של <bdi dir="ltr">gateways</bdi> ו־<bdi dir="ltr">gateway</bdi> מאחורי <bdi dir="ltr">proxy</bdi> לא נבדקו, וגם לא הדרך מ־<bdi dir="ltr">Linux</bdi>. אם ה־<bdi dir="ltr">gateway</bdi> שלכם לא עובד, <a href="https://github.com/adramelech/MyXterm/issues">פתחו <bdi dir="ltr">issue</bdi></a> עם הטקסט שתחת <bdi dir="ltr">Details</bdi>, בלי שמות וכתובות.</p>
+
+      <h2 id="compare">באילו תוכנות יש <bdi dir="ltr">gateway</bdi> וכמה מסכים</h2>
+      <p data-i18n="fact">חיפשנו את שתי היכולות בתוכנה אחת. <bdi dir="ltr">MyXterm</bdi> היא התוכנה החינמית בקוד פתוח היחידה שמצאנו שעושה את שני הדברים בעצמה, בחלונות שלה, גם ב־<bdi dir="ltr">macOS</bdi> וגם ב־<bdi dir="ltr">Windows</bdi>, לצד <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">SFTP</bdi> ו־<bdi dir="ltr">VNC</bdi>. ”לא נמצא” פירושו שלא מצאנו על כך דבר בדפים של התוכנה עצמה או בקוד המקור הפומבי שלה ב־26 בדצמבר 2026. לא בדקנו את התוכנות האחרות.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="תוכנות עם Remote Desktop Gateway וכמה מסכים" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">תוכנה</th><th scope="col"><bdi dir="ltr">Remote Desktop Gateway</bdi></th><th scope="col">כמה מסכים</th><th scope="col">פועל על</th><th scope="col">מחיר ורישיון</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">MyXterm</bdi> <a class="src" href="#s-mx">[3]</a></th><td data-label="Remote Desktop Gateway">כן</td><td data-label="כמה מסכים">כן, ב־<bdi dir="ltr">macOS</bdi> וב־<bdi dir="ltr">Windows</bdi></td><td data-label="פועל על"><bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">Linux</bdi></td><td data-label="מחיר ורישיון">חינמי, קוד פתוח <bdi dir="ltr">(Apache-2.0)</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">MobaXterm</bdi> <a class="src" href="#s-moba">[4]</a></th><td data-label="Remote Desktop Gateway">כן</td><td data-label="כמה מסכים">כן</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi></td><td data-label="מחיר ורישיון">מהדורת <bdi dir="ltr">Home</bdi> חינמית עם מגבלות, <bdi dir="ltr">Professional</bdi> בתשלום; קוד סגור</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi> <a class="src" href="#s-royalwin">[5]</a> <a class="src" href="#s-royalmac">[6]</a></th><td data-label="Remote Desktop Gateway">כן</td><td data-label="כמה מסכים">כן</td><td data-label="פועל על"><bdi dir="ltr">Windows (TS)</bdi>, <bdi dir="ltr">macOS (TSX)</bdi></td><td data-label="מחיר ורישיון">מהדורה חינמית עם מגבלות, רישיון בתשלום; קוד סגור</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Remote Desktop Manager</bdi> <a class="src" href="#s-rdm">[7]</a> <a class="src" href="#s-rdmmon">[8]</a></th><td data-label="Remote Desktop Gateway">כן</td><td data-label="כמה מסכים">כן</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi></td><td data-label="מחיר ורישיון">מהדורה חינמית לאדם אחד, מהדורת <bdi dir="ltr">Team</bdi> בתשלום; קוד סגור</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Windows App</bdi> ב־<bdi dir="ltr">Mac</bdi> <a class="src" href="#s-winapp">[9]</a> <a class="src" href="#s-winappcmp">[10]</a></th><td data-label="Remote Desktop Gateway">כן</td><td data-label="כמה מסכים">כן, את כולם; בלי בחירה ביניהם</td><td data-label="פועל על"><bdi dir="ltr">macOS</bdi></td><td data-label="מחיר ורישיון">חינמי, קוד סגור; שולחנות עבודה מרוחקים בלבד</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Remote Desktop Connection</bdi>, <bdi dir="ltr">mstsc</bdi> <a class="src" href="#s-mstsc">[11]</a> <a class="src" href="#s-rdpprop">[12]</a></th><td data-label="Remote Desktop Gateway">כן</td><td data-label="כמה מסכים">כן</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi></td><td data-label="מחיר ורישיון">חלק מ־<bdi dir="ltr">Windows</bdi>; שולחנות עבודה מרוחקים בלבד</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Remmina</bdi> <a class="src" href="#s-remmina">[13]</a></th><td data-label="Remote Desktop Gateway">כן</td><td data-label="כמה מסכים">כן</td><td data-label="פועל על"><bdi dir="ltr">Linux</bdi></td><td data-label="מחיר ורישיון">חינמי, קוד פתוח <bdi dir="ltr">(GPL)</bdi>; גם <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">SFTP</bdi> ו־<bdi dir="ltr">VNC</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">FreeRDP</bdi> <a class="src" href="#s-freerdp">[14]</a></th><td data-label="Remote Desktop Gateway">כן, כאפשרות</td><td data-label="כמה מסכים">כן, כאפשרות</td><td data-label="פועל על"><bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">Linux</bdi></td><td data-label="מחיר ורישיון">חינמי, קוד פתוח <bdi dir="ltr">(Apache-2.0)</bdi>; שורת פקודה, <bdi dir="ltr">RDP</bdi> בלבד</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Jump Desktop</bdi> <a class="src" href="#s-jump">[15]</a></th><td data-label="Remote Desktop Gateway">כן</td><td data-label="כמה מסכים">כן</td><td data-label="פועל על"><bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">iOS</bdi></td><td data-label="מחיר ורישיון">בתשלום, קוד סגור</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">1Remote</bdi> <a class="src" href="#s-oneremote">[16]</a></th><td data-label="Remote Desktop Gateway">כן</td><td data-label="כמה מסכים">כן</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi></td><td data-label="מחיר ורישיון">חינמי, קוד פתוח <bdi dir="ltr">(GPL-3.0)</bdi>; גם <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">SFTP</bdi> ו־<bdi dir="ltr">VNC</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Submarine</bdi> <a class="src" href="#s-submarine">[17]</a></th><td data-label="Remote Desktop Gateway">כן</td><td data-label="כמה מסכים">בתוכנת ה־<bdi dir="ltr">RDP</bdi> של המערכת שלכם</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi></td><td data-label="מחיר ורישיון">חינמי, קוד פתוח <bdi dir="ltr">(MIT)</bdi>; גם <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">SFTP</bdi> ו־<bdi dir="ltr">VNC</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">XAXA Terminal</bdi> <a class="src" href="#s-xaxa">[18]</a></th><td data-label="Remote Desktop Gateway">ב־<bdi dir="ltr">Linux</bdi>; ב־<bdi dir="ltr">Windows</bdi> דרך <bdi dir="ltr">FreeRDP</bdi> נפרד; לא בהורדה ל־<bdi dir="ltr">Mac</bdi></td><td data-label="כמה מסכים">כן</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi></td><td data-label="מחיר ורישיון">חינמי, קוד פתוח <bdi dir="ltr">(MIT)</bdi>; גם <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">SFTP</bdi> ו־<bdi dir="ltr">VNC</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">mRemoteNG</bdi> <a class="src" href="#s-mremoteng">[19]</a></th><td data-label="Remote Desktop Gateway">כן</td><td data-label="כמה מסכים">לא נמצא</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi></td><td data-label="מחיר ורישיון">חינמי, קוד פתוח <bdi dir="ltr">(GPL-2.0)</bdi>; גם <bdi dir="ltr">SSH</bdi> ו־<bdi dir="ltr">VNC</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">electerm</bdi>, <bdi dir="ltr">NyaTerm</bdi> <a class="src" href="#s-electerm">[20]</a> <a class="src" href="#s-nyaterm">[21]</a></th><td data-label="Remote Desktop Gateway">לא נמצא</td><td data-label="כמה מסכים">לא נמצא</td><td data-label="פועל על"><bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">Linux</bdi></td><td data-label="מחיר ורישיון">חינמי, קוד פתוח; גם <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">SFTP</bdi> ו־<bdi dir="ltr">VNC</bdi></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="שולחן עבודה אחד של Windows Server 2022 על שני מסכים: Notepad בשמאלי, File Explorer בימני, כל אחד מתחת לפס של MyXterm שמציין את ה־gateway ואת המחשב."></picture></a><figcaption><bdi dir="ltr">Windows Server 2022</bdi> דרך <bdi dir="ltr">gateway</bdi>, על שני מסכים של <bdi dir="ltr">PC</bdi> עם <bdi dir="ltr">Windows 11</bdi>. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <p data-i18n="fact">אם אתם צריכים רק שולחן עבודה מרוחק ותו לא, התוכנה של המערכת שלכם עושה את העבודה: <bdi dir="ltr">Windows App</bdi> ב־<bdi dir="ltr">Mac</bdi>, <bdi dir="ltr">Remote Desktop Connection</bdi> ב־<bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">Remmina</bdi> ב־<bdi dir="ltr">Linux. MyXterm</bdi> מיועד למי שרוצה את שולחנות העבודה של <bdi dir="ltr">Windows</bdi> באותו חלון ובאותה רשימה כמו ה־<bdi dir="ltr">sessions</bdi> והקבצים של <bdi dir="ltr">SSH. Termius</bdi>, <bdi dir="ltr">Tabby</bdi> ו־<bdi dir="ltr">WindTerm</bdi> חסרים כאן כי לא מצאנו <bdi dir="ltr">RDP</bdi> בדפים שלהם. ב־<bdi dir="ltr">SecureCRT</bdi> וב־<bdi dir="ltr">Xshell</bdi> מצאנו <bdi dir="ltr">RDP</bdi> ב־<bdi dir="ltr">Windows</bdi>, אבל לא <bdi dir="ltr">gateway</bdi> ולא כמה מסכים.</p>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi> בחינם</a> <a class="btn" href="/he/features#desktop">שולחנות עבודה מרוחקים ב־<bdi dir="ltr">MyXterm</bdi></a></p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-1">
+        <h3 id="faq-1">יש לקוח <bdi dir="ltr">RDP</bdi> חינמי ל־<bdi dir="ltr">Mac</bdi> עם <bdi dir="ltr">RD Gateway</bdi>?</h3>
+        <p>כן. <bdi dir="ltr">Windows App</bdi> של <bdi dir="ltr">Microsoft</bdi> חינמי ומתחבר דרך <bdi dir="ltr">gateway. MyXterm</bdi> חינמי ובקוד פתוח, עושה זאת בלשונית לצד ה־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi>, ועובד עם <bdi dir="ltr">gateways</bdi> שמקבלים שם משתמש וסיסמה.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-2">
+        <h3 id="faq-2">צריך <bdi dir="ltr">VPN</bdi> עם <bdi dir="ltr">Remote Desktop Gateway</bdi>?</h3>
+        <p>לא. בשביל זה ה־<bdi dir="ltr">gateway</bdi> קיים: הוא מעביר את החיבור המוצפן שלכם למחשב אחד בתוך הרשת. חלק מהחברות משתמשות בכל זאת בשניהם.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-3">
+        <h3 id="faq-3">באיזה פורט משתמש <bdi dir="ltr">RD Gateway</bdi>?</h3>
+        <p><bdi dir="ltr">TCP 443</bdi>, כמו אתרי <bdi dir="ltr">HTTPS</bdi>, אלא אם מנהל המערכת בחר פורט אחר. ה־<bdi dir="ltr">gateway</bdi> יכול להשתמש גם ב־<bdi dir="ltr">UDP 3391. MyXterm</bdi> משתמש רק בפורט ה־<bdi dir="ltr">TCP</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-4">
+        <h3 id="faq-4">אפשר להשתמש בסיסמה אחת ל־<bdi dir="ltr">gateway</bdi> ולמחשב?</h3>
+        <p>כן. ”<bdi dir="ltr">Sign in to the gateway as the same user as on the computer</bdi>” שולח את אותם פרטי התחברות לשניהם, לכל אחד אחרי שהתעודה שלו נבדקה. כבו אותו אם ל־<bdi dir="ltr">gateway</bdi> יש התחברות משלו.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-5">
+        <h3 id="faq-5">האם <bdi dir="ltr">MyXterm</bdi> עובד עם <bdi dir="ltr">MFA</bdi> או <bdi dir="ltr">Microsoft Entra ID</bdi> ב־<bdi dir="ltr">gateway</bdi>?</h3>
+        <p>לא. הוא מתחבר עם שם משתמש וסיסמה <bdi dir="ltr">(NTLM)</bdi>. ל־<bdi dir="ltr">gateway</bdi> שדורש קוד, דף אינטרנט, כרטיס חכם או <bdi dir="ltr">Kerberos</bdi> השתמשו באפליקציה של <bdi dir="ltr">Microsoft</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-6">
+        <h3 id="faq-6">מה ההבדל בין <bdi dir="ltr">RD Gateway</bdi> לבין <bdi dir="ltr">jump host</bdi> של <bdi dir="ltr">SSH</bdi>?</h3>
+        <p>שניהם מאפשרים להגיע למחשב בתוך רשת דרך שרת אחד. <bdi dir="ltr">gateway</bdi> הוא שרת <bdi dir="ltr">Windows</bdi> שמעביר <bdi dir="ltr">Remote Desktop</bdi> בלבד. <bdi dir="ltr">jump host</bdi> הוא כל שרת <bdi dir="ltr">SSH</bdi>. ב־<bdi dir="ltr">MyXterm session</bdi> משתמש באחד מהשניים.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">הכול נקרא ב־26 בדצמבר 2026. ספקים משנים את הדפים והמחירים שלהם; הדפים שאליהם יש כאן קישור הם הקובעים. אם תוכנה מתוארת לא נכון או חסרה, <a href="https://github.com/adramelech/MyXterm/issues">ספרו לנו</a> ונתקן. החלק של <bdi dir="ltr">MyXterm</bdi> מתאר את גרסה 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-msrole"><bdi dir="ltr">Microsoft Learn</bdi>, ”<bdi dir="ltr">Deploy the Remote Desktop Gateway role</bdi>”: <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role"><bdi dir="ltr">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role</bdi></a></li>
+        <li id="s-msroles"><bdi dir="ltr">Microsoft Learn</bdi>, ”<bdi dir="ltr">Remote Desktop Services roles</bdi>” (פורטים): <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles"><bdi dir="ltr">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles</bdi></a></li>
+        <li id="s-mx"><bdi dir="ltr">MyXterm</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_GATEWAY.md"><bdi dir="ltr">docs/user/RDP_GATEWAY.md</bdi></a>, <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_MONITORS.md"><bdi dir="ltr">docs/user/RDP_MONITORS.md</bdi></a></li>
+        <li id="s-moba"><bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">changelog</bdi>, גרסאות 7.2 ו־24.2: <a href="https://mobaxterm.mobatek.net/download-home-edition.html"><bdi dir="ltr">mobaxterm.mobatek.net/download-home-edition.html</bdi></a></li>
+        <li id="s-royalwin"><bdi dir="ltr">Royal TS</bdi> ל־<bdi dir="ltr">Windows</bdi>, כל היכולות: <a href="https://www.royalapps.com/ts/win/features-all"><bdi dir="ltr">royalapps.com/ts/win/features-all</bdi></a></li>
+        <li id="s-royalmac"><bdi dir="ltr">Royal TSX</bdi> ל־<bdi dir="ltr">macOS</bdi>, כל היכולות: <a href="https://www.royalapps.com/ts/mac/features-all"><bdi dir="ltr">royalapps.com/ts/mac/features-all</bdi></a></li>
+        <li id="s-rdm"><bdi dir="ltr">Devolutions</bdi>, הגדרות רשומת <bdi dir="ltr">RDP</bdi>: <a href="https://docs.devolutions.net/rdm/knowledge-base/knowledge-base-articles/entry-settings/rdp-microsoft-remote-desktop"><bdi dir="ltr">docs.devolutions.net</bdi></a></li>
+        <li id="s-rdmmon"><bdi dir="ltr">Devolutions</bdi>, <bdi dir="ltr">RDP</bdi> על כמה מסכים: <a href="https://docs.devolutions.net/rdm/knowledge-base/how-to-articles/display-rdp-on-multiple-monitors"><bdi dir="ltr">docs.devolutions.net</bdi></a>; ב־<bdi dir="ltr">macOS</bdi>: <a href="https://devolutions.net/remote-desktop-manager/release-notes/mac/">הערות גרסה</a></li>
+        <li id="s-winapp"><bdi dir="ltr">Windows App</bdi> ב־<bdi dir="ltr">Mac App Store</bdi>: <a href="https://apps.apple.com/us/app/windows-app/id1295203466"><bdi dir="ltr">apps.apple.com/us/app/windows-app/id1295203466</bdi></a></li>
+        <li id="s-winappcmp"><bdi dir="ltr">Microsoft Learn</bdi>, יכולות <bdi dir="ltr">Windows App</bdi> לפי פלטפורמה: <a href="https://learn.microsoft.com/en-us/windows-app/compare-platforms-features"><bdi dir="ltr">learn.microsoft.com/en-us/windows-app/compare-platforms-features</bdi></a></li>
+        <li id="s-mstsc"><bdi dir="ltr">Microsoft Learn</bdi>, <bdi dir="ltr">mstsc</bdi>: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc"><bdi dir="ltr">learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc</bdi></a></li>
+        <li id="s-rdpprop"><bdi dir="ltr">Microsoft Learn</bdi>, מאפייני <bdi dir="ltr">RDP</bdi>: <a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties"><bdi dir="ltr">learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties</bdi></a></li>
+        <li id="s-remmina"><bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">changelog</bdi>: <a href="https://gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md"><bdi dir="ltr">gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md</bdi></a></li>
+        <li id="s-freerdp"><bdi dir="ltr">FreeRDP</bdi>: <a href="https://github.com/FreeRDP/FreeRDP"><bdi dir="ltr">github.com/FreeRDP/FreeRDP</bdi></a></li>
+        <li id="s-jump"><bdi dir="ltr">Jump Desktop</bdi> ב־<bdi dir="ltr">Mac App Store</bdi>: <a href="https://apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863"><bdi dir="ltr">apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863</bdi></a></li>
+        <li id="s-oneremote"><bdi dir="ltr">1Remote</bdi>: <a href="https://github.com/1Remote/1Remote"><bdi dir="ltr">github.com/1Remote/1Remote</bdi></a></li>
+        <li id="s-submarine"><bdi dir="ltr">Submarine</bdi>: <a href="https://github.com/SinaXhpm/Submarine"><bdi dir="ltr">github.com/SinaXhpm/Submarine</bdi></a></li>
+        <li id="s-xaxa"><bdi dir="ltr">XAXA Terminal</bdi>, <bdi dir="ltr">README</bdi> ו־<bdi dir="ltr">changelog</bdi>: <a href="https://github.com/kilicberkay/XAXA-Terminal"><bdi dir="ltr">github.com/kilicberkay/XAXA-Terminal</bdi></a></li>
+        <li id="s-mremoteng">תיעוד <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">RDP</bdi>: <a href="https://github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst"><bdi dir="ltr">github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst</bdi></a></li>
+        <li id="s-electerm"><bdi dir="ltr">electerm</bdi>: <a href="https://github.com/electerm/electerm"><bdi dir="ltr">github.com/electerm/electerm</bdi></a></li>
+        <li id="s-nyaterm"><bdi dir="ltr">NyaTerm</bdi>: <a href="https://github.com/nyakang/nyaterm"><bdi dir="ltr">github.com/nyakang/nyaterm</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/features">יכולות</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> למק: השוואת חלופות</a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין לא נבדק על ידי דובר עברית שפת אם. אפשר לעזור לשפר אותו ב־GitHub: <a href="/he/docs/contributing#translations">איך לעזור בתרגום</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

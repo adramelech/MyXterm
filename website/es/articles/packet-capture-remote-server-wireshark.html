@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Capturar paquetes en un servidor para Wireshark | MyXterm</title>
+  <meta name="description" content="Registrar el tráfico de un servidor Linux por SSH y abrirlo en Wireshark: el comando tcpdump, sshdump, los pasos en MyXterm, los permisos y los límites.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/es/articles/packet-capture-remote-server-wireshark">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/packet-capture-remote-server-wireshark">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Capturar paquetes en un servidor para Wireshark | MyXterm">
+  <meta property="og:description" content="Registrar el tráfico de un servidor Linux por SSH y abrirlo en Wireshark: el comando tcpdump, sshdump, los pasos en MyXterm, los permisos y los límites.">
+  <meta property="og:url" content="https://myxterm.org/es/articles/packet-capture-remote-server-wireshark">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm en un Mac: el árbol de sesiones, un terminal SSH y el panel Files (SFTP) en una sola ventana.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Capturar paquetes en un servidor para Wireshark | MyXterm">
+  <meta name="twitter:description" content="Registrar el tráfico de un servidor Linux por SSH y abrirlo en Wireshark: el comando tcpdump, sshdump, los pasos en MyXterm, los permisos y los límites.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Artículos de MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Artículos", "item": "https://myxterm.org/es/articles/"}, {"@type": "ListItem", "position": 3, "name": "Captura de paquetes en un servidor", "item": "https://myxterm.org/es/articles/packet-capture-remote-server-wireshark"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Captura de paquetes en un servidor remoto, para Wireshark en el propio equipo", "description": "Registrar el tráfico de un servidor Linux por SSH y abrirlo en Wireshark: el comando tcpdump, sshdump, los pasos en MyXterm, los permisos y los límites.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/packet-capture-remote-server-wireshark", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Puede Wireshark capturar en un servidor remoto?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, con sshdump, una parte de Wireshark que inicia tcpdump o dumpcap en el servidor por SSH. También se puede enviar tcpdump a Wireshark por una tubería, o dejar que un programa como MyXterm escriba el archivo y abrirlo."}}, {"@type": "Question", "name": "¿Hay que instalar Wireshark en el servidor?", "acceptedAnswer": {"@type": "Answer", "text": "No. El servidor solo necesita tcpdump, un pequeño programa de línea de comandos, o dumpcap. Wireshark se ejecuta en el propio equipo."}}, {"@type": "Question", "name": "¿Cómo dejo mi propia conexión SSH fuera de la captura?", "acceptedAnswer": {"@type": "Answer", "text": "Con un filtro como «not port 22», o uno que nombre solo el tráfico que se busca. MyXterm y sshdump dejan fuera su propia conexión por sí solos."}}, {"@type": "Question", "name": "¿Puedo capturar sin root?", "acceptedAnswer": {"@type": "Answer", "text": "Solo si el usuario de ese equipo tiene permiso para leer de la tarjeta de red. Si no, tcpdump debe ejecutarse con sudo. MyXterm nunca pide una contraseña de sudo para esto: la regla debe funcionar sin ella."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/es/">MyXterm</a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="/es/docs/">Documentación</a></li>
+          <li><a href="/es/articles/" aria-current="true">Artículos</a></li>
+          <li><a href="/es/alternatives">Comparativa</a></li>
+          <li><a href="/es/faq">Preguntas frecuentes</a></li>
+          <li><a href="/es/roadmap">Hoja de ruta</a></li>
+          <li><a href="/es/news">Noticias</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/packet-capture-remote-server-wireshark" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/packet-capture-remote-server-wireshark" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/packet-capture-remote-server-wireshark" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/articles/packet-capture-remote-server-wireshark" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/packet-capture-remote-server-wireshark" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/packet-capture-remote-server-wireshark" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/packet-capture-remote-server-wireshark" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/packet-capture-remote-server-wireshark" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/packet-capture-remote-server-wireshark" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/es/download">Descargar</a>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparar</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">El gestor de incidencias (issues) de GitHub está en inglés. Las incidencias se leen en inglés (también se aceptan en ruso).</p>
+      <p class="breadcrumbs"><a href="/es/">Inicio</a> / <a href="/es/articles/">Artículos</a> / Captura de paquetes en un servidor</p>
+      <article class="doc guide">
+      <h1>Captura de paquetes en un servidor remoto, para Wireshark en el propio equipo</h1>
+      <p class="guide-meta">Por Pavel Stegnii · Publicado: <time datetime="2026-12-27">27/12/2026</time> · <a href="/es/articles/">Todos los artículos</a></p>
+      <div class="tldr">
+        <p><strong>Respuesta corta.</strong> Un servidor sin pantalla también puede registrar su tráfico: <code>tcpdump</code> se ejecuta allí, los paquetes llegan por SSH y Wireshark lee el archivo en el propio equipo. Se puede escribir el comando, usar sshdump, que es parte de Wireshark, o rellenar un formulario en MyXterm 1.0.0, que además termina la captura por sí solo.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-packet-capture-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-packet-capture-dark.webp"><img src="/assets/shots1120/v1-packet-capture-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="La captura de paquetes de MyXterm antes de empezar: host, tarjeta de red, filtro y el tiempo o tamaño con el que termina."></picture></a><figcaption>Una captura de paquetes. Datos de demostración. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#command">Un comando</a></li><li><a href="#sshdump">sshdump</a></li><li><a href="#myxterm">Con MyXterm</a></li><li><a href="#rights">Permisos en el servidor</a></li><li><a href="#file">Qué hay en el archivo</a></li><li><a href="#limits">Límites</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="#sources">Fuentes</a></li></ul></nav>
+
+      <h2 id="command">Un comando: tcpdump por SSH hacia Wireshark</h2>
+      <pre data-i18n="skip"><code># live, in the window of Wireshark
+ssh netops@web-02.example.com "sudo tcpdump -i eth0 -U -w - port 53" | wireshark -k -i -
+
+# into a file on your computer; Ctrl+C ends it
+ssh netops@web-02.example.com "sudo tcpdump -i eth0 -U -w - port 53" > dns.pcap</code></pre>
+      <p><code>-w -</code> escribe los paquetes en bruto en la salida estándar, <code>-U</code> escribe cada uno al momento <a class="src" href="#s-tcpdump">[1]</a>, y <code>wireshark -k -i -</code> empieza a leer de la tubería <a class="src" href="#s-wireshark">[2]</a>. Dos cosas fallan a menudo:</p>
+      <ul>
+        <li><strong>sudo pide una contraseña.</strong> Aquí no hay terminal para la pregunta, así que la regla de sudoers debe permitir tcpdump sin ella.</li>
+        <li><strong>La captura se registra a sí misma.</strong> Sin filtro, la propia conexión SSH transporta cada paquete y también queda registrada. Se añade <code>not port 22</code> o se indica lo que se busca.</li>
+      </ul>
+
+      <h2 id="sshdump">sshdump, el camino dentro de Wireshark</h2>
+      <p>sshdump es parte de Wireshark. Inicia tcpdump, dumpcap o un comando propio en otro equipo por SSH. Tiene campos para el filtro y para sudo o doas, y su filtro predeterminado deja fuera la propia conexión SSH <a class="src" href="#s-sshdump">[3]</a>. Para quien trabaja sobre todo en Wireshark, es un buen camino.</p>
+
+      <h2 id="myxterm">Con MyXterm, paso a paso</h2>
+      <p data-i18n="fact">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto (Apache-2.0) para macOS, Windows y Linux. Desde la versión 1.0.0 inicia la captura a través de la pestaña SSH que ya está abierta, así que no hay que iniciar sesión otra vez <a class="src" href="#s-mx">[5]</a>.</p>
+      <ol data-i18n="fact">
+        <li>Abrir una pestaña SSH al host con el motor SSH propio de MyXterm. Windows empieza con él; en macOS y Linux se elige en Editar sesión, SSH avanzado.</li>
+        <li>Abrir <strong>Herramientas de red</strong>, <strong>Captura de paquetes</strong> y elegir el host. Este equipo también está en la lista.</li>
+        <li>Elegir la tarjeta de red. <strong>Ver tarjetas</strong> pregunta al host; en Linux, <code>any</code> significa todas.</li>
+        <li>Escribir un filtro en el lenguaje de tcpdump, por ejemplo <code>host 192.0.2.1 and port 53</code>. MyXterm deja fuera su propia conexión SSH.</li>
+        <li>Elegir cuándo termina: tras 1 a 60 minutos o de 10 MB a 1 GB, lo que ocurra primero.</li>
+        <li>Pulsar <strong>Iniciar…</strong> y elegir el archivo. En un host PROD se pulsa dos veces.</li>
+        <li>La página cuenta los paquetes. <strong>Detener</strong> termina la captura y <strong>Abrir en Wireshark</strong> abre el archivo.</li>
+      </ol>
+      <p data-i18n="fact">Si se corta la conexión o se llena el disco, el archivo conserva los paquetes completos hasta ese momento. El programa del host también termina, como muy tarde diez segundos después del tiempo elegido.</p>
+
+      <h2 id="rights">Permisos en el servidor</h2>
+      <p>Leer de una tarjeta de red puede requerir permisos especiales <a class="src" href="#s-tcpdump">[1]</a>. En Linux, tcpdump suele ejecutarse como root. MyXterm no instala nada ni cambia permisos. Hay dos caminos:</p>
+      <ul data-i18n="fact">
+        <li>Iniciar sesión con un usuario que pueda capturar.</li>
+        <li>Activar <strong>Usar sudo allí</strong>. sudo debe permitir <code>tcpdump</code> sin contraseña, y en algunos hosts también <code>kill</code>. MyXterm lo prueba antes y no inicia nada si no funciona, por lo que cada captura aparece dos veces en el registro de sudo.</li>
+      </ul>
+      <p>Para capturar en el propio equipo, las distribuciones Linux usan un grupo <code>wireshark</code>, macOS necesita acceso a sus dispositivos BPF y Windows el controlador Npcap <a class="src" href="#s-rights">[4]</a>.</p>
+
+      <h2 id="file">Qué hay en el archivo</h2>
+      <p data-i18n="fact">Todo lo que pasó por la tarjeta, también las contraseñas de inicios de sesión sin cifrar. Hay que mantener el archivo fuera de carpetas que se sincronizan con una nube y borrarlo al terminar. «Solo los primeros 128 bytes de cada paquete» guarda menos contenido. Solo se debe capturar donde esté permitido. Los archivos de un host que no sea de confianza se abren con cuidado: Wireshark desmonta cada paquete.</p>
+
+      <h2 id="limits">Límites</h2>
+      <ul data-i18n="fact">
+        <li>El host necesita un shell de Unix, OpenSSH o Dropbear, y tcpdump o dumpcap. No se ofrecen hosts Windows, conmutadores ni routers.</li>
+        <li>MyXterm escribe un archivo. No tiene vista en directo de los paquetes; para eso sirven el comando de arriba o sshdump.</li>
+        <li>Probado a mano desde macOS, Windows y Linux con un host Linux, con y sin sudo. Aún sin probar a mano: el botón Abrir en Wireshark, las tarjetas de red de un equipo Windows y las tarjetas de red de un Mac.</li>
+      </ul>
+      <p data-i18n="fact">Relacionado: <a href="/es/articles/find-devices-open-ports-network">encontrar dispositivos y puertos abiertos en la red</a>, <a href="/es/articles/monitor-linux-server-over-ssh">vigilar la carga de un servidor por SSH</a>, <a href="/es/features#network">todas las herramientas de red</a>.</p>
+
+      <h2 id="faq">Preguntas frecuentes</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-1">
+        <h3 id="faq-pcrs-1">¿Puede Wireshark capturar en un servidor remoto?</h3>
+        <p>Sí, con sshdump, una parte de Wireshark que inicia tcpdump o dumpcap en el servidor por SSH. También se puede enviar tcpdump a Wireshark por una tubería, o dejar que un programa como MyXterm escriba el archivo y abrirlo.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-2">
+        <h3 id="faq-pcrs-2">¿Hay que instalar Wireshark en el servidor?</h3>
+        <p>No. El servidor solo necesita tcpdump, un pequeño programa de línea de comandos, o dumpcap. Wireshark se ejecuta en el propio equipo.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-3">
+        <h3 id="faq-pcrs-3">¿Cómo dejo mi propia conexión SSH fuera de la captura?</h3>
+        <p>Con un filtro como «not port 22», o uno que nombre solo el tráfico que se busca. MyXterm y sshdump dejan fuera su propia conexión por sí solos.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-4">
+        <h3 id="faq-pcrs-4">¿Puedo capturar sin root?</h3>
+        <p>Solo si el usuario de ese equipo tiene permiso para leer de la tarjeta de red. Si no, tcpdump debe ejecutarse con sudo. MyXterm nunca pide una contraseña de sudo para esto: la regla debe funcionar sin ella.</p>
+      </section>
+
+      <h2 id="sources">Fuentes</h2>
+      <p data-i18n="fact" class="small muted">Todo consultado el 27 de diciembre de 2026. Los hosts y direcciones de los ejemplos son direcciones de documentación y <code>example.com</code>. Los datos de MyXterm proceden de su registro de cambios, la guía de usuario y <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> de la versión 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tcpdump">Página de manual de tcpdump: <code>-w</code>, <code>-U</code>, <code>-i</code> y la nota sobre permisos especiales: <a href="https://man7.org/linux/man-pages/man1/tcpdump.1.html">man7.org, tcpdump(1)</a></li>
+        <li id="s-wireshark">Página de manual de Wireshark: <code>-k</code> e <code>-i</code>: <a href="https://www.wireshark.org/docs/man-pages/wireshark.html">wireshark.org, wireshark(1)</a></li>
+        <li id="s-sshdump">Página de manual de sshdump, de Wireshark: <a href="https://www.wireshark.org/docs/man-pages/sshdump.html">wireshark.org, sshdump(1)</a></li>
+        <li id="s-rights">Wiki de Wireshark, permisos de captura: <a href="https://wiki.wireshark.org/CaptureSetup/CapturePrivileges">wiki.wireshark.org</a></li>
+        <li id="s-mx">Guía de usuario de MyXterm, captura de paquetes: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/PACKET_CAPTURE.md">docs/user/PACKET_CAPTURE.md</a></li>
+      </ol>
+      <p class="updated">Última actualización: <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Gratuito y de código abierto para siempre. Sin cuentas. Sin telemetría.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Sitio">
+          <h2 class="footer-h">Sitio</h2>
+          <ul>
+            <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/docs/">Documentación</a></li>
+            <li><a href="/es/alternatives">Comparativa</a></li>
+            <li><a href="/es/free">Gratuito para siempre</a></li>
+            <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/docs/guides/">Guías</a></li>
+            <li><a href="/es/articles/">Artículos</a></li>
+            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
+            <li><a href="/es/faq">Preguntas frecuentes</a></li>
+            <li><a href="/es/news">Noticias</a></li>
+            <li><a href="/es/docs/changelog">Notas de la versión</a></li>
+            <li><a href="/es/roadmap">Hoja de ruta</a></li>
+            <li><a href="/es/docs/security">Seguridad</a></li>
+            <li><a href="/es/privacy">Privacidad</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repositorio</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Incidencias (issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discusiones</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Versiones</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Política de seguridad</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Idioma">
+          <h2 class="footer-h">Idioma</h2>
+          <ul><li><a href="/articles/packet-capture-remote-server-wireshark" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/packet-capture-remote-server-wireshark" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/packet-capture-remote-server-wireshark" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/packet-capture-remote-server-wireshark" hreflang="es" lang="es" aria-current="true">Español</a></li><li><a href="/fr/articles/packet-capture-remote-server-wireshark" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/packet-capture-remote-server-wireshark" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/packet-capture-remote-server-wireshark" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/packet-capture-remote-server-wireshark" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/packet-capture-remote-server-wireshark" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/packet-capture-remote-server-wireshark" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Ningún hablante nativo ha revisado aún esta traducción. Ayude a mejorarla en GitHub: <a href="/es/docs/contributing#translations">cómo ayudar con la traducción</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii y colaboradores de MyXterm · Licencia <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desarrollado por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden y KeePassXC son marcas de sus respectivos propietarios; MyXterm no está afiliado a ninguno de ellos ni cuenta con su respaldo o patrocinio. Se nombran solo para describir la compatibilidad y las diferencias.</p>
+      <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

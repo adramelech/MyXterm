@@ -345,18 +345,20 @@ impl Link {
 /// Whether two identities name the same destination: same kind, user, host (case-insensitive), port, jump and container.
 /// Engine and display details may differ.
 pub fn same_destination(a: &Identity, b: &Identity) -> bool {
+    // Without a port the system's ssh takes it from ~/.ssh/config, so that isn't always 22.
+    // Without a user the built-in engine signs in as this computer's user.
     type Key<'a> = (
-        Option<&'a str>,
+        Option<String>,
         String,
-        u16,
+        Option<u16>,
         Option<&'a str>,
         Option<&'a myxterm_containers::Place>,
     );
     fn ssh_key(t: &SshTarget) -> Key<'_> {
         (
-            t.user.as_deref(),
+            (t.user.clone()).or_else(|| t.is_builtin().then(crate::connect::local_user).flatten()),
             t.host.to_ascii_lowercase(),
-            t.port.unwrap_or(22),
+            t.port.or(t.is_builtin().then_some(22)),
             t.jump.as_deref(),
             t.container.as_deref(),
         )
@@ -992,14 +994,33 @@ mod tests {
             },
             "{r:?}"
         );
-        // Host case and an explicit default port are the same destination.
-        assert!(same_destination(
-            &Identity::Ssh(ssh("DB1.example", false)),
-            &Identity::Ssh(SshTarget {
+        // Host case and an explicit default port are the same destination; the system's ssh may read another port from
+        // ~/.ssh/config when none is given.
+        for builtin in [true, false] {
+            let written = Identity::Ssh(ssh("DB1.example", builtin));
+            let left_out = Identity::Ssh(SshTarget {
                 port: None,
-                ..ssh("db1.example", false)
-            })
-        ));
+                ..ssh("db1.example", builtin)
+            });
+            // The App Store edition has only the built-in engine.
+            let builtin = builtin || crate::edition::STORE;
+            assert_eq!(same_destination(&written, &left_out), builtin);
+            // Without a user the built-in engine signs in as this computer's; the system's ssh reads one from its config.
+            if let Some(me) = crate::connect::local_user() {
+                let as_user = |user| {
+                    Identity::Ssh(SshTarget {
+                        user,
+                        ..ssh("db1.example", builtin)
+                    })
+                };
+                assert_eq!(
+                    same_destination(&as_user(None), &as_user(Some(me))),
+                    builtin
+                );
+                let other = as_user(Some("not-me".into()));
+                assert!(!same_destination(&as_user(None), &other));
+            }
+        }
     }
 
     #[test]

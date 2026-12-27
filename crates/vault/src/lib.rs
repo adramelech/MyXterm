@@ -146,6 +146,14 @@ pub enum Error {
     NotFound(String),
     /// The credential exists but its secret is missing from the keychain.
     MissingSecret(String),
+    /// The passphrase of a key file: it unlocks a file on this machine and is never sent to a server
+    /// (GHSA-46cm-f6wh-mw2h).
+    KeyPassphrase(String),
+    /// The login names another user (`of`) than the one who signs in.
+    OtherUser {
+        id: String,
+        of: String,
+    },
     /// The credential's `hosts` list does not allow sending its secret to this host.
     HostNotAllowed {
         id: String,
@@ -173,6 +181,8 @@ pub enum Error {
         id: String,
         host: String,
     },
+    /// The saved session a login was asked for leads elsewhere by now, or names another login (GHSA-46cm-f6wh-mw2h).
+    SessionChanged,
     /// No OS secret store is reachable (e.g. no Secret Service on this Linux session). The UI explains how to get
     /// one; MyXterm never falls back to a file.
     Unavailable(String),
@@ -219,6 +229,11 @@ impl std::fmt::Display for Error {
             Error::MissingSecret(id) => {
                 write!(f, "the secret for credential `{id}` is missing from the keychain")
             }
+            Error::OtherUser { id, of } => write!(f, "credential {id} is for user {of}"),
+            Error::KeyPassphrase(id) => write!(
+                f,
+                "credential `{id}` is the passphrase of a key file; it is never sent to a server"
+            ),
             Error::HostNotAllowed { id, host } => {
                 write!(f, "credential `{id}` may not be sent to `{host}`")
             }
@@ -253,6 +268,7 @@ impl std::fmt::Display for Error {
                 f,
                 "credential `{id}` matches `{host}` only through a wildcard; a jump host gets only a credential that lists it exactly"
             ),
+            Error::SessionChanged => f.write_str("the session changed meanwhile"),
             Error::Unavailable(m) => write!(f, "{m}; {UNAVAILABLE_HINT}"),
             Error::Backend(m) => write!(f, "keychain error: {m}"),
             Error::Unsupported => f.write_str(
@@ -620,6 +636,7 @@ mod tests {
             .expect("remember");
         let _cleanup2 = Cleanup(unenc.clone());
         let plain = Destination {
+            user: None,
             host: "selftest.invalid",
             encrypted: false,
             prod: false,
@@ -640,6 +657,7 @@ mod tests {
             reloaded.release_to(
                 &unenc,
                 &Destination {
+                    user: None,
                     prod: true,
                     ..plain
                 }

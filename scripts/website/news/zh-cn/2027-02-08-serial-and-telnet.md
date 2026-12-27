@@ -3,7 +3,7 @@ title: 面向网络设备的串口控制台和 Telnet
 slug: serial-and-telnet
 publish: 2027-02-08
 summary: 串口会话支持端口发现、厂商预设和“发送 BREAK”；Telnet 客户端的身份栏始终注明连接未加密。
-source: b771d9d57693
+source: 1bc9142df50c
 ---
 
 并不是所有设备都使用 SSH。带外控制台、刚拆封的交换机和实验室设备，仍然需要串口线或 Telnet。这两种会话类型都在 2026年11月27日 加入了 MyXterm（[0f97796](https://github.com/adramelech/MyXterm/commit/0f97796)）。
@@ -32,4 +32,4 @@ Telnet 会话需要主机和端口（默认 23），并协商常用选项：抑�
 
 串口代码是在一对伪终端上测试的：输入和输出、关闭、拔出以及 BREAK。它**尚未**在真实的 USB 硬件上验证过，读回线路设置、接收 BREAK 以及在 Windows 和 Linux 上运行，也都没有验证。此外，Windows 上的读取线程每 500 毫秒会被唤醒一次，而不是无定时器地等待。
 
-Telnet 客户端在 11月28日 针对六个公共 Telnet 服务做了测试，发现并修复了一个协商方面的 bug。这会在下一篇文章中专门介绍。截至 2026年11月28日，它还没有在真实的 Cisco 或 Juniper 设备或控制台服务器上试过。状态：[features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml) 中的 SER-001 和 PROTO-001。
+Telnet 客户端在 11月28日 针对六个公共 Telnet 服务做了测试，发现并修复了一个协商方面的 bug。这会在下一篇文章中专门介绍。以上都是 2026年11月28日的状态，当时尚未在真实的 Cisco 或 Juniper 设备或控制台服务器上试过；现在的状态见[功能页面](/features)。状态：[features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml) 中的 SER-001 和 PROTO-001。

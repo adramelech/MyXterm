@@ -149,6 +149,31 @@ fn write_child(cx: &mut TestAppContext) {
     assert_eq!(settings.side_panel, "snippets");
 }
 
+/// BUG-278: the panel left open at the last end said "No snippets yet" over a file full of them.
+#[test]
+fn a_panel_left_open_shows_its_snippets_after_a_start() {
+    in_profile(&format!("{CHILD}left_open_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_panel_left_open_shows_its_snippets_after_a_start"]
+fn left_open_child(cx: &mut TestAppContext) {
+    let dir = myxterm_sessions::data_dir().expect("dir");
+    std::fs::create_dir_all(&dir).expect("dir");
+    let mut store = Store::load(dir.join("snippets.toml")).expect("load");
+    store.add("Load", "uptime").expect("add");
+    let mut settings = crate::app_settings::load().0;
+    settings.history_panel = true;
+    settings.side_panel = "snippets".into();
+    // Suggestions read the file for themselves: they must not be what fills the panel.
+    settings.command_suggestions = crate::app_settings::CommandSuggestions::Off;
+    crate::app_settings::save(&settings).expect("settings");
+    let (ws, cx) = start(cx);
+    cx.run_until_parked();
+    assert!(ws.read_with(cx, |ws, _| ws.side_shown(Side::Snippets)));
+    assert!(cx.debug_bounds("side-snippet-row-0").is_some());
+}
+
 #[test]
 fn variables_are_asked_for_each_time() {
     in_profile(&format!("{CHILD}variables_child"));

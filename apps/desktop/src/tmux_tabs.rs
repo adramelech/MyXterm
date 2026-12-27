@@ -12,7 +12,7 @@ use crate::terminal_view::TmuxSignIn;
 use futures::StreamExt as _;
 use gpui::{CursorStyle, DragMoveEvent, EventEmitter, MouseUpEvent, canvas};
 use myxterm_tmux::layout::{Axis, Line, Metrics, Node};
-use myxterm_tmux_tabs::{Client, Model, News, Window as TmuxWindow};
+use myxterm_tmux_tabs::{Before, Client, Model, News, Window as TmuxWindow};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -245,10 +245,10 @@ impl Workspace {
         cx.notify();
     }
 
-    /// A connection that will run tmux in control mode. `before`: the server and pane shown before a reconnect.
+    /// A connection that will run tmux in control mode. `before`: what its terminal showed before a reconnect.
     fn tmux_client(
         &self,
-        before: Option<((u32, u64), u32)>,
+        before: Option<Before>,
         cx: &mut Context<Self>,
     ) -> (Client, Entity<Signal>, Subscription, gpui::Task<()>) {
         let (tx, mut rx) = futures::channel::mpsc::unbounded::<()>();
@@ -594,11 +594,13 @@ impl Workspace {
         let have = pane_ids(t, cx);
         // Whether the user ended it here: then they know where the keyboard goes.
         let mine = have[t.focused].is_some() && have[t.focused] == self.tmux[gi].ending;
-        // After a reconnect the terminals are there and ended: they go on.
-        let ended: Vec<_> = (t.panes.iter().zip(&have))
+        // After a reconnect the terminals are there and ended: they go on. Not one whose number the connection's own
+        // terminal has now: a tmux started anew gives out the same numbers, and a pane has one terminal.
+        let (ended, here): (Vec<_>, Vec<_>) = (t.panes.iter().zip(&have))
             .filter_map(|(p, id)| Some((p.view.clone(), (*id).filter(|id| ids.contains(id))?)))
-            .filter(|(v, _)| (v.read(cx).tmux()).is_some_and(|s| !s.client.same(&client)))
-            .collect();
+            .partition(|(v, _)| (v.read(cx).tmux()).is_some_and(|s| !s.client.same(&client)));
+        let (twice, ended): (Vec<_>, Vec<_>) =
+            (ended.into_iter()).partition(|(_, id)| here.iter().any(|h| h.1 == *id));
         for (v, id) in ended {
             let link = self.tmux[gi].link.clone();
             let none = TmuxSignIn::default();
@@ -626,8 +628,10 @@ impl Workspace {
             }
         }
         while let Some(pi) = self.term_tab(ti).and_then(|t| {
-            let gone = |id: &Option<u32>| id.is_none_or(|id| !ids.contains(&id));
-            pane_ids(t, cx).iter().position(gone)
+            let gone = |id: Option<u32>| id.is_none_or(|id| !ids.contains(&id));
+            (t.panes.iter()).position(|p| {
+                gone(p.view.read(cx).tmux_pane()) || twice.iter().any(|t| t.0 == p.view)
+            })
         }) {
             other = true;
             // The last one never goes this way: a window has at least one pane, and it is there by now.
@@ -1283,6 +1287,9 @@ impl Workspace {
                     &g.target.user,
                     &g.target.jump,
                 ) == (&target.host, target.port, &target.user, &target.jump)
+                // The same address on another route is another machine.
+                && crate::place::Via::of(&g.target.options)
+                    == crate::place::Via::of(&target.options)
         }) else {
             return false;
         };
@@ -1358,7 +1365,15 @@ impl Workspace {
             g.before
                 .filter(|_| g.first.upgrade().as_ref() == Some(view))
         });
-        let before = known.zip(pane).map(|(gi, p)| (self.tmux[gi].server, p));
+        let before = known.zip(pane).and_then(|(gi, pane)| {
+            let t = self.term_tab(self.tab_of_view(view)?)?;
+            Some(Before {
+                server: self.tmux[gi].server,
+                pane,
+                window: t.tmux.as_ref()?.index,
+                place: t.panes.iter().position(|p| &p.view == view)?,
+            })
+        });
         let (client, signal, sub, pump) = self.tmux_client(before, cx);
         let gi = match known {
             Some(gi) => gi,
@@ -1381,6 +1396,7 @@ impl Workspace {
         g.ending = None;
         (g.sent, g.settle) = (Vec::new(), None);
         g.before = pane;
+        (self.banner).take_if(|b| b.as_str() == tr!("This tab isn't connected to tmux now."));
         if let Some(old) = old {
             for i in 0..self.tabs.len() {
                 if self.shows(i, &old).is_some()

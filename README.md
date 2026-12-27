@@ -3,25 +3,28 @@
 # MyXterm
 
 **A free, open-source SSH client and connection manager for macOS, Windows and Linux.**
-Saved sessions, tabbed terminals, SFTP, tunnels, serial, Telnet, RDP and VNC in tabs, in one keyboard-first app,
-built so you always know which host your keystrokes go to. An open-source MobaXterm alternative that also runs
-natively on Mac and Linux.
+MyXterm 1.0 is the stable release, complete for daily work. It opens SSH, SFTP, FTP, S3, RDP, VNC, Telnet and serial
+sessions in tabs of one window, with tunnels, containers, tmux and a host monitor. No paid edition, no account, and you
+always know which host your keystrokes go to. An open-source MobaXterm alternative that also runs natively on Mac and Linux.
+
+[What is new in 1.0](https://myxterm.org/news/myxterm-1-0-0) · [All functions](https://myxterm.org/features) ·
+[Compared with 13 other programs](https://myxterm.org/alternatives) · [Download](https://myxterm.org/download)
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/adramelech/MyXterm/actions/workflows/ci.yml/badge.svg)](https://github.com/adramelech/MyXterm/actions/workflows/ci.yml)
 [![Security](https://github.com/adramelech/MyXterm/actions/workflows/security.yml/badge.svg)](https://github.com/adramelech/MyXterm/actions/workflows/security.yml)
 [![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to/)
-![Status: stable release v0.1.5](https://img.shields.io/badge/status-stable%20v0.1.5-green.svg)
+![Status: stable release v1.0.0](https://img.shields.io/badge/status-stable%20v1.0.0-green.svg)
 
-![MyXterm connection manager: the Hosts page with saved SSH hosts tagged PROD, STG and LAB, dark theme](docs/screenshots/hosts-dark.png)
+![MyXterm: saved sessions, an SSH terminal and the Files panel in one window; the status bar shows the CPU, memory, disk and network of the server](website/assets/shots1120/v1-workstation-dark.png)
 
 </div>
 
 ## Install
 
-The latest stable release is **[v0.1.5](https://github.com/adramelech/MyXterm/releases/tag/v0.1.5)**. Packages for
-every system are on the [download page](https://myxterm.org/download) and
-[GitHub Releases](https://github.com/adramelech/MyXterm/releases).
+The stable release is **[v1.0.0](https://github.com/adramelech/MyXterm/releases/tag/v1.0.0)** of 27 December 2026.
+Packages for macOS (Apple silicon and Intel), Windows 10 and 11 (x64) and Linux (x64 and 64-bit ARM) are on the
+[download page](https://myxterm.org/download) and [GitHub Releases](https://github.com/adramelech/MyXterm/releases).
 
 | System | Command |
 |---|---|
@@ -35,10 +38,11 @@ every system are on the [download page](https://myxterm.org/download) and
 
 - macOS builds are signed with Developer ID and notarized by Apple. Windows and Linux builds are not code-signed yet,
   so Windows SmartScreen may warn.
-- Releases are tested by hand on macOS, Windows 11 and Ubuntu. The Linux packages are install-tested in CI on 10
-  distributions.
-- Read the [known limitations](CHANGELOG.md#known-limitations) before you rely on it. There has been no external
-  security audit yet.
+- Every change to the program is tested in CI on macOS, Windows and Linux, with about 4,900 automated tests (4,600 on
+  Windows). The Linux packages are install-tested on 10 distributions.
+- Tried by hand: the main functions on macOS, Windows 11 and Linux, and most of what is new in 1.0 on Windows 11.
+- Read the [known limitations](https://myxterm.org/docs/changelog#v1.0.0-limitations) before you rely on it. There has
+  been no external security audit yet.
 - Screenshots use synthetic demo data (RFC 5737 addresses) and the project's own lab machines.
 
 ## Why MyXterm
@@ -57,36 +61,47 @@ every system are on the [download page](https://myxterm.org/download) and
 
 | | |
 |---|---|
-| ![SSH session with the Files panel: a split terminal on a Linux host beside the SFTP browser at /etc](website/assets/remote/ssh-files.png) | ![Remote Desktop to Windows 11 in a MyXterm tab, with MyXterm running inside it](website/assets/remote/rdp-windows.png) |
-| **SSH and SFTP side by side**, bound to the session's host and login | **Remote Desktop in a tab** with the built-in RDP client |
-| ![SSH session marked PROD: red identity strip, tab marker and status bar](docs/screenshots/prod-strip-dark.png) | ![Command palette with a PROD host highlighted](docs/screenshots/palette-dark.png) |
-| **Production is marked** on the strip, the tab and the status bar | **Command palette**: hosts and commands from the keyboard |
+| ![An SSH terminal with a dim anime drawing behind the text; the load of the server in the status bar](website/assets/shots1120/v1-background-anime-dark.png) | ![Remote Desktop to Windows 11 in a MyXterm tab, with MyXterm running inside it](website/assets/remote/rdp-windows-1-0.png) |
+| **A background of your own**, for all terminals or one session, and the server's load at the bottom | **Remote Desktop in a tab** with the built-in RDP client |
+| ![Four hosts in one tab, one of them marked PROD on its strip, the tab and the status bar](docs/screenshots/prod-strip-dark.png) | ![The monitor in the sidebar: processor, load, memory, network and disks of a Linux server beside its terminal](website/assets/shots1120/v1-monitor-dark.png) |
+| **Production is marked** on the strip, the tab and the status bar | **Host monitor**: nothing to install on the server |
+| ![The pods of a Kubernetes namespace with buttons for a shell and logs](website/assets/shots1120/v1-kubernetes-dark.png) | ![Proxmox virtual machines and containers with their state and buttons for SSH, RDP, VNC and the console](website/assets/shots1120/v1-proxmox-dark.png) |
+| **Kubernetes pods**: shell, logs, restart; docker and podman work the same way | **Proxmox**: open, start and stop virtual machines |
+| ![tmux windows of a server as tabs of MyXterm, with their panes as splits](website/assets/shots1120/v1-tmux-tabs-dark.png) | ![Devices and open ports found by a scan of the network](website/assets/shots1120/v1-network-scan-dark.png) |
+| **tmux windows as tabs**, still there after a lost connection | **Network scan**: devices and their open ports |
+
+![One Windows Server 2022 desktop on two monitors, each under a MyXterm strip that names the gateway and the computer](website/assets/remote/rdp-two-monitors-1-0.png)
+
+**One remote desktop on two monitors**, through a Remote Desktop Gateway, on a Windows 11 PC.
 
 More screenshots, for every system, are on [myxterm.org](https://myxterm.org/download).
 
 ## What it does
 
-- **Terminal:** tabs and split panes, scrollback search, a paste guard, multi-input to several panes, session logs,
-  output colouring.
-- **SSH:** system OpenSSH or the built-in engine with in-pane sign-in (password, MFA, keys, certificates, agent), ProxyJump and
-  proxies, X11 forwarding, port forwards per session, an SSH keys tab and a known-hosts manager
-  ([when a server's key changed](docs/user/HOST_KEYS.md)).
-- **Files:** an SFTP panel bound to the tab's own connection, a two-panel Commander, verified transfers, SCP and
-  ZMODEM for devices without SFTP.
-- **Sessions:** a store built for 10,000+ hosts with folders and environments (PROD / STG / LAB / your own); import
-  from MobaXterm, PuTTY, SecureCRT and `~/.ssh/config`.
-- **More:** serial, Telnet, mosh, RDP and VNC in MyXterm tabs, SSH tunnels, run a command on many hosts, a network
-  toolbox, dark / light / high-contrast themes.
-- **AI agents:** a built-in [MCP server](#mcp-server-model-context-protocol) for coding agents, with your approval of
-  every command (preview).
+| | |
+|---|---|
+| **Terminal** | Tabs, split panes, tabs in windows of their own, scrollback search, a paste check, your own highlighting, line times, session logs, a background picture; local shells and WSL |
+| **SSH** | System OpenSSH or the built-in engine; passwords, keys (also `.ppk`), agents, certificates, one-time codes; jump hosts, proxies, X11 forwarding, port forwards; known hosts ([when a server's key changed](docs/user/HOST_KEYS.md)) |
+| **Files** | An SFTP panel on the tab's own connection, a two-panel Commander that also opens FTP, FTPS and S3; checked copies, pause and resume, preview, comparison of two folders; SCP and ZMODEM |
+| **Remote desktops** | RDP in a tab, also [through a Remote Desktop Gateway](https://myxterm.org/articles/rd-gateway-client-mac-windows-linux) and [on several monitors](https://myxterm.org/articles/rdp-multiple-monitors-mac-windows) (macOS and Windows), with clipboard, sound and shared folders (the last two off by default); VNC in a tab |
+| **Servers** | A monitor for Linux hosts, docker and podman containers, Kubernetes pods, Proxmox virtual machines, tmux windows as tabs with their panes as splits, packet capture, snippets, one command on many hosts with a preview first |
+| **Sessions** | Folders and environments (PROD, STG, LAB, your own), saved searches, a tree built for 10,000+ hosts; backups; team folders, a signed list of servers without passwords for your colleagues; sync through a folder of yours (off by default) |
+| **Import** | MobaXterm (with passwords, if you ask for it), PuTTY, KiTTY, SuperPuTTY, SecureCRT, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, Remote Desktop Connection Manager, .rdp files, CSV tables, `~/.ssh/config` |
+| **Devices and network** | Serial consoles, Telnet, mosh, SSH tunnels, network tools, a scan of your network, a TFTP and HTTP file server for switches, the devices of your Tailscale network |
+| **Safety** | An identity strip on every remote pane, PROD marked in words, a stop on a changed host key, passwords only in the keychain of your system |
+| **Look** | Dark, light and high contrast, terminal colour schemes, your own shortcuts, 100 to 200 % size, eight languages |
+| **Coding agents** | A built-in [MCP server](#mcp-server-model-context-protocol), with your approval of every command (preview, macOS and Linux) |
+| **Experimental** | An X server for Windows, off by default |
+| **Not there yet** | Plugins, a text editor, session recording, FIDO2 keys and smart cards, Microsoft Entra ID for RDP, phone apps |
 
-Every feature and its state is tracked in [`docs/features.toml`](docs/features.toml). What's next is in the
+What each function does, by task: [myxterm.org/features](https://myxterm.org/features). Every feature and its state is
+tracked in [`docs/features.toml`](docs/features.toml). What's next is in the
 [roadmap](ROADMAP.md).
 
 ## MCP server (Model Context Protocol)
 
 MyXterm includes an **MCP server** (Model Context Protocol), so AI assistants such as Claude Code and OpenCode can work
-with your saved SSH sessions. In v0.1.5 it is a preview on macOS and Linux; Windows follows in a later release.
+with your saved SSH sessions. In 1.0 it is a preview on macOS and Linux; Windows builds don't have it yet.
 
 - **Tools:** `list_profiles` (the sessions you granted), `run_command`, `command_status` and `cancel_command`.
 - **You approve every command.** Every connection and every command waits for your explicit approval on a card in

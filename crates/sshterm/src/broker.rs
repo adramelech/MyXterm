@@ -220,6 +220,53 @@ pub fn release_stored_to<S: SecretStore>(
     store.release_to(id, to)
 }
 
+/// Whether the saved session a login was read from still leads to the same place and still names that login. It can be
+/// edited while a sign-in is under way, and "Change password" keeps the login's id: without this look the old server got
+/// the new server's password (GHSA-46cm-f6wh-mw2h). Asked on a blocking thread, right before a secret is used.
+#[derive(Clone, Default)]
+pub struct Still(Option<Arc<dyn Fn() -> bool + Send + Sync>>);
+
+impl Still {
+    pub fn new(holds: impl Fn() -> bool + Send + Sync + 'static) -> Still {
+        Still(Some(Arc::new(holds)))
+    }
+
+    /// True for a login of no saved session.
+    pub fn holds(&self) -> bool {
+        self.0.as_ref().is_none_or(|f| f())
+    }
+}
+
+impl std::fmt::Debug for Still {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Still")
+    }
+}
+
+/// Not part of what a plan says: two plans for the same login are equal.
+impl PartialEq for Still {
+    fn eq(&self, _: &Still) -> bool {
+        true
+    }
+}
+impl Eq for Still {}
+
+pub(crate) fn stale_text(label: &str) -> String {
+    format!(
+        "\"{label}\" wasn't sent: the saved session was changed or deleted after this sign-in began. Type the password, or open the session again."
+    )
+}
+
+pub(crate) fn stale_update_text(label: &str) -> String {
+    format!(
+        "The saved password \"{label}\" wasn't replaced: the saved session was changed or deleted after this sign-in began."
+    )
+}
+
+pub(crate) fn other_user_text(label: &str, of: &str, user: &str) -> String {
+    format!("\"{label}\" is for user {of}; this sign-in is for {user}.")
+}
+
 /// The credential a session signs in with, read before connecting (no secret).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CredentialPlan {
@@ -233,6 +280,7 @@ pub struct CredentialPlan {
     pub unproven: bool,
     /// The secret lives in a password manager: never fetched at sign-in yet (VAULT_102_R1).
     pub external: Option<ProviderKind>,
+    pub still: Still,
 }
 
 /// A jump host's own credential: the one of the saved session for exactly this host, port and user. Released only if
@@ -240,6 +288,8 @@ pub struct CredentialPlan {
 /// a new jump host.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct JumpCredential {
+    /// Which hop it is ([`HopLabel::index`]): two jump hosts on two networks may share an address.
+    pub hop: usize,
     pub host: String,
     pub port: u16,
     pub user: String,
@@ -250,23 +300,38 @@ pub struct JumpCredential {
 
 impl JumpCredential {
     fn matches(&self, hop: &HopLabel) -> bool {
-        !hop.is_target() && self.host == hop.host && self.port == hop.port && self.user == hop.user
+        !hop.is_target()
+            && self.hop == hop.index
+            && self.host == hop.host
+            && self.port == hop.port
+            && self.user == hop.user
     }
 }
 
 /// A hop whose password may be remembered: it has a saved session the new credential is assigned to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RememberSlot {
+    /// Which hop it is ([`HopLabel::index`]); the target is the last one.
+    pub hop: usize,
     pub host: String,
     pub port: u16,
     pub user: String,
     /// Saved session id.
     pub session: String,
+    /// Where that session led when the slot was made. Opaque here: it comes back in [`Request::Remembered`], so the app
+    /// never puts the password under a session that was changed to another machine meanwhile.
+    pub made_for: String,
+    /// The connection's target, not one of its jump hosts: the same address may be both on two networks.
+    pub target: bool,
 }
 
 impl RememberSlot {
     fn matches(&self, hop: &HopLabel) -> bool {
-        self.host == hop.host && self.port == hop.port && self.user == hop.user
+        self.target == hop.is_target()
+            && self.hop == hop.index
+            && self.host == hop.host
+            && self.port == hop.port
+            && self.user == hop.user
     }
 }
 
@@ -673,10 +738,12 @@ pub enum Request {
     /// built-in engine says this with [`Request::Connected`]. Sent once.
     SignedIn,
     /// "Remember this password" stored the hop's password as credential `credential` (already in the OS store):
-    /// assign it to saved session `session` (one write of the sessions file, which never holds a secret).
+    /// assign it to saved session `session` (one write of the sessions file, which never holds a secret), if that session
+    /// still leads where [`RememberSlot::made_for`] says.
     Remembered {
         hop: HopLabel,
         session: String,
+        made_for: String,
         credential: String,
         label: String,
     },
@@ -730,9 +797,13 @@ enum Decline {
 /// What a held typed secret becomes once its hop signed in.
 enum Keep {
     /// "Remember this password": a new credential, assigned to saved session `session`.
-    New { session: String, held: Held },
+    New {
+        session: String,
+        made_for: String,
+        held: Held,
+    },
     /// "Update the saved password": the new secret of the hop's own credential.
-    Update(HeldUpdate),
+    Update(HeldUpdate, Still),
 }
 
 /// A typed secret held for "Remember this password" until its hop finishes signing in.
@@ -1300,10 +1371,7 @@ impl UiBroker {
         if let Some(u) = &plan.username
             && *u != p.hop.user
         {
-            return Err(Some(format!(
-                "\"{label}\" is for user {u}; this sign-in is for {}.",
-                p.hop.user
-            )));
+            return Err(Some(other_user_text(label, u, &p.hop.user)));
         }
         let Some(vault) = self.vault.clone() else {
             return Err(Some(format!(
@@ -1334,10 +1402,13 @@ impl UiBroker {
         let host = p.hop.host.clone();
         // A jump hop gets only a credential that names it exactly.
         let exact_scope = !p.hop.is_target();
+        let user = p.hop.user.clone();
+        let still = plan.still.clone();
         let release = move || {
-            vault.release_to(
+            let released = vault.release_to(
                 &id,
                 &Destination {
+                    user: Some(&user),
                     host: &host,
                     encrypted: true,
                     prod,
@@ -1345,7 +1416,9 @@ impl UiBroker {
                     // Only reached after a Yes on the card when the plan asks.
                     confirmed: asked,
                 },
-            )
+            );
+            // The last look, after everything that can take time (the card, the store's own question).
+            still.holds().then_some(released)
         };
         let res = match tokio::runtime::Handle::try_current() {
             Ok(rt) => match rt.spawn_blocking(release).await {
@@ -1360,6 +1433,9 @@ impl UiBroker {
         };
         let refused = |st: &mut State| {
             st.replaceable.insert(p.hop.index);
+        };
+        let Some(res) = res else {
+            return Err(Some(stale_text(label)));
         };
         match res {
             Ok(rel) => match std::str::from_utf8(rel.secret.expose()) {
@@ -1380,6 +1456,9 @@ impl UiBroker {
                     "\"{label}\" isn't valid text, so it can't be sent as a password. Type the password."
                 ))),
             },
+            Err(myxterm_vault::Error::OtherUser { of, .. }) => {
+                Err(Some(other_user_text(label, &of, &p.hop.user)))
+            }
             Err(myxterm_vault::Error::Rejected(_)) => {
                 let mut st = self.state();
                 refused(&mut st);
@@ -1491,17 +1570,23 @@ impl UiBroker {
                 };
                 Keep::New {
                     session: slot.session.clone(),
+                    made_for: slot.made_for.clone(),
                     held: Held::new(typed(), Some(&p.hop.user), &p.hop.host, label, false),
                 }
             }
             // Only the credential planned for this very hop is ever updated.
             RememberOffer::Update {
                 credential, label, ..
-            } if self
-                .planned(&p.hop)
-                .is_some_and(|pl| pl.plan.id == *credential) =>
-            {
-                Keep::Update(HeldUpdate::new(credential, label, typed()))
+            } => {
+                let Some(plan) = self
+                    .planned(&p.hop)
+                    .map(|pl| pl.plan)
+                    .filter(|plan| plan.id == *credential)
+                else {
+                    return;
+                };
+                let held = HeldUpdate::new(credential, label, Some(&p.hop.user), typed());
+                Keep::Update(held, plan.still.clone())
             }
             _ => return,
         };
@@ -1541,9 +1626,21 @@ impl UiBroker {
                     action: None,
                 }));
             };
-            let (session, held) = match r.keep {
-                Keep::New { session, held } => (session, held),
-                Keep::Update(held) => {
+            let (session, made_for, held) = match r.keep {
+                Keep::New {
+                    session,
+                    made_for,
+                    held,
+                } => (session, made_for, held),
+                Keep::Update(held, still) if !still.holds() => {
+                    let _ = tx.blocking_send(Request::Note(Note {
+                        level: NoteLevel::Warn,
+                        text: stale_update_text(held.label()),
+                        action: None,
+                    }));
+                    return;
+                }
+                Keep::Update(held, _) => {
                     // Same credential, new secret: nothing to assign, every session using it already points at it.
                     let saved = update_blocking(&vault, held, STORE_SLOW, on_slow);
                     if let Ok((id, _)) = &saved {
@@ -1581,6 +1678,7 @@ impl UiBroker {
                 let _ = tx.blocking_send(Request::Remembered {
                     hop,
                     session,
+                    made_for,
                     credential,
                     label,
                 });
@@ -1643,11 +1741,13 @@ impl UiBroker {
         let used = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let me = self.clone();
         let (id, host, presence) = (plan.id.clone(), proxy.host.clone(), plan.require_presence);
+        let still = plan.still.clone();
         let prod = self.plan.prod;
         let (l2, u2, w2, v2) = (label.clone(), user.clone(), what.clone(), vault.clone());
         let fetch = move || -> myxterm_ssh::proxy::PasswordFuture {
             let (me, used, id, host) = (me.clone(), used.clone(), id.clone(), host.clone());
             let (label, user, what, vault) = (l2.clone(), u2.clone(), w2.clone(), v2.clone());
+            let still = still.clone();
             Box::pin(async move {
                 if used.swap(true, std::sync::atomic::Ordering::SeqCst) {
                     return Err(format!("\"{label}\" was already used on this connection"));
@@ -1670,6 +1770,7 @@ impl UiBroker {
                     vault.release_to(
                         &id,
                         &Destination {
+                            user: None,
                             host: &host,
                             encrypted: false,
                             prod,
@@ -1685,6 +1786,9 @@ impl UiBroker {
                         .map_err(|_| format!("reading \"{label}\" failed unexpectedly"))?,
                     Err(_) => release(),
                 };
+                if !still.holds() {
+                    return Err(stale_text(&label));
+                }
                 match res {
                     Ok(rel) => std::str::from_utf8(rel.secret.expose())
                         .map(|t| zeroize::Zeroizing::new(t.to_string()))
@@ -1708,9 +1812,11 @@ impl UiBroker {
             })
         };
         let me = self.clone();
-        let id = plan.id.clone();
+        let (id, still) = (plan.id.clone(), plan.still.clone());
         Ok(myxterm_ssh::ProxyAuth::new(user, fetch).with_on_rejected(move || {
-            vault.mark_rejected(&id);
+            if still.holds() {
+                vault.mark_rejected(&id);
+            }
             me.note(
                 NoteLevel::Warn,
                 format!("The proxy rejected the stored password for \"{label}\"; it won't be sent again until it is updated in Credentials."),
@@ -2126,7 +2232,7 @@ impl Broker for UiBroker {
             self.note(
                 NoteLevel::Info,
                 match keep {
-                    Keep::Update(h) => format!(
+                    Keep::Update(h, _) => format!(
                         "The new password for \"{}\" won't be saved: the server asked another question in the same sign-in, so it isn't certain which answer was the password. Update it in Credentials.",
                         h.label()
                     ),
@@ -2454,7 +2560,10 @@ impl Broker for UiBroker {
             f
         };
         if let Some(vault) = &self.vault {
-            vault.mark_rejected(&rejected.id);
+            // Edited meanwhile, the session's login may hold the new server's password, which this one never saw.
+            if self.planned(hop).is_none_or(|p| p.plan.still.holds()) {
+                vault.mark_rejected(&rejected.id);
+            }
             self.note(NoteLevel::Warn, rejected_text(&rejected.label));
         }
     }
@@ -2648,6 +2757,7 @@ mod tests {
             vec!["/nonexistent/kh".into()],
         );
         let plan = CredentialPlan {
+            still: Default::default(),
             id,
             label: "db-root".into(),
             username: None,
@@ -2946,6 +3056,7 @@ mod tests {
             .release_to(
                 &id,
                 &Destination {
+                    user: None,
                     host: "db.lab",
                     encrypted: true,
                     prod: false,
@@ -2993,6 +3104,7 @@ mod tests {
                 s.release_to(
                     &id,
                     &Destination {
+                        user: None,
                         host: "db.lab",
                         encrypted: true,
                         prod: false,

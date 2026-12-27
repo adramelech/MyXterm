@@ -42,9 +42,6 @@ impl Home for Other {
     fn now(&self) -> u64 {
         1_800_000_000
     }
-    fn any_host(&self, _: &str) -> bool {
-        false
-    }
     fn tunnels(&self) -> Result<std::collections::BTreeMap<String, usize>, String> {
         Ok(std::collections::BTreeMap::new())
     }

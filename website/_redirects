@@ -12,6 +12,7 @@
 /release-notes /docs/changelog 301
 /docs/release-notes /docs/changelog 301
 /changelog /docs/changelog 301
+/articles/ssh-clients-compared-december-2026 /articles/ssh-clients-compared 301
 /ar/guides /ar/docs/guides/ 301
 /ar/guides/ /ar/docs/guides/ 301
 /ar/guides/manage-many-ssh-sessions /ar/docs/guides/manage-many-ssh-sessions 301
@@ -20,6 +21,7 @@
 /ar/release-notes /ar/docs/changelog 301
 /ar/docs/release-notes /ar/docs/changelog 301
 /ar/changelog /ar/docs/changelog 301
+/ar/articles/ssh-clients-compared-december-2026 /ar/articles/ssh-clients-compared 301
 /de/guides /de/docs/guides/ 301
 /de/guides/ /de/docs/guides/ 301
 /de/guides/manage-many-ssh-sessions /de/docs/guides/manage-many-ssh-sessions 301
@@ -28,6 +30,7 @@
 /de/release-notes /de/docs/changelog 301
 /de/docs/release-notes /de/docs/changelog 301
 /de/changelog /de/docs/changelog 301
+/de/articles/ssh-clients-compared-december-2026 /de/articles/ssh-clients-compared 301
 /es/guides /es/docs/guides/ 301
 /es/guides/ /es/docs/guides/ 301
 /es/guides/manage-many-ssh-sessions /es/docs/guides/manage-many-ssh-sessions 301
@@ -36,6 +39,7 @@
 /es/release-notes /es/docs/changelog 301
 /es/docs/release-notes /es/docs/changelog 301
 /es/changelog /es/docs/changelog 301
+/es/articles/ssh-clients-compared-december-2026 /es/articles/ssh-clients-compared 301
 /fr/guides /fr/docs/guides/ 301
 /fr/guides/ /fr/docs/guides/ 301
 /fr/guides/manage-many-ssh-sessions /fr/docs/guides/manage-many-ssh-sessions 301
@@ -44,6 +48,7 @@
 /fr/release-notes /fr/docs/changelog 301
 /fr/docs/release-notes /fr/docs/changelog 301
 /fr/changelog /fr/docs/changelog 301
+/fr/articles/ssh-clients-compared-december-2026 /fr/articles/ssh-clients-compared 301
 /he/guides /he/docs/guides/ 301
 /he/guides/ /he/docs/guides/ 301
 /he/guides/manage-many-ssh-sessions /he/docs/guides/manage-many-ssh-sessions 301
@@ -52,6 +57,7 @@
 /he/release-notes /he/docs/changelog 301
 /he/docs/release-notes /he/docs/changelog 301
 /he/changelog /he/docs/changelog 301
+/he/articles/ssh-clients-compared-december-2026 /he/articles/ssh-clients-compared 301
 /pt-br/guides /pt-br/docs/guides/ 301
 /pt-br/guides/ /pt-br/docs/guides/ 301
 /pt-br/guides/manage-many-ssh-sessions /pt-br/docs/guides/manage-many-ssh-sessions 301
@@ -60,6 +66,7 @@
 /pt-br/release-notes /pt-br/docs/changelog 301
 /pt-br/docs/release-notes /pt-br/docs/changelog 301
 /pt-br/changelog /pt-br/docs/changelog 301
+/pt-br/articles/ssh-clients-compared-december-2026 /pt-br/articles/ssh-clients-compared 301
 /ru/guides /ru/docs/guides/ 301
 /ru/guides/ /ru/docs/guides/ 301
 /ru/guides/manage-many-ssh-sessions /ru/docs/guides/manage-many-ssh-sessions 301
@@ -68,6 +75,7 @@
 /ru/release-notes /ru/docs/changelog 301
 /ru/docs/release-notes /ru/docs/changelog 301
 /ru/changelog /ru/docs/changelog 301
+/ru/articles/ssh-clients-compared-december-2026 /ru/articles/ssh-clients-compared 301
 /uk/guides /uk/docs/guides/ 301
 /uk/guides/ /uk/docs/guides/ 301
 /uk/guides/manage-many-ssh-sessions /uk/docs/guides/manage-many-ssh-sessions 301
@@ -76,6 +84,7 @@
 /uk/release-notes /uk/docs/changelog 301
 /uk/docs/release-notes /uk/docs/changelog 301
 /uk/changelog /uk/docs/changelog 301
+/uk/articles/ssh-clients-compared-december-2026 /uk/articles/ssh-clients-compared 301
 /zh-cn/guides /zh-cn/docs/guides/ 301
 /zh-cn/guides/ /zh-cn/docs/guides/ 301
 /zh-cn/guides/manage-many-ssh-sessions /zh-cn/docs/guides/manage-many-ssh-sessions 301
@@ -84,4 +93,5 @@
 /zh-cn/release-notes /zh-cn/docs/changelog 301
 /zh-cn/docs/release-notes /zh-cn/docs/changelog 301
 /zh-cn/changelog /zh-cn/docs/changelog 301
+/zh-cn/articles/ssh-clients-compared-december-2026 /zh-cn/articles/ssh-clients-compared 301
 # Translated pages that are mostly out of date go to the English page until they are updated.

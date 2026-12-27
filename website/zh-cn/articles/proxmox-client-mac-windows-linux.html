@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>适用于 Mac、Windows 和 Linux 的 Proxmox 客户端 | MyXterm</title>
+  <meta name="description" content="在 SSH 标签页旁查看 Proxmox 服务器的虚拟机和容器：权限很少的 API 令牌、证书、启动、停止和连接。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/articles/proxmox-client-mac-windows-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/proxmox-client-mac-windows-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="适用于 Mac、Windows 和 Linux 的 Proxmox 客户端 | MyXterm">
+  <meta property="og:description" content="在 SSH 标签页旁查看 Proxmox 服务器的虚拟机和容器：权限很少的 API 令牌、证书、启动、停止和连接。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/articles/proxmox-client-mac-windows-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="适用于 Mac、Windows 和 Linux 的 Proxmox 客户端 | MyXterm">
+  <meta name="twitter:description" content="在 SSH 标签页旁查看 Proxmox 服务器的虚拟机和容器：权限很少的 API 令牌、证书、启动、停止和连接。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "Proxmox 客户端", "item": "https://myxterm.org/zh-cn/articles/proxmox-client-mac-windows-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "适用于 Mac、Windows 和 Linux 的免费 Proxmox 客户端，就在你的 SSH 会话旁边", "description": "在 SSH 标签页旁查看 Proxmox 服务器的虚拟机和容器：权限很少的 API 令牌、证书、启动、停止和连接。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/proxmox-client-mac-windows-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Mac 上有 Proxmox 桌面应用吗？", "acceptedAnswer": {"@type": "Answer", "text": "MyXterm 在 macOS、Windows 和 Linux 上运行，在你的 SSH 会话旁边列出 Proxmox VE 服务器上的虚拟机和容器。它可以启动和停止它们，并打开到其中一台的会话。其他一切都在 Proxmox 的网页上。"}}, {"@type": "Question", "name": "MyXterm 需要 Proxmox 的 root 密码吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要。它只接受 API 令牌。密钥保存在系统的钥匙串中，只发送给这一台服务器。你随时可以在服务器上删除令牌。"}}, {"@type": "Question", "name": "为什么虚拟机不显示地址？", "acceptedAnswer": {"@type": "Answer", "text": "虚拟机通过 QEMU guest agent 报告自己的地址。agent 必须在虚拟机中运行，并在虚拟机的选项中启用，令牌也需要有查询它的权限。"}}, {"@type": "Question", "name": "MyXterm 是 Proxmox 的一部分吗？", "acceptedAnswer": {"@type": "Answer", "text": "不是。它是独立的开源程序，与 Proxmox Server Solutions 没有关联。它使用 Proxmox VE 的公开 API。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/proxmox-client-mac-windows-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/proxmox-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/proxmox-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/proxmox-client-mac-windows-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/proxmox-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/proxmox-client-mac-windows-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/proxmox-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/proxmox-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/proxmox-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / Proxmox 客户端</p>
+      <article class="doc guide">
+      <h1>适用于 Mac、Windows 和 Linux 的免费 Proxmox 客户端，就在你的 SSH 会话旁边</h1>
+      <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-27">2026-12-27</time> · <a href="/zh-cn/articles/">全部文章</a></p>
+      <div class="tldr">
+        <p><strong>简短回答。</strong>Proxmox VE 有完整的网页，管理工作并不需要客户端。桌面客户端能帮上忙的是日常操作：找到一台机器，看它是否在运行，启动它，然后登录。MyXterm 1.0.0 在 macOS、Windows 和 Linux 上用 API 令牌完成这些，而且你可以把令牌限制在这些权限之内。</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-proxmox-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-proxmox-dark.webp"><img src="/assets/shots1120/v1-proxmox-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 中的 Proxmox：虚拟机和容器及其状态、节点和地址，以及打开、启动和停止它们的按钮。"></picture></a><figcaption>一台 Proxmox 服务器上的虚拟机和容器。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#token">创建 API 令牌</a></li><li><a href="#connect">添加服务器</a></li><li><a href="#cert">检查证书</a></li><li><a href="#work">启动、停止、连接</a></li><li><a href="#address">不显示地址时</a></li><li><a href="#limits">限制</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+
+      <h2 id="token">1. 创建权限很少的 API 令牌</h2>
+      <p>令牌无需你的密码即可登录，而且你随时可以在服务器上删除它。请保持 <strong>Privilege Separation</strong> 开启：这样令牌只有你授予的权限，而且绝不会超过它所属的用户 <a class="src" href="#s-pveum">[1]</a>。请为它单独创建一个用户，不要使用 <code>root@pam</code>。</p>
+      <p>在服务器上，下面的命令会创建一个用户和一个令牌，它们可以查看一切，但不能更改任何东西：</p>
+      <pre data-i18n="skip"><code>pveum user add myxterm@pve
+pveum user token add myxterm@pve desktop -privsep 1     # shows the secret once
+pveum acl modify / -user myxterm@pve -role PVEAuditor
+pveum acl modify / -token 'myxterm@pve!desktop' -role PVEAuditor</code></pre>
+      <p>如果还要启动和停止机器，请为此创建一个角色，并在 <code>/vms</code> 上授予两者：</p>
+      <pre data-i18n="skip"><code>pveum role add MyXtermPower -privs "VM.Audit VM.GuestAgent.Audit VM.PowerMgmt"
+pveum acl modify /vms -user myxterm@pve -role MyXtermPower
+pveum acl modify /vms -token 'myxterm@pve!desktop' -role MyXtermPower</code></pre>
+      <p>这个角色重复了查看权限，因为更深路径上的权限会取代上层的权限 <a class="src" href="#s-pveum">[1]</a>。同样的设置也在网页的 Datacenter、Permissions 中。</p>
+
+      <h2 id="connect">2. 在 MyXterm 中添加服务器</h2>
+      <ol data-i18n="fact">
+      <li>在搜索框中输入“Proxmox”，选择 <strong>Proxmox 虚拟机…</strong>，然后选择<strong>添加服务器…</strong>。</li>
+      <li>输入地址。不写端口时，MyXterm 使用 8006，也就是网页的端口 <a class="src" href="#s-fw">[2]</a>。</li>
+      <li>输入令牌 ID，例如 <code>myxterm@pve!desktop</code>，以及密钥。密钥会保存到系统的钥匙串中。</li>
+      <li>如果需要，可以给服务器设置一个环境。对于 PROD，MyXterm 在改变机器状态之前会要求输入它的名称。</li>
+      </ol>
+
+      <h2 id="cert">3. 检查证书</h2>
+      <p data-i18n="fact">Proxmox 自己签署证书，一开始没有电脑信任它 <a class="src" href="#s-sys">[3]</a>。MyXterm 会显示指纹，在你同意之前不发送任何内容。请在服务器上进行比较：</p>
+      <pre data-i18n="skip"><code>pvenode cert info</code></pre>
+      <p data-i18n="fact">如果服务器以后显示另一张证书，MyXterm 会停下来。Proxmox 更新证书之后也会这样；用户指南说明了如何接受新证书 <a class="src" href="#s-mx">[5]</a>。</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-proxmox-certificate-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-proxmox-certificate-dark.webp"><img src="/assets/shots1120/v1-proxmox-certificate-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 显示服务器证书的指纹，并在发送任何内容之前询问。"></picture></a><figcaption>关于证书的询问。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+
+      <h2 id="work">4. 启动、停止和连接</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">按钮</th><th scope="col">作用</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">打开</th><td data-label="作用">打开你为这个地址保存的 SSH 会话</td></tr>
+            <tr><th scope="row">SSH…, RDP…, VNC…</th><td data-label="作用">新建会话，名称、地址和环境已经填好</td></tr>
+            <tr><th scope="row">Console</th><td data-label="作用">在标签页里显示运行中虚拟机的屏幕，即使它没有网络。令牌需要 <code>VM.Console</code> 权限</td></tr>
+            <tr><th scope="row">启动…</th><td data-label="作用">询问之后启动机器</td></tr>
+            <tr><th scope="row">关机…</th><td data-label="作用">请求机器里的系统关机</td></tr>
+            <tr><th scope="row">停止…</th><td data-label="作用">询问之后切断电源</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">每次询问都会写明机器、编号和节点。带有 <code>prod</code> 标签的机器按 PROD 处理，无论服务器设置了什么环境。MyXterm 只在你打开或刷新列表时以及更改前后查询服务器，从不定时查询。</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-proxmox-stop-prod-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-proxmox-stop-prod-dark.webp"><img src="/assets/shots1120/v1-proxmox-stop-prod-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 在停止 PROD 机器之前要求输入它的名称。"></picture></a><figcaption>停止 PROD 机器之前，需要输入它的名称。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-proxmox-console-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-proxmox-console-dark.webp"><img src="/assets/shots1120/v1-proxmox-console-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 标签页中的虚拟机控制台：虚拟机自己的屏幕，上方是它的名称。"></picture></a><figcaption>虚拟机的控制台。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+
+      <h2 id="address">不显示地址时</h2>
+      <p>Proxmox 通过 QEMU guest agent 得知虚拟机的地址。请在虚拟机里安装它，并在虚拟机的选项中启用 <a class="src" href="#s-qga">[4]</a>。在 Debian 或 Ubuntu 上：</p>
+      <pre data-i18n="skip"><code>sudo apt install qemu-guest-agent
+sudo systemctl start qemu-guest-agent</code></pre>
+      <p>然后关闭虚拟机，再从 Proxmox 重新启动它，新选项才会生效。</p>
+
+      <h2 id="limits">限制</h2>
+      <ul data-i18n="fact">
+      <li>MyXterm 中没有容器的控制台：请使用 SSH 或网页。</li>
+      <li>创建或更改机器、快照、备份和存储仍在网页上进行。</li>
+      <li>在单节点的 Proxmox VE 9.3 上试过。多节点集群和更早的版本没有测试。</li>
+      </ul>
+      <p>相关内容：<a href="/zh-cn/articles/monitor-linux-server-over-ssh">通过 SSH 查看 Linux 服务器的 CPU、内存和磁盘</a>、<a href="/zh-cn/articles/vnc-client-mac-windows-linux">Mac、Windows 和 Linux 上的 VNC</a>和<a href="/zh-cn/articles/free-rdp-client-mac">免费的 Mac RDP 客户端</a>。</p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">功能与状态</a></p>
+
+      <h2 id="faq">常见问题</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcmw-1">
+        <h3 id="faq-pcmw-1">Mac 上有 Proxmox 桌面应用吗？</h3>
+        <p>MyXterm 在 macOS、Windows 和 Linux 上运行，在你的 SSH 会话旁边列出 Proxmox VE 服务器上的虚拟机和容器。它可以启动和停止它们，并打开到其中一台的会话。其他一切都在 Proxmox 的网页上。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcmw-2">
+        <h3 id="faq-pcmw-2">MyXterm 需要 Proxmox 的 root 密码吗？</h3>
+        <p>不需要。它只接受 API 令牌。密钥保存在系统的钥匙串中，只发送给这一台服务器。你随时可以在服务器上删除令牌。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcmw-3">
+        <h3 id="faq-pcmw-3">为什么虚拟机不显示地址？</h3>
+        <p>虚拟机通过 QEMU guest agent 报告自己的地址。agent 必须在虚拟机中运行，并在虚拟机的选项中启用，令牌也需要有查询它的权限。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcmw-4">
+        <h3 id="faq-pcmw-4">MyXterm 是 Proxmox 的一部分吗？</h3>
+        <p>不是。它是独立的开源程序，与 Proxmox Server Solutions 没有关联。它使用 Proxmox VE 的公开 API。</p>
+      </section>
+
+      <h2 id="sources">来源</h2>
+      <p data-i18n="fact" class="small muted">全部读取于2026年12月26日。示例中的主机和地址是文档专用地址和 <code>example.com</code>。MyXterm 的事实取自其 1.0.0 版的变更日志、用户指南和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pveum">Proxmox VE 文档，用户管理：<a href="https://pve.proxmox.com/pve-docs/chapter-pveum.html">pve.proxmox.com, chapter-pveum</a></li>
+        <li id="s-fw">Proxmox VE 文档，防火墙，端口：<a href="https://pve.proxmox.com/pve-docs/chapter-pve-firewall.html">pve.proxmox.com, chapter-pve-firewall</a></li>
+        <li id="s-sys">Proxmox VE 文档，证书管理：<a href="https://pve.proxmox.com/pve-docs/chapter-sysadmin.html">pve.proxmox.com, chapter-sysadmin</a></li>
+        <li id="s-qga">Proxmox VE Wiki，QEMU guest agent：<a href="https://pve.proxmox.com/wiki/Qemu-guest-agent">pve.proxmox.com/wiki/Qemu-guest-agent</a></li>
+        <li id="s-mx">MyXterm 用户指南，Proxmox：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/PROXMOX.md">docs/user/PROXMOX.md</a></li>
+      </ol>
+      <p class="updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/articles/">文章</a></li>
+            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/articles/proxmox-client-mac-windows-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/proxmox-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/proxmox-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/proxmox-client-mac-windows-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/proxmox-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/proxmox-client-mac-windows-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/proxmox-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/proxmox-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/proxmox-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/proxmox-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

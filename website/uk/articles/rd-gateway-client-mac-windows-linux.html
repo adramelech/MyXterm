@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>RD Gateway на Mac, Windows і Linux: безкоштовний RDP-клієнт</title>
+  <meta name="description" content="Як підключитися через шлюз віддалених робочих столів з Mac, Windows чи Linux безкоштовним клієнтом: що запитати, кроки, імпорт .rdp і типові помилки.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/uk/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="RD Gateway на Mac, Windows і Linux: безкоштовний RDP-клієнт">
+  <meta property="og:description" content="Як підключитися через шлюз віддалених робочих столів з Mac, Windows чи Linux безкоштовним клієнтом: що запитати, кроки, імпорт .rdp і типові помилки.">
+  <meta property="og:url" content="https://myxterm.org/uk/articles/rd-gateway-client-mac-windows-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сесій, SSH-термінал і панель Files (SFTP) в одному вікні.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RD Gateway на Mac, Windows і Linux: безкоштовний RDP-клієнт">
+  <meta name="twitter:description" content="Як підключитися через шлюз віддалених робочих столів з Mac, Windows чи Linux безкоштовним клієнтом: що запитати, кроки, імпорт .rdp і типові помилки.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Статті MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Статті", "item": "https://myxterm.org/uk/articles/"}, {"@type": "ListItem", "position": 3, "name": "Remote Desktop Gateway", "item": "https://myxterm.org/uk/articles/rd-gateway-client-mac-windows-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Підключення через шлюз віддалених робочих столів з Mac, Windows або Linux безкоштовним клієнтом", "description": "Як підключитися через шлюз віддалених робочих столів з Mac, Windows чи Linux безкоштовним клієнтом: що запитати, кроки, імпорт .rdp і типові помилки.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/uk/"}, "mainEntityOfPage": "https://myxterm.org/uk/articles/rd-gateway-client-mac-windows-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи є безкоштовний RDP-клієнт із RD Gateway для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Так. Windows App від Microsoft безкоштовний і підключається через шлюз. MyXterm безкоштовний і з відкритим кодом, робить це у вкладці поряд із вашими SSH-сесіями та працює зі шлюзами, які приймають ім’я користувача й пароль."}}, {"@type": "Question", "name": "Чи потрібен VPN зі шлюзом віддалених робочих столів?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Для цього шлюз і є: він передає ваше зашифроване з’єднання одному комп’ютеру всередині мережі. Деякі компанії все ж використовують і те, і те."}}, {"@type": "Question", "name": "Який порт використовує RD Gateway?", "acceptedAnswer": {"@type": "Answer", "text": "TCP 443, як і сайти з HTTPS, якщо адміністратор не вибрав інший. Шлюз може використовувати й UDP 3391. MyXterm використовує лише TCP-порт."}}, {"@type": "Question", "name": "Чи можна мати один пароль для шлюзу й комп’ютера?", "acceptedAnswer": {"@type": "Answer", "text": "Так. «Входити на шлюз тим самим користувачем, що й на комп’ютер» надсилає один логін обом, кожному після перевірки його сертифіката. Вимкніть, якщо в шлюзу власний логін."}}, {"@type": "Question", "name": "Чи працює MyXterm з MFA або Microsoft Entra ID на шлюзі?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Він входить з ім’ям користувача й паролем (NTLM). Для шлюзу, якому потрібні код, вебсторінка, смарт-картка чи Kerberos, використовуйте програму Microsoft."}}, {"@type": "Question", "name": "Чим RD Gateway відрізняється від SSH jump-хоста?", "acceptedAnswer": {"@type": "Answer", "text": "Обидва дають змогу дістатися до комп’ютера в мережі через один сервер. Шлюз: це сервер Windows, який передає лише віддалений робочий стіл. Jump-хостом може бути будь-який SSH-сервер. У MyXterm сесія використовує або одне, або друге."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти до вмісту</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/uk/">MyXterm</a>
+      <nav class="site-nav" aria-label="Основна навігація">
+        <ul>
+          <li><a href="/uk/features">Функції</a></li>
+          <li><a href="/uk/docs/">Документація</a></li>
+          <li><a href="/uk/articles/" aria-current="true">Статті</a></li>
+          <li><a href="/uk/alternatives">Порівняння</a></li>
+          <li><a href="/uk/faq">FAQ</a></li>
+          <li><a href="/uk/roadmap">Дорожня карта</a></li>
+          <li><a href="/uk/news">Новини</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Мова: Українська UK"><span class="lang-name" lang="uk">Українська</span><span class="lang-code" aria-hidden="true">UK</span></summary><nav aria-label="Мова"><a class="lang-link" href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/uk/download">Завантажити</a>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/features">Функції</a><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Трекер завдань (issues) на GitHub — англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
+      <p class="breadcrumbs"><a href="/uk/">Головна</a> / <a href="/uk/articles/">Статті</a> / Шлюз віддалених робочих столів</p>
+      <article class="doc guide">
+      <h1>Підключення через шлюз віддалених робочих столів з Mac, Windows або Linux безкоштовним клієнтом</h1>
+      <p class="guide-meta">Автор: Pavel Stegnii · Опубліковано <time datetime="2026-12-27">27.12.2026</time> · <a href="/uk/articles/">Усі статті</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Коротка відповідь.</strong> Шлюз віддалених робочих столів дає змогу дістатися до комп’ютера Windows у мережі компанії через порт 443, без VPN. MyXterm підключається через нього прямо у вкладці на macOS, Windows і Linux, він безкоштовний і з відкритим кодом: відредагуйте сесію RDP, позначте <strong>Через шлюз віддалених робочих столів</strong>, введіть адресу шлюзу та увійдіть. Файл <code>.rdp</code> від адміністратора заповнить це за вас. Працює вхід з ім’ям користувача й паролем. Якщо ваш шлюз вимагає Microsoft Entra ID, другий фактор чи смарт-картку, скористайтеся програмою Microsoft.</p>
+      </div>
+
+      <p data-i18n="fact">Ця сторінка для тих, кому сказали «підключайтеся через шлюз», і для тих, хто такий шлюз адмініструє. Відомості про інші програми взято з їхніх власних сторінок, перелічених у розділі «Джерела» й прочитаних 26 грудня 2026 року. Windows і Windows Server є торговельними марками Microsoft Corporation. MyXterm є незалежним проєктом і не пов’язаний ні з Microsoft, ні з іншими названими тут продуктами.</p>
+
+      <nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#what">Що це таке</a></li><li><a href="#ask">Що запитати</a></li><li><a href="#setup">Крок за кроком</a></li><li><a href="#import">Імпорт файлу .rdp</a></li><li><a href="#errors">Типові помилки</a></li><li><a href="#passwords">Куди йде пароль</a></li><li><a href="#limits">Обмеження</a></li><li><a href="#compare">У кого це є</a></li><li><a href="#faq">Питання й відповіді</a></li><li><a href="#sources">Джерела</a></li></ul></nav>
+
+      <h2 id="what">Що таке шлюз віддалених робочих столів</h2>
+      <p data-i18n="fact">Це роль Windows Server, скорочено RD Gateway. Шлюз стоїть на краю мережі, приймає зашифровані з’єднання ззовні й передає їх комп’ютерам усередині, тож для віддаленого робочого стола нікому не потрібен VPN <a class="src" href="#s-msrole">[1]</a>. Він слухає TCP-порт 443, порт кожного сайту з HTTPS <a class="src" href="#s-msroles">[2]</a>. Тому він часто працює з готелів і гостьових мереж, де порт 3389, порт самого віддаленого робочого стола, закритий.</p>
+      <p>Задіяно два комп’ютери, і корисно їх не плутати:</p>
+      <ul>
+        <li><strong>Шлюз</strong> має публічне ім’я, наприклад <code>gateway.example.com</code>. Ваш комп’ютер з’єднується лише з ним.</li>
+        <li><strong>Комп’ютер</strong>, на якому ви хочете працювати, має ім’я в мережі компанії, наприклад <code>pc-0231</code>. Його шукає шлюз; ваш власний комп’ютер цього зробити не може і не мусить.</li>
+      </ul>
+      <p>У кожного з них свій сертифікат, і кожен перевіряє, хто ви. Часто обидва приймають ті самі ім’я користувача й пароль, але не завжди.</p>
+
+      <h2 id="ask">Що запитати в адміністратора</h2>
+      <p>П’ять коротких запитань позбавляють більшості клопотів. Файл <code>.rdp</code> відповідає на перші три.</p>
+      <ol>
+        <li><strong>Адреса шлюзу</strong> і порт, якщо це не 443.</li>
+        <li><strong>Ім’я вашого комп’ютера</strong> точно так, як його знає шлюз.</li>
+        <li><strong>Ваше ім’я користувача, записане повністю:</strong> <code>COMPANY\anna</code> або <code>anna@company.example</code>. Запитайте також, чи не потрібне шлюзу інше ім’я, ніж комп’ютеру.</li>
+        <li><strong>Як шлюз виконує вхід.</strong> З ім’ям користувача й паролем MyXterm працює. Якщо потрібні Microsoft Entra ID, код із телефона, смарт-картка чи Kerberos, то ні.</li>
+        <li><strong>Чи видано сертифікат шлюзу публічним центром сертифікації.</strong> Microsoft радить саме такий <a class="src" href="#s-msrole">[1]</a>. Якщо це власний сертифікат компанії, попросіть його відбиток, щоб було з чим порівняти.</li>
+      </ol>
+      <p>Вашому обліковому запису потрібні два дозволи: користуватися шлюзом узагалі та потрапляти через нього на той конкретний комп’ютер. Якщо ви новачок, попросіть обидва.</p>
+
+      <h2 id="setup">Підключення в MyXterm крок за кроком</h2>
+      <p>Кроки однакові на Mac, у Windows і Linux.</p>
+      <ol data-i18n="fact">
+        <li>Установіть MyXterm зі <a href="/uk/download">сторінки завантаження</a>. Немає ні облікового запису, ні платної редакції.</li>
+        <li>Створіть сесію типу RDP. Як хост вкажіть <strong>комп’ютер за шлюзом</strong>, а не сам шлюз. Якщо сесія вже є, клацніть її правою кнопкою та виберіть <strong>Редагувати сеанс</strong>.</li>
+        <li>Позначте <strong>Через шлюз віддалених робочих столів</strong> і введіть адресу шлюзу. Порт 443, якщо ви його не зміните.</li>
+        <li>Залиште ввімкненим <strong>Входити на шлюз тим самим користувачем, що й на комп’ютер</strong>, якщо один логін підходить для обох. Вимкніть, якщо в шлюзу власне ім’я користувача; його можна ввести тут же.</li>
+        <li>Збережіть і відкрийте сесію. Вкладка покаже сертифікат шлюзу, якщо ваш комп’ютер його не знає. Порівняйте відбиток, перш ніж довіряти.</li>
+        <li>Введіть пароль у вкладці. Якщо логінів два, спершу запитується логін шлюзу.</li>
+        <li>Деякі шлюзи показують повідомлення компанії. Прочитайте його й натисніть <strong>Прийняти й продовжити</strong>.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot shot-small"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-fields-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-fields-1-0.webp"><img src="/assets/remote/rdp-gateway-fields-1-0.png" width="681" height="684" loading="lazy" decoding="async" alt="Редактор сесії MyXterm: позначено «Через шлюз віддалених робочих столів», заповнено шлюз gateway.example.net на порту 443 і його власне ім’я користувача."></picture></a><figcaption>Шлюз у сесії RDP, тут із власним логіном. <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-two-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-two-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-two-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="Картка входу у вкладці MyXterm: спочатку ім’я користувача й пароль для шлюзу, потім для комп’ютера."></picture></a><figcaption>Два логіни: спершу питає шлюз, потім комп’ютер. <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+      <p data-i18n="fact">Тоді робочий стіл відкривається у вкладці поряд із вашими SSH-сесіями. Смуга над ним завжди називає шлях: шлюз › комп’ютер. Сесія йде або через шлюз, або через SSH-тунель, але не через обидва. Якщо у вас кілька моніторів, робочий стіл <a href="/uk/articles/rdp-multiple-monitors-mac-windows">може зайняти їх</a>.</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-strip-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-strip-1-0.webp"><img src="/assets/remote/rdp-gateway-strip-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="Робочий стіл Windows Server 2022 у вкладці MyXterm; у смузі над ним написано gateway.example.net › anna@app-01.example.net і є кнопка «На монітори»."></picture></a><figcaption>Робочий стіл у своїй вкладці у Windows 11: смуга називає шлюз › комп’ютер і має кнопку «На монітори». <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+      <h2 id="import">Імпорт файлу .rdp або сесій з іншої програми</h2>
+      <p data-i18n="fact">Виберіть <strong>Хости</strong>, <strong>Імпортувати</strong>, <strong>Інші програми…</strong> і вкажіть файл або папку з файлами <code>.rdp</code>. MyXterm бере ім’я, комп’ютер, порт, користувача та шлюз і показує підсумок, перш ніж щось зберегти. Через те саме меню читаються шлюзи з Remote Desktop Connection Manager (<code>.rdg</code>), mRemoteNG і Remmina. Паролі з цих файлів ніколи не переносяться. Докладніше в статті <a href="/uk/articles/move-mremoteng-rdcman-remmina-sessions">про перенесення сесій з mRemoteNG, RDCMan і Remmina</a>.</p>
+
+      <h2 id="errors">Типові помилки та що вони означають</h2>
+      <p data-i18n="fact">Коли шлях через шлюз не вдається, MyXterm називає шлюз, а не комп’ютер, і наводить причину в розділі <strong>Подробиці</strong>. Коди видає сам шлюз.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Помилки шлюзу віддалених робочих столів" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">Що ви бачите</th><th scope="col">Що це означає</th><th scope="col">Що робити</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Шлюз відхилив ім’я користувача або пароль</th><td data-label="Що це означає">Відмовляє шлюз; комп’ютер ще ніхто не питав. Вимкнений обліковий запис отримує ту саму відповідь</td><td data-label="Що робити">Перевірте, як записано ім’я користувача. Обліковий запис самого сервера шлюзу записується як <code>GATEWAY\user</code> або просто <code>user</code>; <code>user@GATEWAY</code> для нього не працює</td></tr>
+            <tr><th scope="row">Політика підключень, <code>0x800759DB</code></th><td data-label="Що це означає">Пароль правильний, але цьому користувачеві не можна користуватися шлюзом</td><td data-label="Що робити">Попросіть додати вас до групи, якій це дозволено</td></tr>
+            <tr><th scope="row">Політика ресурсів, <code>0x800759DA</code></th><td data-label="Що це означає">Шлюзом користуватися можна, але не для цього комп’ютера чи порту</td><td data-label="Що робити">Перевірте ім’я комп’ютера, потім попросіть доступ до нього</td></tr>
+            <tr><th scope="row">Шлюз не зміг достукатися до комп’ютера, <code>0x800759DD</code></th><td data-label="Що це означає">Комп’ютер вимкнений або шлюз не знає такого імені. У нашій перевірці така відповідь надійшла приблизно за 20 секунд</td><td data-label="Що робити">Спробуйте повне ім’я; попросіть когось увімкнути комп’ютер</td></tr>
+            <tr><th scope="row">Імовірно, там вимкнено NTLM</th><td data-label="Що це означає">Шлюзу потрібен Kerberos, якого в MyXterm немає</td><td data-label="Що робити">Відкрийте сесію в програмі вашої системи</td></tr>
+            <tr><th scope="row">Шлюз відповідає без WebSocket</th><td data-label="Що це означає">Там відкриті лише старіші способи підключення; MyXterm працює тільки через WebSocket</td><td data-label="Що робити">Те саме, або запитайте адміністратора про WebSocket</td></tr>
+            <tr><th scope="row">Шлюз закрив з’єднання під час входу</th><td data-label="Що це означає">Часто це проксі перед шлюзом, який розкриває шифрування. Вхід прив’язаний до сертифіката шлюзу, тож шлюз це помічає</td><td data-label="Що робити">Це справа адміністратора: перевірка називається <code>EnforceChannelBinding</code></td></tr>
+            <tr><th scope="row">Сертифікат змінився</th><td data-label="Що це означає">MyXterm зупиняється, нічого не надіславши. Це може бути новий сертифікат або хтось між вами та шлюзом</td><td data-label="Що робити">Перш ніж продовжувати, запитайте в адміністратора новий відбиток</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">Шлюз також може забороняти буфер обміну чи спільні папки, завершувати сесію після кількох хвилин без введення або обмежувати її тривалість. MyXterm повідомляє про це в смузі над робочим столом, щоб ви не шукали несправність у себе. Після обмеження за часом <strong>Перепідключити</strong> знову виконує вхід; ваші програми зазвичай досі відкриті.</p>
+
+      <h2 id="passwords">Куди йде пароль</h2>
+      <ul data-i18n="fact">
+        <li>Кожен пароль надсилається лише після перевірки сертифіката того місця, для якого він призначений: спершу шлюзу, потім комп’ютера.</li>
+        <li>Якщо один логін підходить для обох, картка входу називає обидва місця ще до введення.</li>
+        <li>Збережений пароль використовується для шлюзу, лише якщо його збережено саме для нього. Якщо змінити в сесії шлюз, MyXterm запитає знову.</li>
+        <li>Шлюз отримує не пароль, а відповідь, обчислену з пароля (NTLM). Той, хто запустить підроблений шлюз, усе ж може спробувати вгадати пароль за цією відповіддю. Тому порівнюйте незнайомі відбитки та використовуйте довгий пароль.</li>
+      </ul>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-one-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-one-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-one-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="Картка входу у вкладці MyXterm для одного логіна; у перших рядках сказано, що ім’я користувача й пароль надсилаються шлюзу, а потім комп’ютеру."></picture></a><figcaption>Один логін для обох: картка каже, куди йде пароль. <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+      <h2 id="limits">Що не працює і що ми пробували</h2>
+      <p data-i18n="fact">MyXterm не може користуватися шлюзом, якому потрібні лише Kerberos, смарт-картка чи клієнтський сертифікат, Microsoft Entra ID, другий фактор або вебсторінка для входу, а також з’єднанням без WebSocket. Він також не вміє йти до шлюзу через проксі. Такі сесії можна відкривати в програмі самої системи на Mac чи Windows, і MyXterm передає їй шлюз. Remmina і FreeRDP не отримують його від MyXterm.</p>
+      <p data-i18n="fact">Ми пробували це з Mac з одним реальним шлюзом, Windows Server 2022 з типовими налаштуваннями та власними обліковими записами, який був і комп’ютером за ним: вхід, сесія на десять хвилин, перепідключення, неправильний пароль, змінений сертифікат і те, що політики забороняють чи обмежують. З Windows 11 ми відкривали робочий стіл Windows Server 2022 через реальний шлюз, у вкладці та на двох моніторах. Доменні облікові записи, інші версії Windows, група шлюзів і шлюз за проксі не тестувалися, як і шлях із Linux. Якщо ваш не працює, <a href="https://github.com/adramelech/MyXterm/issues">створіть завдання (issue)</a> з текстом із «Подробиць», без імен та адрес.</p>
+
+      <h2 id="compare">У яких програмах є шлюз і кілька моніторів</h2>
+      <p data-i18n="fact">Ми шукали обидві функції в одній програмі. MyXterm — єдина знайдена нами безкоштовна програма з відкритим кодом, яка вміє обидві ці речі сама, у власних вікнах, на macOS і на Windows, поряд із SSH, SFTP та VNC. «Не знайдено» означає, що 26 грудня 2026 року ми нічого про це не знайшли ні на сторінках самої програми, ні в її відкритому коді. Інші програми ми не тестували.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Програми зі шлюзом віддалених робочих столів і кількома моніторами" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Програма</th><th scope="col">Remote Desktop Gateway</th><th scope="col">Кілька моніторів</th><th scope="col">Платформи</th><th scope="col">Ціна та ліцензія</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[3]</a></th><td data-label="Remote Desktop Gateway">Так</td><td data-label="Кілька моніторів">Так, на macOS і Windows</td><td data-label="Платформи">macOS, Windows, Linux</td><td data-label="Ціна та ліцензія">Безкоштовна, відкритий код (Apache-2.0)</td></tr>
+            <tr><th scope="row">MobaXterm <a class="src" href="#s-moba">[4]</a></th><td data-label="Remote Desktop Gateway">Так</td><td data-label="Кілька моніторів">Так</td><td data-label="Платформи">Windows</td><td data-label="Ціна та ліцензія">Безкоштовна редакція Home з обмеженнями, платна Professional; закритий код</td></tr>
+            <tr><th scope="row">Royal TS, Royal TSX <a class="src" href="#s-royalwin">[5]</a> <a class="src" href="#s-royalmac">[6]</a></th><td data-label="Remote Desktop Gateway">Так</td><td data-label="Кілька моніторів">Так</td><td data-label="Платформи">Windows (TS), macOS (TSX)</td><td data-label="Ціна та ліцензія">Безкоштовна редакція з обмеженнями, платна ліцензія; закритий код</td></tr>
+            <tr><th scope="row">Remote Desktop Manager <a class="src" href="#s-rdm">[7]</a> <a class="src" href="#s-rdmmon">[8]</a></th><td data-label="Remote Desktop Gateway">Так</td><td data-label="Кілька моніторів">Так</td><td data-label="Платформи">Windows, macOS, Linux</td><td data-label="Ціна та ліцензія">Безкоштовна редакція для однієї особи, платна редакція Team; закритий код</td></tr>
+            <tr><th scope="row">Windows App на Mac <a class="src" href="#s-winapp">[9]</a> <a class="src" href="#s-winappcmp">[10]</a></th><td data-label="Remote Desktop Gateway">Так</td><td data-label="Кілька моніторів">Так, усі; вибрати частину не можна</td><td data-label="Платформи">macOS</td><td data-label="Ціна та ліцензія">Безкоштовна, закритий код; лише віддалені робочі столи</td></tr>
+            <tr><th scope="row">Підключення до віддаленого робочого стола, mstsc <a class="src" href="#s-mstsc">[11]</a> <a class="src" href="#s-rdpprop">[12]</a></th><td data-label="Remote Desktop Gateway">Так</td><td data-label="Кілька моніторів">Так</td><td data-label="Платформи">Windows</td><td data-label="Ціна та ліцензія">Частина Windows; лише віддалені робочі столи</td></tr>
+            <tr><th scope="row">Remmina <a class="src" href="#s-remmina">[13]</a></th><td data-label="Remote Desktop Gateway">Так</td><td data-label="Кілька моніторів">Так</td><td data-label="Платформи">Linux</td><td data-label="Ціна та ліцензія">Безкоштовна, відкритий код (GPL); також SSH, SFTP і VNC</td></tr>
+            <tr><th scope="row">FreeRDP <a class="src" href="#s-freerdp">[14]</a></th><td data-label="Remote Desktop Gateway">Так, параметром</td><td data-label="Кілька моніторів">Так, параметром</td><td data-label="Платформи">macOS, Windows, Linux</td><td data-label="Ціна та ліцензія">Безкоштовна, відкритий код (Apache-2.0); командний рядок, лише RDP</td></tr>
+            <tr><th scope="row">Jump Desktop <a class="src" href="#s-jump">[15]</a></th><td data-label="Remote Desktop Gateway">Так</td><td data-label="Кілька моніторів">Так</td><td data-label="Платформи">macOS, Windows, iOS</td><td data-label="Ціна та ліцензія">Платна, закритий код</td></tr>
+            <tr><th scope="row">1Remote <a class="src" href="#s-oneremote">[16]</a></th><td data-label="Remote Desktop Gateway">Так</td><td data-label="Кілька моніторів">Так</td><td data-label="Платформи">Windows</td><td data-label="Ціна та ліцензія">Безкоштовна, відкритий код (GPL-3.0); також SSH, SFTP і VNC</td></tr>
+            <tr><th scope="row">Submarine <a class="src" href="#s-submarine">[17]</a></th><td data-label="Remote Desktop Gateway">Так</td><td data-label="Кілька моніторів">У RDP-програмі вашої системи</td><td data-label="Платформи">Windows, macOS, Linux</td><td data-label="Ціна та ліцензія">Безкоштовна, відкритий код (MIT); також SSH, SFTP і VNC</td></tr>
+            <tr><th scope="row">XAXA Terminal <a class="src" href="#s-xaxa">[18]</a></th><td data-label="Remote Desktop Gateway">У Linux; у Windows через окремий FreeRDP; у завантаженні для Mac цього немає</td><td data-label="Кілька моніторів">Так</td><td data-label="Платформи">Windows, macOS, Linux</td><td data-label="Ціна та ліцензія">Безкоштовна, відкритий код (MIT); також SSH, SFTP і VNC</td></tr>
+            <tr><th scope="row">mRemoteNG <a class="src" href="#s-mremoteng">[19]</a></th><td data-label="Remote Desktop Gateway">Так</td><td data-label="Кілька моніторів">Не знайдено</td><td data-label="Платформи">Windows</td><td data-label="Ціна та ліцензія">Безкоштовна, відкритий код (GPL-2.0); також SSH і VNC</td></tr>
+            <tr><th scope="row">electerm, NyaTerm <a class="src" href="#s-electerm">[20]</a> <a class="src" href="#s-nyaterm">[21]</a></th><td data-label="Remote Desktop Gateway">Не знайдено</td><td data-label="Кілька моніторів">Не знайдено</td><td data-label="Платформи">macOS, Windows, Linux</td><td data-label="Ціна та ліцензія">Безкоштовні, відкритий код; також SSH, SFTP і VNC</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="Один робочий стіл Windows Server 2022 на двох моніторах: ліворуч «Блокнот», праворуч «Провідник», над кожним смуга MyXterm із назвою шлюзу та комп’ютера."></picture></a><figcaption>Windows Server 2022 через шлюз на двох моніторах ПК з Windows 11. <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+      <p data-i18n="fact">Якщо вам потрібен лише віддалений робочий стіл і нічого більше, достатньо програми вашої системи: Windows App на Mac, Підключення до віддаленого робочого стола у Windows, Remmina в Linux. MyXterm для тих, хто хоче мати робочі столи Windows у тому самому вікні й тому самому списку, що й SSH-сесії та файли. Termius, Tabby і WindTerm тут відсутні, бо ми не знайшли RDP на їхніх сторінках. Для SecureCRT і Xshell ми знайшли RDP у Windows, але ні шлюзу, ні кількох моніторів.</p>
+      <p class="actions"><a class="btn btn-primary" href="/uk/download">Завантажити MyXterm безкоштовно</a> <a class="btn" href="/uk/features#desktop">Віддалені робочі столи в MyXterm</a></p>
+
+      <h2 id="faq">Поширені запитання</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-1">
+        <h3 id="faq-1">Чи є безкоштовний RDP-клієнт із RD Gateway для Mac?</h3>
+        <p>Так. Windows App від Microsoft безкоштовний і підключається через шлюз. MyXterm безкоштовний і з відкритим кодом, робить це у вкладці поряд із вашими SSH-сесіями та працює зі шлюзами, які приймають ім’я користувача й пароль.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-2">
+        <h3 id="faq-2">Чи потрібен VPN зі шлюзом віддалених робочих столів?</h3>
+        <p>Ні. Для цього шлюз і є: він передає ваше зашифроване з’єднання одному комп’ютеру всередині мережі. Деякі компанії все ж використовують і те, і те.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-3">
+        <h3 id="faq-3">Який порт використовує RD Gateway?</h3>
+        <p>TCP 443, як і сайти з HTTPS, якщо адміністратор не вибрав інший. Шлюз може використовувати й UDP 3391. MyXterm використовує лише TCP-порт.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-4">
+        <h3 id="faq-4">Чи можна мати один пароль для шлюзу й комп’ютера?</h3>
+        <p>Так. «Входити на шлюз тим самим користувачем, що й на комп’ютер» надсилає один логін обом, кожному після перевірки його сертифіката. Вимкніть, якщо в шлюзу власний логін.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-5">
+        <h3 id="faq-5">Чи працює MyXterm з MFA або Microsoft Entra ID на шлюзі?</h3>
+        <p>Ні. Він входить з ім’ям користувача й паролем (NTLM). Для шлюзу, якому потрібні код, вебсторінка, смарт-картка чи Kerberos, використовуйте програму Microsoft.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-6">
+        <h3 id="faq-6">Чим RD Gateway відрізняється від SSH jump-хоста?</h3>
+        <p>Обидва дають змогу дістатися до комп’ютера в мережі через один сервер. Шлюз: це сервер Windows, який передає лише віддалений робочий стіл. Jump-хостом може бути будь-який SSH-сервер. У MyXterm сесія використовує або одне, або друге.</p>
+      </section>
+
+      <h2 id="sources">Джерела</h2>
+      <p data-i18n="fact" class="small muted">Усе прочитано 26 грудня 2026 року. Виробники змінюють сторінки та ціни; вірити слід сторінкам за цими посиланнями. Якщо якусь програму описано неправильно або її бракує, <a href="https://github.com/adramelech/MyXterm/issues">напишіть нам</a>, і ми виправимо. Сторона MyXterm описує версію 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-msrole">Microsoft Learn, «Deploy the Remote Desktop Gateway role»: <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role</a></li>
+        <li id="s-msroles">Microsoft Learn, «Remote Desktop Services roles» (порти): <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles</a></li>
+        <li id="s-mx">MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_GATEWAY.md">docs/user/RDP_GATEWAY.md</a>, <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_MONITORS.md">docs/user/RDP_MONITORS.md</a></li>
+        <li id="s-moba">MobaXterm, список змін, версії 7.2 і 24.2: <a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a></li>
+        <li id="s-royalwin">Royal TS для Windows, усі функції: <a href="https://www.royalapps.com/ts/win/features-all">royalapps.com/ts/win/features-all</a></li>
+        <li id="s-royalmac">Royal TSX для macOS, усі функції: <a href="https://www.royalapps.com/ts/mac/features-all">royalapps.com/ts/mac/features-all</a></li>
+        <li id="s-rdm">Devolutions, налаштування запису RDP: <a href="https://docs.devolutions.net/rdm/knowledge-base/knowledge-base-articles/entry-settings/rdp-microsoft-remote-desktop">docs.devolutions.net</a></li>
+        <li id="s-rdmmon">Devolutions, RDP на кількох моніторах: <a href="https://docs.devolutions.net/rdm/knowledge-base/how-to-articles/display-rdp-on-multiple-monitors">docs.devolutions.net</a>; на macOS: <a href="https://devolutions.net/remote-desktop-manager/release-notes/mac/">примітки до релізів</a></li>
+        <li id="s-winapp">Windows App у Mac App Store: <a href="https://apps.apple.com/us/app/windows-app/id1295203466">apps.apple.com/us/app/windows-app/id1295203466</a></li>
+        <li id="s-winappcmp">Microsoft Learn, функції Windows App за платформами: <a href="https://learn.microsoft.com/en-us/windows-app/compare-platforms-features">learn.microsoft.com/en-us/windows-app/compare-platforms-features</a></li>
+        <li id="s-mstsc">Microsoft Learn, mstsc: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc">learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc</a></li>
+        <li id="s-rdpprop">Microsoft Learn, властивості RDP: <a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties">learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties</a></li>
+        <li id="s-remmina">Remmina, список змін: <a href="https://gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md">gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md</a></li>
+        <li id="s-freerdp">FreeRDP: <a href="https://github.com/FreeRDP/FreeRDP">github.com/FreeRDP/FreeRDP</a></li>
+        <li id="s-jump">Jump Desktop у Mac App Store: <a href="https://apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863">apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863</a></li>
+        <li id="s-oneremote">1Remote: <a href="https://github.com/1Remote/1Remote">github.com/1Remote/1Remote</a></li>
+        <li id="s-submarine">Submarine: <a href="https://github.com/SinaXhpm/Submarine">github.com/SinaXhpm/Submarine</a></li>
+        <li id="s-xaxa">XAXA Terminal, README і список змін: <a href="https://github.com/kilicberkay/XAXA-Terminal">github.com/kilicberkay/XAXA-Terminal</a></li>
+        <li id="s-mremoteng">Документація mRemoteNG, RDP: <a href="https://github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst">github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst</a></li>
+        <li id="s-electerm">electerm: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+        <li id="s-nyaterm">NyaTerm: <a href="https://github.com/nyakang/nyaterm">github.com/nyakang/nyaterm</a></li>
+      </ol>
+      <p class="updated">Оновлено <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Безкоштовно й з відкритим кодом назавжди. Без облікових записів. Без телеметрії.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Сайт">
+          <h2 class="footer-h">Сайт</h2>
+          <ul>
+            <li><a href="/uk/download">Завантажити</a></li>
+            <li><a href="/uk/features">Функції</a></li>
+            <li><a href="/uk/docs/">Документація</a></li>
+            <li><a href="/uk/alternatives">Порівняння</a></li>
+            <li><a href="/uk/free">Безкоштовно назавжди</a></li>
+            <li><a href="/uk/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/uk/articles/mobaxterm-for-mac">MobaXterm для Mac: порівняння аналогів</a></li>
+            <li><a href="/uk/docs/guides/">Посібники</a></li>
+            <li><a href="/uk/articles/">Статті</a></li>
+            <li><a href="/uk/faq">FAQ</a></li>
+            <li><a href="/uk/news">Новини</a></li>
+            <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
+            <li><a href="/uk/roadmap">Дорожня карта</a></li>
+            <li><a href="/uk/docs/security">Безпека</a></li>
+            <li><a href="/uk/privacy">Конфіденційність</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Репозиторій</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Завдання (issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Обговорення</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Релізи</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Політика безпеки</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Мова">
+          <h2 class="footer-h">Мова</h2>
+          <ul><li><a href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk" aria-current="true">Українська</a></li><li><a href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Цей переклад ще не перевірив носій мови&nbsp;— допоможіть покращити його на GitHub: <a href="/uk/docs/contributing#translations">як допомогти з перекладом</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden і KeePassXC&nbsp;— торговельні марки їхніх власників; MyXterm не пов’язаний із жодним із них, і жоден із них не схвалює й не спонсорує MyXterm. Їх згадано лише для опису сумісності та відмінностей.</p>
+      <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

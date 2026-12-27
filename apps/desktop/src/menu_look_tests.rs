@@ -173,6 +173,26 @@ fn theme_menu_child(cx: &mut TestAppContext) {
     });
 }
 
+/// BUG-283: Esc closes a menu of the menu bar, also when no row of it has the keyboard, and the pane gets nothing.
+#[test]
+fn escape_closes_a_menu_that_was_clicked() {
+    in_profile(&format!("{CHILD}escape_menu_child"));
+}
+
+#[gpui::test]
+#[ignore = "a child: run by the test above in a throw-away profile"]
+fn escape_menu_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    let (a, _) = split(&ws, cx);
+    for target in [MenuTarget::Menu(0), MenuTarget::Menus] {
+        open_menu(&ws, target, cx);
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        assert!(ws.read_with(cx, |ws, _| ws.menu.is_none()));
+        cx.update(|w, cx| assert!(a.focus_handle(cx).contains_focused(w, cx)));
+    }
+}
+
 #[test]
 fn top_menus_draw_their_groups_and_keep_their_row_height() {
     in_profile(&format!("{CHILD}top_menus_child"));

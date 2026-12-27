@@ -32,7 +32,7 @@ a host that you don't trust.
 Listening on a network card needs a right that systems don't give to everybody. MyXterm never asks for it by itself; it says what
 is missing:
 
-- **macOS**: Wireshark's installer has *ChmodBPF*, which allows it for your user.
+- **macOS**: Wireshark's installer has **ChmodBPF**, which allows it for your user.
 - **Linux**: be in the group `wireshark` (Debian and Ubuntu: first `sudo dpkg-reconfigure wireshark-common`), then sign in again.
 - **Windows**: Wireshark with Npcap, not installed "for administrators only".
 - **On a host**: sign in as a user who may, or switch on **Use sudo there**. It works only if sudo
@@ -41,5 +41,5 @@ is missing:
   then sudo has to allow `kill` without a password too. So each capture shows twice in the host's sudo log. If sudo there keeps what
   programs print (`log_output`), the host keeps a copy of the capture.
 
-Tried on Linux and with Linux hosts over SSH, with sudo 1.9.16 and 1.9.17. Not yet tried by hand: this page as a whole, **Open in Wireshark**, Windows, and a Mac
-with ChmodBPF.
+Tried by hand from Windows and Linux with a Linux host over SSH, with and without sudo (1.9.16 and 1.9.17). Not yet tried by hand:
+**Open in Wireshark**, the network cards of a Windows computer, and a Mac with ChmodBPF.

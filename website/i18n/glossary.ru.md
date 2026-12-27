@@ -90,5 +90,5 @@ The `banned` list in website/i18n/ru.toml enforces the first group; `keep` lists
 ## Typography
 
 - Quotes «ёлочки», inner „лапки“; a dash is « — » with a no-break space before it (`&nbsp;—`).
-- Numbers: 10&nbsp;000, 1,5 МБ, dates 28.11.2026 or 28&nbsp;ноября 2026&nbsp;г.; prices as published ($10, €49).
+- Numbers: 10&nbsp;000, 1,5 МБ, dates 28.11.2026 or 28&nbsp;ноября 2026&nbsp;г.; prices as published ($10, €65).
 - «ё» where it is pronounced (сохранённые, учётные).

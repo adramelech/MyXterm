@@ -327,6 +327,17 @@ fn a_session_that_the_editor_would_refuse_is_refused() {
         bad(&|b| b.jump = s(jump), Unfit::Jump);
     }
     bad(&|b| b.jump = Some(["h"; 9].join(",")), Unfit::Jump);
+    // Around a hop too: it is trimmed for the check, but shown as it is.
+    for jump in [
+        "\tgate",
+        "gate\n",
+        "gate,\r\nother",
+        "gate\u{2028}",
+        "\u{a0}gate",
+        "  gate",
+    ] {
+        bad(&|b| b.jump = s(jump), Unfit::Jump);
+    }
     bad(&|b| b.kind = Kind::Local, Unfit::Kind);
     bad(&|b| b.kind = Kind::Web, Unfit::Address);
     bad(&|b| b.url = s("https://x/"), Unfit::Address);

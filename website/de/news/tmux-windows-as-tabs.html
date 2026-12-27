@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>tmux-Fenster als Tabs in MyXterm 1.0 · MyXterm-News</title>
+  <meta name="description" content="MyXterm 1.0 öffnet jedes Fenster einer tmux-Session in einem eigenen Tab, mit normalem Scrollen und ohne Präfix-Taste, unter macOS, Windows und Linux.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm-News" href="/de/news.xml">
+  <link rel="canonical" href="https://myxterm.org/de/news/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/news/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/news/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/news/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/news/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/news/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/news/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/news/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/news/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/news/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/news/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/news/tmux-windows-as-tabs">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="tmux-Fenster als Tabs in MyXterm 1.0">
+  <meta property="og:description" content="MyXterm 1.0 öffnet jedes Fenster einer tmux-Session in einem eigenen Tab, mit normalem Scrollen und ohne Präfix-Taste, unter macOS, Windows und Linux.">
+  <meta property="og:url" content="https://myxterm.org/de/news/tmux-windows-as-tabs">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
+  <meta property="article:published_time" content="2026-12-27">
+  <meta property="article:author" content="https://github.com/adramelech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="tmux-Fenster als Tabs in MyXterm 1.0">
+  <meta name="twitter:description" content="MyXterm 1.0 öffnet jedes Fenster einer tmux-Session in einem eigenen Tab, mit normalem Scrollen und ohne Präfix-Taste, unter macOS, Windows und Linux.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script src="/assets/lightbox.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "tmux-Fenster als Tabs in MyXterm 1.0", "description": "MyXterm 1.0 öffnet jedes Fenster einer tmux-Session in einem eigenen Tab, mit normalem Scrollen und ohne Präfix-Taste, unter macOS, Windows und Linux.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "url": "https://myxterm.org/de/news/tmux-windows-as-tabs", "mainEntityOfPage": "https://myxterm.org/de/news/tmux-windows-as-tabs", "inLanguage": "de", "image": "https://myxterm.org/assets/og-card-1-0.png", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "News", "item": "https://myxterm.org/de/news"}, {"@type": "ListItem", "position": 2, "name": "tmux-Fenster als Tabs in MyXterm 1.0", "item": "https://myxterm.org/de/news/tmux-windows-as-tabs"}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/de/">MyXterm</a>
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <ul>
+          <li><a href="/de/features">Funktionen</a></li>
+          <li><a href="/de/docs/">Doku</a></li>
+          <li><a href="/de/articles/">Artikel</a></li>
+          <li><a href="/de/alternatives">Vergleich</a></li>
+          <li><a href="/de/faq">FAQ</a></li>
+          <li><a href="/de/roadmap">Roadmap</a></li>
+          <li><a href="/de/news" aria-current="page">News</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Sprache: Deutsch DE"><span class="lang-name" lang="de">Deutsch</span><span class="lang-code" aria-hidden="true">DE</span></summary><nav aria-label="Sprache"><a class="lang-link" href="/news/tmux-windows-as-tabs" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/news/tmux-windows-as-tabs" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/es/news/tmux-windows-as-tabs" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news/tmux-windows-as-tabs" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/news/tmux-windows-as-tabs" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/news/tmux-windows-as-tabs" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/news/tmux-windows-as-tabs" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/news/tmux-windows-as-tabs" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/news/tmux-windows-as-tabs" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/de/download">Download</a>
+      <details class="mobile-menu"><summary>Menü</summary><nav aria-label="Mobile Hauptnavigation"><a href="/de/features">Funktionen</a><a href="/de/docs/">Doku</a><a href="/de/articles/">Artikel</a><a href="/de/alternatives">Vergleich</a><a href="/de/faq">FAQ</a><a href="/de/roadmap">Roadmap</a><a href="/de/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Der Issue-Tracker auf GitHub ist auf Englisch. Issues lesen wir auf Englisch (auf Russisch geht es auch).</p>
+      <p class="breadcrumbs"><a href="/de/news">News</a> / tmux-Fenster als Tabs in MyXterm 1.0</p>
+      <article class="doc post">
+<h1>tmux-Fenster als Tabs in MyXterm 1.0</h1>
+<p class="doc-meta">Veröffentlicht <time datetime="2026-12-27">27. Dezember 2026</time> · <a href="/de/news.xml">Atom-Feed</a></p>
+<p>tmux lässt Ihre Programme auf einem Server weiterlaufen, wenn die Verbindung abbricht. In <a href="/de/docs/changelog#v1.0.0">MyXterm 1.0.0</a> kann sich jedes Fenster einer tmux-Session als <strong>eigener Tab</strong> öffnen, und seine Bereiche sind die geteilte Ansicht dieses Tabs. Sie scrollen, suchen und kopieren wie in jedem anderen Tab, ohne die Präfix-Taste. Das geht unter macOS, Windows und Linux und ist kostenlos, wie alles in MyXterm.</p>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tmux-tabs-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tmux-tabs-dark.webp"><img src="/assets/shots1120/v1-tmux-tabs-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Die Fenster einer tmux-Session in Tabs von MyXterm, die Bereiche des vordersten als geteilte Ansicht."></picture></a></figure>
+<h2 id="eine-session-öffnen">Eine Session öffnen</h2>
+<p>Tippen Sie bei einem SSH-Tab im Vordergrund „tmux“ in das Suchfeld und wählen Sie <strong>tmux-Sitzungen dieses Hosts…</strong>. Jede Session steht zweimal in der Liste:</p>
+<ul>
+<li>Ihr <strong>Name</strong> öffnet einen Tab mit tmux, wie Sie es kennen, mit seiner Statuszeile und seinen eigenen Tasten.</li>
+<li><strong>Jedes Fenster ein Tab</strong> öffnet einen Tab für jedes Fenster.</li>
+</ul>
+<p>Die letzten Zeilen starten eine neue Session. Alles läuft über die Verbindung, die Sie schon haben.</p>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tmux-list-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tmux-list-dark.webp"><img src="/assets/shots1120/v1-tmux-list-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Die tmux-Sessions eines Hosts in MyXterm: Jede öffnet sich in einem Tab oder mit jedem Fenster als Tab."></picture></a></figure>
+<h2 id="änderungen-wirken-in-beide-richtungen">Änderungen wirken in beide Richtungen</h2>
+<ul>
+<li>Teilen Sie einen Tab, und tmux teilt den Bereich. Duplizieren Sie einen Tab, und tmux öffnet ein Fenster. Benennen Sie einen Tab um, und das Fenster trägt den neuen Namen.</li>
+<li>Ziehen Sie die Linie zwischen zwei Bereichen, oder doppelklicken Sie darauf für gleiche Größen. <strong>Teilungslayout ändern</strong> und der Zoom funktionieren auch.</li>
+<li>Ein Fenster, das ein Kollege oder ein Programm öffnet, wird ein Tab hinter den anderen. Es nimmt Ihnen nie die Tastatur weg.</li>
+<li>Jeder Bereich hat eine Leiste mit dem Namen des Hosts. Auf einem als PROD markierten Host ist jeder Bereich PROD.</li>
+</ul>
+<h2 id="nichts-endet-aus-versehen">Nichts endet aus Versehen</h2>
+<p>Wenn Sie einen Tab schließen, legen Sie ihn nur weg: Das Fenster und seine Programme laufen auf dem Server weiter. MyXterm fragt, bevor es einen Bereich oder ein Fenster beendet. Bricht die Verbindung ab, drücken Sie <strong>Neu verbinden</strong> in einem Tab, und alle Tabs der Session kommen zurück, mit dem, was inzwischen geschah.</p>
+<h2 id="der-teil-von-tmux-dahinter">Der Teil von tmux dahinter</h2>
+<p>tmux hat einen Control-Modus, <code>tmux -CC</code>, für Programme, die seine Fenster auf eigene Weise zeigen. iTerm2 nutzt ihn unter macOS. MyXterm nutzt ihn unter macOS, Windows und Linux und startet ihn für Sie.</p>
+<h2 id="was-es-braucht-und-die-grenzen">Was es braucht, und die Grenzen</h2>
+<ul>
+<li>tmux 3.2 oder neuer auf dem Host und die eigene SSH-Engine von MyXterm. macOS und Linux beginnen mit dem OpenSSH des Systems: Ändern Sie das unter „Sitzung bearbeiten“, „Erweitertes SSH“.</li>
+<li>Die Tasten von tmux selbst tun in diesen Tabs nichts, und es gibt keine Statuszeile. Wollen Sie beides, öffnen Sie die Session über ihren Namen.</li>
+<li>Höchstens 40 Fenster öffnen sich als Tabs, mit höchstens 32 Bereichen je Fenster. MyXterm verbindet diese Tabs nicht von selbst neu.</li>
+<li>Wir haben es von Hand ausprobiert, unter macOS und Windows 11 mit tmux 3.2a und unter Linux mit 3.2a und 3.8, nicht über eine langsame Leitung.</li>
+</ul>
+<p><a href="/de/articles/tmux-windows-as-tabs">Schritt für Schritt, mit einer Tabelle, was in tmux wem entspricht</a>.</p>
+<p>MyXterm 1.0.0 gibt es auf der <a href="/de/download">Downloadseite</a>. Verhält sich Ihr tmux anders? Schreiben Sie in den <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> oder <a href="https://github.com/adramelech/MyXterm/issues">eröffnen Sie ein Issue</a> mit der Version von tmux. Korrekturen kommen meist innerhalb von Stunden bis Tagen.</p>
+<nav class="post-nav" aria-label="Weitere News"><a href="/de/news/rd-gateway-and-several-monitors" rel="prev">Älter: Remotedesktopgateway und mehrere Monitore in MyXterm 1.0</a> <a href="/de/news/myxterm-1-0-0" rel="next">Neuer: MyXterm 1.0, das stabile Release: was neu ist</a> <a href="/de/news">Alle News</a></nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Für immer kostenlos und Open Source. Keine Konten. Keine Telemetrie.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Website">
+          <h2 class="footer-h">Website</h2>
+          <ul>
+            <li><a href="/de/download">Download</a></li>
+            <li><a href="/de/features">Funktionen</a></li>
+            <li><a href="/de/docs/">Doku</a></li>
+            <li><a href="/de/alternatives">Vergleich</a></li>
+            <li><a href="/de/free">Für immer kostenlos</a></li>
+            <li><a href="/de/mobaxterm-alternative">MobaXterm-Alternative</a></li>
+            <li><a href="/de/articles/mobaxterm-for-mac">MobaXterm für Mac: Alternativen im Vergleich</a></li>
+            <li><a href="/de/docs/guides/">Ratgeber</a></li>
+            <li><a href="/de/faq">FAQ</a></li>
+            <li><a href="/de/news">News</a></li>
+            <li><a href="/de/docs/changelog">Release Notes</a></li>
+            <li><a href="/de/roadmap">Roadmap</a></li>
+            <li><a href="/de/docs/security">Sicherheit</a></li>
+            <li><a href="/de/privacy">Datenschutz</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repository</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Sicherheitsrichtlinie</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Sprache">
+          <h2 class="footer-h">Sprache</h2>
+          <ul><li><a href="/news/tmux-windows-as-tabs" hreflang="en" lang="en">English</a></li><li><a href="/ar/news/tmux-windows-as-tabs" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/news/tmux-windows-as-tabs" hreflang="de" lang="de" aria-current="true">Deutsch</a></li><li><a href="/es/news/tmux-windows-as-tabs" hreflang="es" lang="es">Español</a></li><li><a href="/fr/news/tmux-windows-as-tabs" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/news/tmux-windows-as-tabs" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/news/tmux-windows-as-tabs" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/news/tmux-windows-as-tabs" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/news/tmux-windows-as-tabs" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/news/tmux-windows-as-tabs" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Diese Übersetzung hat noch kein Muttersprachler geprüft. Helfen Sie mit, sie auf GitHub zu verbessern: <a href="/de/docs/contributing#translations">So helfen Sie bei der Übersetzung</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii und die Mitwirkenden von MyXterm · Lizenziert unter <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Entwickelt von Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
+      <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
+      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

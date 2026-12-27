@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>RD Gateway sur Mac, Windows et Linux&nbsp;: client RDP gratuit</title>
+  <meta name="description" content="Passer par une passerelle Bureau à distance depuis Mac, Windows ou Linux avec un client gratuit&nbsp;: que demander, les étapes, fichiers .rdp et erreurs.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="RD Gateway sur Mac, Windows et Linux&nbsp;: client RDP gratuit">
+  <meta property="og:description" content="Passer par une passerelle Bureau à distance depuis Mac, Windows ou Linux avec un client gratuit&nbsp;: que demander, les étapes, fichiers .rdp et erreurs.">
+  <meta property="og:url" content="https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm sur Mac&nbsp;: l’arborescence des sessions, un terminal SSH et le panneau Files (SFTP) dans une seule fenêtre.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RD Gateway sur Mac, Windows et Linux&nbsp;: client RDP gratuit">
+  <meta name="twitter:description" content="Passer par une passerelle Bureau à distance depuis Mac, Windows ou Linux avec un client gratuit&nbsp;: que demander, les étapes, fichiers .rdp et erreurs.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Articles MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://myxterm.org/fr/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/fr/articles/"}, {"@type": "ListItem", "position": 3, "name": "Remote Desktop Gateway", "item": "https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Se connecter par une passerelle Bureau à distance depuis un Mac, Windows ou Linux avec un client gratuit", "description": "Passer par une passerelle Bureau à distance depuis Mac, Windows ou Linux avec un client gratuit : que demander, les étapes, fichiers .rdp et erreurs.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/fr/"}, "mainEntityOfPage": "https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Existe-t-il un client RDP gratuit avec RD Gateway pour Mac ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Windows App de Microsoft est gratuit et passe par une passerelle. MyXterm est gratuit et open source, le fait dans un onglet à côté de vos sessions SSH, et fonctionne avec les passerelles qui acceptent un nom d’utilisateur et un mot de passe."}}, {"@type": "Question", "name": "Faut-il un VPN avec une passerelle Bureau à distance ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. C’est à cela que sert la passerelle : elle transmet votre connexion chiffrée à un seul ordinateur du réseau. Certaines entreprises utilisent tout de même les deux."}}, {"@type": "Question", "name": "Quel port utilise une RD Gateway ?", "acceptedAnswer": {"@type": "Answer", "text": "TCP 443, comme les sites web en HTTPS, sauf si l’administrateur en a choisi un autre. La passerelle peut aussi utiliser UDP 3391. MyXterm n’utilise que le port TCP."}}, {"@type": "Question", "name": "Puis-je utiliser un seul mot de passe pour la passerelle et l’ordinateur ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. « Se connecter à la passerelle avec le même utilisateur que sur l’ordinateur » envoie un même identifiant aux deux, à chacun après vérification de son certificat. Désactivez-le si la passerelle a son propre identifiant."}}, {"@type": "Question", "name": "MyXterm fonctionne-t-il avec la MFA ou Microsoft Entra ID à la passerelle ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Il s’authentifie avec un nom d’utilisateur et un mot de passe (NTLM). Utilisez l’application de Microsoft pour une passerelle qui veut un code, une page web, une carte à puce ou Kerberos."}}, {"@type": "Question", "name": "Quelle est la différence entre une RD Gateway et un hôte de rebond SSH ?", "acceptedAnswer": {"@type": "Answer", "text": "Les deux permettent d’atteindre un ordinateur dans un réseau par l’intermédiaire d’un serveur. Une passerelle est un serveur Windows qui ne relaie que le Bureau à distance. Un hôte de rebond est n’importe quel serveur SSH. Dans MyXterm, une session utilise l’un ou l’autre."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics est activé dans ce navigateur.", "analytics_off": "Vous l’avez désactivé : Google Analytics est coupé dans ce navigateur.", "analytics_gpc": "Votre navigateur envoie Global Privacy Control : Google Analytics est donc désactivé.", "analytics_opt_out": "Désactiver l’analyse d’audience", "analytics_opt_in": "Réactiver l’analyse d’audience"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/fr/">MyXterm</a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="/fr/features">Fonctions</a></li>
+          <li><a href="/fr/docs/">Docs</a></li>
+          <li><a href="/fr/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/fr/alternatives">Comparer</a></li>
+          <li><a href="/fr/faq">FAQ</a></li>
+          <li><a href="/fr/roadmap">Feuille de route</a></li>
+          <li><a href="/fr/news">Actualités</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Langue: Français FR"><span class="lang-name" lang="fr">Français</span><span class="lang-code" aria-hidden="true">FR</span></summary><nav aria-label="Langue"><a class="lang-link" href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/fr/download">Télécharger</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation principale (mobile)"><a href="/fr/features">Fonctions</a><a href="/fr/docs/">Docs</a><a href="/fr/articles/">Articles</a><a href="/fr/alternatives">Comparer</a><a href="/fr/faq">FAQ</a><a href="/fr/roadmap">Feuille de route</a><a href="/fr/news">Actualités</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Le suivi des tickets (issues) sur GitHub est en anglais. Les tickets sont lus en anglais (le russe est aussi accepté).</p>
+      <p class="breadcrumbs"><a href="/fr/">Accueil</a> / <a href="/fr/articles/">Articles</a> / Passerelle Bureau à distance</p>
+      <article class="doc guide">
+      <h1>Se connecter par une passerelle Bureau à distance depuis un Mac, Windows ou Linux avec un client gratuit</h1>
+      <p class="guide-meta">Par Pavel Stegnii · Publié le <time datetime="2026-12-27">27/12/2026</time> · <a href="/fr/articles/">Tous les articles</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Réponse courte.</strong> Une passerelle Bureau à distance permet d’atteindre un ordinateur Windows dans le réseau d’une entreprise par le port 443, sans VPN. MyXterm passe par elle dans un onglet, sur macOS, Windows et Linux, et il est gratuit et open source&nbsp;: modifiez la session RDP, cochez <strong>Par une passerelle Bureau à distance</strong>, saisissez l’adresse de la passerelle et connectez-vous. Un fichier <code>.rdp</code> de votre administrateur remplit tout cela pour vous. Cela fonctionne avec un nom d’utilisateur et un mot de passe. Si votre passerelle demande Microsoft Entra ID, un second facteur ou une carte à puce, utilisez l’application de Microsoft.</p>
+      </div>
+
+      <p data-i18n="fact">Cette page s’adresse aux personnes à qui l’on a dit de «&nbsp;se connecter par la passerelle&nbsp;» et à celles qui en administrent une. Ce qu’elle dit des autres programmes vient de leurs propres pages, citées dans les sources et consultées le 26 décembre 2026. Windows et Windows Server sont des marques de Microsoft Corporation. MyXterm est un projet indépendant, sans lien avec Microsoft ni avec aucun autre produit cité ici.</p>
+
+      <nav class="on-this-page" aria-label="Sur cette page"><strong>Sur cette page</strong><ul><li><a href="#what">De quoi il s’agit</a></li><li><a href="#ask">Que demander</a></li><li><a href="#setup">Pas à pas</a></li><li><a href="#import">Importer un fichier .rdp</a></li><li><a href="#errors">Erreurs courantes</a></li><li><a href="#passwords">Où va votre mot de passe</a></li><li><a href="#limits">Limites</a></li><li><a href="#compare">Qui le propose</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="what">Ce qu’est une passerelle Bureau à distance</h2>
+      <p data-i18n="fact">C’est un rôle de Windows Server, appelé RD Gateway en abrégé. La passerelle se trouve en bordure du réseau, accepte des connexions chiffrées venant de l’extérieur et les transmet aux ordinateurs de l’intérieur, de sorte que personne n’a besoin d’un VPN pour un bureau distant <a class="src" href="#s-msrole">[1]</a>. Elle écoute sur le port TCP 443, celui de tous les sites web HTTPS <a class="src" href="#s-msroles">[2]</a>. C’est pourquoi elle fonctionne souvent depuis les hôtels et les réseaux invités où le port 3389, celui du Bureau à distance lui-même, est fermé.</p>
+      <p>Deux ordinateurs sont en jeu, et il vaut mieux bien les distinguer&nbsp;:</p>
+      <ul>
+        <li><strong>La passerelle</strong> a un nom public, comme <code>gateway.example.com</code>. Votre ordinateur ne se connecte qu’à elle.</li>
+        <li><strong>L’ordinateur</strong> sur lequel vous voulez travailler a un nom dans le réseau de l’entreprise, comme <code>pc-0231</code>. La passerelle le résout&nbsp;; votre ordinateur ne le peut pas, et n’en a pas besoin.</li>
+      </ul>
+      <p>Chacun a son propre certificat et chacun vérifie qui vous êtes. Souvent les deux acceptent le même nom d’utilisateur et le même mot de passe, mais pas toujours.</p>
+
+      <h2 id="ask">Ce qu’il faut demander à votre administrateur</h2>
+      <p>Cinq questions courtes évitent l’essentiel des ennuis. Un fichier <code>.rdp</code> répond aux trois premières.</p>
+      <ol>
+        <li><strong>L’adresse de la passerelle,</strong> et son port si ce n’est pas 443.</li>
+        <li><strong>Le nom de votre ordinateur,</strong> exactement tel que la passerelle le connaît.</li>
+        <li><strong>Votre nom d’utilisateur, écrit en entier&nbsp;:</strong> <code>COMPANY\anna</code> ou <code>anna@company.example</code>. Demandez aussi si la passerelle en veut un autre que l’ordinateur.</li>
+        <li><strong>Comment la passerelle authentifie les utilisateurs.</strong> Avec un nom d’utilisateur et un mot de passe, MyXterm fonctionne. S’il lui faut Microsoft Entra ID, un code de votre téléphone, une carte à puce ou Kerberos, non.</li>
+        <li><strong>Si le certificat de la passerelle est public.</strong> Microsoft le recommande <a class="src" href="#s-msrole">[1]</a>. S’il s’agit d’un certificat propre à l’entreprise, demandez son empreinte pour pouvoir la comparer.</li>
+      </ol>
+      <p>Votre compte doit aussi être autorisé deux fois&nbsp;: à utiliser la passerelle tout court, et à atteindre cet ordinateur précis par son intermédiaire. Si vous débutez, demandez les deux.</p>
+
+      <h2 id="setup">Se connecter pas à pas avec MyXterm</h2>
+      <p>Les étapes sont les mêmes sur Mac, Windows et Linux.</p>
+      <ol data-i18n="fact">
+        <li>Installez MyXterm depuis la <a href="/fr/download">page de téléchargement</a>. Il n’y a ni compte ni édition payante.</li>
+        <li>Créez une session de type RDP. Comme hôte, saisissez <strong>l’ordinateur derrière la passerelle</strong>, et non la passerelle. Si vous avez déjà la session, faites un clic droit dessus et choisissez <strong>Modifier la session</strong>.</li>
+        <li>Cochez <strong>Par une passerelle Bureau à distance</strong> et saisissez l’adresse de la passerelle. Le port est 443, sauf si vous le changez.</li>
+        <li>Laissez <strong>Se connecter à la passerelle avec le même utilisateur que sur l’ordinateur</strong> activé si un seul identifiant convient aux deux. Désactivez-le si la passerelle a le sien&nbsp;; vous pouvez saisir ce nom d’utilisateur juste là.</li>
+        <li>Enregistrez et ouvrez la session. L’onglet affiche le certificat de la passerelle si votre ordinateur ne le connaît pas. Comparez l’empreinte avant de lui faire confiance.</li>
+        <li>Saisissez le mot de passe dans l’onglet. S’il y a deux identifiants, celui de la passerelle vient en premier.</li>
+        <li>Certaines passerelles affichent un message de l’entreprise. Lisez-le et appuyez sur <strong>Accepter et continuer</strong>.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot shot-small"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-fields-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-fields-1-0.webp"><img src="/assets/remote/rdp-gateway-fields-1-0.png" width="681" height="684" loading="lazy" decoding="async" alt="L’éditeur de session de MyXterm&nbsp;: «&nbsp;Par une passerelle Bureau à distance&nbsp;» est coché, avec la passerelle gateway.example.net sur le port 443 et un nom d’utilisateur qui lui est propre."></picture></a><figcaption>La passerelle dans la session RDP, ici avec ses propres identifiants. <span class="view-hint">Voir la fenêtre entière</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-two-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-two-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-two-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="La carte de connexion dans un onglet MyXterm&nbsp;: le nom d’utilisateur et le mot de passe de la passerelle d’abord, puis ceux de l’ordinateur."></picture></a><figcaption>Deux identifiants&nbsp;: la passerelle demande d’abord, l’ordinateur ensuite. <span class="view-hint">Voir la fenêtre entière</span></figcaption></figure>
+      <p data-i18n="fact">Le bureau s’ouvre alors dans un onglet à côté de vos sessions SSH. Le bandeau au-dessus indique toujours le chemin&nbsp;: passerelle › ordinateur. Une session passe soit par une passerelle, soit par un tunnel SSH, pas par les deux. Si vous avez plusieurs écrans, le bureau <a href="/fr/articles/rdp-multiple-monitors-mac-windows">peut les remplir</a>.</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-strip-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-strip-1-0.webp"><img src="/assets/remote/rdp-gateway-strip-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="Un bureau Windows Server 2022 dans un onglet MyXterm&nbsp;; le bandeau au-dessus affiche gateway.example.net › anna@app-01.example.net et porte le bouton Utiliser les écrans."></picture></a><figcaption>Le bureau dans son onglet sous Windows 11&nbsp;: le bandeau nomme passerelle › ordinateur et porte le bouton Utiliser les écrans. <span class="view-hint">Voir la fenêtre entière</span></figcaption></figure>
+      <h2 id="import">Importer un fichier .rdp, ou les sessions d’un autre programme</h2>
+      <p data-i18n="fact">Choisissez <strong>Hôtes</strong>, <strong>Importer</strong>, <strong>Autres programmes…</strong> et sélectionnez le fichier ou un dossier de fichiers <code>.rdp</code>. MyXterm reprend le nom, l’ordinateur, le port, l’utilisateur et la passerelle, et vous montre un résumé avant d’enregistrer quoi que ce soit. Le même menu lit les passerelles de Remote Desktop Connection Manager (<code>.rdg</code>), de mRemoteNG et de Remmina. Les mots de passe de ces fichiers ne sont jamais repris. Plus de détails dans <a href="/fr/articles/move-mremoteng-rdcman-remmina-sessions">transférer des sessions depuis mRemoteNG, RDCMan et Remmina</a>.</p>
+
+      <h2 id="errors">Erreurs courantes et leur sens</h2>
+      <p data-i18n="fact">Quand le passage par la passerelle échoue, MyXterm nomme la passerelle et non l’ordinateur, et donne la raison sous <strong>Détails</strong>. Les codes sont ceux de la passerelle.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Erreurs d’une passerelle Bureau à distance" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">Ce que vous voyez</th><th scope="col">Signification</th><th scope="col">Que faire</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">La passerelle a refusé le nom d’utilisateur ou le mot de passe</th><td data-label="Signification">La passerelle dit non&nbsp;; l’ordinateur n’a pas encore été sollicité. Un compte désactivé reçoit la même réponse</td><td data-label="Que faire">Vérifiez comment le nom d’utilisateur est écrit. Un compte du serveur passerelle lui-même s’écrit <code>GATEWAY\user</code> ou simplement <code>user</code>&nbsp;; <code>user@GATEWAY</code> ne fonctionne pas pour lui</td></tr>
+            <tr><th scope="row">Stratégie de connexion, <code>0x800759DB</code></th><td data-label="Signification">Le mot de passe était bon, mais cet utilisateur n’a pas le droit d’utiliser la passerelle</td><td data-label="Que faire">Demandez à être ajouté au groupe autorisé</td></tr>
+            <tr><th scope="row">Stratégie de ressources, <code>0x800759DA</code></th><td data-label="Signification">Vous pouvez utiliser la passerelle, mais pas pour cet ordinateur ou ce port</td><td data-label="Que faire">Vérifiez le nom de l’ordinateur, puis demandez l’accès</td></tr>
+            <tr><th scope="row">La passerelle n’a pas pu joindre l’ordinateur, <code>0x800759DD</code></th><td data-label="Signification">Il est éteint, ou la passerelle ne connaît pas ce nom. Lors de notre essai, cette réponse a pris environ 20 secondes</td><td data-label="Que faire">Essayez le nom complet&nbsp;; demandez à quelqu’un d’allumer l’ordinateur</td></tr>
+            <tr><th scope="row">NTLM y est probablement désactivé</th><td data-label="Signification">La passerelle veut Kerberos, que MyXterm n’a pas</td><td data-label="Que faire">Ouvrez la session dans l’application de votre système</td></tr>
+            <tr><th scope="row">La passerelle répond sans WebSocket</th><td data-label="Signification">Seules les anciennes méthodes de connexion y sont ouvertes&nbsp;; MyXterm ne parle que WebSocket</td><td data-label="Que faire">Même chose, ou interrogez l’administrateur au sujet de WebSocket</td></tr>
+            <tr><th scope="row">La passerelle a fermé la connexion à l’authentification</th><td data-label="Signification">Souvent un proxy placé devant la passerelle qui déchiffre la connexion. L’authentification est liée au certificat de la passerelle, elle le détecte donc</td><td data-label="Que faire">À voir avec l’administrateur&nbsp;: la vérification s’appelle <code>EnforceChannelBinding</code></td></tr>
+            <tr><th scope="row">Le certificat a changé</th><td data-label="Signification">MyXterm s’arrête avant d’envoyer quoi que ce soit. Il peut s’agir d’un nouveau certificat, ou de quelqu’un placé entre vous et la passerelle</td><td data-label="Que faire">Demandez la nouvelle empreinte à l’administrateur avant de continuer</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">Une passerelle peut aussi interdire le presse-papiers ou les dossiers partagés, mettre fin à une session après quelques minutes sans saisie, ou en limiter la durée. MyXterm le dit dans le bandeau au-dessus du bureau, ce qui vous évite de chercher une panne de votre côté. Après une limite de temps, <strong>Reconnecter</strong> vous authentifie de nouveau&nbsp;; vos programmes sont en général toujours ouverts.</p>
+
+      <h2 id="passwords">Où va votre mot de passe</h2>
+      <ul data-i18n="fact">
+        <li>Chaque mot de passe n’est envoyé qu’après vérification du certificat de l’endroit auquel il est destiné&nbsp;: d’abord la passerelle, puis l’ordinateur.</li>
+        <li>Si un seul identifiant sert aux deux, la carte de connexion nomme les deux endroits avant que vous ne saisissiez quoi que ce soit.</li>
+        <li>Un mot de passe enregistré ne sert à une passerelle que s’il a été enregistré pour elle. Si vous changez la session pour une autre, MyXterm le redemande.</li>
+        <li>La passerelle reçoit une réponse calculée à partir du mot de passe (NTLM), pas le mot de passe. Quelqu’un qui exploiterait une fausse passerelle pourrait tout de même essayer de deviner le mot de passe à partir de cette réponse. Comparez donc les empreintes inconnues et utilisez un mot de passe long.</li>
+      </ul>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-one-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-one-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-one-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="La carte de connexion dans un onglet MyXterm pour des identifiants uniques&nbsp;; ses premières lignes indiquent que le nom d’utilisateur et le mot de passe vont à la passerelle puis à l’ordinateur."></picture></a><figcaption>Des identifiants uniques pour les deux&nbsp;: la carte indique où va le mot de passe. <span class="view-hint">Voir la fenêtre entière</span></figcaption></figure>
+      <h2 id="limits">Ce qui ne fonctionne pas, et ce que nous avons essayé</h2>
+      <p data-i18n="fact">MyXterm ne peut pas utiliser une passerelle qui exige uniquement Kerberos, une carte à puce ou un certificat client, Microsoft Entra ID, un second facteur ou une page web pour l’authentification, ni une connexion sans WebSocket. Il ne peut pas non plus traverser un proxy sur le chemin de la passerelle. Ces sessions peuvent s’ouvrir dans l’application du système sur Mac ou Windows, et MyXterm lui transmet la passerelle. Remmina et FreeRDP ne la reçoivent pas de MyXterm.</p>
+      <p data-i18n="fact">Nous l’avons essayé depuis un Mac avec une seule passerelle réelle, Windows Server 2022 avec ses réglages par défaut et des comptes locaux, qui était aussi l’ordinateur placé derrière&nbsp;: connexion, session de dix minutes, reconnexion, mot de passe erroné, certificat modifié et ce que les stratégies refusent ou limitent. Depuis Windows 11, nous avons ouvert un bureau Windows Server 2022 à travers une passerelle réelle, dans un onglet et sur deux écrans. Les comptes d’un domaine, les autres versions de Windows, un groupe de passerelles et une passerelle derrière un proxy ne sont pas testés, pas plus que le chemin depuis Linux. Si la vôtre ne fonctionne pas, <a href="https://github.com/adramelech/MyXterm/issues">ouvrez un ticket</a> avec le texte affiché sous Détails, sans noms ni adresses.</p>
+
+      <h2 id="compare">Quels programmes ont une passerelle et plusieurs écrans</h2>
+      <p data-i18n="fact">Nous avons cherché les deux fonctions dans un même programme. MyXterm est le seul programme gratuit et open source que nous ayons trouvé qui fait lui-même les deux, dans ses propres fenêtres, sur macOS et sur Windows, à côté de SSH, SFTP et VNC. «&nbsp;Non trouvé&nbsp;» signifie que nous n’avons rien trouvé à ce sujet dans les pages du programme ni dans son code source public le 26 décembre 2026. Nous n’avons pas testé les autres programmes.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Programmes avec passerelle Bureau à distance et plusieurs écrans" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Programme</th><th scope="col">Remote Desktop Gateway</th><th scope="col">Plusieurs écrans</th><th scope="col">Fonctionne sous</th><th scope="col">Prix et licence</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[3]</a></th><td data-label="Remote Desktop Gateway">Oui</td><td data-label="Plusieurs écrans">Oui, sur macOS et Windows</td><td data-label="Fonctionne sous">macOS, Windows, Linux</td><td data-label="Prix et licence">Gratuit, open source (Apache-2.0)</td></tr>
+            <tr><th scope="row">MobaXterm <a class="src" href="#s-moba">[4]</a></th><td data-label="Remote Desktop Gateway">Oui</td><td data-label="Plusieurs écrans">Oui</td><td data-label="Fonctionne sous">Windows</td><td data-label="Prix et licence">Édition Home gratuite avec limites, Professional payante&nbsp;; code fermé</td></tr>
+            <tr><th scope="row">Royal TS, Royal TSX <a class="src" href="#s-royalwin">[5]</a> <a class="src" href="#s-royalmac">[6]</a></th><td data-label="Remote Desktop Gateway">Oui</td><td data-label="Plusieurs écrans">Oui</td><td data-label="Fonctionne sous">Windows (TS), macOS (TSX)</td><td data-label="Prix et licence">Édition gratuite avec limites, licence payante&nbsp;; code fermé</td></tr>
+            <tr><th scope="row">Remote Desktop Manager <a class="src" href="#s-rdm">[7]</a> <a class="src" href="#s-rdmmon">[8]</a></th><td data-label="Remote Desktop Gateway">Oui</td><td data-label="Plusieurs écrans">Oui</td><td data-label="Fonctionne sous">Windows, macOS, Linux</td><td data-label="Prix et licence">Édition gratuite pour une personne, édition Team payante&nbsp;; code fermé</td></tr>
+            <tr><th scope="row">Windows App sur Mac <a class="src" href="#s-winapp">[9]</a> <a class="src" href="#s-winappcmp">[10]</a></th><td data-label="Remote Desktop Gateway">Oui</td><td data-label="Plusieurs écrans">Oui, tous&nbsp;; pas de choix parmi eux</td><td data-label="Fonctionne sous">macOS</td><td data-label="Prix et licence">Gratuit, code fermé&nbsp;; bureaux à distance uniquement</td></tr>
+            <tr><th scope="row">Connexion Bureau à distance, mstsc <a class="src" href="#s-mstsc">[11]</a> <a class="src" href="#s-rdpprop">[12]</a></th><td data-label="Remote Desktop Gateway">Oui</td><td data-label="Plusieurs écrans">Oui</td><td data-label="Fonctionne sous">Windows</td><td data-label="Prix et licence">Intégré à Windows&nbsp;; bureaux à distance uniquement</td></tr>
+            <tr><th scope="row">Remmina <a class="src" href="#s-remmina">[13]</a></th><td data-label="Remote Desktop Gateway">Oui</td><td data-label="Plusieurs écrans">Oui</td><td data-label="Fonctionne sous">Linux</td><td data-label="Prix et licence">Gratuit, open source (GPL)&nbsp;; aussi SSH, SFTP et VNC</td></tr>
+            <tr><th scope="row">FreeRDP <a class="src" href="#s-freerdp">[14]</a></th><td data-label="Remote Desktop Gateway">Oui, en option</td><td data-label="Plusieurs écrans">Oui, en option</td><td data-label="Fonctionne sous">macOS, Windows, Linux</td><td data-label="Prix et licence">Gratuit, open source (Apache-2.0)&nbsp;; ligne de commande, RDP seul</td></tr>
+            <tr><th scope="row">Jump Desktop <a class="src" href="#s-jump">[15]</a></th><td data-label="Remote Desktop Gateway">Oui</td><td data-label="Plusieurs écrans">Oui</td><td data-label="Fonctionne sous">macOS, Windows, iOS</td><td data-label="Prix et licence">Payant, code fermé</td></tr>
+            <tr><th scope="row">1Remote <a class="src" href="#s-oneremote">[16]</a></th><td data-label="Remote Desktop Gateway">Oui</td><td data-label="Plusieurs écrans">Oui</td><td data-label="Fonctionne sous">Windows</td><td data-label="Prix et licence">Gratuit, open source (GPL-3.0)&nbsp;; aussi SSH, SFTP et VNC</td></tr>
+            <tr><th scope="row">Submarine <a class="src" href="#s-submarine">[17]</a></th><td data-label="Remote Desktop Gateway">Oui</td><td data-label="Plusieurs écrans">Dans le programme RDP de votre système</td><td data-label="Fonctionne sous">Windows, macOS, Linux</td><td data-label="Prix et licence">Gratuit, open source (MIT)&nbsp;; aussi SSH, SFTP et VNC</td></tr>
+            <tr><th scope="row">XAXA Terminal <a class="src" href="#s-xaxa">[18]</a></th><td data-label="Remote Desktop Gateway">Sous Linux&nbsp;; sous Windows via un FreeRDP séparé&nbsp;; absent du téléchargement Mac</td><td data-label="Plusieurs écrans">Oui</td><td data-label="Fonctionne sous">Windows, macOS, Linux</td><td data-label="Prix et licence">Gratuit, open source (MIT)&nbsp;; aussi SSH, SFTP et VNC</td></tr>
+            <tr><th scope="row">mRemoteNG <a class="src" href="#s-mremoteng">[19]</a></th><td data-label="Remote Desktop Gateway">Oui</td><td data-label="Plusieurs écrans">Non trouvé</td><td data-label="Fonctionne sous">Windows</td><td data-label="Prix et licence">Gratuit, open source (GPL-2.0)&nbsp;; aussi SSH et VNC</td></tr>
+            <tr><th scope="row">electerm, NyaTerm <a class="src" href="#s-electerm">[20]</a> <a class="src" href="#s-nyaterm">[21]</a></th><td data-label="Remote Desktop Gateway">Non trouvé</td><td data-label="Plusieurs écrans">Non trouvé</td><td data-label="Fonctionne sous">macOS, Windows, Linux</td><td data-label="Prix et licence">Gratuit, open source&nbsp;; aussi SSH, SFTP et VNC</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="Un bureau Windows Server 2022 sur deux écrans&nbsp;: le Bloc-notes sur celui de gauche, l’Explorateur de fichiers sur celui de droite, chacun sous un bandeau MyXterm qui nomme la passerelle et l’ordinateur."></picture></a><figcaption>Windows Server 2022 à travers une passerelle, sur deux écrans d’un PC sous Windows 11. <span class="view-hint">Voir la fenêtre entière</span></figcaption></figure>
+      <p data-i18n="fact">Si vous n’avez besoin que d’un bureau à distance et de rien d’autre, le programme de votre système fait l’affaire&nbsp;: Windows App sur Mac, Connexion Bureau à distance sous Windows, Remmina sous Linux. MyXterm s’adresse aux personnes qui veulent les bureaux Windows dans la même fenêtre et la même liste que leurs sessions SSH et leurs fichiers. Termius, Tabby et WindTerm ne figurent pas ici parce que nous n’avons pas trouvé de RDP dans leurs pages. Pour SecureCRT et Xshell, nous avons trouvé le RDP sous Windows, mais ni passerelle ni plusieurs écrans.</p>
+      <p class="actions"><a class="btn btn-primary" href="/fr/download">Télécharger MyXterm gratuitement</a> <a class="btn" href="/fr/features#desktop">Les bureaux à distance dans MyXterm</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-1">
+        <h3 id="faq-1">Existe-t-il un client RDP gratuit avec RD Gateway pour Mac&nbsp;?</h3>
+        <p>Oui. Windows App de Microsoft est gratuit et passe par une passerelle. MyXterm est gratuit et open source, le fait dans un onglet à côté de vos sessions SSH, et fonctionne avec les passerelles qui acceptent un nom d’utilisateur et un mot de passe.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-2">
+        <h3 id="faq-2">Faut-il un VPN avec une passerelle Bureau à distance&nbsp;?</h3>
+        <p>Non. C’est à cela que sert la passerelle&nbsp;: elle transmet votre connexion chiffrée à un seul ordinateur du réseau. Certaines entreprises utilisent tout de même les deux.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-3">
+        <h3 id="faq-3">Quel port utilise une RD Gateway&nbsp;?</h3>
+        <p>TCP 443, comme les sites web en HTTPS, sauf si l’administrateur en a choisi un autre. La passerelle peut aussi utiliser UDP 3391. MyXterm n’utilise que le port TCP.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-4">
+        <h3 id="faq-4">Puis-je utiliser un seul mot de passe pour la passerelle et l’ordinateur&nbsp;?</h3>
+        <p>Oui. «&nbsp;Se connecter à la passerelle avec le même utilisateur que sur l’ordinateur&nbsp;» envoie un même identifiant aux deux, à chacun après vérification de son certificat. Désactivez-le si la passerelle a son propre identifiant.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-5">
+        <h3 id="faq-5">MyXterm fonctionne-t-il avec la MFA ou Microsoft Entra ID à la passerelle&nbsp;?</h3>
+        <p>Non. Il s’authentifie avec un nom d’utilisateur et un mot de passe (NTLM). Utilisez l’application de Microsoft pour une passerelle qui veut un code, une page web, une carte à puce ou Kerberos.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-6">
+        <h3 id="faq-6">Quelle est la différence entre une RD Gateway et un hôte de rebond SSH&nbsp;?</h3>
+        <p>Les deux permettent d’atteindre un ordinateur dans un réseau par l’intermédiaire d’un serveur. Une passerelle est un serveur Windows qui ne relaie que le Bureau à distance. Un hôte de rebond est n’importe quel serveur SSH. Dans MyXterm, une session utilise l’un ou l’autre.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">Tout a été consulté le 26 décembre 2026. Les éditeurs modifient leurs pages et leurs prix&nbsp;; les pages liées ici font foi. Si un programme est mal décrit ou manque, <a href="https://github.com/adramelech/MyXterm/issues">signalez-le-nous</a> et nous corrigerons. La partie MyXterm décrit la version 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-msrole">Microsoft Learn, «&nbsp;Deploy the Remote Desktop Gateway role&nbsp;»&nbsp;: <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role</a></li>
+        <li id="s-msroles">Microsoft Learn, «&nbsp;Remote Desktop Services roles&nbsp;» (ports)&nbsp;: <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles</a></li>
+        <li id="s-mx">MyXterm&nbsp;: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_GATEWAY.md">docs/user/RDP_GATEWAY.md</a>, <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_MONITORS.md">docs/user/RDP_MONITORS.md</a></li>
+        <li id="s-moba">MobaXterm, journal des modifications, versions 7.2 et 24.2&nbsp;: <a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a></li>
+        <li id="s-royalwin">Royal TS pour Windows, toutes les fonctions&nbsp;: <a href="https://www.royalapps.com/ts/win/features-all">royalapps.com/ts/win/features-all</a></li>
+        <li id="s-royalmac">Royal TSX pour macOS, toutes les fonctions&nbsp;: <a href="https://www.royalapps.com/ts/mac/features-all">royalapps.com/ts/mac/features-all</a></li>
+        <li id="s-rdm">Devolutions, réglages d’une entrée RDP&nbsp;: <a href="https://docs.devolutions.net/rdm/knowledge-base/knowledge-base-articles/entry-settings/rdp-microsoft-remote-desktop">docs.devolutions.net</a></li>
+        <li id="s-rdmmon">Devolutions, RDP sur plusieurs écrans&nbsp;: <a href="https://docs.devolutions.net/rdm/knowledge-base/how-to-articles/display-rdp-on-multiple-monitors">docs.devolutions.net</a>&nbsp;; sur macOS&nbsp;: <a href="https://devolutions.net/remote-desktop-manager/release-notes/mac/">notes de version</a></li>
+        <li id="s-winapp">Windows App sur le Mac App Store&nbsp;: <a href="https://apps.apple.com/us/app/windows-app/id1295203466">apps.apple.com/us/app/windows-app/id1295203466</a></li>
+        <li id="s-winappcmp">Microsoft Learn, fonctions de Windows App par plateforme&nbsp;: <a href="https://learn.microsoft.com/en-us/windows-app/compare-platforms-features">learn.microsoft.com/en-us/windows-app/compare-platforms-features</a></li>
+        <li id="s-mstsc">Microsoft Learn, mstsc&nbsp;: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc">learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc</a></li>
+        <li id="s-rdpprop">Microsoft Learn, propriétés RDP&nbsp;: <a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties">learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties</a></li>
+        <li id="s-remmina">Remmina, journal des modifications&nbsp;: <a href="https://gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md">gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md</a></li>
+        <li id="s-freerdp">FreeRDP&nbsp;: <a href="https://github.com/FreeRDP/FreeRDP">github.com/FreeRDP/FreeRDP</a></li>
+        <li id="s-jump">Jump Desktop sur le Mac App Store&nbsp;: <a href="https://apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863">apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863</a></li>
+        <li id="s-oneremote">1Remote&nbsp;: <a href="https://github.com/1Remote/1Remote">github.com/1Remote/1Remote</a></li>
+        <li id="s-submarine">Submarine&nbsp;: <a href="https://github.com/SinaXhpm/Submarine">github.com/SinaXhpm/Submarine</a></li>
+        <li id="s-xaxa">XAXA Terminal, README et journal des modifications&nbsp;: <a href="https://github.com/kilicberkay/XAXA-Terminal">github.com/kilicberkay/XAXA-Terminal</a></li>
+        <li id="s-mremoteng">Documentation de mRemoteNG, RDP&nbsp;: <a href="https://github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst">github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst</a></li>
+        <li id="s-electerm">electerm&nbsp;: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+        <li id="s-nyaterm">NyaTerm&nbsp;: <a href="https://github.com/nyakang/nyaterm">github.com/nyakang/nyaterm</a></li>
+      </ol>
+      <p class="updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Gratuit et open source pour toujours. Sans compte. Sans télémétrie.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/fr/download">Télécharger</a></li>
+            <li><a href="/fr/features">Fonctions</a></li>
+            <li><a href="/fr/docs/">Docs</a></li>
+            <li><a href="/fr/alternatives">Comparer</a></li>
+            <li><a href="/fr/free">Gratuit pour toujours</a></li>
+            <li><a href="/fr/mobaxterm-alternative">Alternative à MobaXterm</a></li>
+            <li><a href="/fr/articles/mobaxterm-for-mac">MobaXterm pour Mac&nbsp;: les alternatives comparées</a></li>
+            <li><a href="/fr/docs/guides/">Guides</a></li>
+            <li><a href="/fr/articles/">Articles</a></li>
+            <li><a href="/fr/faq">FAQ</a></li>
+            <li><a href="/fr/news">Actualités</a></li>
+            <li><a href="/fr/docs/changelog">Notes de version</a></li>
+            <li><a href="/fr/roadmap">Feuille de route</a></li>
+            <li><a href="/fr/docs/security">Sécurité</a></li>
+            <li><a href="/fr/privacy">Confidentialité</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Dépôt</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Tickets</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Versions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Politique de sécurité</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Langue">
+          <h2 class="footer-h">Langue</h2>
+          <ul><li><a href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Cette traduction n’a pas encore été relue par un locuteur natif. Aidez à l’améliorer sur GitHub&nbsp;: <a href="/fr/docs/contributing#translations">comment aider à la traduction</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii et les contributeurs de MyXterm · Sous licence <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Développé par Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm est un projet indépendant, sans lien avec Mobatek ni MobaXterm. MobaXterm est une marque de Mobatek. Ce site utilise Google Analytics, qui dépose des cookies, pour compter les visites (<a href="/fr/privacy#analytics">confidentialité et désactivation</a>)&nbsp;; les pages de téléchargement et des versions interrogent aussi l’API publique de GitHub pour obtenir la liste des versions.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden et KeePassXC sont des marques de leurs propriétaires&nbsp;; MyXterm n’est ni affilié à l’un d’eux, ni approuvé ou parrainé par l’un d’eux. Ils ne sont cités que pour décrire la compatibilité et les différences.</p>
+      <p>Apple et macOS sont des marques d’Apple Inc. Windows est une marque de Microsoft Corporation. Linux est une marque déposée de Linus Torvalds. Icônes Apple et Linux issues de <a href="https://simpleicons.org/">Simple Icons</a> (CC0)&nbsp;; l’icône Windows est une fenêtre générique dessinée pour ce site.</p>
+      <p class="updated footer-updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

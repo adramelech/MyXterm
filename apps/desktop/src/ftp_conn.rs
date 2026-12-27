@@ -11,6 +11,7 @@ use gpui::Context;
 use myxterm_file_login::{
     Kept, Note, Problem, Records, Retyped, SignIn, SignedIn, Step, Stop, Target, Typed,
 };
+use myxterm_files::ftp_signin::{AskFirst, FtpVault, LoginName};
 use myxterm_files::{Caps, UnfinishedUpload, UploadState};
 
 use myxterm_l10n::tr;
@@ -53,6 +54,55 @@ pub(crate) fn s3_problem_text(p: S3Problem) -> &'static str {
                 "the start folder needs a bucket and can't start with / or contain . or .. as a name"
             )
         }
+    }
+}
+
+/// The vault for one sign-in: a saved login leaves it only while the session still leads there and names it. The
+/// session can be edited while the system's keychain answers (GHSA-46cm-f6wh-mw2h).
+struct OneSession {
+    vault: std::sync::Arc<dyn FtpVault>,
+    still: myxterm_sshterm::broker::Still,
+}
+
+impl FtpVault for OneSession {
+    fn asks_first(&self, id: &str) -> Result<Option<AskFirst>, myxterm_vault::Error> {
+        self.vault.asks_first(id)
+    }
+
+    fn login_name(&self, id: &str) -> LoginName {
+        self.vault.login_name(id)
+    }
+
+    fn release_to(
+        &self,
+        id: &str,
+        to: &myxterm_vault::Destination<'_>,
+    ) -> Result<myxterm_vault::Release, myxterm_vault::Error> {
+        let released = self.vault.release_to(id, to);
+        if !self.still.holds() {
+            return Err(myxterm_vault::Error::SessionChanged);
+        }
+        released
+    }
+
+    fn mark_rejected(&self, id: &str) {
+        // A login with a new password for the new server isn't refused by what the old one says.
+        if self.still.holds() {
+            self.vault.mark_rejected(id)
+        }
+    }
+
+    fn accepted(&self, id: &str) {
+        if self.still.holds() {
+            self.vault.accepted(id)
+        }
+    }
+
+    fn remember(
+        &self,
+        held: myxterm_vault::remember::Held,
+    ) -> Result<(String, String), myxterm_vault::Error> {
+        self.vault.remember(held)
     }
 }
 
@@ -103,6 +153,13 @@ impl FileConn {
     /// The sign-in state; `None` for a connection over SSH.
     pub(crate) fn login(&self) -> Option<&SignIn> {
         self.login.as_ref()
+    }
+
+    /// [`SignIn::not_assigned`].
+    pub(crate) fn login_not_assigned(&mut self, new: &str, real: Option<String>) {
+        if let Some(l) = &mut self.login {
+            l.not_assigned(new, real);
+        }
     }
 
     /// What the back end can guarantee, where it says so (not over SSH).
@@ -173,6 +230,8 @@ impl FileConn {
             Step::Failed(reason) => self.conn = Conn::Unavailable(reason),
             Step::Start(login) => {
                 let label = self.label.clone();
+                let still = crate::place::still_target(l.target());
+                let login = login.guard(|vault| std::sync::Arc::new(OneSession { vault, still }));
                 return self.run(|notify| login.start(label, notify), cx);
             }
         }

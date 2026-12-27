@@ -236,10 +236,12 @@ impl Workspace {
         cx: &App,
     ) -> Option<Result<gpui::EntityId, Refusal>> {
         let (mut ended, mut cold) = (false, false);
+        let entry = self.entry_by_id(id);
         for t in &self.tabs {
             match t {
                 Tab::Terminal(tt) => {
-                    for p in tt.panes.iter().filter(|p| p.is_session(id, cx)) {
+                    let mine = |p: &&Pane| super::shows_session(p, id, entry, cx);
+                    for p in tt.panes.iter().filter(mine) {
                         if !p.view.read(cx).link().is_down() {
                             return Some(Ok(p.view.entity_id()));
                         }

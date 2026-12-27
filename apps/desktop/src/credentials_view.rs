@@ -452,13 +452,27 @@ pub(crate) fn store_place() -> Result<(PathBuf, Box<dyn SecretStore>), String> {
     Ok((dir, myxterm_vault::platform_store()))
 }
 
-/// Ids and labels for pickers (never touches the keychain).
+/// Ids and labels of the logins, for pickers (never touches the keychain). A key's passphrase is no login.
 pub fn labels() -> Vec<(String, String)> {
     open_store()
         .map(|s| {
             s.list()
                 .iter()
+                .filter(|e| e.kind == Kind::Password)
                 .map(|e| (e.id.clone(), e.label.clone()))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Ids of the saved key passphrases: a session that names one has no login (the editor says which it is).
+pub fn key_passphrases() -> Vec<String> {
+    open_store()
+        .map(|s| {
+            s.list()
+                .iter()
+                .filter(|e| e.kind == Kind::KeyPassphrase)
+                .map(|e| e.id.clone())
                 .collect()
         })
         .unwrap_or_default()

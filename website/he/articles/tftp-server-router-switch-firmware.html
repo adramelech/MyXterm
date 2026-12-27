@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>שרת TFTP לקושחה של נתבים ומתגים | MyXterm</title>
+  <meta name="description" content="טעינת קושחה לנתב או למתג דרך TFTP או HTTP ממחשב Mac, Windows או Linux: פקודות, פורטים, חומות אש וסכום הביקורת בסוף.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/tftp-server-router-switch-firmware">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="שרת TFTP לקושחה של נתבים ומתגים | MyXterm">
+  <meta property="og:description" content="טעינת קושחה לנתב או למתג דרך TFTP או HTTP ממחשב Mac, Windows או Linux: פקודות, פורטים, חומות אש וסכום הביקורת בסוף.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/tftp-server-router-switch-firmware">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="שרת TFTP לקושחה של נתבים ומתגים | MyXterm">
+  <meta name="twitter:description" content="טעינת קושחה לנתב או למתג דרך TFTP או HTTP ממחשב Mac, Windows או Linux: פקודות, פורטים, חומות אש וסכום הביקורת בסוף.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "שרת TFTP לקושחה", "item": "https://myxterm.org/he/articles/tftp-server-router-switch-firmware"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "איך טוענים קושחה לנתב או למתג עם שרת TFTP במחשב שלכם", "description": "טעינת קושחה לנתב או למתג דרך TFTP או HTTP ממחשב Mac, Windows או Linux: פקודות, פורטים, חומות אש וסכום הביקורת בסוף.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/tftp-server-router-switch-firmware", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "האם TFTP בטוח?", "acceptedAnswer": {"@type": "Answer", "text": "רק ברשת שבשליטתכם. ל־TFTP אין כניסה ואין הצפנה, ולכן כל מי שמגיע לשרת יכול לקרוא את הקבצים שלו. הפעילו אותו להעברה אחת, ברשת ניהול, ועצרו אותו אחר כך."}}, {"@type": "Question", "name": "האם TFTP יכול להעתיק קבצים גדולים מ־32 MB?", "acceptedAnswer": {"@type": "Answer", "text": "כן, אם שני הצדדים משתמשים בבלוקים גדולים יותר או מאפשרים למספר הבלוק להתחיל מחדש. הפרוטוקול המקורי סופר בלוקים של 512 בתים ב־16 ביט, וזה נגמר ב־32 MB. השרת של MyXterm תומך בבלוקים גדולים יותר."}}, {"@type": "Question", "name": "האם שרת TFTP צריך הרשאות מנהל?", "acceptedAnswer": {"@type": "Answer", "text": "ב־Linux כן, עבור פורט 69, כי המערכת שומרת פורטים נמוכים למנהלים. ב־macOS וב־Windows מפעיל אותו MyXterm כמשתמש רגיל; Windows שואל פעם אחת על חומת האש."}}, {"@type": "Question", "name": "אפשר לטעון קושחה בלי שרת TFTP?", "acceptedAnswer": {"@type": "Answer", "text": "לעיתים קרובות כן. הרבה מכשירים מקבלים גם HTTP או SCP. HTTP צריך פורט אחד, ו־SCP משתמש בחיבור ה־SSH שכבר יש לכם."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/tftp-server-router-switch-firmware" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/tftp-server-router-switch-firmware" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/tftp-server-router-switch-firmware" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tftp-server-router-switch-firmware" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tftp-server-router-switch-firmware" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/tftp-server-router-switch-firmware" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/tftp-server-router-switch-firmware" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/tftp-server-router-switch-firmware" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/tftp-server-router-switch-firmware" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואות</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / שרת <bdi dir="ltr">TFTP</bdi> לקושחה</p>
+      <article class="doc guide">
+      <h1>איך טוענים קושחה לנתב או למתג עם שרת <bdi dir="ltr">TFTP</bdi> במחשב שלכם</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-27">27.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>בקצרה.</strong> שימו את הקובץ בתיקייה משלו, הגישו את התיקייה בכתובת שהמכשיר יכול להגיע אליה, תנו למכשיר להוריד אותו, השוו את סכום הביקורת ועצרו את השרת. העדיפו <bdi dir="ltr">HTTP</bdi> על פני <bdi dir="ltr">TFTP</bdi> כשהמכשיר מציע את שניהם: הוא צריך פורט אחד ועובר חומות אש ביתר קלות. ב־<bdi dir="ltr">MyXterm 1.0.0</bdi> שני השרתים מובנים, ב־<bdi dir="ltr">macOS</bdi>, ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi>.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-dark.webp"><img src="/assets/shots1120/v1-file-server-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="שרת הקבצים של MyXterm: תיקיית קושחה זמינה דרך TFTP ו־HTTP, עם רשימת ההעברות."></picture></a><figcaption>שרת הקבצים בפעולה. נתוני הדגמה. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#which"><bdi dir="ltr">TFTP</bdi>, <bdi dir="ltr">HTTP</bdi> או <bdi dir="ltr">SCP</bdi></a></li><li><a href="#steps">צעד אחר צעד</a></li><li><a href="#check">בדיקת הקובץ</a></li><li><a href="#save">שמירת תצורה</a></li><li><a href="#trouble">כשהמכשיר לא מוצא שרת</a></li><li><a href="#limits">מגבלות</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="which"><bdi dir="ltr">TFTP</bdi>, <bdi dir="ltr">HTTP</bdi> או <bdi dir="ltr">SCP</bdi>: במה להשתמש</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">פרוטוקול</th><th scope="col">פורט</th><th scope="col">הגנה</th><th scope="col">מתאים ל־</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">SCP</bdi> או <bdi dir="ltr">SFTP</bdi></th><td data-label="פורט"><bdi dir="ltr">TCP 22</bdi></td><td data-label="הגנה">הכניסה וההצפנה של <bdi dir="ltr">SSH</bdi></td><td data-label="מתאים ל־">כל מכשיר שיש בו; אין צורך בשרת במחשב שלכם</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">HTTP</bdi></th><td data-label="פורט">פורט <bdi dir="ltr">TCP</bdi> אחד, למשל 8080</td><td data-label="הגנה">אין</td><td data-label="מתאים ל־">קבצים גדולים, וחומת אש או <bdi dir="ltr">NAT</bdi> בדרך</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">TFTP</bdi></th><td data-label="פורט"><bdi dir="ltr">UDP 69</bdi> לבקשה, פורט אחר לנתונים <a class="src" href="#s-tftp">[1]</a></td><td data-label="הגנה">אין: בלי כניסה ובלי בקרת גישה <a class="src" href="#s-tftp">[1]</a></td><td data-label="מתאים ל־">טועני אתחול, טלפונים ומכשירים ישנים שלא מכירים שום דבר אחר</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><bdi dir="ltr">TFTP</bdi> איטי מעצם התכנון שלו: הוא שולח 512 בתים ומחכה לתשובה <a class="src" href="#s-tftp">[1]</a>. בלוקים גדולים יותר <a class="src" href="#s-blk">[2]</a> וכמה בלוקים לכל תשובה <a class="src" href="#s-win">[3]</a> הגיעו מאוחר יותר, ושני הצדדים צריכים להכיר אותם. השרת של <bdi dir="ltr">MyXterm</bdi> מכיר.</p>
+
+      <h2 id="steps">להגיש את הקובץ מ־<bdi dir="ltr">MyXterm</bdi>, צעד אחר צעד</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא לקוח <bdi dir="ltr">SSH</bdi> ומנהל חיבורים חינמי ובקוד פתוח <bdi dir="ltr">(Apache-2.0)</bdi>. שרת הקבצים הוא חלק מגרסה 1.0.0 <a class="src" href="#s-mx">[4]</a>.</p>
+      <ol data-i18n="fact">
+      <li>שימו את הקובץ בתיקייה שאין בה שום דבר אחר. כל מי שמגיע לשרת יכול לקרוא את התיקייה.</li>
+      <li>פתחו את <strong><bdi dir="ltr">Network tools</bdi></strong>, <strong><bdi dir="ltr">File server</bdi></strong> ובחרו את התיקייה. דיסקים שלמים ותיקיית הבית שלכם נדחים.</li>
+      <li>בחרו את הכתובת שהמכשיר יכול להגיע אליה. האפשרות הראשונה, <strong><bdi dir="ltr">This computer only</bdi></strong>, לא משרתת אף מכשיר אחר.</li>
+      <li>בחרו <bdi dir="ltr">TFTP</bdi>, <bdi dir="ltr">HTTP</bdi> או את שניהם ולחצו על <strong><bdi dir="ltr">Start</bdi></strong>. בשורת המצב כתוב <bdi dir="ltr">SERVING</bdi> כל עוד הוא פועל.</li>
+      <li>הקלידו את פקודת ההעתקה במכשיר. הדף מראה באיזו כתובת להשתמש.</li>
+      <li>לחצו על <strong><bdi dir="ltr">Stop</bdi></strong> כשההעתקה הסתיימה. אם תשכחו, הוא נעצר מעצמו אחרי שעה.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-setup-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-setup-dark.webp"><img src="/assets/shots1120/v1-file-server-setup-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="הטופס של שרת הקבצים לפני Start: תיקייה, כתובת, פרוטוקולים, העלאות והזמן שאחריו הוא נעצר."></picture></a><figcaption>לפני ההתחלה: תיקייה, כתובת וזמן. נתוני הדגמה. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <p>במתג <bdi dir="ltr">Cisco IOS</bdi> הפקודה היא אחת משתי אלה; ליצרנים אחרים יש פקודות משלהם:</p>
+      <pre data-i18n="skip"><code>copy tftp://192.0.2.17/c2960.bin flash:
+copy http://192.0.2.17:8080/c2960.bin flash:</code></pre>
+      <p data-i18n="fact">מתחת לכפתורים מציג <bdi dir="ltr">MyXterm</bdi> כל העברה עם כתובת המכשיר, ההתקדמות, והסיבה לכל בקשה שנדחתה. ה־<bdi dir="ltr">session</bdi> שלכם ב־<bdi dir="ltr">SSH</bdi> או בפורט טורי לאותו מתג נשאר פתוח בלשונית שליד.</p>
+
+      <h2 id="check">בדקו את הקובץ לפני שמפעילים מחדש את המכשיר</h2>
+      <p>קובץ פגום יכול להשאיר מתג בלי מערכת. השוו את סכום הביקורת של ההעתק לזה שהיצרן מפרסם:</p>
+      <pre data-i18n="skip"><code># on the switch (Cisco IOS)
+verify /md5 flash:c2960.bin
+
+# on your computer
+md5 c2960.bin                            # macOS
+md5sum c2960.bin                         # Linux
+Get-FileHash c2960.bin -Algorithm MD5    # Windows PowerShell</code></pre>
+
+      <h2 id="save">שמירת תצורה במחשב שלכם</h2>
+      <p data-i18n="fact">אותו דף יכול לקבל קבצים ממכשירים, רק דרך <bdi dir="ltr">TFTP</bdi>. הפעילו את <strong><bdi dir="ltr">Devices may also send files here (TFTP)</bdi></strong>, לחצו על <bdi dir="ltr">Start</bdi>, והקלידו במתג:</p>
+      <pre data-i18n="skip"><code>copy running-config tftp://192.0.2.17/sw-31.cfg</code></pre>
+      <p data-i18n="fact">קובץ שכבר קיים מוחלף רק אם תאפשרו גם את זה, והעלאה שנקטעה לא משאירה אחריה דבר. בתצורה יש סיסמאות או <bdi dir="ltr">hashes</bdi> שלהן והיא עוברת בטקסט גלוי, לכן עשו זאת ברשת ניהול או השתמשו ב־<bdi dir="ltr">SCP</bdi>.</p>
+
+      <h2 id="trouble">כשהמכשיר לא מוצא שרת</h2>
+      <ul data-i18n="fact">
+      <li><strong>כתובת שגויה.</strong> קודם שלחו מהמכשיר <bdi dir="ltr">ping</bdi> לכתובת של המחשב שלכם. למחשב עם <bdi dir="ltr">Wi-Fi</bdi> וכבל יש שתי כתובות.</li>
+      <li><strong>חומת אש או <bdi dir="ltr">NAT</bdi> בדרך.</strong> <bdi dir="ltr">TFTP</bdi> עונה מפורט חדש, והרבה חומות אש חוסמות את זה. <bdi dir="ltr">HTTP</bdi> עובר.</li>
+      <li><strong><bdi dir="ltr">Windows</bdi></strong> שואל פעם אחת אם <bdi dir="ltr">MyXterm</bdi> רשאי לקבל חיבורים מהרשת. בלי כן, שום דבר לא מגיע.</li>
+      <li><strong><bdi dir="ltr">macOS</bdi></strong> צריך אישור ב־<bdi dir="ltr">System Settings</bdi>, <bdi dir="ltr">Privacy</bdi> &amp; <bdi dir="ltr">Security</bdi>, <bdi dir="ltr">Local Network</bdi>.</li>
+      <li><strong><bdi dir="ltr">Linux</bdi></strong> שומר את פורט 69 למנהלים. השתמשו בפורט 6969 אם אפשר לציין פורט במכשיר. אם לא, בקשו ממנהל להפנות את פורט 69 עד ההפעלה מחדש הבאה:</li>
+      </ul>
+      <pre data-i18n="skip"><code>sudo iptables -t nat -A PREROUTING -p udp -d 192.0.2.17 --dport 69 -j DNAT --to 192.0.2.17:6969</code></pre>
+      <p>אותה שורה עם <code>-D</code> במקום <code>-A</code> מבטלת את זה.</p>
+
+      <h2 id="limits">מגבלות</h2>
+      <ul data-i18n="fact">
+      <li>הוא נועד להעברה אחת, לא לשנה שלמה. לטלפונים שטוענים את המערכת שלהם משרת בכל הפעלה, הקימו שירות על מכונת <bdi dir="ltr">Linux</bdi>.</li>
+      <li>הוא עונה לכתובות פרטיות ולרשת של הכתובת שנבחרה, או לרשימה שתכתבו. בקשות מהאינטרנט לא מקבלות תשובה.</li>
+      <li>הוא נבדק עם <bdi dir="ltr">tftp-hpa</bdi>, <bdi dir="ltr">BusyBox</bdi>, <bdi dir="ltr">curl</bdi>, <bdi dir="ltr">wget</bdi> ופקודת <bdi dir="ltr">tftp</bdi> של <bdi dir="ltr">macOS</bdi>, לא עם מתג אמיתי. קבלת קבצים נבדקה רק בבדיקות אוטומטיות. אם שלכם מתנהג אחרת, אנא <a href="https://github.com/adramelech/MyXterm/issues">פתחו <bdi dir="ltr">issue</bdi></a>.</li>
+      </ul>
+      <p>קשורים: <a href="/he/docs/guides/network-engineer-ssh-serial-telnet"><bdi dir="ltr">SSH</bdi>, פורט טורי ו־<bdi dir="ltr">Telnet</bdi> למהנדסי רשת</a>, <a href="/he/articles/cisco-console-mac-usb-serial">קונסולת <bdi dir="ltr">Cisco</bdi> מ־<bdi dir="ltr">Mac</bdi></a> ו<a href="/he/articles/ssh-no-matching-host-key-type-ssh-rsa">מתגים ישנים שמציעים רק <bdi dir="ltr">ssh-rsa</bdi></a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/docs/features">יכולות וסטטוס</a></p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-1">
+        <h3 id="faq-tsrf-1">האם <bdi dir="ltr">TFTP</bdi> בטוח?</h3>
+        <p>רק ברשת שבשליטתכם. ל־<bdi dir="ltr">TFTP</bdi> אין כניסה ואין הצפנה, ולכן כל מי שמגיע לשרת יכול לקרוא את הקבצים שלו. הפעילו אותו להעברה אחת, ברשת ניהול, ועצרו אותו אחר כך.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-2">
+        <h3 id="faq-tsrf-2">האם <bdi dir="ltr">TFTP</bdi> יכול להעתיק קבצים גדולים מ־<bdi dir="ltr">32 MB</bdi>?</h3>
+        <p>כן, אם שני הצדדים משתמשים בבלוקים גדולים יותר או מאפשרים למספר הבלוק להתחיל מחדש. הפרוטוקול המקורי סופר בלוקים של 512 בתים ב־16 ביט, וזה נגמר ב־<bdi dir="ltr">32 MB</bdi>. השרת של <bdi dir="ltr">MyXterm</bdi> תומך בבלוקים גדולים יותר.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-3">
+        <h3 id="faq-tsrf-3">האם שרת <bdi dir="ltr">TFTP</bdi> צריך הרשאות מנהל?</h3>
+        <p>ב־<bdi dir="ltr">Linux</bdi> כן, עבור פורט 69, כי המערכת שומרת פורטים נמוכים למנהלים. ב־<bdi dir="ltr">macOS</bdi> וב־<bdi dir="ltr">Windows</bdi> מפעיל אותו <bdi dir="ltr">MyXterm</bdi> כמשתמש רגיל; <bdi dir="ltr">Windows</bdi> שואל פעם אחת על חומת האש.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-4">
+        <h3 id="faq-tsrf-4">אפשר לטעון קושחה בלי שרת <bdi dir="ltr">TFTP</bdi>?</h3>
+        <p>לעיתים קרובות כן. הרבה מכשירים מקבלים גם <bdi dir="ltr">HTTP</bdi> או <bdi dir="ltr">SCP. HTTP</bdi> צריך פורט אחד, ו־<bdi dir="ltr">SCP</bdi> משתמש בחיבור ה־<bdi dir="ltr">SSH</bdi> שכבר יש לכם.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">הכול נקרא ב־26 בדצמבר 2026. ה־<bdi dir="ltr">hosts</bdi> והכתובות בדוגמאות הם כתובות תיעוד ו־<code>example.com</code>. העובדות על <bdi dir="ltr">MyXterm</bdi> לקוחות מה־<bdi dir="ltr">changelog</bdi>, מהמדריך למשתמש ומ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> של גרסה 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tftp"><bdi dir="ltr">RFC 1350</bdi>, <bdi dir="ltr">The TFTP Protocol</bdi>: <a href="https://www.rfc-editor.org/rfc/rfc1350"><bdi dir="ltr">rfc-editor.org/rfc/rfc1350</bdi></a></li>
+        <li id="s-blk"><bdi dir="ltr">RFC 2348</bdi>, <bdi dir="ltr">TFTP Blocksize Option</bdi>: <a href="https://www.rfc-editor.org/rfc/rfc2348"><bdi dir="ltr">rfc-editor.org/rfc/rfc2348</bdi></a></li>
+        <li id="s-win"><bdi dir="ltr">RFC 7440</bdi>, <bdi dir="ltr">TFTP Windowsize Option</bdi>: <a href="https://www.rfc-editor.org/rfc/rfc7440"><bdi dir="ltr">rfc-editor.org/rfc/rfc7440</bdi></a></li>
+        <li id="s-mx">מדריך המשתמש של <bdi dir="ltr">MyXterm</bdi>, שרת קבצים: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/FILE_SERVER.md"><bdi dir="ltr">docs/user/FILE_SERVER.md</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/tftp-server-router-switch-firmware" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/tftp-server-router-switch-firmware" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/tftp-server-router-switch-firmware" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tftp-server-router-switch-firmware" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tftp-server-router-switch-firmware" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tftp-server-router-switch-firmware" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/tftp-server-router-switch-firmware" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/tftp-server-router-switch-firmware" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/tftp-server-router-switch-firmware" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/tftp-server-router-switch-firmware" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין לא נבדק על ידי דובר עברית שפת אם. אפשר לעזור לשפר אותו ב־GitHub: <a href="/he/docs/contributing#translations">איך לעזור בתרגום</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

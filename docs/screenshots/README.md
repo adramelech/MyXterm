@@ -16,7 +16,7 @@ which writes this folder too).
 | `palette-dark.png` | palette with a query; a PROD host highlighted ("Connect to PROD") |
 | `editor-dark.png` | session editor, SSH, environment PROD |
 | `settings-dark.png` | Settings (Appearance, Terminal) |
-| `hostkey-dark.png` | the new host key card on a first connection (Trust and save, Trust once, Cancel) |
+| `hostkey-dark.png` | the new host key card on a first connection, on Windows (Trust and save, Trust once, Cancel) |
 | `prod-strip-dark.png` | an SSH session marked PROD: red identity strip, tab and status bar |
 | `files-dark.png` | an SSH terminal with the Files panel (SFTP) beside it |
 | `commander-dark.png` | Commander: this computer and the server side by side, a verified copy |

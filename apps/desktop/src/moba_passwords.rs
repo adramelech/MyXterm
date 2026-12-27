@@ -125,6 +125,12 @@ impl Offer {
     }
 }
 
+/// The Remote Desktop gateway on the way, as in [`crate::place::of`].
+fn gateway(e: &Entry) -> Option<(String, bool)> {
+    let g = e.desktop.gateway.as_ref()?;
+    Some((g.address().to_ascii_lowercase(), g.same_user))
+}
+
 /// One saved session that names a credential.
 #[derive(Debug, Clone)]
 pub(crate) struct Target {
@@ -143,6 +149,11 @@ impl Target {
             && now.kind == self.file.kind
             && now.host.eq_ignore_ascii_case(&self.file.host)
             && now.port == self.file.port
+            // The same address by another way is another machine (GHSA-46cm-f6wh-mw2h).
+            && now.jump == self.file.jump
+            && now.desktop.tunnel_via == self.file.desktop.tunnel_via
+            && gateway(now) == gateway(&self.file)
+            && crate::place::Via::of(&now.ssh) == crate::place::Via::of(&self.file.ssh)
             && (now.user == self.file.user || user.is_none() || now.user.as_deref() == user)
     }
 }
@@ -1380,7 +1391,15 @@ mod tests {
         };
         let all = links(offer.targets(&s));
         let original = s.get(&sw1).expect("sw1").clone();
-        let changes: [fn(&mut Entry); 7] = [
+        let changes: [fn(&mut Entry); 10] = [
+            |e| {
+                e.desktop.gateway = Some(myxterm_sessions::RdpGateway {
+                    host: "gw.lab".into(),
+                    ..Default::default()
+                })
+            },
+            |e| e.jump = Some("ops@gw.lab".into()),
+            |e| e.ssh.proxy_command = vec!["nc".into()],
             |e| e.host = "192.0.2.99".into(),
             |e| e.port = Some(2222),
             |e| e.user = Some("someone".into()),

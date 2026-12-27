@@ -17,7 +17,7 @@ sentence, vouvoiement throughout, facts exactly as in the English source.
 - Everything in `<code>`, `<kbd>`, `<pre>`: commands, paths, file names, keys, package names, feature IDs (APP-102).
   Keys stay as printed on the site (Ctrl, Shift, Alt, Insert), not Maj/Inser, because the app shows them so.
 - Licence names: Apache-2.0, Apache License 2.0, MIT. Edition names as the vendor writes them: Home, Professional,
-  Starter, Pro, Team, Business, Enterprise, Lite, Single User, Solo.
+  Starter, Pro, Team, Business, Enterprise, Single User, Solo.
 - **The app's own UI labels**, because the app interface is in English: Hosts page, Sessions sidebar, Files dock,
   Commander, "Connect to PROD", menu commands (File → Import MobaXterm Sessions), "Run on N hosts". Name the place
   in French around them: « la page Hosts », « le dock Files », « la barre latérale Sessions ».
@@ -106,5 +106,5 @@ The `banned` list in website/i18n/fr.toml enforces the first two groups; `keep` 
 - A no-break space before : ; ! ? and », and after «. The catalog stores them as the U+00A0 character.
 - Apostrophe ’ (U+2019) in running text.
 - Numbers: 10 000 (no-break space), 9,9 Mo, 360 s; dates 28/11/2026 (long form 28 novembre 2026); prices with the
-  unit after the number: 10 $, 49 €.
+  unit after the number: 10 $, 65 €.
 - Vouvoiement throughout (vous, votre, vos); imperatives in the vous form (« Téléchargez », « Vérifiez »).

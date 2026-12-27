@@ -57,6 +57,6 @@ Never handed out: anything outside the folder, links (symbolic links and junctio
 - **Windows** asks at the first start whether MyXterm may be reached through its firewall. Without a yes no device gets in,
   although the page says that it serves.
 
-Tried by hand: on macOS with whole downloads by TFTP (port 69) and HTTP over the network; on Windows on the computer itself, not yet
+Tried by hand: on macOS (TFTP on port 69) and Linux (on port 6969) with whole downloads by TFTP and HTTP over the network; on Windows on the computer itself, not yet
 from another one. Receiving files is covered by automatic tests; by hand only that it is refused while it is off. The servers
 were also tried with tftp-hpa, BusyBox, curl, wget and the tftp command of macOS. Not yet tried with a real switch.

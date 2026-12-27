@@ -33,10 +33,6 @@ Every night CI installs, starts, upgrades and removes the packages in fresh cont
 These screenshots are from a Linux desktop on 6 December, with SSH to the same computer:
 
 ![A tab split into two terminal panes](/assets/os/linux-terminal-split-dark.png)
-![New host key card with the SHA256 fingerprint](/assets/os/linux-hostkey-dark.png)
-![An SSH terminal with the Files panel (SFTP) beside it](/assets/os/linux-files-dark.png)
-![Commander: this computer and the server side by side, with a verified copy](/assets/os/linux-commander-dark.png)
-![An SSH session marked PROD on the identity strip, the tab and the status bar](/assets/os/linux-prod-strip-dark.png)
 
 ## Known limitations
 

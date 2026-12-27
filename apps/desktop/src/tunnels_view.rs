@@ -60,6 +60,8 @@ pub enum TunnelsEvent {
     /// "Remember this password" stored `credential` for saved session `session`: assign it (one sessions write).
     AssignCredential {
         session: String,
+        /// Where that session led when the password was asked for ([`crate::place::of`]).
+        made_for: String,
         credential: String,
         label: String,
     },
@@ -645,10 +647,12 @@ impl TunnelsView {
             }
             AuthEvent::Remembered {
                 session,
+                made_for,
                 credential,
                 label,
             } => cx.emit(TunnelsEvent::AssignCredential {
                 session: session.clone(),
+                made_for: made_for.clone(),
                 credential: credential.clone(),
                 label: label.clone(),
             }),
@@ -1734,6 +1738,7 @@ mod ui_tests {
         tx.try_send(Request::Remembered {
             hop: hop(),
             session: "s-1".into(),
+            made_for: "there".into(),
             credential: "cred-1".into(),
             label: "ops@a".into(),
         })

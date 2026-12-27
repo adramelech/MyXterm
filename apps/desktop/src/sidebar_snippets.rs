@@ -67,12 +67,7 @@ impl Workspace {
                 Ok(Store::empty(std::env::temp_dir().join(name)))
             } else {
                 match myxterm_sessions::data_dir() {
-                    Some(d) => Store::load(d.join("snippets.toml")).map_err(|e| {
-                        tr!(
-                            "Snippets can't be read ({e}); the file was left untouched.",
-                            e = e
-                        )
-                    }),
+                    Some(d) => read(&d),
                     None => Err(tr!("No home directory: snippets are unavailable.").to_owned()),
                 }
             };
@@ -94,6 +89,30 @@ impl Workspace {
             self.suggestions.mode().in_pane(locked, false),
         );
         self.suggest_snippets(cx);
+        self.read_for_open_panel(cx);
+    }
+
+    /// The panel was left open at the last end: nobody presses its button, so its file is read here, off the UI thread.
+    fn read_for_open_panel(&mut self, cx: &mut Context<Self>) {
+        if !(self.history.on && self.history.side == Side::Snippets) || self.snip.store.is_some() {
+            return;
+        }
+        let Some(dir) = myxterm_sessions::data_dir().filter(|_| !self.demo) else {
+            // The demo's own list, or what is wrong: no file is read.
+            let _ = self.snippets();
+            return;
+        };
+        cx.spawn(async move |ws, cx| {
+            let read = cx.background_spawn(async move { read(&dir) }).await;
+            let _ = ws.update(cx, |ws, cx| {
+                // Not over what was read, and perhaps changed, meanwhile.
+                if ws.snip.store.is_none() {
+                    ws.snip.store = Some(read);
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
     }
 
     /// Gives the panes the snippets a suggestion may offer; none while suggestions are off. A file not read yet is
@@ -406,6 +425,7 @@ impl Workspace {
             .track_scroll(&self.snip.scroll)
             .flex_1()
             .min_h_0()).into_any_element(),
+            None => says(String::new()),
             _ if self.snip.all().is_empty() => says(
                 tr!("No snippets yet. Save a command you use often; a double-click then puts it into the terminal in front, without running it.")
                     .into(),
@@ -546,6 +566,15 @@ impl Workspace {
             })
             .collect()
     }
+}
+
+fn read(dir: &std::path::Path) -> Result<Store, String> {
+    Store::load(dir.join("snippets.toml")).map_err(|e| {
+        tr!(
+            "Snippets can't be read ({e}); the file was left untouched.",
+            e = e
+        )
+    })
 }
 
 fn not_saved(e: &myxterm_snippets::Error) -> String {

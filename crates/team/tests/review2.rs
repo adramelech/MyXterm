@@ -848,7 +848,8 @@ fn a_refused_word_is_not_signed_again_either() {
         notes: Some("rack 4".into()),
         ..at("10.0.0.1")
     };
-    let bad: [(&str, fn(&mut Shared)); 3] = [
+    type Change = fn(&mut Shared);
+    let bad: [(&str, Change); 3] = [
         ("environment", |b| {
             (b.production, b.environment) = (false, Some("lab".into()));
         }),

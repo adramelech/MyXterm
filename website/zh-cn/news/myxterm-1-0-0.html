@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>MyXterm 1.0 稳定版：新内容 · MyXterm 新闻</title>
+  <meta name="description" content="MyXterm 1.0 是稳定版：免费开源，适用于 macOS、Windows 和 Linux。介绍新内容、更新方法、未测试的部分和常见问题。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 新闻" href="/zh-cn/news.xml">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/news/myxterm-1-0-0">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="MyXterm 1.0 稳定版：新内容">
+  <meta property="og:description" content="MyXterm 1.0 是稳定版：免费开源，适用于 macOS、Windows 和 Linux。介绍新内容、更新方法、未测试的部分和常见问题。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/news/myxterm-1-0-0">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
+  <meta property="article:published_time" content="2026-12-27">
+  <meta property="article:author" content="https://github.com/adramelech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MyXterm 1.0 稳定版：新内容">
+  <meta name="twitter:description" content="MyXterm 1.0 是稳定版：免费开源，适用于 macOS、Windows 和 Linux。介绍新内容、更新方法、未测试的部分和常见问题。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script src="/assets/lightbox.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "MyXterm 1.0 稳定版：新内容", "description": "MyXterm 1.0 是稳定版：免费开源，适用于 macOS、Windows 和 Linux。介绍新内容、更新方法、未测试的部分和常见问题。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "url": "https://myxterm.org/zh-cn/news/myxterm-1-0-0", "mainEntityOfPage": "https://myxterm.org/zh-cn/news/myxterm-1-0-0", "inLanguage": "zh-CN", "image": "https://myxterm.org/assets/og-card-1-0.png", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "新闻", "item": "https://myxterm.org/zh-cn/news"}, {"@type": "ListItem", "position": 2, "name": "MyXterm 1.0 稳定版：新内容", "item": "https://myxterm.org/zh-cn/news/myxterm-1-0-0"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "zh-CN", "mainEntity": [{"@type": "Question", "name": "MyXterm 1.0 稳定吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。它是稳定版，可完成日常工作。每项改动都会在 macOS、Windows 和 Linux 上测试，约有 4,900 个自动化测试（Windows 上为 4,600 个），主要功能也手动试过。尚未做过外部安全审计。"}}, {"@type": "Question", "name": "公司使用 MyXterm 免费吗？", "acceptedAnswer": {"@type": "Answer", "text": "免费，电脑数量不限。只有一个版本，采用 Apache-2.0 许可证，包含全部功能。无需许可证密钥，无需账户。"}}, {"@type": "Question", "name": "在 Mac 上，MyXterm 能替代 MobaXterm 吗？", "acceptedAnswer": {"@type": "Answer", "text": "对 SSH、SFTP、隧道、RDP、VNC 和串口控制台来说，可以。它直接在 macOS 上运行，并可导入你的 MobaXterm 会话。它没有录制宏，也没有插件。适用于 Mac 的其他程序也有对比。"}}, {"@type": "Question", "name": "如何导入我的会话？", "acceptedAnswer": {"@type": "Answer", "text": "在首页点击导入会话，选择你原来使用的程序。MyXterm 会读取它的导出文件或设置，并保留文件夹。密码不会复制，MobaXterm 的密码除外，且仅在你要求时复制。"}}, {"@type": "Question", "name": "MyXterm 可以放心安装吗？", "acceptedAnswer": {"@type": "Answer", "text": "macOS 文件已签名并经 Apple 公证。GitHub 上的 Windows 和 Linux 文件尚未做代码签名，因此 Windows 可能发出警告；Microsoft Store 版本由 Microsoft 签名。每个文件都有 SHA-256 校验值：如何校验。"}}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news" aria-current="page">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/news/myxterm-1-0-0" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/news/myxterm-1-0-0" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/news/myxterm-1-0-0" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news/myxterm-1-0-0" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news/myxterm-1-0-0" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/news/myxterm-1-0-0" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/news/myxterm-1-0-0" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/news/myxterm-1-0-0" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/news/myxterm-1-0-0" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/news">新闻</a> / MyXterm 1.0 稳定版：新内容</p>
+      <article class="doc post">
+<h1>MyXterm 1.0 稳定版：新内容</h1>
+<p class="doc-meta">发布于 <time datetime="2026-12-27">2026年12月27日</time> · <a href="/zh-cn/news.xml">Atom 订阅源</a></p>
+<p>MyXterm 1.0.0 是面向 macOS、Windows 和 Linux 的免费开源 SSH 客户端和连接管理器的稳定版，于 2026 年 12 月 27 日发布。它把 SSH、SFTP、FTP、S3、RDP、VNC、Telnet 和串口会话以标签页形式打开在同一个窗口中，无论在家还是在工作中使用都不收费，并可从 MobaXterm、PuTTY、SecureCRT 以及另外九款程序导入你的会话。</p>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="MyXterm：左侧是会话树，中间是 SSH 终端，右侧是文件面板（SFTP）。"></picture></a></figure>
+<h2 id="概览">概览</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">项目</th><th scope="col">MyXterm 1.0.0</th></tr></thead>
+<tbody>
+<tr><td>状态</td><td>稳定版，可完成日常工作</td></tr>
+<tr><td>发布日期</td><td>2026 年 12 月 27 日</td></tr>
+<tr><td>价格</td><td>免费，只有一个版本，无需许可证密钥，无需账户</td></tr>
+<tr><td>许可证</td><td><a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a></td></tr>
+<tr><td>系统</td><td>macOS（Apple 芯片和 Intel）、Windows 10 和 11（x64）、Linux（x64 和 64 位 ARM）</td></tr>
+<tr><td>终端</td><td>SSH、Telnet、mosh、串口、本地 Shell、WSL</td></tr>
+<tr><td>文件</td><td>SFTP、SCP、FTP、FTPS、S3</td></tr>
+<tr><td>桌面</td><td>标签页中的 RDP 和 VNC</td></tr>
+<tr><td>可导入来源</td><td>MobaXterm、PuTTY、SecureCRT、KiTTY、SuperPuTTY、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm、Remote Desktop Connection Manager、.rdp 文件、CSV 表格、<code>~/.ssh/config</code></td></tr>
+<tr><td>下载</td><td><a href="/zh-cn/download">全部文件</a>、<a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>、Homebrew、Scoop、Chocolatey</td></tr>
+<tr><td>源代码</td><td><a href="https://github.com/adramelech/MyXterm">GitHub 上的 adramelech/MyXterm</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="按任务看新内容">按任务看新内容</h2>
+<p>这是迄今功能最完整的 MyXterm。下面是要点；<a href="/zh-cn/features">功能页面</a>介绍整个程序，<a href="/zh-cn/docs/changelog#v1.0.0">发行说明</a>列出每一项改动。</p>
+<h3 id="访问-windows-桌面">访问 Windows 桌面</h3>
+<ul>
+<li><strong>远程桌面网关</strong>：打开公司网络内部的 Windows 桌面，无需 VPN（<a href="/zh-cn/articles/rd-gateway-client-mac-windows-linux">操作方法</a>）。</li>
+<li><strong>多显示器</strong>：一个远程桌面铺在 Mac 或 Windows 电脑的每台显示器上，每台有自己的缩放比例（<a href="/zh-cn/articles/rdp-multiple-monitors-mac-windows">操作方法</a>）。</li>
+<li>声音和共享文件夹，两者在你允许之前都是关闭的。Windows 键发给远程桌面（<a href="https://github.com/adramelech/MyXterm/issues/462">#462</a>），无密码账户可以使用（<a href="https://github.com/adramelech/MyXterm/issues/471">#471</a>）。</li>
+</ul>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="两台显示器上的同一个 Windows Server 2022 桌面：左边是记事本，右边是文件资源管理器，每台顶部都有 MyXterm 身份栏标明网关和计算机。"></picture></a></figure>
+<h3 id="监视你的服务器">监视你的服务器</h3>
+<ul>
+<li><strong>主机监视器</strong>：当你在终端中操作时，窗口底部显示 Linux 服务器的 CPU、内存、磁盘和网络。点击即可打开面板，查看负载、所有磁盘和占用最高的进程。<a href="/zh-cn/articles/monitor-linux-server-over-ssh">服务器上无需安装任何东西</a>。</li>
+<li><strong>容器</strong>：docker 和 podman 容器的 Shell 与日志，各自在标签页中打开。</li>
+<li><strong>网络扫描</strong>：查看你自己的网络中哪些主机和端口有响应。点击端口即可打开会话（<a href="/zh-cn/articles/find-devices-open-ports-network">操作方法</a>）。</li>
+<li><strong>Kubernetes</strong>：经由主机通过 SSH 打开 Pod 的 Shell 和日志，你的电脑上无需 kubectl（<a href="/zh-cn/articles/kubernetes-pod-shell-without-kubectl">操作方法</a>）。</li>
+<li><strong>tmux 窗口变成标签页</strong>：会话的每个窗口各占一个标签页，其中的窗格以分屏显示（<a href="/zh-cn/articles/tmux-windows-as-tabs">操作方法</a>、<a href="/zh-cn/news/tmux-windows-as-tabs">新闻</a>）。</li>
+<li><strong>抓包</strong>：在这台计算机上，或通过 SSH 在主机上抓包，并保存为 Wireshark 可用的文件。</li>
+<li><strong>Proxmox</strong>：服务器上的虚拟机和容器。可以启动、关机，或打开到它的会话（<a href="/zh-cn/articles/proxmox-client-mac-windows-linux">操作方法</a>）。</li>
+<li><strong>Proxmox 控制台</strong>：在标签页里显示虚拟机的屏幕，没有网络也可以。</li>
+</ul>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-monitor-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-monitor-dark.webp"><img src="/assets/shots1120/v1-monitor-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="终端旁的 MyXterm 监视器：一台 Linux 主机的处理器、负载、内存、网络和磁盘。"></picture></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-proxmox-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-proxmox-dark.webp"><img src="/assets/shots1120/v1-proxmox-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 中的 Proxmox：虚拟机和容器及其状态、节点和地址，以及打开、启动和停止它们的按钮。"></picture></a></figure>
+<h3 id="传输文件">传输文件</h3>
+<ul>
+<li>在双面板 Commander 中使用 <strong>FTP、FTPS 和 S3 存储</strong>（<a href="/zh-cn/articles/ftp-s3-client-with-ssh">操作方法</a>，<a href="https://github.com/adramelech/MyXterm/issues/474">#474</a>）。</li>
+<li>传输可暂停、继续和重试。中断的 SFTP 下载会从中断处继续，包含大量小文件的文件夹复制速度大幅提升。</li>
+<li>文本和图片预览、两个文件夹的比较，以及在 SSH 主机上以 root 身份操作文件。</li>
+<li><strong>文件服务器</strong>：通过 TFTP 或 HTTP，从你的文件夹向交换机和路由器提供固件（<a href="/zh-cn/articles/tftp-server-router-switch-firmware">操作方法</a>）。</li>
+</ul>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-ftp-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-ftp-dark.webp"><img src="/assets/shots1120/v1-ftp-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 标签页中的 FTPS 服务器：左侧是本机文件，右侧是服务器。"></picture></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-dark.webp"><img src="/assets/shots1120/v1-file-server-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 的文件服务器：通过 TFTP 和 HTTP 提供一个固件文件夹，并列出各次传输。"></picture></a></figure>
+<h3 id="登录和运行命令">登录和运行命令</h3>
+<ul>
+<li><strong>SSH 证书</strong>，以及保存在系统钥匙串中、等你按下按钮才发送的<strong>一次性验证码</strong>。</li>
+<li><strong>命令片段</strong>：保存常用命令，字段每次使用时询问（<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>）。</li>
+<li><strong>Windows 版 X 服务器</strong>，实验性功能，在你为某个会话开启之前处于关闭状态。</li>
+<li><strong>Microsoft Store 版也能打开管理员 Shell</strong>：命令提示符和 PowerShell 会在 Windows 询问之后在单独的窗口中打开。</li>
+</ul>
+<h3 id="带上你的会话">带上你的会话</h3>
+<ul>
+<li><strong>新增九款可导入的程序</strong>：Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm、KiTTY、SuperPuTTY 和 Remote Desktop Connection Manager。CSV 表格也可以。如果你要求导入，MobaXterm 中的密码也会一并导入。</li>
+<li>备份、最近删除的会话，以及通过你自己的文件夹同步（默认关闭）。</li>
+<li><strong>Tailscale 设备</strong>列表：通过 SSH 连接，或把设备保存为会话（<a href="/zh-cn/articles/tailscale-devices-ssh-client">操作方法</a>）。</li>
+<li><strong>团队文件夹</strong>：通过团队已有的文件夹共享会话。密码和密钥绝不共享。</li>
+</ul>
+<h3 id="按你的习惯设置">按你的习惯设置</h3>
+<ul>
+<li>为所有终端或单个会话设置背景图片，绝不会出现在生产主机后面。</li>
+<li>自定义键盘快捷键（<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>）和自定义高亮词。</li>
+<li>把标签页拖出为独立窗口（<a href="https://github.com/adramelech/MyXterm/issues/342">#342</a>），或拖到终端上拆分屏幕（<a href="https://github.com/adramelech/MyXterm/issues/213">#213</a>）。</li>
+</ul>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-anime-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-anime-dark.webp"><img src="/assets/shots1120/v1-background-anime-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="一个 SSH 终端，文字后面是淡淡的动漫风格插画：系统管理员站在夜晚的窗边，旁边有服务器机柜和一只睡着的猫。"></picture></a></figure>
+<h3 id="修复">修复</h3>
+<ul>
+<li>macOS 和 Linux：在 Shell 仍在启动时关闭标签页，可能导致整个程序卡死。</li>
+<li>Windows 便携版：程序内的更新会关闭程序，却什么都没有改变（<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>）。</li>
+</ul>
+<h2 id="与其他程序对比">与其他程序对比</h2>
+<ul>
+<li>在我们对比的 14 款程序中，MyXterm 是唯一一款免费、完全开源、可在三大系统上运行，并且无需插件即可打开 SSH、SFTP、FTP、S3 存储、RDP、VNC、Telnet 和串口连接的程序。依据 2026 年 11 月 28 日至 12 月 26 日间查阅的各程序自己的页面：<a href="/zh-cn/alternatives#proof">对照表和来源</a>。</li>
+<li>网关和多显示器：MyXterm 是我们找到的唯一一个免费开源、在 macOS 和 Windows 上都能在自己的窗口中自行实现这两项功能，并同时支持 SSH、SFTP 和 VNC 的程序。核对日期为 2026 年 12 月 26 日：<a href="/zh-cn/articles/rd-gateway-client-mac-windows-linux#compare">对照表和来源</a>。</li>
+</ul>
+<h2 id="如何从-0-1-x-更新">如何从 0.1.x 更新</h2>
+<ol>
+<li>从<a href="/zh-cn/download">下载页面</a>获取 1.0.0，或用 Homebrew、Scoop 或 Chocolatey 更新。Microsoft Store 可能要晚几天。</li>
+<li>Windows 便携版：程序内更新现在应该可以工作，但没有尝试过真实的更新。如果什么都没有发生，请自行下载 1.0.0。</li>
+<li>你的会话和设置会保留。1.0.0 保存过你的会话之后，0.1.5 可能无法读取它们。</li>
+</ol>
+<p>我们曾预告这个版本为 0.1.6。没有 0.1.6 这个版本。</p>
+<h2 id="未测试的内容">未测试的内容</h2>
+<ul>
+<li>主要功能在 macOS、Windows 11 和 Linux 上手动试过，大部分新功能在 Windows 11 上试过。在 Mac 上，其余很多新功能只有自动化测试。</li>
+<li>网关用一台真实的 Windows Server 2022 在 Mac 和 Windows 11 上试过，多显示器在 Windows 11 上用两台试过。在 macOS 上，多显示器只有自动化测试；在 Linux 上无法使用。</li>
+<li>声音和共享文件夹只与一台计算机试过，X 服务器只用小型程序试过。</li>
+<li>同步功能没有用真实的云盘程序试过，也没有在两台真实的计算机之间试过。串口没有用真实的适配器试过。</li>
+</ul>
+<p>其余内容见<a href="/zh-cn/docs/changelog#v1.0.0-limitations">已知限制</a>。</p>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="myxterm-1-0-稳定吗">MyXterm 1.0 稳定吗？</h3>
+<p>是的。它是稳定版，可完成日常工作。每项改动都会在 macOS、Windows 和 Linux 上测试，约有 4,900 个自动化测试（Windows 上为 4,600 个），主要功能也手动试过。尚未做过外部安全审计。</p>
+<h3 id="公司使用-myxterm-免费吗">公司使用 MyXterm 免费吗？</h3>
+<p>免费，电脑数量不限。只有一个版本，采用 Apache-2.0 许可证，包含全部功能。无需许可证密钥，无需账户。</p>
+<h3 id="在-mac-上-myxterm-能替代-mobaxterm-吗">在 Mac 上，MyXterm 能替代 MobaXterm 吗？</h3>
+<p>对 SSH、SFTP、隧道、RDP、VNC 和串口控制台来说，可以。它直接在 macOS 上运行，并可导入你的 MobaXterm 会话。它没有录制宏，也没有插件。<a href="/zh-cn/articles/mobaxterm-for-mac">适用于 Mac 的其他程序</a>也有对比。</p>
+<h3 id="如何导入我的会话">如何导入我的会话？</h3>
+<p>在首页点击<strong>导入会话</strong>，选择你原来使用的程序。MyXterm 会读取它的导出文件或设置，并保留文件夹。密码不会复制，MobaXterm 的密码除外，且仅在你要求时复制。</p>
+<h3 id="myxterm-可以放心安装吗">MyXterm 可以放心安装吗？</h3>
+<p>macOS 文件已签名并经 Apple 公证。GitHub 上的 Windows 和 Linux 文件尚未做代码签名，因此 Windows 可能发出警告；Microsoft Store 版本由 Microsoft 签名。每个文件都有 SHA-256 校验值：<a href="/zh-cn/articles/is-myxterm-safe-to-install">如何校验</a>。</p>
+<p>发现问题或缺少什么功能？欢迎在 <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> 中留言，或<a href="https://github.com/adramelech/MyXterm/issues">提交 issue</a>。我们通常在几小时到几天内修复。</p>
+<nav class="post-nav" aria-label="更多新闻"><a href="/zh-cn/news/tmux-windows-as-tabs" rel="prev">更早： MyXterm 1.0：tmux 窗口作为标签页</a> <a href="/zh-cn/news">全部新闻</a></nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/news/myxterm-1-0-0" hreflang="en" lang="en">English</a></li><li><a href="/ar/news/myxterm-1-0-0" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/news/myxterm-1-0-0" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/news/myxterm-1-0-0" hreflang="es" lang="es">Español</a></li><li><a href="/fr/news/myxterm-1-0-0" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/news/myxterm-1-0-0" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/news/myxterm-1-0-0" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/news/myxterm-1-0-0" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/news/myxterm-1-0-0" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/news/myxterm-1-0-0" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

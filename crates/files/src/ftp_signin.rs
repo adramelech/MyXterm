@@ -269,6 +269,7 @@ pub(crate) async fn release<V: FtpVault + ?Sized>(
             .release_to(
                 &id,
                 &Destination {
+                    user: None,
                     host: &host,
                     encrypted,
                     prod,

@@ -138,6 +138,34 @@ fn nothing_is_sent_to_a_server_whose_certificate_is_not_trusted() {
     assert!(head.contains("host: pve.example.test:8006\r\n"));
 }
 
+/// BUG-284: the list is seconds behind; a guest that was just started or stopped is asked itself. One that says nothing, or
+/// is another one by now, keeps the list's word.
+#[test]
+fn a_guest_that_was_touched_is_asked_itself() {
+    let f = fake(|what| match what {
+        w if w.contains("/165/status/current") => (
+            200,
+            r#"{"data":{"name":"web","status":"QQ"}}"#.replace("QQ", "paused"),
+        ),
+        w if w.contains("/status/current") => (500, String::new()),
+        _ => (200, LIST.into()),
+    });
+    let c = f.client(Some(f.pin));
+    let all = c.inventory().unwrap().guests;
+    let web = all.iter().find(|g| g.name == "web").expect("web");
+    let other = all.iter().find(|g| g.name != "web").expect("another");
+    assert_ne!(web.state, State::Paused);
+    let t = |g: &Guest, name: &str| (g.id.clone(), name.to_owned());
+    let state = |c: &Client, touched: &[(GuestId, String)], id: &GuestId| {
+        let all = c.inventory_after(touched).unwrap().guests;
+        all.iter().find(|g| g.id == *id).unwrap().state.clone()
+    };
+    let both = [t(other, &other.name), t(web, "web")];
+    assert_eq!(state(&c, &both, &web.id), State::Paused);
+    assert_eq!(state(&c, &both, &other.id), other.state);
+    assert_eq!(state(&c, &[t(web, "mail")], &web.id), web.state);
+}
+
 #[test]
 fn refusals_are_told_apart_and_a_redirect_is_not_followed() {
     let of = |status: u16, body: &'static str| {
@@ -417,4 +445,145 @@ fn lab_a_real_server() {
             println!("{number} stop: {:?}", c.act(&g.id, &g.name, Act::Stop));
         }
     }
+}
+
+/// VM 165 "web", which runs when `runs`; its console says `RFB` first.
+fn with_console(runs: bool, socket: u16) -> Fake {
+    fake(move |what| match what {
+        w if w.contains("/status/current") => {
+            let state = if runs { "running" } else { "stopped" };
+            (
+                200,
+                format!(r#"{{"data":{{"name":"web","status":"{state}"}}}}"#),
+            )
+        }
+        w if w.contains("/vncproxy?") => (
+            200,
+            r#"{"data":{"port":"5901","ticket":"PVEVNC:6A::b+/=","password":"p4ss","user":"ops"}}"#
+                .into(),
+        ),
+        w if w.contains("/vncwebsocket?") && matches!(socket, 101 | 102) => {
+            (socket, "RFB 003.008\n".into())
+        }
+        _ => (socket, r#"{"message":"no such ticket\n"}"#.into()),
+    })
+}
+
+#[test]
+fn a_console_carries_the_machines_bytes_both_ways() {
+    use std::io::{Read as _, Write as _};
+    let f = with_console(true, 101);
+    let c = f.client(Some(f.pin));
+    let g = guest("pve-1", Form::Machine, 165);
+    let mut k = c.console(&g, "web").unwrap();
+    assert_eq!(k.password.as_str(), "p4ss");
+    assert_eq!(
+        f.asked(),
+        [
+            "GET /api2/json/nodes/pve-1/qemu/165/status/current",
+            "POST /api2/json/nodes/pve-1/qemu/165/vncproxy?websocket=1&generate-password=1",
+            "GET /api2/json/nodes/pve-1/qemu/165/vncwebsocket?port=5901&vncticket=PVEVNC%3A6A%3A%3Ab%2B%2F%3D",
+        ]
+    );
+    let mut first = [0; 13];
+    k.from.read_exact(&mut first).unwrap();
+    assert_eq!(&first, b"RFB 003.008\n!", "and the answer to its ping");
+    let long = vec![7; 20_000];
+    k.to.write_all(&long).unwrap();
+    let mut back = vec![0; long.len()];
+    k.from.read_exact(&mut back).unwrap();
+    assert!(back == long);
+    k.to.write_all(b"quit").unwrap();
+    assert_eq!(k.from.read(&mut back).unwrap(), 0, "its end");
+
+    // Ended from here: the reader doesn't wait for ever, and nothing more goes out.
+    let mut k = c.console(&g, "web").unwrap();
+    k.from.read_exact(&mut first).unwrap();
+    k.stop.stop();
+    assert_eq!(k.from.read(&mut back).unwrap(), 0);
+    let sent = (0..100).try_for_each(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        k.to.write_all(b"x")
+    });
+    assert!(sent.is_err());
+}
+
+/// REG-264: a console opens only for the running guest that was picked, over the trusted certificate.
+#[test]
+fn a_console_is_only_that_of_the_picked_guest() {
+    let g = guest("pve-1", Form::Machine, 165);
+    let (up, down) = (with_console(true, 101), with_console(false, 101));
+    let err = |f: &Fake, pin, name: &str| f.client(pin).console(&g, name).err().unwrap();
+    assert_eq!(err(&up, Some(up.pin), "db"), Trouble::NotTheSame);
+    assert_eq!(err(&down, Some(down.pin), "web"), Trouble::NotRunning);
+    assert!(matches!(err(&up, None, "web"), Trouble::Untrusted(_)));
+    assert!(!up.asked().iter().any(|a| a.contains("vnc")));
+    // A container: nothing is even asked.
+    let (ct, f) = (
+        guest("pve-1", Form::Container, 165),
+        with_console(true, 101),
+    );
+    let no = f.client(Some(f.pin)).console(&ct, "web").err().unwrap();
+    assert!(matches!(no, Trouble::Refused(_)) && f.asked().is_empty());
+    // The server answers but doesn't turn the connection.
+    let no = with_console(true, 401);
+    assert!(!matches!(
+        err(&no, Some(no.pin), "web"),
+        Trouble::NotUnderstood
+    ));
+    let odd = with_console(true, 200);
+    assert_eq!(err(&odd, Some(odd.pin), "web"), Trouble::NotUnderstood);
+    // It turns it, but not for the key that was sent.
+    let odd = with_console(true, 102);
+    assert_eq!(err(&odd, Some(odd.pin), "web"), Trouble::NotUnderstood);
+}
+
+/// The console of a guest of a real server that is running: MYX_PVE_CONSOLE is its number (see the test above for the
+/// other variables). Only its first words are read; no key is sent to it. MYX_IDLE: seconds without a word from either
+/// side, after which the server must still answer.
+#[test]
+#[ignore = "needs a Proxmox server, its token and a running guest in the environment"]
+fn lab_a_real_console() {
+    use std::io::{Read as _, Write as _};
+    let var = |n: &str| std::env::var(n).unwrap_or_default();
+    let at = |pin| At {
+        kind: Kind::Proxmox,
+        host: var("MYX_PVE_HOST"),
+        port: PROXMOX_PORT,
+        trust: Trust::Platform,
+        pin,
+        connect_to: None,
+    };
+    let token = || Token::new(&var("MYX_PVE_TOKEN"), &var("MYX_PVE_SECRET")).expect("a token");
+    let pin = match Client::new(at(None), token()).inventory() {
+        Err(Trouble::Untrusted(info)) => CertPin(info.sha256),
+        other => panic!("its certificate should be its own: {other:?}"),
+    };
+    let c = Client::new(at(Some(pin)), token());
+    let all = c.inventory().expect("list").guests;
+    let number: u32 = var("MYX_PVE_CONSOLE").parse().expect("a number");
+    let g = all.iter().find(|g| g.id.number() == number).expect("there");
+    if g.state != State::Running {
+        println!("{number} is off: {:?}", c.console(&g.id, &g.name).err());
+        return;
+    }
+    let start = std::time::Instant::now();
+    let mut k = c.console(&g.id, &g.name).expect("a console");
+    let mut first = [0; 12];
+    k.from.read_exact(&mut first).expect("its first words");
+    println!(
+        "{number}: {:?} after {:?}, a password of {} characters",
+        String::from_utf8_lossy(&first),
+        start.elapsed(),
+        k.password.len()
+    );
+    if let Ok(idle) = var("MYX_IDLE").parse() {
+        std::thread::sleep(std::time::Duration::from_secs(idle));
+        k.to.write_all(b"RFB 003.008\n").expect("still open");
+        let mut kinds = [0; 2];
+        k.from.read_exact(&mut kinds).expect("an answer");
+        println!("{number}: after {idle} s it answers {kinds:?}");
+    }
+    k.stop.stop();
+    assert_eq!(k.from.read(&mut first).unwrap_or(0), 0);
 }

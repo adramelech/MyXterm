@@ -89,7 +89,7 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 [msg.00f972bbcec95bce]
 kind = "plain"
 src = "Signed by somebody who isn't in the team, key {code}."
-files = ["apps/desktop/src/teams_page.rs"]
+files = ["apps/desktop/src/teams_ask.rs", "apps/desktop/src/teams_page.rs"]
 
 [msg.01033134bf649995]
 kind = "plain"
@@ -2392,6 +2392,11 @@ ctx = "session tree menu"
 src = "Move to…"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.1485ca12bfa0dcf1]
+kind = "plain"
+src = "This session names the passphrase of a key, which is not a login. Pick another or use keys."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.148d346cccfeefcf]
 kind = "plain"
 src = "That folder name can't be passed to a shell."
@@ -4117,11 +4122,6 @@ kind = "plain"
 src = "Any table saved as CSV, one session a line. The first line names the columns; only host is needed."
 files = ["apps/desktop/src/import_view.rs"]
 
-[msg.21f4f512521f8994]
-kind = "plain"
-src = "The saved session now points to another host, so its saved sign-in isn't used for this tab."
-files = ["apps/desktop/src/workspace.rs"]
-
 [msg.220d6aabcf268c7e]
 kind = "plain"
 src = "PROD tabs don't paste with a right click. ⌘ with a right click still opens the menu. Settings > Terminal changes this at any time."
@@ -5270,6 +5270,11 @@ ctx = "host monitor"
 src = "Show in the status bar"
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.2b32e9a3aa94c11e]
+kind = "plain"
+src = "What you typed while tmux was connecting was not sent. Stop for a moment, then type it again."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.2b36498da341a17a]
 kind = "plain"
 ctx = "key size"
@@ -6371,6 +6376,11 @@ files = ["apps/desktop/src/teams_page.rs"]
 kind = "plain"
 src = "Close the session editor first."
 files = ["apps/desktop/src/teams_run.rs"]
+
+[msg.34b0162f55935308]
+kind = "plain"
+src = "This session was changed after this tab was opened: it now connects somewhere else, or another way. So its saved sign-in and port forwards aren't used in this tab. Open it from Hosts to use them."
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.34c19b4255b3a58b]
 kind = "safety"
@@ -8065,6 +8075,11 @@ files = ["apps/desktop/src/tab_menu.rs"]
 kind = "plain"
 src = "Duplicate selected session"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.4232976fcda460c1]
+kind = "plain"
+src = "The password was saved as “{label}”, but not set for the session: the session was changed meanwhile and now connects somewhere else, or another way. If the password belongs there too, pick it in the session editor."
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.4239ddbc2a5c8065]
 kind = "plain"
@@ -11835,11 +11850,6 @@ kind = "plain"
 src = "needed an answer from you ({step})"
 files = ["apps/desktop/src/conn_details.rs"]
 
-[msg.60ade7985baf1048]
-kind = "safety"
-src = "A password that may go to any host is taken off the session when you take this. Pick it again in the session editor."
-files = ["apps/desktop/src/sync_page.rs"]
-
 [msg.60bf30674ea1ed40]
 kind = "plain"
 ctx = "environment tint"
@@ -12210,6 +12220,11 @@ files = ["apps/desktop/src/folder_menu.rs"]
 kind = "plain"
 src = "paused: a saved secret appeared in a command or its output"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.6397f4b3d87aeb66]
+kind = "plain"
+src = "the session changed meanwhile"
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs", "apps/desktop/src/ssh_tab.rs"]
 
 [msg.639d023c7712a8de]
 kind = "plain"
@@ -12892,6 +12907,11 @@ ctx = "label list"
 src = "Production-like"
 files = ["apps/desktop/src/env_labels_page.rs"]
 
+[msg.697b3eb4b640d49b]
+kind = "plain"
+src = "Not sent: the session changed meanwhile"
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.697d5a857a41d51b]
 kind = "plain"
 src = "All monitors"
@@ -13326,6 +13346,11 @@ files = ["apps/desktop/src/teams_ask.rs"]
 kind = "plain"
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
 files = ["apps/desktop/src/app_settings.rs"]
+
+[msg.6d8d0d1b53ac1c7c]
+kind = "safety"
+src = "The saved password is taken off the session when you take this: it was saved for the other place. Pick it again in the session editor."
+files = ["apps/desktop/src/sync_page.rs"]
 
 [msg.6d942720b6811dd7]
 kind = "plain"
@@ -15660,6 +15685,11 @@ src_one = "{n} skipped ({kinds}): these session types aren't imported yet."
 src_other = "{n} skipped ({kinds}): these session types aren't imported yet."
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.7ff2b0c6709fa2fc]
+kind = "plain"
+src = "it connects through a proxy, which a run can't use yet"
+files = ["apps/desktop/src/run_on.rs"]
+
 [msg.7ff621db765eebc2]
 kind = "plain"
 ctx = "setting search words"
@@ -16467,6 +16497,11 @@ kind = "plain"
 src = "tmux has gone over to another session. Choose one again in “tmux sessions of this host”."
 files = ["apps/desktop/src/tmux_tabs.rs"]
 
+[msg.87178bd03cff6a70]
+kind = "plain"
+src = "Save the session first: its address or route was changed here, and the password is saved at once."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.872366c98dfdcbf8]
 kind = "plain"
 src = "Not used: {why}. Still using {saved}."
@@ -17104,6 +17139,11 @@ files = ["apps/desktop/src/virt_view.rs"]
 kind = "plain"
 src = "{n}. {title} — {what}{env}"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.8d1279d0d64f170e]
+kind = "plain"
+src = "The machine doesn't run, so it has no screen."
+files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.8d1b5b4fe79c240f]
 kind = "safety"
@@ -19270,6 +19310,11 @@ src_one = "{n} tab"
 src_other = "{n} tabs"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.9f4ef99a25118253]
+kind = "plain"
+src = "it is for user {user}"
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.9f4f7e38e71cd390]
 kind = "plain"
 ctx = "agents grant"
@@ -20174,6 +20219,12 @@ files = ["apps/desktop/src/nettools_scan.rs"]
 kind = "plain"
 src = "Connecting to {who}…"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.a648d95c076da726]
+kind = "plain"
+ctx = "security plate"
+src = "TLS to {server}"
+files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.a64ad6ef15d02489]
 kind = "plain"
@@ -21491,6 +21542,11 @@ kind = "plain"
 src = " · imported, not confirmed by a server"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.b0af985dc0faeb30]
+kind = "plain"
+src = "The saved credential “{label}” is for user {of}, so it isn't used or replaced for {user}. Type the password."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.b0b4b54651f0e4f9]
 kind = "plain"
 ctx = "state of a step"
@@ -21630,6 +21686,11 @@ kind = "plain"
 src = "When Settings → Terminal tints backgrounds by environment, this session's follows its environment's colour. None keeps it plain. The environment plate and band stay either way."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.b18d2ae6b0c6c3ae]
+kind = "plain"
+src = "Asking {server} for the console…"
+files = ["apps/desktop/src/vnc_view.rs"]
+
 [msg.b1910e693386f018]
 kind = "plain"
 src = "Reset"
@@ -21695,11 +21756,6 @@ files = ["apps/desktop/src/nettools_scan.rs"]
 kind = "safety"
 src = "known_hosts line {line} pins this host but can't be read ({reason}), so the presented key can't be compared with it. Verify with the host owner."
 files = ["apps/desktop/src/auth_card/replace.rs"]
-
-[msg.b26d3a1538b55865]
-kind = "plain"
-src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop."
-files = ["apps/desktop/src/virt_view.rs"]
 
 [msg.b2864a047d3a0484]
 kind = "plain"
@@ -22651,7 +22707,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.ba51e0e203749e40]
 kind = "plain"
 src = "the session no longer exists"
-files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
+files = ["apps/desktop/src/rdp_view/gateway.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.ba534d93bff0ec08]
 kind = "plain"
@@ -24384,6 +24440,11 @@ ctx = "text encoding"
 src = "Vietnamese"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.c7c4cec61c9c7608]
+kind = "plain"
+src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop, and + VM.Console for the screens."
+files = ["apps/desktop/src/virt_view.rs"]
+
 [msg.c7c747fa3fe74921]
 kind = "plain"
 src = "Terminal and files over SSH."
@@ -24435,6 +24496,11 @@ files = ["apps/desktop/src/agent_tab_view/file_block.rs"]
 kind = "plain"
 src = "This user name can't be used."
 files = ["apps/desktop/src/teams_page.rs"]
+
+[msg.c8139c11250b71c6]
+kind = "plain"
+src = "The console asks for another sign-in than the server announced."
+files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.c825b2703c35be36]
 kind = "plain"
@@ -24936,6 +25002,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "open it again from the list of pods"
 files = ["apps/desktop/src/reconnect.rs"]
+
+[msg.cbf90d6037be7d50]
+kind = "plain"
+src = "The saved sign-in of “{name}” isn't used for the jump host {host}: that session reaches this address another way, so it may be another machine."
+files = ["apps/desktop/src/ssh_tab.rs"]
 
 [msg.cbfb49a82c216753]
 kind = "plain"
@@ -25532,6 +25603,11 @@ kind = "plain"
 ctx = "text encoding"
 src = "Central European"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.d0bab0616b1fcb94]
+kind = "plain"
+src = "The proxy names the passphrase of a key, which is not a login. Pick another."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.d0c547f909ac4e9c]
 kind = "button"
@@ -26208,11 +26284,6 @@ kind = "plain"
 src_one = "{n} local shell or serial session stays on this computer only."
 src_other = "{n} local shells and serial sessions stay on this computer only."
 files = ["apps/desktop/src/sync_page.rs"]
-
-[msg.d56d6135dc6429ba]
-kind = "plain"
-src = "the session goes through another gateway now"
-files = ["apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.d570c94929e82bee]
 kind = "plain"
@@ -27211,7 +27282,7 @@ files = ["apps/desktop/src/settings_page.rs"]
 [msg.ddd996d911f9973f]
 kind = "plain"
 src = "the saved credential is gone"
-files = ["apps/desktop/src/rdp_view.rs"]
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/gateway.rs"]
 
 [msg.dddb86f319b5c3a9]
 kind = "plain"
@@ -27979,6 +28050,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "plain"
 src = "the default RDP app"
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.e431f657e3e8807e]
+kind = "plain"
+src = "The machine's screen said nothing. Try Reconnect; if it stays so, look at its console in Proxmox itself."
+files = ["apps/desktop/src/vnc_view.rs"]
 
 [msg.e4453171288995b0]
 kind = "plain"
@@ -30395,6 +30471,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "the proxy signs in with a stored password"
 files = ["apps/desktop/src/ssh_tab.rs"]
+
+[msg.f6626d11918e9d27]
+kind = "plain"
+ctx = "a virtual machine"
+src = "Console"
+files = ["apps/desktop/src/virt_view.rs", "apps/desktop/src/vnc_view.rs"]
 
 [msg.f66b56e5d407a0be]
 kind = "safety"

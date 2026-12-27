@@ -27,8 +27,6 @@ pub struct Ctx<'a> {
     pub local: &'a Local,
     /// Seconds since 1970.
     pub now: u64,
-    /// Whether a saved credential may go to any host, or can't be read (M8).
-    pub any_host: &'a dyn Fn(&str) -> bool,
     /// How many tunnels of the Tunnels page go through a session, by its local id.
     pub tunnels: &'a BTreeMap<String, usize>,
 }
@@ -1307,20 +1305,16 @@ impl State {
         moved.then(|| local_id(&self.links, id))
     }
 
-    /// Credentials of the session here that may not follow it to another place: those that may go to any host (M8).
+    /// Credentials of the session here, which don't follow it to another place (M8): the same address by another way is
+    /// another machine, and Telnet and FTP have no host key that would tell (GHSA-46cm-f6wh-mw2h).
     fn detach(&self, key: &str, ctx: &Ctx<'_>) -> BTreeSet<String> {
         let entry = (What::of(key)).and_then(|(_, id)| ctx.local.session(&self.links, id));
         let Some(e) = entry else {
             return BTreeSet::new();
         };
         let proxy = e.ssh.proxy.as_ref().and_then(|p| p.credential.as_ref());
-        let gateway = e
-            .desktop
-            .gateway
-            .as_ref()
-            .and_then(|g| g.credential.as_ref());
+        let gateway = (e.desktop.gateway.as_ref()).and_then(|g| g.credential.as_ref());
         (e.credential.iter().chain(proxy).chain(gateway))
-            .filter(|c| (ctx.any_host)(c))
             .cloned()
             .collect()
     }

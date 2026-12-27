@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>חלונות tmux כלשוניות: Windows, ‏Mac ו־Linux | MyXterm</title>
+  <meta name="description" content="כל חלון tmux של שרת בלשונית משלו, עם גלילה רגילה ובלי מקש קידומת: מה עושה tmux -CC, השלבים והמגבלות.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/tmux-windows-as-tabs">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tmux-windows-as-tabs">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="חלונות tmux כלשוניות: Windows, ‏Mac ו־Linux | MyXterm">
+  <meta property="og:description" content="כל חלון tmux של שרת בלשונית משלו, עם גלילה רגילה ובלי מקש קידומת: מה עושה tmux -CC, השלבים והמגבלות.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/tmux-windows-as-tabs">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="חלונות tmux כלשוניות: Windows, ‏Mac ו־Linux | MyXterm">
+  <meta name="twitter:description" content="כל חלון tmux של שרת בלשונית משלו, עם גלילה רגילה ובלי מקש קידומת: מה עושה tmux -CC, השלבים והמגבלות.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "חלונות tmux כלשוניות", "item": "https://myxterm.org/he/articles/tmux-windows-as-tabs"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "חלונות tmux כלשוניות רגילות, ב־Windows, ב־macOS וב־Linux", "description": "כל חלון tmux של שרת בלשונית משלו, עם גלילה רגילה ובלי מקש קידומת: מה עושה tmux -CC, השלבים והמגבלות.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/tmux-windows-as-tabs", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "אפשר להשתמש ב־tmux -CC ב־Windows או ב־Linux?", "acceptedAnswer": {"@type": "Answer", "text": "כן, עם תוכנה שמבינה את מצב השליטה. MyXterm מבין אותו, ב־Windows, ב־Linux וב־macOS. לא מקלידים את הפקודה: בוחרים את ה־session ברשימה, בשורה “every window a tab”."}}, {"@type": "Question", "name": "עדיין צריך את מקש הקידומת?", "acceptedAnswer": {"@type": "Answer", "text": "לא בלשוניות האלה. מפצלים, משנים שם וגודל ומגדילים בעזרת התפריטים וקיצורי המקשים של MyXterm. אם אתם רוצים את המקשים של tmux, פתחו את ה־session לפי שמו בלשונית אחת."}}, {"@type": "Question", "name": "האם סגירת לשונית מסיימת את ה־session שלי ב־tmux?", "acceptedAnswer": {"@type": "Answer", "text": "לא. החלון והתוכנות שלו ממשיכים ב־host. MyXterm שואל לפני שהוא מסיים חלונית או חלון."}}, {"@type": "Question", "name": "צריך להתקין משהו על השרת?", "acceptedAnswer": {"@type": "Answer", "text": "רק את tmux עצמו, גרסה 3.2 ומעלה. MyXterm לא מתקין שם כלום."}}, {"@type": "Question", "name": "עמית יכול לעבוד באותו session?", "acceptedAnswer": {"@type": "Answer", "text": "כן. שניכם רואים אותם חלונות, ומה שאחד משנה מופיע בלשוניות של השני, בלי לקחת ממנו את המקלדת."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/tmux-windows-as-tabs" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/tmux-windows-as-tabs" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/tmux-windows-as-tabs" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tmux-windows-as-tabs" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tmux-windows-as-tabs" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/tmux-windows-as-tabs" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/tmux-windows-as-tabs" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/tmux-windows-as-tabs" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/tmux-windows-as-tabs" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואות</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / חלונות <bdi dir="ltr">tmux</bdi> כלשוניות</p>
+      <article class="doc guide">
+      <h1>חלונות <bdi dir="ltr">tmux</bdi> כלשוניות רגילות, ב־<bdi dir="ltr">Windows</bdi>, ב־<bdi dir="ltr">macOS</bdi> וב־<bdi dir="ltr">Linux</bdi></h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-27">27.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>תשובה קצרה.</strong> <bdi dir="ltr">tmux</bdi> משאיר את התוכנות שלכם פועלות על השרת כשהחיבור נופל. במצב השליטה שלו, <code>tmux -CC</code>, תוכנת מסוף יכולה להציג את החלונות של <bdi dir="ltr">tmux</bdi> כלשוניות שלה, וכך גוללים, מעתיקים ומפצלים בלי מקש הקידומת. <bdi dir="ltr">MyXterm 1.0.0</bdi> עושה זאת ב־<bdi dir="ltr">macOS</bdi>, ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi>: בוחרים את ה־<bdi dir="ltr">session</bdi> מרשימה, וכל חלון הופך ללשונית.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tmux-tabs-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tmux-tabs-dark.webp"><img src="/assets/shots1120/v1-tmux-tabs-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="החלונות של session אחד ב־tmux בלשוניות של MyXterm, והחלוניות של החלון שבחזית כמסך מפוצל."></picture></a><figcaption>חלונות <bdi dir="ltr">tmux</bdi> כלשוניות. נתוני הדגמה. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#keep">שמירת <bdi dir="ltr">session</bdi></a></li><li><a href="#control"><bdi dir="ltr">tmux -CC</bdi></a></li><li><a href="#steps">צעד אחר צעד</a></li><li><a href="#table">מה עושה מה</a></li><li><a href="#close">סגירת לשונית</a></li><li><a href="#reconnect">אחרי ניתוק</a></li><li><a href="#together">עמיתים ו־<bdi dir="ltr">PROD</bdi></a></li><li><a href="#needs">מה צריך</a></li><li><a href="#limits">מגבלות</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="keep">שמירת <bdi dir="ltr">session</bdi> של <bdi dir="ltr">SSH</bdi> אחרי ניתוק</h2>
+      <p>תוכנה שמפעילים ב־<bdi dir="ltr">session</bdi> רגיל של <bdi dir="ltr">SSH</bdi> מסתיימת בדרך כלל עם החיבור. ב־<bdi dir="ltr">tmux</bdi> היא ממשיכה: כל <bdi dir="ltr">session</bdi> של <bdi dir="ltr">tmux</bdi> הוא קבוע ושורד ניתוק מקרי <a class="src" href="#s-man">[1]</a>. זה עובד עם כל לקוח <bdi dir="ltr">SSH</bdi>:</p>
+      <pre data-i18n="skip"><code>ssh admin@web-02.example.com
+
+# opens the session "work", or starts it if it isn't there
+tmux new-session -A -s work
+
+# leave it running: press Ctrl+B, then d
+# later, also from another computer: the same command again
+tmux new-session -A -s work</code></pre>
+      <p>המחיר הוא מערכת שנייה של הרגלים. כל פקודה של <bdi dir="ltr">tmux</bdi> מתחילה במקש קידומת, <bdi dir="ltr">Ctrl+B</bdi> כברירת מחדל, וכדי לגלול אחורה נכנסים קודם למצב ההעתקה של <bdi dir="ltr">tmux</bdi> <a class="src" href="#s-man">[1]</a>.</p>
+
+      <h2 id="control">מה עושה <bdi dir="ltr">tmux -CC</bdi></h2>
+      <p>מצב השליטה הוא פרוטוקול טקסט בין <bdi dir="ltr">tmux</bdi> לתוכנה אחרת <a class="src" href="#s-control">[2]</a>. <bdi dir="ltr">tmux</bdi> כבר לא מצייר בעצמו את החלונות ואת שורת המצב. הוא מדווח מה קורה בכל חלון, ותוכנת המסוף מציגה את זה בדרכה. <bdi dir="ltr">iTerm2</bdi> ב־<bdi dir="ltr">macOS</bdi>, שבשבילו תוכנן מצב השליטה, פותח את החלונות של <bdi dir="ltr">tmux</bdi> כחלונות או כלשוניות שלו <a class="src" href="#s-control">[2]</a> <a class="src" href="#s-iterm">[3]</a>.</p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא לקוח <bdi dir="ltr">SSH</bdi> ומנהל חיבורים חינמי ובקוד פתוח <bdi dir="ltr">(Apache-2.0)</bdi>. הוא עושה אותו דבר ב־<bdi dir="ltr">macOS</bdi>, ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi>, מגרסה 1.0.0 <a class="src" href="#s-mx">[4]</a>. לא מקלידים <code>-CC</code>: <bdi dir="ltr">MyXterm</bdi> מפעיל את זה בשבילכם.</p>
+
+      <h2 id="steps">עם <bdi dir="ltr">MyXterm</bdi>, צעד אחר צעד</h2>
+      <ol data-i18n="fact">
+      <li>פתחו לשונית <bdi dir="ltr">SSH</bdi> ל־<bdi dir="ltr">host</bdi>.</li>
+      <li>הקלידו “<bdi dir="ltr">tmux</bdi>” בתיבת החיפוש ובחרו <strong><bdi dir="ltr">tmux sessions of this host</bdi>…</strong>. <bdi dir="ltr">MyXterm</bdi> שואל את ה־<bdi dir="ltr">host</bdi> דרך החיבור של הלשונית ומציג את ה־<bdi dir="ltr">sessions</bdi> שלו, עם מספר החלונות ועם הסימון אם מישהו אחר פתח אותם.</li>
+      <li>בחרו איך ה־<bdi dir="ltr">session</bdi> נפתח. כל אחד מופיע ברשימה פעמיים, כמו בטבלה.</li>
+      <li>עוד אין <bdi dir="ltr">session</bdi>? השורות האחרונות ברשימה מתחילות אחד חדש, גם כאן בשתי הדרכים.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tmux-list-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tmux-list-dark.webp"><img src="/assets/shots1120/v1-tmux-list-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="ה־sessions של tmux ב־host אחד ב־MyXterm: כל אחד נפתח בלשונית אחת, או עם כל חלון כלשונית."></picture></a><figcaption>כל <bdi dir="ltr">session</bdi> מופיע ברשימה פעמיים. נתוני הדגמה. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">שורה</th><th scope="col">מה נפתח</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">השם של ה־<bdi dir="ltr">session</bdi></th><td data-label="מה נפתח">לשונית אחת שמציגה את <bdi dir="ltr">tmux</bdi> כמו כל מסוף, עם שורת המצב והמקשים שלו</td></tr>
+            <tr><th scope="row">השם ו־“<bdi dir="ltr">every window a tab</bdi>”</th><td data-label="מה נפתח">לשונית לכל חלון; החלוניות של חלון הן הפיצול של הלשונית שלו</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="table">מה עושים ב־<bdi dir="ltr">MyXterm</bdi>, ומה עושה <bdi dir="ltr">tmux</bdi></h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">ב־<bdi dir="ltr">MyXterm</bdi></th><th scope="col">ב־<bdi dir="ltr">tmux</bdi></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">Split right</bdi>, <bdi dir="ltr">Split down</bdi></th><td data-label="ב־tmux">מפצל את החלונית</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Duplicate tab</bdi></th><td data-label="ב־tmux">פותח חלון חדש מאחורי זה</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Rename tab</bdi></th><td data-label="ב־tmux">משנה את שם החלון</td></tr>
+            <tr><th scope="row">גרירת הקו בין שתי חלוניות</th><td data-label="ב־tmux">משנה את גודל החלוניות</td></tr>
+            <tr><th scope="row">לחיצה כפולה על הקו הזה</th><td data-label="ב־tmux">נותן לחלוניות אותו גודל</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Change split layout</bdi></th><td data-label="ב־tmux">עובר לסידור הבא שלו</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">tmux: zoom pane on or off</bdi></th><td data-label="ב־tmux">מגדיל את החלונית, או מסיים את ההגדלה</td></tr>
+            <tr><th scope="row">גלילה, סימון, חיפוש, העתקה</th><td data-label="ב־tmux">כלום. <bdi dir="ltr">MyXterm</bdi> עושה את זה, לכל חלונית בנפרד, עם עד 5,000 שורות ממה שהיה שם קודם</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">להגדלה ולשאר הפקודות של <bdi dir="ltr">tmux</bdi> מגיעים בהקלדת “<bdi dir="ltr">tmux</bdi>” בתיבת החיפוש. המקשים של <bdi dir="ltr">tmux</bdi> עצמו, כמו <bdi dir="ltr">Ctrl+B</bdi>, לא עושים כלום בלשוניות האלה.</p>
+
+      <h2 id="close">סגירת לשונית לא מסיימת שום דבר</h2>
+      <ul data-i18n="fact">
+      <li><strong>סוגרים לשונית</strong> ורק מניחים אותה בצד. החלון והתוכנות שלו ממשיכים ב־<bdi dir="ltr">host</bdi>. אותה שורה ברשימה פותחת אותו שוב.</li>
+      <li><strong>סוגרים חלונית אחת</strong> של פיצול והיא מסתיימת ב־<bdi dir="ltr">host</bdi>, עם התוכנה שלה. <bdi dir="ltr">MyXterm</bdi> תמיד שואל קודם.</li>
+      <li><strong><bdi dir="ltr">tmux: end this window</bdi>…</strong> מסיים את החלון שבחזית, אחרי שאלה.</li>
+      <li><strong>חלון שמסתיים ב־<bdi dir="ltr">host</bdi></strong> לוקח איתו את הלשונית שלו. רק הלשונית שלפניכם נשארת ואומרת זאת, כדי שלעולם לא תמשיכו להקליד בלשונית אחרת.</li>
+      </ul>
+
+      <h2 id="reconnect">כשהחיבור נופל</h2>
+      <p data-i18n="fact"><bdi dir="ltr">tmux</bdi> והתוכנות שבו ממשיכים. לחצו <strong><bdi dir="ltr">Reconnect</bdi></strong> בלשונית אחת, וכל הלשוניות של ה־<bdi dir="ltr">session</bdi> חוזרות, עם מה שקרה בינתיים. אם <bdi dir="ltr">tmux</bdi> הופעל מחדש ב־<bdi dir="ltr">host</bdi>, הלשוניות עוברות לחלונות החדשים של ה־<bdi dir="ltr">session</bdi> בשם הזה. אם <bdi dir="ltr">tmux</bdi> מציע <bdi dir="ltr">session</bdi> בשם אחר, הלשוניות עוצרות ואומרות זאת, ושום דבר שתקלידו לא מגיע לשם. <strong><bdi dir="ltr">Disconnect</bdi></strong> בלשונית אחת מנתק את כל הלשוניות של ה־<bdi dir="ltr">session</bdi>, וה־<bdi dir="ltr">session</bdi> ממשיך.</p>
+
+      <h2 id="together">עמיתים ו־<bdi dir="ltr">hosts</bdi> של <bdi dir="ltr">PROD</bdi></h2>
+      <ul data-i18n="fact">
+      <li>מה שמישהו אחר, או תוכנה, משנה ב־<bdi dir="ltr">session</bdi> משנה גם את הלשוניות שלכם. חלון חדש פותח לשונית מאחורי האחרות, והמקלדת נשארת במקום שבו אתם נמצאים.</li>
+      <li>פיצול או חלון שאתם ביקשתם מקבל את המקלדת, אלא אם הקלדתם או לחצתם במקום אחר לפני שהופיע.</li>
+      <li>לכל חלונית יש פס עם השם של ה־<bdi dir="ltr">host</bdi>. ב־<bdi dir="ltr">host</bdi> שמסומן <bdi dir="ltr">PROD</bdi>, כל חלונית היא <bdi dir="ltr">PROD</bdi>.</li>
+      </ul>
+
+      <h2 id="needs">מה צריך</h2>
+      <ul data-i18n="fact">
+      <li><strong><bdi dir="ltr">tmux 3.2</bdi> ומעלה</strong> ב־<bdi dir="ltr">host</bdi>. <code>tmux -V</code> מציג את הגרסה. השורה שבה רק השם של ה־<bdi dir="ltr">session</bdi> לא צריכה את זה.</li>
+      <li><strong>מנוע ה־<bdi dir="ltr">SSH</bdi> של <bdi dir="ltr">MyXterm</bdi> עצמו</strong> ללשונית ה־<bdi dir="ltr">SSH. macOS</bdi> ו־<bdi dir="ltr">Linux</bdi> מתחילים עם ה־<bdi dir="ltr">OpenSSH</bdi> של המערכת: שנו זאת ב־<bdi dir="ltr">Edit session</bdi>, <bdi dir="ltr">Advanced SSH</bdi>.</li>
+      </ul>
+
+      <h2 id="limits">מגבלות</h2>
+      <ul data-i18n="fact">
+      <li>לכל היותר 40 חלונות נפתחים כלשוניות, עם לכל היותר 32 חלוניות בכל אחד. אי אפשר להעביר חלוניות ללשוניות אחרות.</li>
+      <li><bdi dir="ltr">MyXterm</bdi> לא מחבר מחדש את הלשוניות האלה מעצמו. סביבת עבודה שמורה מחזיקה עבורן לשונית רגילה אחת של ה־<bdi dir="ltr">host</bdi>.</li>
+      <li>אם מישהו פתח את ה־<bdi dir="ltr">session</bdi> במסוף קטן יותר, ייתכן ש־<bdi dir="ltr">tmux</bdi> יקטין את החלונות לגודל הזה. בלשונית נשארים אז שוליים פנויים.</li>
+      <li>אם תוכנה מדפיסה יותר ממה שחיבור איטי יכול לשאת, בהיסטוריה של <bdi dir="ltr">MyXterm</bdi> יכול להיות חסר קטע. ל־<bdi dir="ltr">tmux</bdi> שב־<bdi dir="ltr">host</bdi> יש הכול.</li>
+      <li>מה שמקלידים לפני ש־<bdi dir="ltr">tmux</bdi> ענה נזרק, ולא נשמר לאחר כך. עד אז הפס מראה “<bdi dir="ltr">connecting</bdi>”.</li>
+      <li>העברות <bdi dir="ltr">ZMODEM</bdi> לא עובדות בתוך <bdi dir="ltr">tmux</bdi>.</li>
+      <li>נוסה ידנית מ־<bdi dir="ltr">macOS</bdi> ומ־<bdi dir="ltr">Windows 11</bdi> מול <bdi dir="ltr">tmux 3.2a</bdi>, ומ־<bdi dir="ltr">Linux</bdi> מול <bdi dir="ltr">3.2a</bdi> ו־3.8. קו איטי לא נוסה.</li>
+      </ul>
+      <p>קשורים: <a href="/he/articles/wrong-production-server-ssh">איך לא להריץ פקודה על השרת הלא נכון</a>, <a href="/he/articles/run-command-on-multiple-servers">פקודה אחת על הרבה שרתים</a> ו<a href="/he/articles/monitor-linux-server-over-ssh">העומס של שרת <bdi dir="ltr">Linux</bdi> דרך <bdi dir="ltr">SSH</bdi></a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/docs/features">יכולות וסטטוס</a></p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-1">
+        <h3 id="faq-tmuxt-1">אפשר להשתמש ב־<bdi dir="ltr">tmux -CC</bdi> ב־<bdi dir="ltr">Windows</bdi> או ב־<bdi dir="ltr">Linux</bdi>?</h3>
+        <p>כן, עם תוכנה שמבינה את מצב השליטה. <bdi dir="ltr">MyXterm</bdi> מבין אותו, ב־<bdi dir="ltr">Windows</bdi>, ב־<bdi dir="ltr">Linux</bdi> וב־<bdi dir="ltr">macOS</bdi>. לא מקלידים את הפקודה: בוחרים את ה־<bdi dir="ltr">session</bdi> ברשימה, בשורה “<bdi dir="ltr">every window a tab</bdi>”.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-2">
+        <h3 id="faq-tmuxt-2">עדיין צריך את מקש הקידומת?</h3>
+        <p>לא בלשוניות האלה. מפצלים, משנים שם וגודל ומגדילים בעזרת התפריטים וקיצורי המקשים של <bdi dir="ltr">MyXterm</bdi>. אם אתם רוצים את המקשים של <bdi dir="ltr">tmux</bdi>, פתחו את ה־<bdi dir="ltr">session</bdi> לפי שמו בלשונית אחת.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-3">
+        <h3 id="faq-tmuxt-3">האם סגירת לשונית מסיימת את ה־<bdi dir="ltr">session</bdi> שלי ב־<bdi dir="ltr">tmux</bdi>?</h3>
+        <p>לא. החלון והתוכנות שלו ממשיכים ב־<bdi dir="ltr">host. MyXterm</bdi> שואל לפני שהוא מסיים חלונית או חלון.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-4">
+        <h3 id="faq-tmuxt-4">צריך להתקין משהו על השרת?</h3>
+        <p>רק את <bdi dir="ltr">tmux</bdi> עצמו, גרסה 3.2 ומעלה. <bdi dir="ltr">MyXterm</bdi> לא מתקין שם כלום.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-5">
+        <h3 id="faq-tmuxt-5">עמית יכול לעבוד באותו <bdi dir="ltr">session</bdi>?</h3>
+        <p>כן. שניכם רואים אותם חלונות, ומה שאחד משנה מופיע בלשוניות של השני, בלי לקחת ממנו את המקלדת.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">הכול נקרא ב־27 בדצמבר 2026. ה־<bdi dir="ltr">hosts</bdi> והכתובות בדוגמאות הם כתובות תיעוד ו־<code>example.com</code>. העובדות על <bdi dir="ltr">MyXterm</bdi> לקוחות מה־<bdi dir="ltr">changelog</bdi>, מהמדריך למשתמש ומ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> של גרסה 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-man">דף ה־<bdi dir="ltr">manual</bdi> של <bdi dir="ltr">tmux</bdi> ‏(<bdi dir="ltr">sessions</bdi>, מקש הקידומת, מצב ההעתקה, <code>new-session -A</code>): <a href="https://man.openbsd.org/tmux"><bdi dir="ltr">man.openbsd.org/tmux</bdi></a></li>
+        <li id="s-control">ה־<bdi dir="ltr">wiki</bdi> של <bdi dir="ltr">tmux</bdi>, מצב השליטה: <a href="https://github.com/tmux/tmux/wiki/Control-Mode"><bdi dir="ltr">github.com/tmux/tmux/wiki/Control-Mode</bdi></a></li>
+        <li id="s-iterm">התיעוד של <bdi dir="ltr">iTerm2</bdi>, אינטגרציה עם <bdi dir="ltr">tmux</bdi>: <a href="https://iterm2.com/documentation-tmux-integration.html"><bdi dir="ltr">iterm2.com/documentation-tmux-integration.html</bdi></a></li>
+        <li id="s-mx">מדריך המשתמש של <bdi dir="ltr">MyXterm</bdi>, ‏<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">tmux</bdi> והחלונות שלהם כלשוניות: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/TMUX_TABS.md"><bdi dir="ltr">docs/user/TMUX_TABS.md</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/tmux-windows-as-tabs" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/tmux-windows-as-tabs" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/tmux-windows-as-tabs" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tmux-windows-as-tabs" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tmux-windows-as-tabs" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tmux-windows-as-tabs" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/tmux-windows-as-tabs" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/tmux-windows-as-tabs" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/tmux-windows-as-tabs" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/tmux-windows-as-tabs" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין לא נבדק על ידי דובר עברית שפת אם. אפשר לעזור לשפר אותו ב־GitHub: <a href="/he/docs/contributing#translations">איך לעזור בתרגום</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

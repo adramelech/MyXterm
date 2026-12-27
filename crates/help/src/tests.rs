@@ -163,3 +163,23 @@ fn the_licences_are_inside_and_lose_no_word() {
     wrap("ääääää bb", 5, &mut out);
     assert_eq!(out, ["äääää", "ä bb"]);
 }
+
+/// The reader knows **bold** only: a word between single stars would show its stars.
+#[test]
+fn no_page_shows_its_markup() {
+    for page in pages() {
+        for block in &page.blocks {
+            let lines: Vec<&Line> = match block {
+                Block::Heading { text, .. }
+                | Block::Paragraph(text)
+                | Block::Item { text, .. }
+                | Block::Quote(text) => vec![text],
+                Block::Row { cells, .. } => cells.iter().collect(),
+                Block::Code(_) => vec![],
+            };
+            for span in lines.into_iter().flatten().filter(|s| !s.code) {
+                assert!(!span.text.contains('*'), "{}: {}", page.name, span.text);
+            }
+        }
+    }
+}

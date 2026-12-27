@@ -1,13 +1,21 @@
 //! One HTTPS connection to one server: requests without a body, JSON answers of a limited size.
 
 use crate::{At, Token, Trouble, shown};
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD as BASE64;
 use bytes::Bytes;
 use hyper::body::{Body, Frame, Incoming, SizeHint};
 use hyper::client::conn::http1;
-use hyper::header::{ACCEPT, AUTHORIZATION, HOST, HeaderValue, USER_AGENT};
+use hyper::header::{
+    ACCEPT, AUTHORIZATION, CONNECTION, HOST, HeaderValue, SEC_WEBSOCKET_ACCEPT, SEC_WEBSOCKET_KEY,
+    SEC_WEBSOCKET_PROTOCOL, SEC_WEBSOCKET_VERSION, UPGRADE, USER_AGENT,
+};
+use hyper::http::request::Builder;
+use hyper::upgrade::Upgraded;
 use hyper::{Method, Request, StatusCode};
 use hyper_util::rt::TokioIo;
 use myxterm_tlstrust::{CertFailure, TlsTrust, describe_handshake_io_error};
+use sha1::{Digest as _, Sha1};
 use std::convert::Infallible;
 use std::net::SocketAddr;
 use std::pin::Pin;
@@ -25,6 +33,8 @@ pub(crate) const LIST: &str = "/api2/json/cluster/resources";
 const MAX_LIST: usize = 16 * 1024 * 1024;
 const MAX_ANSWER: usize = 512 * 1024;
 const MAX_WORDS: usize = 300;
+/// RFC 6455, 1.3.
+const SEAL: &str = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 
 struct NoBody;
 
@@ -46,6 +56,11 @@ impl Body for NoBody {
     fn size_hint(&self) -> SizeHint {
         SizeHint::with_exact(0)
     }
+}
+
+/// What a server makes of a client's key.
+pub(crate) fn seal(key: &str) -> String {
+    BASE64.encode(Sha1::digest(format!("{key}{SEAL}")))
 }
 
 pub(crate) struct Link<'a> {
@@ -104,26 +119,8 @@ impl<'a> Link<'a> {
                 .await
                 .map_err(|_| Trouble::NoServer("it doesn't answer".into()))??,
         };
-        // The host was checked: letters, digits, '.', '-', or an address.
-        let host = match self.at.host.contains(':') {
-            true => format!("[{}]:{}", self.at.host, self.at.port),
-            false => format!("{}:{}", self.at.host, self.at.port),
-        };
-        let words = Zeroizing::new(format!(
-            "PVEAPIToken={}={}",
-            self.token.id, *self.token.secret
-        ));
-        let mut pass = HeaderValue::from_str(&words).map_err(|_| Trouble::Token)?;
-        pass.set_sensitive(true);
-        let request = Request::builder()
-            .method(method)
-            .uri(path)
-            .header(HOST, host)
-            .header(USER_AGENT, "MyXterm")
-            .header(ACCEPT, "application/json")
-            .header(AUTHORIZATION, pass)
-            .body(NoBody)
-            .map_err(|_| Trouble::NotUnderstood)?;
+        let request = self.request(method, path)?;
+        let request = request.body(NoBody).map_err(|_| Trouble::NotUnderstood)?;
         let most = match path {
             LIST => MAX_LIST,
             _ => MAX_ANSWER,
@@ -149,6 +146,63 @@ impl<'a> Link<'a> {
             self.send = Some(send);
         }
         Ok(answer)
+    }
+
+    /// Turns a connection of its own into a WebSocket (RFC 6455).
+    pub async fn websocket(&mut self, path: &str) -> Result<TokioIo<Upgraded>, Trouble> {
+        let mut key = [0; 16];
+        getrandom::fill(&mut key).map_err(|e| Trouble::NoServer(e.to_string()))?;
+        let key = BASE64.encode(key);
+        let want = seal(&key);
+        let request = (self.request(Method::GET, path)?)
+            .header(CONNECTION, "Upgrade")
+            .header(UPGRADE, "websocket")
+            .header(SEC_WEBSOCKET_VERSION, "13")
+            .header(SEC_WEBSOCKET_KEY, key)
+            .header(SEC_WEBSOCKET_PROTOCOL, "binary")
+            .body(NoBody)
+            .map_err(|_| Trouble::NotUnderstood)?;
+        let turned = async {
+            let mut send = self.open().await?;
+            let closed = |_| Trouble::NoServer("the connection was closed".into());
+            let mut r = send.send_request(request).await.map_err(closed)?;
+            if r.status() != StatusCode::SWITCHING_PROTOCOLS {
+                let status = r.status();
+                let body = read(r.into_body(), MAX_ANSWER).await?;
+                let said = crate::proxmox::data::<serde_json::Value>(&Answer { status, body });
+                return Err(said.err().unwrap_or(Trouble::NotUnderstood));
+            }
+            let seal = r.headers().get(SEC_WEBSOCKET_ACCEPT);
+            if seal.is_none_or(|s| s.as_bytes() != want.as_bytes()) {
+                return Err(Trouble::NotUnderstood);
+            }
+            let on = hyper::upgrade::on(&mut r).await.map_err(closed)?;
+            Ok(TokioIo::new(on))
+        };
+        timeout(ANSWER, turned)
+            .await
+            .map_err(|_| Trouble::NoServer("it doesn't answer".into()))?
+    }
+
+    fn request(&self, method: Method, path: &str) -> Result<Builder, Trouble> {
+        // The host was checked: letters, digits, '.', '-', or an address.
+        let host = match self.at.host.contains(':') {
+            true => format!("[{}]:{}", self.at.host, self.at.port),
+            false => format!("{}:{}", self.at.host, self.at.port),
+        };
+        let words = Zeroizing::new(format!(
+            "PVEAPIToken={}={}",
+            self.token.id, *self.token.secret
+        ));
+        let mut pass = HeaderValue::from_str(&words).map_err(|_| Trouble::Token)?;
+        pass.set_sensitive(true);
+        Ok(Request::builder()
+            .method(method)
+            .uri(path)
+            .header(HOST, host)
+            .header(USER_AGENT, "MyXterm")
+            .header(ACCEPT, "application/json")
+            .header(AUTHORIZATION, pass))
     }
 
     async fn open(&self) -> Result<http1::SendRequest<NoBody>, Trouble> {
@@ -185,7 +239,7 @@ impl<'a> Link<'a> {
             .await
             .map_err(|_| Trouble::NotUnderstood)?;
         // It ends with the runtime of this call, or when `send` is dropped.
-        tokio::spawn(driver);
+        tokio::spawn(driver.with_upgrades());
         Ok(send)
     }
 }

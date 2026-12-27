@@ -94,6 +94,83 @@ fn mark_child(cx: &mut TestAppContext) {
     }
 }
 
+/// BUG-282: Start and Stop take each other's place. The page keeps the keyboard, whichever was clicked.
+#[test]
+fn a_button_that_goes_away_leaves_the_keyboard_to_the_page() {
+    in_profile("workspace::serving_ui_tests::pressed_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_button_that_goes_away_leaves_the_keyboard_to_the_page"]
+fn pressed_child(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let dir = match cfg!(windows) {
+        true => std::env::current_exe()
+            .and_then(|e| tempfile::tempdir_in(e.parent().expect("its folder"))),
+        false => tempfile::tempdir(),
+    };
+    let dir = dir.expect("a folder");
+    let port = std::net::TcpListener::bind("127.0.0.1:0")
+        .and_then(|l| l.local_addr())
+        .expect("a free port")
+        .port();
+    let (ws, cx) = open(cx, 2);
+    ws.update_in(cx, |ws, w, cx| {
+        ws.open_nettools(w, cx);
+        let page = ws.nettools_page().expect("the page");
+        page.update(cx, |v, cx| v.show_servers(w, cx));
+        let serve = page.read(cx).serve_for_test();
+        serve.update(cx, |v, cx| {
+            v.http_only_for_test(dir.path().to_path_buf(), port, cx);
+        });
+    });
+    // High enough for the whole page.
+    cx.simulate_resize(gpui::size(px(1400.0), px(1600.0)));
+    cx.run_until_parked();
+    let on_page = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        ws.update_in(cx, |ws, w, cx| {
+            let page = ws.nettools_page().expect("the page").focus_handle(cx);
+            page.contains_focused(w, cx)
+        })
+    };
+    click("serve-start", cx);
+    until(&ws, cx, "it listens", |ws, cx| ws.serving(cx).is_some());
+    assert!(on_page(cx), "after Start");
+    click("serve-stop", cx);
+    until(&ws, cx, "it stopped", |ws, cx| ws.serving(cx).is_none());
+    assert!(on_page(cx), "after Stop");
+    // Press and release before the next frame, as a tap on a touch pad does, while the page has the keyboard.
+    let quick = |id: &'static str, cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        let position = cx.debug_bounds(id).expect("the button").center();
+        cx.update(|w, cx| {
+            let down = gpui::MouseDownEvent {
+                position,
+                click_count: 1,
+                ..Default::default()
+            };
+            let up = gpui::MouseUpEvent {
+                position,
+                click_count: 1,
+                ..Default::default()
+            };
+            w.dispatch_event(gpui::PlatformInput::MouseDown(down), cx);
+            w.dispatch_event(gpui::PlatformInput::MouseUp(up), cx);
+        });
+    };
+    quick("serve-start", cx);
+    until(&ws, cx, "it listens again", |ws, cx| {
+        ws.serving(cx).is_some()
+    });
+    assert!(on_page(cx), "after a quick Start");
+    quick("serve-stop", cx);
+    until(&ws, cx, "it stopped again", |ws, cx| {
+        ws.serving(cx).is_none()
+    });
+    assert!(on_page(cx), "after a quick Stop");
+}
+
 /// REG-278: closing the tab, or MyXterm, while a device gets its firmware asks first.
 #[test]
 fn reg_278_a_running_transfer_asks() {

@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Mac、Windows、Linux 的 RD Gateway 免费 RDP 客户端</title>
+  <meta name="description" content="如何用免费客户端从 Mac、Windows 或 Linux 通过远程桌面网关连接：该要什么信息、操作步骤、.rdp 导入和常见错误。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Mac、Windows、Linux 的 RD Gateway 免费 RDP 客户端">
+  <meta property="og:description" content="如何用免费客户端从 Mac、Windows 或 Linux 通过远程桌面网关连接：该要什么信息、操作步骤、.rdp 导入和常见错误。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mac、Windows、Linux 的 RD Gateway 免费 RDP 客户端">
+  <meta name="twitter:description" content="如何用免费客户端从 Mac、Windows 或 Linux 通过远程桌面网关连接：该要什么信息、操作步骤、.rdp 导入和常见错误。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "Remote Desktop Gateway", "item": "https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "用免费客户端从 Mac、Windows 或 Linux 通过远程桌面网关连接", "description": "如何用免费客户端从 Mac、Windows 或 Linux 通过远程桌面网关连接：该要什么信息、操作步骤、.rdp 导入和常见错误。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "有没有支持 RD Gateway 的免费 Mac RDP 客户端？", "acceptedAnswer": {"@type": "Answer", "text": "有。Microsoft 的 Windows App 是免费的，可以通过网关连接。MyXterm 免费开源，在 SSH 会话旁的标签页中完成连接，可用于接受用户名和密码的网关。"}}, {"@type": "Question", "name": "使用远程桌面网关还需要 VPN 吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要。网关的作用正在于此：它把你的加密连接转交给内网中的一台计算机。有些公司仍然两者并用。"}}, {"@type": "Question", "name": "RD Gateway 使用哪个端口？", "acceptedAnswer": {"@type": "Answer", "text": "TCP 443，与 HTTPS 网站相同，除非管理员另行指定。网关还可以使用 UDP 3391。MyXterm 只使用 TCP 端口。"}}, {"@type": "Question", "name": "网关和计算机能用同一个密码吗？", "acceptedAnswer": {"@type": "Answer", "text": "能。“使用与计算机相同的用户登录网关”会把同一套登录信息发给两者，各自在证书通过检查后发送。如果网关有单独的登录信息，请关闭它。"}}, {"@type": "Question", "name": "网关使用 MFA 或 Microsoft Entra ID 时，MyXterm 能用吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。它用用户名和密码（NTLM）登录。要求验证码、网页登录、智能卡或 Kerberos 的网关，请使用 Microsoft 的应用。"}}, {"@type": "Question", "name": "RD Gateway 与 SSH 跳板机有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "两者都让你经由一台服务器访问网络内部的计算机。网关是只转发远程桌面的 Windows 服务器。跳板机可以是任意 SSH 服务器。在 MyXterm 中，一个会话只使用其中一种。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 远程桌面网关</p>
+      <article class="doc guide">
+      <h1>用免费客户端从 Mac、Windows 或 Linux 通过远程桌面网关连接</h1>
+      <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-27">2026-12-27</time> · <a href="/zh-cn/articles/">全部文章</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>简短回答。</strong>远程桌面网关让你无需 VPN，就能通过 443 端口访问公司网络内的 Windows 计算机。MyXterm 可以在标签页中通过网关连接，支持 macOS、Windows 和 Linux，而且免费开源：编辑 RDP 会话，勾选<strong>通过远程桌面网关</strong>，输入网关地址并登录。管理员给你的 <code>.rdp</code> 文件会替你填好这些内容。它使用用户名和密码。如果你的网关要求 Microsoft Entra ID、第二因素或智能卡，请使用 Microsoft 自家的应用。</p>
+      </div>
+
+      <p data-i18n="fact">本页面向被告知“通过网关连接”的人，以及运维网关的人。页面中关于其他程序的说法来自它们自己的页面，列在“来源”中，阅读日期为 2026 年 12 月 26 日。Windows 和 Windows Server 是 Microsoft Corporation 的商标。MyXterm 是独立项目，与 Microsoft 或本页提到的任何其他产品均无关联。</p>
+
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#what">网关是什么</a></li><li><a href="#ask">该要什么信息</a></li><li><a href="#setup">分步说明</a></li><li><a href="#import">导入 .rdp 文件</a></li><li><a href="#errors">常见错误</a></li><li><a href="#passwords">密码去了哪里</a></li><li><a href="#limits">限制</a></li><li><a href="#compare">哪些程序支持</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+
+      <h2 id="what">远程桌面网关是什么</h2>
+      <p data-i18n="fact">它是 Windows Server 的一个角色，简称 RD Gateway。网关位于网络边缘，接收来自外部的加密连接，并转交给内部的计算机，这样使用远程桌面就不需要 VPN <a class="src" href="#s-msrole">[1]</a>。它监听 TCP 443 端口，也就是所有 HTTPS 网站使用的端口 <a class="src" href="#s-msroles">[2]</a>。因此，在远程桌面本身使用的 3389 端口被封锁的酒店和访客网络中，它往往仍然可用。</p>
+      <p>这里涉及两台计算机，分清它们很有帮助：</p>
+      <ul>
+        <li><strong>网关</strong>有一个公网名称，例如 <code>gateway.example.com</code>。你的电脑只连接它。</li>
+        <li><strong>你要操作的计算机</strong>有一个公司内网名称，例如 <code>pc-0231</code>。由网关查找它；你自己的电脑查不到，也不需要查到。</li>
+      </ul>
+      <p>两者各有自己的证书，也各自验证你的身份。两者常常接受相同的用户名和密码，但并非总是如此。</p>
+
+      <h2 id="ask">该向管理员要什么信息</h2>
+      <p>五个简短的问题能省去大部分麻烦。<code>.rdp</code> 文件能回答前三个。</p>
+      <ol>
+        <li><strong>网关的地址，</strong>如果端口不是 443，还要端口号。</li>
+        <li><strong>你的计算机名称，</strong>必须与网关所知的完全一致。</li>
+        <li><strong>完整写法的用户名：</strong><code>COMPANY\anna</code> 或 <code>anna@company.example</code>。还要问网关要求的用户名是否与计算机不同。</li>
+        <li><strong>网关如何验证登录。</strong>用户名加密码的方式，MyXterm 可以使用。如果需要 Microsoft Entra ID、手机验证码、智能卡或 Kerberos，则不行。</li>
+        <li><strong>网关证书是否为公共证书。</strong>Microsoft 建议使用公共证书 <a class="src" href="#s-msrole">[1]</a>。如果是公司自签发的，请索取指纹，以便比对。</li>
+      </ol>
+      <p>你的账户还需要获得两项授权：使用网关本身，以及通过它访问那一台计算机。如果你是新员工，两项都要申请。</p>
+
+      <h2 id="setup">用 MyXterm 分步连接</h2>
+      <p>在 Mac、Windows 和 Linux 上步骤相同。</p>
+      <ol data-i18n="fact">
+        <li>从<a href="/zh-cn/download">下载页面</a>安装 MyXterm。无需账户，也没有付费版。</li>
+        <li>新建一个 RDP 类型的会话。主机一栏填写<strong>网关后面的计算机</strong>，而不是网关。如果会话已经存在，右键点击它并选择<strong>编辑会话</strong>。</li>
+        <li>勾选<strong>通过远程桌面网关</strong>，输入网关地址。除非你修改，端口为 443。</li>
+        <li>如果一套登录信息对两者都有效，请保持<strong>使用与计算机相同的用户登录网关</strong>开启。如果网关有单独的登录信息，请关闭它；你可以就在那里输入该用户名。</li>
+        <li>保存并打开会话。如果你的电脑不认识网关证书，标签页会显示它。信任之前请比对指纹。</li>
+        <li>在标签页中输入密码。如果有两套登录信息，先输入网关的。</li>
+        <li>有些网关会显示一条公司消息。阅读后点击<strong>接受并继续</strong>。</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot shot-small"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-fields-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-fields-1-0.webp"><img src="/assets/remote/rdp-gateway-fields-1-0.png" width="681" height="684" loading="lazy" decoding="async" alt="MyXterm 的会话编辑器：“通过远程桌面网关”已勾选，并填入了网关 gateway.example.net、端口 443 和单独的用户名。"></picture></a><figcaption>RDP 会话中的网关，这里使用单独的登录。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-two-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-two-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-two-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="MyXterm 标签页中的登录卡片：先输入网关的用户名和密码，再输入计算机的。"></picture></a><figcaption>两套登录：网关先询问，计算机其次。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <p data-i18n="fact">随后桌面会在 SSH 会话旁的标签页中打开。其上方的身份栏始终标明路径：网关 › 计算机。一个会话只能走网关或 SSH 隧道之一，不能两者兼用。如果你有多台显示器，桌面<a href="/zh-cn/articles/rdp-multiple-monitors-mac-windows">可以铺满它们</a>。</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-strip-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-strip-1-0.webp"><img src="/assets/remote/rdp-gateway-strip-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="MyXterm 标签页中的 Windows Server 2022 桌面；上方的身份栏显示 gateway.example.net › anna@app-01.example.net，并带有“使用多显示器”按钮。"></picture></a><figcaption>Windows 11 上标签页中的桌面：身份栏标明网关 › 计算机，并带有“使用多显示器”按钮。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <h2 id="import">导入 .rdp 文件，或其他程序中的会话</h2>
+      <p data-i18n="fact">依次选择<strong>主机</strong>、<strong>导入</strong>、<strong>其他程序…</strong>，然后选取文件或存放 <code>.rdp</code> 文件的文件夹。MyXterm 读取名称、计算机、端口、用户和网关，并在保存任何内容之前向你显示摘要。同一菜单还能读取 Remote Desktop Connection Manager（<code>.rdg</code>）、mRemoteNG 和 Remmina 的网关。这些文件中的密码从不导入。详见<a href="/zh-cn/articles/move-mremoteng-rdcman-remmina-sessions">从 mRemoteNG、RDCMan 和 Remmina 迁移会话</a>。</p>
+
+      <h2 id="errors">常见错误及其含义</h2>
+      <p data-i18n="fact">当经由网关的连接失败时，MyXterm 指出的是网关而不是计算机，并在<strong>详细信息</strong>中给出原因。错误代码是网关自身返回的。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="远程桌面网关的错误" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">现象</th><th scope="col">含义</th><th scope="col">处理办法</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">网关拒绝了用户名或密码</th><td data-label="含义">网关拒绝；尚未向计算机发起询问。已禁用的账户会得到同样的答复</td><td data-label="处理办法">检查用户名的写法。网关服务器本机的账户应写作 <code>GATEWAY\user</code> 或只写 <code>user</code>；<code>user@GATEWAY</code> 对它无效</td></tr>
+            <tr><th scope="row">连接策略，<code>0x800759DB</code></th><td data-label="含义">密码正确，但该用户无权使用网关</td><td data-label="处理办法">申请加入有权限的组</td></tr>
+            <tr><th scope="row">资源策略，<code>0x800759DA</code></th><td data-label="含义">你可以使用网关，但不能访问这台计算机或这个端口</td><td data-label="处理办法">检查计算机名称，然后申请访问权限</td></tr>
+            <tr><th scope="row">网关无法连接到计算机，<code>0x800759DD</code></th><td data-label="含义">计算机已关机，或网关不认识该名称。在我们的测试中，这一答复大约用了 20 秒</td><td data-label="处理办法">尝试使用完整名称；请人把计算机开机</td></tr>
+            <tr><th scope="row">那里很可能关闭了 NTLM</th><td data-label="含义">网关要求 Kerberos，而 MyXterm 不支持</td><td data-label="处理办法">用你系统自带的应用打开该会话</td></tr>
+            <tr><th scope="row">网关的应答不支持 WebSocket</th><td data-label="含义">那里只开放了旧的连接方式；MyXterm 只支持 WebSocket</td><td data-label="处理办法">同上，或向管理员询问 WebSocket</td></tr>
+            <tr><th scope="row">网关在登录时关闭了连接</th><td data-label="含义">往往是网关前面有解开加密的代理。登录过程与网关证书绑定，因此网关能察觉</td><td data-label="处理办法">需要管理员处理：该检查名为 <code>EnforceChannelBinding</code></td></tr>
+            <tr><th scope="row">证书已更改</th><td data-label="含义">MyXterm 在发送任何内容之前就停止。可能是换了新证书，也可能是有人处在你和网关之间</td><td data-label="处理办法">继续之前，请向管理员索取新指纹</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">网关还可能禁止剪贴板或共享文件夹，在若干分钟无输入后结束会话，或限制会话时长。MyXterm 会在桌面上方的身份栏中说明，因此你不必在自己这边排查故障。达到时间限制后，<strong>重新连接</strong>会再次登录；你的程序通常仍然开着。</p>
+
+      <h2 id="passwords">密码去了哪里</h2>
+      <ul data-i18n="fact">
+        <li>每个密码只有在对应目标的证书通过检查后才会发送：先是网关，然后是计算机。</li>
+        <li>如果一套登录信息两处通用，登录卡片会在你输入之前列出这两处。</li>
+        <li>已保存的密码只有在它是为该网关保存的情况下才会用于该网关。如果把会话改用另一个网关，MyXterm 会再次询问。</li>
+        <li>网关收到的是由密码计算出的应答（NTLM），而不是密码本身。运行假冒网关的人仍可能尝试从这个应答中猜出密码。因此请比对陌生指纹，并使用长密码。</li>
+      </ul>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-one-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-one-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-one-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="MyXterm 标签页中使用一套登录时的登录卡片；开头几行说明用户名和密码会先发送到网关，然后发送到计算机。"></picture></a><figcaption>两处共用一套登录：卡片说明密码发往哪里。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <h2 id="limits">哪些不能用，以及我们试过什么</h2>
+      <p data-i18n="fact">MyXterm 无法使用以下网关：只接受 Kerberos，需要智能卡或客户端证书、Microsoft Entra ID、第二因素或网页登录，或者连接不支持 WebSocket。它也无法经由代理连接到网关。这类会话在 Mac 或 Windows 上可以用系统自带应用打开，MyXterm 会把网关信息传给它。Remmina 和 FreeRDP 不会从 MyXterm 收到网关信息。</p>
+      <p data-i18n="fact">我们在 Mac 上用一台真实网关试过，即默认设置的 Windows Server 2022，使用它自身的账户，它同时也是网关后面的计算机：登录、十分钟会话、重新连接、错误密码、证书变更，以及策略拒绝或限制的内容。在 Windows 11 上，我们通过一台真实网关打开了 Windows Server 2022 桌面，既在标签页中，也在两台显示器上。域账户、其他 Windows 版本、网关组和位于代理后面的网关未测试，从 Linux 连接也未测试。如果你的环境无法使用，请<a href="https://github.com/adramelech/MyXterm/issues">提交一个 Issue</a>，附上“详细信息”中的文字，去掉名称和地址。</p>
+
+      <h2 id="compare">哪些程序支持网关和多显示器</h2>
+      <p data-i18n="fact">我们寻找过同时具备这两项功能的程序。MyXterm 是我们找到的唯一一个免费开源、在 macOS 和 Windows 上都能在自己的窗口中自行实现这两项功能，并同时支持 SSH、SFTP 和 VNC 的程序。“未找到”表示截至 2026 年 12 月 26 日，我们在该程序自己的页面和公开源代码中没有找到相关内容。我们没有测试其他这些程序。</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="支持远程桌面网关和多显示器的程序" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">程序</th><th scope="col">Remote Desktop Gateway</th><th scope="col">多显示器</th><th scope="col">运行平台</th><th scope="col">价格与许可证</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[3]</a></th><td data-label="Remote Desktop Gateway">有</td><td data-label="多显示器">是，macOS 和 Windows 上支持</td><td data-label="运行平台">macOS、Windows、Linux</td><td data-label="价格与许可证">免费开源（Apache-2.0）</td></tr>
+            <tr><th scope="row">MobaXterm <a class="src" href="#s-moba">[4]</a></th><td data-label="Remote Desktop Gateway">有</td><td data-label="多显示器">有</td><td data-label="运行平台">Windows</td><td data-label="价格与许可证">免费 Home 版有限制，Professional 版付费；闭源</td></tr>
+            <tr><th scope="row">Royal TS、Royal TSX <a class="src" href="#s-royalwin">[5]</a> <a class="src" href="#s-royalmac">[6]</a></th><td data-label="Remote Desktop Gateway">有</td><td data-label="多显示器">有</td><td data-label="运行平台">Windows（TS）、macOS（TSX）</td><td data-label="价格与许可证">免费版有限制，付费许可证；闭源</td></tr>
+            <tr><th scope="row">Remote Desktop Manager <a class="src" href="#s-rdm">[7]</a> <a class="src" href="#s-rdmmon">[8]</a></th><td data-label="Remote Desktop Gateway">有</td><td data-label="多显示器">有</td><td data-label="运行平台">Windows、macOS、Linux</td><td data-label="价格与许可证">单人免费版，Team 版付费；闭源</td></tr>
+            <tr><th scope="row">Mac 版 Windows App <a class="src" href="#s-winapp">[9]</a> <a class="src" href="#s-winappcmp">[10]</a></th><td data-label="Remote Desktop Gateway">有</td><td data-label="多显示器">支持全部显示器；不能挑选</td><td data-label="运行平台">macOS</td><td data-label="价格与许可证">免费、闭源；仅远程桌面</td></tr>
+            <tr><th scope="row">远程桌面连接，mstsc <a class="src" href="#s-mstsc">[11]</a> <a class="src" href="#s-rdpprop">[12]</a></th><td data-label="Remote Desktop Gateway">有</td><td data-label="多显示器">有</td><td data-label="运行平台">Windows</td><td data-label="价格与许可证">Windows 自带；仅远程桌面</td></tr>
+            <tr><th scope="row">Remmina <a class="src" href="#s-remmina">[13]</a></th><td data-label="Remote Desktop Gateway">有</td><td data-label="多显示器">有</td><td data-label="运行平台">Linux</td><td data-label="价格与许可证">免费开源（GPL）；也支持 SSH、SFTP 和 VNC</td></tr>
+            <tr><th scope="row">FreeRDP <a class="src" href="#s-freerdp">[14]</a></th><td data-label="Remote Desktop Gateway">支持，作为一个选项</td><td data-label="多显示器">支持，作为一个选项</td><td data-label="运行平台">macOS、Windows、Linux</td><td data-label="价格与许可证">免费开源（Apache-2.0）；命令行，仅 RDP</td></tr>
+            <tr><th scope="row">Jump Desktop <a class="src" href="#s-jump">[15]</a></th><td data-label="Remote Desktop Gateway">有</td><td data-label="多显示器">有</td><td data-label="运行平台">macOS、Windows、iOS</td><td data-label="价格与许可证">付费、闭源</td></tr>
+            <tr><th scope="row">1Remote <a class="src" href="#s-oneremote">[16]</a></th><td data-label="Remote Desktop Gateway">有</td><td data-label="多显示器">有</td><td data-label="运行平台">Windows</td><td data-label="价格与许可证">免费开源（GPL-3.0）；也支持 SSH、SFTP 和 VNC</td></tr>
+            <tr><th scope="row">Submarine <a class="src" href="#s-submarine">[17]</a></th><td data-label="Remote Desktop Gateway">有</td><td data-label="多显示器">在系统自带的 RDP 程序中</td><td data-label="运行平台">Windows、macOS、Linux</td><td data-label="价格与许可证">免费开源（MIT）；也支持 SSH、SFTP 和 VNC</td></tr>
+            <tr><th scope="row">XAXA Terminal <a class="src" href="#s-xaxa">[18]</a></th><td data-label="Remote Desktop Gateway">在 Linux 上支持；在 Windows 上通过单独的 FreeRDP；Mac 下载包中没有</td><td data-label="多显示器">有</td><td data-label="运行平台">Windows、macOS、Linux</td><td data-label="价格与许可证">免费开源（MIT）；也支持 SSH、SFTP 和 VNC</td></tr>
+            <tr><th scope="row">mRemoteNG <a class="src" href="#s-mremoteng">[19]</a></th><td data-label="Remote Desktop Gateway">有</td><td data-label="多显示器">未找到</td><td data-label="运行平台">Windows</td><td data-label="价格与许可证">免费开源（GPL-2.0）；也支持 SSH 和 VNC</td></tr>
+            <tr><th scope="row">electerm、NyaTerm <a class="src" href="#s-electerm">[20]</a> <a class="src" href="#s-nyaterm">[21]</a></th><td data-label="Remote Desktop Gateway">未找到</td><td data-label="多显示器">未找到</td><td data-label="运行平台">macOS、Windows、Linux</td><td data-label="价格与许可证">免费开源；也支持 SSH、SFTP 和 VNC</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="两台显示器上的同一个 Windows Server 2022 桌面：左边是记事本，右边是文件资源管理器，每台顶部都有 MyXterm 身份栏标明网关和计算机。"></picture></a><figcaption>经网关连接的 Windows Server 2022，显示在一台 Windows 11 电脑的两台显示器上。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <p data-i18n="fact">如果你只需要远程桌面、别无他求，系统自带的程序就够用：Mac 上的 Windows App、Windows 上的远程桌面连接、Linux 上的 Remmina。MyXterm 面向希望 Windows 桌面与 SSH 会话、文件处在同一个窗口和同一个列表中的人。这里没有列出 Termius、Tabby 和 WindTerm，因为我们在它们的页面上没有找到 RDP。对 SecureCRT 和 Xshell，我们找到了它们在 Windows 上的 RDP，但没有找到网关或多显示器。</p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">免费下载 MyXterm</a> <a class="btn" href="/zh-cn/features#desktop">MyXterm 中的远程桌面</a></p>
+
+      <h2 id="faq">常见问题</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-1">
+        <h3 id="faq-1">有没有支持 RD Gateway 的免费 Mac RDP 客户端？</h3>
+        <p>有。Microsoft 的 Windows App 是免费的，可以通过网关连接。MyXterm 免费开源，在 SSH 会话旁的标签页中完成连接，可用于接受用户名和密码的网关。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-2">
+        <h3 id="faq-2">使用远程桌面网关还需要 VPN 吗？</h3>
+        <p>不需要。网关的作用正在于此：它把你的加密连接转交给内网中的一台计算机。有些公司仍然两者并用。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-3">
+        <h3 id="faq-3">RD Gateway 使用哪个端口？</h3>
+        <p>TCP 443，与 HTTPS 网站相同，除非管理员另行指定。网关还可以使用 UDP 3391。MyXterm 只使用 TCP 端口。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-4">
+        <h3 id="faq-4">网关和计算机能用同一个密码吗？</h3>
+        <p>能。“使用与计算机相同的用户登录网关”会把同一套登录信息发给两者，各自在证书通过检查后发送。如果网关有单独的登录信息，请关闭它。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-5">
+        <h3 id="faq-5">网关使用 MFA 或 Microsoft Entra ID 时，MyXterm 能用吗？</h3>
+        <p>不能。它用用户名和密码（NTLM）登录。要求验证码、网页登录、智能卡或 Kerberos 的网关，请使用 Microsoft 的应用。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-6">
+        <h3 id="faq-6">RD Gateway 与 SSH 跳板机有什么区别？</h3>
+        <p>两者都让你经由一台服务器访问网络内部的计算机。网关是只转发远程桌面的 Windows 服务器。跳板机可以是任意 SSH 服务器。在 MyXterm 中，一个会话只使用其中一种。</p>
+      </section>
+
+      <h2 id="sources">来源</h2>
+      <p data-i18n="fact" class="small muted">以上全部于 2026 年 12 月 26 日查阅。厂商会修改页面和价格；以此处链接的页面为准。如果某个程序描述有误或有遗漏，请<a href="https://github.com/adramelech/MyXterm/issues">告诉我们</a>，我们会更正。MyXterm 一侧描述的是 1.0.0 版。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-msrole">Microsoft Learn，“Deploy the Remote Desktop Gateway role”：<a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role</a></li>
+        <li id="s-msroles">Microsoft Learn，“Remote Desktop Services roles”（端口）：<a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles</a></li>
+        <li id="s-mx">MyXterm：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_GATEWAY.md">docs/user/RDP_GATEWAY.md</a>、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_MONITORS.md">docs/user/RDP_MONITORS.md</a></li>
+        <li id="s-moba">MobaXterm 变更日志，7.2 和 24.2 版：<a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a></li>
+        <li id="s-royalwin">Royal TS for Windows 全部功能：<a href="https://www.royalapps.com/ts/win/features-all">royalapps.com/ts/win/features-all</a></li>
+        <li id="s-royalmac">Royal TSX for macOS 全部功能：<a href="https://www.royalapps.com/ts/mac/features-all">royalapps.com/ts/mac/features-all</a></li>
+        <li id="s-rdm">Devolutions，RDP 条目设置：<a href="https://docs.devolutions.net/rdm/knowledge-base/knowledge-base-articles/entry-settings/rdp-microsoft-remote-desktop">docs.devolutions.net</a></li>
+        <li id="s-rdmmon">Devolutions，多显示器 RDP：<a href="https://docs.devolutions.net/rdm/knowledge-base/how-to-articles/display-rdp-on-multiple-monitors">docs.devolutions.net</a>；macOS：<a href="https://devolutions.net/remote-desktop-manager/release-notes/mac/">发行说明</a></li>
+        <li id="s-winapp">Mac App Store 上的 Windows App：<a href="https://apps.apple.com/us/app/windows-app/id1295203466">apps.apple.com/us/app/windows-app/id1295203466</a></li>
+        <li id="s-winappcmp">Microsoft Learn，各平台的 Windows App 功能：<a href="https://learn.microsoft.com/en-us/windows-app/compare-platforms-features">learn.microsoft.com/en-us/windows-app/compare-platforms-features</a></li>
+        <li id="s-mstsc">Microsoft Learn，mstsc：<a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc">learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc</a></li>
+        <li id="s-rdpprop">Microsoft Learn，RDP 属性：<a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties">learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties</a></li>
+        <li id="s-remmina">Remmina 变更日志：<a href="https://gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md">gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md</a></li>
+        <li id="s-freerdp">FreeRDP：<a href="https://github.com/FreeRDP/FreeRDP">github.com/FreeRDP/FreeRDP</a></li>
+        <li id="s-jump">Mac App Store 上的 Jump Desktop：<a href="https://apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863">apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863</a></li>
+        <li id="s-oneremote">1Remote：<a href="https://github.com/1Remote/1Remote">github.com/1Remote/1Remote</a></li>
+        <li id="s-submarine">Submarine：<a href="https://github.com/SinaXhpm/Submarine">github.com/SinaXhpm/Submarine</a></li>
+        <li id="s-xaxa">XAXA Terminal，README 和变更日志：<a href="https://github.com/kilicberkay/XAXA-Terminal">github.com/kilicberkay/XAXA-Terminal</a></li>
+        <li id="s-mremoteng">mRemoteNG 文档，RDP：<a href="https://github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst">github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst</a></li>
+        <li id="s-electerm">electerm：<a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+        <li id="s-nyaterm">NyaTerm：<a href="https://github.com/nyakang/nyaterm">github.com/nyakang/nyaterm</a></li>
+      </ol>
+      <p class="updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/articles/">文章</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

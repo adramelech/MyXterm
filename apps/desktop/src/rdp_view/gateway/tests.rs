@@ -680,7 +680,8 @@ fn a_saved_password_is_for_its_own_gateway() {
     std::fs::remove_dir_all(&dir).ok();
 }
 
-/// The session gets the credential only while it still goes through the gateway that took the password.
+/// The session gets the credential only while it still leads where the password was typed for: through that gateway, to
+/// that computer (GHSA-46cm-f6wh-mw2h).
 #[test]
 fn a_credential_is_not_assigned_to_another_gateway() {
     let (dir, _) = vault("assign");
@@ -690,13 +691,126 @@ fn a_credential_is_not_assigned_to_another_gateway() {
     e.credential = Some("c-pc".into());
     e.desktop.gateway = Some(gateway("gw.lab.example", false));
     let id = store.add(e).expect("add");
-    let mut assign = |at: &str| assign_gateway_credential(&mut store, &id, "c-gw", at);
-    assert!(assign("gw2.lab.example:443").is_err());
-    assert!(assign("gw.lab.example:8443").is_err());
-    assert!(assign("gw.lab.example:443").is_ok());
+    let place = |store: &myxterm_sessions::Store| crate::place::of(store.get(&id).expect("there"));
+    let made_for = place(&store);
+    let mut assign =
+        |at: &str| assign_gateway_credential(&mut store, &id, &made_for, "c-gw", at).is_ok();
+    assert!(!assign("gw2.lab.example:443"));
+    assert!(!assign("gw.lab.example:8443"));
+    type Edit = fn(&mut Entry);
+    let edits: [Edit; 3] = [
+        |e| e.host = "desk02".into(),
+        |e| e.desktop.gateway = Some(gateway("gw.lab.example", true)),
+        |e| e.desktop.gateway = None,
+    ];
+    let before = store.get(&id).expect("there").clone();
+    for (n, edit) in edits.iter().enumerate() {
+        let mut now = before.clone();
+        edit(&mut now);
+        store.update(now).expect("edit");
+        assert!(
+            assign_gateway_credential(&mut store, &id, &made_for, "c-gw", "gw.lab.example:443")
+                .is_err(),
+            "edit {n}"
+        );
+        store.update(before.clone()).expect("back");
+    }
+    assign_gateway_credential(&mut store, &id, &made_for, "c-gw", "gw.lab.example:443")
+        .unwrap_or_else(|_| panic!("not assigned"));
     let saved = store.get(&id).expect("there");
     assert_eq!(saved.credential.as_deref(), Some("c-pc"));
     let g = saved.desktop.gateway.as_ref().expect("gateway");
     assert_eq!(g.credential.as_deref(), Some("c-gw"));
     std::fs::remove_dir_all(&dir).ok();
+}
+
+/// The gateway's saved login is used only for its own user, and only while the session still goes that way and names it.
+#[gpui::test]
+fn the_gateways_login_follows_no_edit_and_no_other_user(cx: &mut TestAppContext) {
+    let (tab, cx) = card(gateway("gw.lab.example", false), cx);
+    type_in(&tab, "", "for-pc", cx);
+    let holds = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true));
+    let said = holds.clone();
+    view(&tab, cx, |v, _| {
+        v.gateway.credential = Some(("c-gw-e".into(), "RD Gateway".into(), Some("ann".into())));
+        v.gateway.still = myxterm_sshterm::broker::Still::new(move || {
+            said.load(std::sync::atomic::Ordering::Relaxed)
+        });
+        v.gateway.use_credential = true;
+        assert!(v.gateway.uses_saved() && v.gateway_shape().is_some_and(|g| g.credential));
+    });
+    // Another account's name in the field: the saved password isn't sent for it.
+    view(&tab, cx, |v, cx| {
+        v.gateway.user.update(cx, |u, cx| u.set_text("bob", cx));
+        let said = v
+            .gateway_request("me", None, cx)
+            .err()
+            .expect("another user");
+        assert!(said.contains("ann") && said.contains("bob"), "{said}");
+        assert!(!v.gateway.uses_saved());
+        v.gateway.use_credential = true;
+        v.gateway
+            .user
+            .update(cx, |u, cx| u.set_text("LAB\\ann", cx));
+        assert!(v.gateway_request("me", None, cx).is_ok_and(|g| g.is_some()));
+    });
+    // Edited since: the login is no longer offered, and a sign-in on its way gets nothing.
+    holds.store(false, std::sync::atomic::Ordering::Relaxed);
+    view(&tab, cx, |v, _| {
+        assert!(!v.gateway.uses_saved());
+        assert!(v.gateway_shape().is_some_and(|g| !g.credential));
+    });
+}
+
+/// Review GHSA-46cm R5, S1 and S2: somebody else's sign-in at the gateway neither replaces a saved password nor gets it.
+#[gpui::test]
+fn a_gateways_saved_password_stays_with_its_user(cx: &mut TestAppContext) {
+    let (tab, cx) = card(gateway("gw.lab.example", false), cx);
+    crate::ssh_tab::mark_rejected("rdg-ann");
+    for (who, replaced) in [("LAB\\bob", false), ("LAB\\ann", true)] {
+        view(&tab, cx, |v, cx| {
+            v.saved = true;
+            v.notice = None;
+            let g = v.gateway.cfg.as_mut().expect("gateway");
+            g.user = None;
+            v.gateway.credential = Some(("rdg-ann".into(), "Gate".into(), Some("LAB\\ann".into())));
+            v.gateway.still = Default::default();
+            v.gateway.remember = true;
+            v.gateway.user.update(cx, |u, cx| u.set_text(who, cx));
+        });
+        type_in(&tab, "for-gw", "for-pc", cx);
+        start(&tab, cx).expect("ready");
+        view(&tab, cx, |v, cx| {
+            v.gateway_password_requested(7, cx);
+            assert_eq!(v.gateway.pending.is_some(), replaced, "{who}");
+            assert_eq!(v.notice.is_some(), !replaced, "{who}");
+        });
+    }
+
+    let (dir, mut store) = vault("update");
+    let mut g = gateway("gw.lab.example", false);
+    let saved = save_gateway_password(&mut store, &g, &held(None)).expect("saved");
+    let update = |username: &str| PendingRemember {
+        username: username.into(),
+        update: Some(saved.clone()),
+        ..held(None)
+    };
+    g.user = None;
+    let said = save_gateway_password(&mut store, &g, &update("LAB\\bob")).expect_err("another's");
+    assert!(said.contains("edge") && said.contains("bob"), "{said}");
+    save_gateway_password(&mut store, &g, &update("LAB\\edge")).expect("its own");
+    std::fs::remove_dir_all(&dir).ok();
+
+    let who = |sent: &str, own: Option<&str>| Who {
+        sent: sent.into(),
+        own: own.map(Into::into),
+    };
+    let ann = Some("LAB\\ann".to_string());
+    assert!(who("LAB\\bob", None).refuses(&ann).is_some());
+    assert!(who("LAB\\ann", None).refuses(&ann).is_none());
+    assert!(
+        who("bob", Some("bob")).refuses(&ann).is_none(),
+        "saved with the session"
+    );
+    assert!(who("bob", None).refuses(&None).is_none(), "nobody's");
 }

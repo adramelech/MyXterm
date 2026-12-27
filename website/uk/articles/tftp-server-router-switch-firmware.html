@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>TFTP-сервер для прошивки роутера й комутатора | MyXterm</title>
+  <meta name="description" content="Як завантажити прошивку в маршрутизатор або комутатор через TFTP або HTTP з Mac, Windows чи Linux: команди, порти, фаєрвол і контрольна сума.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/uk/articles/tftp-server-router-switch-firmware">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="TFTP-сервер для прошивки роутера й комутатора | MyXterm">
+  <meta property="og:description" content="Як завантажити прошивку в маршрутизатор або комутатор через TFTP або HTTP з Mac, Windows чи Linux: команди, порти, фаєрвол і контрольна сума.">
+  <meta property="og:url" content="https://myxterm.org/uk/articles/tftp-server-router-switch-firmware">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сесій, SSH-термінал і панель Files (SFTP) в одному вікні.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TFTP-сервер для прошивки роутера й комутатора | MyXterm">
+  <meta name="twitter:description" content="Як завантажити прошивку в маршрутизатор або комутатор через TFTP або HTTP з Mac, Windows чи Linux: команди, порти, фаєрвол і контрольна сума.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Статті MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Статті", "item": "https://myxterm.org/uk/articles/"}, {"@type": "ListItem", "position": 3, "name": "TFTP-сервер для прошивки", "item": "https://myxterm.org/uk/articles/tftp-server-router-switch-firmware"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Як завантажити прошивку в маршрутизатор або комутатор із TFTP-сервера на своєму комп’ютері", "description": "Як завантажити прошивку в маршрутизатор або комутатор через TFTP або HTTP з Mac, Windows чи Linux: команди, порти, фаєрвол і контрольна сума.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/uk/"}, "mainEntityOfPage": "https://myxterm.org/uk/articles/tftp-server-router-switch-firmware", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи безпечний TFTP?", "acceptedAnswer": {"@type": "Answer", "text": "Лише в мережі, яку ви контролюєте. TFTP не має ні входу, ні шифрування, тому файли може прочитати кожен, кому доступний сервер. Запускайте його для одного передавання, у мережі керування, а потім зупиняйте."}}, {"@type": "Question", "name": "Чи може TFTP копіювати файли понад 32 МБ?", "acceptedAnswer": {"@type": "Answer", "text": "Так, якщо обидві сторони використовують більші блоки або починають лік блоків спочатку. Початковий протокол лічить блоки по 512 байтів 16-бітним числом, і на 32 МБ лік закінчується. Сервер MyXterm підтримує більші блоки."}}, {"@type": "Question", "name": "Чи потрібні TFTP-серверу права адміністратора?", "acceptedAnswer": {"@type": "Answer", "text": "У Linux для порту 69 так, бо система лишає низькі порти адміністраторам. У macOS і Windows MyXterm запускає його від звичайного користувача; Windows один раз запитує про брандмауер."}}, {"@type": "Question", "name": "Чи можна завантажити прошивку без TFTP-сервера?", "acceptedAnswer": {"@type": "Answer", "text": "Часто так. Багато пристроїв приймають також HTTP або SCP. Для HTTP потрібен один порт, а SCP використовує SSH-з’єднання, яке у вас уже є."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти до вмісту</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/uk/">MyXterm</a>
+      <nav class="site-nav" aria-label="Основна навігація">
+        <ul>
+          <li><a href="/uk/docs/">Документація</a></li>
+          <li><a href="/uk/articles/" aria-current="true">Статті</a></li>
+          <li><a href="/uk/alternatives">Порівняння</a></li>
+          <li><a href="/uk/faq">FAQ</a></li>
+          <li><a href="/uk/roadmap">Дорожня карта</a></li>
+          <li><a href="/uk/news">Новини</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Мова: Українська UK"><span class="lang-name" lang="uk">Українська</span><span class="lang-code" aria-hidden="true">UK</span></summary><nav aria-label="Мова"><a class="lang-link" href="/articles/tftp-server-router-switch-firmware" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/tftp-server-router-switch-firmware" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/tftp-server-router-switch-firmware" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tftp-server-router-switch-firmware" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tftp-server-router-switch-firmware" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/tftp-server-router-switch-firmware" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/tftp-server-router-switch-firmware" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/tftp-server-router-switch-firmware" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/zh-cn/articles/tftp-server-router-switch-firmware" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/uk/download">Завантажити</a>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Трекер завдань (issues) на GitHub — англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
+      <p class="breadcrumbs"><a href="/uk/">Головна</a> / <a href="/uk/articles/">Статті</a> / TFTP-сервер для прошивки</p>
+      <article class="doc guide">
+      <h1>Як завантажити прошивку в маршрутизатор або комутатор із TFTP-сервера на своєму комп’ютері</h1>
+      <p class="guide-meta">Автор: Pavel Stegnii · Опубліковано <time datetime="2026-12-27">27.12.2026</time> · <a href="/uk/articles/">Усі статті</a></p>
+      <div class="tldr">
+        <p><strong>Коротко.</strong> Покладіть образ в окрему папку, віддайте її за адресою, доступною пристрою, дайте пристрою забрати образ, порівняйте контрольну суму й зупиніть сервер. Якщо пристрій уміє і те, і те, беріть HTTP замість TFTP: йому потрібен один порт, і він легше проходить через фаєрволи. У MyXterm 1.0.0 вбудовано обидва сервери, у macOS, Windows і Linux.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-dark.webp"><img src="/assets/shots1120/v1-file-server-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Файловий сервер MyXterm: папка з прошивками доступна через TFTP і HTTP, нижче список передавань."></picture></a><figcaption>Файловий сервер за роботою. Демонстраційні дані. <span class="view-hint">Відкрити вікно повністю</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#which">TFTP, HTTP або SCP</a></li><li><a href="#steps">Крок за кроком</a></li><li><a href="#check">Перевірити образ</a></li><li><a href="#save">Зберегти конфігурацію</a></li><li><a href="#trouble">Коли пристрій не знаходить сервера</a></li><li><a href="#limits">Обмеження</a></li><li><a href="#faq">Питання й відповіді</a></li><li><a href="#sources">Джерела</a></li></ul></nav>
+
+      <h2 id="which">TFTP, HTTP або SCP: що вибрати</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Протокол</th><th scope="col">Порт</th><th scope="col">Захист</th><th scope="col">Для чого підходить</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SCP або SFTP</th><td data-label="Порт">TCP 22</td><td data-label="Захист">Вхід і шифрування SSH</td><td data-label="Для чого підходить">Будь-який пристрій, де він є; сервер на вашому комп’ютері не потрібен</td></tr>
+            <tr><th scope="row">HTTP</th><td data-label="Порт">Один TCP-порт, наприклад 8080</td><td data-label="Захист">Немає</td><td data-label="Для чого підходить">Великі образи, а також фаєрвол або NAT на шляху</td></tr>
+            <tr><th scope="row">TFTP</th><td data-label="Порт">UDP 69 для запиту, інший порт для даних <a class="src" href="#s-tftp">[1]</a></td><td data-label="Захист">Немає: ні входу, ні контролю доступу <a class="src" href="#s-tftp">[1]</a></td><td data-label="Для чого підходить">Завантажувачі, телефони й старі пристрої, які більше нічого не вміють</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>TFTP повільний за своєю будовою: він надсилає 512 байтів і чекає на відповідь <a class="src" href="#s-tftp">[1]</a>. Більші блоки <a class="src" href="#s-blk">[2]</a> і кілька блоків на відповідь <a class="src" href="#s-win">[3]</a> з’явилися пізніше, і їх мають розуміти обидві сторони. Сервер MyXterm їх розуміє.</p>
+
+      <h2 id="steps">Віддати образ із MyXterm, крок за кроком</h2>
+      <p data-i18n="fact">MyXterm&nbsp;— безкоштовний SSH-клієнт і менеджер підключень із відкритим кодом (Apache-2.0). Файловий сервер входить у версію 1.0.0 <a class="src" href="#s-mx">[4]</a>.</p>
+      <ol data-i18n="fact">
+      <li>Покладіть образ у папку, де більше нічого немає. Цю папку може прочитати кожен, кому доступний сервер.</li>
+      <li>Відкрийте <strong>Мережеві інструменти</strong>, <strong>Файловий сервер</strong> і виберіть папку. Цілі диски й ваша домашня папка не приймаються.</li>
+      <li>Виберіть адресу, доступну пристрою. Перший варіант, <strong>Лише цей комп’ютер</strong>, не обслуговує інші пристрої.</li>
+      <li>Виберіть TFTP, HTTP або обидва й натисніть <strong>Запустити</strong>. Доки сервер працює, у рядку стану стоїть SERVING.</li>
+      <li>Введіть на пристрої команду копіювання. Потрібну адресу показано на сторінці.</li>
+      <li>Коли копіювання закінчиться, натисніть <strong>Зупинити</strong>. Якщо забудете, сервер сам вимкнеться за годину.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-setup-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-setup-dark.webp"><img src="/assets/shots1120/v1-file-server-setup-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Форма файлового сервера перед запуском: папка, адреса, протоколи, приймання файлів і час, за який він вимкнеться."></picture></a><figcaption>Перед запуском: папка, адреса й час. Демонстраційні дані. <span class="view-hint">Відкрити вікно повністю</span></figcaption></figure>
+      <p>На комутаторі з Cisco IOS це одна з двох команд; інші виробники мають свої:</p>
+      <pre data-i18n="skip"><code>copy tftp://192.0.2.17/c2960.bin flash:
+copy http://192.0.2.17:8080/c2960.bin flash:</code></pre>
+      <p data-i18n="fact">Під кнопками MyXterm показує кожне передавання: адресу пристрою, скільки вже передано і чому запит було відхилено. Ваша SSH- або послідовна сесія до того самого комутатора залишається відкритою в сусідній вкладці.</p>
+
+      <h2 id="check">Перевірте образ, перш ніж перезавантажувати пристрій</h2>
+      <p>Пошкоджений образ може залишити комутатор без системи. Порівняйте контрольну суму копії з тією, що опублікував виробник:</p>
+      <pre data-i18n="skip"><code># on the switch (Cisco IOS)
+verify /md5 flash:c2960.bin
+
+# on your computer
+md5 c2960.bin                            # macOS
+md5sum c2960.bin                         # Linux
+Get-FileHash c2960.bin -Algorithm MD5    # Windows PowerShell</code></pre>
+
+      <h2 id="save">Зберегти конфігурацію на свій комп’ютер</h2>
+      <p data-i18n="fact">Ця сама сторінка може приймати файли від пристроїв, лише через TFTP. Увімкніть <strong>Пристрої можуть і надсилати сюди файли (TFTP)</strong>, натисніть «Запустити» і введіть на комутаторі:</p>
+      <pre data-i18n="skip"><code>copy running-config tftp://192.0.2.17/sw-31.cfg</code></pre>
+      <p data-i18n="fact">Наявний файл замінюється, лише якщо ви дозволили і це, а перерване надсилання нічого по собі не залишає. У конфігурації є паролі або їхні хеші, і передається вона відкритим текстом, тому робіть це в мережі керування або беріть SCP.</p>
+
+      <h2 id="trouble">Коли пристрій не знаходить сервера</h2>
+      <ul data-i18n="fact">
+      <li><strong>Не та адреса.</strong> Спершу перевірте з пристрою командою ping адресу вашого комп’ютера. Комп’ютер із Wi-Fi і кабелем має дві.</li>
+      <li><strong>Фаєрвол або NAT на шляху.</strong> TFTP відповідає з нового порту, і багато фаєрволів це відкидають. HTTP проходить.</li>
+      <li><strong>Windows</strong> один раз запитує, чи може MyXterm приймати підключення з мережі. Без згоди нічого не дійде.</li>
+      <li><strong>macOS</strong> потребує дозволу в «Системні параметри», «Приватність і безпека», «Локальна мережа».</li>
+      <li><strong>Linux</strong> лишає порт 69 адміністраторам. Беріть порт 6969, якщо на пристрої можна вказати порт. Інакше нехай адміністратор перенаправить порт 69 до наступного перезавантаження:</li>
+      </ul>
+      <pre data-i18n="skip"><code>sudo iptables -t nat -A PREROUTING -p udp -d 192.0.2.17 --dport 69 -j DNAT --to 192.0.2.17:6969</code></pre>
+      <p>Той самий рядок із <code>-D</code> замість <code>-A</code> це скасовує.</p>
+
+      <h2 id="limits">Обмеження</h2>
+      <ul data-i18n="fact">
+      <li>Він створений для одного передавання, а не на цілий рік. Для телефонів, які під час кожного ввімкнення завантажують систему із сервера, налаштуйте службу на машині з Linux.</li>
+      <li>Він відповідає приватним адресам і мережі вибраної адреси або списку, який ви напишете. Запити з інтернету залишаються без відповіді.</li>
+      <li>Він перевірений із tftp-hpa, BusyBox, curl, wget і командою tftp з macOS, але не зі справжнім комутатором. Приймання файлів перевірено лише автоматичними тестами. Якщо ваш поводиться інакше, будь ласка, <a href="https://github.com/adramelech/MyXterm/issues">повідомте про це</a>.</li>
+      </ul>
+      <p>Дивіться також: <a href="/uk/docs/guides/network-engineer-ssh-serial-telnet">SSH, послідовний порт і Telnet для мережевих інженерів</a>, <a href="/uk/articles/cisco-console-mac-usb-serial">консоль Cisco з Mac</a> і <a href="/uk/articles/ssh-no-matching-host-key-type-ssh-rsa">старі комутатори, які пропонують лише ssh-rsa</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/uk/download">Завантажити MyXterm</a> <a class="btn" href="/uk/docs/features">Функції та стан</a></p>
+
+      <h2 id="faq">Поширені запитання</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-1">
+        <h3 id="faq-tsrf-1">Чи безпечний TFTP?</h3>
+        <p>Лише в мережі, яку ви контролюєте. TFTP не має ні входу, ні шифрування, тому файли може прочитати кожен, кому доступний сервер. Запускайте його для одного передавання, у мережі керування, а потім зупиняйте.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-2">
+        <h3 id="faq-tsrf-2">Чи може TFTP копіювати файли понад 32 МБ?</h3>
+        <p>Так, якщо обидві сторони використовують більші блоки або починають лік блоків спочатку. Початковий протокол лічить блоки по 512 байтів 16-бітним числом, і на 32 МБ лік закінчується. Сервер MyXterm підтримує більші блоки.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-3">
+        <h3 id="faq-tsrf-3">Чи потрібні TFTP-серверу права адміністратора?</h3>
+        <p>У Linux для порту 69 так, бо система лишає низькі порти адміністраторам. У macOS і Windows MyXterm запускає його від звичайного користувача; Windows один раз запитує про брандмауер.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-4">
+        <h3 id="faq-tsrf-4">Чи можна завантажити прошивку без TFTP-сервера?</h3>
+        <p>Часто так. Багато пристроїв приймають також HTTP або SCP. Для HTTP потрібен один порт, а SCP використовує SSH-з’єднання, яке у вас уже є.</p>
+      </section>
+
+      <h2 id="sources">Джерела</h2>
+      <p data-i18n="fact" class="small muted">Усе прочитано 26&nbsp;грудня 2026&nbsp;р. Хости та адреси в прикладах є адресами для документації та <code>example.com</code>. Факти про MyXterm взято з його changelog, посібника користувача та <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> для версії 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tftp">RFC 1350, The TFTP Protocol: <a href="https://www.rfc-editor.org/rfc/rfc1350">rfc-editor.org/rfc/rfc1350</a></li>
+        <li id="s-blk">RFC 2348, TFTP Blocksize Option: <a href="https://www.rfc-editor.org/rfc/rfc2348">rfc-editor.org/rfc/rfc2348</a></li>
+        <li id="s-win">RFC 7440, TFTP Windowsize Option: <a href="https://www.rfc-editor.org/rfc/rfc7440">rfc-editor.org/rfc/rfc7440</a></li>
+        <li id="s-mx">Посібник користувача MyXterm, файловий сервер: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/FILE_SERVER.md">docs/user/FILE_SERVER.md</a></li>
+      </ol>
+      <p class="updated">Оновлено <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Безкоштовно й з відкритим кодом назавжди. Без облікових записів. Без телеметрії.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Сайт">
+          <h2 class="footer-h">Сайт</h2>
+          <ul>
+            <li><a href="/uk/download">Завантажити</a></li>
+            <li><a href="/uk/docs/">Документація</a></li>
+            <li><a href="/uk/alternatives">Порівняння</a></li>
+            <li><a href="/uk/free">Безкоштовно назавжди</a></li>
+            <li><a href="/uk/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/uk/docs/guides/">Посібники</a></li>
+            <li><a href="/uk/articles/">Статті</a></li>
+            <li><a href="/uk/termius-securecrt-alternative">Альтернатива Termius і SecureCRT</a></li>
+            <li><a href="/uk/faq">FAQ</a></li>
+            <li><a href="/uk/news">Новини</a></li>
+            <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
+            <li><a href="/uk/roadmap">Дорожня карта</a></li>
+            <li><a href="/uk/docs/security">Безпека</a></li>
+            <li><a href="/uk/privacy">Конфіденційність</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Репозиторій</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Завдання (issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Обговорення</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Релізи</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Політика безпеки</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Мова">
+          <h2 class="footer-h">Мова</h2>
+          <ul><li><a href="/articles/tftp-server-router-switch-firmware" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/tftp-server-router-switch-firmware" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/tftp-server-router-switch-firmware" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tftp-server-router-switch-firmware" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tftp-server-router-switch-firmware" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tftp-server-router-switch-firmware" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/tftp-server-router-switch-firmware" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/tftp-server-router-switch-firmware" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/tftp-server-router-switch-firmware" hreflang="uk" lang="uk" aria-current="true">Українська</a></li><li><a href="/zh-cn/articles/tftp-server-router-switch-firmware" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Цей переклад ще не перевірив носій мови&nbsp;— допоможіть покращити його на GitHub: <a href="/uk/docs/contributing#translations">як допомогти з перекладом</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden і KeePassXC&nbsp;— торговельні марки їхніх власників; MyXterm не пов’язаний із жодним із них, і жоден із них не схвалює й не спонсорує MyXterm. Їх згадано лише для опису сумісності та відмінностей.</p>
+      <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

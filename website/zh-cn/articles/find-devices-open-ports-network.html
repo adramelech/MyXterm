@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>找出网络中的设备和开放的端口 | MyXterm</title>
+  <meta name="description" content="查看你自己的网络中哪些设备有响应、哪些端口开放：用一条 Nmap 命令，或用一个点击即可打开 SSH、RDP 或网页的列表。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/articles/find-devices-open-ports-network">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/find-devices-open-ports-network">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="找出网络中的设备和开放的端口 | MyXterm">
+  <meta property="og:description" content="查看你自己的网络中哪些设备有响应、哪些端口开放：用一条 Nmap 命令，或用一个点击即可打开 SSH、RDP 或网页的列表。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/articles/find-devices-open-ports-network">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="找出网络中的设备和开放的端口 | MyXterm">
+  <meta name="twitter:description" content="查看你自己的网络中哪些设备有响应、哪些端口开放：用一条 Nmap 命令，或用一个点击即可打开 SSH、RDP 或网页的列表。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "设备和开放的端口", "item": "https://myxterm.org/zh-cn/articles/find-devices-open-ports-network"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "如何找出网络中的设备和开放的端口", "description": "查看你自己的网络中哪些设备有响应、哪些端口开放：用一条 Nmap 命令，或用一个点击即可打开 SSH、RDP 或网页的列表。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/find-devices-open-ports-network", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "网络扫描需要管理员权限吗？", "acceptedAnswer": {"@type": "Answer", "text": "在 MyXterm 中不需要。它使用普通的 TCP 连接、ping 和系统的地址表。Nmap 有些扫描方式需要管理员权限，但只列出设备时不需要。"}}, {"@type": "Question", "name": "可以扫描网络吗？", "acceptedAnswer": {"@type": "Answer", "text": "自己的网络可以。公司的网络请先问负责它的人：扫描会出现在防火墙日志里，看起来可能像攻击。其他网络请不要碰。"}}, {"@type": "Question", "name": "可以保存找到的结果吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，保存为 CSV 文件，用电子表格打开。要保留某台设备，请连接它并保存为会话。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/find-devices-open-ports-network" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/find-devices-open-ports-network" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/find-devices-open-ports-network" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/find-devices-open-ports-network" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/find-devices-open-ports-network" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/find-devices-open-ports-network" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/find-devices-open-ports-network" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/find-devices-open-ports-network" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/find-devices-open-ports-network" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 设备和开放的端口</p>
+      <article class="doc guide">
+      <h1>如何找出网络中的设备和开放的端口</h1>
+      <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-27">2026-12-27</time> · <a href="/zh-cn/articles/">全部文章</a></p>
+      <div class="tldr">
+        <p><strong>简短回答。</strong>在终端里，<code>nmap -sn 192.0.2.0/24</code> 会列出有响应的设备。在 MyXterm 1.0.0 中，打开“网络工具”&gt;“网络扫描”，点击“启动”：你会得到自己网络中的地址、名称、硬件地址和开放的端口，点击端口即可打开会话。请只扫描你有权扫描的网络。</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-network-scan-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-network-scan-dark.webp"><img src="/assets/shots1120/v1-network-scan-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 中网络扫描的结果：设备的名称、地址、硬件地址，以及显示为按钮的开放端口。"></picture></a><figcaption>网络中的设备及其开放的端口。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#command">用一条命令</a></li><li><a href="#steps">用 MyXterm</a></li><li><a href="#read">看懂列表</a></li><li><a href="#missing">缺少某台设备时</a></li><li><a href="#limits">限制</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+
+      <h2 id="command">用一条命令</h2>
+      <p>Nmap 是经典工具。第一行只查询有谁在线 <a class="src" href="#s-nmap">[1]</a>；第二行还会在每台设备上尝试四个端口：</p>
+      <pre data-i18n="skip"><code>nmap -sn 192.0.2.0/24
+nmap -p 22,80,443,3389 192.0.2.0/24</code></pre>
+      <p>如果网络不是你的，请先取得许可。许多互联网服务商禁止扫描他人的网络 <a class="src" href="#s-legal">[2]</a>。</p>
+
+      <h2 id="steps">用 MyXterm，分步说明</h2>
+      <p data-i18n="fact">MyXterm 是免费的开源（Apache-2.0）SSH 客户端和连接管理器，适用于 macOS、Windows 和 Linux。网络扫描是 1.0.0 版本的一部分 <a class="src" href="#s-mx">[3]</a>。</p>
+      <ol data-i18n="fact">
+      <li>打开<strong>网络工具</strong>中的<strong>网络扫描</strong>。你自己的网络已经填好。</li>
+      <li>需要的话可以修改：一个网络，例如 <code>192.0.2.0/24</code>；一个范围，例如 <code>192.0.2.10-40</code>；或者单个地址。</li>
+      <li>写上要尝试的端口，最多 32 个。不写端口时，它只查看有谁在线。</li>
+      <li>点击<strong>启动</strong>。设备一找到就会出现在列表里，<strong>停止</strong>会保留已有的结果。</li>
+      <li>点击端口，以 SSH、Telnet、RDP、VNC 或网页方式打开，或者把列表保存为 CSV。</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-network-scan-running-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-network-scan-running-dark.webp"><img src="/assets/shots1120/v1-network-scan-running-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 中正在进行的网络扫描：列表里已经有了第一批设备。"></picture></a><figcaption>扫描还在进行，设备就已陆续出现。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <p data-i18n="fact">一个有 254 个地址的网络需要一分钟多一点。MyXterm 在这里有意放慢速度，因为有些交换机会关闭一次查询过多地址的端口。</p>
+
+      <h2 id="read">看懂列表</h2>
+      <ul data-i18n="fact">
+      <li>只有同一网络中的设备才能得知硬件地址（MAC），路由器后面的设备不行。</li>
+      <li>旁边的“（随机地址）”表示这个地址是手机、容器或虚拟机自己选的。</li>
+      <li>端口旁边是会先发言的服务器给出的第一行内容，例如 <code>SSH-2.0-OpenSSH_9.9</code>。MyXterm 不向它发送任何内容。</li>
+      <li>“无响应”表示设备既没有应答连接，也没有应答 ping，但你的电脑不久前和它通信过。</li>
+      </ul>
+
+      <h2 id="missing">缺少某台设备时</h2>
+      <ul data-i18n="fact">
+      <li>位于路由器后面、又丢弃一切请求的设备，这类扫描都看不到。</li>
+      <li>macOS 会询问 MyXterm 是否可以使用本地网络。如果没有在“系统设置”&gt;“隐私与安全性”&gt;“本地网络”中允许，就什么都找不到。</li>
+      <li>开着 VPN 时，请看看网络旁边的网卡名称：两块网卡中可能选错了一块。</li>
+      </ul>
+
+      <h2 id="limits">限制</h2>
+      <ul data-i18n="fact">
+      <li>只支持 IPv4，一次最多 4,096 个地址和 32 个 TCP 端口。超过 256 个地址或扫描他人的网络之前会先询问。</li>
+      <li>它建立完整的 TCP 连接，并使用 ping。它不识别操作系统，也不查找漏洞；这些工作可以用 Nmap。</li>
+      <li>在 Linux、macOS 和 Windows 上试过。</li>
+      </ul>
+      <p>相关内容：<a href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet">面向网络工程师的 SSH、串口和 Telnet</a>、<a href="/zh-cn/docs/guides/manage-many-ssh-sessions">让大量会话井井有条</a>和<a href="/zh-cn/articles/monitor-linux-server-over-ssh">通过 SSH 查看 Linux 服务器的负载</a>。</p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">功能与状态</a></p>
+
+      <h2 id="faq">常见问题</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fdop-1">
+        <h3 id="faq-fdop-1">网络扫描需要管理员权限吗？</h3>
+        <p>在 MyXterm 中不需要。它使用普通的 TCP 连接、ping 和系统的地址表。Nmap 有些扫描方式需要管理员权限，但只列出设备时不需要。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fdop-2">
+        <h3 id="faq-fdop-2">可以扫描网络吗？</h3>
+        <p>自己的网络可以。公司的网络请先问负责它的人：扫描会出现在防火墙日志里，看起来可能像攻击。其他网络请不要碰。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fdop-3">
+        <h3 id="faq-fdop-3">可以保存找到的结果吗？</h3>
+        <p>可以，保存为 CSV 文件，用电子表格打开。要保留某台设备，请连接它并保存为会话。</p>
+      </section>
+
+      <h2 id="sources">来源</h2>
+      <p data-i18n="fact" class="small muted">全部读取于2026年12月26日。示例中的主机和地址是文档专用地址和 <code>example.com</code>。MyXterm 的事实取自其 1.0.0 版的变更日志、用户指南和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-nmap">Nmap 参考指南，主机发现：<a href="https://nmap.org/book/man-host-discovery.html">nmap.org, man-host-discovery</a></li>
+        <li id="s-legal">Nmap，法律问题：<a href="https://nmap.org/book/legal-issues.html">nmap.org, legal-issues</a></li>
+        <li id="s-mx">MyXterm 用户指南，网络扫描：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/NETWORK_SCAN.md">docs/user/NETWORK_SCAN.md</a></li>
+      </ol>
+      <p class="updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/articles/">文章</a></li>
+            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/articles/find-devices-open-ports-network" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/find-devices-open-ports-network" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/find-devices-open-ports-network" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/find-devices-open-ports-network" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/find-devices-open-ports-network" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/find-devices-open-ports-network" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/find-devices-open-ports-network" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/find-devices-open-ports-network" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/find-devices-open-ports-network" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/find-devices-open-ports-network" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

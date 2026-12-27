@@ -891,6 +891,7 @@ impl Render for ServeView {
                 false,
             )
             .on_click(cx.listener(|v, _, _, cx| v.stop(cx)))
+            .debug_selector(|| "serve-stop".into())
         } else {
             Workspace::button(
                 "srv-start",
@@ -899,6 +900,7 @@ impl Render for ServeView {
                 true,
             )
             .on_click(cx.listener(|v, _, _, cx| v.start(cx)))
+            .debug_selector(|| "serve-start".into())
         };
         let body = if running {
             self.listening(cx)

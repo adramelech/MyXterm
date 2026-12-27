@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>给路由器和交换机加载固件的 TFTP 服务器 | MyXterm</title>
+  <meta name="description" content="在 Mac、Windows 或 Linux 上通过 TFTP 或 HTTP 给路由器或交换机加载固件：命令、端口、防火墙，以及最后的校验和。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/articles/tftp-server-router-switch-firmware">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="给路由器和交换机加载固件的 TFTP 服务器 | MyXterm">
+  <meta property="og:description" content="在 Mac、Windows 或 Linux 上通过 TFTP 或 HTTP 给路由器或交换机加载固件：命令、端口、防火墙，以及最后的校验和。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/articles/tftp-server-router-switch-firmware">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="给路由器和交换机加载固件的 TFTP 服务器 | MyXterm">
+  <meta name="twitter:description" content="在 Mac、Windows 或 Linux 上通过 TFTP 或 HTTP 给路由器或交换机加载固件：命令、端口、防火墙，以及最后的校验和。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "加载固件的 TFTP 服务器", "item": "https://myxterm.org/zh-cn/articles/tftp-server-router-switch-firmware"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "如何用电脑上的 TFTP 服务器给路由器或交换机加载固件", "description": "在 Mac、Windows 或 Linux 上通过 TFTP 或 HTTP 给路由器或交换机加载固件：命令、端口、防火墙，以及最后的校验和。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/tftp-server-router-switch-firmware", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "TFTP 安全吗？", "acceptedAnswer": {"@type": "Answer", "text": "只有在你掌控的网络中才安全。TFTP 没有登录，也没有加密，任何能访问服务器的人都可以读取其中的文件。请在管理网络中为一次传输而运行它，之后就停止。"}}, {"@type": "Question", "name": "TFTP 能复制大于 32 MB 的文件吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，只要双方使用更大的数据块，或者允许数据块编号从头开始。最初的协议用 16 位数字给 512 字节的数据块编号，到 32 MB 就用完了。MyXterm 的服务器支持更大的数据块。"}}, {"@type": "Question", "name": "TFTP 服务器需要管理员权限吗？", "acceptedAnswer": {"@type": "Answer", "text": "在 Linux 上使用 69 端口时需要，因为系统把低端口留给管理员。在 macOS 和 Windows 上，MyXterm 以普通用户身份启动它；Windows 会就防火墙询问一次。"}}, {"@type": "Question", "name": "没有 TFTP 服务器也能加载固件吗？", "acceptedAnswer": {"@type": "Answer", "text": "通常可以。许多设备也支持 HTTP 或 SCP。HTTP 只需要一个端口，SCP 则使用你已有的 SSH 连接。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/tftp-server-router-switch-firmware" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/tftp-server-router-switch-firmware" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/tftp-server-router-switch-firmware" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tftp-server-router-switch-firmware" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tftp-server-router-switch-firmware" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/tftp-server-router-switch-firmware" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/tftp-server-router-switch-firmware" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/tftp-server-router-switch-firmware" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/tftp-server-router-switch-firmware" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 加载固件的 TFTP 服务器</p>
+      <article class="doc guide">
+      <h1>如何用电脑上的 TFTP 服务器给路由器或交换机加载固件</h1>
+      <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-27">2026-12-27</time> · <a href="/zh-cn/articles/">全部文章</a></p>
+      <div class="tldr">
+        <p><strong>简短回答。</strong>把镜像放进一个单独的文件夹，在设备能访问的地址上提供这个文件夹，让设备来取，比较校验和，然后停止服务器。如果设备两种都支持，请用 HTTP 而不是 TFTP：它只需要一个端口，也更容易通过防火墙。MyXterm 1.0.0 在 macOS、Windows 和 Linux 上内置了这两种服务器。</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-dark.webp"><img src="/assets/shots1120/v1-file-server-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 的文件服务器：通过 TFTP 和 HTTP 提供一个固件文件夹，并列出各次传输。"></picture></a><figcaption>运行中的文件服务器。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#which">TFTP、HTTP 还是 SCP</a></li><li><a href="#steps">分步说明</a></li><li><a href="#check">检查镜像</a></li><li><a href="#save">保存配置</a></li><li><a href="#trouble">设备找不到服务器时</a></li><li><a href="#limits">限制</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+
+      <h2 id="which">TFTP、HTTP 还是 SCP：该用哪一个</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">协议</th><th scope="col">端口</th><th scope="col">保护</th><th scope="col">适合</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SCP 或 SFTP</th><td data-label="端口">TCP 22</td><td data-label="保护">SSH 的登录和加密</td><td data-label="适合">所有支持它的设备；你的电脑上不需要服务器</td></tr>
+            <tr><th scope="row">HTTP</th><td data-label="端口">一个 TCP 端口，例如 8080</td><td data-label="保护">无</td><td data-label="适合">较大的镜像，以及中间有防火墙或 NAT 的情况</td></tr>
+            <tr><th scope="row">TFTP</th><td data-label="端口">请求用 UDP 69，数据用另一个端口 <a class="src" href="#s-tftp">[1]</a></td><td data-label="保护">没有：既没有登录，也没有访问控制 <a class="src" href="#s-tftp">[1]</a></td><td data-label="适合">引导加载程序、电话，以及只会这一种协议的老设备</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>TFTP 的设计决定了它很慢：发送 512 字节，然后等待应答 <a class="src" href="#s-tftp">[1]</a>。更大的数据块 <a class="src" href="#s-blk">[2]</a> 和每次应答多个数据块 <a class="src" href="#s-win">[3]</a> 是后来才有的，而且双方都必须支持。MyXterm 的服务器支持。</p>
+
+      <h2 id="steps">从 MyXterm 提供镜像，分步说明</h2>
+      <p data-i18n="fact">MyXterm 是免费的开源（Apache-2.0）SSH 客户端和连接管理器。文件服务器是 1.0.0 版本的一部分 <a class="src" href="#s-mx">[4]</a>。</p>
+      <ol data-i18n="fact">
+      <li>把镜像放进一个没有其他内容的文件夹。任何能访问服务器的人都可以读取这个文件夹。</li>
+      <li>打开<strong>网络工具</strong>中的<strong>文件服务器</strong>，选择文件夹。整个磁盘和你的主文件夹会被拒绝。</li>
+      <li>选择设备能访问的地址。第一个选项<strong>仅限此计算机</strong>不为其他设备提供服务。</li>
+      <li>选择 TFTP、HTTP 或两者，然后点击<strong>启动</strong>。运行期间，状态栏会显示 SERVING。</li>
+      <li>在设备上输入复制命令。页面会显示要使用的地址。</li>
+      <li>复制完成后点击<strong>停止</strong>。如果忘了，它会在一小时后自动停止。</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-setup-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-setup-dark.webp"><img src="/assets/shots1120/v1-file-server-setup-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="文件服务器启动前的表单：文件夹、地址、协议、上传，以及多长时间后停止。"></picture></a><figcaption>启动之前：文件夹、地址和时间。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <p>在 Cisco IOS 交换机上，命令是下面两条之一；其他厂商有自己的写法：</p>
+      <pre data-i18n="skip"><code>copy tftp://192.0.2.17/c2960.bin flash:
+copy http://192.0.2.17:8080/c2960.bin flash:</code></pre>
+      <p data-i18n="fact">在按钮下方，MyXterm 会列出每次传输：设备地址、进度，以及请求被拒绝的原因。你到同一台交换机的 SSH 或串口会话仍在旁边的标签页里打开着。</p>
+
+      <h2 id="check">重启设备之前先检查镜像</h2>
+      <p>损坏的镜像可能让交换机没有系统可用。请把副本的校验和与厂商公布的校验和进行比较：</p>
+      <pre data-i18n="skip"><code># on the switch (Cisco IOS)
+verify /md5 flash:c2960.bin
+
+# on your computer
+md5 c2960.bin                            # macOS
+md5sum c2960.bin                         # Linux
+Get-FileHash c2960.bin -Algorithm MD5    # Windows PowerShell</code></pre>
+
+      <h2 id="save">把配置保存到你的电脑</h2>
+      <p data-i18n="fact">同一个页面也可以接收设备发来的文件，仅限 TFTP。打开<strong>设备也可以向此处发送文件（TFTP）</strong>，点击“启动”，然后在交换机上输入：</p>
+      <pre data-i18n="skip"><code>copy running-config tftp://192.0.2.17/sw-31.cfg</code></pre>
+      <p data-i18n="fact">已有的文件只有在你另外允许时才会被替换，中断的上传不会留下任何东西。配置中含有密码或其哈希值，并以明文传输，所以请在管理网络中进行，或者使用 SCP。</p>
+
+      <h2 id="trouble">设备找不到服务器时</h2>
+      <ul data-i18n="fact">
+      <li><strong>地址不对。</strong>先从设备上 ping 你电脑的地址。同时使用 Wi-Fi 和网线的电脑有两个地址。</li>
+      <li><strong>中间有防火墙或 NAT。</strong>TFTP 从新的端口应答，许多防火墙会丢弃它。HTTP 可以通过。</li>
+      <li><strong>Windows</strong> 会询问一次 MyXterm 是否可以接受来自网络的连接。不同意的话，什么都收不到。</li>
+      <li><strong>macOS</strong> 需要在“系统设置”&gt;“隐私与安全性”&gt;“本地网络”中允许。</li>
+      <li><strong>Linux</strong> 把 69 端口留给管理员。如果设备可以指定端口，请使用 6969 端口。否则让管理员转发 69 端口，有效期到下次重启：</li>
+      </ul>
+      <pre data-i18n="skip"><code>sudo iptables -t nat -A PREROUTING -p udp -d 192.0.2.17 --dport 69 -j DNAT --to 192.0.2.17:6969</code></pre>
+      <p>把同一行中的 <code>-A</code> 换成 <code>-D</code> 即可撤销。</p>
+
+      <h2 id="limits">限制</h2>
+      <ul data-i18n="fact">
+      <li>它是为一次传输准备的，不是用来全年运行的。如果电话每次开机都要从服务器加载系统，请在 Linux 机器上架设服务。</li>
+      <li>它只应答私有地址和所选地址所在的网络，或者你写的列表。来自互联网的请求得不到应答。</li>
+      <li>它用 tftp-hpa、BusyBox、curl、wget 和 macOS 的 tftp 命令测试过，没有用真实的交换机测试。接收文件只有自动化测试。如果你的交换机表现不同，请<a href="https://github.com/adramelech/MyXterm/issues">提交 issue</a>。</li>
+      </ul>
+      <p>相关内容：<a href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet">面向网络工程师的 SSH、串口和 Telnet</a>、<a href="/zh-cn/articles/cisco-console-mac-usb-serial">在 Mac 上使用 Cisco 控制台</a>和<a href="/zh-cn/articles/ssh-no-matching-host-key-type-ssh-rsa">只提供 ssh-rsa 的老交换机</a>。</p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/docs/features">功能与状态</a></p>
+
+      <h2 id="faq">常见问题</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-1">
+        <h3 id="faq-tsrf-1">TFTP 安全吗？</h3>
+        <p>只有在你掌控的网络中才安全。TFTP 没有登录，也没有加密，任何能访问服务器的人都可以读取其中的文件。请在管理网络中为一次传输而运行它，之后就停止。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-2">
+        <h3 id="faq-tsrf-2">TFTP 能复制大于 32 MB 的文件吗？</h3>
+        <p>能，只要双方使用更大的数据块，或者允许数据块编号从头开始。最初的协议用 16 位数字给 512 字节的数据块编号，到 32 MB 就用完了。MyXterm 的服务器支持更大的数据块。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-3">
+        <h3 id="faq-tsrf-3">TFTP 服务器需要管理员权限吗？</h3>
+        <p>在 Linux 上使用 69 端口时需要，因为系统把低端口留给管理员。在 macOS 和 Windows 上，MyXterm 以普通用户身份启动它；Windows 会就防火墙询问一次。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-4">
+        <h3 id="faq-tsrf-4">没有 TFTP 服务器也能加载固件吗？</h3>
+        <p>通常可以。许多设备也支持 HTTP 或 SCP。HTTP 只需要一个端口，SCP 则使用你已有的 SSH 连接。</p>
+      </section>
+
+      <h2 id="sources">来源</h2>
+      <p data-i18n="fact" class="small muted">全部读取于2026年12月26日。示例中的主机和地址是文档专用地址和 <code>example.com</code>。MyXterm 的事实取自其 1.0.0 版的变更日志、用户指南和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tftp">RFC 1350, The TFTP Protocol: <a href="https://www.rfc-editor.org/rfc/rfc1350">rfc-editor.org/rfc/rfc1350</a></li>
+        <li id="s-blk">RFC 2348, TFTP Blocksize Option: <a href="https://www.rfc-editor.org/rfc/rfc2348">rfc-editor.org/rfc/rfc2348</a></li>
+        <li id="s-win">RFC 7440, TFTP Windowsize Option: <a href="https://www.rfc-editor.org/rfc/rfc7440">rfc-editor.org/rfc/rfc7440</a></li>
+        <li id="s-mx">MyXterm 用户指南，文件服务器：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/FILE_SERVER.md">docs/user/FILE_SERVER.md</a></li>
+      </ol>
+      <p class="updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/articles/">文章</a></li>
+            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/articles/tftp-server-router-switch-firmware" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/tftp-server-router-switch-firmware" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/tftp-server-router-switch-firmware" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tftp-server-router-switch-firmware" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tftp-server-router-switch-firmware" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tftp-server-router-switch-firmware" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/tftp-server-router-switch-firmware" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/tftp-server-router-switch-firmware" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/tftp-server-router-switch-firmware" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/tftp-server-router-switch-firmware" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

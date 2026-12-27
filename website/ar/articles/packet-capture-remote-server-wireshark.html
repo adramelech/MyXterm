@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>التقاط الحزم على خادم بعيد لبرنامج Wireshark | MyXterm</title>
+  <meta name="description" content="سجّل حركة خادم Linux عبر SSH وافتحها في Wireshark: أمر tcpdump، وsshdump، والخطوات في MyXterm، والصلاحيات، والقيود.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ar/articles/packet-capture-remote-server-wireshark">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/packet-capture-remote-server-wireshark">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="التقاط الحزم على خادم بعيد لبرنامج Wireshark | MyXterm">
+  <meta property="og:description" content="سجّل حركة خادم Linux عبر SSH وافتحها في Wireshark: أمر tcpdump، وsshdump، والخطوات في MyXterm، والصلاحيات، والقيود.">
+  <meta property="og:url" content="https://myxterm.org/ar/articles/packet-capture-remote-server-wireshark">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="التقاط الحزم على خادم بعيد لبرنامج Wireshark | MyXterm">
+  <meta name="twitter:description" content="سجّل حركة خادم Linux عبر SSH وافتحها في Wireshark: أمر tcpdump، وsshdump، والخطوات في MyXterm، والصلاحيات، والقيود.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="مقالات MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المقالات", "item": "https://myxterm.org/ar/articles/"}, {"@type": "ListItem", "position": 3, "name": "التقاط الحزم على خادم", "item": "https://myxterm.org/ar/articles/packet-capture-remote-server-wireshark"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "التقاط الحزم على خادم بعيد، لبرنامج Wireshark على حاسوبك", "description": "سجّل حركة خادم Linux عبر SSH وافتحها في Wireshark: أمر tcpdump، وsshdump، والخطوات في MyXterm، والصلاحيات، والقيود.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/articles/packet-capture-remote-server-wireshark", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل يستطيع Wireshark الالتقاط على خادم بعيد؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم، بواسطة sshdump، وهو جزء من Wireshark يشغّل tcpdump أو dumpcap على الخادم عبر SSH. ويمكنك أيضًا توجيه tcpdump إلى Wireshark عبر أنبوب بنفسك، أو ترك برنامج مثل MyXterm يكتب الملف ثم فتحه."}}, {"@type": "Question", "name": "هل عليّ تثبيت Wireshark على الخادم؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. يحتاج الخادم فقط إلى tcpdump، وهو برنامج صغير لسطر الأوامر، أو إلى dumpcap. أما Wireshark نفسه فيعمل على حاسوبك."}}, {"@type": "Question", "name": "كيف أُبقي اتصال SSH الخاص بي خارج الالتقاط؟", "acceptedAnswer": {"@type": "Answer", "text": "بمرشّح مثل “not port 22”، أو بمرشّح يسمّي فقط الحركة التي تبحث عنها. ويستثني MyXterm وsshdump اتصالهما بنفسيهما."}}, {"@type": "Question", "name": "هل يمكنني الالتقاط دون root؟", "acceptedAnswer": {"@type": "Answer", "text": "فقط إذا كان لمستخدمك على ذلك الحاسوب حق القراءة من بطاقة الشبكة. وإلا وجب تشغيل tcpdump مع sudo. ولا يطلب MyXterm كلمة مرور sudo لهذا أبدًا: يجب أن تعمل القاعدة دونها."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="الرئيسية">
+        <ul>
+          <li><a href="/ar/docs/">الوثائق</a></li>
+          <li><a href="/ar/articles/" aria-current="true">المقالات</a></li>
+          <li><a href="/ar/alternatives">مقارنة</a></li>
+          <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+          <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+          <li><a href="/ar/news">الأخبار</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/articles/packet-capture-remote-server-wireshark" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/packet-capture-remote-server-wireshark" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/packet-capture-remote-server-wireshark" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/packet-capture-remote-server-wireshark" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/packet-capture-remote-server-wireshark" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/packet-capture-remote-server-wireshark" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/packet-capture-remote-server-wireshark" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/packet-capture-remote-server-wireshark" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/packet-capture-remote-server-wireshark" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ar/download">تنزيل</a>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">المقارنات</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
+      <p class="breadcrumbs"><a href="/ar/">الرئيسية</a> / <a href="/ar/articles/">المقالات</a> / التقاط الحزم على خادم</p>
+      <article class="doc guide">
+      <h1>التقاط الحزم على خادم بعيد، لبرنامج <bdi dir="ltr">Wireshark</bdi> على حاسوبك</h1>
+      <p class="guide-meta">بقلم <bdi dir="ltr">Pavel Stegnii</bdi> · نُشر في <time datetime="2026-12-27">27/12/2026</time> · <a href="/ar/articles/">كل المقالات</a></p>
+      <div class="tldr">
+        <p><strong>الإجابة المختصرة.</strong> يستطيع خادم بلا شاشة أيضًا أن يسجّل حركته: يعمل <code>tcpdump</code> هناك، وتصل الحزم إليك عبر <bdi dir="ltr">SSH</bdi>، ويقرأ <bdi dir="ltr">Wireshark</bdi> الملف على حاسوبك. يمكنك كتابة الأمر، أو استخدام <bdi dir="ltr">sshdump</bdi> وهو جزء من <bdi dir="ltr">Wireshark</bdi>، أو ملء نموذج في <bdi dir="ltr">MyXterm 1.0.0</bdi> الذي ينهي الالتقاط بنفسه أيضًا.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-packet-capture-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-packet-capture-dark.webp"><img src="/assets/shots1120/v1-packet-capture-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="التقاط الحزم في MyXterm قبل البدء: المضيف وبطاقة الشبكة والمرشّح والمدة أو الحجم الذي ينتهي عنده."></picture></a><figcaption>التقاط الحزم. بيانات تجريبية. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#command">أمر واحد</a></li><li><a href="#sshdump"><bdi dir="ltr">sshdump</bdi></a></li><li><a href="#myxterm">باستخدام <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#rights">الصلاحيات على الخادم</a></li><li><a href="#file">ما الذي في الملف</a></li><li><a href="#limits">القيود</a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
+
+      <h2 id="command">أمر واحد: <bdi dir="ltr">tcpdump</bdi> عبر <bdi dir="ltr">SSH</bdi> إلى <bdi dir="ltr">Wireshark</bdi></h2>
+      <pre data-i18n="skip"><code># live, in the window of Wireshark
+ssh netops@web-02.example.com "sudo tcpdump -i eth0 -U -w - port 53" | wireshark -k -i -
+
+# into a file on your computer; Ctrl+C ends it
+ssh netops@web-02.example.com "sudo tcpdump -i eth0 -U -w - port 53" > dns.pcap</code></pre>
+      <p>يكتب <code>-w -</code> الحزم الخام إلى الخرج القياسي، ويكتب <code>-U</code> كل واحدة فورًا <a class="src" href="#s-tcpdump">[1]</a>، ويبدأ <code>wireshark -k -i -</code> القراءة من الأنبوب <a class="src" href="#s-wireshark">[2]</a>. وكثيرًا ما يحدث خطآن:</p>
+      <ul>
+        <li><strong>يطلب <bdi dir="ltr">sudo</bdi> كلمة مرور.</strong> لا توجد هنا طرفية للسؤال، لذا يجب أن تسمح القاعدة في <bdi dir="ltr">sudoers</bdi> بتشغيل <bdi dir="ltr">tcpdump</bdi> دونها.</li>
+        <li><strong>يسجّل الالتقاط نفسه.</strong> دون مرشّح يحمل اتصال <bdi dir="ltr">SSH</bdi> الخاص بك كل حزمة ويُسجَّل هو أيضًا. أضف <code>not port 22</code> أو سمِّ ما تبحث عنه.</li>
+      </ul>
+
+      <h2 id="sshdump"><bdi dir="ltr">sshdump</bdi>، الطريقة من داخل <bdi dir="ltr">Wireshark</bdi></h2>
+      <p><bdi dir="ltr">sshdump</bdi> جزء من <bdi dir="ltr">Wireshark</bdi>. يشغّل <bdi dir="ltr">tcpdump</bdi> أو <bdi dir="ltr">dumpcap</bdi> أو أمرًا من عندك على حاسوب آخر عبر <bdi dir="ltr">SSH</bdi>. وفيه حقول للمرشّح ولـ <bdi dir="ltr">sudo</bdi> أو <bdi dir="ltr">doas</bdi>، ومرشّحه الافتراضي يستثني اتصال <bdi dir="ltr">SSH</bdi> الخاص بك <a class="src" href="#s-sshdump">[3]</a>. وإذا كان معظم عملك في <bdi dir="ltr">Wireshark</bdi> فهذه طريقة جيدة.</p>
+
+      <h2 id="myxterm">باستخدام <bdi dir="ltr">MyXterm</bdi>، خطوة بخطوة</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> عميل <bdi dir="ltr">SSH</bdi> ومدير اتصالات مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi> لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>. ومنذ الإصدار 1.0.0 يبدأ الالتقاط عبر علامة تبويب <bdi dir="ltr">SSH</bdi> المفتوحة أصلًا، فلا تسجّل الدخول مرة أخرى <a class="src" href="#s-mx">[5]</a>.</p>
+      <ol data-i18n="fact">
+        <li>افتح علامة تبويب <bdi dir="ltr">SSH</bdi> إلى المضيف بمحرك <bdi dir="ltr">SSH</bdi> الخاص بـ <bdi dir="ltr">MyXterm</bdi>. يبدأ <bdi dir="ltr">Windows</bdi> به؛ أما على <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> فتختاره في <bdi dir="ltr">Edit session</bdi> ثم <bdi dir="ltr">Advanced SSH</bdi>.</li>
+        <li>افتح <strong><bdi dir="ltr">Network tools</bdi></strong> ثم <strong><bdi dir="ltr">Packet capture</bdi></strong> واختر المضيف. وهذا الحاسوب في القائمة أيضًا.</li>
+        <li>اختر بطاقة الشبكة. يسأل <strong><bdi dir="ltr">List cards</bdi></strong> المضيف؛ وعلى <bdi dir="ltr">Linux</bdi> تعني <code>any</code> كل البطاقات.</li>
+        <li>أدخل مرشّحًا بلغة <bdi dir="ltr">tcpdump</bdi>، مثل <code>host 192.0.2.1 and port 53</code>. ويستثني <bdi dir="ltr">MyXterm</bdi> اتصال <bdi dir="ltr">SSH</bdi> الخاص به.</li>
+        <li>اختر متى يتوقف: بعد 1 إلى 60 دقيقة أو <bdi dir="ltr">10 MB</bdi> إلى <bdi dir="ltr">1 GB</bdi>، أيهما يأتي أولًا.</li>
+        <li>اضغط <strong><bdi dir="ltr">Start</bdi>…</strong> واختر الملف. وعلى مضيف <bdi dir="ltr">PROD</bdi> تضغط مرتين.</li>
+        <li>تعدّ الصفحة الحزم. ينهي <strong><bdi dir="ltr">Stop</bdi></strong> الالتقاط، ويفتح <strong><bdi dir="ltr">Open in Wireshark</bdi></strong> الملف.</li>
+      </ol>
+      <p data-i18n="fact">إذا انقطع الاتصال أو امتلأ القرص، يحتفظ الملف بالحزم الكاملة حتى تلك اللحظة. وينتهي البرنامج على المضيف أيضًا، بعد عشر ثوانٍ على الأكثر من المدة التي اخترتها.</p>
+
+      <h2 id="rights">الصلاحيات على الخادم</h2>
+      <p>قد تحتاج القراءة من بطاقة شبكة إلى صلاحيات خاصة <a class="src" href="#s-tcpdump">[1]</a>. وعلى <bdi dir="ltr">Linux</bdi> يعمل <bdi dir="ltr">tcpdump</bdi> عادةً بحساب <bdi dir="ltr">root</bdi>. لا يثبّت <bdi dir="ltr">MyXterm</bdi> شيئًا ولا يغيّر أي صلاحيات. ولديك طريقتان:</p>
+      <ul data-i18n="fact">
+        <li>سجّل الدخول بمستخدم مسموح له بالالتقاط.</li>
+        <li>شغّل <strong><bdi dir="ltr">Use sudo there</bdi></strong>. يجب أن يسمح <bdi dir="ltr">sudo</bdi> بتشغيل <code>tcpdump</code> دون كلمة مرور، وعلى بعض المضيفات <code>kill</code> أيضًا. يختبر <bdi dir="ltr">MyXterm</bdi> ذلك أولًا ولا يبدأ شيئًا إن لم ينجح، لذا يظهر كل التقاط مرتين في سجل <bdi dir="ltr">sudo</bdi>.</li>
+      </ul>
+      <p>للالتقاط على حاسوبك تستخدم توزيعات <bdi dir="ltr">Linux</bdi> مجموعة <code>wireshark</code>، ويحتاج <bdi dir="ltr">macOS</bdi> إلى الوصول إلى أجهزة <bdi dir="ltr">BPF</bdi> الخاصة به، ويحتاج <bdi dir="ltr">Windows</bdi> إلى برنامج التشغيل <bdi dir="ltr">Npcap</bdi> <a class="src" href="#s-rights">[4]</a>.</p>
+
+      <h2 id="file">ما الذي في الملف</h2>
+      <p data-i18n="fact">كل ما مرّ عبر البطاقة، ومنه كلمات مرور عمليات الدخول غير المشفّرة. أبقِ الملف خارج المجلدات التي تتزامن مع سحابة، واحذفه عندما تنتهي. يحتفظ “<bdi dir="ltr">Only the first 128 bytes of each packet</bdi>” بقدر أقل من المحتوى. التقط فقط حيث يُسمح لك. وافتح بحذر الملفات القادمة من مضيف لا تثق به: إذ يفكّك <bdi dir="ltr">Wireshark</bdi> كل حزمة.</p>
+
+      <h2 id="limits">القيود</h2>
+      <ul data-i18n="fact">
+        <li>يحتاج المضيف إلى صدفة <bdi dir="ltr">Unix</bdi>، وإلى <bdi dir="ltr">OpenSSH</bdi> أو <bdi dir="ltr">Dropbear</bdi>، وإلى <bdi dir="ltr">tcpdump</bdi> أو <bdi dir="ltr">dumpcap</bdi>. ولا تُعرض مضيفات <bdi dir="ltr">Windows</bdi> ولا المبدّلات ولا الموجّهات.</li>
+        <li>يكتب <bdi dir="ltr">MyXterm</bdi> ملفًا. وليس فيه عرض مباشر للحزم؛ لذلك استخدم الأمر أعلاه أو <bdi dir="ltr">sshdump</bdi>.</li>
+        <li>جُرّب يدويًا من <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> مع مضيف <bdi dir="ltr">Linux</bdi>، مع <bdi dir="ltr">sudo</bdi> ودونه. ولم تُجرَّب يدويًا بعد: زر <bdi dir="ltr">Open in Wireshark</bdi>، وبطاقات الشبكة في حاسوب <bdi dir="ltr">Windows</bdi>، وبطاقات الشبكة في جهاز <bdi dir="ltr">Mac</bdi>.</li>
+      </ul>
+      <p data-i18n="fact">ذو صلة: <a href="/ar/articles/find-devices-open-ports-network">العثور على الأجهزة والمنافذ المفتوحة في شبكتك</a>، و<a href="/ar/articles/monitor-linux-server-over-ssh">متابعة حمل خادم عبر <bdi dir="ltr">SSH</bdi></a>، و<a href="/ar/features#network">كل أدوات الشبكة</a>.</p>
+
+      <h2 id="faq">الأسئلة الشائعة</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-1">
+        <h3 id="faq-pcrs-1">هل يستطيع <bdi dir="ltr">Wireshark</bdi> الالتقاط على خادم بعيد؟</h3>
+        <p>نعم، بواسطة <bdi dir="ltr">sshdump</bdi>، وهو جزء من <bdi dir="ltr">Wireshark</bdi> يشغّل <bdi dir="ltr">tcpdump</bdi> أو <bdi dir="ltr">dumpcap</bdi> على الخادم عبر <bdi dir="ltr">SSH</bdi>. ويمكنك أيضًا توجيه <bdi dir="ltr">tcpdump</bdi> إلى <bdi dir="ltr">Wireshark</bdi> عبر أنبوب بنفسك، أو ترك برنامج مثل <bdi dir="ltr">MyXterm</bdi> يكتب الملف ثم فتحه.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-2">
+        <h3 id="faq-pcrs-2">هل عليّ تثبيت <bdi dir="ltr">Wireshark</bdi> على الخادم؟</h3>
+        <p>لا. يحتاج الخادم فقط إلى <bdi dir="ltr">tcpdump</bdi>، وهو برنامج صغير لسطر الأوامر، أو إلى <bdi dir="ltr">dumpcap</bdi>. أما <bdi dir="ltr">Wireshark</bdi> نفسه فيعمل على حاسوبك.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-3">
+        <h3 id="faq-pcrs-3">كيف أُبقي اتصال <bdi dir="ltr">SSH</bdi> الخاص بي خارج الالتقاط؟</h3>
+        <p>بمرشّح مثل “<bdi dir="ltr">not port 22</bdi>”، أو بمرشّح يسمّي فقط الحركة التي تبحث عنها. ويستثني <bdi dir="ltr">MyXterm</bdi> و<bdi dir="ltr">sshdump</bdi> اتصالهما بنفسيهما.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-4">
+        <h3 id="faq-pcrs-4">هل يمكنني الالتقاط دون <bdi dir="ltr">root</bdi>؟</h3>
+        <p>فقط إذا كان لمستخدمك على ذلك الحاسوب حق القراءة من بطاقة الشبكة. وإلا وجب تشغيل <bdi dir="ltr">tcpdump</bdi> مع <bdi dir="ltr">sudo</bdi>. ولا يطلب <bdi dir="ltr">MyXterm</bdi> كلمة مرور <bdi dir="ltr">sudo</bdi> لهذا أبدًا: يجب أن تعمل القاعدة دونها.</p>
+      </section>
+
+      <h2 id="sources">المصادر</h2>
+      <p data-i18n="fact" class="small muted">قُرئت جميعها في 27 ديسمبر 2026. المضيفات والعناوين في الأمثلة عناوين مخصصة للتوثيق و<code>example.com</code>. والحقائق عن <bdi dir="ltr">MyXterm</bdi> من سجل تغييراته ودليل المستخدم و<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> للإصدار 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tcpdump">صفحة دليل <bdi dir="ltr">tcpdump</bdi>: <code>-w</code> و<code>-U</code> و<code>-i</code> والملاحظة عن الصلاحيات الخاصة: <a href="https://man7.org/linux/man-pages/man1/tcpdump.1.html"><bdi dir="ltr">man7.org</bdi>, <bdi dir="ltr">tcpdump</bdi>(1)</a></li>
+        <li id="s-wireshark">صفحة دليل <bdi dir="ltr">Wireshark</bdi>: <code>-k</code> و<code>-i</code>: <a href="https://www.wireshark.org/docs/man-pages/wireshark.html"><bdi dir="ltr">wireshark.org</bdi>, <bdi dir="ltr">wireshark</bdi>(1)</a></li>
+        <li id="s-sshdump">صفحة دليل <bdi dir="ltr">sshdump</bdi> من <bdi dir="ltr">Wireshark</bdi>: <a href="https://www.wireshark.org/docs/man-pages/sshdump.html"><bdi dir="ltr">wireshark.org</bdi>, <bdi dir="ltr">sshdump</bdi>(1)</a></li>
+        <li id="s-rights">ويكي <bdi dir="ltr">Wireshark</bdi>، صلاحيات الالتقاط: <a href="https://wiki.wireshark.org/CaptureSetup/CapturePrivileges"><bdi dir="ltr">wiki.wireshark.org</bdi></a></li>
+        <li id="s-mx">دليل مستخدم <bdi dir="ltr">MyXterm</bdi>، التقاط الحزم: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/PACKET_CAPTURE.md"><bdi dir="ltr">docs/user/PACKET_CAPTURE.md</bdi></a></li>
+      </ol>
+      <p class="updated">آخر تحديث <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>مجاني ومفتوح المصدر إلى الأبد. بلا حسابات. بلا قياس عن بُعد.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="الموقع">
+          <h2 class="footer-h">الموقع</h2>
+          <ul>
+            <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/docs/">الوثائق</a></li>
+            <li><a href="/ar/alternatives">مقارنة</a></li>
+            <li><a href="/ar/free">مجاني دائمًا</a></li>
+            <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/docs/guides/">الأدلة</a></li>
+            <li><a href="/ar/articles/">المقالات</a></li>
+            <li><a href="/ar/termius-securecrt-alternative">بديل <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+            <li><a href="/ar/news">الأخبار</a></li>
+            <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
+            <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+            <li><a href="/ar/docs/security">الأمان</a></li>
+            <li><a href="/ar/privacy">الخصوصية</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">المستودع</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">سياسة الأمان</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="اللغة">
+          <h2 class="footer-h">اللغة</h2>
+          <ul><li><a href="/articles/packet-capture-remote-server-wireshark" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/packet-capture-remote-server-wireshark" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="/de/articles/packet-capture-remote-server-wireshark" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/packet-capture-remote-server-wireshark" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/packet-capture-remote-server-wireshark" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/packet-capture-remote-server-wireshark" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/packet-capture-remote-server-wireshark" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/packet-capture-remote-server-wireshark" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/packet-capture-remote-server-wireshark" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/packet-capture-remote-server-wireshark" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">لم يراجع هذه الترجمة متحدث أصلي بعد. ساعد في تحسينها على GitHub: <a href="/ar/docs/contributing#translations">كيف تساعد في الترجمة</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ومساهمو <bdi dir="ltr">MyXterm</bdi> · مرخّص بموجب <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · تطوير <bdi dir="ltr">Pavel Stegnii</bdi>، <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
+      <p><bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">KiTTY</bdi> و<bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Royal TSX</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">electerm</bdi> وÁ<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi> و<bdi dir="ltr">1Password</bdi> و<bdi dir="ltr">Bitwarden</bdi> و<bdi dir="ltr">KeePassXC</bdi> علامات تجارية لأصحابها؛ ولا ترتبط <bdi dir="ltr">MyXterm</bdi> بأي منها، ولا تحظى بتأييدها أو رعايتها. وردت أسماؤها فقط لوصف التوافق والاختلافات.</p>
+      <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -6,7 +6,7 @@
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
   <title>新闻与开发日志 | MyXterm</title>
-  <meta data-i18n="fact" name="description" content="MyXterm 新闻：每周一篇文章，介绍哪些功能可用、有哪些变化；另有由 git 生成的完整开发日志，每个提交都附有链接。">
+  <meta data-i18n="fact" name="description" content="MyXterm 新闻：介绍哪些功能可用、有哪些变化的文章；另有由 git 生成的完整开发日志，每个提交都附有链接。">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -35,16 +35,16 @@
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="新闻与开发日志 | MyXterm">
-  <meta property="og:description" content="MyXterm 新闻：每周一篇文章，介绍哪些功能可用、有哪些变化；另有由 git 生成的完整开发日志，每个提交都附有链接。">
+  <meta property="og:description" content="MyXterm 新闻：介绍哪些功能可用、有哪些变化的文章；另有由 git 生成的完整开发日志，每个提交都附有链接。">
   <meta property="og:url" content="https://myxterm.org/zh-cn/news">
-  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="新闻与开发日志 | MyXterm">
-  <meta name="twitter:description" content="MyXterm 新闻：每周一篇文章，介绍哪些功能可用、有哪些变化；另有由 git 生成的完整开发日志，每个提交都附有链接。">
-  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <meta name="twitter:description" content="MyXterm 新闻：介绍哪些功能可用、有哪些变化的文章；另有由 git 生成的完整开发日志，每个提交都附有链接。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
@@ -56,6 +56,7 @@
       <a class="wordmark" href="/zh-cn/">MyXterm</a>
       <nav class="site-nav" aria-label="主导航">
         <ul>
+          <li><a href="/zh-cn/features">功能</a></li>
           <li><a href="/zh-cn/docs/">文档</a></li>
           <li><a href="/zh-cn/articles/">文章</a></li>
           <li><a href="/zh-cn/alternatives">对比</a></li>
@@ -68,18 +69,21 @@
       <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
       <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/news" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/news" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/news" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/news" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/news" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/news" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/news" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
       <a class="header-download" href="/zh-cn/download">下载</a>
-      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/features">功能</a><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
     </div>
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <h1>新闻与开发日志</h1>
-      <p data-i18n="fact" class="lede">每周一篇文章，介绍 MyXterm 中已经可用的某项功能，并附上相关提交的链接；文章下方按天列出项目 git 历史中所有已合并的内容。<a href="/zh-cn/news.xml">Atom 订阅源</a></p>
+      <p data-i18n="fact" class="lede">介绍 MyXterm 新内容和可用功能的文章，附相关提交的链接；下方按天列出项目 git 历史中所有已合并的内容。<a href="/zh-cn/news.xml">Atom 订阅源</a></p>
 <!-- news:begin (generated by scripts/website/news.py; do not edit by hand) -->
 <section class="news-index" aria-labelledby="posts" data-i18n="skip">
 <h2 id="posts">文章</h2>
 <ul class="news-list">
+<li><article><h3><a href="/zh-cn/news/myxterm-1-0-0">MyXterm 1.0 稳定版：新内容</a></h3><p class="news-date"><time datetime="2026-12-27">2026年12月27日</time></p><p>MyXterm 1.0 是稳定版：免费开源，适用于 macOS、Windows 和 Linux。介绍新内容、更新方法、未测试的部分和常见问题。</p></article></li>
+<li><article><h3><a href="/zh-cn/news/tmux-windows-as-tabs">MyXterm 1.0：tmux 窗口作为标签页</a></h3><p class="news-date"><time datetime="2026-12-27">2026年12月27日</time></p><p>MyXterm 1.0 可以把 tmux 会话的每个窗口打开为单独的标签页，正常滚动，不需要前缀键，适用于 macOS、Windows 和 Linux。</p></article></li>
+<li><article><h3><a href="/zh-cn/news/rd-gateway-and-several-monitors">MyXterm 1.0 的远程桌面网关和多显示器支持</a></h3><p class="news-date"><time datetime="2026-12-27">2026年12月27日</time></p><p>MyXterm 1.0 通过远程桌面网关访问 Windows 桌面，并可把其中一个铺满你的全部显示器，免费开源。</p></article></li>
 <li><article><h3><a href="/zh-cn/news/myxterm-in-the-microsoft-store">MyXterm 已上架 Microsoft Store</a></h3><p class="news-date"><time datetime="2026-12-22">2026年12月22日</time></p><p>MyXterm 现已在 Microsoft Store 上架，免费。目前提供 0.1.2；0.1.5 正在认证中，之后会以更新的形式推送。</p></article></li>
 <li><article><h3><a href="/zh-cn/news/what-is-coming-in-myxterm-0-1-6">MyXterm 0.1.6 将带来什么</a></h3><p class="news-date"><time datetime="2026-12-21">2026年12月21日</time></p><p>MyXterm 0.1.6 的计划：连同密码导入 MobaXterm、服务器监视器、一次性验证码、传输队列、远程文件预览等。以上全部仍在计划中。</p></article></li>
 <li><article><h3><a href="/zh-cn/news/files-and-commander">“文件”面板和双面板 Commander</a></h3><p class="news-date"><time datetime="2026-12-21">2026年12月21日</time></p><p>通过终端自己的连接使用 SFTP，传输在校验通过后才算完成，以及支持 Total Commander 按键的双面板 Commander。</p></article></li>
@@ -791,12 +795,13 @@
           <h2 class="footer-h">站点</h2>
           <ul>
             <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/features">功能</a></li>
             <li><a href="/zh-cn/docs/">文档</a></li>
             <li><a href="/zh-cn/alternatives">对比</a></li>
             <li><a href="/zh-cn/free">永久免费</a></li>
             <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/articles/mobaxterm-for-mac">MobaXterm Mac 版替代品对比</a></li>
             <li><a href="/zh-cn/docs/guides/">指南</a></li>
-            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
             <li><a href="/zh-cn/faq">常见问题</a></li>
             <li><a href="/zh-cn/news">新闻</a></li>
             <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
@@ -827,7 +832,7 @@
       <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-22">2026-12-22</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
     </div>
   </footer>
 </body>

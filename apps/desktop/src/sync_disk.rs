@@ -143,14 +143,6 @@ impl Home for Disk {
         crate::file_list::now_secs()
     }
 
-    fn any_host(&self, credential: &str) -> bool {
-        // A name nobody can have: only a credential for every host allows it.
-        const NOBODY: &str = "any-host-check.invalid";
-        myxterm_vault::CredentialStore::load(self.dir.join("credentials.toml"), secrets())
-            .and_then(|s| s.details(credential))
-            .map_or(true, |c| c.allows_host(NOBODY))
-    }
-
     fn tunnels(&self) -> Result<std::collections::BTreeMap<String, usize>, String> {
         tunnels_through(&self.dir)
     }

@@ -64,6 +64,7 @@ mod tests {
             prod: false,
             exact_scope: true,
             confirmed: true,
+            user: None,
         };
         let new = |label: &str| Credential {
             username: Some("ops@pve!myxterm".into()),

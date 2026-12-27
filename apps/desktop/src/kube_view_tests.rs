@@ -291,6 +291,30 @@ fn keyboard_child(cx: &mut TestAppContext) {
         window.dispatch_action(Box::new(super::super::NextTab), cx);
         ws.focus_pane(1, window, cx);
     });
+    // Nor any other command that changes a tab, a pane or the page (seen by hand in 1.0.0-rc.16).
+    let place = |cx: &mut VisualTestContext| {
+        ws.update_in(cx, |ws, window, _| {
+            let panes = ws.tabs.iter().map(|t| match t {
+                Tab::Terminal(t) => t.panes.len(),
+                _ => 0,
+            });
+            (ws.active_in(window), panes.collect::<Vec<_>>())
+        })
+    };
+    let before = place(cx);
+    let all: Vec<(&str, Box<dyn gpui::Action>)> = crate::palette::commands()
+        .iter()
+        // These leave the program or change the screen of whoever runs the tests.
+        .filter(|c| !["a-quit", "a-fullscreen", "a-drop-terminal"].contains(&c.id))
+        .map(|c| (c.id, (c.action)()))
+        .collect();
+    assert!(all.len() > 80, "{}", all.len());
+    for (id, action) in all {
+        cx.update(|window, cx| window.dispatch_action(action, cx));
+        cx.run_until_parked();
+        assert_eq!(place(cx), before, "{id}");
+        held(id, cx);
+    }
     held("the search and the keys", cx);
     ws.update_in(cx, |ws, window, _| {
         assert_eq!(ws.tabs[ws.active_in(window)].key(), tabs[1]);

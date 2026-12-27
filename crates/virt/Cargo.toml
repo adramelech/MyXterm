@@ -26,10 +26,13 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "0.9"
 getrandom = "0.3"
+# The WebSocket handshake of a console (RFC 6455).
+base64 = "0.22"
+sha1 = "0.11"
 zeroize = "1.7"
 
 [dev-dependencies]
 tempfile = "3"
-tokio = { version = "1.47", features = ["rt-multi-thread"] }
+tokio = { version = "1.47", features = ["rt-multi-thread", "test-util"] }
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }

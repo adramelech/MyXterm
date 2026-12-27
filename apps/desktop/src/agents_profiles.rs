@@ -212,7 +212,8 @@ impl Secrets for VaultSecrets {
             SecretUse::SshHop(_) => myxterm_vault::credentials::AgentUse::SshHop,
             SecretUse::Proxy => return None,
         };
-        let store = crate::credentials_view::open_store().ok()?;
+        // With this run's marks: a password a server refused isn't sent again.
+        let store = crate::ssh_tab::opened_store().ok()?;
         let release = store.release_for_agent(credential, host, user, use_).ok()?;
         let text = std::str::from_utf8(release.secret.expose()).ok()?;
         Some(myxterm_ssh::Secret::new(text))

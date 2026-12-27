@@ -2467,6 +2467,11 @@ src = "Move to…"
 tgt = "Déplacer vers…"
 draft = "machine"
 
+[msg.1485ca12bfa0dcf1]
+src = "This session names the passphrase of a key, which is not a login. Pick another or use keys."
+tgt = "Cette session désigne la phrase secrète d’une clé, qui n’est pas un identifiant de connexion. Choisissez-en un autre ou utilisez des clés."
+draft = "machine"
+
 [msg.148d346cccfeefcf]
 src = "That folder name can't be passed to a shell."
 tgt = "Ce nom de dossier ne peut pas être transmis à un shell."
@@ -4215,11 +4220,6 @@ src = "Any table saved as CSV, one session a line. The first line names the colu
 tgt = "Tout tableau enregistré en CSV, une session par ligne. La première ligne nomme les colonnes ; seule host est nécessaire."
 draft = "machine"
 
-[msg.21f4f512521f8994]
-src = "The saved session now points to another host, so its saved sign-in isn't used for this tab."
-tgt = "La session enregistrée pointe maintenant vers un autre hôte : son identification enregistrée n’est pas utilisée pour cet onglet."
-draft = "machine"
-
 [msg.220d6aabcf268c7e]
 src = "PROD tabs don't paste with a right click. ⌘ with a right click still opens the menu. Settings > Terminal changes this at any time."
 tgt = "Les onglets PROD ne collent rien au clic droit. ⌘ avec clic droit ouvre toujours le menu. Vous pouvez changer cela à tout moment dans Paramètres > Terminal."
@@ -5393,6 +5393,11 @@ src = "Show in the status bar"
 tgt = "Afficher dans la barre d’état"
 draft = "machine"
 
+[msg.2b32e9a3aa94c11e]
+src = "What you typed while tmux was connecting was not sent. Stop for a moment, then type it again."
+tgt = "Ce que vous avez tapé pendant la connexion de tmux n’a pas été envoyé. Attendez un instant, puis tapez-le de nouveau."
+draft = "machine"
+
 [msg.2b36498da341a17a]
 ctx = "key size"
 src_one = "{n} bit"
@@ -6518,6 +6523,11 @@ draft = "machine"
 [msg.34aa8c31353a30d7]
 src = "Close the session editor first."
 tgt = "Fermez d’abord l’éditeur de session."
+draft = "machine"
+
+[msg.34b0162f55935308]
+src = "This session was changed after this tab was opened: it now connects somewhere else, or another way. So its saved sign-in and port forwards aren't used in this tab. Open it from Hosts to use them."
+tgt = "Cette session a été modifiée après l’ouverture de cet onglet : elle se connecte maintenant ailleurs, ou par un autre chemin. Sa connexion enregistrée et ses redirections de ports ne sont donc pas utilisées dans cet onglet. Ouvrez-la depuis Hôtes pour les utiliser."
 draft = "machine"
 
 [msg.34c19b4255b3a58b]
@@ -8248,6 +8258,11 @@ draft = "machine"
 [msg.422842ef27924bdb]
 src = "Duplicate selected session"
 tgt = "Dupliquer la session sélectionnée"
+draft = "machine"
+
+[msg.4232976fcda460c1]
+src = "The password was saved as “{label}”, but not set for the session: the session was changed meanwhile and now connects somewhere else, or another way. If the password belongs there too, pick it in the session editor."
+tgt = "Le mot de passe a été enregistré sous « {label} », mais n’a pas été associé à la session : la session a été modifiée entre-temps et se connecte maintenant ailleurs, ou par un autre chemin. Si le mot de passe y est aussi valable, choisissez-le dans l’éditeur de session."
 draft = "machine"
 
 [msg.4239ddbc2a5c8065]
@@ -12080,11 +12095,6 @@ src = "needed an answer from you ({step})"
 tgt = "attendait une réponse de votre part ({step})"
 draft = "machine"
 
-[msg.60ade7985baf1048]
-src = "A password that may go to any host is taken off the session when you take this. Pick it again in the session editor."
-tgt = "Un mot de passe autorisé pour tous les hôtes est retiré de la session si vous prenez ce changement. Choisissez-le à nouveau dans l’éditeur de session."
-draft = "machine"
-
 [msg.60bf30674ea1ed40]
 ctx = "environment tint"
 src = "All environments"
@@ -12467,6 +12477,11 @@ draft = "machine"
 [msg.638d88faf8eeff94]
 src = "paused: a saved secret appeared in a command or its output"
 tgt = "en pause : un secret enregistré est apparu dans une commande ou sa sortie"
+draft = "machine"
+
+[msg.6397f4b3d87aeb66]
+src = "the session changed meanwhile"
+tgt = "la session a changé entre-temps"
 draft = "machine"
 
 [msg.639d023c7712a8de]
@@ -13162,6 +13177,11 @@ src = "Production-like"
 tgt = "Type production"
 draft = "machine"
 
+[msg.697b3eb4b640d49b]
+src = "Not sent: the session changed meanwhile"
+tgt = "Non envoyé : la session a changé entre-temps"
+draft = "machine"
+
 [msg.697d5a857a41d51b]
 src = "All monitors"
 tgt = "Tous les écrans"
@@ -13609,6 +13629,11 @@ draft = "machine"
 [msg.6d8c350ff7213e95]
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
 tgt = "Certaines préférences de {name} n’ont pas pu être lues et utilisent ici leurs valeurs par défaut : {list}. Le fichier les conserve. Parmi elles figurent les paramètres de journalisation des sessions : vérifiez Paramètres → Journalisation."
+draft = "machine"
+
+[msg.6d8d0d1b53ac1c7c]
+src = "The saved password is taken off the session when you take this: it was saved for the other place. Pick it again in the session editor."
+tgt = "Le mot de passe enregistré est retiré de la session si vous prenez ce changement : il a été enregistré pour l’autre destination. Choisissez-le à nouveau dans l’éditeur de session."
 draft = "machine"
 
 [msg.6d942720b6811dd7]
@@ -15990,6 +16015,11 @@ tgt_many = "{n} ignorées ({kinds}) : ces types de session ne sont pas encore i
 tgt_other = "{n} ignorées ({kinds}) : ces types de session ne sont pas encore importés."
 draft = "machine"
 
+[msg.7ff2b0c6709fa2fc]
+src = "it connects through a proxy, which a run can't use yet"
+tgt = "elle passe par un proxy, ce qu’une exécution ne sait pas encore faire"
+draft = "machine"
+
 [msg.7ff621db765eebc2]
 ctx = "setting search words"
 src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
@@ -16806,6 +16836,11 @@ src = "tmux has gone over to another session. Choose one again in “tmux sessio
 tgt = "tmux est passé à une autre session. Choisissez-en de nouveau une dans « Sessions tmux de cet hôte »."
 draft = "machine"
 
+[msg.87178bd03cff6a70]
+src = "Save the session first: its address or route was changed here, and the password is saved at once."
+tgt = "Enregistrez d’abord la session : son adresse ou son chemin a été modifié ici, et le mot de passe est enregistré immédiatement."
+draft = "machine"
+
 [msg.872366c98dfdcbf8]
 src = "Not used: {why}. Still using {saved}."
 tgt = "Non utilisé : {why}. {saved} reste utilisé."
@@ -17447,6 +17482,11 @@ draft = "machine"
 [msg.8d0de7e3a009e5d4]
 src = "{n}. {title} — {what}{env}"
 tgt = "{n}. {title} — {what}{env}"
+draft = "machine"
+
+[msg.8d1279d0d64f170e]
+src = "The machine doesn't run, so it has no screen."
+tgt = "La machine n’est pas démarrée, elle n’a donc pas d’écran."
 draft = "machine"
 
 [msg.8d1b5b4fe79c240f]
@@ -19650,6 +19690,11 @@ tgt_many = "{n} onglets"
 tgt_other = "{n} onglets"
 draft = "machine"
 
+[msg.9f4ef99a25118253]
+src = "it is for user {user}"
+tgt = "il est pour l’utilisateur {user}"
+draft = "machine"
+
 [msg.9f4f7e38e71cd390]
 ctx = "agents grant"
 src = "target"
@@ -20571,6 +20616,12 @@ draft = "machine"
 [msg.a63a588283066e0e]
 src = "Connecting to {who}…"
 tgt = "Connexion à {who}…"
+draft = "machine"
+
+[msg.a648d95c076da726]
+ctx = "security plate"
+src = "TLS to {server}"
+tgt = "TLS jusqu’à {server}"
 draft = "machine"
 
 [msg.a64ad6ef15d02489]
@@ -21927,6 +21978,11 @@ src = " · imported, not confirmed by a server"
 tgt = " · importé, non confirmé par un serveur"
 draft = "machine"
 
+[msg.b0af985dc0faeb30]
+src = "The saved credential “{label}” is for user {of}, so it isn't used or replaced for {user}. Type the password."
+tgt = "L’identifiant enregistré « {label} » est pour l’utilisateur {of} ; il n’est donc ni utilisé ni remplacé pour {user}. Saisissez le mot de passe."
+draft = "machine"
+
 [msg.b0b4b54651f0e4f9]
 ctx = "state of a step"
 src = "running"
@@ -22068,6 +22124,11 @@ src = "When Settings → Terminal tints backgrounds by environment, this session
 tgt = "Quand Paramètres → Terminal teinte les fonds selon l'environnement, celui de cette session suit la couleur de son environnement. Aucune le laisse neutre. La plaque d'environnement et la bande restent dans tous les cas."
 draft = "machine"
 
+[msg.b18d2ae6b0c6c3ae]
+src = "Asking {server} for the console…"
+tgt = "Demande de la console à {server}…"
+draft = "machine"
+
 [msg.b1910e693386f018]
 src = "Reset"
 tgt = "Réinitialiser"
@@ -22132,11 +22193,6 @@ draft = "machine"
 [msg.b26790b599627c4b]
 src = "known_hosts line {line} pins this host but can't be read ({reason}), so the presented key can't be compared with it. Verify with the host owner."
 tgt = "La ligne {line} de known_hosts épingle cet hôte mais est illisible ({reason}) : la clé présentée ne peut donc pas être comparée. Vérifiez auprès du propriétaire de l’hôte."
-draft = "machine"
-
-[msg.b26d3a1538b55865]
-src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop."
-tgt = "Dans Proxmox : Centre de données > Permissions > Jetons d’API. Laissez Privilege Separation activé, n’utilisez pas root@pam et ne donnez au jeton que ce qu’il fera ici : le rôle PVEAuditor pour regarder, un rôle à lui avec VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt pour démarrer et arrêter."
 draft = "machine"
 
 [msg.b2864a047d3a0484]
@@ -24875,6 +24931,11 @@ src = "Vietnamese"
 tgt = "Vietnamien"
 draft = "machine"
 
+[msg.c7c4cec61c9c7608]
+src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop, and + VM.Console for the screens."
+tgt = "Dans Proxmox : Centre de données > Permissions > Jetons d’API. Laissez Privilege Separation activé, n’utilisez pas root@pam et ne donnez au jeton que ce qu’il fera ici : le rôle PVEAuditor pour regarder, un rôle à lui avec VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt pour démarrer et arrêter. Pour les écrans, ajoutez VM.Console."
+draft = "machine"
+
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "Terminal et fichiers via SSH."
@@ -24925,6 +24986,11 @@ draft = "machine"
 [msg.c807d2ba3ebf0b0e]
 src = "This user name can't be used."
 tgt = "Ce nom d’utilisateur ne peut pas être utilisé."
+draft = "machine"
+
+[msg.c8139c11250b71c6]
+src = "The console asks for another sign-in than the server announced."
+tgt = "La console demande une autre connexion que celle annoncée par le serveur."
 draft = "machine"
 
 [msg.c825b2703c35be36]
@@ -25434,6 +25500,11 @@ draft = "machine"
 [msg.cbdfeb8682e1c5c0]
 src = "open it again from the list of pods"
 tgt = "rouvrez-le depuis la liste des pods"
+draft = "machine"
+
+[msg.cbf90d6037be7d50]
+src = "The saved sign-in of “{name}” isn't used for the jump host {host}: that session reaches this address another way, so it may be another machine."
+tgt = "La connexion enregistrée de « {name} » n’est pas utilisée pour l’hôte de rebond {host} : cette session atteint cette adresse par un autre chemin, il peut donc s’agir d’une autre machine."
 draft = "machine"
 
 [msg.cbfb49a82c216753]
@@ -26042,6 +26113,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Central European"
 tgt = "Europe centrale"
+draft = "machine"
+
+[msg.d0bab0616b1fcb94]
+src = "The proxy names the passphrase of a key, which is not a login. Pick another."
+tgt = "Le proxy désigne la phrase secrète d’une clé, qui n’est pas un identifiant de connexion. Choisissez-en un autre."
 draft = "machine"
 
 [msg.d0c547f909ac4e9c]
@@ -26734,11 +26810,6 @@ src_other = "{n} local shells and serial sessions stay on this computer only."
 tgt_one = "{n} shell local ou session série reste sur cet ordinateur seulement."
 tgt_many = "{n} shells locaux et sessions série restent sur cet ordinateur seulement."
 tgt_other = "{n} shells locaux et sessions série restent sur cet ordinateur seulement."
-draft = "machine"
-
-[msg.d56d6135dc6429ba]
-src = "the session goes through another gateway now"
-tgt = "la session passe maintenant par une autre passerelle"
 draft = "machine"
 
 [msg.d570c94929e82bee]
@@ -28545,6 +28616,11 @@ draft = "machine"
 [msg.e4210e91282d61a4]
 src = "the default RDP app"
 tgt = "l’app RDP par défaut"
+draft = "machine"
+
+[msg.e431f657e3e8807e]
+src = "The machine's screen said nothing. Try Reconnect; if it stays so, look at its console in Proxmox itself."
+tgt = "L’écran de la machine n’a rien envoyé. Essayez de vous reconnecter ; si rien ne change, regardez sa console dans Proxmox même."
 draft = "machine"
 
 [msg.e4453171288995b0]
@@ -31007,6 +31083,12 @@ draft = "machine"
 [msg.f641eeb0182e26d8]
 src = "the proxy signs in with a stored password"
 tgt = "le proxy se connecte avec un mot de passe enregistré"
+draft = "machine"
+
+[msg.f6626d11918e9d27]
+ctx = "a virtual machine"
+src = "Console"
+tgt = "Console"
 draft = "machine"
 
 [msg.f66b56e5d407a0be]

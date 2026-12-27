@@ -12,12 +12,15 @@
 
 #![forbid(unsafe_code)]
 
+mod console;
 #[cfg(any(test, feature = "test-support"))]
 pub mod fake;
 mod http;
 mod proxmox;
 mod store;
+mod ws;
 
+pub use console::{Console, FromGuest, Stop, ToGuest};
 pub use myxterm_tlstrust::{CertInfo, CertPin, Trust, fingerprint_hex};
 pub use store::{Error, Store};
 
@@ -244,6 +247,8 @@ pub enum Trouble {
     NotAllowed(String),
     /// The number belongs to another guest than the one shown.
     NotTheSame,
+    /// The guest doesn't run, so it has no screen.
+    NotRunning,
     /// No connection. The system's words.
     NoServer(String),
     /// Something answered that isn't Proxmox's API.
@@ -288,8 +293,14 @@ impl Client {
     }
 
     pub fn inventory(&self) -> Result<Inventory, Trouble> {
+        self.inventory_after(&[])
+    }
+
+    /// The list, with the guests of `touched` (and their names) asked one by one for how they do now: a server collects
+    /// the states of its list only every few seconds, so a guest that was just started is still "stopped" there.
+    pub fn inventory_after(&self, touched: &[(GuestId, String)]) -> Result<Inventory, Trouble> {
         match self.at.kind {
-            Kind::Proxmox => proxmox::inventory(&self.at, &self.token),
+            Kind::Proxmox => proxmox::inventory(&self.at, &self.token, touched),
         }
     }
 
@@ -305,6 +316,14 @@ impl Client {
     pub fn act(&self, guest: &GuestId, name: &str, act: Act) -> Result<Done, Trouble> {
         match self.at.kind {
             Kind::Proxmox => proxmox::act(&self.at, &self.token, guest, name, act),
+        }
+    }
+
+    /// The screen of a virtual machine as a VNC server shows it, if it is still the one named `name` and runs. Not for
+    /// containers.
+    pub fn console(&self, guest: &GuestId, name: &str) -> Result<Console, Trouble> {
+        match self.at.kind {
+            Kind::Proxmox => console::open(&self.at, &self.token, guest, name),
         }
     }
 }

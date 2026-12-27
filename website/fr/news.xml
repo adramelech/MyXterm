@@ -5,9 +5,196 @@
   <id>tag:myxterm.org,2026:news-fr</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/fr/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/fr/news"/>
-  <updated>2026-12-22T00:00:00Z</updated>
+  <updated>2026-12-27T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0, la version stable : les nouveautés</title>
+    <id>tag:myxterm.org,2026-12-27:fr/news/myxterm-1-0-0</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/fr/news/myxterm-1-0-0"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0, version stable : gratuit, open source, pour macOS, Windows et Linux. Nouveautés, mise à jour, ce qui n’est pas testé, et questions.</summary>
+    <content type="html">&lt;p&gt;MyXterm 1.0.0 est la version stable du client SSH et gestionnaire de connexions gratuit et open source pour macOS, Windows et Linux, publiée le 27 décembre 2026. Il ouvre des sessions SSH, SFTP, FTP, S3, RDP, VNC, Telnet et série en onglets dans une seule fenêtre, ne coûte rien ni à la maison ni au travail, et importe vos sessions depuis MobaXterm, PuTTY, SecureCRT et neuf autres programmes.&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm : l’arbre des sessions à gauche, un terminal SSH au milieu et le panneau Fichiers (SFTP) à droite.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;en-un-coup-d-œil&quot;&gt;En un coup d’œil&lt;/h2&gt;
+&lt;div class=&quot;table-wrap&quot;&gt;&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;Critère&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;MyXterm 1.0.0&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Statut&lt;/td&gt;&lt;td&gt;Version stable, complète pour le travail quotidien&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Publication&lt;/td&gt;&lt;td&gt;27 décembre 2026&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Prix&lt;/td&gt;&lt;td&gt;Gratuit, une seule édition, sans clé de licence, sans compte&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Licence&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/LICENSE&quot;&gt;Apache-2.0&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Systèmes&lt;/td&gt;&lt;td&gt;macOS (Apple silicon et Intel), Windows 10 et 11 (x64), Linux (x64 et ARM 64 bits)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Terminaux&lt;/td&gt;&lt;td&gt;SSH, Telnet, mosh, série, shells locaux, WSL&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Fichiers&lt;/td&gt;&lt;td&gt;SFTP, SCP, FTP, FTPS, S3&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Bureaux&lt;/td&gt;&lt;td&gt;RDP et VNC dans un onglet&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Importe depuis&lt;/td&gt;&lt;td&gt;MobaXterm, PuTTY, SecureCRT, KiTTY, SuperPuTTY, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, Remote Desktop Connection Manager, fichiers .rdp, tableaux CSV, &lt;code&gt;~/.ssh/config&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Téléchargement&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://myxterm.org/fr/download&quot;&gt;Tous les fichiers&lt;/a&gt;, &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;Microsoft Store&lt;/a&gt;, Homebrew, Scoop, Chocolatey&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Code source&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm&quot;&gt;adramelech/MyXterm sur GitHub&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;&lt;/div&gt;
+&lt;h2 id=&quot;les-nouveautés-par-tâche&quot;&gt;Les nouveautés, par tâche&lt;/h2&gt;
+&lt;p&gt;C’est le MyXterm le plus complet à ce jour. Voici les points principaux ; &lt;a href=&quot;https://myxterm.org/fr/features&quot;&gt;la page des fonctions&lt;/a&gt; décrit tout le programme, et les &lt;a href=&quot;https://myxterm.org/fr/docs/changelog#v1.0.0&quot;&gt;notes de version&lt;/a&gt; énumèrent chaque changement.&lt;/p&gt;
+&lt;h3 id=&quot;atteindre-les-bureaux-windows&quot;&gt;Atteindre les bureaux Windows&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Passerelle Bureau à distance&lt;/strong&gt; : ouvrez un bureau Windows dans le réseau d’une entreprise, sans VPN (&lt;a href=&quot;https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux&quot;&gt;mode d’emploi&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Plusieurs écrans&lt;/strong&gt; : un seul bureau distant sur tous les écrans de votre Mac ou PC Windows, chacun à sa propre échelle (&lt;a href=&quot;https://myxterm.org/fr/articles/rdp-multiple-monitors-mac-windows&quot;&gt;mode d’emploi&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Son et dossiers partagés, tous deux désactivés tant que vous ne les autorisez pas. La touche Windows va au bureau distant (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/462&quot;&gt;#462&lt;/a&gt;), et les comptes sans mot de passe fonctionnent (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/471&quot;&gt;#471&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot; width=&quot;2560&quot; height=&quot;800&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Un bureau Windows Server 2022 sur deux écrans : le Bloc-notes sur celui de gauche, l’Explorateur de fichiers sur celui de droite, chacun sous un bandeau MyXterm qui nomme la passerelle et l’ordinateur.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;surveiller-vos-serveurs&quot;&gt;Surveiller vos serveurs&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Moniteur d’hôte&lt;/strong&gt; : processeur, mémoire, disque et réseau d’un serveur Linux en bas de la fenêtre pendant que vous travaillez dans son terminal. Un clic ouvre le panneau avec la charge, tous les disques et les processus les plus gourmands. &lt;a href=&quot;https://myxterm.org/fr/articles/monitor-linux-server-over-ssh&quot;&gt;Rien n’est installé sur le serveur&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Conteneurs&lt;/strong&gt; : shells et journaux des conteneurs docker et podman, chacun dans un onglet.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Scan du réseau&lt;/strong&gt; : quels hôtes et quels ports répondent dans votre propre réseau. Un clic sur un port ouvre une session (&lt;a href=&quot;https://myxterm.org/fr/articles/find-devices-open-ports-network&quot;&gt;mode d’emploi&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Kubernetes&lt;/strong&gt; : shells et journaux des pods à travers un hôte en SSH, sans kubectl sur votre ordinateur (&lt;a href=&quot;https://myxterm.org/fr/articles/kubernetes-pod-shell-without-kubectl&quot;&gt;mode d’emploi&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Fenêtres tmux en onglets&lt;/strong&gt; : chaque fenêtre d’une session dans son propre onglet, ses volets en écran divisé (&lt;a href=&quot;https://myxterm.org/fr/articles/tmux-windows-as-tabs&quot;&gt;mode d’emploi&lt;/a&gt;, &lt;a href=&quot;https://myxterm.org/fr/news/tmux-windows-as-tabs&quot;&gt;actualité&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Capture de paquets&lt;/strong&gt; sur cet ordinateur ou sur un hôte en SSH, enregistrée dans un fichier pour Wireshark.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Proxmox&lt;/strong&gt; : les machines virtuelles et les conteneurs d’un serveur. Démarrez-en un, éteignez-le ou ouvrez une session vers lui (&lt;a href=&quot;https://myxterm.org/fr/articles/proxmox-client-mac-windows-linux&quot;&gt;mode d’emploi&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Console Proxmox&lt;/strong&gt; : l’écran d’une machine virtuelle dans un onglet, même sans réseau.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-monitor-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-monitor-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-monitor-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Le moniteur de MyXterm à côté d’un terminal : processeur, charge, mémoire, réseau et disques d’un hôte Linux.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-proxmox-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-proxmox-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-proxmox-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Proxmox dans MyXterm : machines virtuelles et conteneurs avec état, nœud et adresse, et les boutons pour les ouvrir, les démarrer et les arrêter.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;déplacer-des-fichiers&quot;&gt;Déplacer des fichiers&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;FTP, FTPS et stockage S3&lt;/strong&gt; dans le Commander à deux volets (&lt;a href=&quot;https://myxterm.org/fr/articles/ftp-s3-client-with-ssh&quot;&gt;mode d’emploi&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/474&quot;&gt;#474&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Les transferts se mettent en pause, reprennent et peuvent être relancés. Un téléchargement SFTP interrompu reprend là où il s’était arrêté, et les dossiers contenant de nombreux petits fichiers se copient bien plus vite.&lt;/li&gt;
+&lt;li&gt;Aperçu du texte et des images, comparaison de deux dossiers, et fichiers en root sur un hôte SSH.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Serveur de fichiers&lt;/strong&gt; : le firmware des commutateurs et des routeurs depuis un dossier à vous, en TFTP ou HTTP (&lt;a href=&quot;https://myxterm.org/fr/articles/tftp-server-router-switch-firmware&quot;&gt;mode d’emploi&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-ftp-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-ftp-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-ftp-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Un serveur FTPS dans un onglet MyXterm : les fichiers de cet ordinateur à gauche, le serveur à droite.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-file-server-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-file-server-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-file-server-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Le serveur de fichiers de MyXterm : un dossier de firmware servi en TFTP et HTTP, avec la liste des transferts.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;se-connecter-et-lancer-des-commandes&quot;&gt;Se connecter et lancer des commandes&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Certificats SSH&lt;/strong&gt;, et &lt;strong&gt;codes à usage unique&lt;/strong&gt; qui attendent dans le trousseau de votre système que vous appuyiez sur le bouton.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Snippets&lt;/strong&gt; : des commandes que vous gardez, avec des champs demandés à chaque fois (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/202&quot;&gt;#202&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Un &lt;strong&gt;serveur X pour Windows&lt;/strong&gt;, expérimental et désactivé tant que vous ne l’activez pas pour une session.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Des shells administrateur aussi dans la version du Microsoft Store&lt;/strong&gt; : l&#x27;invite de commandes et PowerShell s&#x27;ouvrent dans leur propre fenêtre, après la question de Windows.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;reprendre-vos-sessions&quot;&gt;Reprendre vos sessions&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Neuf programmes de plus pour l’import&lt;/strong&gt; : Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, KiTTY, SuperPuTTY et Remote Desktop Connection Manager. Les tableaux CSV fonctionnent aussi. Les mots de passe de MobaXterm sont repris si vous le demandez.&lt;/li&gt;
+&lt;li&gt;Sauvegardes, sessions supprimées récemment et synchronisation par un dossier à vous, désactivée par défaut.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Appareils Tailscale&lt;/strong&gt; en liste : connectez-vous en SSH, ou enregistrez-en un comme session (&lt;a href=&quot;https://myxterm.org/fr/articles/tailscale-devices-ssh-client&quot;&gt;mode d’emploi&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Dossiers d’équipe&lt;/strong&gt; : partagez des sessions par un dossier que votre équipe a déjà. Les mots de passe et les clés ne sont jamais partagés.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;l-adapter-à-vos-goûts&quot;&gt;L’adapter à vos goûts&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Une image de fond pour tous les terminaux ou pour une session, jamais derrière un hôte de production.&lt;/li&gt;
+&lt;li&gt;Vos propres raccourcis clavier (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;) et vos propres mots mis en évidence.&lt;/li&gt;
+&lt;li&gt;Faites glisser un onglet vers sa propre fenêtre (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;) ou sur un terminal pour diviser l’écran (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/213&quot;&gt;#213&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Un terminal SSH avec un dessin de style anime discret derrière le texte : un administrateur système à une fenêtre la nuit, une baie de serveurs, un chat endormi.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;corrections&quot;&gt;Corrections&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;macOS et Linux : fermer un onglet pendant que son shell démarrait encore pouvait figer tout le programme.&lt;/li&gt;
+&lt;li&gt;Windows portable : la mise à jour depuis le programme le fermait sans rien changer (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;comparaison-avec-les-autres-programmes&quot;&gt;Comparaison avec les autres programmes&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Parmi les 14 programmes que nous comparons, MyXterm est le seul à être gratuit, entièrement open source, à tourner sur les trois systèmes et à ouvrir des connexions SSH, SFTP, FTP, stockage S3, RDP, VNC, Telnet et série sans plugins. D’après les pages de chaque programme, lues entre le 28 novembre et le 26 décembre 2026 : &lt;a href=&quot;https://myxterm.org/fr/alternatives#proof&quot;&gt;tableau et sources&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Passerelle et plusieurs écrans : MyXterm est le seul programme gratuit et open source que nous ayons trouvé qui fait lui-même les deux, dans ses propres fenêtres, sur macOS et sur Windows, à côté de SSH, SFTP et VNC. Vérifié le 26 décembre 2026 : &lt;a href=&quot;https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux#compare&quot;&gt;tableau et sources&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;passer-de-la-0-1-x-à-la-1-0-0&quot;&gt;Passer de la 0.1.x à la 1.0.0&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Récupérez la 1.0.0 sur la &lt;a href=&quot;https://myxterm.org/fr/download&quot;&gt;page de téléchargement&lt;/a&gt;, ou mettez à jour avec Homebrew, Scoop ou Chocolatey. Le Microsoft Store peut prendre quelques jours de plus.&lt;/li&gt;
+&lt;li&gt;Copie portable sous Windows : la mise à jour depuis le programme devrait maintenant fonctionner, mais aucune vraie mise à jour n’a été essayée. Si rien ne se passe, téléchargez vous-même la 1.0.0.&lt;/li&gt;
+&lt;li&gt;Vos sessions et vos réglages restent. Une fois que la 1.0.0 a enregistré vos sessions, la 0.1.5 risque de ne plus pouvoir les lire.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Nous avions annoncé cette version sous le numéro 0.1.6. Il n’y a pas de 0.1.6.&lt;/p&gt;
+&lt;h2 id=&quot;ce-qui-n-est-pas-testé&quot;&gt;Ce qui n’est pas testé&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Les fonctions principales ont été essayées à la main sous macOS, Windows 11 et Linux, et la plupart des nouveautés sous Windows 11. Sur un Mac, une bonne partie des autres nouveautés n’a que des tests automatisés.&lt;/li&gt;
+&lt;li&gt;La passerelle a été essayée avec un Windows Server 2022 réel, depuis un Mac et depuis Windows 11, et plusieurs écrans sous Windows 11 avec deux. Sous macOS, les écrans multiples n’ont que des tests automatisés ; sous Linux, ils ne fonctionnent pas.&lt;/li&gt;
+&lt;li&gt;Le son et les dossiers partagés ont été essayés avec un seul ordinateur, le serveur X avec de petits programmes seulement.&lt;/li&gt;
+&lt;li&gt;La synchronisation n’a pas été essayée avec de vrais logiciels de cloud, ni entre deux vrais ordinateurs. Les ports série n’ont pas été essayés avec un vrai adaptateur.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Le reste figure dans les &lt;a href=&quot;https://myxterm.org/fr/docs/changelog#v1.0.0-limitations&quot;&gt;limites connues&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;questions&quot;&gt;Questions&lt;/h2&gt;
+&lt;h3 id=&quot;myxterm-1-0-est-il-stable&quot;&gt;MyXterm 1.0 est-il stable ?&lt;/h3&gt;
+&lt;p&gt;Oui. C’est la version stable, complète pour le travail quotidien. Chaque modification du programme est testée sous macOS, Windows et Linux, avec environ 4 900 tests automatisés (4 600 sous Windows), et les fonctions principales ont été essayées à la main. Aucun audit de sécurité externe n’a été réalisé.&lt;/p&gt;
+&lt;h3 id=&quot;myxterm-est-il-gratuit-pour-les-entreprises&quot;&gt;MyXterm est-il gratuit pour les entreprises ?&lt;/h3&gt;
+&lt;p&gt;Oui, sur autant d’ordinateurs que vous voulez. Il n’y a qu’une édition, sous la licence Apache-2.0, avec toutes les fonctions. Il n’y a ni clé de licence ni compte.&lt;/p&gt;
+&lt;h3 id=&quot;myxterm-remplace-t-il-mobaxterm-sur-un-mac&quot;&gt;MyXterm remplace-t-il MobaXterm sur un Mac ?&lt;/h3&gt;
+&lt;p&gt;Pour SSH, SFTP, les tunnels, RDP, VNC et les consoles série, oui. Il tourne directement sous macOS et importe vos sessions MobaXterm. Il n’a ni macros enregistrées ni plugins. &lt;a href=&quot;https://myxterm.org/fr/articles/mobaxterm-for-mac&quot;&gt;D’autres programmes pour Mac&lt;/a&gt; sont aussi comparés.&lt;/p&gt;
+&lt;h3 id=&quot;comment-importer-mes-sessions&quot;&gt;Comment importer mes sessions ?&lt;/h3&gt;
+&lt;p&gt;Appuyez sur &lt;strong&gt;Importer des sessions&lt;/strong&gt; sur la première page et choisissez le programme d’où vous venez. MyXterm lit son fichier d’export ou ses réglages et conserve les dossiers. Les mots de passe ne sont pas copiés, sauf ceux de MobaXterm, et seulement si vous le demandez.&lt;/p&gt;
+&lt;h3 id=&quot;peut-on-installer-myxterm-sans-risque&quot;&gt;Peut-on installer MyXterm sans risque ?&lt;/h3&gt;
+&lt;p&gt;Les fichiers macOS sont signés et notarisés par Apple. Les fichiers Windows et Linux sur GitHub ne sont pas encore signés, Windows peut donc afficher un avertissement ; la version du Microsoft Store est signée par Microsoft. Chaque fichier a une somme SHA-256 : &lt;a href=&quot;https://myxterm.org/fr/articles/is-myxterm-safe-to-install&quot;&gt;comment la vérifier&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Une erreur ou un manque ? Écrivez dans &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; ou &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;ouvrez un ticket&lt;/a&gt;. Nous corrigeons généralement en quelques heures à quelques jours.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Les fenêtres tmux en onglets dans MyXterm 1.0</title>
+    <id>tag:myxterm.org,2026-12-27:fr/news/tmux-windows-as-tabs</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/fr/news/tmux-windows-as-tabs"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0 ouvre chaque fenêtre d’une session tmux dans son propre onglet, avec un défilement normal et sans touche préfixe, sous macOS, Windows et Linux.</summary>
+    <content type="html">&lt;p&gt;tmux garde vos programmes en marche sur un serveur quand la connexion tombe. Dans &lt;a href=&quot;https://myxterm.org/fr/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt;, chaque fenêtre d’une session tmux peut s’ouvrir dans &lt;strong&gt;son propre onglet&lt;/strong&gt;, et ses volets divisent cet onglet. Vous défilez, cherchez et copiez comme dans tout autre onglet, sans la touche préfixe. Cela marche sous macOS, Windows et Linux, et c’est gratuit, comme tout dans MyXterm.&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-tmux-tabs-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-tmux-tabs-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-tmux-tabs-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Les fenêtres d’une session tmux dans des onglets de MyXterm, les volets de celle au premier plan en écran divisé.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;ouvrir-une-session&quot;&gt;Ouvrir une session&lt;/h2&gt;
+&lt;p&gt;Avec un onglet SSH au premier plan, tapez « tmux » dans la zone de recherche et choisissez &lt;strong&gt;Sessions tmux de cet hôte…&lt;/strong&gt;. Chaque session figure deux fois dans la liste :&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Son &lt;strong&gt;nom&lt;/strong&gt; ouvre un onglet avec tmux tel que vous le connaissez, avec sa ligne d’état et ses propres touches.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Une fenêtre par onglet&lt;/strong&gt; ouvre un onglet pour chaque fenêtre.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Les dernières lignes démarrent une nouvelle session. Tout passe par la connexion que vous avez déjà.&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-tmux-list-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-tmux-list-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-tmux-list-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Les sessions tmux d’un hôte dans MyXterm : chacune s’ouvre dans un onglet, ou avec chaque fenêtre en onglet.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;les-changements-passent-dans-les-deux-sens&quot;&gt;Les changements passent dans les deux sens&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Divisez un onglet, et tmux divise le volet. Dupliquez un onglet, et tmux ouvre une fenêtre. Renommez un onglet, et la fenêtre porte le nouveau nom.&lt;/li&gt;
+&lt;li&gt;Faites glisser la ligne entre deux volets, ou double-cliquez dessus pour des tailles égales. &lt;strong&gt;Changer la disposition du fractionnement&lt;/strong&gt; et le zoom marchent aussi.&lt;/li&gt;
+&lt;li&gt;Une fenêtre qu’un collègue ou un programme ouvre devient un onglet derrière les autres. Elle ne vous prend jamais le clavier.&lt;/li&gt;
+&lt;li&gt;Chaque volet a une barre avec le nom de l’hôte. Sur un hôte marqué PROD, chaque volet est PROD.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;rien-ne-s-arrête-par-accident&quot;&gt;Rien ne s’arrête par accident&lt;/h2&gt;
+&lt;p&gt;Fermer un onglet ne fait que le ranger : la fenêtre et ses programmes continuent sur le serveur. MyXterm demande avant d’arrêter un volet ou une fenêtre. Quand la connexion tombe, appuyez sur &lt;strong&gt;Reconnecter&lt;/strong&gt; dans un onglet, et tous les onglets de la session reviennent, avec ce qui s’est passé entre-temps.&lt;/p&gt;
+&lt;h2 id=&quot;ce-qui-le-permet-dans-tmux&quot;&gt;Ce qui le permet dans tmux&lt;/h2&gt;
+&lt;p&gt;tmux a un mode contrôle, &lt;code&gt;tmux -CC&lt;/code&gt;, pour les programmes qui montrent ses fenêtres à leur façon. iTerm2 l’utilise sous macOS. MyXterm l’utilise sous macOS, Windows et Linux, et le lance pour vous.&lt;/p&gt;
+&lt;h2 id=&quot;ce-qu-il-faut-et-les-limites&quot;&gt;Ce qu’il faut, et les limites&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;tmux 3.2 ou plus récent sur l’hôte, et le moteur SSH propre à MyXterm. macOS et Linux commencent avec l’OpenSSH du système : changez cela dans Modifier la session, SSH avancé.&lt;/li&gt;
+&lt;li&gt;Les touches de tmux lui-même ne font rien dans ces onglets, et il n’y a pas de ligne d’état. Si vous les voulez, ouvrez la session par son nom.&lt;/li&gt;
+&lt;li&gt;Au plus 40 fenêtres s’ouvrent en onglets, avec au plus 32 volets chacune. MyXterm ne reconnecte pas ces onglets de lui-même.&lt;/li&gt;
+&lt;li&gt;Nous l’avons essayé à la main depuis macOS et Windows 11 avec tmux 3.2a, et depuis Linux avec 3.2a et 3.8, pas sur une ligne lente.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/fr/articles/tmux-windows-as-tabs&quot;&gt;Pas à pas, avec un tableau de qui fait quoi dans tmux&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;MyXterm 1.0.0 est sur la &lt;a href=&quot;https://myxterm.org/fr/download&quot;&gt;page de téléchargement&lt;/a&gt;. Votre tmux se comporte autrement ? Écrivez dans &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; ou &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;ouvrez un ticket&lt;/a&gt; avec la version de tmux. Nous corrigeons généralement en quelques heures à quelques jours.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Passerelle Bureau à distance et multi-écran dans MyXterm 1.0</title>
+    <id>tag:myxterm.org,2026-12-27:fr/news/rd-gateway-and-several-monitors</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/fr/news/rd-gateway-and-several-monitors"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0 atteint les bureaux Windows par une passerelle Bureau à distance et en étale un sur tous vos écrans, gratuit et open source.</summary>
+    <content type="html">&lt;p&gt;Deux fonctions que les personnes travaillant sur des bureaux Windows demandent en premier sont dans &lt;a href=&quot;https://myxterm.org/fr/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt; : le RDP par une &lt;strong&gt;passerelle Bureau à distance&lt;/strong&gt;, et &lt;strong&gt;un bureau distant sur plusieurs écrans&lt;/strong&gt;. Les deux sont gratuites, comme tout dans MyXterm.&lt;/p&gt;
+&lt;h2 id=&quot;par-une-passerelle-sans-vpn&quot;&gt;Par une passerelle, sans VPN&lt;/h2&gt;
+&lt;p&gt;Beaucoup d’entreprises ne permettent d’atteindre un ordinateur de leur réseau que par une passerelle sur le port 443. Modifiez la session RDP, cochez &lt;strong&gt;Par une passerelle Bureau à distance&lt;/strong&gt; et saisissez son adresse. Le bureau s’ouvre dans un onglet à côté de vos sessions SSH, sur macOS, Windows et Linux.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Une seule connexion pour la passerelle et l’ordinateur, ou une pour chacun. Un mot de passe n’est envoyé qu’après vérification du certificat de l’endroit auquel il est destiné.&lt;/li&gt;
+&lt;li&gt;Le bandeau au-dessus du bureau nomme le chemin, passerelle › ordinateur, et dit ce que la passerelle interdit.&lt;/li&gt;
+&lt;li&gt;En cas d’échec, vous lisez si c’était la passerelle ou l’ordinateur, et pourquoi.&lt;/li&gt;
+&lt;li&gt;Les imports depuis des fichiers &lt;code&gt;.rdp&lt;/code&gt;, Remote Desktop Connection Manager, mRemoteNG et Remmina remplissent la passerelle.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-gateway-strip-1-0.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/remote/rdp-gateway-strip-1-0.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-gateway-strip-1-0.png&quot; width=&quot;1278&quot; height=&quot;751&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Un bureau Windows Server 2022 dans un onglet MyXterm ; le bandeau au-dessus affiche gateway.example.net › anna@app-01.example.net et porte le bouton Utiliser les écrans.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux&quot;&gt;Pas à pas, avec ce qu’il faut demander à votre administrateur et les erreurs courantes&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;un-bureau-sur-tous-vos-écrans&quot;&gt;Un bureau sur tous vos écrans&lt;/h2&gt;
+&lt;p&gt;Sur un Mac ou un PC Windows, appuyez sur &lt;strong&gt;Utiliser les écrans&lt;/strong&gt; au-dessus d’un bureau connecté. Chaque écran reçoit une fenêtre en plein écran. Le Windows distant voit de vrais écrans, chacun à sa propre échelle : une fenêtre agrandie en remplit un et non tous.&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot; width=&quot;2560&quot; height=&quot;800&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Un bureau Windows Server 2022 sur deux écrans : le Bloc-notes sur celui de gauche, l’Explorateur de fichiers sur celui de droite, chacun sous un bandeau MyXterm qui nomme la passerelle et l’ordinateur.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;p&gt;Vous pouvez choisir certains écrans et garder les autres pour vos propres programmes. &lt;strong&gt;Revenir à une fenêtre&lt;/strong&gt;, fermer une fenêtre ou débrancher un écran ne vous déconnecte jamais.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/fr/articles/rdp-multiple-monitors-mac-windows&quot;&gt;Mode d’emploi, avec la mise à l’échelle et les limites&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;qui-d-autre-a-les-deux&quot;&gt;Qui d’autre a les deux&lt;/h2&gt;
+&lt;p&gt;Le 26 décembre 2026, nous avons lu les pages de 16 programmes, et de plus petits programmes open source. MobaXterm a les deux, sous Windows. Royal TS et Remote Desktop Manager ont les deux et ne sont pas open source. Remmina a les deux sous Linux. MyXterm est le seul programme gratuit et open source que nous ayons trouvé qui fait lui-même les deux, dans ses propres fenêtres, sur macOS et sur Windows, à côté de SSH, SFTP et VNC. &lt;a href=&quot;https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux#compare&quot;&gt;Le tableau avec une source pour chaque ligne&lt;/a&gt; montre qui propose quoi. Si nous avons oublié un programme, signalez-le-nous et nous l’ajouterons.&lt;/p&gt;
+&lt;h2 id=&quot;ce-qui-ne-fonctionne-pas-encore&quot;&gt;Ce qui ne fonctionne pas encore&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;La passerelle doit accepter un nom d’utilisateur et un mot de passe. Microsoft Entra ID, un second facteur, une carte à puce et Kerberos n’y fonctionnent pas ; utilisez l’application de Microsoft dans ces cas.&lt;/li&gt;
+&lt;li&gt;Nous avons essayé une passerelle réelle, Windows Server 2022, depuis un Mac et depuis Windows 11. Les comptes d’un domaine et les autres passerelles ne sont pas testés.&lt;/li&gt;
+&lt;li&gt;Les écrans multiples fonctionnent sur macOS et Windows, pas sous Linux. Nous les avons essayés sous Windows 11, avec deux écrans à travers cette passerelle ; sous macOS, ils n’ont que des tests automatisés. L’ordinateur distant doit avoir Windows 8.1, Windows Server 2012 R2 ou plus récent.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;MyXterm 1.0.0 est sur la &lt;a href=&quot;https://myxterm.org/fr/download&quot;&gt;page de téléchargement&lt;/a&gt;. Votre passerelle se comporte autrement ? Écrivez dans &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; ou &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;ouvrez un ticket&lt;/a&gt; avec le texte affiché sous Détails, sans noms ni adresses. Nous corrigeons généralement en quelques heures à quelques jours.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm est dans le Microsoft Store</title>
     <id>tag:myxterm.org,2026-12-22:fr/news/myxterm-in-the-microsoft-store</id>
@@ -44,7 +231,8 @@
     <published>2026-12-21T00:00:00Z</published>
     <updated>2026-12-21T00:00:00Z</updated>
     <summary>Plan de MyXterm 0.1.6 : import MobaXterm avec mots de passe, moniteur de serveur, codes à usage unique, file de transferts et plus. Tout est prévu.</summary>
-    <content type="html">&lt;p&gt;Voici le plan de MyXterm 0.1.6, la version qui suivra la 0.1.5. &lt;strong&gt;Tout ce qui suit est prévu, rien n&#x27;est terminé.&lt;/strong&gt; L&#x27;ordre peut changer, et les petits éléments peuvent glisser vers la 0.1.7.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;em&gt;Cette version est sortie le 27 décembre 2026 sous le nom de &lt;a href=&quot;https://myxterm.org/fr/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt;. Le plan ci-dessous est conservé tel qu’il a été écrit.&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;Voici le plan de MyXterm 0.1.6, la version qui suivra la 0.1.5. &lt;strong&gt;Tout ce qui suit est prévu, rien n&#x27;est terminé.&lt;/strong&gt; L&#x27;ordre peut changer, et les petits éléments peuvent glisser vers la 0.1.7.&lt;/p&gt;
 &lt;h2 id=&quot;déjà-fusionné-pour-la-0-1-6&quot;&gt;Déjà fusionné pour la 0.1.6&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Les copies portables de Windows peuvent de nouveau se mettre à jour toutes seules (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;). Le programme de mise à jour intégré est corrigé.&lt;/li&gt;
@@ -402,11 +590,7 @@
 &lt;li&gt;&lt;strong&gt;Consoles série&lt;/strong&gt; sur les périphériques &lt;code&gt;/dev/cu.*&lt;/code&gt;, et redirection X11 avec XQuartz.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Ces captures viennent de macOS le 6 décembre, connecté aux machines de laboratoire du projet :&lt;/p&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Une session SSH divisée en deux volets, avec le panneau Files ouvert sur /etc du serveur&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Fiche de nouvelle clé d’hôte avec l’empreinte SHA256&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander : le dossier Applications de ce Mac et /var/log du serveur côte à côte&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Une session SSH marquée PROD sur le bandeau d’identité, l’onglet et la barre d’état&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot; width=&quot;1434&quot; height=&quot;1039&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Un bureau Windows 11 via le Bureau à distance dans un onglet MyXterm&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows-1-0.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows-1-0.png&quot; width=&quot;1434&quot; height=&quot;952&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Un bureau Windows 11 via le Bureau à distance dans un onglet MyXterm&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;limites-connues&quot;&gt;Limites connues&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Le paquet Intel n’a été lancé qu’en CI, pas testé à la main, et rien n’a été testé sous macOS antérieur à 26.&lt;/li&gt;
@@ -445,10 +629,6 @@
 &lt;/ul&gt;
 &lt;p&gt;Ces captures viennent d’un bureau Linux le 6 décembre, avec SSH vers le même ordinateur :&lt;/p&gt;
 &lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Un onglet divisé en deux volets de terminal&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Fiche de nouvelle clé d’hôte avec l’empreinte SHA256&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Un terminal SSH avec le panneau Files (SFTP) à côté&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander : cet ordinateur et le serveur côte à côte, avec une copie vérifiée&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Une session SSH marquée PROD sur le bandeau d’identité, l’onglet et la barre d’état&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;limites-connues&quot;&gt;Limites connues&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;x64 uniquement, pas encore de signatures GPG ni de dépôt apt ou dnf.&lt;/li&gt;

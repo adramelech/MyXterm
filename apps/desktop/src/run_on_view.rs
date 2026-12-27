@@ -74,6 +74,7 @@ pub struct RunOnView {
     timeout: Entity<TextInput>,
     typed: Entity<TextInput>,
     known_hosts: Vec<PathBuf>,
+    secrets: Arc<run_on::RunSecrets>,
     audit: Option<AuditWriter>,
     audit_error: Option<String>,
     error: Option<String>,
@@ -146,6 +147,7 @@ impl RunOnView {
             timeout: field("60", "60", 4, cx),
             typed,
             known_hosts: Vec::new(),
+            secrets: Arc::default(),
             audit: None,
             audit_error: None,
             error: None,
@@ -327,6 +329,7 @@ impl RunOnView {
             return;
         }
         self.known_hosts = kh.unwrap_or_default();
+        self.secrets = Arc::new(run_on::RunSecrets::of(&self.selected, &sessions));
         let plan = RunPlan::build(run_on::new_run_id(), cmd, cands);
         self.flow.options = options;
         // The audit folder must be usable (and owner-only, S2) before a run with PROD hosts can start (B9).
@@ -487,7 +490,7 @@ impl RunOnView {
             targets,
             command,
             settings,
-            Arc::new(run_on::RunSecrets),
+            self.secrets.clone(),
             self.flow.tracker(),
             move |e| {
                 let _ = tx.unbounded_send(e);

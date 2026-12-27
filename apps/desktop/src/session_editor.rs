@@ -1279,6 +1279,8 @@ pub struct SessionEditor {
     folders: Vec<String>,
     /// Named credentials (id, label) for the picker; `credential` is the chosen id.
     credentials: Vec<(String, String)>,
+    /// Ids that name the passphrase of a key: no login, never sent to a host.
+    key_passphrases: Vec<String>,
     credential: Option<String>,
     /// "Change password" fields for the chosen credential, while open.
     pw_change: Option<PasswordChange>,
@@ -2127,6 +2129,7 @@ impl SessionEditor {
             pw_notice: None,
             _pw_task: None,
             credentials,
+            key_passphrases: Vec::new(),
             base,
             host,
             user,
@@ -2180,6 +2183,15 @@ impl SessionEditor {
             editor.scan_shells(cx);
         }
         editor
+    }
+
+    /// The saved key passphrases ([`crate::credentials_view::key_passphrases`]).
+    pub fn set_key_passphrases(&mut self, ids: Vec<String>) {
+        self.key_passphrases = ids;
+    }
+
+    fn is_key_passphrase(&self, id: Option<&str>) -> bool {
+        id.is_some_and(|id| self.key_passphrases.iter().any(|k| k == id))
     }
 
     /// Saved SSH sessions that can carry an RDP/VNC tunnel. A VNC session through one of them reads what is
@@ -2698,8 +2710,7 @@ impl SessionEditor {
                 e.port = parse_num(
                     tr!(ctx = "field named in an error", "port"),
                     &self.text(&self.port, cx),
-                )?
-                .filter(|p| *p != 22);
+                )?;
                 e.identity_file = none_if_empty(self.text(&self.key, cx));
                 e.jump = None;
                 e.credential = None;
@@ -2789,8 +2800,7 @@ impl SessionEditor {
                 e.port = parse_num(
                     tr!(ctx = "field named in an error", "port"),
                     &self.text(&self.port, cx),
-                )?
-                .filter(|p| *p != 22);
+                )?;
                 e.identity_file = none_if_empty(self.text(&self.key, cx));
                 e.jump = none_if_empty(self.text(&self.jump, cx));
                 e.ssh.compression = self.compression;
@@ -4748,7 +4758,28 @@ impl SessionEditor {
         ))
     }
 
+    /// Why the saved password can't be changed here now: it is written at once, and the saved session still leads to the
+    /// old address until Save. The new machine's password would go to the old one (GHSA-46cm-f6wh-mw2h).
+    fn password_waits_for_save(&self, cx: &App) -> Option<String> {
+        if self.is_new {
+            return None;
+        }
+        match self.build(cx) {
+            Ok(e) if crate::place::of(&e) == crate::place::of(&self.base) => None,
+            Ok(_) => Some(
+                tr!("Save the session first: its address or route was changed here, and the password is saved at once.")
+                    .into(),
+            ),
+            Err(why) => Some(why),
+        }
+    }
+
     fn open_password_change(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(why) = self.password_waits_for_save(cx) {
+            self.pw_notice = Some((why, true));
+            cx.notify();
+            return;
+        }
         self.close_code_setup(window, cx);
         let change = PasswordChange::new(cx);
         window.focus(&change.secret.focus_handle(cx), cx);
@@ -4780,6 +4811,11 @@ impl SessionEditor {
     /// wiped at once, whatever happens. A secret marked rejected may be sent again afterwards.
     fn save_password(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.pw_busy.is_some() {
+            return;
+        }
+        if let Some(why) = self.password_waits_for_save(cx) {
+            self.pw_notice = Some((why, true));
+            cx.notify();
             return;
         }
         let Some(p) = &self.pw_change else { return };
@@ -5163,7 +5199,11 @@ impl SessionEditor {
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(if missing { color::WARN } else { color::TEXT_TERTIARY }))
                     .child(if missing {
-                        tr!("This session's credential no longer exists. Pick another or use keys.")
+                        if self.is_key_passphrase(self.credential.as_deref()) {
+                            tr!("This session names the passphrase of a key, which is not a login. Pick another or use keys.")
+                        } else {
+                            tr!("This session's credential no longer exists. Pick another or use keys.")
+                        }
                     } else if rdp {
                         tr!("RDP in a tab only: the credential's password is sent for you inside Network Level Authentication, after the server's certificate is verified. The system client always asks itself.")
                     } else if self.kind == Kind::S3 {
@@ -5455,7 +5495,11 @@ impl SessionEditor {
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(if missing { color::WARN } else { color::TEXT_TERTIARY }))
                     .child(if missing {
-                        tr!("This proxy credential no longer exists. Pick another.")
+                        if self.is_key_passphrase(self.proxy_credential.as_deref()) {
+                            tr!("The proxy names the passphrase of a key, which is not a login. Pick another.")
+                        } else {
+                            tr!("This proxy credential no longer exists. Pick another.")
+                        }
                     } else {
                         tr!("Sent only to the proxy, never to an SSH server, and not encrypted. The credential's host list must include the proxy host; its login is used when Proxy user is empty.")
                     }),
@@ -9957,6 +10001,54 @@ mod env_custom_ui_tests {
         });
         ed.update(cx, |e, _| e.kind = Kind::Vnc);
         assert_eq!(saved(cx), (false, None));
+    }
+
+    /// GHSA-46cm-f6wh-mw2h: the new password is written at once, so it waits until the session's new address is saved.
+    #[gpui::test]
+    fn the_password_of_a_moved_session_waits_for_save(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("db", "192.0.2.10", Some("lab"), None);
+        e.credential = Some("c1".into());
+        let creds = vec![("c1".to_string(), "Lab".to_string())];
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), creds, window, cx)
+        });
+        cx.run_until_parked();
+        let host = |to: &str, cx: &mut VisualTestContext| {
+            let field = ed.read_with(cx, |e, _| e.host.clone());
+            cx.update(|_, cx| field.update(cx, |f, cx| f.set_text(to, cx)));
+        };
+        let press = |cx: &mut VisualTestContext| {
+            ed.update_in(cx, |e, window, cx| e.open_password_change(window, cx));
+            ed.read_with(cx, |e, _| (e.pw_change.is_some(), e.pw_notice.is_some()))
+        };
+        host("192.0.2.66", cx);
+        assert_eq!(press(cx), (false, true));
+        host("192.0.2.10", cx);
+        assert_eq!(press(cx), (true, false));
+        // Edited while the fields are open: nothing is taken from them.
+        host("192.0.2.66", cx);
+        ed.update_in(cx, |e, window, cx| e.save_password(window, cx));
+        ed.read_with(cx, |e, _| {
+            assert!(e.pw_change.is_some() && e.pw_busy.is_none() && e.pw_notice.is_some())
+        });
+    }
+
+    /// GHSA-46cm-f6wh-mw2h: with the system's ssh a session without a port takes it from ~/.ssh/config, so a written 22
+    /// must not get lost.
+    #[gpui::test]
+    fn a_written_port_stays(cx: &mut TestAppContext) {
+        for port in [None, Some(22), Some(2222)] {
+            let e = myxterm_sessions::entry("db", "192.0.2.9", None, port);
+            let (ed, cx) = cx.add_window_view(|window, cx| {
+                SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+            });
+            cx.run_until_parked();
+            for kind in [Kind::Ssh, Kind::Mosh] {
+                ed.update(cx, |ed, _| ed.kind = kind);
+                let saved = cx.update(|_, cx| ed.read(cx).build(cx).expect("valid").port);
+                assert_eq!(saved, port, "{kind:?}");
+            }
+        }
     }
 
     fn vnc_editor<'a>(

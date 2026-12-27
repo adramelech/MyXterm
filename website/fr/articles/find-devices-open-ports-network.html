@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Appareils et ports ouverts de votre réseau | MyXterm</title>
+  <meta name="description" content="Voir quels appareils répondent dans votre réseau et quels ports sont ouverts, avec une commande Nmap ou une liste où un clic ouvre SSH ou RDP.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/fr/articles/find-devices-open-ports-network">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/find-devices-open-ports-network">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Appareils et ports ouverts de votre réseau | MyXterm">
+  <meta property="og:description" content="Voir quels appareils répondent dans votre réseau et quels ports sont ouverts, avec une commande Nmap ou une liste où un clic ouvre SSH ou RDP.">
+  <meta property="og:url" content="https://myxterm.org/fr/articles/find-devices-open-ports-network">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm sur Mac&nbsp;: l’arborescence des sessions, un terminal SSH et le panneau Files (SFTP) dans une seule fenêtre.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Appareils et ports ouverts de votre réseau | MyXterm">
+  <meta name="twitter:description" content="Voir quels appareils répondent dans votre réseau et quels ports sont ouverts, avec une commande Nmap ou une liste où un clic ouvre SSH ou RDP.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Articles MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://myxterm.org/fr/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/fr/articles/"}, {"@type": "ListItem", "position": 3, "name": "Appareils et ports ouverts", "item": "https://myxterm.org/fr/articles/find-devices-open-ports-network"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Trouver les appareils et les ports ouverts de votre réseau", "description": "Voir quels appareils répondent dans votre réseau et quels ports sont ouverts, avec une commande Nmap ou une liste où un clic ouvre SSH ou RDP.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/fr/"}, "mainEntityOfPage": "https://myxterm.org/fr/articles/find-devices-open-ports-network", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Un scan du réseau demande-t-il des droits d’administrateur ?", "acceptedAnswer": {"@type": "Answer", "text": "Pas dans MyXterm. Il utilise des connexions TCP normales, ping et la table d’adresses de votre système. Nmap a des types de scan qui en demandent, mais pas pour une simple liste d’appareils."}}, {"@type": "Question", "name": "A-t-on le droit de scanner un réseau ?", "acceptedAnswer": {"@type": "Answer", "text": "Le vôtre, oui. Pour le réseau de votre entreprise, demandez à ceux qui le gèrent : un scan apparaît dans les journaux des pare-feu et peut ressembler à une attaque. Laissez les autres réseaux tranquilles."}}, {"@type": "Question", "name": "Puis-je enregistrer ce qui a été trouvé ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, dans un fichier CSV pour un tableur. Pour garder un appareil, connectez-vous à lui et enregistrez-le comme session."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics est activé dans ce navigateur.", "analytics_off": "Vous l’avez désactivé : Google Analytics est coupé dans ce navigateur.", "analytics_gpc": "Votre navigateur envoie Global Privacy Control : Google Analytics est donc désactivé.", "analytics_opt_out": "Désactiver l’analyse d’audience", "analytics_opt_in": "Réactiver l’analyse d’audience"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/fr/">MyXterm</a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="/fr/docs/">Docs</a></li>
+          <li><a href="/fr/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/fr/alternatives">Comparer</a></li>
+          <li><a href="/fr/faq">FAQ</a></li>
+          <li><a href="/fr/roadmap">Feuille de route</a></li>
+          <li><a href="/fr/news">Actualités</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Langue: Français FR"><span class="lang-name" lang="fr">Français</span><span class="lang-code" aria-hidden="true">FR</span></summary><nav aria-label="Langue"><a class="lang-link" href="/articles/find-devices-open-ports-network" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/find-devices-open-ports-network" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/find-devices-open-ports-network" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/find-devices-open-ports-network" hreflang="es" lang="es">Español</a><a class="lang-link" href="/he/articles/find-devices-open-ports-network" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/find-devices-open-ports-network" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/find-devices-open-ports-network" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/find-devices-open-ports-network" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/find-devices-open-ports-network" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/fr/download">Télécharger</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation principale (mobile)"><a href="/fr/docs/">Docs</a><a href="/fr/articles/">Articles</a><a href="/fr/alternatives">Comparatifs</a><a href="/fr/faq">FAQ</a><a href="/fr/roadmap">Feuille de route</a><a href="/fr/news">Actualités</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Le suivi des tickets (issues) sur GitHub est en anglais. Les tickets sont lus en anglais (le russe est aussi accepté).</p>
+      <p class="breadcrumbs"><a href="/fr/">Accueil</a> / <a href="/fr/articles/">Articles</a> / Appareils et ports ouverts</p>
+      <article class="doc guide">
+      <h1>Trouver les appareils et les ports ouverts de votre réseau</h1>
+      <p class="guide-meta">Par Pavel Stegnii · Publié le <time datetime="2026-12-27">27/12/2026</time> · <a href="/fr/articles/">Tous les articles</a></p>
+      <div class="tldr">
+        <p><strong>En bref.</strong> Dans un terminal, <code>nmap -sn 192.0.2.0/24</code> liste les appareils qui répondent. Dans MyXterm 1.0.0, ouvrez Outils réseau, Scan du réseau et appuyez sur Démarrer&nbsp;: vous obtenez les adresses, les noms, les adresses matérielles et les ports ouverts de votre propre réseau, et un clic sur un port ouvre une session. Ne scannez que des réseaux que vous avez le droit de scanner.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-network-scan-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-network-scan-dark.webp"><img src="/assets/shots1120/v1-network-scan-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Le résultat d’un scan du réseau dans MyXterm&nbsp;: des appareils avec nom, adresse, adresse matérielle et ports ouverts en boutons."></picture></a><figcaption>Les appareils d’un réseau avec leurs ports ouverts. Données de démonstration. <span class="view-hint">Voir la fenêtre entière</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="Sur cette page"><strong>Sur cette page</strong><ul><li><a href="#command">Avec une commande</a></li><li><a href="#steps">Avec MyXterm</a></li><li><a href="#read">Lire la liste</a></li><li><a href="#missing">Quand un appareil manque</a></li><li><a href="#limits">Limites</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="command">Avec une commande</h2>
+      <p>Nmap est l’outil classique. La première ligne demande seulement qui est là <a class="src" href="#s-nmap">[1]</a>&nbsp;; la seconde essaie aussi quatre ports sur chaque appareil&nbsp;:</p>
+      <pre data-i18n="skip"><code>nmap -sn 192.0.2.0/24
+nmap -p 22,80,443,3389 192.0.2.0/24</code></pre>
+      <p>Demandez d’abord l’autorisation si le réseau n’est pas le vôtre. Beaucoup de fournisseurs d’accès interdisent les scans de réseaux étrangers <a class="src" href="#s-legal">[2]</a>.</p>
+
+      <h2 id="steps">Avec MyXterm, pas à pas</h2>
+      <p data-i18n="fact">MyXterm est un client SSH et gestionnaire de connexions gratuit et open source (Apache-2.0) pour macOS, Windows et Linux. Le scan du réseau fait partie de la version 1.0.0 <a class="src" href="#s-mx">[3]</a>.</p>
+      <ol data-i18n="fact">
+      <li>Ouvrez <strong>Outils réseau</strong>, <strong>Scan du réseau</strong>. Votre propre réseau est déjà rempli.</li>
+      <li>Changez-le si vous le souhaitez&nbsp;: un réseau comme <code>192.0.2.0/24</code>, une plage comme <code>192.0.2.10-40</code> ou une seule adresse.</li>
+      <li>Écrivez les ports à essayer, 32 au plus. Sans ports, MyXterm regarde seulement qui est là.</li>
+      <li>Appuyez sur <strong>Démarrer</strong>. Les appareils apparaissent dans la liste dès qu’ils sont trouvés, et <strong>Arrêter</strong> garde ce qui s’y trouve.</li>
+      <li>Cliquez sur un port pour l’ouvrir en SSH, Telnet, RDP, VNC ou page web, ou enregistrez la liste en CSV.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-network-scan-running-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-network-scan-running-dark.webp"><img src="/assets/shots1120/v1-network-scan-running-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Un scan du réseau en cours dans MyXterm&nbsp;: les premiers appareils sont déjà dans la liste."></picture></a><figcaption>Les appareils apparaissent pendant que le scan tourne encore. Données de démonstration. <span class="view-hint">Voir la fenêtre entière</span></figcaption></figure>
+      <p data-i18n="fact">Un réseau de 254 adresses prend un peu plus d’une minute. MyXterm y va lentement exprès, car certains commutateurs coupent un port qui demande trop d’adresses à la fois.</p>
+
+      <h2 id="read">Lire la liste</h2>
+      <ul data-i18n="fact">
+      <li>L’adresse matérielle (MAC) n’est connue que pour les appareils du même réseau, pas derrière un routeur.</li>
+      <li>«&nbsp;(aléatoire)&nbsp;» à côté signifie qu’un téléphone, un conteneur ou une machine virtuelle a choisi l’adresse lui-même.</li>
+      <li>À côté d’un port se trouve la première ligne d’un serveur qui parle le premier, comme <code>SSH-2.0-OpenSSH_9.9</code>. MyXterm ne lui envoie rien.</li>
+      <li>«&nbsp;Silencieux&nbsp;» signifie que l’appareil n’a répondu ni à une connexion ni à un ping, mais que votre ordinateur lui a parlé il y a peu.</li>
+      </ul>
+
+      <h2 id="missing">Quand un appareil manque</h2>
+      <ul data-i18n="fact">
+      <li>Un appareil derrière un routeur qui rejette tout ne peut être vu par aucun scan de ce genre.</li>
+      <li>macOS demande si MyXterm peut utiliser le réseau local. Sans un oui dans Réglages Système, Confidentialité et sécurité, Réseau local, rien n’est trouvé.</li>
+      <li>Avec un VPN actif, regardez le nom de la carte réseau à côté du réseau&nbsp;: c’est peut-être la mauvaise des deux.</li>
+      </ul>
+
+      <h2 id="limits">Limites</h2>
+      <ul data-i18n="fact">
+      <li>IPv4 seulement, au plus 4 096 adresses et 32 ports TCP à la fois. Il demande avant plus de 256 adresses ou un réseau étranger.</li>
+      <li>Il établit des connexions TCP complètes et utilise ping. Il ne trouve ni systèmes d’exploitation ni failles&nbsp;; pour cela, il y a Nmap.</li>
+      <li>Il a été essayé sous Linux, macOS et Windows.</li>
+      </ul>
+      <p>Voir aussi&nbsp;: <a href="/fr/docs/guides/network-engineer-ssh-serial-telnet">SSH, série et Telnet pour les ingénieurs réseau</a>, <a href="/fr/docs/guides/manage-many-ssh-sessions">garder beaucoup de sessions en ordre</a> et <a href="/fr/articles/monitor-linux-server-over-ssh">la charge d’un serveur Linux en SSH</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/fr/download">Télécharger MyXterm</a>&nbsp;<a class="btn" href="/fr/docs/features">Fonctions et état</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fdop-1">
+        <h3 id="faq-fdop-1">Un scan du réseau demande-t-il des droits d’administrateur&nbsp;?</h3>
+        <p>Pas dans MyXterm. Il utilise des connexions TCP normales, ping et la table d’adresses de votre système. Nmap a des types de scan qui en demandent, mais pas pour une simple liste d’appareils.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fdop-2">
+        <h3 id="faq-fdop-2">A-t-on le droit de scanner un réseau&nbsp;?</h3>
+        <p>Le vôtre, oui. Pour le réseau de votre entreprise, demandez à ceux qui le gèrent&nbsp;: un scan apparaît dans les journaux des pare-feu et peut ressembler à une attaque. Laissez les autres réseaux tranquilles.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fdop-3">
+        <h3 id="faq-fdop-3">Puis-je enregistrer ce qui a été trouvé&nbsp;?</h3>
+        <p>Oui, dans un fichier CSV pour un tableur. Pour garder un appareil, connectez-vous à lui et enregistrez-le comme session.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">Tout a été lu le 26 décembre 2026. Les hôtes et adresses des exemples sont des adresses de documentation et <code>example.com</code>. Les informations sur MyXterm viennent de son journal des modifications, de son guide d’utilisation et de <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> pour la version 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-nmap">Guide de référence de Nmap, découverte des hôtes&nbsp;: <a href="https://nmap.org/book/man-host-discovery.html">nmap.org, man-host-discovery</a></li>
+        <li id="s-legal">Nmap, questions juridiques&nbsp;: <a href="https://nmap.org/book/legal-issues.html">nmap.org, legal-issues</a></li>
+        <li id="s-mx">Guide d’utilisation de MyXterm, scan du réseau&nbsp;: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/NETWORK_SCAN.md">docs/user/NETWORK_SCAN.md</a></li>
+      </ol>
+      <p class="updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Gratuit et open source pour toujours. Sans compte. Sans télémétrie.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/fr/download">Télécharger</a></li>
+            <li><a href="/fr/docs/">Docs</a></li>
+            <li><a href="/fr/alternatives">Comparer</a></li>
+            <li><a href="/fr/free">Gratuit pour toujours</a></li>
+            <li><a href="/fr/mobaxterm-alternative">Alternative à MobaXterm</a></li>
+            <li><a href="/fr/docs/guides/">Guides</a></li>
+            <li><a href="/fr/articles/">Articles</a></li>
+            <li><a href="/fr/termius-securecrt-alternative">Alternative à Termius, SecureCRT</a></li>
+            <li><a href="/fr/faq">FAQ</a></li>
+            <li><a href="/fr/news">Actualités</a></li>
+            <li><a href="/fr/docs/changelog">Notes de version</a></li>
+            <li><a href="/fr/roadmap">Feuille de route</a></li>
+            <li><a href="/fr/docs/security">Sécurité</a></li>
+            <li><a href="/fr/privacy">Confidentialité</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Dépôt</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Tickets</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Versions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Politique de sécurité</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Langue">
+          <h2 class="footer-h">Langue</h2>
+          <ul><li><a href="/articles/find-devices-open-ports-network" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/find-devices-open-ports-network" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/find-devices-open-ports-network" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/find-devices-open-ports-network" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/find-devices-open-ports-network" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a href="/he/articles/find-devices-open-ports-network" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/find-devices-open-ports-network" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/find-devices-open-ports-network" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/find-devices-open-ports-network" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/find-devices-open-ports-network" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Cette traduction n’a pas encore été relue par un locuteur natif. Aidez à l’améliorer sur GitHub&nbsp;: <a href="/fr/docs/contributing#translations">comment aider à la traduction</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii et les contributeurs de MyXterm · Sous licence <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Développé par Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm est un projet indépendant, sans lien avec Mobatek ni MobaXterm. MobaXterm est une marque de Mobatek. Ce site utilise Google Analytics, qui dépose des cookies, pour compter les visites (<a href="/fr/privacy#analytics">confidentialité et désactivation</a>)&nbsp;; les pages de téléchargement et des versions interrogent aussi l’API publique de GitHub pour obtenir la liste des versions.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden et KeePassXC sont des marques de leurs propriétaires&nbsp;; MyXterm n’est ni affilié à l’un d’eux, ni approuvé ou parrainé par l’un d’eux. Ils ne sont cités que pour décrire la compatibilité et les différences.</p>
+      <p>Apple et macOS sont des marques d’Apple Inc. Windows est une marque de Microsoft Corporation. Linux est une marque déposée de Linus Torvalds. Icônes Apple et Linux issues de <a href="https://simpleicons.org/">Simple Icons</a> (CC0)&nbsp;; l’icône Windows est une fenêtre générique dessinée pour ce site.</p>
+      <p class="updated footer-updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

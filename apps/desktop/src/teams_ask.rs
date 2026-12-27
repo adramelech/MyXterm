@@ -251,6 +251,7 @@ impl About {
                 _ => held.and_then(|h| h.by),
             };
             // The name comes from the list of people, never from the file.
+            let stranger = by.filter(|k| t.person(k).is_none());
             let by = by.and_then(|k| t.person(&k)).map(teams_words::plain);
             let team_name = teams_words::plain(&t.name);
             says.push((
@@ -264,6 +265,16 @@ impl About {
                     None => tr!("From the team \u{201c}{team}\u{201d}.", team = team_name),
                 },
             ));
+            // Somebody taken off the team since, for one.
+            if let Some(k) = stranger {
+                says.push((
+                    true,
+                    tr!(
+                        "Signed by somebody who isn't in the team, key {code}.",
+                        code = k.code()
+                    ),
+                ));
+            }
             if let Some(h) = held.filter(|h| new && h.at > 0) {
                 says.push((
                     false,

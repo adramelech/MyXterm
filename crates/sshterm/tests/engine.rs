@@ -182,6 +182,7 @@ fn pane(
                     session,
                     credential,
                     label,
+                    ..
                 } => l
                     .remembered
                     .lock()
@@ -264,6 +265,7 @@ fn proxy_vault(
 
 fn plan(id: &str, username: Option<&str>) -> CredentialPlan {
     CredentialPlan {
+        still: Default::default(),
         id: id.into(),
         label: "lab-root".into(),
         username: username.map(String::from),
@@ -1576,6 +1578,113 @@ fn a_refused_saved_password_is_updated_in_place_and_used_next_time() {
     }
 }
 
+/// GHSA-46cm-f6wh-mw2h: the plan was made before the record could be read, so only the vault knows whose login it is.
+#[test]
+fn a_login_for_another_user_is_refused_by_its_record() {
+    let server = password_server(RIGHT);
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(&server, "alice", known_hosts(dir.path(), &server));
+    let (store, id) = vault(dir.path(), &["127.0.0.1"], CANARY, Some("bob"));
+    // Refused earlier: still not an offer to put alice's password under bob's name.
+    store.lock().unwrap().mark_rejected(&id);
+    let (broker, rx) = UiBroker::new(&t, Some(plan(&id, None)), Some(store.clone()));
+    let log = pane(rx, |card: &Card| {
+        assert!(
+            !matches!(card.remember, RememberOffer::Update { .. }),
+            "{:?}",
+            card.remember
+        );
+        type_password(RIGHT)(card)
+    });
+    connect(&t, broker).expect("typed");
+    assert!(
+        log.cards()[0].contains("is for user bob"),
+        "{:?}",
+        log.cards()
+    );
+    assert_eq!(server.count("auth:password"), 1, "only the typed one");
+    assert!(!log.everything().contains(CANARY));
+}
+
+/// GHSA-46cm-f6wh-mw2h: the session was edited after the sign-in began. "Change password" keeps the login's id, so it may
+/// hold the new server's password by now.
+#[test]
+fn a_session_edited_during_its_sign_in_sends_and_saves_nothing() {
+    let server = password_server(RIGHT);
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(&server, "alice", known_hosts(dir.path(), &server));
+    let (store, id) = vault(dir.path(), &["127.0.0.1"], CANARY, None);
+    let moved = CredentialPlan {
+        still: myxterm_sshterm::broker::Still::new(|| false),
+        ..plan(&id, None)
+    };
+    let (broker, rx) = UiBroker::new(&t, Some(moved), Some(store.clone()));
+    let log = pane(rx, type_password(RIGHT));
+    connect(&t, broker).expect("typed");
+    assert!(
+        log.cards()[0].contains("the saved session was changed"),
+        "{:?}",
+        log.cards()
+    );
+    assert_eq!(server.count("auth:password"), 1, "only the typed one");
+
+    // Edited while the server was checking the saved password: its refusal is not about the login as it is now, and the
+    // typed password doesn't replace that.
+    let asked = AtomicUsize::new(0);
+    let edited = CredentialPlan {
+        still: myxterm_sshterm::broker::Still::new(move || {
+            asked.fetch_add(1, Ordering::SeqCst) == 0
+        }),
+        ..plan(&id, None)
+    };
+    let (broker, rx) = UiBroker::new(&t, Some(edited), Some(store.clone()));
+    let log = pane(rx, |card: &Card| match &card.ask {
+        Ask::Ssh(p) if p.kind == PromptKind::Password => {
+            Reply::AnswerAndRemember(Answer::Secret(Secret::new(RIGHT)))
+        }
+        _ => Reply::Answer(Answer::Cancel),
+    });
+    connect(&t, broker).expect("typed after the refusal");
+    assert_eq!(server.count("auth:password:alice:bad"), 1);
+    wait_for("the note", || {
+        log.notes().iter().any(|n| n.contains("wasn't replaced"))
+    });
+    let store = store.lock().unwrap();
+    assert!(!store.is_rejected(&id));
+    let kept = store.release_for_host(&id, "127.0.0.1").unwrap();
+    assert_eq!(kept.secret.expose(), CANARY.as_bytes());
+}
+
+/// GHSA-46cm-f6wh-mw2h: two jump hosts on two networks with one address. Only the first has a login.
+#[test]
+fn a_second_jump_host_with_the_same_address_gets_no_login_of_the_first() {
+    let server = password_server(RIGHT);
+    let dir = tempfile::tempdir().unwrap();
+    let mut t = target(&server, "alice", known_hosts(dir.path(), &server));
+    for _ in 0..2 {
+        t.jumps.push(Hop::new("127.0.0.1", server.port(), "jumper"));
+    }
+    let (store, id) = vault(dir.path(), &["127.0.0.1"], RIGHT, Some("jumper"));
+    let sign_in = SignIn {
+        jumps: vec![JumpCredential {
+            hop: 0,
+            host: "127.0.0.1".into(),
+            port: server.port(),
+            user: "jumper".into(),
+            plan: plan(&id, Some("jumper")),
+            prod: false,
+        }],
+        ..SignIn::default()
+    };
+    let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(store));
+    let log = pane(rx, type_password(RIGHT));
+    connect(&t, broker).expect("two jump hosts");
+    let cards = log.cards();
+    assert_eq!(cards.len(), 2, "{cards:?}");
+    assert!(cards[0].starts_with("password hop1"), "{cards:?}");
+    assert!(cards[1].starts_with("password hop2"), "{cards:?}");
+}
+
 #[test]
 fn jump_hop_never_gets_the_stored_password() {
     let server = password_server(RIGHT);
@@ -1709,10 +1818,13 @@ fn empty_vault(dir: &Path) -> Arc<Store> {
 
 fn slot(server: &TestServer, user: &str, session: &str) -> RememberSlot {
     RememberSlot {
+        hop: 0,
         host: "127.0.0.1".into(),
         port: server.port(),
         user: user.into(),
         session: session.into(),
+        made_for: "there".into(),
+        target: true,
     }
 }
 
@@ -1978,9 +2090,11 @@ fn each_hop_signs_in_with_its_own_credential_through_a_jump_host() {
         target: Some(plan(&target_id, Some("alice"))),
         jumps: vec![JumpCredential {
             host: "127.0.0.1".into(),
+            hop: 0,
             port: server.port(),
             user: "jumper".into(),
             plan: CredentialPlan {
+                still: Default::default(),
                 label: "jumper".into(),
                 ..plan(&jump_id, Some("jumper"))
             },
@@ -2010,7 +2124,17 @@ fn a_jump_hosts_password_is_remembered_for_its_own_session() {
     t.jumps.push(Hop::new("127.0.0.1", server.port(), "jumper"));
     let store = empty_vault(dir.path());
     let sign_in = SignIn {
-        remember: vec![slot(&server, "jumper", "jump-session")],
+        remember: vec![
+            // The target's own slot with this very address (another network): never the jump hop's.
+            RememberSlot {
+                hop: 1,
+                ..slot(&server, "jumper", "target-session")
+            },
+            RememberSlot {
+                target: false,
+                ..slot(&server, "jumper", "jump-session")
+            },
+        ],
         ..SignIn::default()
     };
     let (broker, rx) = UiBroker::with_sign_in(&t, sign_in, Some(store.clone()));
@@ -2608,6 +2732,7 @@ fn a_jump_hop_never_gets_a_wildcard_credential() {
     let sign_in = SignIn {
         jumps: vec![JumpCredential {
             host: "127.0.0.1".into(),
+            hop: 0,
             port: server.port(),
             user: "jumper".into(),
             plan: plan(&id, Some("jumper")),
@@ -2638,6 +2763,7 @@ fn a_prod_jump_host_never_gets_an_any_host_credential() {
     let sign_in = SignIn {
         jumps: vec![JumpCredential {
             host: "127.0.0.1".into(),
+            hop: 0,
             port: server.port(),
             user: "jumper".into(),
             plan: plan(&id, Some("jumper")),
@@ -2706,6 +2832,11 @@ fn proxy_credentials_need_a_scope_and_the_right_user() {
     ext.plan.external = Some(myxterm_vault::ProviderKind::OnePassword);
     assert!(b.proxy_auth(ext, None, &proxy_server()).is_err());
     // The right user and scope: released once, under the proxy host's scope.
+    let mut edited = cred(true);
+    edited.plan.still = myxterm_sshterm::broker::Still::new(|| false);
+    let auth = b.proxy_auth(edited, None, &proxy_server()).unwrap();
+    let e = fetch(&auth).unwrap_err();
+    assert!(e.contains("the saved session was changed"), "{e}");
     let auth = b.proxy_auth(cred(true), None, &proxy_server()).unwrap();
     assert_eq!(auth.username, "ana");
     assert_eq!(fetch(&auth).unwrap(), RIGHT);

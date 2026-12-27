@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Спільні SSH-сесії для команди, але без паролів | MyXterm</title>
+  <meta name="description" content="Один список серверів на всю команду: конфігурація ssh у git або папки команди в MyXterm. Що спільне, що ніколи, про що спитає програма й обмеження.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/uk/articles/team-folders-shared-ssh-sessions">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/team-folders-shared-ssh-sessions">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Спільні SSH-сесії для команди, але без паролів | MyXterm">
+  <meta property="og:description" content="Один список серверів на всю команду: конфігурація ssh у git або папки команди в MyXterm. Що спільне, що ніколи, про що спитає програма й обмеження.">
+  <meta property="og:url" content="https://myxterm.org/uk/articles/team-folders-shared-ssh-sessions">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сесій, SSH-термінал і панель Files (SFTP) в одному вікні.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Спільні SSH-сесії для команди, але без паролів | MyXterm">
+  <meta name="twitter:description" content="Один список серверів на всю команду: конфігурація ssh у git або папки команди в MyXterm. Що спільне, що ніколи, про що спитає програма й обмеження.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Статті MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Статті", "item": "https://myxterm.org/uk/articles/"}, {"@type": "ListItem", "position": 3, "name": "Папки команди", "item": "https://myxterm.org/uk/articles/team-folders-shared-ssh-sessions"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Як ділитися SSH-сесіями в команді, не роздаючи паролів", "description": "Один список серверів на всю команду: конфігурація ssh у git або папки команди в MyXterm. Що спільне, що ніколи, про що спитає програма й обмеження.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/uk/"}, "mainEntityOfPage": "https://myxterm.org/uk/articles/team-folders-shared-ssh-sessions", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Як поділитися SSH-сесіями з колегами?", "acceptedAnswer": {"@type": "Answer", "text": "Складіть імена й адреси в одне місце, яке читає вся команда, а паролі лишіть поза ним. Це може бути конфігурація ssh у закритому репозиторії git або папка команди в MyXterm, де файли підписані, а змінена адреса запитує перед підключенням."}}, {"@type": "Question", "name": "Чи є в папці команди паролі?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Паролі, ключі й одноразові коди лишаються на кожному комп’ютері, у зв’язці ключів системи. Кожен входить зі своїми."}}, {"@type": "Question", "name": "Чи потрібен сервер або обліковий запис?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. MyXterm використовує папку, яка вже є в команди, а облікового запису немає."}}, {"@type": "Question", "name": "Що відбувається, коли колега йде?", "acceptedAnswer": {"@type": "Answer", "text": "Власник прибирає його зі списку, і його зміни більше не діють. Закрийте йому й доступ до папки. Те, що він знає, і те, що є на його комп’ютері, лишається в нього, тож змініть ключі й паролі, якими він користувався."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти до вмісту</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/uk/">MyXterm</a>
+      <nav class="site-nav" aria-label="Основна навігація">
+        <ul>
+          <li><a href="/uk/docs/">Документація</a></li>
+          <li><a href="/uk/articles/" aria-current="true">Статті</a></li>
+          <li><a href="/uk/alternatives">Порівняння</a></li>
+          <li><a href="/uk/faq">FAQ</a></li>
+          <li><a href="/uk/roadmap">Дорожня карта</a></li>
+          <li><a href="/uk/news">Новини</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Мова: Українська UK"><span class="lang-name" lang="uk">Українська</span><span class="lang-code" aria-hidden="true">UK</span></summary><nav aria-label="Мова"><a class="lang-link" href="/articles/team-folders-shared-ssh-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/team-folders-shared-ssh-sessions" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/team-folders-shared-ssh-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/team-folders-shared-ssh-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/team-folders-shared-ssh-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/team-folders-shared-ssh-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/team-folders-shared-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/team-folders-shared-ssh-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/zh-cn/articles/team-folders-shared-ssh-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/uk/download">Завантажити</a>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Трекер завдань (issues) на GitHub — англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
+      <p class="breadcrumbs"><a href="/uk/">Головна</a> / <a href="/uk/articles/">Статті</a> / Папки команди</p>
+      <article class="doc guide">
+      <h1>Як ділитися SSH-сесіями в команді, не роздаючи паролів</h1>
+      <p class="guide-meta">Автор: Pavel Stegnii · Опубліковано <time datetime="2026-12-27">27.12.2026</time> · <a href="/uk/articles/">Усі статті</a></p>
+      <div class="tldr">
+        <p><strong>Коротка відповідь.</strong> Діліться списком серверів, а не доступом: імена, адреси, папки й jump-хости спільні для всіх, а входить кожен зі своїм ключем або паролем. Невелика команда може тримати конфігурацію ssh у git. У MyXterm 1.0.0 є папки команди: підписані файли сесій у папці, яка вже є в команди, без облікового запису й сервера.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-team-folders-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-team-folders-dark.webp"><img src="/assets/shots1120/v1-team-folders-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="«Налаштування», «Команди» в MyXterm: папка команди й сесії, які з неї приходять."></picture></a><figcaption>Папка команди. Демонстраційні дані. <span class="view-hint">Відкрити вікно повністю</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#config">Конфігурація ssh у git</a></li><li><a href="#myxterm">Папки команди в MyXterm</a></li><li><a href="#shared">Що спільне</a></li><li><a href="#moved">Коли змінюється адреса</a></li><li><a href="#people">Хто що може змінювати</a></li><li><a href="#limits">Обмеження</a></li><li><a href="#faq">Питання й відповіді</a></li><li><a href="#sources">Джерела</a></li></ul></nav>
+
+      <h2 id="config">Без нових програм: конфігурація ssh у git</h2>
+      <pre data-i18n="skip"><code># ~/.ssh/config, first lines
+Include ~/work/ssh-hosts/config
+
+# ~/work/ssh-hosts/config, in the team's private repository
+Host web-02
+    HostName web-02.example.com
+    ProxyJump bastion.example.com</code></pre>
+      <p><code>Include</code> підключає ще один файл до вашої конфігурації <a class="src" href="#s-config">[1]</a>. Це працює з будь-якою програмою, яка використовує OpenSSH. Слабких місць два: такий список знає лише SSH, а той, хто може писати в репозиторій, може запускати програми на вашому комп’ютері, бо <code>ProxyCommand</code> і <code>Match exec</code> виконують там команди <a class="src" href="#s-config">[1]</a>.</p>
+
+      <h2 id="myxterm">Папки команди в MyXterm, крок за кроком</h2>
+      <p data-i18n="fact">MyXterm це безкоштовний SSH-клієнт і менеджер підключень із відкритим кодом (Apache-2.0) для macOS, Windows і Linux. Папки команди вимкнені, доки ви не створите команду або не приєднаєтеся до неї в «Налаштування», «Команди» <a class="src" href="#s-mx">[2]</a>.</p>
+      <ol data-i18n="fact">
+        <li>Натисніть <strong>Створити команду…</strong> і виберіть папку, яку може відкрити лише команда. MyXterm створить для вас ключ і збереже його у зв’язці ключів цього комп’ютера.</li>
+        <li>Покладіть сесії в нову папку в списку сесій і біля кожної натисніть <strong>Опублікувати</strong>. До цього нічого не виходить назовні.</li>
+        <li>Натисніть <strong>Скопіювати запрошення</strong> і надішліть його через чат, якому довіряєте. Секретів у ньому немає. Воно доводить, що папка саме та, тому не кладіть його в саму папку.</li>
+        <li>Колеги натискають <strong>Приєднатися до команди…</strong>, вибирають папку й вставляють запрошення.</li>
+        <li>Додайте другого власника. Якщо ключі всіх власників утрачено, команду доведеться створювати наново.</li>
+      </ol>
+
+      <h2 id="shared">Що спільне, а що ніколи</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Спільне</th><th scope="col">Що</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Завжди</th><td data-label="Що">Ім’я, папка, тип (SSH, Mosh, Telnet, RDP, VNC, веб), хост, порт, jump-хости, середовище, позначка PROD і налаштування на зразок типу термінала</td></tr>
+            <tr><th scope="row">Лише якщо ви позначите</th><td data-label="Що">Ім’я користувача, нотатки й те, що стоїть у вебадресі після <code>?</code></td></tr>
+            <tr><th scope="row">Ніколи</th><td data-label="Що">Паролі, ключі, одноразові коди, стартові команди, команди проксі, переспрямування портів і журнали сесій</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">Файли підписані, але не зашифровані. Хто може відкрити папку, той прочитає імена й адреси в ній, тож ніколи не використовуйте публічний git-хостинг.</p>
+
+      <h2 id="moved">Коли змінюється адреса</h2>
+      <p data-i18n="fact">Спільний список небезпечний, якщо хтось непомітно змінить у ньому адресу. Тому MyXterm запитує у двох випадках. Перед першим підключенням до нової сесії він показує, куди вона веде й хто її підписав. Якщо сесія тепер веде до іншого хоста, порту або jump-хоста, він показує старе й нове місце, а вибираєте ви. Якщо ви погодитеся на нове, для цієї сесії вимкнеться все, що ви додали для старого хоста: збережений пароль, стартові команди, переспрямування.</p>
+      <p data-i18n="fact">Зміни, які чекають на вас, рахує рядок стану. Позначку PROD від команди на своєму комп’ютері зняти не можна.</p>
+
+      <h2 id="people">Хто що може змінювати</h2>
+      <ul data-i18n="fact">
+        <li><strong>Усі</strong>, хто може відкрити папку, користуються сесіями й додають свій вхід, колір або переспрямування портів. Ця частина лишається на їхньому комп’ютері.</li>
+        <li><strong>Редактори</strong> публікують і видаляють сесії.</li>
+        <li><strong>Власники</strong> змінюють ще й список людей. Коли хтось іде, приберіть його зі списку й закрийте йому доступ до папки.</li>
+      </ul>
+
+      <h2 id="limits">Обмеження</h2>
+      <ul data-i18n="fact">
+        <li>Перевірено вручну у Windows і Linux із папкою на одному комп’ютері. Мережеву папку між комп’ютерами, git-сервер, Dropbox, OneDrive і Nextcloud ще не перевірено.</li>
+        <li>З git ви самі робите pull і push. MyXterm ніколи не запускає git.</li>
+        <li>Локальними оболонками, послідовними портами, FTP і S3 поділитися не можна, як і сесіями через проксі, шлюз або іншу сесію.</li>
+        <li>У портативних копіях MyXterm папок команди немає. У Linux для створення команди й редагування потрібна зв’язка ключів (Secret Service).</li>
+        <li>Комп’ютер нового учасника не може помітити, що файл старий. Прочитайте адресу перед першим підключенням.</li>
+        <li>Копія це ваша власна сесія, і вона не запитує. Наприклад, та, яку ви експортували й імпортували знову.</li>
+        <li>Паролям, якими користується вся команда, місце в менеджері паролів для команд. MyXterm ними не ділиться.</li>
+      </ul>
+      <p data-i18n="fact">Дивіться також: <a href="/uk/articles/what-is-a-connection-manager">що таке менеджер підключень</a>, <a href="/uk/articles/wrong-production-server-ssh">як не працювати не на тому продуктивному сервері</a>, <a href="/uk/features#backup">резервні копії та синхронізація</a>.</p>
+
+      <h2 id="faq">Поширені запитання</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-1">
+        <h3 id="faq-tfss-1">Як поділитися SSH-сесіями з колегами?</h3>
+        <p>Складіть імена й адреси в одне місце, яке читає вся команда, а паролі лишіть поза ним. Це може бути конфігурація ssh у закритому репозиторії git або папка команди в MyXterm, де файли підписані, а змінена адреса запитує перед підключенням.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-2">
+        <h3 id="faq-tfss-2">Чи є в папці команди паролі?</h3>
+        <p>Ні. Паролі, ключі й одноразові коди лишаються на кожному комп’ютері, у зв’язці ключів системи. Кожен входить зі своїми.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-3">
+        <h3 id="faq-tfss-3">Чи потрібен сервер або обліковий запис?</h3>
+        <p>Ні. MyXterm використовує папку, яка вже є в команди, а облікового запису немає.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-4">
+        <h3 id="faq-tfss-4">Що відбувається, коли колега йде?</h3>
+        <p>Власник прибирає його зі списку, і його зміни більше не діють. Закрийте йому й доступ до папки. Те, що він знає, і те, що є на його комп’ютері, лишається в нього, тож змініть ключі й паролі, якими він користувався.</p>
+      </section>
+
+      <h2 id="sources">Джерела</h2>
+      <p data-i18n="fact" class="small muted">Усе прочитано 27 грудня 2026 року. Хости та адреси в прикладах є адресами для документації та <code>example.com</code>. Факти про MyXterm взято з його списку змін, посібника користувача та <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> для версії 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-config">Посібник OpenBSD, ssh_config(5): <code>Include</code>, <code>ProxyCommand</code>, <code>ProxyJump</code> і <code>Match exec</code>: <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-mx">Посібник користувача MyXterm, папки команди: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/TEAM_FOLDERS.md">docs/user/TEAM_FOLDERS.md</a></li>
+      </ol>
+      <p class="updated">Оновлено <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Безкоштовно й з відкритим кодом назавжди. Без облікових записів. Без телеметрії.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Сайт">
+          <h2 class="footer-h">Сайт</h2>
+          <ul>
+            <li><a href="/uk/download">Завантажити</a></li>
+            <li><a href="/uk/docs/">Документація</a></li>
+            <li><a href="/uk/alternatives">Порівняння</a></li>
+            <li><a href="/uk/free">Безкоштовно назавжди</a></li>
+            <li><a href="/uk/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/uk/docs/guides/">Посібники</a></li>
+            <li><a href="/uk/articles/">Статті</a></li>
+            <li><a href="/uk/termius-securecrt-alternative">Альтернатива Termius і SecureCRT</a></li>
+            <li><a href="/uk/faq">FAQ</a></li>
+            <li><a href="/uk/news">Новини</a></li>
+            <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
+            <li><a href="/uk/roadmap">Дорожня карта</a></li>
+            <li><a href="/uk/docs/security">Безпека</a></li>
+            <li><a href="/uk/privacy">Конфіденційність</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Репозиторій</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Завдання (issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Обговорення</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Релізи</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Політика безпеки</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Мова">
+          <h2 class="footer-h">Мова</h2>
+          <ul><li><a href="/articles/team-folders-shared-ssh-sessions" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/team-folders-shared-ssh-sessions" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/team-folders-shared-ssh-sessions" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/team-folders-shared-ssh-sessions" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/team-folders-shared-ssh-sessions" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/team-folders-shared-ssh-sessions" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/team-folders-shared-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/team-folders-shared-ssh-sessions" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/team-folders-shared-ssh-sessions" hreflang="uk" lang="uk" aria-current="true">Українська</a></li><li><a href="/zh-cn/articles/team-folders-shared-ssh-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Цей переклад ще не перевірив носій мови&nbsp;— допоможіть покращити його на GitHub: <a href="/uk/docs/contributing#translations">як допомогти з перекладом</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden і KeePassXC&nbsp;— торговельні марки їхніх власників; MyXterm не пов’язаний із жодним із них, і жоден із них не схвалює й не спонсорує MyXterm. Їх згадано лише для опису сумісності та відмінностей.</p>
+      <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

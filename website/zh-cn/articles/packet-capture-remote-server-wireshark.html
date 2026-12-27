@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>在远程服务器上抓包并用 Wireshark 打开 | MyXterm</title>
+  <meta name="description" content="通过 SSH 记录 Linux 服务器的流量并用 Wireshark 打开：tcpdump 命令、sshdump、MyXterm 中的步骤、所需权限和限制。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/articles/packet-capture-remote-server-wireshark">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/packet-capture-remote-server-wireshark">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/packet-capture-remote-server-wireshark">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="在远程服务器上抓包并用 Wireshark 打开 | MyXterm">
+  <meta property="og:description" content="通过 SSH 记录 Linux 服务器的流量并用 Wireshark 打开：tcpdump 命令、sshdump、MyXterm 中的步骤、所需权限和限制。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/articles/packet-capture-remote-server-wireshark">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：会话树、SSH 终端和“文件”面板（SFTP）在同一个窗口中。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="在远程服务器上抓包并用 Wireshark 打开 | MyXterm">
+  <meta name="twitter:description" content="通过 SSH 记录 Linux 服务器的流量并用 Wireshark 打开：tcpdump 命令、sshdump、MyXterm 中的步骤、所需权限和限制。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "在服务器上抓包", "item": "https://myxterm.org/zh-cn/articles/packet-capture-remote-server-wireshark"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "在远程服务器上抓包，在自己的电脑上用 Wireshark 查看", "description": "通过 SSH 记录 Linux 服务器的流量并用 Wireshark 打开：tcpdump 命令、sshdump、MyXterm 中的步骤、所需权限和限制。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/packet-capture-remote-server-wireshark", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wireshark 能在远程服务器上抓包吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，用 sshdump。它是 Wireshark 的一部分，通过 SSH 在服务器上启动 tcpdump 或 dumpcap。你也可以自己用管道把 tcpdump 送入 Wireshark，或者让 MyXterm 这样的程序写入文件，再打开它。"}}, {"@type": "Question", "name": "需要在服务器上安装 Wireshark 吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要。服务器只需要 tcpdump（一个小型命令行程序）或 dumpcap。Wireshark 本身在你的电脑上运行。"}}, {"@type": "Question", "name": "怎样把我自己的 SSH 连接排除在抓包之外？", "acceptedAnswer": {"@type": "Answer", "text": "使用“not port 22”这样的过滤器，或只写明你要找的流量。MyXterm 和 sshdump 会自动排除自己的连接。"}}, {"@type": "Question", "name": "没有 root 能抓包吗？", "acceptedAnswer": {"@type": "Answer", "text": "只有当你在那台电脑上的用户有权读取网卡时才可以。否则 tcpdump 必须通过 sudo 运行。MyXterm 从不为此询问 sudo 密码：规则必须允许免密码运行。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/packet-capture-remote-server-wireshark" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/packet-capture-remote-server-wireshark" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/packet-capture-remote-server-wireshark" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/packet-capture-remote-server-wireshark" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/packet-capture-remote-server-wireshark" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/packet-capture-remote-server-wireshark" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/packet-capture-remote-server-wireshark" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/packet-capture-remote-server-wireshark" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/packet-capture-remote-server-wireshark" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 在服务器上抓包</p>
+      <article class="doc guide">
+      <h1>在远程服务器上抓包，在自己的电脑上用 Wireshark 查看</h1>
+      <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-27">2026-12-27</time> · <a href="/zh-cn/articles/">全部文章</a></p>
+      <div class="tldr">
+        <p><strong>简短回答。</strong>没有屏幕的服务器也能记录自己的流量：<code>tcpdump</code> 在服务器上运行，数据包通过 SSH 传给你，Wireshark 在你的电脑上读取文件。你可以输入命令，使用 Wireshark 自带的 sshdump，或在 MyXterm 1.0.0 中填写一个表单，它还会自动结束抓包。</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-packet-capture-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-packet-capture-dark.webp"><img src="/assets/shots1120/v1-packet-capture-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm 的抓包页面，启动之前：主机、网卡、过滤器，以及结束的时间或大小。"></picture></a><figcaption>抓包。演示数据。<span class="view-hint">查看完整窗口</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#command">一条命令</a></li><li><a href="#sshdump">sshdump</a></li><li><a href="#myxterm">用 MyXterm</a></li><li><a href="#rights">服务器上的权限</a></li><li><a href="#file">文件中有什么</a></li><li><a href="#limits">限制</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+
+      <h2 id="command">一条命令：通过 SSH 把 tcpdump 送入 Wireshark</h2>
+      <pre data-i18n="skip"><code># live, in the window of Wireshark
+ssh netops@web-02.example.com "sudo tcpdump -i eth0 -U -w - port 53" | wireshark -k -i -
+
+# into a file on your computer; Ctrl+C ends it
+ssh netops@web-02.example.com "sudo tcpdump -i eth0 -U -w - port 53" > dns.pcap</code></pre>
+      <p><code>-w -</code> 把原始数据包写到标准输出，<code>-U</code> 让每个数据包立即写出 <a class="src" href="#s-tcpdump">[1]</a>，<code>wireshark -k -i -</code> 开始从管道读取 <a class="src" href="#s-wireshark">[2]</a>。有两件事经常出错：</p>
+      <ul>
+        <li><strong>sudo 要求输入密码。</strong>这里没有终端可以显示提问，所以 sudoers 中的规则必须允许免密码运行 tcpdump。</li>
+        <li><strong>抓包把自己也录了进去。</strong>不加过滤器时，你自己的 SSH 连接承载着每个数据包，也会被记录。加上 <code>not port 22</code>，或写明你要找的内容。</li>
+      </ul>
+
+      <h2 id="sshdump">sshdump：在 Wireshark 里完成</h2>
+      <p>sshdump 是 Wireshark 的一部分。它通过 SSH 在另一台电脑上启动 tcpdump、dumpcap 或你自己的命令。它有过滤器以及 sudo 或 doas 的输入框，默认过滤器会排除你自己的 SSH 连接 <a class="src" href="#s-sshdump">[3]</a>。如果你主要在 Wireshark 里工作，这是个好办法。</p>
+
+      <h2 id="myxterm">用 MyXterm，分步说明</h2>
+      <p data-i18n="fact">MyXterm 是一款免费开源（Apache-2.0）的 SSH 客户端和连接管理器，适用于 macOS、Windows 和 Linux。从 1.0.0 版起，它通过已经打开的 SSH 标签页启动抓包，所以不必再次登录 <a class="src" href="#s-mx">[5]</a>。</p>
+      <ol data-i18n="fact">
+        <li>用 MyXterm 自己的 SSH 引擎打开到主机的 SSH 标签页。Windows 默认使用它；在 macOS 和 Linux 上，请在“编辑会话”的“高级 SSH”中选择。</li>
+        <li>打开<strong>网络工具</strong>、<strong>抓包</strong>，选择主机。这台电脑也在列表中。</li>
+        <li>选择网卡。<strong>列出网卡</strong>会询问主机；在 Linux 上，<code>any</code> 表示全部网卡。</li>
+        <li>用 tcpdump 的语法输入过滤器，例如 <code>host 192.0.2.1 and port 53</code>。MyXterm 会排除自己的 SSH 连接。</li>
+        <li>选择何时停止：1 到 60 分钟，或 10 MB 到 1 GB，以先到者为准。</li>
+        <li>点击<strong>启动…</strong>并选择文件。在 PROD 主机上需要点击两次。</li>
+        <li>页面会统计数据包数量。<strong>停止</strong>结束抓包，<strong>在 Wireshark 中打开</strong>打开文件。</li>
+      </ol>
+      <p data-i18n="fact">如果连接断开或磁盘已满，文件会保留到那一刻为止的完整数据包。主机上的程序也会结束，最迟在所选时间之后十秒。</p>
+
+      <h2 id="rights">服务器上的权限</h2>
+      <p>从网卡读取数据可能需要特殊权限 <a class="src" href="#s-tcpdump">[1]</a>。在 Linux 上，tcpdump 通常以 root 身份运行。MyXterm 不安装任何东西，也不更改权限。你有两种办法：</p>
+      <ul data-i18n="fact">
+        <li>用有抓包权限的用户登录。</li>
+        <li>打开<strong>在该主机上使用 sudo</strong>。sudo 必须允许免密码运行 <code>tcpdump</code>，在某些主机上还包括 <code>kill</code>。MyXterm 会先测试，不行就什么也不启动，所以每次抓包在 sudo 日志中出现两次。</li>
+      </ul>
+      <p>在自己的电脑上抓包时，Linux 发行版使用 <code>wireshark</code> 组，macOS 需要访问其 BPF 设备的权限，Windows 需要 Npcap 驱动 <a class="src" href="#s-rights">[4]</a>。</p>
+
+      <h2 id="file">文件中有什么</h2>
+      <p data-i18n="fact">经过网卡的一切，包括未加密登录的密码。不要把文件放在会同步到云端的文件夹中，用完就删除。“仅每个数据包的前 128 字节”可以少保留一些内容。只在获得许可的地方抓包。打开来自不可信主机的文件时要小心：Wireshark 会解析每个数据包。</p>
+
+      <h2 id="limits">限制</h2>
+      <ul data-i18n="fact">
+        <li>主机需要 Unix Shell、OpenSSH 或 Dropbear，以及 tcpdump 或 dumpcap。不支持 Windows 主机、交换机和路由器。</li>
+        <li>MyXterm 写入文件，没有数据包的实时视图；需要实时查看时，请用上面的命令或 sshdump。</li>
+        <li>已从 macOS、Windows 和 Linux 上对一台 Linux 主机手动试过，使用和不使用 sudo 都试过。尚未手动试过：“在 Wireshark 中打开”按钮、Windows 电脑的网卡，以及 Mac 的网卡。</li>
+      </ul>
+      <p data-i18n="fact">相关内容：<a href="/zh-cn/articles/find-devices-open-ports-network">查找网络中的设备和开放端口</a>、<a href="/zh-cn/articles/monitor-linux-server-over-ssh">通过 SSH 查看服务器负载</a>、<a href="/zh-cn/features#network">全部网络工具</a>。</p>
+
+      <h2 id="faq">常见问题</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-1">
+        <h3 id="faq-pcrs-1">Wireshark 能在远程服务器上抓包吗？</h3>
+        <p>能，用 sshdump。它是 Wireshark 的一部分，通过 SSH 在服务器上启动 tcpdump 或 dumpcap。你也可以自己用管道把 tcpdump 送入 Wireshark，或者让 MyXterm 这样的程序写入文件，再打开它。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-2">
+        <h3 id="faq-pcrs-2">需要在服务器上安装 Wireshark 吗？</h3>
+        <p>不需要。服务器只需要 tcpdump（一个小型命令行程序）或 dumpcap。Wireshark 本身在你的电脑上运行。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-3">
+        <h3 id="faq-pcrs-3">怎样把我自己的 SSH 连接排除在抓包之外？</h3>
+        <p>使用“not port 22”这样的过滤器，或只写明你要找的流量。MyXterm 和 sshdump 会自动排除自己的连接。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcrs-4">
+        <h3 id="faq-pcrs-4">没有 root 能抓包吗？</h3>
+        <p>只有当你在那台电脑上的用户有权读取网卡时才可以。否则 tcpdump 必须通过 sudo 运行。MyXterm 从不为此询问 sudo 密码：规则必须允许免密码运行。</p>
+      </section>
+
+      <h2 id="sources">来源</h2>
+      <p data-i18n="fact" class="small muted">以上全部于 2026 年 12 月 27 日查阅。示例中的主机和地址是文档专用地址和 <code>example.com</code>。MyXterm 的事实取自其 1.0.0 版的变更日志、用户指南和 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tcpdump">tcpdump 手册页：<code>-w</code>、<code>-U</code>、<code>-i</code> 以及关于特殊权限的说明：<a href="https://man7.org/linux/man-pages/man1/tcpdump.1.html">man7.org, tcpdump(1)</a></li>
+        <li id="s-wireshark">Wireshark 手册页：<code>-k</code> 和 <code>-i</code>：<a href="https://www.wireshark.org/docs/man-pages/wireshark.html">wireshark.org, wireshark(1)</a></li>
+        <li id="s-sshdump">Wireshark 的 sshdump 手册页：<a href="https://www.wireshark.org/docs/man-pages/sshdump.html">wireshark.org, sshdump(1)</a></li>
+        <li id="s-rights">Wireshark 维基，抓包权限：<a href="https://wiki.wireshark.org/CaptureSetup/CapturePrivileges">wiki.wireshark.org</a></li>
+        <li id="s-mx">MyXterm 用户指南，抓包：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/PACKET_CAPTURE.md">docs/user/PACKET_CAPTURE.md</a></li>
+      </ol>
+      <p class="updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/articles/">文章</a></li>
+            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/articles/packet-capture-remote-server-wireshark" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/packet-capture-remote-server-wireshark" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/packet-capture-remote-server-wireshark" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/packet-capture-remote-server-wireshark" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/packet-capture-remote-server-wireshark" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/packet-capture-remote-server-wireshark" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/packet-capture-remote-server-wireshark" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/packet-capture-remote-server-wireshark" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/packet-capture-remote-server-wireshark" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/packet-capture-remote-server-wireshark" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-27">2026-12-27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

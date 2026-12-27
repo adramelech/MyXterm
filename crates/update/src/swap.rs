@@ -244,6 +244,26 @@ fn link_or_copy(src: &Path, dst: &Path) -> std::io::Result<()> {
     std::fs::copy(src, dst).map(|_| ())
 }
 
+/// A rename that waits up to five seconds for a file another program holds for a moment (Windows: a virus scanner
+/// reading the files that were just unpacked).
+fn rename(from: &Path, to: &Path) -> std::io::Result<()> {
+    let mut tries = 0;
+    loop {
+        match std::fs::rename(from, to) {
+            Err(e) if held(&e) && tries < 50 => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+            r => return r,
+        }
+    }
+}
+
+/// Access denied, a sharing violation or a lock violation: what Windows says about a file in use.
+fn held(e: &std::io::Error) -> bool {
+    cfg!(windows) && matches!(e.raw_os_error(), Some(5 | 32 | 33))
+}
+
 /// Whether `it` already holds the new copy at its install path.
 fn swapped(it: &Item) -> bool {
     match it.new_id {
@@ -296,17 +316,17 @@ pub fn execute(
         };
         if !it.had_old {
             step(kill, Step::Swap(i))?;
-            std::fs::rename(&it.new, &it.install).map_err(fail)?;
+            rename(&it.new, &it.install).map_err(fail)?;
         } else if is_dir(&it.new) {
             step(kill, Step::Swap(i))?;
             match exchange(&it.new, &it.install) {
                 Ok(true) => {
                     step(kill, Step::Settle(i))?;
-                    std::fs::rename(&it.new, &it.backup).map_err(fail)?;
+                    rename(&it.new, &it.backup).map_err(fail)?;
                 }
                 Ok(false) => {
-                    std::fs::rename(&it.install, &it.backup).map_err(fail)?;
-                    std::fs::rename(&it.new, &it.install).map_err(fail)?;
+                    rename(&it.install, &it.backup).map_err(fail)?;
+                    rename(&it.new, &it.install).map_err(fail)?;
                 }
                 Err(e) => return Err(fail(e)),
             }
@@ -314,7 +334,7 @@ pub fn execute(
             step(kill, Step::Backup(i))?;
             link_or_copy(&it.install, &it.backup).map_err(fail)?;
             step(kill, Step::Swap(i))?;
-            std::fs::rename(&it.new, &it.install).map_err(fail)?;
+            rename(&it.new, &it.install).map_err(fail)?;
         }
     }
     if kill(Step::Commit) {
@@ -337,7 +357,7 @@ pub fn recover(journal: &Path) -> Result<Recovery, SwapError> {
         let done = swapped(it);
         if !it.had_old {
             if done {
-                std::fs::rename(&it.install, &it.new).map_err(io)?;
+                rename(&it.install, &it.new).map_err(io)?;
             }
         } else if done && is_dir(&it.install) {
             // The old folder is at `new` (exchanged) or at `backup` (settled, or the two-rename path).
@@ -346,18 +366,28 @@ pub fn recover(journal: &Path) -> Result<Recovery, SwapError> {
                     return Err(SwapError::Io("can't exchange folders to roll back".into()));
                 }
             } else if exchange(&it.backup, &it.install).map_err(io)? {
-                std::fs::rename(&it.backup, &it.new).map_err(io)?;
+                rename(&it.backup, &it.new).map_err(io)?;
             } else {
-                std::fs::rename(&it.install, &it.new).map_err(io)?;
-                std::fs::rename(&it.backup, &it.install).map_err(io)?;
+                rename(&it.install, &it.new).map_err(io)?;
+                rename(&it.backup, &it.install).map_err(io)?;
             }
         } else if done {
-            // A file: keep the new copy for a retry, then put the old one back atomically.
-            link_or_copy(&it.install, &it.new).map_err(io)?;
-            std::fs::rename(&it.backup, &it.install).map_err(io)?;
+            // A file: keep the new copy for a retry, then put the old one back.
+            if it.new_id.is_some() {
+                link_or_copy(&it.install, &it.new).map_err(io)?;
+                rename(&it.backup, &it.install).map_err(io)?;
+            } else {
+                // Windows: the file may be the program that is running this. It can be moved away but not replaced,
+                // and a copy left at `new` by a failed replace would read as "never swapped" the next time.
+                rename(&it.install, &it.new).map_err(io)?;
+                if let Err(e) = rename(&it.backup, &it.install) {
+                    let _ = rename(&it.new, &it.install);
+                    return Err(io(e));
+                }
+            }
         } else if !exists(&it.install) && exists(&it.backup) {
-            // Folder, two-rename path, killed between the renames.
-            std::fs::rename(&it.backup, &it.install).map_err(io)?;
+            // Two renames, killed between them.
+            rename(&it.backup, &it.install).map_err(io)?;
         } else if exists(&it.backup) {
             // A partial or stray backup copy of an untouched file.
             remove_tree(&it.backup).map_err(io)?;
@@ -566,6 +596,80 @@ pub(crate) mod tests {
             assert_eq!(recover(&s.journal), Ok(Recovery::Nothing), "idempotent");
         }
         assert!(killed_at >= 5, "{killed_at}");
+    }
+
+    /// Windows has no file ids: a folder of files, stopped at every point, goes back to all old, and a rollback that
+    /// fails half way can be tried again without losing the old program (Fable review S1).
+    #[test]
+    fn a_kill_without_file_ids_goes_back_even_when_the_first_rollback_fails() {
+        let names = ["LICENSE", "added.txt", "engine.exe", "myxterm.exe"];
+        let mut steps = vec![Step::Commit];
+        for i in 0..names.len() {
+            steps.extend([Step::Backup(i), Step::Swap(i)]);
+        }
+        let mut failed = 0;
+        for at in steps {
+            for blocked in [None, Some(0), Some(2), Some(3)] {
+                let d = tempfile::tempdir().expect("d");
+                let app = d.path().join("app");
+                let area = app.join(".myxterm-update-1.3.0");
+                for s in ["new", "old"] {
+                    std::fs::create_dir_all(area.join(s)).expect("dir");
+                }
+                let mut plan = Plan {
+                    id: "1.3.0".into(),
+                    items: Vec::new(),
+                    phase: Phase::Ready,
+                };
+                for n in names {
+                    let had_old = n != "added.txt";
+                    if had_old {
+                        std::fs::write(app.join(n), format!("old {n}")).expect("w");
+                    }
+                    std::fs::write(area.join("new").join(n), format!("new {n}")).expect("w");
+                    plan.items.push(Item {
+                        install: app.join(n),
+                        new: area.join("new").join(n),
+                        backup: area.join("old").join(n),
+                        had_old,
+                        new_id: None,
+                    });
+                }
+                let journal = d.path().join("swap.json");
+                if execute(&journal, &mut plan, &mut |st| st == at) == Ok(()) {
+                    continue; // no such step for an added file
+                }
+                let mut p = read_journal(&journal).expect("j").expect("plan");
+                p.items.iter_mut().for_each(|it| it.new_id = None);
+                write_journal(&journal, &p).expect("w");
+                // The first rollback can't put this file back: its backup is out of reach for a while.
+                if let Some(i) = blocked {
+                    let (backup, away) = (&p.items[i].backup, d.path().join("away"));
+                    if swapped(&p.items[i]) && backup.exists() {
+                        std::fs::rename(backup, &away).expect("hide");
+                        assert!(recover(&journal).is_err(), "{at:?} {blocked:?}");
+                        assert!(
+                            p.items[i].install.exists(),
+                            "{at:?} {blocked:?}: a program is always in place"
+                        );
+                        std::fs::rename(&away, backup).expect("back");
+                        failed += 1;
+                    }
+                }
+                assert_eq!(recover(&journal), Ok(Recovery::RolledBack), "{at:?}");
+                assert_eq!(recover(&journal), Ok(Recovery::Nothing), "{at:?}");
+                for n in names {
+                    let have = std::fs::read_to_string(app.join(n)).ok();
+                    let want = (n != "added.txt").then(|| format!("old {n}"));
+                    assert_eq!(have, want, "{at:?} {blocked:?}");
+                    assert!(
+                        area.join("new").join(n).exists(),
+                        "{at:?}: kept for a retry"
+                    );
+                }
+            }
+        }
+        assert!(failed >= 6, "{failed}");
     }
 
     #[test]

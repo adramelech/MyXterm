@@ -32,11 +32,11 @@ class Status(unittest.TestCase):
             status.FEATURES = tmp / "features.toml"
             problems = status.run(False, tmp / "website")
             declared = [p for p in problems if "data-status-of" in p]
-            self.assertGreaterEqual(len(declared), 9, problems)
-            self.assertTrue(any("royal-ts-alternative.html" in p and "PROTO-004 is partial" in p for p in problems), problems)
+            self.assertGreaterEqual(len(declared), 3, problems)  # features, free, mobaxterm-alternative
+            self.assertTrue(any("roadmap.html" in p and "PROTO-004 is partial" in p for p in problems), problems)
             status.run(True, tmp / "website")
-            royal = (tmp / "website/royal-ts-alternative.html").read_text(encoding="utf-8")
-            self.assertIn('<span class="st st-partial">partial</span> <span class="id">PROTO-004</span>', royal)
+            roadmap = (tmp / "website/roadmap.html").read_text(encoding="utf-8")
+            self.assertIn('<span class="st st-partial">partial</span> <span class="id">PROTO-004</span>', roadmap)
             left = status.run(False, tmp / "website")
             self.assertTrue(left, "sentences that state the old status still need a hand edit")
             self.assertTrue(all("data-status-of" in p or "differ" in p for p in left), left)

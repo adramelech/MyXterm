@@ -4980,6 +4980,7 @@ dependencies = [
 name = "myxterm-virt"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "bytes",
  "getrandom 0.3.4",
  "hyper",
@@ -4990,6 +4991,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
+ "sha1",
  "tempfile",
  "tokio",
  "tokio-rustls",

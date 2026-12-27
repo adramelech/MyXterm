@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>RD Gateway على Mac وWindows وLinux: عميل RDP مجاني</title>
+  <meta name="description" content="كيف تتصل عبر Remote Desktop Gateway من Mac أو Windows أو Linux بعميل مجاني: ماذا تطلب، والخطوات، واستيراد .rdp، والأخطاء الشائعة.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="RD Gateway على Mac وWindows وLinux: عميل RDP مجاني">
+  <meta property="og:description" content="كيف تتصل عبر Remote Desktop Gateway من Mac أو Windows أو Linux بعميل مجاني: ماذا تطلب، والخطوات، واستيراد .rdp، والأخطاء الشائعة.">
+  <meta property="og:url" content="https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RD Gateway على Mac وWindows وLinux: عميل RDP مجاني">
+  <meta name="twitter:description" content="كيف تتصل عبر Remote Desktop Gateway من Mac أو Windows أو Linux بعميل مجاني: ماذا تطلب، والخطوات، واستيراد .rdp، والأخطاء الشائعة.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="مقالات MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المقالات", "item": "https://myxterm.org/ar/articles/"}, {"@type": "ListItem", "position": 3, "name": "Remote Desktop Gateway", "item": "https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "الاتصال عبر Remote Desktop Gateway من Mac أو Windows أو Linux بعميل مجاني", "description": "كيف تتصل عبر Remote Desktop Gateway من Mac أو Windows أو Linux بعميل مجاني: ماذا تطلب، والخطوات، واستيراد .rdp، والأخطاء الشائعة.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل هناك عميل RDP مجاني للماك فيه RD Gateway؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم. Windows App من Microsoft مجاني ويتصل عبر بوابة. وMyXterm مجاني ومفتوح المصدر، يفعل ذلك في علامة تبويب إلى جانب جلسات SSH، ويعمل مع البوابات التي تقبل اسم مستخدم وكلمة مرور."}}, {"@type": "Question", "name": "هل أحتاج إلى VPN مع Remote Desktop Gateway؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. هذا هو الغرض من البوابة: تمرّر اتصالك المشفّر إلى حاسوب واحد داخل الشبكة. ومع ذلك تستخدم بعض الشركات الاثنين."}}, {"@type": "Question", "name": "أي منفذ يستخدم RD Gateway؟", "acceptedAnswer": {"@type": "Answer", "text": "TCP 443، وهو نفسه منفذ مواقع HTTPS، ما لم يختر المسؤول غيره. وتستطيع البوابة استخدام UDP 3391 أيضًا. ويستخدم MyXterm منفذ TCP فقط."}}, {"@type": "Question", "name": "هل أستطيع استخدام كلمة مرور واحدة للبوابة والحاسوب؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم. “Sign in to the gateway as the same user as on the computer” يرسل تسجيل دخول واحدًا إلى الاثنين، كل منهما بعد فحص شهادته. عطّله إن كان للبوابة تسجيل دخول خاص."}}, {"@type": "Question", "name": "هل يعمل MyXterm مع MFA أو Microsoft Entra ID عند البوابة؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. يسجّل الدخول باسم مستخدم وكلمة مرور (NTLM). واستخدم تطبيق Microsoft لبوابة تطلب رمزًا أو صفحة ويب أو بطاقة ذكية أو Kerberos."}}, {"@type": "Question", "name": "ما الفرق بين RD Gateway ومضيف SSH الوسيط (jump host)؟", "acceptedAnswer": {"@type": "Answer", "text": "كلاهما يتيح لك الوصول إلى حاسوب داخل شبكة عبر خادم واحد. البوابة خادم Windows يمرّر Remote Desktop فقط. والمضيف الوسيط أي خادم SSH. وفي MyXterm تستخدم الجلسة أحدهما."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="الرئيسية">
+        <ul>
+          <li><a href="/ar/features">الميزات</a></li>
+          <li><a href="/ar/docs/">الوثائق</a></li>
+          <li><a href="/ar/articles/" aria-current="true">المقالات</a></li>
+          <li><a href="/ar/alternatives">مقارنة</a></li>
+          <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+          <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+          <li><a href="/ar/news">الأخبار</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ar/download">تنزيل</a>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/features">الميزات</a><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
+      <p class="breadcrumbs"><a href="/ar/">الرئيسية</a> / <a href="/ar/articles/">المقالات</a> / <bdi dir="ltr">Remote Desktop Gateway</bdi></p>
+      <article class="doc guide">
+      <h1>الاتصال عبر <bdi dir="ltr">Remote Desktop Gateway</bdi> من <bdi dir="ltr">Mac</bdi> أو <bdi dir="ltr">Windows</bdi> أو <bdi dir="ltr">Linux</bdi> بعميل مجاني</h1>
+      <p class="guide-meta">بقلم <bdi dir="ltr">Pavel Stegnii</bdi> · نُشر في <time datetime="2026-12-27">27/12/2026</time> · <a href="/ar/articles/">كل المقالات</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>الجواب المختصر.</strong> يتيح لك <bdi dir="ltr">Remote Desktop Gateway</bdi> الوصول إلى حاسوب <bdi dir="ltr">Windows</bdi> داخل شبكة شركة عبر المنفذ 443، دون <bdi dir="ltr">VPN</bdi>. يتصل <bdi dir="ltr">MyXterm</bdi> عبره في علامة تبويب، على <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>، وهو مجاني ومفتوح المصدر: حرّر جلسة <bdi dir="ltr">RDP</bdi>، وعلّم <strong><bdi dir="ltr">Through a Remote Desktop Gateway</bdi></strong>، واكتب عنوان البوابة وسجّل الدخول. وملف <code>.rdp</code> من المسؤول يملأ هذا عنك. وهو يعمل باسم مستخدم وكلمة مرور. وإن طلبت بوابتك <bdi dir="ltr">Microsoft Entra ID</bdi> أو عاملًا ثانيًا أو بطاقة ذكية، فاستخدم تطبيق <bdi dir="ltr">Microsoft</bdi>.</p>
+      </div>
+
+      <p data-i18n="fact">هذه الصفحة لمن قيل لهم “اتصل عبر البوابة” ولمن يديرون بوابة. وما تقوله عن البرامج الأخرى مأخوذ من صفحاتها هي، المدرجة تحت <bdi dir="ltr">Sources</bdi> والتي اطُّلع عليها في 26 ديسمبر <bdi dir="ltr">2026. Windows</bdi> و<bdi dir="ltr">Windows Server</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">MyXterm</bdi> مشروع مستقل، غير تابع لـ <bdi dir="ltr">Microsoft</bdi> ولا لأي منتج آخر مذكور هنا.</p>
+
+      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#what">ما هي</a></li><li><a href="#ask">ماذا تطلب</a></li><li><a href="#setup">خطوة بخطوة</a></li><li><a href="#import">استيراد ملف <bdi dir="ltr">.rdp</bdi></a></li><li><a href="#errors">الأخطاء الشائعة</a></li><li><a href="#passwords">أين تذهب كلمة مرورك</a></li><li><a href="#limits">القيود</a></li><li><a href="#compare">من يملكها</a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
+
+      <h2 id="what">ما هو <bdi dir="ltr">Remote Desktop Gateway</bdi></h2>
+      <p data-i18n="fact">هو دور من أدوار <bdi dir="ltr">Windows Server</bdi>، ويُسمى اختصارًا <bdi dir="ltr">RD Gateway</bdi>. تقف البوابة عند طرف الشبكة، وتستقبل الاتصالات المشفّرة من الخارج وتمرّرها إلى الحواسيب في الداخل، فلا يحتاج أحد إلى <bdi dir="ltr">VPN</bdi> من أجل سطح مكتب بعيد <a class="src" href="#s-msrole">[1]</a>. وهي تستمع على منفذ <bdi dir="ltr">TCP 443</bdi>، وهو منفذ كل موقع <bdi dir="ltr">HTTPS</bdi> <a class="src" href="#s-msroles">[2]</a>. ولهذا كثيرًا ما تعمل من الفنادق وشبكات الضيوف التي يكون فيها المنفذ 3389، منفذ <bdi dir="ltr">Remote Desktop</bdi> نفسه، مغلقًا.</p>
+      <p>هنا حاسوبان، ومن المفيد التمييز بينهما:</p>
+      <ul>
+        <li><strong>البوابة</strong> لها اسم عام، مثل <code>gateway.example.com</code>. وحاسوبك يتصل بها وحدها.</li>
+        <li><strong>الحاسوب</strong> الذي تريد العمل عليه له اسم داخل شبكة الشركة، مثل <code>pc-0231</code>. تبحث عنه البوابة؛ أما حاسوبك فلا يستطيع ذلك، ولا يحتاج إليه.</li>
+      </ul>
+      <p>لكل منهما شهادته الخاصة، وكل منهما يتحقق من هويتك. وكثيرًا ما يقبلان اسم المستخدم وكلمة المرور نفسيهما، لكن ليس دائمًا.</p>
+
+      <h2 id="ask">ماذا تطلب من المسؤول</h2>
+      <p>خمسة أسئلة قصيرة تجنّبك معظم المتاعب. وملف <code>.rdp</code> يجيب عن الثلاثة الأولى.</p>
+      <ol>
+        <li><strong>عنوان البوابة،</strong> ومنفذها إن لم يكن 443.</li>
+        <li><strong>اسم حاسوبك،</strong> تمامًا كما تعرفه البوابة.</li>
+        <li><strong>اسم المستخدم الخاص بك، مكتوبًا كاملًا:</strong> <code>COMPANY\anna</code> أو <code>anna@company.example</code>. واسأل أيضًا إن كانت البوابة تريد اسمًا غير اسم الحاسوب.</li>
+        <li><strong>كيف تسجّل البوابة دخول الناس.</strong> باسم مستخدم وكلمة مرور، يعمل <bdi dir="ltr">MyXterm</bdi>. وإن كانت تحتاج إلى <bdi dir="ltr">Microsoft Entra ID</bdi> أو رمز من هاتفك أو بطاقة ذكية أو <bdi dir="ltr">Kerberos</bdi>، فلا يعمل.</li>
+        <li><strong>هل شهادة البوابة شهادة عامة.</strong> توصي <bdi dir="ltr">Microsoft</bdi> بذلك <a class="src" href="#s-msrole">[1]</a>. وإن كانت شهادة الشركة نفسها، فاطلب بصمتها لتستطيع مقارنتها.</li>
+      </ol>
+      <p>ويجب أيضًا أن يُمنح حسابك إذنين: استخدام البوابة أصلًا، والوصول عبرها إلى ذلك الحاسوب تحديدًا. إن كنت جديدًا فاطلب الإذنين.</p>
+
+      <h2 id="setup">الاتصال خطوة بخطوة باستخدام <bdi dir="ltr">MyXterm</bdi></h2>
+      <p>الخطوات هي نفسها على <bdi dir="ltr">Mac</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>.</p>
+      <ol data-i18n="fact">
+        <li>ثبّت <bdi dir="ltr">MyXterm</bdi> من <a href="/ar/download">صفحة التنزيل</a>. لا حساب ولا إصدار مدفوع.</li>
+        <li>أنشئ جلسة من نوع <bdi dir="ltr">RDP</bdi>. وفي خانة المضيف أدخل <strong>الحاسوب الذي خلف البوابة</strong>، لا البوابة. وإن كانت الجلسة لديك أصلًا، فانقر عليها بالزر الأيمن واختر <strong><bdi dir="ltr">Edit session</bdi></strong>.</li>
+        <li>علّم <strong><bdi dir="ltr">Through a Remote Desktop Gateway</bdi></strong> واكتب عنوان البوابة. المنفذ 443 ما لم تغيّره.</li>
+        <li>أبقِ <strong><bdi dir="ltr">Sign in to the gateway as the same user as on the computer</bdi></strong> مفعّلًا إن كان تسجيل دخول واحد يصلح لكليهما. وعطّله إن كان للبوابة تسجيل دخول خاص؛ ويمكنك كتابة اسم المستخدم ذاك هناك مباشرة.</li>
+        <li>احفظ الجلسة وافتحها. تعرض علامة التبويب شهادة البوابة إن لم يكن حاسوبك يعرفها. قارن البصمة قبل أن تثق بها.</li>
+        <li>اكتب كلمة المرور في علامة التبويب. وإن كان هناك تسجيلا دخول، فتسجيل البوابة أولًا.</li>
+        <li>تعرض بعض البوابات رسالة من الشركة. اقرأها واضغط <strong><bdi dir="ltr">Accept and continue</bdi></strong>.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot shot-small"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-fields-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-fields-1-0.webp"><img src="/assets/remote/rdp-gateway-fields-1-0.png" width="681" height="684" loading="lazy" decoding="async" alt="محرر الجلسات في MyXterm: الخيار «Through a Remote Desktop Gateway» مُعلَّم، وقد مُلئت البوابة gateway.example.net والمنفذ 443 واسم مستخدم خاص بها."></picture></a><figcaption>البوابة في جلسة <bdi dir="ltr">RDP</bdi>، هنا بتسجيل دخول خاص بها. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-two-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-two-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-two-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="بطاقة تسجيل الدخول في علامة تبويب في MyXterm: أولًا اسم المستخدم وكلمة المرور للبوابة، ثم للحاسوب."></picture></a><figcaption>تسجيلا دخول: تسأل البوابة أولًا، ثم الحاسوب. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <p data-i18n="fact">ثم يُفتح سطح المكتب في علامة تبويب إلى جانب جلسات <bdi dir="ltr">SSH</bdi>. ويسمّي الشريط الذي فوقه الطريق دائمًا: البوابة › الحاسوب. تمرّ الجلسة إما عبر بوابة أو عبر نفق <bdi dir="ltr">SSH</bdi>، لا عبر الاثنين. وإن كانت لديك عدة شاشات، فإن سطح المكتب <a href="/ar/articles/rdp-multiple-monitors-mac-windows">يستطيع ملأها</a>.</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-strip-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-strip-1-0.webp"><img src="/assets/remote/rdp-gateway-strip-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="سطح مكتب Windows Server 2022 في علامة تبويب في MyXterm؛ ويظهر في الشريط فوقه gateway.example.net › anna@app-01.example.net وفيه الزر Use monitors."></picture></a><figcaption>سطح المكتب في علامة تبويبه على <bdi dir="ltr">Windows 11</bdi>: يسمّي الشريط البوابة › الحاسوب وفيه الزر <bdi dir="ltr">Use monitors</bdi>. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <h2 id="import">استيراد ملف <bdi dir="ltr">.rdp</bdi>، أو جلسات من برنامج آخر</h2>
+      <p data-i18n="fact">اختر <strong><bdi dir="ltr">Hosts</bdi></strong> ثم <strong><bdi dir="ltr">Import</bdi></strong> ثم <strong><bdi dir="ltr">Other programs</bdi>…</strong> وحدّد الملف أو مجلدًا من ملفات <code>.rdp</code>. يأخذ <bdi dir="ltr">MyXterm</bdi> الاسم والحاسوب والمنفذ والمستخدم والبوابة، ويعرض عليك ملخصًا قبل أن يحفظ أي شيء. والقائمة نفسها تقرأ بوابات <bdi dir="ltr">Remote Desktop Connection Manager</bdi> (<code>.rdg</code>) و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi>. ولا تُنقل كلمات المرور من هذه الملفات أبدًا. المزيد في <a href="/ar/articles/move-mremoteng-rdcman-remmina-sessions">نقل الجلسات من <bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">RDCMan</bdi> و<bdi dir="ltr">Remmina</bdi></a>.</p>
+
+      <h2 id="errors">الأخطاء الشائعة ومعناها</h2>
+      <p data-i18n="fact">عندما يفشل الطريق عبر البوابة، يسمّي <bdi dir="ltr">MyXterm</bdi> البوابة لا الحاسوب، ويذكر السبب تحت <strong><bdi dir="ltr">Details</bdi></strong>. والرموز هي رموز البوابة نفسها.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="أخطاء Remote Desktop Gateway" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">ما تراه</th><th scope="col">ما يعنيه</th><th scope="col">ما العمل</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">رفضت البوابة اسم المستخدم أو كلمة المرور</th><td data-label="ما يعنيه">البوابة تقول لا؛ ولم يُسأل الحاسوب بعد. والحساب المعطّل يتلقى الجواب نفسه</td><td data-label="ما العمل">تحقق من طريقة كتابة اسم المستخدم. حساب خادم البوابة نفسه هو <code>GATEWAY\user</code> أو <code>user</code> فقط؛ أما <code>user@GATEWAY</code> فلا يعمل معه</td></tr>
+            <tr><th scope="row">سياسة الاتصال، <code>0x800759DB</code></th><td data-label="ما يعنيه">كلمة المرور صحيحة، لكن هذا المستخدم لا يُسمح له باستخدام البوابة</td><td data-label="ما العمل">اطلب إضافتك إلى المجموعة المسموح لها</td></tr>
+            <tr><th scope="row">سياسة الموارد، <code>0x800759DA</code></th><td data-label="ما يعنيه">يمكنك استخدام البوابة، لكن ليس لهذا الحاسوب أو المنفذ</td><td data-label="ما العمل">تحقق من اسم الحاسوب، ثم اطلب الوصول إليه</td></tr>
+            <tr><th scope="row">لم تستطع البوابة الوصول إلى الحاسوب، <code>0x800759DD</code></th><td data-label="ما يعنيه">الحاسوب مطفأ، أو أن البوابة لا تعرف الاسم. استغرق هذا الجواب نحو 20 ثانية في اختبارنا</td><td data-label="ما العمل">جرّب الاسم الكامل؛ واطلب من أحد تشغيل الحاسوب</td></tr>
+            <tr><th scope="row">يُرجَّح أن <bdi dir="ltr">NTLM</bdi> معطّل هناك</th><td data-label="ما يعنيه">تريد البوابة <bdi dir="ltr">Kerberos</bdi>، وهو غير موجود في <bdi dir="ltr">MyXterm</bdi></td><td data-label="ما العمل">افتح الجلسة في تطبيق نظامك</td></tr>
+            <tr><th scope="row">تجيب البوابة من دون <bdi dir="ltr">WebSocket</bdi></th><td data-label="ما يعنيه">لا تُفتح هناك إلا طرق الاتصال الأقدم؛ و<bdi dir="ltr">MyXterm</bdi> يتحدث <bdi dir="ltr">WebSocket</bdi> فقط</td><td data-label="ما العمل">الأمر نفسه، أو اسأل المسؤول عن <bdi dir="ltr">WebSocket</bdi></td></tr>
+            <tr><th scope="row">أغلقت البوابة الاتصال عند تسجيل الدخول</th><td data-label="ما يعنيه">كثيرًا ما يكون السبب وكيلًا أمام البوابة يفك التشفير. وتسجيل الدخول مرتبط بشهادة البوابة، ولذلك تلاحظ ذلك</td><td data-label="ما العمل">هذا من شأن المسؤول: اسم الفحص <code>EnforceChannelBinding</code></td></tr>
+            <tr><th scope="row">تغيّرت الشهادة</th><td data-label="ما يعنيه">يتوقف <bdi dir="ltr">MyXterm</bdi> قبل أن يرسل أي شيء. قد تكون شهادة جديدة، أو قد يكون هناك من يقف بينك وبين البوابة</td><td data-label="ما العمل">اطلب من المسؤول البصمة الجديدة قبل أن تتابع</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">قد تمنع البوابة أيضًا الحافظة أو المجلدات المشتركة، أو تُنهي الجلسة بعد دقائق من دون إدخال، أو تحدّ من مدتها. ويذكر <bdi dir="ltr">MyXterm</bdi> ذلك في الشريط فوق سطح المكتب، فلا تحتاج إلى البحث عن عطل في جهتك. وبعد انتهاء المهلة، يسجّل <strong><bdi dir="ltr">Reconnect</bdi></strong> الدخول من جديد؛ وعادة ما تظل برامجك مفتوحة.</p>
+
+      <h2 id="passwords">أين تذهب كلمة مرورك</h2>
+      <ul data-i18n="fact">
+        <li>لا تُرسل أي كلمة مرور إلا بعد فحص شهادة الجهة المقصودة بها: البوابة أولًا، ثم الحاسوب.</li>
+        <li>إن كان تسجيل دخول واحد يخدم الاثنين، تسمّي بطاقة تسجيل الدخول الجهتين قبل أن تكتب.</li>
+        <li>لا تُستخدم كلمة مرور محفوظة لبوابة إلا إذا حُفظت لتلك البوابة. وإن غيّرت الجلسة إلى بوابة أخرى، يسألك <bdi dir="ltr">MyXterm</bdi> من جديد.</li>
+        <li>تتلقى البوابة جوابًا محسوبًا من كلمة المرور <bdi dir="ltr">(NTLM)</bdi>، لا كلمة المرور. لكنّ من يشغّل بوابة مزيفة قد يحاول تخمين كلمة المرور من ذلك الجواب. لذا قارن البصمات غير المعروفة، واستخدم كلمة مرور طويلة.</li>
+      </ul>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-one-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-one-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-one-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="بطاقة تسجيل الدخول في علامة تبويب في MyXterm عند تسجيل دخول واحد؛ وتقول سطورها الأولى إن اسم المستخدم وكلمة المرور يُرسلان إلى البوابة ثم إلى الحاسوب."></picture></a><figcaption>تسجيل دخول واحد للاثنين: تقول البطاقة إلى أين تذهب كلمة المرور. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <h2 id="limits">ما الذي لا يعمل، وما الذي جرّبناه</h2>
+      <p data-i18n="fact">لا يستطيع <bdi dir="ltr">MyXterm</bdi> استخدام بوابة تحتاج إلى <bdi dir="ltr">Kerberos</bdi> فقط، أو بطاقة ذكية أو شهادة عميل، أو <bdi dir="ltr">Microsoft Entra ID</bdi>، أو عامل ثانٍ، أو صفحة ويب لتسجيل الدخول، أو اتصالًا من دون <bdi dir="ltr">WebSocket</bdi>. ولا يستطيع كذلك المرور عبر وكيل في الطريق إلى البوابة. ويمكن فتح مثل هذه الجلسات في تطبيق النظام على <bdi dir="ltr">Mac</bdi> أو <bdi dir="ltr">Windows</bdi>، ويمرّر <bdi dir="ltr">MyXterm</bdi> البوابة إليه. أما <bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">FreeRDP</bdi> فلا يأخذانها من <bdi dir="ltr">MyXterm</bdi>.</p>
+      <p data-i18n="fact">جرّبناه من جهاز <bdi dir="ltr">Mac</bdi> مع بوابة حقيقية واحدة، <bdi dir="ltr">Windows Server 2022</bdi> بإعداداته الافتراضية وحسابات خاصة به، وكان هو أيضًا الحاسوب الذي خلفها: تسجيل الدخول، وجلسة مدتها عشر دقائق، وإعادة الاتصال، وكلمة مرور خاطئة، وشهادة متغيّرة، وما ترفضه السياسات أو تقيّده. ومن <bdi dir="ltr">Windows 11</bdi> فتحنا سطح مكتب <bdi dir="ltr">Windows Server 2022</bdi> عبر بوابة حقيقية، في علامة تبويب وعلى شاشتين. أما حسابات النطاق، وإصدارات <bdi dir="ltr">Windows</bdi> الأخرى، ومجموعة البوابات، وبوابة خلف وكيل، فلم تُختبر، وكذلك الطريق من <bdi dir="ltr">Linux</bdi>. وإن لم تعمل بوابتك، <a href="https://github.com/adramelech/MyXterm/issues">فافتح <bdi dir="ltr">Issue</bdi></a> مع النص الموجود تحت <bdi dir="ltr">Details</bdi>، من دون أسماء وعناوين.</p>
+
+      <h2 id="compare">أي البرامج فيها بوابة وعدة شاشات</h2>
+      <p data-i18n="fact">بحثنا عن الوظيفتين في برنامج واحد. <bdi dir="ltr">MyXterm</bdi> هو البرنامج المجاني المفتوح المصدر الوحيد الذي وجدناه يقوم بالأمرين بنفسه، في نوافذه الخاصة، على <bdi dir="ltr">macOS</bdi> وعلى <bdi dir="ltr">Windows</bdi>، إلى جانب <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">VNC</bdi>. وتعني “لم يُعثر” أننا لم نجد شيئًا عن ذلك في صفحات البرنامج نفسه أو في شيفرته المصدرية العلنية في 26 ديسمبر 2026. ولم نختبر البرامج الأخرى.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="برامج فيها Remote Desktop Gateway وعدة شاشات" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">البرنامج</th><th scope="col"><bdi dir="ltr">Remote Desktop Gateway</bdi></th><th scope="col">عدة شاشات</th><th scope="col">يعمل على</th><th scope="col">السعر والترخيص</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">MyXterm</bdi> <a class="src" href="#s-mx">[3]</a></th><td data-label="Remote Desktop Gateway">نعم</td><td data-label="عدة شاشات">نعم، على <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi></td><td data-label="يعمل على"><bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi></td><td data-label="السعر والترخيص">مجاني، مفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">MobaXterm</bdi> <a class="src" href="#s-moba">[4]</a></th><td data-label="Remote Desktop Gateway">نعم</td><td data-label="عدة شاشات">نعم</td><td data-label="يعمل على"><bdi dir="ltr">Windows</bdi></td><td data-label="السعر والترخيص">إصدار <bdi dir="ltr">Home</bdi> مجاني بقيود، و<bdi dir="ltr">Professional</bdi> مدفوع؛ مغلق المصدر</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Royal TSX</bdi> <a class="src" href="#s-royalwin">[5]</a> <a class="src" href="#s-royalmac">[6]</a></th><td data-label="Remote Desktop Gateway">نعم</td><td data-label="عدة شاشات">نعم</td><td data-label="يعمل على"><bdi dir="ltr">Windows (TS)</bdi>، و<bdi dir="ltr">macOS (TSX)</bdi></td><td data-label="السعر والترخيص">إصدار مجاني بقيود، وترخيص مدفوع؛ مغلق المصدر</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Remote Desktop Manager</bdi> <a class="src" href="#s-rdm">[7]</a> <a class="src" href="#s-rdmmon">[8]</a></th><td data-label="Remote Desktop Gateway">نعم</td><td data-label="عدة شاشات">نعم</td><td data-label="يعمل على"><bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi></td><td data-label="السعر والترخيص">إصدار مجاني لشخص واحد، وإصدار <bdi dir="ltr">Team</bdi> مدفوع؛ مغلق المصدر</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Windows App</bdi> على <bdi dir="ltr">Mac</bdi> <a class="src" href="#s-winapp">[9]</a> <a class="src" href="#s-winappcmp">[10]</a></th><td data-label="Remote Desktop Gateway">نعم</td><td data-label="عدة شاشات">نعم، كلها؛ دون اختيار منها</td><td data-label="يعمل على"><bdi dir="ltr">macOS</bdi></td><td data-label="السعر والترخيص">مجاني، مغلق المصدر؛ أسطح المكتب البعيدة فقط</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Remote Desktop Connection</bdi>، <bdi dir="ltr">mstsc</bdi> <a class="src" href="#s-mstsc">[11]</a> <a class="src" href="#s-rdpprop">[12]</a></th><td data-label="Remote Desktop Gateway">نعم</td><td data-label="عدة شاشات">نعم</td><td data-label="يعمل على"><bdi dir="ltr">Windows</bdi></td><td data-label="السعر والترخيص">جزء من <bdi dir="ltr">Windows</bdi>؛ أسطح المكتب البعيدة فقط</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Remmina</bdi> <a class="src" href="#s-remmina">[13]</a></th><td data-label="Remote Desktop Gateway">نعم</td><td data-label="عدة شاشات">نعم</td><td data-label="يعمل على"><bdi dir="ltr">Linux</bdi></td><td data-label="السعر والترخيص">مجاني، مفتوح المصدر <bdi dir="ltr">(GPL)</bdi>؛ وفيه أيضًا <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">VNC</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">FreeRDP</bdi> <a class="src" href="#s-freerdp">[14]</a></th><td data-label="Remote Desktop Gateway">نعم، كخيار</td><td data-label="عدة شاشات">نعم، كخيار</td><td data-label="يعمل على"><bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi></td><td data-label="السعر والترخيص">مجاني، مفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi>؛ سطر أوامر، <bdi dir="ltr">RDP</bdi> فقط</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Jump Desktop</bdi> <a class="src" href="#s-jump">[15]</a></th><td data-label="Remote Desktop Gateway">نعم</td><td data-label="عدة شاشات">نعم</td><td data-label="يعمل على"><bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">iOS</bdi></td><td data-label="السعر والترخيص">مدفوع، مغلق المصدر</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">1Remote</bdi> <a class="src" href="#s-oneremote">[16]</a></th><td data-label="Remote Desktop Gateway">نعم</td><td data-label="عدة شاشات">نعم</td><td data-label="يعمل على"><bdi dir="ltr">Windows</bdi></td><td data-label="السعر والترخيص">مجاني، مفتوح المصدر <bdi dir="ltr">(GPL-3.0)</bdi>؛ وفيه أيضًا <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">VNC</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Submarine</bdi> <a class="src" href="#s-submarine">[17]</a></th><td data-label="Remote Desktop Gateway">نعم</td><td data-label="عدة شاشات">في برنامج <bdi dir="ltr">RDP</bdi> الخاص بنظامك</td><td data-label="يعمل على"><bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi></td><td data-label="السعر والترخيص">مجاني، مفتوح المصدر <bdi dir="ltr">(MIT)</bdi>؛ وفيه أيضًا <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">VNC</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">XAXA Terminal</bdi> <a class="src" href="#s-xaxa">[18]</a></th><td data-label="Remote Desktop Gateway">على <bdi dir="ltr">Linux</bdi>؛ وعلى <bdi dir="ltr">Windows</bdi> عبر <bdi dir="ltr">FreeRDP</bdi> منفصل؛ وليس في نسخة <bdi dir="ltr">Mac</bdi> المنزَّلة</td><td data-label="عدة شاشات">نعم</td><td data-label="يعمل على"><bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi></td><td data-label="السعر والترخيص">مجاني، مفتوح المصدر <bdi dir="ltr">(MIT)</bdi>؛ وفيه أيضًا <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">VNC</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">mRemoteNG</bdi> <a class="src" href="#s-mremoteng">[19]</a></th><td data-label="Remote Desktop Gateway">نعم</td><td data-label="عدة شاشات">لم يُعثر</td><td data-label="يعمل على"><bdi dir="ltr">Windows</bdi></td><td data-label="السعر والترخيص">مجاني، مفتوح المصدر <bdi dir="ltr">(GPL-2.0)</bdi>؛ وفيه أيضًا <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">VNC</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">electerm</bdi> و<bdi dir="ltr">NyaTerm</bdi> <a class="src" href="#s-electerm">[20]</a> <a class="src" href="#s-nyaterm">[21]</a></th><td data-label="Remote Desktop Gateway">لم يُعثر</td><td data-label="عدة شاشات">لم يُعثر</td><td data-label="يعمل على"><bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi></td><td data-label="السعر والترخيص">مجاني، مفتوح المصدر؛ وفيه أيضًا <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">SFTP</bdi> و<bdi dir="ltr">VNC</bdi></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="سطح مكتب Windows Server 2022 واحد على شاشتين: Notepad على اليسرى، وFile Explorer على اليمنى، وكل منهما تحت شريط من MyXterm يسمّي البوابة والحاسوب."></picture></a><figcaption><bdi dir="ltr">Windows Server 2022</bdi> عبر بوابة، على شاشتين في <bdi dir="ltr">PC</bdi> يعمل بـ <bdi dir="ltr">Windows 11</bdi>. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <p data-i18n="fact">إن كنت تحتاج إلى سطح مكتب بعيد فقط ولا شيء غيره، فبرنامج نظامك يكفي: <bdi dir="ltr">Windows App</bdi> على <bdi dir="ltr">Mac</bdi>، و<bdi dir="ltr">Remote Desktop Connection</bdi> على <bdi dir="ltr">Windows</bdi>، و<bdi dir="ltr">Remmina</bdi> على <bdi dir="ltr">Linux</bdi>. أما <bdi dir="ltr">MyXterm</bdi> فلمن يريدون أسطح مكتب <bdi dir="ltr">Windows</bdi> في النافذة نفسها والقائمة نفسها مع جلسات <bdi dir="ltr">SSH</bdi> وملفاتها. وغابت <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">WindTerm</bdi> هنا لأننا لم نجد <bdi dir="ltr">RDP</bdi> في صفحاتها. وفي <bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Xshell</bdi> وجدنا <bdi dir="ltr">RDP</bdi> على <bdi dir="ltr">Windows</bdi>، لكننا لم نجد بوابة ولا عدة شاشات.</p>
+      <p class="actions"><a class="btn btn-primary" href="/ar/download">تنزيل <bdi dir="ltr">MyXterm</bdi> مجانًا</a> <a class="btn" href="/ar/features#desktop">أسطح المكتب البعيدة في <bdi dir="ltr">MyXterm</bdi></a></p>
+
+      <h2 id="faq">الأسئلة الشائعة</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-1">
+        <h3 id="faq-1">هل هناك عميل <bdi dir="ltr">RDP</bdi> مجاني للماك فيه <bdi dir="ltr">RD Gateway</bdi>؟</h3>
+        <p>نعم. <bdi dir="ltr">Windows App</bdi> من <bdi dir="ltr">Microsoft</bdi> مجاني ويتصل عبر بوابة. و<bdi dir="ltr">MyXterm</bdi> مجاني ومفتوح المصدر، يفعل ذلك في علامة تبويب إلى جانب جلسات <bdi dir="ltr">SSH</bdi>، ويعمل مع البوابات التي تقبل اسم مستخدم وكلمة مرور.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-2">
+        <h3 id="faq-2">هل أحتاج إلى <bdi dir="ltr">VPN</bdi> مع <bdi dir="ltr">Remote Desktop Gateway</bdi>؟</h3>
+        <p>لا. هذا هو الغرض من البوابة: تمرّر اتصالك المشفّر إلى حاسوب واحد داخل الشبكة. ومع ذلك تستخدم بعض الشركات الاثنين.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-3">
+        <h3 id="faq-3">أي منفذ يستخدم <bdi dir="ltr">RD Gateway</bdi>؟</h3>
+        <p><bdi dir="ltr">TCP 443</bdi>، وهو نفسه منفذ مواقع <bdi dir="ltr">HTTPS</bdi>، ما لم يختر المسؤول غيره. وتستطيع البوابة استخدام <bdi dir="ltr">UDP 3391</bdi> أيضًا. ويستخدم <bdi dir="ltr">MyXterm</bdi> منفذ <bdi dir="ltr">TCP</bdi> فقط.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-4">
+        <h3 id="faq-4">هل أستطيع استخدام كلمة مرور واحدة للبوابة والحاسوب؟</h3>
+        <p>نعم. “<bdi dir="ltr">Sign in to the gateway as the same user as on the computer</bdi>” يرسل تسجيل دخول واحدًا إلى الاثنين، كل منهما بعد فحص شهادته. عطّله إن كان للبوابة تسجيل دخول خاص.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-5">
+        <h3 id="faq-5">هل يعمل <bdi dir="ltr">MyXterm</bdi> مع <bdi dir="ltr">MFA</bdi> أو <bdi dir="ltr">Microsoft Entra ID</bdi> عند البوابة؟</h3>
+        <p>لا. يسجّل الدخول باسم مستخدم وكلمة مرور <bdi dir="ltr">(NTLM)</bdi>. واستخدم تطبيق <bdi dir="ltr">Microsoft</bdi> لبوابة تطلب رمزًا أو صفحة ويب أو بطاقة ذكية أو <bdi dir="ltr">Kerberos</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-6">
+        <h3 id="faq-6">ما الفرق بين <bdi dir="ltr">RD Gateway</bdi> ومضيف <bdi dir="ltr">SSH</bdi> الوسيط <bdi dir="ltr">(jump host)</bdi>؟</h3>
+        <p>كلاهما يتيح لك الوصول إلى حاسوب داخل شبكة عبر خادم واحد. البوابة خادم <bdi dir="ltr">Windows</bdi> يمرّر <bdi dir="ltr">Remote Desktop</bdi> فقط. والمضيف الوسيط أي خادم <bdi dir="ltr">SSH</bdi>. وفي <bdi dir="ltr">MyXterm</bdi> تستخدم الجلسة أحدهما.</p>
+      </section>
+
+      <h2 id="sources">المصادر</h2>
+      <p data-i18n="fact" class="small muted">اطُّلع على الكل في 26 ديسمبر 2026. يغيّر المورّدون صفحاتهم وأسعارهم؛ والصفحات المرتبطة هنا هي المرجع. وإن وُصف برنامج وصفًا خاطئًا أو كان غائبًا، <a href="https://github.com/adramelech/MyXterm/issues">فأخبرنا</a> لنصححه. وجانب <bdi dir="ltr">MyXterm</bdi> يصف الإصدار 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-msrole"><bdi dir="ltr">Microsoft Learn</bdi>، “<bdi dir="ltr">Deploy the Remote Desktop Gateway role</bdi>”: <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role"><bdi dir="ltr">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role</bdi></a></li>
+        <li id="s-msroles"><bdi dir="ltr">Microsoft Learn</bdi>، “<bdi dir="ltr">Remote Desktop Services roles</bdi>” (المنافذ): <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles"><bdi dir="ltr">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles</bdi></a></li>
+        <li id="s-mx"><bdi dir="ltr">MyXterm</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_GATEWAY.md"><bdi dir="ltr">docs/user/RDP_GATEWAY.md</bdi></a>، <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_MONITORS.md"><bdi dir="ltr">docs/user/RDP_MONITORS.md</bdi></a></li>
+        <li id="s-moba"><bdi dir="ltr">MobaXterm</bdi>، سجل التغييرات، الإصداران 7.2 و24.2: <a href="https://mobaxterm.mobatek.net/download-home-edition.html"><bdi dir="ltr">mobaxterm.mobatek.net/download-home-edition.html</bdi></a></li>
+        <li id="s-royalwin"><bdi dir="ltr">Royal TS</bdi> لـ <bdi dir="ltr">Windows</bdi>، كل الميزات: <a href="https://www.royalapps.com/ts/win/features-all"><bdi dir="ltr">royalapps.com/ts/win/features-all</bdi></a></li>
+        <li id="s-royalmac"><bdi dir="ltr">Royal TSX</bdi> لـ <bdi dir="ltr">macOS</bdi>، كل الميزات: <a href="https://www.royalapps.com/ts/mac/features-all"><bdi dir="ltr">royalapps.com/ts/mac/features-all</bdi></a></li>
+        <li id="s-rdm"><bdi dir="ltr">Devolutions</bdi>، إعدادات مُدخل <bdi dir="ltr">RDP</bdi>: <a href="https://docs.devolutions.net/rdm/knowledge-base/knowledge-base-articles/entry-settings/rdp-microsoft-remote-desktop"><bdi dir="ltr">docs.devolutions.net</bdi></a></li>
+        <li id="s-rdmmon"><bdi dir="ltr">Devolutions</bdi>، <bdi dir="ltr">RDP</bdi> على عدة شاشات: <a href="https://docs.devolutions.net/rdm/knowledge-base/how-to-articles/display-rdp-on-multiple-monitors"><bdi dir="ltr">docs.devolutions.net</bdi></a>؛ على <bdi dir="ltr">macOS</bdi>: <a href="https://devolutions.net/remote-desktop-manager/release-notes/mac/">ملاحظات الإصدار</a></li>
+        <li id="s-winapp"><bdi dir="ltr">Windows App</bdi> على <bdi dir="ltr">Mac App Store</bdi>: <a href="https://apps.apple.com/us/app/windows-app/id1295203466"><bdi dir="ltr">apps.apple.com/us/app/windows-app/id1295203466</bdi></a></li>
+        <li id="s-winappcmp"><bdi dir="ltr">Microsoft Learn</bdi>، ميزات <bdi dir="ltr">Windows App</bdi> حسب المنصة: <a href="https://learn.microsoft.com/en-us/windows-app/compare-platforms-features"><bdi dir="ltr">learn.microsoft.com/en-us/windows-app/compare-platforms-features</bdi></a></li>
+        <li id="s-mstsc"><bdi dir="ltr">Microsoft Learn</bdi>، <bdi dir="ltr">mstsc</bdi>: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc"><bdi dir="ltr">learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc</bdi></a></li>
+        <li id="s-rdpprop"><bdi dir="ltr">Microsoft Learn</bdi>، خصائص <bdi dir="ltr">RDP</bdi>: <a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties"><bdi dir="ltr">learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties</bdi></a></li>
+        <li id="s-remmina"><bdi dir="ltr">Remmina</bdi>، سجل التغييرات: <a href="https://gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md"><bdi dir="ltr">gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md</bdi></a></li>
+        <li id="s-freerdp"><bdi dir="ltr">FreeRDP</bdi>: <a href="https://github.com/FreeRDP/FreeRDP"><bdi dir="ltr">github.com/FreeRDP/FreeRDP</bdi></a></li>
+        <li id="s-jump"><bdi dir="ltr">Jump Desktop</bdi> في <bdi dir="ltr">Mac App Store</bdi>: <a href="https://apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863"><bdi dir="ltr">apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863</bdi></a></li>
+        <li id="s-oneremote"><bdi dir="ltr">1Remote</bdi>: <a href="https://github.com/1Remote/1Remote"><bdi dir="ltr">github.com/1Remote/1Remote</bdi></a></li>
+        <li id="s-submarine"><bdi dir="ltr">Submarine</bdi>: <a href="https://github.com/SinaXhpm/Submarine"><bdi dir="ltr">github.com/SinaXhpm/Submarine</bdi></a></li>
+        <li id="s-xaxa"><bdi dir="ltr">XAXA Terminal</bdi>، <bdi dir="ltr">README</bdi> وسجل التغييرات: <a href="https://github.com/kilicberkay/XAXA-Terminal"><bdi dir="ltr">github.com/kilicberkay/XAXA-Terminal</bdi></a></li>
+        <li id="s-mremoteng">وثائق <bdi dir="ltr">mRemoteNG</bdi>، <bdi dir="ltr">RDP</bdi>: <a href="https://github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst"><bdi dir="ltr">github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst</bdi></a></li>
+        <li id="s-electerm"><bdi dir="ltr">electerm</bdi>: <a href="https://github.com/electerm/electerm"><bdi dir="ltr">github.com/electerm/electerm</bdi></a></li>
+        <li id="s-nyaterm"><bdi dir="ltr">NyaTerm</bdi>: <a href="https://github.com/nyakang/nyaterm"><bdi dir="ltr">github.com/nyakang/nyaterm</bdi></a></li>
+      </ol>
+      <p class="updated">آخر تحديث <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>مجاني ومفتوح المصدر إلى الأبد. بلا حسابات. بلا قياس عن بُعد.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="الموقع">
+          <h2 class="footer-h">الموقع</h2>
+          <ul>
+            <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/features">الميزات</a></li>
+            <li><a href="/ar/docs/">الوثائق</a></li>
+            <li><a href="/ar/alternatives">مقارنة</a></li>
+            <li><a href="/ar/free">مجاني دائمًا</a></li>
+            <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/articles/mobaxterm-for-mac"><bdi dir="ltr">MobaXterm</bdi> للماك: مقارنة البدائل</a></li>
+            <li><a href="/ar/docs/guides/">الأدلة</a></li>
+            <li><a href="/ar/articles/">المقالات</a></li>
+            <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+            <li><a href="/ar/news">الأخبار</a></li>
+            <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
+            <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+            <li><a href="/ar/docs/security">الأمان</a></li>
+            <li><a href="/ar/privacy">الخصوصية</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">المستودع</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">سياسة الأمان</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="اللغة">
+          <h2 class="footer-h">اللغة</h2>
+          <ul><li><a href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">لم يراجع هذه الترجمة متحدث أصلي بعد. ساعد في تحسينها على GitHub: <a href="/ar/docs/contributing#translations">كيف تساعد في الترجمة</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ومساهمو <bdi dir="ltr">MyXterm</bdi> · مرخّص بموجب <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · تطوير <bdi dir="ltr">Pavel Stegnii</bdi>، <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
+      <p><bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">KiTTY</bdi> و<bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Royal TSX</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">electerm</bdi> وÁ<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi> و<bdi dir="ltr">1Password</bdi> و<bdi dir="ltr">Bitwarden</bdi> و<bdi dir="ltr">KeePassXC</bdi> علامات تجارية لأصحابها؛ ولا ترتبط <bdi dir="ltr">MyXterm</bdi> بأي منها، ولا تحظى بتأييدها أو رعايتها. وردت أسماؤها فقط لوصف التوافق والاختلافات.</p>
+      <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

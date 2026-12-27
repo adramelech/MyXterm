@@ -33,8 +33,6 @@ pub trait Home {
     fn backup(&self) -> Result<(), String>;
     /// Seconds since 1970.
     fn now(&self) -> u64;
-    /// Whether a saved credential may go to any host, or can't be read.
-    fn any_host(&self, credential: &str) -> bool;
     /// How many tunnels of the Tunnels page go through each session here.
     fn tunnels(&self) -> Result<BTreeMap<String, usize>, String>;
     fn secret(&self, id: &str) -> Result<Option<Secrets>, String>;
@@ -302,7 +300,6 @@ fn with_ctx<T>(
     Ok(f(&Ctx {
         local,
         now: home.now(),
-        any_host: &|c| home.any_host(c),
         tunnels: &tunnels,
     }))
 }

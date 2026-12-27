@@ -295,7 +295,7 @@ enum Keep {
     /// "Remember this password": a new credential for the saved session.
     New(Held),
     /// "Update the saved password": the new secret of the session's own credential.
-    Update(HeldUpdate),
+    Update(HeldUpdate, crate::broker::Still),
 }
 
 /// The pane's answers and what is pending, for one `ssh` process.
@@ -475,7 +475,10 @@ impl Core {
         if self.attempts > 1 {
             // The same prompt again: the server refused the previous answer.
             if let Some((id, label)) = self.released.take() {
-                if let Some(v) = &self.vault {
+                let still = |p: &crate::CredentialPlan| p.still.holds();
+                if let Some(v) = &self.vault
+                    && self.plan.target.as_ref().is_none_or(still)
+                {
                     v.mark_rejected(&id);
                 }
                 self.refused = true;
@@ -547,14 +550,11 @@ impl Core {
             // Only the session's own credential is ever updated.
             RememberOffer::Update {
                 credential, label, ..
-            } if remember
-                && self
-                    .plan
-                    .target
-                    .as_ref()
-                    .is_some_and(|p| p.id == *credential) =>
-            {
-                self.held = Some(Keep::Update(HeldUpdate::new(credential, label, typed())));
+            } if remember => {
+                if let Some(plan) = self.plan.target.as_ref().filter(|p| p.id == *credential) {
+                    let held = HeldUpdate::new(credential, label, Some(&hop.user), typed());
+                    self.held = Some(Keep::Update(held, plan.still.clone()));
+                }
             }
             _ => {}
         }
@@ -602,13 +602,7 @@ impl Core {
         if let Some(u) = &plan.username
             && *u != hop.user
         {
-            return refuse(
-                self,
-                format!(
-                    "\"{label}\" is for user {u}; this sign-in is for {}.",
-                    hop.user
-                ),
-            );
+            return refuse(self, crate::broker::other_user_text(&label, u, &hop.user));
         }
         let Some(vault) = self.vault.clone() else {
             return Err(Some(format!(
@@ -640,6 +634,7 @@ impl Core {
         let res = vault.release_to(
             &plan.id,
             &Destination {
+                user: Some(&hop.user),
                 host: &hop.host,
                 encrypted: true,
                 prod: self.plan.prod,
@@ -648,7 +643,13 @@ impl Core {
                 confirmed: asked,
             },
         );
+        if !plan.still.holds() {
+            return Err(Some(crate::broker::stale_text(&label)));
+        }
         match res {
+            Err(myxterm_vault::Error::OtherUser { of, .. }) => {
+                refuse(self, crate::broker::other_user_text(&label, &of, &hop.user))
+            }
             Ok(rel) => {
                 let ok = std::str::from_utf8(rel.secret.expose())
                     .ok()
@@ -750,7 +751,14 @@ impl Core {
         };
         let held = match keep {
             Keep::New(held) => held,
-            Keep::Update(held) => {
+            Keep::Update(held, still) if !still.holds() => {
+                self.note(
+                    NoteLevel::Warn,
+                    crate::broker::stale_update_text(held.label()),
+                );
+                return;
+            }
+            Keep::Update(held, _) => {
                 // Same credential, new secret: every session using it already points at it.
                 let Some(vault) = self.vault.clone() else {
                     return;
@@ -795,6 +803,7 @@ impl Core {
             let _ = self.tx.blocking_send(Request::Remembered {
                 hop,
                 session: slot.session.clone(),
+                made_for: slot.made_for.clone(),
                 credential,
                 label,
             });
@@ -978,6 +987,7 @@ mod tests {
 
     fn plan(id: &str) -> CredentialPlan {
         CredentialPlan {
+            still: Default::default(),
             id: id.into(),
             label: "db1-ops".into(),
             username: None,
@@ -1002,10 +1012,13 @@ mod tests {
 
     fn slot() -> RememberSlot {
         RememberSlot {
+            hop: 0,
             host: "db1.lab".into(),
             port: 22,
             user: "ops".into(),
             session: "sess-1".into(),
+            made_for: "there".into(),
+            target: true,
         }
     }
 

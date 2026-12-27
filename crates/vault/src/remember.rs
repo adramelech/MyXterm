@@ -89,6 +89,7 @@ pub fn replace_password<S: SecretStore>(
 pub struct HeldUpdate {
     id: String,
     label: String,
+    user: Option<String>,
     secret: Secret,
 }
 
@@ -102,11 +103,13 @@ impl std::fmt::Debug for HeldUpdate {
 }
 
 impl HeldUpdate {
-    /// Holds `secret`, typed as the new password of credential `id` (shown as `label`).
-    pub fn new(id: &str, label: &str, secret: Secret) -> HeldUpdate {
+    /// Holds `secret`, typed as the new password of credential `id` (shown as `label`) by `user`: a login of another
+    /// user is never replaced with it. `None`: the caller compared them.
+    pub fn new(id: &str, label: &str, user: Option<&str>, secret: Secret) -> HeldUpdate {
         HeldUpdate {
             id: id.to_string(),
             label: label.to_string(),
+            user: user.map(str::to_string),
             secret,
         }
     }
@@ -122,6 +125,12 @@ impl HeldUpdate {
     /// The sign-in succeeded: the held secret replaces the credential's secret in place ([`replace_password`]).
     /// Returns (id, label). Consumes (and wipes) the held copy either way; a failure is never retried.
     pub fn store<S: SecretStore>(self, store: &mut CredentialStore<S>) -> Result<(String, String)> {
+        if let Some(user) = &self.user
+            && let Some(of) = store.details(&self.id)?.username
+            && of != *user
+        {
+            return Err(Error::Invalid(format!("it is the password of user {of}")));
+        }
         let label = replace_password(store, &self.id, &self.secret)?;
         Ok((self.id.clone(), label))
     }
@@ -424,6 +433,7 @@ mod tests {
         .expect("store")
         .0;
         let plain = |prod| Destination {
+            user: None,
             host: "ftp.lab",
             encrypted: false,
             prod,
@@ -449,6 +459,7 @@ mod tests {
             s.release_to(
                 &ftp,
                 &Destination {
+                    user: None,
                     host: "other.lab",
                     encrypted: false,
                     prod: false,
@@ -476,6 +487,7 @@ mod tests {
             s.release_to(
                 &any,
                 &Destination {
+                    user: None,
                     host: "prod-db1",
                     encrypted: true,
                     prod: true,
@@ -490,6 +502,7 @@ mod tests {
             s.release_to(
                 &ssh,
                 &Destination {
+                    user: None,
                     host: "ftp.lab",
                     encrypted: true,
                     prod: true,
@@ -529,6 +542,7 @@ mod tests {
             s2.release_to(
                 &id,
                 &Destination {
+                    user: None,
                     host: "h1",
                     encrypted: false,
                     prod: false,
@@ -552,6 +566,7 @@ mod tests {
         let good = store.get(&id).expect("get").expect("some");
         assert_eq!(&good.expose()[..4], b"MXK\x03");
         let plain = Destination {
+            user: None,
             host: "h1",
             encrypted: false,
             prod: false,
@@ -580,6 +595,7 @@ mod tests {
             s.release_to(
                 &id,
                 &Destination {
+                    user: None,
                     host: "h1",
                     encrypted: true,
                     prod: false,
@@ -604,6 +620,7 @@ mod tests {
         let domain = add(&["*.lab"]);
         let exact = add(&["db1.lab"]);
         let to = |prod, exact_scope| Destination {
+            user: None,
             host: "db1.lab",
             encrypted: true,
             prod,
@@ -651,6 +668,7 @@ mod tests {
         .0;
         s.mark_rejected(&id);
         let to = Destination {
+            user: None,
             host: "db1",
             encrypted: true,
             prod: false,
@@ -658,7 +676,23 @@ mod tests {
             confirmed: false,
         };
         assert!(matches!(s.release_to(&id, &to), Err(Error::Rejected(_))));
-        let held = HeldUpdate::new(&id, "ops@db1", Secret::from_slice(b"new-pw-7"));
+        // Another user's password is no new password of ops, and a login says first whose it is.
+        let other = HeldUpdate::new(
+            &id,
+            "ops@db1",
+            Some("root"),
+            Secret::from_slice(b"new-pw-7"),
+        );
+        assert!(other.store(&mut s).is_err());
+        let root = Destination {
+            user: Some("root"),
+            ..to
+        };
+        assert!(matches!(
+            s.release_to(&id, &root),
+            Err(Error::OtherUser { of, .. }) if of == "ops"
+        ));
+        let held = HeldUpdate::new(&id, "ops@db1", Some("ops"), Secret::from_slice(b"new-pw-7"));
         assert!(!format!("{held:?}").contains("new-pw"));
         let (same, label) = held.store(&mut s).expect("update");
         assert_eq!((same.as_str(), label.as_str()), (id.as_str(), "ops@db1"));
@@ -685,7 +719,7 @@ mod tests {
         let mut s = CredentialStore::load(&p, MemoryStore::new()).expect("load");
         // Unknown id: nothing is created.
         assert!(matches!(
-            HeldUpdate::new("c-missing", "x", Secret::from_slice(b"pw")).store(&mut s),
+            HeldUpdate::new("c-missing", "x", None, Secret::from_slice(b"pw")).store(&mut s),
             Err(Error::NotFound(_))
         ));
         assert!(s.list().is_empty() && s.secrets().is_empty());

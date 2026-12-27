@@ -5976,6 +5976,22 @@ status = "fixed"
 notes = "Test: myxterm-win-key tests::locking_leaves_no_key_held. To be repeated in the lab with the next Windows build."
 
 [[bug]]
+id = "BUG-229"
+title = "A saved login could be sent to another server than the one it was saved for"
+source = "bolausson, GHSA-46cm-f6wh-mw2h"
+report_date = "2026-12-23"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: a sign-in took the login by the id of the saved session or by host, port and user of a jump host, and never
+# asked again whether that session still led to the same machine by the same way.
+# Fix: apps/desktop/src/place.rs (where a session leads) and myxterm_sshterm::broker::Still, asked right before a login is
+# sent, saved, replaced or marked as refused. The vault compares the user name from the login's own record. Hops count by
+# their place in the chain. Jump hosts' logins need the same route. Key passphrases are never released to a server.
+notes = "Tests: place::tests, a_session_edited_during_its_sign_in_sends_and_saves_nothing, a_login_for_another_user_is_refused_by_its_record, a_second_jump_host_with_the_same_address_gets_no_login_of_the_first, an_old_tab_isnt_taken_for_its_edited_session, one_account_has_several_names_and_another_users_login_isnt_used, a_written_port_stays, other_threads_see_a_change_once_it_is_saved."
+
+[[bug]]
 id = "BUG-230"
 title = "Windows and Linux: Ctrl+Shift+N in the Files panel opened New session, and Ctrl+C there copied nothing"
 source = "Dot, check of the first 0.1.6 build (2026-12-25)"
@@ -6729,7 +6745,8 @@ verification = "confirmed"
 severity = "high"
 status = "fixed"
 # Root cause: the search, a tab change and a pane step gave the keyboard to the tab in front without looking for a sheet, a
-# question or the session editor over it. They do nothing now while one is open (Workspace::asks_in).
+# question or the session editor over it; new tab, split, Alt+number and others did the same (rc.16 on Windows). All commands of
+# the window go through one guard now (Workspace::unasked).
 notes = "Test: what_is_typed_stays_in_the_sheet (apps/desktop/src/kube_view_tests.rs)."
 
 [[bug]]
@@ -6744,6 +6761,56 @@ status = "fixed"
 # Root cause: the pressed button had the keyboard and went away with its row, so no shortcut reached the window. The page takes
 # the keyboard now, also for a login and a one-time code. The list of servers was read only when the page was opened.
 notes = "Test for the keyboard: child of the token test in apps/desktop/src/virt_view_tests.rs. The list itself was not tested by a program."
+
+[[bug]]
+id = "BUG-278"
+title = "After a start the open Snippets panel says 'No snippets yet' although snippets are saved"
+source = "Hand test of 1.0.0-rc.16 on Linux (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the file was read when the panel's button was pressed, and nobody presses it for a panel left open at the last end.
+notes = "Test: a_panel_left_open_shows_its_snippets_after_a_start (apps/desktop/src/sidebar_snippets_tests.rs). Nothing was lost: the file was whole."
+
+[[bug]]
+id = "BUG-279"
+title = "Typing while a pane connects: the first letters were dropped and the rest of the line ran, 'echo x' as 'ho x'"
+source = "Hand test of tmux tabs with 1.0.0-rc.17 on Windows (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: what is typed for a session with a remote command, a PROD session that reconnects or a tmux session that nobody has
+# checked is dropped until the connection is there; the next letter was sent, whatever had come before it.
+notes = "The rest is dropped too until typing pauses for half a second, or a click. Tests: a_reconnecting_prod_pane_keeps_no_keys, the_rest_of_a_line_that_was_dropped_is_dropped_too. Seen by hand in a tmux tab; for the other two found in the code. A pane that gets its keys from another one (multi-input) isn't covered."
+
+[[bug]]
+id = "BUG-282"
+title = "After a click on Run, Start or Stop in the network tools the keyboard is dead, and Esc doesn't stop a ping"
+source = "Hand test on Linux with 1.0.0-rc.17 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the clicked button had the keyboard and was replaced by the other one. A key then goes to the top of the window,
+# above everything that listens. The same family as BUG-277.
+notes = "The window now gives the keyboard to the page when what had it goes away, on every page (network tools, credentials, tunnels, keys, help, run on hosts, workspaces). Terminals are left out on purpose. rc.21 still lost the keyboard when the page itself, not one of its fields, had it before a click quicker than a frame; the page takes it back itself now. Test, with a quick click too: a_button_that_goes_away_leaves_the_keyboard_to_the_page."
+
+[[bug]]
+id = "BUG-283"
+title = "Menu bar: Esc doesn't close a menu that was opened with a click"
+source = "Hand test on Linux with 1.0.0-rc.18 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the menu listens for Esc on its own rows, and after a click none of them has the keyboard.
+notes = "The window takes Esc first while such a menu is open. Test: escape_closes_a_menu_that_was_clicked. The arrow keys still need Tab first."
 
 [[bug]]
 id = "BUG-290"
@@ -6780,7 +6847,7 @@ verification = "confirmed"
 severity = "high"
 status = "fixed"
 # Root cause: another session number counted as somebody else's session, and a terminal without a pane was not drawn.
-notes = "A session with the same name is followed. A terminal that connects or failed keeps its place. Test: a_session_made_anew_with_its_name_is_followed."
+notes = "A session with the same name is followed. A terminal that connects or failed keeps its place. A tmux started anew gives out the same pane numbers: a second terminal for one of them stayed, ended (seen in rc.16); now each pane has one, and the pane where Reconnect was pressed stays in its place. Tests: a_session_made_anew_with_its_name_is_followed, a_new_tmux_that_gives_out_the_same_numbers_gets_one_terminal_a_pane."
 
 [[bug]]
 id = "BUG-293"
@@ -6805,3 +6872,27 @@ severity = "high"
 status = "fixed"
 # Root cause: tabs that are open were looked for by address only.
 notes = "Only tabs of the same saved session are shown again; another one opens its own. Test: reg_281_closing_a_tab_leaves_the_window_running."
+
+[[bug]]
+id = "BUG-284"
+title = "Proxmox: a machine that was just started or stopped stayed in the list with its old state"
+source = "Hand test of 1.0.0-rc.20 on macOS (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: Proxmox collects the states of its cluster list only every few seconds.
+notes = "The machines that were started or stopped here are asked themselves with every refresh. Tests: a_guest_that_was_touched_is_asked_itself, nothing_is_sent_before_the_certificate_is_trusted."
+
+[[bug]]
+id = "BUG-288"
+title = "Windows portable: an update from inside the program installs nothing (LICENSE is missing)"
+source = "Hand test of the released 1.0.0 on Windows 11, update from 0.1.5 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "0.1.0 to 1.0.0"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: boot::prepare and go_back emptied the shared work folder before every file instead of once.
+notes = "Only installs of several files in one folder were affected. Test: an_update_of_many_files_in_one_folder_installs_all_and_can_go_back. Issue #435."

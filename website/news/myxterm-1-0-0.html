@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>MyXterm 1.0, the stable release: what is new · MyXterm news</title>
+  <meta name="description" content="MyXterm 1.0 is the stable release: free, open source, for macOS, Windows and Linux. What is new, how to update, what isn&#x27;t tested, and common questions.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm news" href="/news.xml">
+  <link rel="canonical" href="https://myxterm.org/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/news/myxterm-1-0-0">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/news/myxterm-1-0-0">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:title" content="MyXterm 1.0, the stable release: what is new">
+  <meta property="og:description" content="MyXterm 1.0 is the stable release: free, open source, for macOS, Windows and Linux. What is new, how to update, what isn&#x27;t tested, and common questions.">
+  <meta property="og:url" content="https://myxterm.org/news/myxterm-1-0-0">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
+  <meta property="article:published_time" content="2026-12-27">
+  <meta property="article:author" content="https://github.com/adramelech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MyXterm 1.0, the stable release: what is new">
+  <meta name="twitter:description" content="MyXterm 1.0 is the stable release: free, open source, for macOS, Windows and Linux. What is new, how to update, what isn&#x27;t tested, and common questions.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script src="/assets/lightbox.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "MyXterm 1.0, the stable release: what is new", "description": "MyXterm 1.0 is the stable release: free, open source, for macOS, Windows and Linux. What is new, how to update, what isn't tested, and common questions.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "url": "https://myxterm.org/news/myxterm-1-0-0", "mainEntityOfPage": "https://myxterm.org/news/myxterm-1-0-0", "inLanguage": "en", "image": "https://myxterm.org/assets/og-card-1-0.png", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "News", "item": "https://myxterm.org/news"}, {"@type": "ListItem", "position": 2, "name": "MyXterm 1.0, the stable release: what is new", "item": "https://myxterm.org/news/myxterm-1-0-0"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Is MyXterm 1.0 stable?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is the stable release and complete for daily work. Every change to the program is tested on macOS, Windows and Linux, with about 4,900 automated tests (4,600 on Windows), and the main functions were tried by hand. No outside security audit has been done."}}, {"@type": "Question", "name": "Is MyXterm free for companies?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, on any number of computers. One edition under the Apache-2.0 licence holds every function, with no license key and no account."}}, {"@type": "Question", "name": "Does MyXterm replace MobaXterm on a Mac?", "acceptedAnswer": {"@type": "Answer", "text": "For SSH, SFTP, tunnels, RDP, VNC and serial consoles, yes. It runs on macOS itself and imports your MobaXterm sessions. It has no recorded macros and no plugins. Other programs for a Mac are compared too."}}, {"@type": "Question", "name": "How do I import my sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Press Import sessions on the first page and choose the program you come from. MyXterm reads its export file or its settings and keeps the folders. Passwords stay behind, except those from MobaXterm if you ask for them."}}, {"@type": "Question", "name": "Is MyXterm safe to install?", "acceptedAnswer": {"@type": "Answer", "text": "The macOS files are signed and notarized by Apple. The Windows and Linux files on GitHub are not code-signed yet, so Windows may warn; the Microsoft Store version is signed by Microsoft. Every file has a SHA-256 sum: how to check it."}}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/">MyXterm</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/features">Features</a></li>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/articles/">Articles</a></li>
+          <li><a href="/alternatives">Compare</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/roadmap">Roadmap</a></li>
+          <li><a href="/news" aria-current="page">News</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/ar/news/myxterm-1-0-0" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/news/myxterm-1-0-0" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news/myxterm-1-0-0" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news/myxterm-1-0-0" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/news/myxterm-1-0-0" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/news/myxterm-1-0-0" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/news/myxterm-1-0-0" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/news/myxterm-1-0-0" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/news/myxterm-1-0-0" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/download">Download</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/features">Features</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="/news">News</a> / MyXterm 1.0, the stable release: what is new</p>
+      <article class="doc post">
+<h1>MyXterm 1.0, the stable release: what is new</h1>
+<p class="doc-meta">Published <time datetime="2026-12-27">27 December 2026</time> · <a href="/news.xml">Atom feed</a></p>
+<p>MyXterm 1.0.0 is the stable release of the free, open-source SSH client and connection manager for macOS, Windows and Linux, published on 27 December 2026. It opens SSH, SFTP, FTP, S3, RDP, VNC, Telnet and serial sessions as tabs in one window, costs nothing at home or at work, and imports your sessions from MobaXterm, PuTTY, SecureCRT and nine other programs.</p>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-workstation-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-workstation-dark.webp"><img src="/assets/shots1120/v1-workstation-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="MyXterm: the session tree on the left, an SSH terminal in the middle and the Files panel (SFTP) on the right."></picture></a></figure>
+<h2 id="at-a-glance">At a glance</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Fact</th><th scope="col">MyXterm 1.0.0</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>Stable release, complete for daily work</td></tr>
+<tr><td>Published</td><td>27 December 2026</td></tr>
+<tr><td>Price</td><td>Free, one edition, no license key, no account</td></tr>
+<tr><td>Licence</td><td><a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a></td></tr>
+<tr><td>Systems</td><td>macOS (Apple silicon and Intel), Windows 10 and 11 (x64), Linux (x64 and 64-bit ARM)</td></tr>
+<tr><td>Terminals</td><td>SSH, Telnet, mosh, serial, local shells, WSL</td></tr>
+<tr><td>Files</td><td>SFTP, SCP, FTP, FTPS, S3</td></tr>
+<tr><td>Desktops</td><td>RDP and VNC in a tab</td></tr>
+<tr><td>Imports from</td><td>MobaXterm, PuTTY, SecureCRT, KiTTY, SuperPuTTY, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, Remote Desktop Connection Manager, .rdp files, CSV tables, <code>~/.ssh/config</code></td></tr>
+<tr><td>Download</td><td><a href="/download">All files</a>, <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, Homebrew, Scoop, Chocolatey</td></tr>
+<tr><td>Source code</td><td><a href="https://github.com/adramelech/MyXterm">adramelech/MyXterm on GitHub</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="what-is-new-by-task">What is new, by task</h2>
+<p>This is the most complete MyXterm so far. <a href="/features">The features page</a> describes the whole program, the <a href="/docs/changelog#v1.0.0">release notes</a> list every change.</p>
+<h3 id="reach-windows-desktops">Reach Windows desktops</h3>
+<ul>
+<li><strong>Remote Desktop Gateway</strong>: open a Windows desktop inside a company network, without a VPN (<a href="/articles/rd-gateway-client-mac-windows-linux">how to</a>).</li>
+<li><strong>Several monitors</strong>: one remote desktop on every monitor of your Mac or Windows PC, each with its own scale (<a href="/articles/rdp-multiple-monitors-mac-windows">how to</a>).</li>
+<li>Sound and shared folders, both off until you allow them. The Windows key goes to the remote desktop (<a href="https://github.com/adramelech/MyXterm/issues/462">#462</a>), and accounts without a password work (<a href="https://github.com/adramelech/MyXterm/issues/471">#471</a>).</li>
+</ul>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="One Windows Server 2022 desktop on two monitors: Notepad on the left one, File Explorer on the right one, each under a MyXterm strip that names the gateway and the computer."></picture></a></figure>
+<h3 id="watch-your-servers">Watch your servers</h3>
+<ul>
+<li><strong>Host monitor</strong>: CPU, memory, disk and network of a Linux server at the bottom of the window while you work. A click opens load, every disk and the busiest processes. <a href="/articles/monitor-linux-server-over-ssh">Nothing is installed on the server</a>.</li>
+<li><strong>Containers</strong>: shells and logs of docker and podman containers, each in a tab.</li>
+<li><strong>Network scan</strong>: hosts and open ports in your network, one click from a session (<a href="/articles/find-devices-open-ports-network">how to</a>).</li>
+<li><strong>Kubernetes</strong>: shells and logs of pods through a host over SSH, without kubectl on your computer (<a href="/articles/kubernetes-pod-shell-without-kubectl">how to</a>).</li>
+<li><strong>tmux windows as tabs</strong>: every window of a session in its own tab, panes as a split (<a href="/articles/tmux-windows-as-tabs">how to</a>, <a href="/news/tmux-windows-as-tabs">news post</a>).</li>
+<li><strong>Packet capture</strong> here or on a host over SSH, as a file for Wireshark.</li>
+<li><strong>Proxmox</strong>: virtual machines and containers of a server: start, shut down, open a session (<a href="/articles/proxmox-client-mac-windows-linux">how to</a>).</li>
+<li><strong>Proxmox console</strong>: a machine's screen in a tab.</li>
+</ul>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-monitor-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-monitor-dark.webp"><img src="/assets/shots1120/v1-monitor-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="The monitor of MyXterm beside a terminal: processor, load, memory, network and disks of a Linux host."></picture></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-proxmox-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-proxmox-dark.webp"><img src="/assets/shots1120/v1-proxmox-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Virtual machines and containers of a Proxmox server in MyXterm."></picture></a></figure>
+<h3 id="move-files">Move files</h3>
+<ul>
+<li><strong>FTP, FTPS and S3 storage</strong> in the two-panel Commander (<a href="/articles/ftp-s3-client-with-ssh">how to</a>, <a href="https://github.com/adramelech/MyXterm/issues/474">#474</a>).</li>
+<li>Transfers pause, resume and retry, an interrupted SFTP download goes on, and folders with many small files copy much faster.</li>
+<li>Preview of text and pictures, comparison of two folders, and files as root on an SSH host.</li>
+<li><strong>File server</strong>: firmware for switches and routers, over TFTP or HTTP (<a href="/articles/tftp-server-router-switch-firmware">how to</a>).</li>
+</ul>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-ftp-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-ftp-dark.webp"><img src="/assets/shots1120/v1-ftp-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="An FTPS server in a MyXterm tab: the files of this computer on the left, the server on the right."></picture></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-dark.webp"><img src="/assets/shots1120/v1-file-server-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="The file server of MyXterm with a folder of firmware and the list of transfers."></picture></a></figure>
+<h3 id="sign-in-and-run-commands">Sign in and run commands</h3>
+<ul>
+<li><strong>SSH certificates</strong>, and <strong>one-time codes</strong> that wait in the keychain of your system until you press the button.</li>
+<li><strong>Snippets</strong>: commands you keep, with fields that are asked for each time (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>).</li>
+<li>An <strong>X server for Windows</strong>, experimental and off until you switch it on for a session.</li>
+<li><strong>Administrator shells in the Microsoft Store version</strong>: Command Prompt and PowerShell in their own window.</li>
+</ul>
+<h3 id="bring-your-sessions">Bring your sessions</h3>
+<ul>
+<li><strong>Nine more programs to import from</strong>: Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, KiTTY, SuperPuTTY and Remote Desktop Connection Manager. CSV tables work too. Passwords from MobaXterm come over if you ask for them.</li>
+<li>Backups, recently deleted sessions, and sync through a folder of yours, off by default.</li>
+<li><strong>Tailscale devices</strong> as a list: connect by SSH or save one (<a href="/articles/tailscale-devices-ssh-client">how to</a>).</li>
+<li><strong>Team folders</strong>: share sessions through a common folder, never passwords or keys.</li>
+</ul>
+<h3 id="make-it-yours">Make it yours</h3>
+<ul>
+<li>A background picture for all terminals or for one session, never behind a production host.</li>
+<li>Your own keyboard shortcuts (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>) and your own highlighted words.</li>
+<li>Drag a tab out into its own window (<a href="https://github.com/adramelech/MyXterm/issues/342">#342</a>) or onto a terminal to split the screen (<a href="https://github.com/adramelech/MyXterm/issues/213">#213</a>).</li>
+</ul>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-background-anime-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-background-anime-dark.webp"><img src="/assets/shots1120/v1-background-anime-dark.png" width="1120" height="733" loading="lazy" decoding="async" alt="An SSH terminal with a dim anime drawing behind the text: a system administrator at a night window, a server rack, a sleeping cat."></picture></a></figure>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li>macOS and Linux: closing a tab while its shell was still starting could freeze the whole program.</li>
+<li>Windows portable: the update from inside the program closed it and changed nothing (<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>).</li>
+</ul>
+<h2 id="how-it-compares">How it compares</h2>
+<ul>
+<li>Of the 14 programs we compare, MyXterm is the only one that is free, completely open source, runs on all three systems, and opens SSH, SFTP, FTP, S3 storage, RDP, VNC, Telnet and serial connections without plugins. Read on each program's own pages between 28 November and 26 December 2026: <a href="/alternatives#proof">table and sources</a>.</li>
+<li>Gateway and several monitors: MyXterm is the only free, open-source program we found that does both itself, in its own windows, on macOS and on Windows, beside SSH, SFTP and VNC. Checked on 26 December 2026: <a href="/articles/rd-gateway-client-mac-windows-linux#compare">table and sources</a>.</li>
+</ul>
+<h2 id="how-to-update-from-0-1-x">How to update from 0.1.x</h2>
+<ol>
+<li>Take 1.0.0 from the <a href="/download">download page</a>, or update with Homebrew, Scoop or Chocolatey. The Microsoft Store can take some days longer.</li>
+<li>Portable copy on Windows: the update from inside the program should work now, but no real update was tried. If nothing happens, download 1.0.0 yourself.</li>
+<li>Your sessions and settings stay. After 1.0.0 has saved your sessions, 0.1.5 may not be able to read them.</li>
+</ol>
+<p>We had announced this release as 0.1.6. There is no 0.1.6.</p>
+<h2 id="what-isn-t-tested">What isn't tested</h2>
+<ul>
+<li>The main functions were tried by hand on macOS, Windows 11 and Linux, and most of what is new on Windows 11. On a Mac much of the rest has automated tests only.</li>
+<li>The gateway was tried with a real Windows Server 2022, from a Mac and from Windows 11, and several monitors on Windows 11 with two. On macOS several monitors have automated tests only; on Linux they don't work.</li>
+<li>Sound and shared folders were tried with one computer, the X server with small programs only.</li>
+<li>Sync was not tried with real cloud programs, nor between two real computers. Serial ports were not tried with a real adapter.</li>
+</ul>
+<p>The <a href="/docs/changelog#v1.0.0-limitations">known limitations</a> have the rest.</p>
+<h2 id="questions">Questions</h2>
+<h3 id="is-myxterm-1-0-stable">Is MyXterm 1.0 stable?</h3>
+<p>Yes. It is the stable release and complete for daily work. Every change to the program is tested on macOS, Windows and Linux, with about 4,900 automated tests (4,600 on Windows), and the main functions were tried by hand. No outside security audit has been done.</p>
+<h3 id="is-myxterm-free-for-companies">Is MyXterm free for companies?</h3>
+<p>Yes, on any number of computers. One edition under the Apache-2.0 licence holds every function, with no license key and no account.</p>
+<h3 id="does-myxterm-replace-mobaxterm-on-a-mac">Does MyXterm replace MobaXterm on a Mac?</h3>
+<p>For SSH, SFTP, tunnels, RDP, VNC and serial consoles, yes. It runs on macOS itself and imports your MobaXterm sessions. It has no recorded macros and no plugins. <a href="/articles/mobaxterm-for-mac">Other programs for a Mac</a> are compared too.</p>
+<h3 id="how-do-i-import-my-sessions">How do I import my sessions?</h3>
+<p>Press <strong>Import sessions</strong> on the first page and choose the program you come from. MyXterm reads its export file or its settings and keeps the folders. Passwords stay behind, except those from MobaXterm if you ask for them.</p>
+<h3 id="is-myxterm-safe-to-install">Is MyXterm safe to install?</h3>
+<p>The macOS files are signed and notarized by Apple. The Windows and Linux files on GitHub are not code-signed yet, so Windows may warn; the Microsoft Store version is signed by Microsoft. Every file has a SHA-256 sum: <a href="/articles/is-myxterm-safe-to-install">how to check it</a>.</p>
+<p>Something wrong or missing? Write in <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> or <a href="https://github.com/adramelech/MyXterm/issues">open an issue</a>. We usually fix in hours to days.</p>
+<nav class="post-nav" aria-label="More news"><a href="/news/tmux-windows-as-tabs" rel="prev">Older: tmux windows as tabs in MyXterm 1.0</a> <a href="/news">All news</a></nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Free and open source forever. No accounts. No telemetry.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/download">Download</a></li>
+            <li><a href="/features">Features</a></li>
+            <li><a href="/docs/">Docs</a></li>
+            <li><a href="/alternatives">Compare</a></li>
+            <li><a href="/free">Free forever</a></li>
+            <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/articles/mobaxterm-for-mac">MobaXterm for Mac: alternatives compared</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
+            <li><a href="/roadmap">Roadmap</a></li>
+            <li><a href="/docs/security">Security</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repository</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Security policy</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Language">
+          <h2 class="footer-h">Language</h2>
+          <ul><li><a href="/news/myxterm-1-0-0" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/ar/news/myxterm-1-0-0" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/news/myxterm-1-0-0" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/news/myxterm-1-0-0" hreflang="es" lang="es">Español</a></li><li><a href="/fr/news/myxterm-1-0-0" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/news/myxterm-1-0-0" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/news/myxterm-1-0-0" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/news/myxterm-1-0-0" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/news/myxterm-1-0-0" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/news/myxterm-1-0-0" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
+      <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-27">2026-12-27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

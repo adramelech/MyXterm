@@ -2401,6 +2401,11 @@ src = "Move to…"
 tgt = "移动到…"
 draft = "machine"
 
+[msg.1485ca12bfa0dcf1]
+src = "This session names the passphrase of a key, which is not a login. Pick another or use keys."
+tgt = "此会话指定的是密钥的密码短语，它不是登录凭据。请另选一个或使用密钥。"
+draft = "machine"
+
 [msg.148d346cccfeefcf]
 src = "That folder name can't be passed to a shell."
 tgt = "此文件夹名称无法传给 Shell。"
@@ -4125,11 +4130,6 @@ src = "Any table saved as CSV, one session a line. The first line names the colu
 tgt = "任何另存为 CSV 的表格，每行一个会话。第一行是列名；只有 host 是必需的。"
 draft = "machine"
 
-[msg.21f4f512521f8994]
-src = "The saved session now points to another host, so its saved sign-in isn't used for this tab."
-tgt = "已保存的会话现在指向另一台主机，因此此标签页不使用其已保存的登录信息。"
-draft = "machine"
-
 [msg.220d6aabcf268c7e]
 src = "PROD tabs don't paste with a right click. ⌘ with a right click still opens the menu. Settings > Terminal changes this at any time."
 tgt = "PROD 标签页不会通过右键粘贴。按住 ⌘ 再右键单击仍会打开菜单。可随时在“设置 > 终端”中更改。"
@@ -5277,6 +5277,11 @@ src = "Show in the status bar"
 tgt = "在状态栏中显示"
 draft = "machine"
 
+[msg.2b32e9a3aa94c11e]
+src = "What you typed while tmux was connecting was not sent. Stop for a moment, then type it again."
+tgt = "tmux 连接期间输入的内容没有发送。请稍等片刻，然后重新输入。"
+draft = "machine"
+
 [msg.2b36498da341a17a]
 ctx = "key size"
 src_one = "{n} bit"
@@ -6376,6 +6381,11 @@ draft = "machine"
 [msg.34aa8c31353a30d7]
 src = "Close the session editor first."
 tgt = "请先关闭会话编辑器。"
+draft = "machine"
+
+[msg.34b0162f55935308]
+src = "This session was changed after this tab was opened: it now connects somewhere else, or another way. So its saved sign-in and port forwards aren't used in this tab. Open it from Hosts to use them."
+tgt = "此标签页打开后，该会话已被更改：它现在连接到别处，或经由另一条路径连接。因此，此标签页不使用其已保存的登录信息和端口转发。要使用它们，请从“主机”中打开该会话。"
 draft = "machine"
 
 [msg.34c19b4255b3a58b]
@@ -8070,6 +8080,11 @@ draft = "machine"
 [msg.422842ef27924bdb]
 src = "Duplicate selected session"
 tgt = "复制所选会话"
+draft = "machine"
+
+[msg.4232976fcda460c1]
+src = "The password was saved as “{label}”, but not set for the session: the session was changed meanwhile and now connects somewhere else, or another way. If the password belongs there too, pick it in the session editor."
+tgt = "密码已保存为“{label}”，但未设置到会话：该会话在此期间已更改，现在连接到别处，或经由另一条路径连接。如果该密码在那里也适用，请在会话编辑器中选择它。"
 draft = "machine"
 
 [msg.4239ddbc2a5c8065]
@@ -11840,11 +11855,6 @@ src = "needed an answer from you ({step})"
 tgt = "需要您的回答（{step}）"
 draft = "machine"
 
-[msg.60ade7985baf1048]
-src = "A password that may go to any host is taken off the session when you take this. Pick it again in the session editor."
-tgt = "如果采用此更改，可发送到任意主机的密码会从该会话中移除。请在会话编辑器中重新选择。"
-draft = "machine"
-
 [msg.60bf30674ea1ed40]
 ctx = "environment tint"
 src = "All environments"
@@ -12213,6 +12223,11 @@ draft = "machine"
 [msg.638d88faf8eeff94]
 src = "paused: a saved secret appeared in a command or its output"
 tgt = "已暂停：命令或其输出中出现了已保存的机密"
+draft = "machine"
+
+[msg.6397f4b3d87aeb66]
+src = "the session changed meanwhile"
+tgt = "会话在此期间已更改"
 draft = "machine"
 
 [msg.639d023c7712a8de]
@@ -12896,6 +12911,11 @@ src = "Production-like"
 tgt = "类生产环境"
 draft = "machine"
 
+[msg.697b3eb4b640d49b]
+src = "Not sent: the session changed meanwhile"
+tgt = "未发送：会话在此期间已更改"
+draft = "machine"
+
 [msg.697d5a857a41d51b]
 src = "All monitors"
 tgt = "所有显示器"
@@ -13329,6 +13349,11 @@ draft = "machine"
 [msg.6d8c350ff7213e95]
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
 tgt = "{name} 中的某些首选项无法读取，此处使用其默认值：{list}。文件仍会保留它们。会话日志设置也在其中：请检查“设置 → 日志”。"
+draft = "machine"
+
+[msg.6d8d0d1b53ac1c7c]
+src = "The saved password is taken off the session when you take this: it was saved for the other place. Pick it again in the session editor."
+tgt = "如果采用此更改，已保存的密码会从该会话中移除，因为它是为另一个目标保存的。请在会话编辑器中重新选择。"
 draft = "machine"
 
 [msg.6d942720b6811dd7]
@@ -15662,6 +15687,11 @@ src_other = "{n} skipped ({kinds}): these session types aren't imported yet."
 tgt_other = "已跳过 {n} 个（{kinds}）：暂不导入这些会话类型。"
 draft = "machine"
 
+[msg.7ff2b0c6709fa2fc]
+src = "it connects through a proxy, which a run can't use yet"
+tgt = "它通过代理连接，而批量运行尚不支持代理"
+draft = "machine"
+
 [msg.7ff621db765eebc2]
 ctx = "setting search words"
 src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
@@ -16468,6 +16498,11 @@ src = "tmux has gone over to another session. Choose one again in “tmux sessio
 tgt = "tmux 已转到另一个会话。请在“此主机的 tmux 会话”中重新选择一个。"
 draft = "machine"
 
+[msg.87178bd03cff6a70]
+src = "Save the session first: its address or route was changed here, and the password is saved at once."
+tgt = "请先保存会话：此处更改了它的地址或路由，而密码会立即保存。"
+draft = "machine"
+
 [msg.872366c98dfdcbf8]
 src = "Not used: {why}. Still using {saved}."
 tgt = "未使用：{why}。仍在使用 {saved}。"
@@ -17101,6 +17136,11 @@ draft = "machine"
 [msg.8d0de7e3a009e5d4]
 src = "{n}. {title} — {what}{env}"
 tgt = "{n}. {title} — {what}{env}"
+draft = "machine"
+
+[msg.8d1279d0d64f170e]
+src = "The machine doesn't run, so it has no screen."
+tgt = "该机器未运行，因此没有屏幕。"
 draft = "machine"
 
 [msg.8d1b5b4fe79c240f]
@@ -19268,6 +19308,11 @@ src_other = "{n} tabs"
 tgt_other = "{n} 个标签页"
 draft = "machine"
 
+[msg.9f4ef99a25118253]
+src = "it is for user {user}"
+tgt = "它属于用户 {user}"
+draft = "machine"
+
 [msg.9f4f7e38e71cd390]
 ctx = "agents grant"
 src = "target"
@@ -20171,6 +20216,12 @@ draft = "machine"
 [msg.a63a588283066e0e]
 src = "Connecting to {who}…"
 tgt = "正在连接 {who}…"
+draft = "machine"
+
+[msg.a648d95c076da726]
+ctx = "security plate"
+src = "TLS to {server}"
+tgt = "TLS 至 {server}"
 draft = "machine"
 
 [msg.a64ad6ef15d02489]
@@ -21489,6 +21540,11 @@ src = " · imported, not confirmed by a server"
 tgt = " · 已导入，未经服务器确认"
 draft = "machine"
 
+[msg.b0af985dc0faeb30]
+src = "The saved credential “{label}” is for user {of}, so it isn't used or replaced for {user}. Type the password."
+tgt = "已保存的凭据“{label}”属于用户 {of}，因此不会用于 {user}，也不会被替换。请输入密码。"
+draft = "machine"
+
 [msg.b0b4b54651f0e4f9]
 ctx = "state of a step"
 src = "running"
@@ -21628,6 +21684,11 @@ src = "When Settings → Terminal tints backgrounds by environment, this session
 tgt = "当“设置 → 终端”按环境为背景着色时，此会话的背景跟随其环境的颜色。选“无”则保持原样。环境标牌和色条始终保留。"
 draft = "machine"
 
+[msg.b18d2ae6b0c6c3ae]
+src = "Asking {server} for the console…"
+tgt = "正在向 {server} 请求控制台…"
+draft = "machine"
+
 [msg.b1910e693386f018]
 src = "Reset"
 tgt = "重置"
@@ -21692,11 +21753,6 @@ draft = "machine"
 [msg.b26790b599627c4b]
 src = "known_hosts line {line} pins this host but can't be read ({reason}), so the presented key can't be compared with it. Verify with the host owner."
 tgt = "known_hosts 第 {line} 行固定了此主机，但无法读取（{reason}），因此无法将出示的密钥与之比对。请与主机所有者核实。"
-draft = "machine"
-
-[msg.b26d3a1538b55865]
-src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop."
-tgt = "在 Proxmox 中：数据中心 > 权限 > API 令牌。保持 Privilege Separation 开启，不要使用 root@pam，只授予令牌在此处所需的权限：PVEAuditor 角色用于查看，另建一个含 VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt 的角色用于启动和停止。"
 draft = "machine"
 
 [msg.b2864a047d3a0484]
@@ -24381,6 +24437,11 @@ src = "Vietnamese"
 tgt = "越南文"
 draft = "machine"
 
+[msg.c7c4cec61c9c7608]
+src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop, and + VM.Console for the screens."
+tgt = "在 Proxmox 中：数据中心 > 权限 > API 令牌。保持 Privilege Separation 开启，不要使用 root@pam，只授予令牌在此处所需的权限：PVEAuditor 角色用于查看，另建一个含 VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt 的角色用于启动和停止。查看屏幕还需要 VM.Console。"
+draft = "machine"
+
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "通过 SSH 使用终端和文件。"
@@ -24431,6 +24492,11 @@ draft = "machine"
 [msg.c807d2ba3ebf0b0e]
 src = "This user name can't be used."
 tgt = "无法使用此用户名。"
+draft = "machine"
+
+[msg.c8139c11250b71c6]
+src = "The console asks for another sign-in than the server announced."
+tgt = "控制台要求的登录方式与服务器所声明的不同。"
 draft = "machine"
 
 [msg.c825b2703c35be36]
@@ -24932,6 +24998,11 @@ draft = "machine"
 [msg.cbdfeb8682e1c5c0]
 src = "open it again from the list of pods"
 tgt = "请从 Pod 列表中重新打开"
+draft = "machine"
+
+[msg.cbf90d6037be7d50]
+src = "The saved sign-in of “{name}” isn't used for the jump host {host}: that session reaches this address another way, so it may be another machine."
+tgt = "“{name}”的已保存登录信息未用于跳板机 {host}：该会话经由另一条路径到达此地址，因此可能是另一台机器。"
 draft = "machine"
 
 [msg.cbfb49a82c216753]
@@ -25528,6 +25599,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Central European"
 tgt = "中欧"
+draft = "machine"
+
+[msg.d0bab0616b1fcb94]
+src = "The proxy names the passphrase of a key, which is not a login. Pick another."
+tgt = "代理指定的是密钥的密码短语，它不是登录凭据。请另选一个。"
 draft = "machine"
 
 [msg.d0c547f909ac4e9c]
@@ -26204,11 +26280,6 @@ draft = "machine"
 src_one = "{n} local shell or serial session stays on this computer only."
 src_other = "{n} local shells and serial sessions stay on this computer only."
 tgt_other = "{n} 个本地 Shell 或串口会话仅保留在此计算机上。"
-draft = "machine"
-
-[msg.d56d6135dc6429ba]
-src = "the session goes through another gateway now"
-tgt = "会话现在通过另一个网关"
 draft = "machine"
 
 [msg.d570c94929e82bee]
@@ -27975,6 +28046,11 @@ draft = "machine"
 [msg.e4210e91282d61a4]
 src = "the default RDP app"
 tgt = "默认的 RDP 应用"
+draft = "machine"
+
+[msg.e431f657e3e8807e]
+src = "The machine's screen said nothing. Try Reconnect; if it stays so, look at its console in Proxmox itself."
+tgt = "该虚拟机的屏幕没有任何响应。请尝试重新连接；如果仍然如此，请在 Proxmox 中查看其控制台。"
 draft = "machine"
 
 [msg.e4453171288995b0]
@@ -30389,6 +30465,12 @@ draft = "machine"
 [msg.f641eeb0182e26d8]
 src = "the proxy signs in with a stored password"
 tgt = "代理使用已保存的密码登录"
+draft = "machine"
+
+[msg.f6626d11918e9d27]
+ctx = "a virtual machine"
+src = "Console"
+tgt = "控制台"
 draft = "machine"
 
 [msg.f66b56e5d407a0be]

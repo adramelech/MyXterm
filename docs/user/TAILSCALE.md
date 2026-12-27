@@ -17,5 +17,5 @@ owner.
 MyXterm runs `tailscale status --json` when you open the list or press Refresh. It talks to no Tailscale service itself, needs
 no key and changes nothing in your network. Tailscale must be installed, on and signed in.
 
-The host key is checked as for every other SSH session. The list was read on macOS;
-the page itself has automated tests. Not verified on Windows and Linux.
+The host key is checked as for every other SSH session. The page was tried by hand on Linux with
+the saved answer of a Mac's Tailscale. Not yet tried by hand on macOS and Windows, nor connecting by a `.ts.net` name.

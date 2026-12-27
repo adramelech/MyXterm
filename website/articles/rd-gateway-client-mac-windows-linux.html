@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>RD Gateway on Mac, Windows and Linux: a free RDP client</title>
+  <meta name="description" content="How to connect through a Remote Desktop Gateway from a Mac, Windows or Linux with a free client: what to ask for, the steps, .rdp import and common errors.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:title" content="RD Gateway on Mac, Windows and Linux: a free RDP client">
+  <meta property="og:description" content="How to connect through a Remote Desktop Gateway from a Mac, Windows or Linux with a free client: what to ask for, the steps, .rdp import and common errors.">
+  <meta property="og:url" content="https://myxterm.org/articles/rd-gateway-client-mac-windows-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RD Gateway on Mac, Windows and Linux: a free RDP client">
+  <meta name="twitter:description" content="How to connect through a Remote Desktop Gateway from a Mac, Windows or Linux with a free client: what to ask for, the steps, .rdp import and common errors.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm articles" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "Remote Desktop Gateway", "item": "https://myxterm.org/articles/rd-gateway-client-mac-windows-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Connect through a Remote Desktop Gateway from a Mac, Windows or Linux with a free client", "description": "How to connect through a Remote Desktop Gateway from a Mac, Windows or Linux with a free client: what to ask for, the steps, .rdp import and common errors.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/rd-gateway-client-mac-windows-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is there a free RDP client with RD Gateway for Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Microsoft's Windows App is free and connects through a gateway. MyXterm is free and open source, does it in a tab beside your SSH sessions, and works with gateways that take a user name and a password."}}, {"@type": "Question", "name": "Do I need a VPN with a Remote Desktop Gateway?", "acceptedAnswer": {"@type": "Answer", "text": "No. That is what the gateway is for: it passes your encrypted connection on to one computer inside the network. Some companies use both all the same."}}, {"@type": "Question", "name": "Which port does an RD Gateway use?", "acceptedAnswer": {"@type": "Answer", "text": "TCP 443, the same as websites with HTTPS, unless the administrator chose another one. The gateway can also use UDP 3391. MyXterm uses the TCP port only."}}, {"@type": "Question", "name": "Can I use one password for the gateway and the computer?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. “Sign in to the gateway as the same user as on the computer” sends one login to both, each after its certificate was checked. Switch it off if the gateway has its own login."}}, {"@type": "Question", "name": "Does MyXterm work with MFA or Microsoft Entra ID at the gateway?", "acceptedAnswer": {"@type": "Answer", "text": "No. It signs in with a user name and a password (NTLM). Use Microsoft's app for a gateway that wants a code, a web page, a smart card or Kerberos."}}, {"@type": "Question", "name": "What is the difference between an RD Gateway and an SSH jump host?", "acceptedAnswer": {"@type": "Answer", "text": "Both let you reach a computer inside a network through one server. A gateway is a Windows server that passes on Remote Desktop only. A jump host is any SSH server. In MyXterm a session uses one or the other."}}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/">MyXterm</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/features">Features</a></li>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/alternatives">Compare</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/roadmap">Roadmap</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/download">Download</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/features">Features</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / Remote Desktop Gateway</p>
+      <article class="doc guide">
+      <h1>Connect through a Remote Desktop Gateway from a Mac, Windows or Linux with a free client</h1>
+      <p class="guide-meta">By Pavel Stegnii · Published <time datetime="2026-12-27">2026-12-27</time> · <a href="/articles/">All articles</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Short answer.</strong> A Remote Desktop Gateway lets you reach a Windows computer inside a company network over port 443, without a VPN. MyXterm connects through one in a tab, on macOS, Windows and Linux, and it is free and open source: edit the RDP session, tick <strong>Through a Remote Desktop Gateway</strong>, type the gateway's address and sign in. An <code>.rdp</code> file from your administrator fills this in for you. It works with a user name and a password. If your gateway asks for Microsoft Entra ID, a second factor or a smart card, use Microsoft's own app.</p>
+      </div>
+
+      <p data-i18n="fact">This page is for people who were told to “connect through the gateway” and for those who run one. What it says about other programs comes from their own pages, listed under Sources and read on 26 December 2026. Windows and Windows Server are trademarks of Microsoft Corporation. MyXterm is an independent project, not affiliated with Microsoft or with any other product named here.</p>
+
+      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#what">What it is</a></li><li><a href="#ask">What to ask for</a></li><li><a href="#setup">Step by step</a></li><li><a href="#import">Import an .rdp file</a></li><li><a href="#errors">Common errors</a></li><li><a href="#passwords">Where your password goes</a></li><li><a href="#limits">Limits</a></li><li><a href="#compare">Who has it</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="what">What a Remote Desktop Gateway is</h2>
+      <p data-i18n="fact">It is a role of Windows Server, called RD Gateway for short. The gateway stands at the edge of the network, takes encrypted connections from outside and passes them on to computers inside, so that nobody needs a VPN for a remote desktop <a class="src" href="#s-msrole">[1]</a>. It listens on TCP port 443, the port of every HTTPS website <a class="src" href="#s-msroles">[2]</a>. That is why it often works from hotels and guest networks where port 3389, the port of Remote Desktop itself, is closed.</p>
+      <p>Two computers are involved, and it helps to keep them apart:</p>
+      <ul>
+        <li><strong>The gateway</strong> has a public name, such as <code>gateway.example.com</code>. Your computer connects to this one only.</li>
+        <li><strong>The computer</strong> you want to work on has a name inside the company network, such as <code>pc-0231</code>. The gateway looks it up; your own computer can't, and doesn't have to.</li>
+      </ul>
+      <p>Each of them has its own certificate, and each checks who you are. Often both take the same user name and password, but not always.</p>
+
+      <h2 id="ask">What to ask your administrator for</h2>
+      <p>Five short questions save most of the trouble. An <code>.rdp</code> file answers the first three.</p>
+      <ol>
+        <li><strong>The address of the gateway,</strong> and its port if it isn't 443.</li>
+        <li><strong>The name of your computer,</strong> exactly as the gateway knows it.</li>
+        <li><strong>Your user name, written in full:</strong> <code>COMPANY\anna</code> or <code>anna@company.example</code>. Ask too whether the gateway wants another one than the computer.</li>
+        <li><strong>How the gateway signs people in.</strong> With a user name and a password, MyXterm works. If it needs Microsoft Entra ID, a code from your phone, a smart card or Kerberos, it doesn't.</li>
+        <li><strong>Whether the gateway's certificate is a public one.</strong> Microsoft recommends that <a class="src" href="#s-msrole">[1]</a>. If it is the company's own, ask for its fingerprint, so that you can compare it.</li>
+      </ol>
+      <p>Your account also has to be allowed twice: to use the gateway at all, and to reach that one computer through it. If you are new, ask for both.</p>
+
+      <h2 id="setup">Connect step by step with MyXterm</h2>
+      <p>The steps are the same on a Mac, on Windows and on Linux.</p>
+      <ol data-i18n="fact">
+        <li>Install MyXterm from the <a href="/download">download page</a>. There is no account and no paid edition.</li>
+        <li>Make a session of the type RDP. As the host, enter <strong>the computer behind the gateway</strong>, not the gateway. If you have the session already, right-click it and choose <strong>Edit session</strong>.</li>
+        <li>Tick <strong>Through a Remote Desktop Gateway</strong> and type the address of the gateway. The port is 443 unless you change it.</li>
+        <li>Leave <strong>Sign in to the gateway as the same user as on the computer</strong> on if one login is good for both. Switch it off if the gateway has its own; you can enter that user name right there.</li>
+        <li>Save and open the session. The tab shows the certificate of the gateway if your computer doesn't know it. Compare the fingerprint before you trust it.</li>
+        <li>Type the password in the tab. If there are two logins, the gateway's comes first.</li>
+        <li>Some gateways show a message of the company. Read it and press <strong>Accept and continue</strong>.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot shot-small"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-fields-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-fields-1-0.webp"><img src="/assets/remote/rdp-gateway-fields-1-0.png" width="681" height="684" loading="lazy" decoding="async" alt="The session editor of MyXterm: “Through a Remote Desktop Gateway” is ticked, the gateway gateway.example.net on port 443 and a user name of its own are filled in."></picture></a><figcaption>The gateway in the RDP session, here with a login of its own. <span class="view-hint">View full window</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-two-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-two-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-two-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="The sign-in card in a MyXterm tab: user name and password for the gateway first, then those for the computer."></picture></a><figcaption>Two logins: the gateway asks first, the computer second. <span class="view-hint">View full window</span></figcaption></figure>
+      <p data-i18n="fact">The desktop then opens in a tab beside your SSH sessions. The strip above it always names the way: gateway › computer. A session goes either through a gateway or through an SSH tunnel, not both. If you have several monitors, the desktop <a href="/articles/rdp-multiple-monitors-mac-windows">can fill them</a>.</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-strip-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-strip-1-0.webp"><img src="/assets/remote/rdp-gateway-strip-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="A Windows Server 2022 desktop in a MyXterm tab; the strip above it reads gateway.example.net › anna@app-01.example.net and has the button Use monitors."></picture></a><figcaption>The desktop in its tab on Windows 11: the strip names gateway › computer and has the button Use monitors. <span class="view-hint">View full window</span></figcaption></figure>
+      <h2 id="import">Import an .rdp file, or sessions from another program</h2>
+      <p data-i18n="fact">Choose <strong>Hosts</strong>, <strong>Import</strong>, <strong>Other programs…</strong> and pick the file or a folder of <code>.rdp</code> files. MyXterm takes the name, the computer, the port, the user and the gateway, and shows you a summary before it saves anything. The same menu reads the gateways of Remote Desktop Connection Manager (<code>.rdg</code>), mRemoteNG and Remmina. Passwords in these files are never taken over. More in <a href="/articles/move-mremoteng-rdcman-remmina-sessions">moving sessions from mRemoteNG, RDCMan and Remmina</a>.</p>
+
+      <h2 id="errors">Common errors and what they mean</h2>
+      <p data-i18n="fact">When the way through the gateway fails, MyXterm names the gateway and not the computer, and gives the reason under <strong>Details</strong>. The codes are the gateway's own.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Errors of a Remote Desktop Gateway" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">What you see</th><th scope="col">What it means</th><th scope="col">What to do</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">The gateway refused the user name or password</th><td data-label="What it means">The gateway says no; the computer has not been asked yet. A disabled account gets the same answer</td><td data-label="What to do">Check the way the user name is written. An account of the gateway server itself is <code>GATEWAY\user</code> or just <code>user</code>; <code>user@GATEWAY</code> doesn't work for it</td></tr>
+            <tr><th scope="row">Connection policy, <code>0x800759DB</code></th><td data-label="What it means">The password was right, but this user may not use the gateway</td><td data-label="What to do">Ask to be added to the group that may</td></tr>
+            <tr><th scope="row">Resource policy, <code>0x800759DA</code></th><td data-label="What it means">You may use the gateway, but not for this computer or port</td><td data-label="What to do">Check the computer's name, then ask for access to it</td></tr>
+            <tr><th scope="row">The gateway couldn't reach the computer, <code>0x800759DD</code></th><td data-label="What it means">It is off, or the gateway doesn't know the name. This answer took about 20 seconds in our test</td><td data-label="What to do">Try the full name; ask somebody to switch the computer on</td></tr>
+            <tr><th scope="row">NTLM is probably switched off there</th><td data-label="What it means">The gateway wants Kerberos, which MyXterm doesn't have</td><td data-label="What to do">Open the session in the app of your system</td></tr>
+            <tr><th scope="row">The gateway answers without WebSocket</th><td data-label="What it means">Only the older ways to connect are open there; MyXterm speaks WebSocket only</td><td data-label="What to do">The same, or ask the administrator about WebSocket</td></tr>
+            <tr><th scope="row">The gateway closed the connection on the sign-in</th><td data-label="What it means">Often a proxy in front of the gateway that opens the encryption. The sign-in is tied to the gateway's certificate, so it notices</td><td data-label="What to do">Something for the administrator: the check is called <code>EnforceChannelBinding</code></td></tr>
+            <tr><th scope="row">The certificate has changed</th><td data-label="What it means">MyXterm stops before it sends anything. It may be a new certificate, or somebody between you and the gateway</td><td data-label="What to do">Ask the administrator for the new fingerprint before you go on</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">A gateway may also forbid the clipboard or shared folders, end a session after some minutes without input, or limit its length. MyXterm says so in the strip above the desktop, so you don't have to look for a fault on your side. After a time limit, <strong>Reconnect</strong> signs in again; your programs are usually still open.</p>
+
+      <h2 id="passwords">Where your password goes</h2>
+      <ul data-i18n="fact">
+        <li>Each password is sent only after the certificate of the place it is for was checked: first the gateway, then the computer.</li>
+        <li>If one login serves both, the sign-in card names both places before you type.</li>
+        <li>A saved password is used for a gateway only if it was saved for that gateway. If you change the session to another one, MyXterm asks again.</li>
+        <li>The gateway gets an answer computed from the password (NTLM), not the password. Somebody who runs a false gateway could still try to guess the password from that answer. So compare unknown fingerprints, and use a long password.</li>
+      </ul>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-sign-in-one-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-sign-in-one-1-0.webp"><img src="/assets/remote/rdp-gateway-sign-in-one-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="The sign-in card in a MyXterm tab for one login; its first lines say that the user name and password go to the gateway and then to the computer."></picture></a><figcaption>One login for both: the card says where the password goes. <span class="view-hint">View full window</span></figcaption></figure>
+      <h2 id="limits">What doesn't work, and what we tried</h2>
+      <p data-i18n="fact">MyXterm can't use a gateway that needs Kerberos only, a smart card or a client certificate, Microsoft Entra ID, a second factor or a web page to sign in, or a connection without WebSocket. It also can't go through a proxy on the way to the gateway. Such sessions can open in the system's own app on a Mac or on Windows, and MyXterm passes the gateway on to it. Remmina and FreeRDP don't get it from MyXterm.</p>
+      <p data-i18n="fact">We tried it from a Mac with one real gateway, Windows Server 2022 with its default settings and accounts of its own, which was also the computer behind it: sign-in, a session of ten minutes, reconnecting, a wrong password, a changed certificate and what the policies refuse or limit. From Windows 11 we opened a Windows Server 2022 desktop through a real gateway, in a tab and on two monitors. Accounts of a domain, other Windows versions, a group of gateways and one behind a proxy are not tested, nor is the way from Linux. If yours doesn't work, <a href="https://github.com/adramelech/MyXterm/issues">open an issue</a> with the text under Details, without names and addresses.</p>
+
+      <h2 id="compare">Which programs have a gateway and several monitors</h2>
+      <p data-i18n="fact">We looked for both functions in one program. MyXterm is the only free, open-source program we found that does both itself, in its own windows, on macOS and on Windows, beside SSH, SFTP and VNC. “Not found” means that we found nothing about it on the program's own pages or in its public source code on 26 December 2026. We have not tested the other programs.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Programs with Remote Desktop Gateway and several monitors" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Program</th><th scope="col">Remote Desktop Gateway</th><th scope="col">Several monitors</th><th scope="col">Runs on</th><th scope="col">Price and licence</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MyXterm <a class="src" href="#s-mx">[3]</a></th><td data-label="Remote Desktop Gateway">Yes</td><td data-label="Several monitors">Yes, on macOS and Windows</td><td data-label="Runs on">macOS, Windows, Linux</td><td data-label="Price and licence">Free, open source (Apache-2.0)</td></tr>
+            <tr><th scope="row">MobaXterm <a class="src" href="#s-moba">[4]</a></th><td data-label="Remote Desktop Gateway">Yes</td><td data-label="Several monitors">Yes</td><td data-label="Runs on">Windows</td><td data-label="Price and licence">Free Home edition with limits, paid Professional; closed source</td></tr>
+            <tr><th scope="row">Royal TS, Royal TSX <a class="src" href="#s-royalwin">[5]</a> <a class="src" href="#s-royalmac">[6]</a></th><td data-label="Remote Desktop Gateway">Yes</td><td data-label="Several monitors">Yes</td><td data-label="Runs on">Windows (TS), macOS (TSX)</td><td data-label="Price and licence">Free edition with limits, paid licence; closed source</td></tr>
+            <tr><th scope="row">Remote Desktop Manager <a class="src" href="#s-rdm">[7]</a> <a class="src" href="#s-rdmmon">[8]</a></th><td data-label="Remote Desktop Gateway">Yes</td><td data-label="Several monitors">Yes</td><td data-label="Runs on">Windows, macOS, Linux</td><td data-label="Price and licence">Free edition for one person, paid Team edition; closed source</td></tr>
+            <tr><th scope="row">Windows App on a Mac <a class="src" href="#s-winapp">[9]</a> <a class="src" href="#s-winappcmp">[10]</a></th><td data-label="Remote Desktop Gateway">Yes</td><td data-label="Several monitors">Yes, all of them; not a choice of them</td><td data-label="Runs on">macOS</td><td data-label="Price and licence">Free, closed source; remote desktops only</td></tr>
+            <tr><th scope="row">Remote Desktop Connection, mstsc <a class="src" href="#s-mstsc">[11]</a> <a class="src" href="#s-rdpprop">[12]</a></th><td data-label="Remote Desktop Gateway">Yes</td><td data-label="Several monitors">Yes</td><td data-label="Runs on">Windows</td><td data-label="Price and licence">Part of Windows; remote desktops only</td></tr>
+            <tr><th scope="row">Remmina <a class="src" href="#s-remmina">[13]</a></th><td data-label="Remote Desktop Gateway">Yes</td><td data-label="Several monitors">Yes</td><td data-label="Runs on">Linux</td><td data-label="Price and licence">Free, open source (GPL); also SSH, SFTP and VNC</td></tr>
+            <tr><th scope="row">FreeRDP <a class="src" href="#s-freerdp">[14]</a></th><td data-label="Remote Desktop Gateway">Yes, an option</td><td data-label="Several monitors">Yes, an option</td><td data-label="Runs on">macOS, Windows, Linux</td><td data-label="Price and licence">Free, open source (Apache-2.0); command line, RDP only</td></tr>
+            <tr><th scope="row">Jump Desktop <a class="src" href="#s-jump">[15]</a></th><td data-label="Remote Desktop Gateway">Yes</td><td data-label="Several monitors">Yes</td><td data-label="Runs on">macOS, Windows, iOS</td><td data-label="Price and licence">Paid, closed source</td></tr>
+            <tr><th scope="row">1Remote <a class="src" href="#s-oneremote">[16]</a></th><td data-label="Remote Desktop Gateway">Yes</td><td data-label="Several monitors">Yes</td><td data-label="Runs on">Windows</td><td data-label="Price and licence">Free, open source (GPL-3.0); also SSH, SFTP and VNC</td></tr>
+            <tr><th scope="row">Submarine <a class="src" href="#s-submarine">[17]</a></th><td data-label="Remote Desktop Gateway">Yes</td><td data-label="Several monitors">In the RDP program of your system</td><td data-label="Runs on">Windows, macOS, Linux</td><td data-label="Price and licence">Free, open source (MIT); also SSH, SFTP and VNC</td></tr>
+            <tr><th scope="row">XAXA Terminal <a class="src" href="#s-xaxa">[18]</a></th><td data-label="Remote Desktop Gateway">On Linux; on Windows through a separate FreeRDP; not in the Mac download</td><td data-label="Several monitors">Yes</td><td data-label="Runs on">Windows, macOS, Linux</td><td data-label="Price and licence">Free, open source (MIT); also SSH, SFTP and VNC</td></tr>
+            <tr><th scope="row">mRemoteNG <a class="src" href="#s-mremoteng">[19]</a></th><td data-label="Remote Desktop Gateway">Yes</td><td data-label="Several monitors">Not found</td><td data-label="Runs on">Windows</td><td data-label="Price and licence">Free, open source (GPL-2.0); also SSH and VNC</td></tr>
+            <tr><th scope="row">electerm, NyaTerm <a class="src" href="#s-electerm">[20]</a> <a class="src" href="#s-nyaterm">[21]</a></th><td data-label="Remote Desktop Gateway">Not found</td><td data-label="Several monitors">Not found</td><td data-label="Runs on">macOS, Windows, Linux</td><td data-label="Price and licence">Free, open source; also SSH, SFTP and VNC</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="One Windows Server 2022 desktop on two monitors: Notepad on the left one, File Explorer on the right one, each under a MyXterm strip that names the gateway and the computer."></picture></a><figcaption>Windows Server 2022 through a gateway, on two monitors of a Windows 11 PC. <span class="view-hint">View full window</span></figcaption></figure>
+      <p data-i18n="fact">If you only need a remote desktop and nothing else, the program of your system does the job: Windows App on a Mac, Remote Desktop Connection on Windows, Remmina on Linux. MyXterm is for people who want the Windows desktops in the same window and the same list as their SSH sessions and files. Termius, Tabby and WindTerm are missing here because we found no RDP on their pages. For SecureCRT and Xshell we found RDP on Windows, but neither a gateway nor several monitors.</p>
+      <p class="actions"><a class="btn btn-primary" href="/download">Download MyXterm for free</a> <a class="btn" href="/features#desktop">Remote desktops in MyXterm</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-1">
+        <h3 id="faq-1">Is there a free RDP client with RD Gateway for Mac?</h3>
+        <p>Yes. Microsoft's Windows App is free and connects through a gateway. MyXterm is free and open source, does it in a tab beside your SSH sessions, and works with gateways that take a user name and a password.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-2">
+        <h3 id="faq-2">Do I need a VPN with a Remote Desktop Gateway?</h3>
+        <p>No. That is what the gateway is for: it passes your encrypted connection on to one computer inside the network. Some companies use both all the same.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-3">
+        <h3 id="faq-3">Which port does an RD Gateway use?</h3>
+        <p>TCP 443, the same as websites with HTTPS, unless the administrator chose another one. The gateway can also use UDP 3391. MyXterm uses the TCP port only.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-4">
+        <h3 id="faq-4">Can I use one password for the gateway and the computer?</h3>
+        <p>Yes. “Sign in to the gateway as the same user as on the computer” sends one login to both, each after its certificate was checked. Switch it off if the gateway has its own login.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-5">
+        <h3 id="faq-5">Does MyXterm work with MFA or Microsoft Entra ID at the gateway?</h3>
+        <p>No. It signs in with a user name and a password (NTLM). Use Microsoft's app for a gateway that wants a code, a web page, a smart card or Kerberos.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-6">
+        <h3 id="faq-6">What is the difference between an RD Gateway and an SSH jump host?</h3>
+        <p>Both let you reach a computer inside a network through one server. A gateway is a Windows server that passes on Remote Desktop only. A jump host is any SSH server. In MyXterm a session uses one or the other.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">All read on 26 December 2026. Vendors change their pages and prices; the pages linked here are what counts. If a program is described wrongly or is missing, <a href="https://github.com/adramelech/MyXterm/issues">tell us</a> and we correct it. MyXterm's side describes version 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-msrole">Microsoft Learn, "Deploy the Remote Desktop Gateway role": <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-gateway-role</a></li>
+        <li id="s-msroles">Microsoft Learn, "Remote Desktop Services roles" (ports): <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-roles</a></li>
+        <li id="s-mx">MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_GATEWAY.md">docs/user/RDP_GATEWAY.md</a>, <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_MONITORS.md">docs/user/RDP_MONITORS.md</a></li>
+        <li id="s-moba">MobaXterm, changelog, versions 7.2 and 24.2: <a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a></li>
+        <li id="s-royalwin">Royal TS for Windows, all features: <a href="https://www.royalapps.com/ts/win/features-all">royalapps.com/ts/win/features-all</a></li>
+        <li id="s-royalmac">Royal TSX for macOS, all features: <a href="https://www.royalapps.com/ts/mac/features-all">royalapps.com/ts/mac/features-all</a></li>
+        <li id="s-rdm">Devolutions, RDP entry settings: <a href="https://docs.devolutions.net/rdm/knowledge-base/knowledge-base-articles/entry-settings/rdp-microsoft-remote-desktop">docs.devolutions.net</a></li>
+        <li id="s-rdmmon">Devolutions, RDP on several monitors: <a href="https://docs.devolutions.net/rdm/knowledge-base/how-to-articles/display-rdp-on-multiple-monitors">docs.devolutions.net</a>; on macOS: <a href="https://devolutions.net/remote-desktop-manager/release-notes/mac/">release notes</a></li>
+        <li id="s-winapp">Windows App on the Mac App Store: <a href="https://apps.apple.com/us/app/windows-app/id1295203466">apps.apple.com/us/app/windows-app/id1295203466</a></li>
+        <li id="s-winappcmp">Microsoft Learn, Windows App features by platform: <a href="https://learn.microsoft.com/en-us/windows-app/compare-platforms-features">learn.microsoft.com/en-us/windows-app/compare-platforms-features</a></li>
+        <li id="s-mstsc">Microsoft Learn, mstsc: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc">learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc</a></li>
+        <li id="s-rdpprop">Microsoft Learn, RDP properties: <a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties">learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties</a></li>
+        <li id="s-remmina">Remmina, changelog: <a href="https://gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md">gitlab.com/Remmina/Remmina/-/blob/master/CHANGELOG.md</a></li>
+        <li id="s-freerdp">FreeRDP: <a href="https://github.com/FreeRDP/FreeRDP">github.com/FreeRDP/FreeRDP</a></li>
+        <li id="s-jump">Jump Desktop on the Mac App Store: <a href="https://apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863">apps.apple.com/us/app/jump-desktop-rdp-vnc-fluid/id524141863</a></li>
+        <li id="s-oneremote">1Remote: <a href="https://github.com/1Remote/1Remote">github.com/1Remote/1Remote</a></li>
+        <li id="s-submarine">Submarine: <a href="https://github.com/SinaXhpm/Submarine">github.com/SinaXhpm/Submarine</a></li>
+        <li id="s-xaxa">XAXA Terminal, README and changelog: <a href="https://github.com/kilicberkay/XAXA-Terminal">github.com/kilicberkay/XAXA-Terminal</a></li>
+        <li id="s-mremoteng">mRemoteNG documentation, RDP: <a href="https://github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst">github.com/mRemoteNG/mRemoteNG/blob/develop/mRemoteNGDocumentation/protocols/rdp.rst</a></li>
+        <li id="s-electerm">electerm: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
+        <li id="s-nyaterm">NyaTerm: <a href="https://github.com/nyakang/nyaterm">github.com/nyakang/nyaterm</a></li>
+      </ol>
+      <p class="updated">Last updated <time datetime="2026-12-27">2026-12-27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Free and open source forever. No accounts. No telemetry.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/download">Download</a></li>
+            <li><a href="/features">Features</a></li>
+            <li><a href="/docs/">Docs</a></li>
+            <li><a href="/alternatives">Compare</a></li>
+            <li><a href="/free">Free forever</a></li>
+            <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/articles/mobaxterm-for-mac">MobaXterm for Mac: alternatives compared</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/articles/">Articles</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
+            <li><a href="/roadmap">Roadmap</a></li>
+            <li><a href="/docs/security">Security</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repository</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Security policy</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Language">
+          <h2 class="footer-h">Language</h2>
+          <ul><li><a href="/articles/rd-gateway-client-mac-windows-linux" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/ar/articles/rd-gateway-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/rd-gateway-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/rd-gateway-client-mac-windows-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/rd-gateway-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/rd-gateway-client-mac-windows-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/rd-gateway-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/rd-gateway-client-mac-windows-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/rd-gateway-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/rd-gateway-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden and KeePassXC are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
+      <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-27">2026-12-27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -3,7 +3,7 @@ title: קונסולות טוריות ו־Telnet לציוד רשת
 slug: serial-and-telnet
 publish: 2027-02-08
 summary: sessions טוריים עם גילוי פורטים, פריסטים של יצרנים ו־Send BREAK, ולקוח Telnet שפס הזהות שלו תמיד אומר שהחיבור אינו מוצפן.
-source: b771d9d57693
+source: 1bc9142df50c
 ---
 
 לא הכול מדבר SSH. קונסולות out-of-band, סוויצ'ים שהרגע הוצאו מהקופסה וציוד מעבדה עדיין צריכים כבל טורי או Telnet. שני סוגי ה־session נכנסו ל־MyXterm ב־27 בנובמבר 2026 ([0f97796](https://github.com/adramelech/MyXterm/commit/0f97796)).
@@ -32,4 +32,4 @@ sessions של Telnet מקבלים host ופורט (‏23 כברירת מחדל) 
 
 הקוד הטורי נבדק על זוג pseudo-terminal: קלט ופלט, סגירה, ניתוק ו־BREAK. הוא **לא** אומת עדיין על חומרת USB אמיתית, וגם לא קריאה חוזרת של הגדרות הקו, קבלת BREAK או הרצה ב־Windows וב־Linux. ב־Windows הקורא גם מתעורר כל 500 ms במקום להמתין בלי טיימר.
 
-לקוח ה־Telnet נבדק מול שישה שירותי Telnet ציבוריים ב־28 בנובמבר, ונמצא ותוקן באג אחד במשא ומתן. זה מקבל פוסט משלו בהמשך. נכון ל־28 בנובמבר 2026 הוא לא נוסה מול התקני Cisco או Juniper אמיתיים או מול console servers. סטטוס: SER-001 ו־PROTO-001 ב־[features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml).
+לקוח ה־Telnet נבדק מול שישה שירותי Telnet ציבוריים ב־28 בנובמבר, ונמצא ותוקן באג אחד במשא ומתן. זה מקבל פוסט משלו בהמשך. כל זה הוא המצב ב־28 בנובמבר 2026, לפני כל ניסיון עם התקני Cisco או Juniper אמיתיים או עם console servers; המצב הנוכחי נמצא ב[דף היכולות](/features). סטטוס: SER-001 ו־PROTO-001 ב־[features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml).

@@ -6,6 +6,8 @@ kind: announcement
 summary: The plan for MyXterm 0.1.6: MobaXterm import with passwords, a server monitor, one-time codes, a transfer queue, file preview and more. All of it is planned.
 ---
 
+*This release was published on 27 December 2026 as [MyXterm 1.0.0](/docs/changelog#v1.0.0). The plan below is kept as it was written.*
+
 This is the plan for MyXterm 0.1.6, the release after 0.1.5. **Everything below is planned, not done.** The order may change, and smaller items may slip to 0.1.7.
 
 ## Already merged for 0.1.6

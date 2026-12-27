@@ -599,6 +599,7 @@ fn an_automatic_attempt_never_releases_a_presence_gated_credential() {
     let vault = Arc::new(Never(AtomicUsize::new(0)));
     let plan = SignIn {
         target: Some(CredentialPlan {
+            still: Default::default(),
             id: "c-1".into(),
             label: "lab".into(),
             username: Some("alice".into()),

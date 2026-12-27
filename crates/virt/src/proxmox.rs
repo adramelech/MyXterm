@@ -19,6 +19,8 @@ const ADDRESSES: Duration = Duration::from_secs(20);
 const ONE_ADDRESS: Duration = Duration::from_secs(5);
 /// Connections that ask for addresses.
 const ASKERS: usize = 4;
+/// How long one guest may take to say how it does.
+const ONE_STATE: Duration = Duration::from_secs(5);
 const MAX_ADDRESSES: usize = 8;
 /// How long an act is followed.
 const FOLLOW: Duration = Duration::from_secs(20);
@@ -53,7 +55,7 @@ fn is_node(n: &str) -> bool {
 }
 
 impl GuestId {
-    fn path(&self) -> String {
+    pub(crate) fn path(&self) -> String {
         let form = match self.form {
             Form::Machine => "qemu",
             Form::Container => "lxc",
@@ -83,7 +85,7 @@ fn words(a: &Answer) -> String {
     }
 }
 
-fn data<T: DeserializeOwned>(a: &Answer) -> Result<Option<T>, Trouble> {
+pub(crate) fn data<T: DeserializeOwned>(a: &Answer) -> Result<Option<T>, Trouble> {
     match a.status {
         StatusCode::OK => serde_json::from_slice::<Data<T>>(&a.body)
             .map(|d| d.data)
@@ -124,7 +126,7 @@ struct Resource {
 }
 
 /// A number that some versions write as text.
-fn whole(v: &serde_json::Value) -> Option<u64> {
+pub(crate) fn whole(v: &serde_json::Value) -> Option<u64> {
     let digits = |s: &&str| s.bytes().all(|b| b.is_ascii_digit());
     (v.as_u64()).or_else(|| v.as_str().filter(digits)?.parse().ok())
 }
@@ -146,11 +148,30 @@ fn state(word: &str) -> State {
     }
 }
 
-pub(crate) fn inventory(at: &At, token: &Token) -> Result<Inventory, Trouble> {
+pub(crate) fn inventory(
+    at: &At,
+    token: &Token,
+    touched: &[(GuestId, String)],
+) -> Result<Inventory, Trouble> {
     block(async {
-        let a = (Link::new(at, token).get(LIST)).await?;
+        let mut link = Link::new(at, token);
+        let a = link.get(LIST).await?;
         let list: Vec<serde_json::Value> = data(&a)?.ok_or(Trouble::NotUnderstood)?;
-        Ok(read(list))
+        let mut all = read(list);
+        for (id, name) in touched {
+            let Some(g) = all.guests.iter_mut().find(|g| g.id == *id) else {
+                continue;
+            };
+            let now = tokio::time::timeout(ONE_STATE, same(&mut link, id, name)).await;
+            match now {
+                Ok(Ok(state)) if state != State::Unknown => g.state = state,
+                // The list's own word stays.
+                Ok(_) => {}
+                // The connection is in the middle of an answer.
+                Err(_) => break,
+            }
+        }
+        Ok(all)
     })
 }
 
@@ -334,6 +355,27 @@ async fn one_address(link: &mut Link<'_>, g: &GuestId) -> Result<Vec<Address>, T
     }))
 }
 
+/// How the guest does now, if its number still belongs to the one named `name`.
+pub(crate) async fn same(link: &mut Link<'_>, g: &GuestId, name: &str) -> Result<State, Trouble> {
+    #[derive(Deserialize)]
+    struct Now {
+        #[serde(default)]
+        name: Option<String>,
+        #[serde(default)]
+        vmid: serde_json::Value,
+        #[serde(default)]
+        status: Option<String>,
+    }
+    let now = link.get(&format!("{}/status/current", g.path())).await?;
+    // Gone, on another node, or its node is silent: refused in the server's own words, and nothing was done.
+    let now: Now = data(&now)?.ok_or(Trouble::NotUnderstood)?;
+    let other = whole(&now.vmid).is_some_and(|n| n != u64::from(g.number));
+    if other || shown(now.name.as_deref().unwrap_or_default(), 100) != name {
+        return Err(Trouble::NotTheSame);
+    }
+    Ok(state(now.status.as_deref().unwrap_or_default()))
+}
+
 pub(crate) fn act(
     at: &At,
     token: &Token,
@@ -342,13 +384,6 @@ pub(crate) fn act(
     act: Act,
 ) -> Result<Done, Trouble> {
     #[derive(Deserialize)]
-    struct Now {
-        #[serde(default)]
-        name: Option<String>,
-        #[serde(default)]
-        vmid: serde_json::Value,
-    }
-    #[derive(Deserialize)]
     struct Task {
         status: String,
         #[serde(default)]
@@ -356,13 +391,7 @@ pub(crate) fn act(
     }
     block(async {
         let mut link = Link::new(at, token);
-        let now = link.get(&format!("{}/status/current", g.path())).await?;
-        // Gone, on another node, or its node is silent: refused in the server's own words, and nothing was done.
-        let now: Now = data(&now)?.ok_or(Trouble::NotUnderstood)?;
-        let other = whole(&now.vmid).is_some_and(|n| n != u64::from(g.number));
-        if other || shown(now.name.as_deref().unwrap_or_default(), 100) != name {
-            return Err(Trouble::NotTheSame);
-        }
+        same(&mut link, g, name).await?;
         let word = match act {
             Act::Start => "start",
             Act::Shutdown => "shutdown",

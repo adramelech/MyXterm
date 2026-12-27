@@ -1,6 +1,6 @@
 # Connection details
 
-When an SSH connection fails, the tab says at which host and step: *Jump host 2 of 3, edge.example: sign-in refused*. The
+When an SSH connection fails, the tab says at which host and step: **Jump host 2 of 3, edge.example: sign-in refused**. The
 **Details** button beside it shows every host on the way and every step with its time.
 
 For a tab that is connected, open the command palette and choose **Connection details**.

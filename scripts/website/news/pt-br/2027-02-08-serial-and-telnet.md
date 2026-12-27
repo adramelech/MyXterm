@@ -3,7 +3,7 @@ title: Consoles seriais e Telnet para equipamentos de rede
 slug: serial-and-telnet
 publish: 2027-02-08
 summary: Sessões seriais com descoberta de portas, predefinições por fabricante e Send BREAK, e um cliente Telnet cuja faixa sempre diz que não há criptografia.
-source: b771d9d57693
+source: 1bc9142df50c
 ---
 
 Nem tudo fala SSH. Consoles fora de banda, switches recém-tirados da caixa e equipamentos de laboratório ainda precisam de cabo serial ou Telnet. Os dois tipos de sessão chegaram ao MyXterm em 27 de novembro de 2026 ([0f97796](https://github.com/adramelech/MyXterm/commit/0f97796)).
@@ -32,4 +32,4 @@ Os dois tipos rodam no mesmo motor de terminal que todo o resto ([Session::spawn
 
 O código serial foi testado em um par de pseudoterminais: entrada e saída, fechamento, desconexão e BREAK. Ele **não** foi verificado em hardware USB real ainda, assim como a releitura das configurações da linha, o recebimento de BREAK e a execução no Windows e no Linux. O Windows também acorda o leitor a cada 500 ms em vez de esperar sem timer.
 
-O cliente Telnet foi testado contra seis serviços Telnet públicos em 28 de novembro, e um bug de negociação foi encontrado e corrigido. Isso ganha uma publicação própria em seguida. Em 28 de novembro de 2026, ele ainda não tinha sido testado em dispositivos Cisco ou Juniper reais nem em servidores de console. Status: SER-001 e PROTO-001 no [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml).
+O cliente Telnet foi testado contra seis serviços Telnet públicos em 28 de novembro, e um bug de negociação foi encontrado e corrigido. Isso ganha uma publicação própria em seguida. Tudo isso é o estado em 28 de novembro de 2026, antes de qualquer teste com dispositivos Cisco ou Juniper reais ou com servidores de console; a [página de recursos](/features) mostra o estado atual. Status: SER-001 e PROTO-001 no [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml).

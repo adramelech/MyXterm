@@ -89,16 +89,29 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Result<Entity<CommanderView>, &'static str> {
         let target = Target::of(entry).map_err(problem_text)?;
+        let place = |t: &Target| (t.place.clone(), t.user.clone());
         let env = entry.environment.clone();
         let fc = cx.new(|cx| FileConn::new_own(target, env, cx));
-        let sub = self.hub_subscribe(&fc, cx, |ws, _, ev: &ConnEvent, _, cx| {
+        let sub = self.hub_subscribe(&fc, cx, move |ws, fc, ev: &ConnEvent, _, cx| {
             if let ConnEvent::AssignCredential {
                 session,
                 credential,
                 label,
             } = ev
             {
-                ws.assign_remembered(session, credential, label, cx);
+                // Another window may have saved the session meanwhile, and this tab hasn't followed yet.
+                let made_for = ws.entry_by_id(session).filter(|e| {
+                    let was = fc.read(cx).login().map(|l| place(l.target()));
+                    Target::of(e).is_ok_and(|t| Some(place(&t)) == was)
+                });
+                let made_for = made_for.map(crate::place::of).unwrap_or_default();
+                ws.assign_remembered(session, &made_for, credential, label, cx);
+                // It wasn't written (a read-only file, a session edited meanwhile): the tab follows what is saved, or
+                // it would refuse its own login from now on.
+                let real = ws.entry_by_id(session).and_then(|e| e.credential.clone());
+                if real.as_ref() != Some(credential) {
+                    fc.update(cx, |fc, _| fc.login_not_assigned(credential, real));
+                }
             }
         });
         self._subs.push(sub);

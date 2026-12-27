@@ -27,7 +27,7 @@ sessions: an agent can't be granted a PROD session at all, and a session without
   of these changes, the grant is suspended until you review it. Replacing a changed host key doesn't update the
   grant, and after you review it no saved password goes to that host for an agent until you have answered a sign-in
   question of the host yourself: see [HOST_KEYS.md](HOST_KEYS.md).
-- **Every command needs your approval** in MyXterm. For LAB and STG sessions you can allow the *exact same* command
+- **Every command needs your approval** in MyXterm. For LAB and STG sessions you can allow the **exact same** command
   to repeat for a few minutes; any different byte needs a new approval. Every run signs in to the host again.
 - **When the command runs a script on the host**, such as `cd /srv/app && ./deploy.sh`, the card names the file and has
   **Check the file**: see below.

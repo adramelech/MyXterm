@@ -5,9 +5,196 @@
   <id>tag:myxterm.org,2026:news-zh-CN</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/zh-cn/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/zh-cn/news"/>
-  <updated>2026-12-22T00:00:00Z</updated>
+  <updated>2026-12-27T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0 稳定版：新内容</title>
+    <id>tag:myxterm.org,2026-12-27:zh-cn/news/myxterm-1-0-0</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/zh-cn/news/myxterm-1-0-0"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0 是稳定版：免费开源，适用于 macOS、Windows 和 Linux。介绍新内容、更新方法、未测试的部分和常见问题。</summary>
+    <content type="html">&lt;p&gt;MyXterm 1.0.0 是面向 macOS、Windows 和 Linux 的免费开源 SSH 客户端和连接管理器的稳定版，于 2026 年 12 月 27 日发布。它把 SSH、SFTP、FTP、S3、RDP、VNC、Telnet 和串口会话以标签页形式打开在同一个窗口中，无论在家还是在工作中使用都不收费，并可从 MobaXterm、PuTTY、SecureCRT 以及另外九款程序导入你的会话。&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm：左侧是会话树，中间是 SSH 终端，右侧是文件面板（SFTP）。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;概览&quot;&gt;概览&lt;/h2&gt;
+&lt;div class=&quot;table-wrap&quot;&gt;&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;项目&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;MyXterm 1.0.0&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;状态&lt;/td&gt;&lt;td&gt;稳定版，可完成日常工作&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;发布日期&lt;/td&gt;&lt;td&gt;2026 年 12 月 27 日&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;价格&lt;/td&gt;&lt;td&gt;免费，只有一个版本，无需许可证密钥，无需账户&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;许可证&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/LICENSE&quot;&gt;Apache-2.0&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;系统&lt;/td&gt;&lt;td&gt;macOS（Apple 芯片和 Intel）、Windows 10 和 11（x64）、Linux（x64 和 64 位 ARM）&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;终端&lt;/td&gt;&lt;td&gt;SSH、Telnet、mosh、串口、本地 Shell、WSL&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;文件&lt;/td&gt;&lt;td&gt;SFTP、SCP、FTP、FTPS、S3&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;桌面&lt;/td&gt;&lt;td&gt;标签页中的 RDP 和 VNC&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;可导入来源&lt;/td&gt;&lt;td&gt;MobaXterm、PuTTY、SecureCRT、KiTTY、SuperPuTTY、Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm、Remote Desktop Connection Manager、.rdp 文件、CSV 表格、&lt;code&gt;~/.ssh/config&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;下载&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://myxterm.org/zh-cn/download&quot;&gt;全部文件&lt;/a&gt;、&lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;Microsoft Store&lt;/a&gt;、Homebrew、Scoop、Chocolatey&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;源代码&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm&quot;&gt;GitHub 上的 adramelech/MyXterm&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;&lt;/div&gt;
+&lt;h2 id=&quot;按任务看新内容&quot;&gt;按任务看新内容&lt;/h2&gt;
+&lt;p&gt;这是迄今功能最完整的 MyXterm。下面是要点；&lt;a href=&quot;https://myxterm.org/zh-cn/features&quot;&gt;功能页面&lt;/a&gt;介绍整个程序，&lt;a href=&quot;https://myxterm.org/zh-cn/docs/changelog#v1.0.0&quot;&gt;发行说明&lt;/a&gt;列出每一项改动。&lt;/p&gt;
+&lt;h3 id=&quot;访问-windows-桌面&quot;&gt;访问 Windows 桌面&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;远程桌面网关&lt;/strong&gt;：打开公司网络内部的 Windows 桌面，无需 VPN（&lt;a href=&quot;https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux&quot;&gt;操作方法&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;多显示器&lt;/strong&gt;：一个远程桌面铺在 Mac 或 Windows 电脑的每台显示器上，每台有自己的缩放比例（&lt;a href=&quot;https://myxterm.org/zh-cn/articles/rdp-multiple-monitors-mac-windows&quot;&gt;操作方法&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;声音和共享文件夹，两者在你允许之前都是关闭的。Windows 键发给远程桌面（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/462&quot;&gt;#462&lt;/a&gt;），无密码账户可以使用（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/471&quot;&gt;#471&lt;/a&gt;）。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot; width=&quot;2560&quot; height=&quot;800&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;两台显示器上的同一个 Windows Server 2022 桌面：左边是记事本，右边是文件资源管理器，每台顶部都有 MyXterm 身份栏标明网关和计算机。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;监视你的服务器&quot;&gt;监视你的服务器&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;主机监视器&lt;/strong&gt;：当你在终端中操作时，窗口底部显示 Linux 服务器的 CPU、内存、磁盘和网络。点击即可打开面板，查看负载、所有磁盘和占用最高的进程。&lt;a href=&quot;https://myxterm.org/zh-cn/articles/monitor-linux-server-over-ssh&quot;&gt;服务器上无需安装任何东西&lt;/a&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;容器&lt;/strong&gt;：docker 和 podman 容器的 Shell 与日志，各自在标签页中打开。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;网络扫描&lt;/strong&gt;：查看你自己的网络中哪些主机和端口有响应。点击端口即可打开会话（&lt;a href=&quot;https://myxterm.org/zh-cn/articles/find-devices-open-ports-network&quot;&gt;操作方法&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Kubernetes&lt;/strong&gt;：经由主机通过 SSH 打开 Pod 的 Shell 和日志，你的电脑上无需 kubectl（&lt;a href=&quot;https://myxterm.org/zh-cn/articles/kubernetes-pod-shell-without-kubectl&quot;&gt;操作方法&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;tmux 窗口变成标签页&lt;/strong&gt;：会话的每个窗口各占一个标签页，其中的窗格以分屏显示（&lt;a href=&quot;https://myxterm.org/zh-cn/articles/tmux-windows-as-tabs&quot;&gt;操作方法&lt;/a&gt;、&lt;a href=&quot;https://myxterm.org/zh-cn/news/tmux-windows-as-tabs&quot;&gt;新闻&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;抓包&lt;/strong&gt;：在这台计算机上，或通过 SSH 在主机上抓包，并保存为 Wireshark 可用的文件。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Proxmox&lt;/strong&gt;：服务器上的虚拟机和容器。可以启动、关机，或打开到它的会话（&lt;a href=&quot;https://myxterm.org/zh-cn/articles/proxmox-client-mac-windows-linux&quot;&gt;操作方法&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Proxmox 控制台&lt;/strong&gt;：在标签页里显示虚拟机的屏幕，没有网络也可以。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-monitor-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-monitor-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-monitor-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;终端旁的 MyXterm 监视器：一台 Linux 主机的处理器、负载、内存、网络和磁盘。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-proxmox-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-proxmox-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-proxmox-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm 中的 Proxmox：虚拟机和容器及其状态、节点和地址，以及打开、启动和停止它们的按钮。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;传输文件&quot;&gt;传输文件&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;在双面板 Commander 中使用 &lt;strong&gt;FTP、FTPS 和 S3 存储&lt;/strong&gt;（&lt;a href=&quot;https://myxterm.org/zh-cn/articles/ftp-s3-client-with-ssh&quot;&gt;操作方法&lt;/a&gt;，&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/474&quot;&gt;#474&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;传输可暂停、继续和重试。中断的 SFTP 下载会从中断处继续，包含大量小文件的文件夹复制速度大幅提升。&lt;/li&gt;
+&lt;li&gt;文本和图片预览、两个文件夹的比较，以及在 SSH 主机上以 root 身份操作文件。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;文件服务器&lt;/strong&gt;：通过 TFTP 或 HTTP，从你的文件夹向交换机和路由器提供固件（&lt;a href=&quot;https://myxterm.org/zh-cn/articles/tftp-server-router-switch-firmware&quot;&gt;操作方法&lt;/a&gt;）。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-ftp-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-ftp-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-ftp-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm 标签页中的 FTPS 服务器：左侧是本机文件，右侧是服务器。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-file-server-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-file-server-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-file-server-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm 的文件服务器：通过 TFTP 和 HTTP 提供一个固件文件夹，并列出各次传输。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;登录和运行命令&quot;&gt;登录和运行命令&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SSH 证书&lt;/strong&gt;，以及保存在系统钥匙串中、等你按下按钮才发送的&lt;strong&gt;一次性验证码&lt;/strong&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;命令片段&lt;/strong&gt;：保存常用命令，字段每次使用时询问（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/202&quot;&gt;#202&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows 版 X 服务器&lt;/strong&gt;，实验性功能，在你为某个会话开启之前处于关闭状态。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Microsoft Store 版也能打开管理员 Shell&lt;/strong&gt;：命令提示符和 PowerShell 会在 Windows 询问之后在单独的窗口中打开。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;带上你的会话&quot;&gt;带上你的会话&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;新增九款可导入的程序&lt;/strong&gt;：Xshell、WindTerm、mRemoteNG、Remmina、Tabby、electerm、KiTTY、SuperPuTTY 和 Remote Desktop Connection Manager。CSV 表格也可以。如果你要求导入，MobaXterm 中的密码也会一并导入。&lt;/li&gt;
+&lt;li&gt;备份、最近删除的会话，以及通过你自己的文件夹同步（默认关闭）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Tailscale 设备&lt;/strong&gt;列表：通过 SSH 连接，或把设备保存为会话（&lt;a href=&quot;https://myxterm.org/zh-cn/articles/tailscale-devices-ssh-client&quot;&gt;操作方法&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;团队文件夹&lt;/strong&gt;：通过团队已有的文件夹共享会话。密码和密钥绝不共享。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;按你的习惯设置&quot;&gt;按你的习惯设置&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;为所有终端或单个会话设置背景图片，绝不会出现在生产主机后面。&lt;/li&gt;
+&lt;li&gt;自定义键盘快捷键（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;）和自定义高亮词。&lt;/li&gt;
+&lt;li&gt;把标签页拖出为独立窗口（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;），或拖到终端上拆分屏幕（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/213&quot;&gt;#213&lt;/a&gt;）。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;一个 SSH 终端，文字后面是淡淡的动漫风格插画：系统管理员站在夜晚的窗边，旁边有服务器机柜和一只睡着的猫。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;修复&quot;&gt;修复&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;macOS 和 Linux：在 Shell 仍在启动时关闭标签页，可能导致整个程序卡死。&lt;/li&gt;
+&lt;li&gt;Windows 便携版：程序内的更新会关闭程序，却什么都没有改变（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;）。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;与其他程序对比&quot;&gt;与其他程序对比&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;在我们对比的 14 款程序中，MyXterm 是唯一一款免费、完全开源、可在三大系统上运行，并且无需插件即可打开 SSH、SFTP、FTP、S3 存储、RDP、VNC、Telnet 和串口连接的程序。依据 2026 年 11 月 28 日至 12 月 26 日间查阅的各程序自己的页面：&lt;a href=&quot;https://myxterm.org/zh-cn/alternatives#proof&quot;&gt;对照表和来源&lt;/a&gt;。&lt;/li&gt;
+&lt;li&gt;网关和多显示器：MyXterm 是我们找到的唯一一个免费开源、在 macOS 和 Windows 上都能在自己的窗口中自行实现这两项功能，并同时支持 SSH、SFTP 和 VNC 的程序。核对日期为 2026 年 12 月 26 日：&lt;a href=&quot;https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux#compare&quot;&gt;对照表和来源&lt;/a&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;如何从-0-1-x-更新&quot;&gt;如何从 0.1.x 更新&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;从&lt;a href=&quot;https://myxterm.org/zh-cn/download&quot;&gt;下载页面&lt;/a&gt;获取 1.0.0，或用 Homebrew、Scoop 或 Chocolatey 更新。Microsoft Store 可能要晚几天。&lt;/li&gt;
+&lt;li&gt;Windows 便携版：程序内更新现在应该可以工作，但没有尝试过真实的更新。如果什么都没有发生，请自行下载 1.0.0。&lt;/li&gt;
+&lt;li&gt;你的会话和设置会保留。1.0.0 保存过你的会话之后，0.1.5 可能无法读取它们。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;我们曾预告这个版本为 0.1.6。没有 0.1.6 这个版本。&lt;/p&gt;
+&lt;h2 id=&quot;未测试的内容&quot;&gt;未测试的内容&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;主要功能在 macOS、Windows 11 和 Linux 上手动试过，大部分新功能在 Windows 11 上试过。在 Mac 上，其余很多新功能只有自动化测试。&lt;/li&gt;
+&lt;li&gt;网关用一台真实的 Windows Server 2022 在 Mac 和 Windows 11 上试过，多显示器在 Windows 11 上用两台试过。在 macOS 上，多显示器只有自动化测试；在 Linux 上无法使用。&lt;/li&gt;
+&lt;li&gt;声音和共享文件夹只与一台计算机试过，X 服务器只用小型程序试过。&lt;/li&gt;
+&lt;li&gt;同步功能没有用真实的云盘程序试过，也没有在两台真实的计算机之间试过。串口没有用真实的适配器试过。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;其余内容见&lt;a href=&quot;https://myxterm.org/zh-cn/docs/changelog#v1.0.0-limitations&quot;&gt;已知限制&lt;/a&gt;。&lt;/p&gt;
+&lt;h2 id=&quot;常见问题&quot;&gt;常见问题&lt;/h2&gt;
+&lt;h3 id=&quot;myxterm-1-0-稳定吗&quot;&gt;MyXterm 1.0 稳定吗？&lt;/h3&gt;
+&lt;p&gt;是的。它是稳定版，可完成日常工作。每项改动都会在 macOS、Windows 和 Linux 上测试，约有 4,900 个自动化测试（Windows 上为 4,600 个），主要功能也手动试过。尚未做过外部安全审计。&lt;/p&gt;
+&lt;h3 id=&quot;公司使用-myxterm-免费吗&quot;&gt;公司使用 MyXterm 免费吗？&lt;/h3&gt;
+&lt;p&gt;免费，电脑数量不限。只有一个版本，采用 Apache-2.0 许可证，包含全部功能。无需许可证密钥，无需账户。&lt;/p&gt;
+&lt;h3 id=&quot;在-mac-上-myxterm-能替代-mobaxterm-吗&quot;&gt;在 Mac 上，MyXterm 能替代 MobaXterm 吗？&lt;/h3&gt;
+&lt;p&gt;对 SSH、SFTP、隧道、RDP、VNC 和串口控制台来说，可以。它直接在 macOS 上运行，并可导入你的 MobaXterm 会话。它没有录制宏，也没有插件。&lt;a href=&quot;https://myxterm.org/zh-cn/articles/mobaxterm-for-mac&quot;&gt;适用于 Mac 的其他程序&lt;/a&gt;也有对比。&lt;/p&gt;
+&lt;h3 id=&quot;如何导入我的会话&quot;&gt;如何导入我的会话？&lt;/h3&gt;
+&lt;p&gt;在首页点击&lt;strong&gt;导入会话&lt;/strong&gt;，选择你原来使用的程序。MyXterm 会读取它的导出文件或设置，并保留文件夹。密码不会复制，MobaXterm 的密码除外，且仅在你要求时复制。&lt;/p&gt;
+&lt;h3 id=&quot;myxterm-可以放心安装吗&quot;&gt;MyXterm 可以放心安装吗？&lt;/h3&gt;
+&lt;p&gt;macOS 文件已签名并经 Apple 公证。GitHub 上的 Windows 和 Linux 文件尚未做代码签名，因此 Windows 可能发出警告；Microsoft Store 版本由 Microsoft 签名。每个文件都有 SHA-256 校验值：&lt;a href=&quot;https://myxterm.org/zh-cn/articles/is-myxterm-safe-to-install&quot;&gt;如何校验&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;发现问题或缺少什么功能？欢迎在 &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; 中留言，或&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;提交 issue&lt;/a&gt;。我们通常在几小时到几天内修复。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 1.0：tmux 窗口作为标签页</title>
+    <id>tag:myxterm.org,2026-12-27:zh-cn/news/tmux-windows-as-tabs</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/zh-cn/news/tmux-windows-as-tabs"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0 可以把 tmux 会话的每个窗口打开为单独的标签页，正常滚动，不需要前缀键，适用于 macOS、Windows 和 Linux。</summary>
+    <content type="html">&lt;p&gt;连接断开时，tmux 会让你的程序在服务器上继续运行。在 &lt;a href=&quot;https://myxterm.org/zh-cn/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt; 中，tmux 会话的每个窗口都可以打开为&lt;strong&gt;单独的标签页&lt;/strong&gt;，它的窗格就是该标签页的分屏。滚动、搜索和复制与其他标签页一样，不需要前缀键。它适用于 macOS、Windows 和 Linux，并且和 MyXterm 的所有功能一样免费。&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-tmux-tabs-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-tmux-tabs-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-tmux-tabs-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;一个 tmux 会话的各个窗口显示在 MyXterm 的标签页中，当前窗口的窗格显示为分屏。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;打开会话&quot;&gt;打开会话&lt;/h2&gt;
+&lt;p&gt;当前标签页为 SSH 时，在搜索框中输入“tmux”，选择 &lt;strong&gt;此主机的 tmux 会话…&lt;/strong&gt;。每个会话在列表中出现两次：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;选它的 &lt;strong&gt;名称&lt;/strong&gt;，会在一个标签页中打开你熟悉的 tmux，带有它的状态行和它自己的按键。&lt;/li&gt;
+&lt;li&gt;选 &lt;strong&gt;每个窗口一个标签页&lt;/strong&gt;，会为每个窗口打开一个标签页。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;列表的最后几行可以新建会话。一切都通过你已有的连接进行。&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-tmux-list-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-tmux-list-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-tmux-list-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm 中一台主机的 tmux 会话：每个会话可以在一个标签页中打开，也可以让每个窗口各占一个标签页。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;更改双向同步&quot;&gt;更改双向同步&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;拆分标签页，tmux 就会拆分窗格。复制标签页，tmux 就会打开一个窗口。重命名标签页，窗口也会改用新名称。&lt;/li&gt;
+&lt;li&gt;拖动两个窗格之间的分隔线，或双击它让大小相同。 &lt;strong&gt;更改拆分布局&lt;/strong&gt; 和缩放同样可用。&lt;/li&gt;
+&lt;li&gt;同事或程序打开的窗口会成为其他标签页后面的一个标签页，绝不会抢走你的键盘焦点。&lt;/li&gt;
+&lt;li&gt;每个窗格都有一个显示主机名称的标识栏。在标记为 PROD 的主机上，每个窗格都是 PROD。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;不会意外结束任何东西&quot;&gt;不会意外结束任何东西&lt;/h2&gt;
+&lt;p&gt;关闭标签页只是把它收起来：窗口及其中的程序在服务器上继续运行。MyXterm 在结束窗格或窗口之前会先询问。连接断开后，在一个标签页中按 &lt;strong&gt;重新连接&lt;/strong&gt; ，该会话的所有标签页都会恢复，并包含这段时间里发生的内容。&lt;/p&gt;
+&lt;h2 id=&quot;背后的-tmux-功能&quot;&gt;背后的 tmux 功能&lt;/h2&gt;
+&lt;p&gt;tmux 有一个控制模式 &lt;code&gt;tmux -CC&lt;/code&gt;，供以自己的方式显示其窗口的程序使用。iTerm2 在 macOS 上使用它。MyXterm 在 macOS、Windows 和 Linux 上使用它，并替你启动。&lt;/p&gt;
+&lt;h2 id=&quot;需要什么-以及限制&quot;&gt;需要什么，以及限制&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;主机上需要 tmux 3.2 或更高版本，并使用 MyXterm 自带的 SSH 引擎。macOS 和 Linux 默认使用系统的 OpenSSH：可在“编辑会话”的“高级 SSH”中更改。&lt;/li&gt;
+&lt;li&gt;tmux 自己的按键在这些标签页中不起作用，也没有状态行。如果需要它们，请按会话名称打开。&lt;/li&gt;
+&lt;li&gt;最多可将 40 个窗口打开为标签页，每个窗口最多 32 个窗格。MyXterm 不会自动重新连接这些标签页。&lt;/li&gt;
+&lt;li&gt;我们手动试用过：在 macOS 和 Windows 11 上使用 tmux 3.2a，在 Linux 上使用 3.2a 和 3.8，没有在慢速线路上试用。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/zh-cn/articles/tmux-windows-as-tabs&quot;&gt;分步说明，附 MyXterm 与 tmux 的操作对照表&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;MyXterm 1.0.0 可在&lt;a href=&quot;https://myxterm.org/zh-cn/download&quot;&gt;下载页面&lt;/a&gt;获取。你的 tmux 表现不一样？请在 &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; 中留言，或&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;提交 issue&lt;/a&gt;，并注明 tmux 的版本。我们通常在几小时到几天内修复。&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 1.0 的远程桌面网关和多显示器支持</title>
+    <id>tag:myxterm.org,2026-12-27:zh-cn/news/rd-gateway-and-several-monitors</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/zh-cn/news/rd-gateway-and-several-monitors"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0 通过远程桌面网关访问 Windows 桌面，并可把其中一个铺满你的全部显示器，免费开源。</summary>
+    <content type="html">&lt;p&gt;经常使用 Windows 桌面的人最先问起的两项功能，现在都在 &lt;a href=&quot;https://myxterm.org/zh-cn/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt; 中了：通过&lt;strong&gt;远程桌面网关&lt;/strong&gt;使用 RDP，以及&lt;strong&gt;一个远程桌面铺在多台显示器上&lt;/strong&gt;。和 MyXterm 的其他功能一样，两者都免费。&lt;/p&gt;
+&lt;h2 id=&quot;经网关连接-无需-vpn&quot;&gt;经网关连接，无需 VPN&lt;/h2&gt;
+&lt;p&gt;许多公司只允许你通过 443 端口上的网关访问其内网中的计算机。编辑 RDP 会话，勾选&lt;strong&gt;通过远程桌面网关&lt;/strong&gt;并输入网关地址。桌面会在 SSH 会话旁的标签页中打开，支持 macOS、Windows 和 Linux。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;网关和计算机可以共用一次登录，也可以各登录一次。密码只有在对应目标的证书通过检查后才会发送。&lt;/li&gt;
+&lt;li&gt;桌面上方的身份栏标明路径（网关 › 计算机），并说明网关禁止哪些操作。&lt;/li&gt;
+&lt;li&gt;如果出错，你能看到问题出在网关还是计算机，以及原因。&lt;/li&gt;
+&lt;li&gt;从 &lt;code&gt;.rdp&lt;/code&gt; 文件、Remote Desktop Connection Manager、mRemoteNG 和 Remmina 导入时，网关信息会自动填入。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-gateway-strip-1-0.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/remote/rdp-gateway-strip-1-0.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-gateway-strip-1-0.png&quot; width=&quot;1278&quot; height=&quot;751&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm 标签页中的 Windows Server 2022 桌面；上方的身份栏显示 gateway.example.net › anna@app-01.example.net，并带有“使用多显示器”按钮。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux&quot;&gt;分步说明，包括该向管理员要什么信息和常见错误&lt;/a&gt;。&lt;/p&gt;
+&lt;h2 id=&quot;一个桌面铺满全部显示器&quot;&gt;一个桌面铺满全部显示器&lt;/h2&gt;
+&lt;p&gt;在 Mac 或 Windows 电脑上，点击已连接桌面上方的&lt;strong&gt;使用多显示器&lt;/strong&gt;。每台显示器各得到一个全屏窗口。远程 Windows 看到的是真实的显示器，每台有自己的缩放比例，所以最大化的窗口只填满其中一台，而不是全部。&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot; width=&quot;2560&quot; height=&quot;800&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;两台显示器上的同一个 Windows Server 2022 桌面：左边是记事本，右边是文件资源管理器，每台顶部都有 MyXterm 身份栏标明网关和计算机。&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;p&gt;你可以只选择某几台显示器，把其余的留给自己的程序。&lt;strong&gt;回到单个窗口&lt;/strong&gt;、关闭某个窗口或拔掉显示器，都绝不会断开连接。&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/zh-cn/articles/rdp-multiple-monitors-mac-windows&quot;&gt;使用方法，包括缩放和限制&lt;/a&gt;。&lt;/p&gt;
+&lt;h2 id=&quot;还有哪些程序两项都有&quot;&gt;还有哪些程序两项都有&lt;/h2&gt;
+&lt;p&gt;2026 年 12 月 26 日，我们查阅了 16 款程序以及一些较小的开源程序的页面。MobaXterm 两项都有，在 Windows 上。Royal TS 和 Remote Desktop Manager 两项都有，但不开源。Remmina 在 Linux 上两项都有。MyXterm 是我们找到的唯一一个免费开源、在 macOS 和 Windows 上都能在自己的窗口中自行实现这两项功能，并同时支持 SSH、SFTP 和 VNC 的程序。&lt;a href=&quot;https://myxterm.org/zh-cn/articles/rd-gateway-client-mac-windows-linux#compare&quot;&gt;每一行都附来源的对照表&lt;/a&gt;列出了各程序支持哪些功能。如果我们漏掉了某个程序，请告诉我们，我们会补上。&lt;/p&gt;
+&lt;h2 id=&quot;目前还不能用的&quot;&gt;目前还不能用的&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;网关必须接受用户名和密码。Microsoft Entra ID、第二因素、智能卡和 Kerberos 在网关上无法使用；这些情况请使用 Microsoft 自家的应用。&lt;/li&gt;
+&lt;li&gt;我们在 Mac 和 Windows 11 上试过一台真实网关（Windows Server 2022）。域账户和其他网关未测试。&lt;/li&gt;
+&lt;li&gt;多显示器支持 macOS 和 Windows，不支持 Linux。我们在 Windows 11 上通过该网关用两台显示器试过；在 macOS 上只有自动化测试。远程计算机须为 Windows 8.1、Windows Server 2012 R2 或更高版本。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;MyXterm 1.0.0 可在&lt;a href=&quot;https://myxterm.org/zh-cn/download&quot;&gt;下载页面&lt;/a&gt;获取。你的网关表现不一样？请在 &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; 中留言，或&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;提交 issue&lt;/a&gt;，附上“详细信息”中的文字，去掉名称和地址。我们通常在几小时到几天内修复。&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 已上架 Microsoft Store</title>
     <id>tag:myxterm.org,2026-12-22:zh-cn/news/myxterm-in-the-microsoft-store</id>
@@ -44,7 +231,8 @@
     <published>2026-12-21T00:00:00Z</published>
     <updated>2026-12-21T00:00:00Z</updated>
     <summary>MyXterm 0.1.6 的计划：连同密码导入 MobaXterm、服务器监视器、一次性验证码、传输队列、远程文件预览等。以上全部仍在计划中。</summary>
-    <content type="html">&lt;p&gt;这是 MyXterm 0.1.6 的计划，0.1.6 是 0.1.5 之后的版本。&lt;strong&gt;以下内容全部是计划，尚未完成。&lt;/strong&gt;顺序可能调整，较小的事项可能推迟到 0.1.7。&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;em&gt;该版本已于 2026 年 12 月 27 日以 &lt;a href=&quot;https://myxterm.org/zh-cn/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt; 的名称发布。以下计划保留原文。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;这是 MyXterm 0.1.6 的计划，0.1.6 是 0.1.5 之后的版本。&lt;strong&gt;以下内容全部是计划，尚未完成。&lt;/strong&gt;顺序可能调整，较小的事项可能推迟到 0.1.7。&lt;/p&gt;
 &lt;h2 id=&quot;已合并到-0-1-6-的修复&quot;&gt;已合并到 0.1.6 的修复&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Windows 便携版又可以自行更新了（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;）。应用内更新程序已修复。&lt;/li&gt;
@@ -402,11 +590,7 @@
 &lt;li&gt;&lt;strong&gt;串口控制台&lt;/strong&gt;使用 &lt;code&gt;/dev/cu.*&lt;/code&gt; 设备，X11 转发则通过 XQuartz 实现。&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;以下截图来自 12 月 6 日的 macOS，连接的是项目的实验室机器：&lt;/p&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;拆分成两个窗格的 SSH 会话，“文件”面板打开在服务器的 /etc 目录&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;新的主机密钥卡片，显示 SHA256 指纹&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander：这台 Mac 的“应用程序”文件夹和服务器的 /var/log 并排显示&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;一个标有 PROD 的 SSH 会话，身份栏、标签页和状态栏上都有标记&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot; width=&quot;1434&quot; height=&quot;1039&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm 标签页中通过远程桌面显示的 Windows 11 桌面&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows-1-0.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows-1-0.png&quot; width=&quot;1434&quot; height=&quot;952&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm 标签页中通过远程桌面显示的 Windows 11 桌面&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;已知限制&quot;&gt;已知限制&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Intel 安装包只在 CI 中启动过，没有手动试用过，而且在 macOS 26 之前的版本上没有进行任何测试。&lt;/li&gt;
@@ -445,10 +629,6 @@
 &lt;/ul&gt;
 &lt;p&gt;以下截图来自 12 月 6 日的一台 Linux 桌面，SSH 连接的是同一台计算机：&lt;/p&gt;
 &lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;一个标签页拆分成两个终端窗格&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;新的主机密钥卡片，显示 SHA256 指纹&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;SSH 终端，旁边是“文件”面板（SFTP）&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander：这台计算机和服务器并排显示，附带已校验的复制&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;一个标有 PROD 的 SSH 会话，身份栏、标签页和状态栏上都有标记&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;已知限制&quot;&gt;已知限制&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;仅支持 x64，尚无 GPG 签名，也还没有 apt 或 dnf 软件源。&lt;/li&gt;

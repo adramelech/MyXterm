@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>الأجهزة والمنافذ المفتوحة في شبكتك | MyXterm</title>
+  <meta name="description" content="اعرف أي الأجهزة يستجيب في شبكتك وأي المنافذ مفتوح: بأمر Nmap واحد، أو بقائمة تفتح فيها نقرة SSH أو RDP أو صفحة ويب.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ar/articles/find-devices-open-ports-network">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/find-devices-open-ports-network">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/find-devices-open-ports-network">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="الأجهزة والمنافذ المفتوحة في شبكتك | MyXterm">
+  <meta property="og:description" content="اعرف أي الأجهزة يستجيب في شبكتك وأي المنافذ مفتوح: بأمر Nmap واحد، أو بقائمة تفتح فيها نقرة SSH أو RDP أو صفحة ويب.">
+  <meta property="og:url" content="https://myxterm.org/ar/articles/find-devices-open-ports-network">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="الأجهزة والمنافذ المفتوحة في شبكتك | MyXterm">
+  <meta name="twitter:description" content="اعرف أي الأجهزة يستجيب في شبكتك وأي المنافذ مفتوح: بأمر Nmap واحد، أو بقائمة تفتح فيها نقرة SSH أو RDP أو صفحة ويب.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="مقالات MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المقالات", "item": "https://myxterm.org/ar/articles/"}, {"@type": "ListItem", "position": 3, "name": "الأجهزة والمنافذ المفتوحة", "item": "https://myxterm.org/ar/articles/find-devices-open-ports-network"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "كيف تجد الأجهزة والمنافذ المفتوحة في شبكتك", "description": "اعرف أي الأجهزة يستجيب في شبكتك وأي المنافذ مفتوح: بأمر Nmap واحد، أو بقائمة تفتح فيها نقرة SSH أو RDP أو صفحة ويب.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/articles/find-devices-open-ports-network", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل يحتاج فحص الشبكة إلى صلاحيات المسؤول؟", "acceptedAnswer": {"@type": "Answer", "text": "ليس في MyXterm. فهو يستخدم اتصالات TCP عادية وping وجدول العناوين في نظامك. لدى Nmap أنواع فحص تحتاج إليها، لكن ليس لقائمة أجهزة بسيطة."}}, {"@type": "Question", "name": "هل يُسمح بفحص شبكة؟", "acceptedAnswer": {"@type": "Answer", "text": "شبكتك أنت، نعم. أما شبكة شركتك فاسأل من يديرها: يظهر الفحص في سجلات جدران الحماية وقد يبدو كهجوم. واترك الشبكات الأخرى وشأنها."}}, {"@type": "Question", "name": "هل يمكنني حفظ ما عُثر عليه؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم، كملف CSV لبرنامج جداول. ولتحتفظ بجهاز واحد، اتصل به واحفظه كجلسة."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="الرئيسية">
+        <ul>
+          <li><a href="/ar/docs/">الوثائق</a></li>
+          <li><a href="/ar/articles/" aria-current="true">المقالات</a></li>
+          <li><a href="/ar/alternatives">مقارنة</a></li>
+          <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+          <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+          <li><a href="/ar/news">الأخبار</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/articles/find-devices-open-ports-network" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/find-devices-open-ports-network" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/find-devices-open-ports-network" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/find-devices-open-ports-network" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/find-devices-open-ports-network" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/find-devices-open-ports-network" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/find-devices-open-ports-network" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/find-devices-open-ports-network" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/find-devices-open-ports-network" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ar/download">تنزيل</a>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">المقارنات</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
+      <p class="breadcrumbs"><a href="/ar/">الرئيسية</a> / <a href="/ar/articles/">المقالات</a> / الأجهزة والمنافذ المفتوحة</p>
+      <article class="doc guide">
+      <h1>كيف تجد الأجهزة والمنافذ المفتوحة في شبكتك</h1>
+      <p class="guide-meta">بقلم <bdi dir="ltr">Pavel Stegnii</bdi> · نُشر في <time datetime="2026-12-27">27/12/2026</time> · <a href="/ar/articles/">كل المقالات</a></p>
+      <div class="tldr">
+        <p><strong>الجواب المختصر.</strong> في طرفية، يعرض <code>nmap -sn 192.0.2.0/24</code> الأجهزة التي تستجيب. وفي <bdi dir="ltr">MyXterm 1.0.0</bdi> افتح <bdi dir="ltr">Network tools</bdi> ثم <bdi dir="ltr">Network scan</bdi> وانقر <bdi dir="ltr">Start</bdi>: تحصل على عناوين شبكتك وأسمائها وعناوين العتاد والمنافذ المفتوحة، ونقرة على منفذ تفتح جلسة. افحص فقط الشبكات المسموح لك بفحصها.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-network-scan-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-network-scan-dark.webp"><img src="/assets/shots1120/v1-network-scan-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="نتيجة فحص شبكة في MyXterm: أجهزة مع الاسم والعنوان وعنوان العتاد والمنافذ المفتوحة كأزرار."></picture></a><figcaption>أجهزة شبكة مع منافذها المفتوحة. بيانات تجريبية. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#command">بأمر واحد</a></li><li><a href="#steps">باستخدام <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#read">قراءة القائمة</a></li><li><a href="#missing">حين يغيب جهاز</a></li><li><a href="#limits">القيود</a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
+
+      <h2 id="command">بأمر واحد</h2>
+      <p><bdi dir="ltr">Nmap</bdi> هو الأداة الكلاسيكية. السطر الأول يسأل فقط من الموجود <a class="src" href="#s-nmap">[1]</a>؛ والثاني يجرّب أيضًا أربعة منافذ على كل جهاز:</p>
+      <pre data-i18n="skip"><code>nmap -sn 192.0.2.0/24
+nmap -p 22,80,443,3389 192.0.2.0/24</code></pre>
+      <p>احصل على إذن أولًا حين لا تكون الشبكة لك. فكثير من مزوّدي الإنترنت يمنعون فحص شبكات الآخرين <a class="src" href="#s-legal">[2]</a>.</p>
+
+      <h2 id="steps">باستخدام <bdi dir="ltr">MyXterm</bdi>، خطوة بخطوة</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> عميل <bdi dir="ltr">SSH</bdi> ومدير اتصالات مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi> لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>. وفحص الشبكة جزء من الإصدار 1.0.0 <a class="src" href="#s-mx">[3]</a>.</p>
+      <ol data-i18n="fact">
+      <li>افتح <strong><bdi dir="ltr">Network tools</bdi></strong> ثم <strong><bdi dir="ltr">Network scan</bdi></strong>. تجد شبكتك مكتوبة مسبقًا.</li>
+      <li>غيّرها إن شئت: شبكة مثل <code>192.0.2.0/24</code>، أو نطاق مثل <code>192.0.2.10-40</code>، أو عنوان واحد.</li>
+      <li>اكتب المنافذ التي تريد تجربتها، 32 على الأكثر. ومن دون منافذ ينظر فقط من الموجود.</li>
+      <li>انقر <strong><bdi dir="ltr">Start</bdi></strong>. تظهر الأجهزة في القائمة فور العثور عليها، ويُبقي <strong><bdi dir="ltr">Stop</bdi></strong> على ما وُجد.</li>
+      <li>انقر منفذًا لفتحه كـ <bdi dir="ltr">SSH</bdi> أو <bdi dir="ltr">Telnet</bdi> أو <bdi dir="ltr">RDP</bdi> أو <bdi dir="ltr">VNC</bdi> أو صفحة ويب، أو احفظ القائمة بصيغة <bdi dir="ltr">CSV</bdi>.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-network-scan-running-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-network-scan-running-dark.webp"><img src="/assets/shots1120/v1-network-scan-running-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="فحص شبكة في MyXterm أثناء عمله: الأجهزة الأولى ظهرت في القائمة."></picture></a><figcaption>تظهر الأجهزة والفحص ما زال يعمل. بيانات تجريبية. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <p data-i18n="fact">تستغرق شبكة من 254 عنوانًا أكثر من دقيقة بقليل. يتمهل <bdi dir="ltr">MyXterm</bdi> هناك عن قصد، لأن بعض المحوّلات يغلق منفذًا يسأل عن عناوين كثيرة دفعة واحدة.</p>
+
+      <h2 id="read">قراءة القائمة</h2>
+      <ul data-i18n="fact">
+      <li>عنوان العتاد <bdi dir="ltr">(MAC)</bdi> معروف فقط للأجهزة في الشبكة نفسها، لا خلف موجّه.</li>
+      <li>“<bdi dir="ltr">(random)</bdi>” بجانبه تعني أن هاتفًا أو حاوية أو جهازًا افتراضيًا اختار العنوان بنفسه.</li>
+      <li>بجانب المنفذ يظهر السطر الأول من خادم يبدأ هو بالكلام، مثل <code>SSH-2.0-OpenSSH_9.9</code>. ولا يرسل إليه <bdi dir="ltr">MyXterm</bdi> شيئًا.</li>
+      <li>“<bdi dir="ltr">quiet</bdi>” تعني أن الجهاز لم يرد على اتصال ولا على <bdi dir="ltr">ping</bdi>، لكن حاسوبك تواصل معه قبل قليل.</li>
+      </ul>
+
+      <h2 id="missing">حين يغيب جهاز</h2>
+      <ul data-i18n="fact">
+      <li>الجهاز الذي يقع خلف موجّه ويتجاهل كل شيء لا يراه أي فحص من هذا النوع.</li>
+      <li>يسأل <bdi dir="ltr">macOS</bdi> هل يُسمح لـ <bdi dir="ltr">MyXterm</bdi> باستخدام الشبكة المحلية. ومن دون موافقتك في <bdi dir="ltr">System Settings</bdi> ثم <bdi dir="ltr">Privacy</bdi> &amp; <bdi dir="ltr">Security</bdi> ثم <bdi dir="ltr">Local Network</bdi> لا يُعثر على شيء.</li>
+      <li>حين تكون <bdi dir="ltr">VPN</bdi> مفعّلة، انظر إلى اسم بطاقة الشبكة بجانب الشبكة: فقد تكون الخطأ من بين الاثنتين.</li>
+      </ul>
+
+      <h2 id="limits">القيود</h2>
+      <ul data-i18n="fact">
+      <li><bdi dir="ltr">IPv4</bdi> فقط، وبحد أقصى 4,096 عنوانًا و32 منفذ <bdi dir="ltr">TCP</bdi> في المرة. ويسأل قبل أكثر من 256 عنوانًا أو شبكة ليست لك.</li>
+      <li>يجري اتصالات <bdi dir="ltr">TCP</bdi> كاملة ويستخدم <bdi dir="ltr">ping</bdi>. ولا يتعرّف على أنظمة التشغيل ولا على الثغرات؛ فلهذا يوجد <bdi dir="ltr">Nmap</bdi>.</li>
+      <li>جُرّب على <bdi dir="ltr">Linux</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi>.</li>
+      </ul>
+      <p>ذو صلة: <a href="/ar/docs/guides/network-engineer-ssh-serial-telnet"><bdi dir="ltr">SSH</bdi> والتسلسلي و<bdi dir="ltr">Telnet</bdi> لمهندسي الشبكات</a>، و<a href="/ar/docs/guides/manage-many-ssh-sessions">جلسات كثيرة بترتيب</a>، و<a href="/ar/articles/monitor-linux-server-over-ssh">حمل خادم <bdi dir="ltr">Linux</bdi> عبر <bdi dir="ltr">SSH</bdi></a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/ar/download">تنزيل <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/ar/docs/features">الميزات والحالة</a></p>
+
+      <h2 id="faq">الأسئلة الشائعة</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fdop-1">
+        <h3 id="faq-fdop-1">هل يحتاج فحص الشبكة إلى صلاحيات المسؤول؟</h3>
+        <p>ليس في <bdi dir="ltr">MyXterm</bdi>. فهو يستخدم اتصالات <bdi dir="ltr">TCP</bdi> عادية و<bdi dir="ltr">ping</bdi> وجدول العناوين في نظامك. لدى <bdi dir="ltr">Nmap</bdi> أنواع فحص تحتاج إليها، لكن ليس لقائمة أجهزة بسيطة.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fdop-2">
+        <h3 id="faq-fdop-2">هل يُسمح بفحص شبكة؟</h3>
+        <p>شبكتك أنت، نعم. أما شبكة شركتك فاسأل من يديرها: يظهر الفحص في سجلات جدران الحماية وقد يبدو كهجوم. واترك الشبكات الأخرى وشأنها.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fdop-3">
+        <h3 id="faq-fdop-3">هل يمكنني حفظ ما عُثر عليه؟</h3>
+        <p>نعم، كملف <bdi dir="ltr">CSV</bdi> لبرنامج جداول. ولتحتفظ بجهاز واحد، اتصل به واحفظه كجلسة.</p>
+      </section>
+
+      <h2 id="sources">المصادر</h2>
+      <p data-i18n="fact" class="small muted">قُرئت جميعها في 26 ديسمبر 2026. المضيفات والعناوين في الأمثلة عناوين مخصصة للتوثيق و<code>example.com</code>. والحقائق عن <bdi dir="ltr">MyXterm</bdi> من سجل تغييراته ودليل المستخدم و<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> للإصدار 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-nmap">دليل <bdi dir="ltr">Nmap</bdi> المرجعي، اكتشاف المضيفين: <a href="https://nmap.org/book/man-host-discovery.html"><bdi dir="ltr">nmap.org</bdi>, <bdi dir="ltr">man-host-discovery</bdi></a></li>
+        <li id="s-legal"><bdi dir="ltr">Nmap</bdi>، المسائل القانونية: <a href="https://nmap.org/book/legal-issues.html"><bdi dir="ltr">nmap.org</bdi>, <bdi dir="ltr">legal-issues</bdi></a></li>
+        <li id="s-mx">دليل مستخدم <bdi dir="ltr">MyXterm</bdi>، فحص الشبكة: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/NETWORK_SCAN.md"><bdi dir="ltr">docs/user/NETWORK_SCAN.md</bdi></a></li>
+      </ol>
+      <p class="updated">آخر تحديث <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>مجاني ومفتوح المصدر إلى الأبد. بلا حسابات. بلا قياس عن بُعد.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="الموقع">
+          <h2 class="footer-h">الموقع</h2>
+          <ul>
+            <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/docs/">الوثائق</a></li>
+            <li><a href="/ar/alternatives">مقارنة</a></li>
+            <li><a href="/ar/free">مجاني دائمًا</a></li>
+            <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/docs/guides/">الأدلة</a></li>
+            <li><a href="/ar/articles/">المقالات</a></li>
+            <li><a href="/ar/termius-securecrt-alternative">بديل <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+            <li><a href="/ar/news">الأخبار</a></li>
+            <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
+            <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+            <li><a href="/ar/docs/security">الأمان</a></li>
+            <li><a href="/ar/privacy">الخصوصية</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">المستودع</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">سياسة الأمان</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="اللغة">
+          <h2 class="footer-h">اللغة</h2>
+          <ul><li><a href="/articles/find-devices-open-ports-network" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/find-devices-open-ports-network" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="/de/articles/find-devices-open-ports-network" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/find-devices-open-ports-network" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/find-devices-open-ports-network" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/find-devices-open-ports-network" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/find-devices-open-ports-network" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/find-devices-open-ports-network" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/find-devices-open-ports-network" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/find-devices-open-ports-network" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">لم يراجع هذه الترجمة متحدث أصلي بعد. ساعد في تحسينها على GitHub: <a href="/ar/docs/contributing#translations">كيف تساعد في الترجمة</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ومساهمو <bdi dir="ltr">MyXterm</bdi> · مرخّص بموجب <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · تطوير <bdi dir="ltr">Pavel Stegnii</bdi>، <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
+      <p><bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">KiTTY</bdi> و<bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Royal TSX</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">electerm</bdi> وÁ<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi> و<bdi dir="ltr">1Password</bdi> و<bdi dir="ltr">Bitwarden</bdi> و<bdi dir="ltr">KeePassXC</bdi> علامات تجارية لأصحابها؛ ولا ترتبط <bdi dir="ltr">MyXterm</bdi> بأي منها، ولا تحظى بتأييدها أو رعايتها. وردت أسماؤها فقط لوصف التوافق والاختلافات.</p>
+      <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

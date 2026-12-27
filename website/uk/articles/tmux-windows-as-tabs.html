@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Вікна tmux у вкладках: Windows, Mac і Linux | MyXterm</title>
+  <meta name="description" content="Кожне вікно tmux сервера у своїй вкладці, зі звичайним прокручуванням і без клавіші-префікса: що робить tmux -CC, кроки й обмеження.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/uk/articles/tmux-windows-as-tabs">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tmux-windows-as-tabs">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Вікна tmux у вкладках: Windows, Mac і Linux | MyXterm">
+  <meta property="og:description" content="Кожне вікно tmux сервера у своїй вкладці, зі звичайним прокручуванням і без клавіші-префікса: що робить tmux -CC, кроки й обмеження.">
+  <meta property="og:url" content="https://myxterm.org/uk/articles/tmux-windows-as-tabs">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сесій, SSH-термінал і панель Files (SFTP) в одному вікні.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Вікна tmux у вкладках: Windows, Mac і Linux | MyXterm">
+  <meta name="twitter:description" content="Кожне вікно tmux сервера у своїй вкладці, зі звичайним прокручуванням і без клавіші-префікса: що робить tmux -CC, кроки й обмеження.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Статті MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Статті", "item": "https://myxterm.org/uk/articles/"}, {"@type": "ListItem", "position": 3, "name": "Вікна tmux у вкладках", "item": "https://myxterm.org/uk/articles/tmux-windows-as-tabs"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Вікна tmux як звичайні вкладки у Windows, macOS і Linux", "description": "Кожне вікно tmux сервера у своїй вкладці, зі звичайним прокручуванням і без клавіші-префікса: що робить tmux -CC, кроки й обмеження.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/uk/"}, "mainEntityOfPage": "https://myxterm.org/uk/articles/tmux-windows-as-tabs", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи можна використовувати tmux -CC у Windows або Linux?", "acceptedAnswer": {"@type": "Answer", "text": "Так, із програмою, яка розуміє режим керування. MyXterm розуміє його у Windows, Linux і macOS. Вводити команду не потрібно: виберіть сесію у списку, у рядку «кожне вікно у вкладці»."}}, {"@type": "Question", "name": "Чи ще потрібна клавіша-префікс?", "acceptedAnswer": {"@type": "Answer", "text": "У цих вкладках ні. Ви розділяєте, перейменовуєте, змінюєте розмір і розгортаєте панелі за допомогою меню та сполучень клавіш MyXterm. Якщо потрібні клавіші tmux, відкрийте сесію за назвою в одній вкладці."}}, {"@type": "Question", "name": "Чи завершує закриття вкладки мою сесію tmux?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Вікно та його програми працюють далі на хості. MyXterm запитує, перш ніж завершити панель або вікно."}}, {"@type": "Question", "name": "Чи потрібно щось встановлювати на сервер?", "acceptedAnswer": {"@type": "Answer", "text": "Лише сам tmux версії 3.2 або новішої. MyXterm нічого туди не встановлює."}}, {"@type": "Question", "name": "Чи може колега працювати в тій самій сесії?", "acceptedAnswer": {"@type": "Answer", "text": "Так. Ви обоє бачите ті самі вікна, і те, що змінює один, з’являється у вкладках іншого, не забираючи в нього клавіатуру."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти до вмісту</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/uk/">MyXterm</a>
+      <nav class="site-nav" aria-label="Основна навігація">
+        <ul>
+          <li><a href="/uk/docs/">Документація</a></li>
+          <li><a href="/uk/articles/" aria-current="true">Статті</a></li>
+          <li><a href="/uk/alternatives">Порівняння</a></li>
+          <li><a href="/uk/faq">FAQ</a></li>
+          <li><a href="/uk/roadmap">Дорожня карта</a></li>
+          <li><a href="/uk/news">Новини</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Мова: Українська UK"><span class="lang-name" lang="uk">Українська</span><span class="lang-code" aria-hidden="true">UK</span></summary><nav aria-label="Мова"><a class="lang-link" href="/articles/tmux-windows-as-tabs" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/tmux-windows-as-tabs" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/tmux-windows-as-tabs" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tmux-windows-as-tabs" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tmux-windows-as-tabs" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/tmux-windows-as-tabs" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/tmux-windows-as-tabs" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/tmux-windows-as-tabs" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/zh-cn/articles/tmux-windows-as-tabs" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/uk/download">Завантажити</a>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основна навігація (мобільна)"><a href="/uk/docs/">Документація</a><a href="/uk/articles/">Статті</a><a href="/uk/alternatives">Порівняння</a><a href="/uk/faq">FAQ</a><a href="/uk/roadmap">Дорожня карта</a><a href="/uk/news">Новини</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системна" title="Тема: системна" data-label-light="Тема: світла" data-label-dark="Тема: темна"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Трекер завдань (issues) на GitHub — англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
+      <p class="breadcrumbs"><a href="/uk/">Головна</a> / <a href="/uk/articles/">Статті</a> / Вікна tmux у вкладках</p>
+      <article class="doc guide">
+      <h1>Вікна tmux як звичайні вкладки у Windows, macOS і Linux</h1>
+      <p class="guide-meta">Автор: Pavel Stegnii · Опубліковано <time datetime="2026-12-27">27.12.2026</time> · <a href="/uk/articles/">Усі статті</a></p>
+      <div class="tldr">
+        <p><strong>Коротко.</strong> tmux залишає ваші програми працювати на сервері, коли зв’язок обривається. У режимі керування, <code>tmux -CC</code>, програма-термінал може показувати вікна tmux як власні вкладки: прокручування, копіювання й розділення обходяться без клавіші-префікса. MyXterm 1.0.0 робить це в macOS, Windows і Linux: ви вибираєте сесію зі списку, і кожне вікно стає вкладкою.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tmux-tabs-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tmux-tabs-dark.webp"><img src="/assets/shots1120/v1-tmux-tabs-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Вікна однієї сесії tmux у вкладках MyXterm, панелі переднього вікна ділять екран."></picture></a><figcaption>Вікна tmux у вкладках. Демонстраційні дані. <span class="view-hint">Відкрити вікно повністю</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#keep">Зберегти сесію</a></li><li><a href="#control">tmux -CC</a></li><li><a href="#steps">Крок за кроком</a></li><li><a href="#table">Що чому відповідає</a></li><li><a href="#close">Закриття вкладки</a></li><li><a href="#reconnect">Після обриву</a></li><li><a href="#together">Колеги та PROD</a></li><li><a href="#needs">Що потрібно</a></li><li><a href="#limits">Обмеження</a></li><li><a href="#faq">Питання й відповіді</a></li><li><a href="#sources">Джерела</a></li></ul></nav>
+
+      <h2 id="keep">Як зберегти SSH-сесію після обриву зв’язку</h2>
+      <p>Програма, запущена у звичайній SSH-сесії, зазвичай завершується разом із підключенням. У tmux вона працює далі: кожна сесія tmux постійна й переживає випадковий обрив <a class="src" href="#s-man">[1]</a>. Це працює з будь-яким SSH-клієнтом:</p>
+      <pre data-i18n="skip"><code>ssh admin@web-02.example.com
+
+# opens the session "work", or starts it if it isn't there
+tmux new-session -A -s work
+
+# leave it running: press Ctrl+B, then d
+# later, also from another computer: the same command again
+tmux new-session -A -s work</code></pre>
+      <p>Ціна цьому — другий набір звичок. Кожна команда tmux починається з клавіші-префікса, типово Ctrl+B, а щоб прокрутити назад, спершу треба увійти в режим копіювання tmux <a class="src" href="#s-man">[1]</a>.</p>
+
+      <h2 id="control">Що робить tmux -CC</h2>
+      <p>Режим керування — це текстовий протокол між tmux та іншою програмою <a class="src" href="#s-control">[2]</a>. tmux більше не малює свої вікна й рядок стану сам. Він повідомляє, що відбувається в кожному вікні, а програма-термінал показує це по-своєму. iTerm2 у macOS, для якого режим керування й створювали, відкриває вікна tmux як власні вікна або вкладки <a class="src" href="#s-control">[2]</a> <a class="src" href="#s-iterm">[3]</a>.</p>
+      <p data-i18n="fact">MyXterm — безкоштовний SSH-клієнт і менеджер підключень із відкритим кодом (Apache-2.0). Він робить те саме в macOS, Windows і Linux, починаючи з версії 1.0.0 <a class="src" href="#s-mx">[4]</a>. Вводити <code>-CC</code> не потрібно: MyXterm запускає цей режим за вас.</p>
+
+      <h2 id="steps">З MyXterm, крок за кроком</h2>
+      <ol data-i18n="fact">
+      <li>Відкрийте SSH-вкладку до хоста.</li>
+      <li>Введіть «tmux» у полі пошуку й виберіть <strong>Сеанси tmux на цьому хості…</strong>. MyXterm запитує хост через підключення вкладки й показує його сесії: скільки в них вікон і чи відкриті вони ще в когось.</li>
+      <li>Виберіть, як відкрити сесію. Кожна є у списку двічі, як показано в таблиці.</li>
+      <li>Сесії ще немає? Останні рядки списку запускають нову, теж двома способами.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tmux-list-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tmux-list-dark.webp"><img src="/assets/shots1120/v1-tmux-list-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Сесії tmux хоста в MyXterm: кожна відкривається в одній вкладці або кожним вікном у своїй вкладці."></picture></a><figcaption>Кожна сесія є у списку двічі. Демонстраційні дані. <span class="view-hint">Відкрити вікно повністю</span></figcaption></figure>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Рядок</th><th scope="col">Що відкриється</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Назва сесії</th><td data-label="Що відкриється">Одна вкладка, яка показує tmux як будь-який термінал, з його рядком стану та його клавішами</td></tr>
+            <tr><th scope="row">Назва й «кожне вікно у вкладці»</th><td data-label="Що відкриється">По вкладці на кожне вікно; панелі вікна ділять екран його вкладки</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="table">Що ви робите в MyXterm і що робить tmux</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">У MyXterm</th><th scope="col">У tmux</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Розділити праворуч, Розділити вниз</th><td data-label="У tmux">Розділяє панель</td></tr>
+            <tr><th scope="row">Дублювати вкладку</th><td data-label="У tmux">Відкриває нове вікно позаду цього</td></tr>
+            <tr><th scope="row">Перейменувати вкладку</th><td data-label="У tmux">Перейменовує вікно</td></tr>
+            <tr><th scope="row">Перетягнути лінію між двома панелями</th><td data-label="У tmux">Змінює розмір панелей</td></tr>
+            <tr><th scope="row">Двічі клацнути цю лінію</th><td data-label="У tmux">Робить панелі однаковими</td></tr>
+            <tr><th scope="row">Змінити розкладку розділення</th><td data-label="У tmux">Переходить до наступної розкладки</td></tr>
+            <tr><th scope="row">tmux: панель на все вікно</th><td data-label="У tmux">Розгортає панель на все вікно або повертає назад</td></tr>
+            <tr><th scope="row">Прокручування, виділення, пошук, копіювання</th><td data-label="У tmux">Нічого. Це робить MyXterm, у кожній панелі окремо, і показує до 5000 рядків того, що було раніше</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">Щоб розгорнути панель або викликати інші команди tmux, введіть «tmux» у полі пошуку. Клавіші самого tmux, наприклад Ctrl+B, у цих вкладках нічого не роблять.</p>
+
+      <h2 id="close">Закриття вкладки нічого не завершує</h2>
+      <ul data-i18n="fact">
+      <li><strong>Закриваючи вкладку</strong>, ви лише прибираєте її. Вікно та його програми працюють далі на хості. Той самий рядок списку відкриє його знову.</li>
+      <li><strong>Закриваючи одну панель</strong> розділеного екрана, ви завершуєте її на хості разом із її програмою. MyXterm завжди спершу запитує.</li>
+      <li><strong>tmux: завершити це вікно…</strong> завершує переднє вікно, після запитання.</li>
+      <li><strong>Вікно, що завершилося на хості,</strong> забирає із собою свою вкладку. Лише вкладка, яка перед вами, залишається й повідомляє про це, щоб ви ніколи не продовжили друкувати в іншій.</li>
+      </ul>
+
+      <h2 id="reconnect">Коли зв’язок обривається</h2>
+      <p data-i18n="fact">tmux і програми в ньому працюють далі. Натисніть <strong>Перепідключити</strong> в одній вкладці, і всі вкладки сесії повернуться, разом із тим, що сталося за цей час. Якщо tmux на хості запустили заново, вкладки підуть за новими вікнами сесії з цією назвою. Якщо tmux пропонує сесію з іншою назвою, вкладки зупиняються й повідомляють про це, і ніщо з набраного туди не потрапляє. <strong>Відключити</strong> в одній вкладці відключає всі вкладки сесії, а сама сесія триває.</p>
+
+      <h2 id="together">Колеги та хости PROD</h2>
+      <ul data-i18n="fact">
+      <li>Усе, що в сесії змінює інша людина або програма, змінює й ваші вкладки. Нове вікно відкриває вкладку позаду інших, а клавіатура залишається там, де ви працюєте.</li>
+      <li>Розділення або вікно, яке запитали ви, отримує клавіатуру, якщо до його появи ви не друкували й не клацали деінде.</li>
+      <li>Кожна панель має смугу з назвою хоста. На хості з позначкою PROD кожна панель позначена PROD.</li>
+      </ul>
+
+      <h2 id="needs">Що потрібно</h2>
+      <ul data-i18n="fact">
+      <li><strong>tmux 3.2 або новіший</strong> на хості. <code>tmux -V</code> показує версію. Для рядка, де лише назва сесії, це не потрібно.</li>
+      <li><strong>Власний SSH-рушій MyXterm</strong> для SSH-вкладки. macOS і Linux починають із системного OpenSSH: змініть це в розділі «Редагувати сеанс», «Розширений SSH».</li>
+      </ul>
+
+      <h2 id="limits">Обмеження</h2>
+      <ul data-i18n="fact">
+      <li>У вкладках відкривається щонайбільше 40 вікон, щонайбільше 32 панелі в кожному. Перенести панель до іншої вкладки не можна.</li>
+      <li>Сам MyXterm ці вкладки не перепідключає. Збережений робочий простір тримає замість них одну звичайну вкладку хоста.</li>
+      <li>Якщо в когось сесія відкрита в меншому терміналі, tmux може зменшити вікна до його розміру. Тоді у вкладці залишається вільне поле.</li>
+      <li>Якщо програма виводить більше, ніж пропускає повільне підключення, в історії MyXterm може бути пропуск. У tmux на хості є все.</li>
+      <li>Усе, що набрано до відповіді tmux, відкидається, а не зберігається на потім. До цього моменту смуга показує, що триває підключення.</li>
+      <li>Передавання файлів через ZMODEM усередині tmux не працює.</li>
+      <li>Випробувано вручну з macOS і Windows 11 з tmux 3.2a та з Linux із 3.2a і 3.8. Повільну лінію не випробувано.</li>
+      </ul>
+      <p>Дивіться також: <a href="/uk/articles/wrong-production-server-ssh">як не виконати команду не на тому сервері</a>, <a href="/uk/articles/run-command-on-multiple-servers">одна команда на багатьох серверах</a> і <a href="/uk/articles/monitor-linux-server-over-ssh">навантаження Linux-сервера через SSH</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/uk/download">Завантажити MyXterm</a> <a class="btn" href="/uk/docs/features">Функції та стан</a></p>
+
+      <h2 id="faq">Поширені запитання</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-1">
+        <h3 id="faq-tmuxt-1">Чи можна використовувати tmux -CC у Windows або Linux?</h3>
+        <p>Так, із програмою, яка розуміє режим керування. MyXterm розуміє його у Windows, Linux і macOS. Вводити команду не потрібно: виберіть сесію у списку, у рядку «кожне вікно у вкладці».</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-2">
+        <h3 id="faq-tmuxt-2">Чи ще потрібна клавіша-префікс?</h3>
+        <p>У цих вкладках ні. Ви розділяєте, перейменовуєте, змінюєте розмір і розгортаєте панелі за допомогою меню та сполучень клавіш MyXterm. Якщо потрібні клавіші tmux, відкрийте сесію за назвою в одній вкладці.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-3">
+        <h3 id="faq-tmuxt-3">Чи завершує закриття вкладки мою сесію tmux?</h3>
+        <p>Ні. Вікно та його програми працюють далі на хості. MyXterm запитує, перш ніж завершити панель або вікно.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-4">
+        <h3 id="faq-tmuxt-4">Чи потрібно щось встановлювати на сервер?</h3>
+        <p>Лише сам tmux версії 3.2 або новішої. MyXterm нічого туди не встановлює.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-5">
+        <h3 id="faq-tmuxt-5">Чи може колега працювати в тій самій сесії?</h3>
+        <p>Так. Ви обоє бачите ті самі вікна, і те, що змінює один, з’являється у вкладках іншого, не забираючи в нього клавіатуру.</p>
+      </section>
+
+      <h2 id="sources">Джерела</h2>
+      <p data-i18n="fact" class="small muted">Усе прочитано 27 грудня 2026 року. Хости та адреси в прикладах є адресами для документації та <code>example.com</code>. Факти про MyXterm взято з його списку змін, посібника користувача та <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> для версії 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-man">Сторінка посібника tmux (сесії, клавіша-префікс, режим копіювання, <code>new-session -A</code>): <a href="https://man.openbsd.org/tmux">man.openbsd.org/tmux</a></li>
+        <li id="s-control">Вікі tmux, режим керування: <a href="https://github.com/tmux/tmux/wiki/Control-Mode">github.com/tmux/tmux/wiki/Control-Mode</a></li>
+        <li id="s-iterm">Документація iTerm2, інтеграція з tmux: <a href="https://iterm2.com/documentation-tmux-integration.html">iterm2.com/documentation-tmux-integration.html</a></li>
+        <li id="s-mx">Посібник користувача MyXterm, сесії tmux та їхні вікна у вкладках: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/TMUX_TABS.md">docs/user/TMUX_TABS.md</a></li>
+      </ol>
+      <p class="updated">Оновлено <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Безкоштовно й з відкритим кодом назавжди. Без облікових записів. Без телеметрії.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Сайт">
+          <h2 class="footer-h">Сайт</h2>
+          <ul>
+            <li><a href="/uk/download">Завантажити</a></li>
+            <li><a href="/uk/docs/">Документація</a></li>
+            <li><a href="/uk/alternatives">Порівняння</a></li>
+            <li><a href="/uk/free">Безкоштовно назавжди</a></li>
+            <li><a href="/uk/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/uk/docs/guides/">Посібники</a></li>
+            <li><a href="/uk/articles/">Статті</a></li>
+            <li><a href="/uk/termius-securecrt-alternative">Альтернатива Termius і SecureCRT</a></li>
+            <li><a href="/uk/faq">FAQ</a></li>
+            <li><a href="/uk/news">Новини</a></li>
+            <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
+            <li><a href="/uk/roadmap">Дорожня карта</a></li>
+            <li><a href="/uk/docs/security">Безпека</a></li>
+            <li><a href="/uk/privacy">Конфіденційність</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Репозиторій</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Завдання (issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Обговорення</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Релізи</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Політика безпеки</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Мова">
+          <h2 class="footer-h">Мова</h2>
+          <ul><li><a href="/articles/tmux-windows-as-tabs" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/tmux-windows-as-tabs" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/tmux-windows-as-tabs" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tmux-windows-as-tabs" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tmux-windows-as-tabs" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tmux-windows-as-tabs" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/tmux-windows-as-tabs" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/tmux-windows-as-tabs" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/tmux-windows-as-tabs" hreflang="uk" lang="uk" aria-current="true">Українська</a></li><li><a href="/zh-cn/articles/tmux-windows-as-tabs" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Цей переклад ще не перевірив носій мови&nbsp;— допоможіть покращити його на GitHub: <a href="/uk/docs/contributing#translations">як допомогти з перекладом</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden і KeePassXC&nbsp;— торговельні марки їхніх власників; MyXterm не пов’язаний із жодним із них, і жоден із них не схвалює й не спонсорує MyXterm. Їх згадано лише для опису сумісності та відмінностей.</p>
+      <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

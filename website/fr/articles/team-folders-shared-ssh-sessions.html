@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Partager des sessions SSH sans les mots de passe | MyXterm</title>
+  <meta name="description" content="Une liste de serveurs pour toute l’équipe&nbsp;: configuration ssh dans git ou dossiers d’équipe de MyXterm. Ce qui est partagé, ce qui ne l’est jamais.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/fr/articles/team-folders-shared-ssh-sessions">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/team-folders-shared-ssh-sessions">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Partager des sessions SSH sans les mots de passe | MyXterm">
+  <meta property="og:description" content="Une liste de serveurs pour toute l’équipe&nbsp;: configuration ssh dans git ou dossiers d’équipe de MyXterm. Ce qui est partagé, ce qui ne l’est jamais.">
+  <meta property="og:url" content="https://myxterm.org/fr/articles/team-folders-shared-ssh-sessions">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm sur Mac&nbsp;: l’arborescence des sessions, un terminal SSH et le panneau Files (SFTP) dans une seule fenêtre.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Partager des sessions SSH sans les mots de passe | MyXterm">
+  <meta name="twitter:description" content="Une liste de serveurs pour toute l’équipe&nbsp;: configuration ssh dans git ou dossiers d’équipe de MyXterm. Ce qui est partagé, ce qui ne l’est jamais.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Articles MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://myxterm.org/fr/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/fr/articles/"}, {"@type": "ListItem", "position": 3, "name": "Dossiers d’équipe", "item": "https://myxterm.org/fr/articles/team-folders-shared-ssh-sessions"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Partager les sessions SSH d’une équipe sans partager les mots de passe", "description": "Une liste de serveurs pour toute l’équipe : configuration ssh dans git ou dossiers d’équipe de MyXterm. Ce qui est partagé, ce qui ne l’est jamais.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/fr/"}, "mainEntityOfPage": "https://myxterm.org/fr/articles/team-folders-shared-ssh-sessions", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment partager des sessions SSH avec des collègues ?", "acceptedAnswer": {"@type": "Answer", "text": "Mettez les noms et les adresses à un endroit que toute l’équipe lit, et laissez les mots de passe de côté. Ce peut être une configuration ssh dans un dépôt git privé, ou un dossier d’équipe dans MyXterm, où les fichiers sont signés et où une adresse modifiée demande avant de se connecter."}}, {"@type": "Question", "name": "Un dossier d’équipe contient-il des mots de passe ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Les mots de passe, les clés et les codes à usage unique restent sur chaque ordinateur, dans le trousseau du système. Chacun se connecte avec les siens."}}, {"@type": "Question", "name": "Faut-il un serveur ou un compte ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. MyXterm utilise un dossier que l’équipe a déjà, et il n’y a pas de compte."}}, {"@type": "Question", "name": "Que se passe-t-il quand un collègue part ?", "acceptedAnswer": {"@type": "Answer", "text": "Un propriétaire le retire de la liste, et ses changements ne comptent plus. Retirez-lui aussi l’accès au dossier. Ce qu’il sait et ce qui est sur son ordinateur reste chez lui : remplacez donc les clés et les mots de passe qu’il utilisait."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics est activé dans ce navigateur.", "analytics_off": "Vous l’avez désactivé : Google Analytics est coupé dans ce navigateur.", "analytics_gpc": "Votre navigateur envoie Global Privacy Control : Google Analytics est donc désactivé.", "analytics_opt_out": "Désactiver l’analyse d’audience", "analytics_opt_in": "Réactiver l’analyse d’audience"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/fr/">MyXterm</a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="/fr/docs/">Docs</a></li>
+          <li><a href="/fr/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/fr/alternatives">Comparer</a></li>
+          <li><a href="/fr/faq">FAQ</a></li>
+          <li><a href="/fr/roadmap">Feuille de route</a></li>
+          <li><a href="/fr/news">Actualités</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Langue: Français FR"><span class="lang-name" lang="fr">Français</span><span class="lang-code" aria-hidden="true">FR</span></summary><nav aria-label="Langue"><a class="lang-link" href="/articles/team-folders-shared-ssh-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/team-folders-shared-ssh-sessions" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/team-folders-shared-ssh-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/team-folders-shared-ssh-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/he/articles/team-folders-shared-ssh-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/team-folders-shared-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/team-folders-shared-ssh-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/team-folders-shared-ssh-sessions" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/team-folders-shared-ssh-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/fr/download">Télécharger</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation principale (mobile)"><a href="/fr/docs/">Docs</a><a href="/fr/articles/">Articles</a><a href="/fr/alternatives">Comparatifs</a><a href="/fr/faq">FAQ</a><a href="/fr/roadmap">Feuille de route</a><a href="/fr/news">Actualités</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Le suivi des tickets (issues) sur GitHub est en anglais. Les tickets sont lus en anglais (le russe est aussi accepté).</p>
+      <p class="breadcrumbs"><a href="/fr/">Accueil</a> / <a href="/fr/articles/">Articles</a> / Dossiers d’équipe</p>
+      <article class="doc guide">
+      <h1>Partager les sessions SSH d’une équipe sans partager les mots de passe</h1>
+      <p class="guide-meta">Par Pavel Stegnii · Publié le <time datetime="2026-12-27">27/12/2026</time> · <a href="/fr/articles/">Tous les articles</a></p>
+      <div class="tldr">
+        <p><strong>Réponse courte.</strong> Partagez la liste des serveurs, pas l’accès&nbsp;: noms, adresses, dossiers et hôtes de rebond pour tous, tandis que chacun se connecte avec sa propre clé ou son propre mot de passe. Une petite équipe peut garder une configuration ssh dans git. MyXterm 1.0.0 a des dossiers d’équipe&nbsp;: des fichiers de session signés dans un dossier que l’équipe a déjà, sans compte ni serveur.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-team-folders-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-team-folders-dark.webp"><img src="/assets/shots1120/v1-team-folders-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Paramètres, Équipes dans MyXterm&nbsp;: un dossier d’équipe et les sessions qui en viennent."></picture></a><figcaption>Un dossier d’équipe. Données de démonstration. <span class="view-hint">Voir la fenêtre entière</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="Sur cette page"><strong>Sur cette page</strong><ul><li><a href="#config">Une configuration ssh dans git</a></li><li><a href="#myxterm">Dossiers d’équipe dans MyXterm</a></li><li><a href="#shared">Ce qui est partagé</a></li><li><a href="#moved">Quand une adresse change</a></li><li><a href="#people">Qui peut changer quoi</a></li><li><a href="#limits">Limites</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="config">Sans rien de nouveau&nbsp;: une configuration ssh dans git</h2>
+      <pre data-i18n="skip"><code># ~/.ssh/config, first lines
+Include ~/work/ssh-hosts/config
+
+# ~/work/ssh-hosts/config, in the team's private repository
+Host web-02
+    HostName web-02.example.com
+    ProxyJump bastion.example.com</code></pre>
+      <p><code>Include</code> lit un autre fichier dans votre propre configuration <a class="src" href="#s-config">[1]</a>. Cela marche avec tout programme qui utilise OpenSSH. Il y a deux points faibles&nbsp;: cette liste ne connaît que SSH, et toute personne qui peut écrire dans le dépôt peut lancer des programmes sur votre ordinateur, car <code>ProxyCommand</code> et <code>Match exec</code> y exécutent des commandes <a class="src" href="#s-config">[1]</a>.</p>
+
+      <h2 id="myxterm">Dossiers d’équipe dans MyXterm, pas à pas</h2>
+      <p data-i18n="fact">MyXterm est un client SSH et gestionnaire de connexions gratuit et open source (Apache-2.0) pour macOS, Windows et Linux. Les dossiers d’équipe sont désactivés tant que vous ne créez ou ne rejoignez pas une équipe dans Paramètres, Équipes <a class="src" href="#s-mx">[2]</a>.</p>
+      <ol data-i18n="fact">
+        <li>Choisissez <strong>Créer une équipe…</strong> et un dossier que seule l’équipe peut ouvrir. MyXterm crée une clé pour vous et la garde dans le trousseau de cet ordinateur.</li>
+        <li>Placez des sessions dans le nouveau dossier de votre liste et appuyez sur <strong>Publier</strong> pour chacune. Rien ne sort avant cela.</li>
+        <li>Choisissez <strong>Copier l’invitation</strong> et envoyez-la par une messagerie de confiance. Elle ne contient aucun secret. Elle prouve que le dossier est le bon&nbsp;: ne la mettez donc pas dans le dossier lui-même.</li>
+        <li>Vos collègues choisissent <strong>Rejoindre une équipe…</strong>, le dossier, et collent l’invitation.</li>
+        <li>Ajoutez un deuxième propriétaire. Si les clés de tous les propriétaires sont perdues, il faut recréer l’équipe.</li>
+      </ol>
+
+      <h2 id="shared">Ce qui est partagé, et ce qui ne l’est jamais</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Partagé</th><th scope="col">Quoi</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Toujours</th><td data-label="Quoi">Nom, dossier, type (SSH, Mosh, Telnet, RDP, VNC, web), hôte, port, hôtes de rebond, l’environnement, la marque PROD et des réglages comme le type de terminal</td></tr>
+            <tr><th scope="row">Seulement si vous cochez</th><td data-label="Quoi">Nom d’utilisateur, notes et ce qui suit <code>?</code> dans une adresse web</td></tr>
+            <tr><th scope="row">Jamais</th><td data-label="Quoi">Mots de passe, clés, codes à usage unique, commandes de démarrage, commandes de proxy, redirections de port et journaux de session</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">Les fichiers sont signés, pas chiffrés. Toute personne qui peut ouvrir le dossier peut y lire les noms et les adresses&nbsp;: n’utilisez jamais un hébergeur git public.</p>
+
+      <h2 id="moved">Quand une adresse change</h2>
+      <p data-i18n="fact">Une liste partagée est un risque si quelqu’un y change une adresse sans que vous le remarquiez. MyXterm demande donc à deux moments. Avant la première connexion à une nouvelle session, il montre où elle mène et qui l’a signée. Quand une session mène désormais à un autre hôte, port ou hôte de rebond, il montre l’ancien et le nouvel endroit, et vous choisissez. Si vous prenez le nouveau, ce que vous aviez ajouté pour l’ancien hôte est désactivé pour cette session&nbsp;: le mot de passe enregistré, les commandes de démarrage, les redirections.</p>
+      <p data-i18n="fact">Les changements qui vous attendent sont comptés dans la barre d’état. La marque PROD de l’équipe ne peut pas être retirée sur votre ordinateur.</p>
+
+      <h2 id="people">Qui peut changer quoi</h2>
+      <ul data-i18n="fact">
+        <li><strong>Tous</strong> ceux qui peuvent ouvrir le dossier peuvent utiliser les sessions et y ajouter leur propre connexion, une couleur ou des redirections de port. Cette partie reste sur leur ordinateur.</li>
+        <li>Les <strong>éditeurs</strong> publient et retirent des sessions.</li>
+        <li>Les <strong>propriétaires</strong> changent aussi la liste des personnes. Quand quelqu’un part, retirez-le de la liste et retirez-lui l’accès au dossier.</li>
+      </ul>
+
+      <h2 id="limits">Limites</h2>
+      <ul data-i18n="fact">
+        <li>Essayé à la main sous Windows et Linux avec un dossier sur un seul ordinateur. Un partage réseau entre ordinateurs, un serveur git, Dropbox, OneDrive et Nextcloud n’ont pas encore été essayés.</li>
+        <li>Avec git, vous faites vous-même pull et push. MyXterm ne lance jamais git.</li>
+        <li>Les shells locaux, les lignes série, FTP et S3 ne se partagent pas, ni les sessions qui passent par un proxy, une passerelle ou une autre session.</li>
+        <li>Les copies portables de MyXterm n’ont pas de dossiers d’équipe. Sous Linux, il faut un trousseau (Secret Service) pour créer une équipe ou pour modifier.</li>
+        <li>L’ordinateur d’un nouveau membre ne peut pas remarquer qu’un fichier est ancien. Lisez l’adresse avant la première connexion.</li>
+        <li>Une copie est votre propre session et ne demande rien, par exemple celle que vous exportez puis réimportez.</li>
+        <li>Les mots de passe utilisés par toute une équipe ont leur place dans un gestionnaire de mots de passe pour équipes. MyXterm ne les partage pas.</li>
+      </ul>
+      <p data-i18n="fact">Voir aussi&nbsp;: <a href="/fr/articles/what-is-a-connection-manager">ce qu’est un gestionnaire de connexions</a>, <a href="/fr/articles/wrong-production-server-ssh">comment ne pas travailler sur le mauvais serveur de production</a>, <a href="/fr/features#backup">sauvegardes et synchronisation</a>.</p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-1">
+        <h3 id="faq-tfss-1">Comment partager des sessions SSH avec des collègues&nbsp;?</h3>
+        <p>Mettez les noms et les adresses à un endroit que toute l’équipe lit, et laissez les mots de passe de côté. Ce peut être une configuration ssh dans un dépôt git privé, ou un dossier d’équipe dans MyXterm, où les fichiers sont signés et où une adresse modifiée demande avant de se connecter.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-2">
+        <h3 id="faq-tfss-2">Un dossier d’équipe contient-il des mots de passe&nbsp;?</h3>
+        <p>Non. Les mots de passe, les clés et les codes à usage unique restent sur chaque ordinateur, dans le trousseau du système. Chacun se connecte avec les siens.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-3">
+        <h3 id="faq-tfss-3">Faut-il un serveur ou un compte&nbsp;?</h3>
+        <p>Non. MyXterm utilise un dossier que l’équipe a déjà, et il n’y a pas de compte.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-4">
+        <h3 id="faq-tfss-4">Que se passe-t-il quand un collègue part&nbsp;?</h3>
+        <p>Un propriétaire le retire de la liste, et ses changements ne comptent plus. Retirez-lui aussi l’accès au dossier. Ce qu’il sait et ce qui est sur son ordinateur reste chez lui&nbsp;: remplacez donc les clés et les mots de passe qu’il utilisait.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">Tout a été lu le 27 décembre 2026. Les hôtes et adresses des exemples sont des adresses de documentation et <code>example.com</code>. Les informations sur MyXterm viennent de son journal des modifications, de son guide d’utilisation et de <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> pour la version 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-config">Manuel OpenBSD, ssh_config(5)&nbsp;: <code>Include</code>, <code>ProxyCommand</code>, <code>ProxyJump</code> et <code>Match exec</code>&nbsp;: <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-mx">Guide d’utilisation de MyXterm, dossiers d’équipe&nbsp;: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/TEAM_FOLDERS.md">docs/user/TEAM_FOLDERS.md</a></li>
+      </ol>
+      <p class="updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Gratuit et open source pour toujours. Sans compte. Sans télémétrie.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/fr/download">Télécharger</a></li>
+            <li><a href="/fr/docs/">Docs</a></li>
+            <li><a href="/fr/alternatives">Comparer</a></li>
+            <li><a href="/fr/free">Gratuit pour toujours</a></li>
+            <li><a href="/fr/mobaxterm-alternative">Alternative à MobaXterm</a></li>
+            <li><a href="/fr/docs/guides/">Guides</a></li>
+            <li><a href="/fr/articles/">Articles</a></li>
+            <li><a href="/fr/termius-securecrt-alternative">Alternative à Termius, SecureCRT</a></li>
+            <li><a href="/fr/faq">FAQ</a></li>
+            <li><a href="/fr/news">Actualités</a></li>
+            <li><a href="/fr/docs/changelog">Notes de version</a></li>
+            <li><a href="/fr/roadmap">Feuille de route</a></li>
+            <li><a href="/fr/docs/security">Sécurité</a></li>
+            <li><a href="/fr/privacy">Confidentialité</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Dépôt</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Tickets</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Versions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Politique de sécurité</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Langue">
+          <h2 class="footer-h">Langue</h2>
+          <ul><li><a href="/articles/team-folders-shared-ssh-sessions" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/team-folders-shared-ssh-sessions" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/team-folders-shared-ssh-sessions" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/team-folders-shared-ssh-sessions" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/team-folders-shared-ssh-sessions" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a href="/he/articles/team-folders-shared-ssh-sessions" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/team-folders-shared-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/team-folders-shared-ssh-sessions" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/team-folders-shared-ssh-sessions" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/team-folders-shared-ssh-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Cette traduction n’a pas encore été relue par un locuteur natif. Aidez à l’améliorer sur GitHub&nbsp;: <a href="/fr/docs/contributing#translations">comment aider à la traduction</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii et les contributeurs de MyXterm · Sous licence <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Développé par Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm est un projet indépendant, sans lien avec Mobatek ni MobaXterm. MobaXterm est une marque de Mobatek. Ce site utilise Google Analytics, qui dépose des cookies, pour compter les visites (<a href="/fr/privacy#analytics">confidentialité et désactivation</a>)&nbsp;; les pages de téléchargement et des versions interrogent aussi l’API publique de GitHub pour obtenir la liste des versions.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden et KeePassXC sont des marques de leurs propriétaires&nbsp;; MyXterm n’est ni affilié à l’un d’eux, ni approuvé ou parrainé par l’un d’eux. Ils ne sont cités que pour décrire la compatibilité et les différences.</p>
+      <p>Apple et macOS sont des marques d’Apple Inc. Windows est une marque de Microsoft Corporation. Linux est une marque déposée de Linus Torvalds. Icônes Apple et Linux issues de <a href="https://simpleicons.org/">Simple Icons</a> (CC0)&nbsp;; l’icône Windows est une fenêtre générique dessinée pour ce site.</p>
+      <p class="updated footer-updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

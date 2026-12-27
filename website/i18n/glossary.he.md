@@ -38,7 +38,7 @@ words.
 ## Digits
 
 Western digits 0-9 everywhere. Decimal separator and thousands separators as in the English source (9.9 MB, 10,000).
-Dates in running text: `28 בנובמבר 2026` (long), `28.11.2026` (short). Prices as the vendor publishes them ($10, €49).
+Dates in running text: `28 בנובמבר 2026` (long), `28.11.2026` (short). Prices as the vendor publishes them ($10, €65).
 Units stay Latin (MB, GB, ms, Hz).
 
 ## Never translated

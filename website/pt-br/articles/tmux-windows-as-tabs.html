@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Janelas do tmux como abas: Windows, Mac e Linux | MyXterm</title>
+  <meta name="description" content="Cada janela do tmux de um servidor em uma aba própria, com rolagem normal e sem tecla de prefixo: o que o tmux -CC faz, os passos e os limites.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/pt-br/articles/tmux-windows-as-tabs">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tmux-windows-as-tabs">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tmux-windows-as-tabs">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Janelas do tmux como abas: Windows, Mac e Linux | MyXterm">
+  <meta property="og:description" content="Cada janela do tmux de um servidor em uma aba própria, com rolagem normal e sem tecla de prefixo: o que o tmux -CC faz, os passos e os limites.">
+  <meta property="og:url" content="https://myxterm.org/pt-br/articles/tmux-windows-as-tabs">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm no Mac: a árvore de sessões, um terminal SSH e o painel Files (SFTP) em uma só janela.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Janelas do tmux como abas: Windows, Mac e Linux | MyXterm">
+  <meta name="twitter:description" content="Cada janela do tmux de um servidor em uma aba própria, com rolagem normal e sem tecla de prefixo: o que o tmux -CC faz, os passos e os limites.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Artigos do MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://myxterm.org/pt-br/"}, {"@type": "ListItem", "position": 2, "name": "Artigos", "item": "https://myxterm.org/pt-br/articles/"}, {"@type": "ListItem", "position": 3, "name": "Janelas do tmux como abas", "item": "https://myxterm.org/pt-br/articles/tmux-windows-as-tabs"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Janelas do tmux como abas nativas, no Windows, macOS e Linux", "description": "Cada janela do tmux de um servidor em uma aba própria, com rolagem normal e sem tecla de prefixo: o que o tmux -CC faz, os passos e os limites.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}, "mainEntityOfPage": "https://myxterm.org/pt-br/articles/tmux-windows-as-tabs", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Posso usar o tmux -CC no Windows ou no Linux?", "acceptedAnswer": {"@type": "Answer", "text": "Sim, com um programa que entenda o control mode. O MyXterm entende, no Windows, Linux e macOS. Você não digita o comando: escolha a sessão na lista, na linha “cada janela em uma aba”."}}, {"@type": "Question", "name": "Ainda preciso da tecla de prefixo?", "acceptedAnswer": {"@type": "Answer", "text": "Nessas abas, não. Você divide, renomeia, redimensiona e amplia com os menus e atalhos do MyXterm. Se quiser as teclas do tmux, abra a sessão pelo nome em uma só aba."}}, {"@type": "Question", "name": "Fechar uma aba encerra minha sessão do tmux?", "acceptedAnswer": {"@type": "Answer", "text": "Não. A janela e seus programas continuam no host. O MyXterm pergunta antes de encerrar um painel ou uma janela."}}, {"@type": "Question", "name": "Preciso instalar algo no servidor?", "acceptedAnswer": {"@type": "Answer", "text": "Só o próprio tmux, versão 3.2 ou mais recente. O MyXterm não instala nada lá."}}, {"@type": "Question", "name": "Um colega pode trabalhar na mesma sessão?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. Os dois veem as mesmas janelas, e o que um muda aparece nas abas do outro, sem tirar o teclado dele."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "O Google Analytics está ativado neste navegador.", "analytics_off": "Você desativou: o Google Analytics está desligado neste navegador.", "analytics_gpc": "O seu navegador envia o Global Privacy Control, então o Google Analytics está desligado.", "analytics_opt_out": "Desativar a análise", "analytics_opt_in": "Reativar a análise"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/pt-br/">MyXterm</a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="/pt-br/docs/">Documentação</a></li>
+          <li><a href="/pt-br/articles/" aria-current="true">Artigos</a></li>
+          <li><a href="/pt-br/alternatives">Comparação</a></li>
+          <li><a href="/pt-br/faq">Perguntas</a></li>
+          <li><a href="/pt-br/roadmap">Roadmap</a></li>
+          <li><a href="/pt-br/news">Novidades</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Português (Brasil) PT-BR"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-code" aria-hidden="true">PT-BR</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/tmux-windows-as-tabs" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/tmux-windows-as-tabs" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/tmux-windows-as-tabs" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tmux-windows-as-tabs" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tmux-windows-as-tabs" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/tmux-windows-as-tabs" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/ru/articles/tmux-windows-as-tabs" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/tmux-windows-as-tabs" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/tmux-windows-as-tabs" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/pt-br/download">Baixar</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">O rastreador de issues no GitHub está em inglês. As issues são lidas em inglês (em russo também são aceitas).</p>
+      <p class="breadcrumbs"><a href="/pt-br/">Início</a> / <a href="/pt-br/articles/">Artigos</a> / Janelas do tmux como abas</p>
+      <article class="doc guide">
+      <h1>Janelas do tmux como abas nativas, no Windows, macOS e Linux</h1>
+      <p class="guide-meta">Por Pavel Stegnii · Publicado em <time datetime="2026-12-27">27/12/2026</time> · <a href="/pt-br/articles/">Todos os artigos</a></p>
+      <div class="tldr">
+        <p><strong>Resposta curta.</strong> O tmux mantém seus programas rodando no servidor quando a conexão cai. Com o control mode, <code>tmux -CC</code>, um programa de terminal pode mostrar as janelas do tmux como abas próprias, e você rola, copia e divide sem a tecla de prefixo. O MyXterm 1.0.0 faz isso no macOS, Windows e Linux: você escolhe a sessão em uma lista, e cada janela vira uma aba.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tmux-tabs-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tmux-tabs-dark.webp"><img src="/assets/shots1120/v1-tmux-tabs-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="As janelas de uma sessão do tmux em abas do MyXterm, com os painéis da que está na frente em tela dividida."></picture></a><figcaption>Janelas do tmux como abas. Dados de demonstração. <span class="view-hint">Ver a janela completa</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="Nesta página"><strong>Nesta página</strong><ul><li><a href="#keep">Manter uma sessão</a></li><li><a href="#control">tmux -CC</a></li><li><a href="#steps">Passo a passo</a></li><li><a href="#table">O que faz o quê</a></li><li><a href="#close">Fechar uma aba</a></li><li><a href="#reconnect">Depois de uma queda</a></li><li><a href="#together">Colegas e produção</a></li><li><a href="#needs">O que é preciso</a></li><li><a href="#limits">Limites</a></li><li><a href="#faq">Perguntas frequentes</a></li><li><a href="#sources">Fontes</a></li></ul></nav>
+
+      <h2 id="keep">Manter uma sessão SSH depois de uma queda</h2>
+      <p>Um programa iniciado em uma sessão SSH comum geralmente termina com a conexão. No tmux ele continua: cada sessão do tmux é persistente e sobrevive a uma desconexão acidental <a class="src" href="#s-man">[1]</a>. Isso funciona com qualquer cliente SSH:</p>
+      <pre data-i18n="skip"><code>ssh admin@web-02.example.com
+
+# opens the session "work", or starts it if it isn't there
+tmux new-session -A -s work
+
+# leave it running: press Ctrl+B, then d
+# later, also from another computer: the same command again
+tmux new-session -A -s work</code></pre>
+      <p>O preço é um segundo conjunto de hábitos. Todo comando do tmux começa com uma tecla de prefixo, Ctrl+B por padrão, e para rolar para trás é preciso entrar primeiro no modo de cópia do tmux <a class="src" href="#s-man">[1]</a>.</p>
+
+      <h2 id="control">O que o tmux -CC faz</h2>
+      <p>O control mode é um protocolo de texto entre o tmux e outro programa <a class="src" href="#s-control">[2]</a>. O tmux deixa de desenhar as janelas e a linha de status. Ele informa o que acontece em cada janela, e o programa de terminal mostra isso do seu jeito. O iTerm2 no macOS, para o qual o control mode foi projetado, abre as janelas do tmux como janelas ou abas próprias <a class="src" href="#s-control">[2]</a> <a class="src" href="#s-iterm">[3]</a>.</p>
+      <p data-i18n="fact">O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0). Ele faz o mesmo no macOS, Windows e Linux, a partir da versão 1.0.0 <a class="src" href="#s-mx">[4]</a>. Você não digita <code>-CC</code>: o MyXterm o inicia para você.</p>
+
+      <h2 id="steps">Com o MyXterm, passo a passo</h2>
+      <ol data-i18n="fact">
+      <li>Abra uma aba SSH para o host.</li>
+      <li>Digite “tmux” na caixa de busca e escolha <strong>Sessões do tmux deste host…</strong>. O MyXterm pergunta ao host pela conexão da aba e lista as sessões dele, com o número de janelas e se outra pessoa as tem abertas.</li>
+      <li>Escolha como a sessão abre. Cada uma aparece duas vezes na lista, como mostra a tabela.</li>
+      <li>Ainda não há sessão? As últimas linhas da lista iniciam uma nova, também das duas formas.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tmux-list-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tmux-list-dark.webp"><img src="/assets/shots1120/v1-tmux-list-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="As sessões do tmux de um host no MyXterm: cada uma abre em uma aba, ou com cada janela como aba."></picture></a><figcaption>Cada sessão aparece duas vezes na lista. Dados de demonstração. <span class="view-hint">Ver a janela completa</span></figcaption></figure>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Linha</th><th scope="col">O que abre</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">O nome da sessão</th><td data-label="O que abre">Uma aba que mostra o tmux como qualquer terminal, com a linha de status e as teclas dele</td></tr>
+            <tr><th scope="row">O nome e “cada janela em uma aba”</th><td data-label="O que abre">Uma aba para cada janela; os painéis de uma janela são a divisão da sua aba</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="table">O que você faz no MyXterm e o que o tmux faz</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">No MyXterm</th><th scope="col">No tmux</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Dividir à direita, Dividir para baixo</th><td data-label="No tmux">Divide o painel</td></tr>
+            <tr><th scope="row">Duplicar aba</th><td data-label="No tmux">Abre uma nova janela atrás desta</td></tr>
+            <tr><th scope="row">Renomear aba</th><td data-label="No tmux">Renomeia a janela</td></tr>
+            <tr><th scope="row">Arrastar a linha entre dois painéis</th><td data-label="No tmux">Redimensiona os painéis</td></tr>
+            <tr><th scope="row">Clicar duas vezes nessa linha</th><td data-label="No tmux">Deixa os painéis do mesmo tamanho</td></tr>
+            <tr><th scope="row">Alterar layout da divisão</th><td data-label="No tmux">Vai para o próximo arranjo dele</td></tr>
+            <tr><th scope="row">tmux: ampliar painel ou não</th><td data-label="No tmux">Amplia o painel, ou encerra a ampliação</td></tr>
+            <tr><th scope="row">Rolar, selecionar, buscar, copiar</th><td data-label="No tmux">Nada. O MyXterm faz isso, em cada painel separadamente, com até 5.000 linhas do que havia antes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">Chega-se à ampliação e aos outros comandos do tmux digitando “tmux” na caixa de busca. As teclas do próprio tmux, como Ctrl+B, não fazem nada nessas abas.</p>
+
+      <h2 id="close">Fechar uma aba não encerra nada</h2>
+      <ul data-i18n="fact">
+      <li><strong>Feche uma aba</strong> e você só a guarda. A janela e seus programas continuam no host. A mesma linha da lista a abre de novo.</li>
+      <li><strong>Feche um painel</strong> de uma divisão e ele termina no host, com o seu programa. O MyXterm sempre pergunta antes.</li>
+      <li><strong>tmux: encerrar esta janela…</strong> encerra a janela da frente, depois de uma pergunta.</li>
+      <li><strong>Uma janela que termina no host</strong> leva a sua aba junto. Só a aba à sua frente fica e avisa, para que você nunca continue digitando em outra.</li>
+      </ul>
+
+      <h2 id="reconnect">Quando a conexão cai</h2>
+      <p data-i18n="fact">O tmux e os programas dentro dele continuam. Clique em <strong>Reconectar</strong> em uma aba, e todas as abas da sessão voltam, com o que aconteceu nesse meio-tempo. Se o tmux foi iniciado de novo no host, as abas seguem as novas janelas da sessão com esse nome. Se o tmux oferecer uma sessão com outro nome, as abas param e avisam, e nada do que você digita chega lá. <strong>Desconectar</strong> em uma aba desconecta todas as abas da sessão, e a sessão continua.</p>
+
+      <h2 id="together">Colegas e hosts de produção</h2>
+      <ul data-i18n="fact">
+      <li>O que outra pessoa, ou um programa, muda na sessão muda também as suas abas. Uma nova janela abre uma aba atrás das outras, e o teclado fica onde você está.</li>
+      <li>Uma divisão ou janela que você pediu recebe o teclado, a menos que você tenha digitado ou clicado em outro lugar antes de ela aparecer.</li>
+      <li>Cada painel tem uma barra com o nome do host. Em um host marcado como PROD, todos os painéis são PROD.</li>
+      </ul>
+
+      <h2 id="needs">O que é preciso</h2>
+      <ul data-i18n="fact">
+      <li><strong>tmux 3.2 ou mais recente</strong> no host. <code>tmux -V</code> mostra a versão. A linha só com o nome da sessão não precisa disso.</li>
+      <li><strong>O motor SSH do próprio MyXterm</strong> para a aba SSH. macOS e Linux começam com o OpenSSH do sistema: mude isso em Editar sessão, SSH avançado.</li>
+      </ul>
+
+      <h2 id="limits">Limites</h2>
+      <ul data-i18n="fact">
+      <li>No máximo 40 janelas abrem como abas, com no máximo 32 painéis cada. Os painéis não podem ser movidos para outras abas.</li>
+      <li>O MyXterm não reconecta essas abas sozinho. Um espaço de trabalho salvo guarda para elas uma aba comum do host.</li>
+      <li>Se alguém tem a sessão aberta em um terminal menor, o tmux pode deixar as janelas tão pequenas quanto ele. A aba fica então com uma margem livre.</li>
+      <li>Se um programa mostra mais do que uma conexão lenta suporta, o histórico no MyXterm pode ter uma falha. O tmux no host tem tudo.</li>
+      <li>O que você digita antes de o tmux responder é descartado, não guardado para depois. Até lá, a barra mostra que está conectando.</li>
+      <li>Transferências ZMODEM não funcionam dentro do tmux.</li>
+      <li>Foi testado à mão no macOS e no Windows 11 com o tmux 3.2a, e no Linux com o 3.2a e o 3.8. Uma linha lenta não foi testada.</li>
+      </ul>
+      <p>Relacionados: <a href="/pt-br/articles/wrong-production-server-ssh">como não executar um comando no servidor errado</a>, <a href="/pt-br/articles/run-command-on-multiple-servers">um comando em muitos servidores</a> e <a href="/pt-br/articles/monitor-linux-server-over-ssh">a carga de um servidor Linux por SSH</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/pt-br/download">Baixar o MyXterm</a> <a class="btn" href="/pt-br/docs/features">Recursos e status</a></p>
+
+      <h2 id="faq">Perguntas frequentes</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-1">
+        <h3 id="faq-tmuxt-1">Posso usar o tmux -CC no Windows ou no Linux?</h3>
+        <p>Sim, com um programa que entenda o control mode. O MyXterm entende, no Windows, Linux e macOS. Você não digita o comando: escolha a sessão na lista, na linha “cada janela em uma aba”.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-2">
+        <h3 id="faq-tmuxt-2">Ainda preciso da tecla de prefixo?</h3>
+        <p>Nessas abas, não. Você divide, renomeia, redimensiona e amplia com os menus e atalhos do MyXterm. Se quiser as teclas do tmux, abra a sessão pelo nome em uma só aba.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-3">
+        <h3 id="faq-tmuxt-3">Fechar uma aba encerra minha sessão do tmux?</h3>
+        <p>Não. A janela e seus programas continuam no host. O MyXterm pergunta antes de encerrar um painel ou uma janela.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-4">
+        <h3 id="faq-tmuxt-4">Preciso instalar algo no servidor?</h3>
+        <p>Só o próprio tmux, versão 3.2 ou mais recente. O MyXterm não instala nada lá.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tmuxt-5">
+        <h3 id="faq-tmuxt-5">Um colega pode trabalhar na mesma sessão?</h3>
+        <p>Sim. Os dois veem as mesmas janelas, e o que um muda aparece nas abas do outro, sem tirar o teclado dele.</p>
+      </section>
+
+      <h2 id="sources">Fontes</h2>
+      <p data-i18n="fact" class="small muted">Tudo lido em 27 de dezembro de 2026. Os hosts e endereços dos exemplos são endereços de documentação e <code>example.com</code>. Os fatos sobre o MyXterm vêm do changelog, do guia do usuário e do <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> da versão 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-man">Página de manual do tmux (sessões, a tecla de prefixo, o modo de cópia, <code>new-session -A</code>): <a href="https://man.openbsd.org/tmux">man.openbsd.org/tmux</a></li>
+        <li id="s-control">Wiki do tmux, control mode: <a href="https://github.com/tmux/tmux/wiki/Control-Mode">github.com/tmux/tmux/wiki/Control-Mode</a></li>
+        <li id="s-iterm">Documentação do iTerm2, integração com o tmux: <a href="https://iterm2.com/documentation-tmux-integration.html">iterm2.com/documentation-tmux-integration.html</a></li>
+        <li id="s-mx">Guia do usuário do MyXterm, sessões do tmux e suas janelas como abas: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/TMUX_TABS.md">docs/user/TMUX_TABS.md</a></li>
+      </ol>
+      <p class="updated">Última atualização: <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Grátis e de código aberto para sempre. Sem contas. Sem telemetria.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/pt-br/download">Download</a></li>
+            <li><a href="/pt-br/docs/">Documentação</a></li>
+            <li><a href="/pt-br/alternatives">Comparação</a></li>
+            <li><a href="/pt-br/free">Grátis para sempre</a></li>
+            <li><a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a></li>
+            <li><a href="/pt-br/docs/guides/">Guias</a></li>
+            <li><a href="/pt-br/articles/">Artigos</a></li>
+            <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
+            <li><a href="/pt-br/faq">Perguntas</a></li>
+            <li><a href="/pt-br/news">Novidades</a></li>
+            <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
+            <li><a href="/pt-br/roadmap">Roadmap</a></li>
+            <li><a href="/pt-br/docs/security">Segurança</a></li>
+            <li><a href="/pt-br/privacy">Privacidade</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repositório</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussões</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Política de segurança</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Idioma">
+          <h2 class="footer-h">Idioma</h2>
+          <ul><li><a href="/articles/tmux-windows-as-tabs" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/tmux-windows-as-tabs" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/tmux-windows-as-tabs" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tmux-windows-as-tabs" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tmux-windows-as-tabs" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tmux-windows-as-tabs" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/tmux-windows-as-tabs" hreflang="pt-BR" lang="pt-BR" aria-current="true">Português (Brasil)</a></li><li><a href="/ru/articles/tmux-windows-as-tabs" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/tmux-windows-as-tabs" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/tmux-windows-as-tabs" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Esta tradução ainda não foi revisada por um falante nativo. Ajude a melhorá-la no GitHub: <a href="/pt-br/docs/contributing#translations">como ajudar com a tradução</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii e colaboradores do MyXterm · Licenciado sob <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desenvolvido por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden e KeePassXC são marcas de seus respectivos donos; o MyXterm não é afiliado a nenhum deles, nem endossado ou patrocinado por eles. Eles são citados só para descrever compatibilidade e diferenças.</p>
+      <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

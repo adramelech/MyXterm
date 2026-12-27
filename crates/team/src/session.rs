@@ -185,7 +185,10 @@ impl Shared {
             let hop = |h: Hop<'_>| {
                 hop_host(h.at).is_some() && h.user.is_none_or(|u| user_ok(u) && !u.contains(' '))
             };
-            let ok = self.kind == Kind::Ssh && hops(j).count() <= MAX_HOPS && hops(j).all(hop);
+            // `hops` trims each one, so a tab or a line break around a hop has to be refused here: it would reach the screen.
+            let plain = !j.contains("  ") && !j.chars().any(|c| c.is_whitespace() && c != ' ');
+            let ok =
+                self.kind == Kind::Ssh && plain && hops(j).count() <= MAX_HOPS && hops(j).all(hop);
             need(ok, Unfit::Jump)?;
         }
         need(self.user.as_deref().is_none_or(user_ok), Unfit::User)?;

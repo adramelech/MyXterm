@@ -186,6 +186,7 @@ pub enum AuthEvent {
     /// saved session `session` (one write of the sessions file).
     Remembered {
         session: String,
+        made_for: String,
         credential: String,
         label: String,
     },
@@ -537,11 +538,13 @@ impl AuthPane {
             Request::Forwards(f) => self.forwards = Some(f),
             Request::Remembered {
                 session,
+                made_for,
                 credential,
                 label,
                 ..
             } => cx.emit(AuthEvent::Remembered {
                 session,
+                made_for,
                 credential,
                 label,
             }),

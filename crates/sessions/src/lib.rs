@@ -1646,6 +1646,75 @@ type Looks = Vec<(Vec<String>, look::Look)>;
 /// Sessions, explicit folders and folder looks: what the file holds.
 type Tree = (Vec<Entry>, Vec<Vec<String>>, Looks);
 
+/// The saved sessions as the file has them, for other threads: a change is seen once it is saved. Follows its [`Store`]
+/// and shares its copy.
+#[derive(Debug, Clone)]
+pub struct SessionsNow(std::sync::Arc<std::sync::Mutex<Seen>>);
+
+/// The sessions as this store last read or wrote them, and as another MyXterm has written them since.
+#[derive(Debug)]
+struct Seen {
+    path: PathBuf,
+    ours: std::sync::Arc<Tree>,
+    disk: myxterm_paths::store::Fingerprint,
+    /// The file `theirs` was read for (its time and length); `None`: not looked at since `ours` changed.
+    stamp: Option<(std::time::SystemTime, u64)>,
+    /// `None`: the file is `ours`.
+    theirs: Option<std::sync::Arc<Tree>>,
+}
+
+impl SessionsNow {
+    fn new(
+        path: PathBuf,
+        ours: std::sync::Arc<Tree>,
+        disk: myxterm_paths::store::Fingerprint,
+    ) -> SessionsNow {
+        SessionsNow(std::sync::Arc::new(std::sync::Mutex::new(Seen {
+            path,
+            ours,
+            disk,
+            stamp: None,
+            theirs: None,
+        })))
+    }
+
+    /// The file as it is now: another MyXterm may have changed it. One `stat` while it is the same file; it is read again
+    /// only after a change. A file that can't be read or understood then has no sessions; a missing one changed nothing.
+    fn tree(&self) -> std::sync::Arc<Tree> {
+        let mut seen = self.0.lock().unwrap_or_else(|p| p.into_inner());
+        let stamp = match std::fs::metadata(&seen.path) {
+            Ok(m) => m.modified().ok().map(|t| (t, m.len())),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return seen.ours.clone(),
+            Err(_) => None,
+        };
+        if stamp.is_none() || seen.stamp != stamp {
+            let bytes = myxterm_paths::store::read(&seen.path);
+            seen.theirs = match &bytes {
+                Ok(b) if myxterm_paths::store::Fingerprint::of(b.as_deref()) == seen.disk => None,
+                Ok(None) => None,
+                Ok(Some(b)) => Some(std::sync::Arc::new(
+                    parse_file(&seen.path, b).map_or_else(|_| Tree::default(), file_state),
+                )),
+                Err(_) => Some(Default::default()),
+            };
+            seen.stamp = stamp;
+        }
+        seen.theirs.as_ref().unwrap_or(&seen.ours).clone()
+    }
+
+    fn set(&self, ours: std::sync::Arc<Tree>, disk: myxterm_paths::store::Fingerprint) {
+        let mut seen = self.0.lock().unwrap_or_else(|p| p.into_inner());
+        seen.ours = ours;
+        seen.disk = disk;
+        seen.stamp = None;
+        seen.theirs = None;
+    }
+
+    pub fn get(&self, id: &str) -> Option<Entry> {
+        self.tree().0.iter().find(|e| e.id == id).cloned()
+    }
+}
+
 /// Three-way merge of folder looks, key by key ([`look::Look::merge`]). A folder that has a look afterwards also has a
 /// record in `folders`, added when only its sessions or sub-folders still name it; a look of a folder that no longer
 /// exists is dropped (reviews FABLE_TINT_ICONS B-M4, SIDEBAR_448 M1 and M2).
@@ -1748,7 +1817,8 @@ pub struct Store {
     disk: myxterm_paths::store::Fingerprint,
     /// The sessions and folders as last read or written: the common base when another MyXterm changed the file
     /// meanwhile and the two are merged.
-    base: Tree,
+    base: std::sync::Arc<Tree>,
+    now: SessionsNow,
     /// After a refused save ([`Error::Conflict`]): the file as it is now, taken over once the refused change is
     /// rolled back, so the next attempt starts from the other window's version instead of clashing again.
     on_disk: Option<(Tree, myxterm_paths::store::Fingerprint)>,
@@ -1930,19 +2000,27 @@ impl Store {
         };
         let version = file.version;
         let (entries, folders, looks) = file_state(file);
+        let base = std::sync::Arc::new((entries.clone(), folders.clone(), looks.clone()));
+        let disk = myxterm_paths::store::Fingerprint::of(bytes.as_deref());
         Ok(Store {
+            now: SessionsNow::new(path.clone(), base.clone(), disk),
             path,
-            base: (entries.clone(), folders.clone(), looks.clone()),
+            base,
             entries,
             folders,
             looks,
             read_only: version > FILE_VERSION,
             locked: None,
             revision: next_revision(),
-            disk: myxterm_paths::store::Fingerprint::of(bytes.as_deref()),
+            disk,
             on_disk: None,
             watcher: None,
         })
+    }
+
+    /// The saved sessions for other threads, also after later changes.
+    pub fn now(&self) -> SessionsNow {
+        self.now.clone()
     }
 
     /// Calls `f` with the sessions now, and again whenever they were saved or taken over from the disk, before the call
@@ -2829,7 +2907,8 @@ impl Store {
             self.looks = looks.clone();
             self.revision = next_revision();
         }
-        self.base = (entries, folders, looks);
+        self.base = std::sync::Arc::new((entries, folders, looks));
+        self.now.set(self.base.clone(), disk);
         self.disk = disk;
         self.tell();
         Ok(())
@@ -2838,7 +2917,8 @@ impl Store {
     /// After a refused save and its rollback: takes over the file as it is now (see `on_disk`).
     fn adopt_disk(&mut self) {
         if let Some(((entries, folders, looks), disk)) = self.on_disk.take() {
-            self.base = (entries.clone(), folders.clone(), looks.clone());
+            self.base = std::sync::Arc::new((entries.clone(), folders.clone(), looks.clone()));
+            self.now.set(self.base.clone(), disk);
             self.entries = entries;
             self.folders = folders;
             self.looks = looks;
@@ -2980,6 +3060,36 @@ pub(crate) fn test_unlock(p: &std::path::Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn other_threads_see_a_change_once_it_is_saved() {
+        let mut store = Store::load(tmp("now")).unwrap();
+        let now = store.now();
+        let host = |id: &str| now.get(id).map(|e| e.host);
+        let mut e = Entry {
+            name: "a".into(),
+            host: "a.lab".into(),
+            ..Entry::default()
+        };
+        e.id = store.add(e.clone()).unwrap();
+        assert_eq!(host(&e.id).as_deref(), Some("a.lab"));
+        e.host = "b.lab".into();
+        store.update(e.clone()).unwrap();
+        assert_eq!(host(&e.id).as_deref(), Some("b.lab"));
+        // Refused and taken back: another window changed the same session.
+        let mut other = Store::load(store.path()).unwrap();
+        other
+            .update(Entry {
+                host: "c.lab".into(),
+                ..e.clone()
+            })
+            .unwrap();
+        e.host = "d.lab".into();
+        assert!(store.update(e.clone()).is_err());
+        assert_eq!(host(&e.id).as_deref(), Some("c.lab"), "as the file says");
+        store.remove(&e.id).unwrap();
+        assert_eq!(host(&e.id), None);
+    }
 
     fn path(p: &[&str]) -> Vec<String> {
         p.iter().map(|s| s.to_string()).collect()
@@ -3139,6 +3249,33 @@ name = "jump"
 folder = []
 host = "192.0.2.1"
 "#;
+
+    /// GHSA-46cm-f6wh-mw2h: what another MyXterm saved counts at once, not at this one's next save.
+    #[test]
+    fn the_sessions_now_are_the_files() {
+        let dir = std::env::temp_dir().join(format!("myxterm-sessions-now-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("dir");
+        let p = dir.join("sessions.toml");
+        let mut ours = Store::load(&p).expect("load");
+        let now = ours.now();
+        let id = ours.add(entry("db", "10.0.0.5", None, None)).expect("add");
+        let host = || now.get(&id).map(|e| e.host);
+        assert_eq!(host().as_deref(), Some("10.0.0.5"));
+        let mut theirs = Store::load(&p).expect("second");
+        let mut e = theirs.get(&id).expect("session").clone();
+        e.host = "10.0.0.66".into();
+        theirs.update(e).expect("update");
+        assert_eq!(host().as_deref(), Some("10.0.0.66"));
+        assert_eq!(ours.get(&id).expect("ours").host, "10.0.0.5");
+        // A save here takes theirs over; a file nobody can read has no sessions, a missing one changed nothing.
+        ours.add(entry("web", "10.0.0.7", None, None)).expect("add");
+        assert_eq!(host().as_deref(), Some("10.0.0.66"));
+        std::fs::write(&p, "not = [toml").expect("write");
+        assert_eq!(host(), None);
+        std::fs::remove_file(&p).expect("remove");
+        assert_eq!(host().as_deref(), Some("10.0.0.66"));
+    }
 
     /// Code review S2: `host` of a web session always comes from its address, at load, add, update and import.
     #[test]

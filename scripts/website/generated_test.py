@@ -15,6 +15,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import generated  # noqa: E402
+import release  # noqa: E402
 
 DAY1 = datetime.date(2026, 12, 6)
 DAY2 = datetime.date(2026, 12, 9)
@@ -55,6 +56,22 @@ class Counts(unittest.TestCase):
                             '[[feature]]\nid = "A-002"\ntier = "P1"\nstatus = "implemented"\n', encoding="utf-8")
             c = generated.counts(toml)
         self.assertEqual((c["total"], c["partial"], c["implemented"], c["P0:partial"], c["P1"]), (2, 1, 1, 1, 1))
+
+
+class Release(unittest.TestCase):
+    BLOCK = ('"softwareVersion": "0.1.0", "releaseNotes": "https://myxterm.org/docs/changelog", '
+             '"datePublished": "2026-01-01", "dateModified": "2026-12-28"')
+
+    def test_version_and_day_go_into_the_json_ld(self):
+        page = release.apply(self.BLOCK)
+        self.assertIn(f'"softwareVersion": "{release.RELEASE.removeprefix("v")}"', page)
+        self.assertIn(f'"datePublished": "{release.RELEASE_DATE}"', page)
+        self.assertIn('"dateModified": "2026-12-28"', page, "the day of the page, not of the release")
+
+    def test_other_dates_stay(self):
+        article = '"@type": "Article", "datePublished": "2026-12-01"'
+        self.assertEqual(release.apply(article), article)
+        self.assertIn('"datePublished": "2026-01-01"', release.apply(self.BLOCK, "v0.1.0"), "the day is only known for RELEASE")
 
 
 class Packages(unittest.TestCase):

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Клиент Proxmox для Mac, Windows и Linux | MyXterm</title>
+  <meta name="description" content="Виртуальные машины и контейнеры сервера Proxmox рядом с вашими SSH-вкладками: токен API с минимумом прав, сертификат, запуск, остановка, вход.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ru/articles/proxmox-client-mac-windows-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/proxmox-client-mac-windows-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/proxmox-client-mac-windows-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Клиент Proxmox для Mac, Windows и Linux | MyXterm">
+  <meta property="og:description" content="Виртуальные машины и контейнеры сервера Proxmox рядом с вашими SSH-вкладками: токен API с минимумом прав, сертификат, запуск, остановка, вход.">
+  <meta property="og:url" content="https://myxterm.org/ru/articles/proxmox-client-mac-windows-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сессий, SSH-терминал и панель Files (SFTP) в одном окне.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Клиент Proxmox для Mac, Windows и Linux | MyXterm">
+  <meta name="twitter:description" content="Виртуальные машины и контейнеры сервера Proxmox рядом с вашими SSH-вкладками: токен API с минимумом прав, сертификат, запуск, остановка, вход.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Статьи MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Клиент Proxmox", "item": "https://myxterm.org/ru/articles/proxmox-client-mac-windows-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Бесплатный клиент Proxmox для Mac, Windows и Linux рядом с вашими SSH-сессиями", "description": "Виртуальные машины и контейнеры сервера Proxmox рядом с вашими SSH-вкладками: токен API с минимумом прав, сертификат, запуск, остановка, вход.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/proxmox-client-mac-windows-linux", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Есть ли приложение Proxmox для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "MyXterm работает в macOS, Windows и Linux и показывает виртуальные машины и контейнеры сервера Proxmox VE рядом с вашими SSH-сессиями. Он запускает и останавливает их и открывает к ним сессию. Всё остальное есть на веб-странице Proxmox."}}, {"@type": "Question", "name": "Нужен ли MyXterm пароль root от Proxmox?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Он принимает только токен API. Секрет остаётся в связке ключей вашей системы и отправляется только этому серверу. Удалить токен на сервере можно в любой момент."}}, {"@type": "Question", "name": "Почему у машины не показан адрес?", "acceptedAnswer": {"@type": "Answer", "text": "Виртуальная машина сообщает свой адрес через QEMU guest agent. Агент должен работать в машине и быть включён в её параметрах, а токену нужно право его спрашивать."}}, {"@type": "Question", "name": "MyXterm — это часть Proxmox?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Это независимая программа с открытым исходным кодом, не связанная с Proxmox Server Solutions. Она использует публичный API Proxmox VE."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ru/">MyXterm</a>
+      <nav class="site-nav" aria-label="Основное меню">
+        <ul>
+          <li><a href="/ru/docs/">Документация</a></li>
+          <li><a href="/ru/articles/" aria-current="true">Статьи</a></li>
+          <li><a href="/ru/alternatives">Сравнение</a></li>
+          <li><a href="/ru/faq">Вопросы</a></li>
+          <li><a href="/ru/roadmap">Дорожная карта</a></li>
+          <li><a href="/ru/news">Новости</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Язык: Русский RU"><span class="lang-name" lang="ru">Русский</span><span class="lang-code" aria-hidden="true">RU</span></summary><nav aria-label="Язык"><a class="lang-link" href="/articles/proxmox-client-mac-windows-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/proxmox-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/proxmox-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/proxmox-client-mac-windows-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/proxmox-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/proxmox-client-mac-windows-linux" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/proxmox-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/uk/articles/proxmox-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/proxmox-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ru/download">Скачать</a>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основное меню (мобильное)"><a href="/ru/docs/">Документация</a><a href="/ru/articles/">Статьи</a><a href="/ru/alternatives">Сравнение</a><a href="/ru/faq">FAQ</a><a href="/ru/roadmap">Дорожная карта</a><a href="/ru/news">Новости</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Трекер задач на GitHub — на английском. Задачи мы читаем на английском; можно писать и по-русски.</p>
+      <p class="breadcrumbs"><a href="/ru/">Главная</a> / <a href="/ru/articles/">Статьи</a> / Клиент Proxmox</p>
+      <article class="doc guide">
+      <h1>Бесплатный клиент Proxmox для Mac, Windows и Linux рядом с вашими SSH-сессиями</h1>
+      <p class="guide-meta">Автор: Pavel Stegnii · Опубликовано <time datetime="2026-12-27">27.12.2026</time> · <a href="/ru/articles/">Все статьи</a></p>
+      <div class="tldr">
+        <p><strong>Коротко.</strong> У Proxmox VE есть полноценная веб-страница, и для администрирования клиент не нужен. Клиент на компьютере помогает в ежедневных делах: найти машину, увидеть, работает ли она, запустить её и войти. MyXterm 1.0.0 делает это в macOS, Windows и Linux с токеном API, который можно ограничить этими правами.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-proxmox-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-proxmox-dark.webp"><img src="/assets/shots1120/v1-proxmox-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Proxmox в MyXterm: виртуальные машины и контейнеры с состоянием, узлом и адресом и кнопки, чтобы открыть, запустить и остановить их."></picture></a><figcaption>Виртуальные машины и контейнеры сервера Proxmox. Демо-данные. <span class="view-hint">Открыть всё окно</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="На этой странице"><strong>На этой странице</strong><ul><li><a href="#token">Создать токен API</a></li><li><a href="#connect">Добавить сервер</a></li><li><a href="#cert">Проверить сертификат</a></li><li><a href="#work">Запустить, остановить, подключиться</a></li><li><a href="#address">Когда адреса нет</a></li><li><a href="#limits">Ограничения</a></li><li><a href="#faq">Вопросы</a></li><li><a href="#sources">Источники</a></li></ul></nav>
+
+      <h2 id="token">1. Создайте токен API с минимумом прав</h2>
+      <p>Токен входит без вашего пароля, и удалить его на сервере можно в любой момент. Оставьте <strong>Privilege Separation</strong> включённым: тогда у токена есть только те права, которые вы ему дали, и никогда не больше, чем у его пользователя <a class="src" href="#s-pveum">[1]</a>. Создайте для него отдельного пользователя вместо <code>root@pam</code>.</p>
+      <p>Эти команды на сервере создают пользователя и токен, которые видят всё и ничего не меняют:</p>
+      <pre data-i18n="skip"><code>pveum user add myxterm@pve
+pveum user token add myxterm@pve desktop -privsep 1     # shows the secret once
+pveum acl modify / -user myxterm@pve -role PVEAuditor
+pveum acl modify / -token 'myxterm@pve!desktop' -role PVEAuditor</code></pre>
+      <p>Чтобы ещё запускать и останавливать машины, создайте для этого роль и дайте её обоим на <code>/vms</code>:</p>
+      <pre data-i18n="skip"><code>pveum role add MyXtermPower -privs "VM.Audit VM.GuestAgent.Audit VM.PowerMgmt"
+pveum acl modify /vms -user myxterm@pve -role MyXtermPower
+pveum acl modify /vms -token 'myxterm@pve!desktop' -role MyXtermPower</code></pre>
+      <p>Роль повторяет права на просмотр, потому что разрешение на более глубоком пути заменяет то, что выше <a class="src" href="#s-pveum">[1]</a>. Те же настройки есть на веб-странице в разделе Datacenter, Permissions.</p>
+
+      <h2 id="connect">2. Добавьте сервер в MyXterm</h2>
+      <ol data-i18n="fact">
+      <li>Введите «Proxmox» в поле поиска, выберите <strong>Машины Proxmox…</strong>, а затем <strong>Добавить сервер…</strong>.</li>
+      <li>Введите адрес. Без порта MyXterm берёт 8006, порт веб-страницы <a class="src" href="#s-fw">[2]</a>.</li>
+      <li>Введите ID токена, например <code>myxterm@pve!desktop</code>, и секрет. Секрет попадает в связку ключей вашей системы.</li>
+      <li>При желании задайте серверу окружение. С PROD MyXterm просит ввести имя машины, прежде чем менять её состояние.</li>
+      </ol>
+
+      <h2 id="cert">3. Проверьте сертификат</h2>
+      <p data-i18n="fact">Proxmox сам подписывает свой сертификат, и поначалу ему не доверяет ни один компьютер <a class="src" href="#s-sys">[3]</a>. MyXterm показывает отпечаток и ничего не отправляет, пока вы не согласитесь. Сравните его на сервере:</p>
+      <pre data-i18n="skip"><code>pvenode cert info</code></pre>
+      <p data-i18n="fact">Если позже сервер покажет другой сертификат, MyXterm остановится. Это случается и после того, как Proxmox его обновил; как принять новый, сказано в руководстве пользователя <a class="src" href="#s-mx">[5]</a>.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-proxmox-certificate-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-proxmox-certificate-dark.webp"><img src="/assets/shots1120/v1-proxmox-certificate-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm показывает отпечаток сертификата сервера и спрашивает, прежде чем что-либо отправить."></picture></a><figcaption>Вопрос о сертификате. Демо-данные. <span class="view-hint">Открыть всё окно</span></figcaption></figure>
+
+      <h2 id="work">4. Запуск, остановка и подключение</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Кнопка</th><th scope="col">Что она делает</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Открыть</th><td data-label="Что она делает">Открывает SSH-сессию, которую вы сохранили для этого адреса</td></tr>
+            <tr><th scope="row">SSH…, RDP…, VNC…</th><td data-label="Что она делает">Новая сессия, где имя, адрес и окружение уже заполнены</td></tr>
+            <tr><th scope="row">Консольный</th><td data-label="Что она делает">Показывает экран работающей виртуальной машины во вкладке, даже когда у неё нет сети. Токену нужно право <code>VM.Console</code></td></tr>
+            <tr><th scope="row">Запустить…</th><td data-label="Что она делает">Запускает машину, после вопроса</td></tr>
+            <tr><th scope="row">Выключить…</th><td data-label="Что она делает">Просит систему внутри машины завершить работу</td></tr>
+            <tr><th scope="row">Остановить…</th><td data-label="Что она делает">Отключает питание, после вопроса</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">В каждом вопросе названы машина, её номер и узел. Машина с тегом <code>prod</code> считается PROD, какое бы окружение ни было у сервера. MyXterm обращается к серверу, когда вы открываете или обновляете список, и до и после изменения, но никогда по таймеру.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-proxmox-stop-prod-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-proxmox-stop-prod-dark.webp"><img src="/assets/shots1120/v1-proxmox-stop-prod-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="MyXterm просит ввести имя машины PROD, прежде чем остановить её."></picture></a><figcaption>Прежде чем машина PROD остановится, вы вводите её имя. Демо-данные. <span class="view-hint">Открыть всё окно</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-proxmox-console-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-proxmox-console-dark.webp"><img src="/assets/shots1120/v1-proxmox-console-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Консоль виртуальной машины во вкладке MyXterm: её собственный экран, над ним имя машины."></picture></a><figcaption>Консоль виртуальной машины. Демо-данные. <span class="view-hint">Открыть всё окно</span></figcaption></figure>
+
+      <h2 id="address">Когда адреса нет</h2>
+      <p>Proxmox узнаёт адрес виртуальной машины от QEMU guest agent. Установите его в машине и включите в её параметрах <a class="src" href="#s-qga">[4]</a>. В Debian или Ubuntu:</p>
+      <pre data-i18n="skip"><code>sudo apt install qemu-guest-agent
+sudo systemctl start qemu-guest-agent</code></pre>
+      <p>После этого выключите машину и снова запустите её из Proxmox, чтобы новый параметр подействовал.</p>
+
+      <h2 id="limits">Ограничения</h2>
+      <ul data-i18n="fact">
+      <li>У контейнеров нет консоли в MyXterm: используйте SSH или веб-страницу.</li>
+      <li>Создание и изменение машин, снимки, резервные копии и хранилища остаются на веб-странице.</li>
+      <li>Опробовано с Proxmox VE 9.3 и одним узлом. Кластеры из нескольких узлов и более старые версии не проверены.</li>
+      </ul>
+      <p>По теме: <a href="/ru/articles/monitor-linux-server-over-ssh">процессор, память и диски Linux-сервера по SSH</a>, <a href="/ru/articles/vnc-client-mac-windows-linux">VNC на Mac, Windows и Linux</a> и <a href="/ru/articles/free-rdp-client-mac">бесплатный RDP-клиент для Mac</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/ru/download">Скачать MyXterm</a> <a class="btn" href="/ru/docs/features">Функции и статус</a></p>
+
+      <h2 id="faq">Вопросы и ответы</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcmw-1">
+        <h3 id="faq-pcmw-1">Есть ли приложение Proxmox для Mac?</h3>
+        <p>MyXterm работает в macOS, Windows и Linux и показывает виртуальные машины и контейнеры сервера Proxmox VE рядом с вашими SSH-сессиями. Он запускает и останавливает их и открывает к ним сессию. Всё остальное есть на веб-странице Proxmox.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcmw-2">
+        <h3 id="faq-pcmw-2">Нужен ли MyXterm пароль root от Proxmox?</h3>
+        <p>Нет. Он принимает только токен API. Секрет остаётся в связке ключей вашей системы и отправляется только этому серверу. Удалить токен на сервере можно в любой момент.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcmw-3">
+        <h3 id="faq-pcmw-3">Почему у машины не показан адрес?</h3>
+        <p>Виртуальная машина сообщает свой адрес через QEMU guest agent. Агент должен работать в машине и быть включён в её параметрах, а токену нужно право его спрашивать.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pcmw-4">
+        <h3 id="faq-pcmw-4">MyXterm&nbsp;— это часть Proxmox?</h3>
+        <p>Нет. Это независимая программа с открытым исходным кодом, не связанная с Proxmox Server Solutions. Она использует публичный API Proxmox VE.</p>
+      </section>
+
+      <h2 id="sources">Источники</h2>
+      <p data-i18n="fact" class="small muted">Всё прочитано 26&nbsp;декабря 2026&nbsp;г. Хосты и адреса в примерах взяты из диапазонов для документации и <code>example.com</code>. Факты о MyXterm взяты из списка изменений, руководства пользователя и <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> для версии 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pveum">Документация Proxmox VE, управление пользователями: <a href="https://pve.proxmox.com/pve-docs/chapter-pveum.html">pve.proxmox.com, chapter-pveum</a></li>
+        <li id="s-fw">Документация Proxmox VE, файрвол, порты: <a href="https://pve.proxmox.com/pve-docs/chapter-pve-firewall.html">pve.proxmox.com, chapter-pve-firewall</a></li>
+        <li id="s-sys">Документация Proxmox VE, управление сертификатами: <a href="https://pve.proxmox.com/pve-docs/chapter-sysadmin.html">pve.proxmox.com, chapter-sysadmin</a></li>
+        <li id="s-qga">Вики Proxmox VE, QEMU guest agent: <a href="https://pve.proxmox.com/wiki/Qemu-guest-agent">pve.proxmox.com/wiki/Qemu-guest-agent</a></li>
+        <li id="s-mx">Руководство пользователя MyXterm, Proxmox: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/PROXMOX.md">docs/user/PROXMOX.md</a></li>
+      </ol>
+      <p class="updated">Обновлено <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Бесплатно и с открытым кодом навсегда. Без аккаунтов. Без телеметрии.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Сайт">
+          <h2 class="footer-h">Сайт</h2>
+          <ul>
+            <li><a href="/ru/download">Скачать</a></li>
+            <li><a href="/ru/docs/">Документация</a></li>
+            <li><a href="/ru/alternatives">Сравнение</a></li>
+            <li><a href="/ru/free">Бесплатно навсегда</a></li>
+            <li><a href="/ru/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/ru/docs/guides/">Руководства</a></li>
+            <li><a href="/ru/articles/">Статьи</a></li>
+            <li><a href="/ru/termius-securecrt-alternative">Аналог Termius и SecureCRT</a></li>
+            <li><a href="/ru/faq">Вопросы</a></li>
+            <li><a href="/ru/news">Новости</a></li>
+            <li><a href="/ru/docs/changelog">Примечания к релизам</a></li>
+            <li><a href="/ru/roadmap">Дорожная карта</a></li>
+            <li><a href="/ru/docs/security">Безопасность</a></li>
+            <li><a href="/ru/privacy">Конфиденциальность</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Репозиторий</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Задачи (Issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Обсуждения</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Релизы</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Политика безопасности</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Язык">
+          <h2 class="footer-h">Язык</h2>
+          <ul><li><a href="/articles/proxmox-client-mac-windows-linux" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/proxmox-client-mac-windows-linux" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/proxmox-client-mac-windows-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/proxmox-client-mac-windows-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/proxmox-client-mac-windows-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/proxmox-client-mac-windows-linux" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/proxmox-client-mac-windows-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/proxmox-client-mac-windows-linux" hreflang="ru" lang="ru" aria-current="true">Русский</a></li><li><a href="/uk/articles/proxmox-client-mac-windows-linux" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/proxmox-client-mac-windows-linux" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Этот перевод ещё не проверен носителем языка&nbsp;— помогите улучшить его на GitHub: <a href="/ru/docs/contributing#translations">как помочь с переводом</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii и участники проекта MyXterm · Лицензия <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Разработчик Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden и KeePassXC&nbsp;— товарные знаки их владельцев; MyXterm не связан с ними, не одобрен и не спонсируется ни одним из них. Они упоминаются только для описания совместимости и различий.</p>
+      <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

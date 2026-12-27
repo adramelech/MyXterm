@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>RDP on two or more monitors, on a Mac or Windows PC</title>
+  <meta name="description" content="Use one Remote Desktop session on two or more monitors, on a Mac or a Windows PC: step by step, with scaling, unplugging, limits and Microsoft's own way.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/articles/rdp-multiple-monitors-mac-windows">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/rdp-multiple-monitors-mac-windows">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:title" content="RDP on two or more monitors, on a Mac or Windows PC">
+  <meta property="og:description" content="Use one Remote Desktop session on two or more monitors, on a Mac or a Windows PC: step by step, with scaling, unplugging, limits and Microsoft's own way.">
+  <meta property="og:url" content="https://myxterm.org/articles/rdp-multiple-monitors-mac-windows">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: the session tree, an SSH terminal and the Files panel (SFTP) in one window.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RDP on two or more monitors, on a Mac or Windows PC">
+  <meta name="twitter:description" content="Use one Remote Desktop session on two or more monitors, on a Mac or a Windows PC: step by step, with scaling, unplugging, limits and Microsoft's own way.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm articles" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "RDP on several monitors", "item": "https://myxterm.org/articles/rdp-multiple-monitors-mac-windows"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "How to use one RDP session on two or more monitors, on a Mac or Windows", "description": "Use one Remote Desktop session on two or more monitors, on a Mac or a Windows PC: step by step, with scaling, unplugging, limits and Microsoft's own way.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/rdp-multiple-monitors-mac-windows", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I use two monitors with Remote Desktop on a Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. In MyXterm press “Use monitors” above the connected desktop: each monitor of the Mac gets a full-screen window. Microsoft's Windows App can use all displays too."}}, {"@type": "Question", "name": "Can I choose which monitors the remote desktop uses?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Edit the session, set “Show the desktop on” to “Selected monitors” and choose them. The others stay free for your own programs."}}, {"@type": "Question", "name": "What happens if I close one of the windows?", "acceptedAnswer": {"@type": "Answer", "text": "The desktop goes back into its tab. The connection stays, and the programs on the remote computer keep running."}}, {"@type": "Question", "name": "Can the monitors have different resolutions and scaling?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each remote monitor gets the size and the scale of the one in front of you. All together may be up to 8192 by 8192 pixels and about 35 million pixels in all."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. MyXterm is free and open source under Apache-2.0, for private use and at work. There is no paid edition."}}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/">MyXterm</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/features">Features</a></li>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/alternatives">Compare</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/roadmap">Roadmap</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/ar/articles/rdp-multiple-monitors-mac-windows" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/rdp-multiple-monitors-mac-windows" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/rdp-multiple-monitors-mac-windows" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/rdp-multiple-monitors-mac-windows" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/rdp-multiple-monitors-mac-windows" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/rdp-multiple-monitors-mac-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/rdp-multiple-monitors-mac-windows" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/rdp-multiple-monitors-mac-windows" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/rdp-multiple-monitors-mac-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/download">Download</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/features">Features</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / RDP on several monitors</p>
+      <article class="doc guide">
+      <h1>How to use one RDP session on two or more monitors, on a Mac or Windows</h1>
+      <p class="guide-meta">By Pavel Stegnii · Published <time datetime="2026-12-27">2026-12-27</time> · <a href="/articles/">All articles</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Short answer.</strong> Connect to the Windows computer in MyXterm and press <strong>Use monitors</strong> in the strip above the desktop. On a Mac or a Windows PC, the one remote desktop then fills all your monitors, and Windows on the other side sees them as real ones. To choose certain monitors, or to open them at every connection, set <strong>Show the desktop on</strong> in the session. MyXterm is free and open source. Microsoft's programs can do it too: Windows App on a Mac, and Remote Desktop Connection on Windows with <code>mstsc /multimon</code>.</p>
+      </div>
+
+      <p data-i18n="fact">What this page says about other programs comes from their own pages, listed under Sources and read on 26 December 2026. Windows is a trademark of Microsoft Corporation, Mac and macOS are trademarks of Apple Inc. MyXterm is an independent project, not affiliated with either.</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="One Windows Server 2022 desktop on two monitors: Notepad on the left one, File Explorer on the right one, each under a MyXterm strip that names the gateway and the computer."></picture></a><figcaption>Windows Server 2022 through a gateway, on two monitors of a Windows 11 PC. <span class="view-hint">View full window</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#kinds">Stretched or real</a></li><li><a href="#need">What you need</a></li><li><a href="#now">Step by step</a></li><li><a href="#always">At every connection</a></li><li><a href="#scaling">Scaling</a></li><li><a href="#unplug">Unplugging</a></li><li><a href="#limits">Limits</a></li><li><a href="#others">Microsoft's programs</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="kinds">Stretched, or real monitors: what is the difference</h2>
+      <p>There are two ways to put a remote desktop on two screens, and only one of them is pleasant.</p>
+      <ul>
+        <li><strong>One wide picture.</strong> The remote computer thinks it has a single, very wide monitor. A maximized window goes across both screens, and dialogs open in the middle, over the edge between them.</li>
+        <li><strong>Real monitors.</strong> The remote computer is told where each monitor stands and how large it is. A maximized window fills one of them, the taskbar knows about the others, and each has its own scale.</li>
+      </ul>
+      <p data-i18n="fact">MyXterm does the second. In Microsoft's Remote Desktop Connection the first is <code>/span</code>, which wants monitors of the same resolution side by side, and the second is <code>/multimon</code> <a class="src" href="#s-mstsc">[1]</a>.</p>
+
+      <h2 id="need">What you need</h2>
+      <ul data-i18n="fact">
+        <li>A Mac or a Windows PC with two or more monitors. The built-in display of a laptop counts.</li>
+        <li>A remote computer with Windows 8.1, Windows Server 2012 R2 or later. It has to be an edition that accepts Remote Desktop connections: Pro, Enterprise, Education or Server, not Home <a class="src" href="#s-allow">[2]</a>.</li>
+        <li>MyXterm 1.0 from the <a href="/download">download page</a>. There is no paid edition and no account.</li>
+      </ul>
+
+      <h2 id="now">Use several monitors now, step by step</h2>
+      <ol data-i18n="fact">
+        <li>Open the RDP session. It connects in its tab as always.</li>
+        <li>Press <strong>Use monitors</strong> in the strip above the desktop. The button is there as soon as more than one monitor is connected to your computer.</li>
+        <li>Every monitor now has a full-screen window with its part of the desktop. At the top is a narrow strip with the name of the session and its environment label, such as PROD.</li>
+        <li>Click a monitor to type there. Drag windows from one monitor to the other as if you sat in front of the remote computer.</li>
+        <li>Press <strong>Back to one window</strong> on any monitor when you have finished. The desktop returns to its tab, and your programs stay open.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-strip-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-strip-1-0.webp"><img src="/assets/remote/rdp-gateway-strip-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="A Windows Server 2022 desktop in a MyXterm tab; the strip above it reads gateway.example.net › anna@app-01.example.net and has the button Use monitors."></picture></a><figcaption>The desktop in its tab on Windows 11: the strip names gateway › computer and has the button Use monitors. <span class="view-hint">View full window</span></figcaption></figure>
+      <p data-i18n="fact">Closing one of the windows does the same. It never disconnects you. Meanwhile the tab says on how many monitors the desktop is, and its button <strong>Show the monitor windows</strong> brings them to the front if another program covers them.</p>
+
+      <h2 id="always">Open the same monitors at every connection</h2>
+      <ol data-i18n="fact">
+        <li>Right-click the session and choose <strong>Edit session</strong>.</li>
+        <li>Under <strong>Show the desktop on</strong> choose <strong>All monitors</strong>, or <strong>Selected monitors</strong> and then the ones you want. The list shows the size of each and which one is the main one.</li>
+        <li>Save. From now on the monitors open when the session has connected.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot shot-small"><a class="zoom detail-frame" href="/assets/remote/rdp-monitors-choice-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-monitors-choice-1-0.webp"><img src="/assets/remote/rdp-monitors-choice-1-0.png" width="681" height="684" loading="lazy" decoding="async" alt="The session editor of MyXterm: “Show the desktop on” is set to “Selected monitors”, with monitor 1 and monitor 2 chosen."></picture></a><figcaption>“Show the desktop on” with two monitors chosen. <span class="view-hint">View full window</span></figcaption></figure>
+      <p data-i18n="fact">They open only if you are looking at that tab at that moment. If you have gone on to something else, nothing covers your work; press <strong>Use monitors</strong> when you are ready. An import never switches this on. If a <code>.rdp</code> file asks for all monitors, the import summary says so.</p>
+      <p data-i18n="fact">A choice of monitors is worth having on a Mac: leave one screen for your mail and your terminal, and give the others to Windows. Microsoft's own table of Windows App lists several monitors for macOS, but selected monitors only for other systems <a class="src" href="#s-winappcmp">[3]</a>.</p>
+
+      <h2 id="scaling">Different sizes and scaling</h2>
+      <p data-i18n="fact">Each monitor keeps its own size and scale. A sharp laptop display at 200 % can stand beside an ordinary monitor at 100 %, and text has the right size on both. The monitors may stand side by side, one above the other or out of line. MyXterm passes the arrangement on as it is in the settings of your system, so if the mouse leaves on the wrong side, correct the arrangement there.</p>
+      <p data-i18n="fact">There is an upper limit: all monitors together may be 8192 pixels wide, 8192 high and about 35 million pixels in all. Two 4K monitors side by side are within it, with 16.6 million pixels. If the sharp picture would be too large, MyXterm takes a less sharp one. If that is too large too, the desktop stays in its tab and tells you; choose fewer monitors then.</p>
+
+      <h2 id="unplug">Unplugging a monitor or closing the laptop</h2>
+      <p data-i18n="fact">When a monitor goes away, the desktop is arranged anew on those that are left. With only one left, it returns to its tab. The connection stays, and so do your open programs. When you are back at the desk, press <strong>Use monitors</strong> again.</p>
+
+      <h2 id="limits">What doesn't work</h2>
+      <ul data-i18n="fact">
+        <li><strong>Linux as your own computer:</strong> one remote desktop on several monitors is not there yet. The desktop stays in its tab.</li>
+        <li><strong>Older remote computers:</strong> before Windows 8.1 and Windows Server 2012 R2 it doesn't work. MyXterm notices within ten seconds and puts the desktop back into the tab with a message.</li>
+        <li><strong>The strip stays on every monitor,</strong> so the remote one is a little lower than yours. It is there so that you never mistake which computer you are on.</li>
+        <li><strong>Your choice of monitors belongs to this computer.</strong> It is not carried over to your other computers by the sync.</li>
+        <li><strong>The system's own program doesn't take the setting.</strong> If you open the session in Windows App or Remote Desktop Connection, choose the monitors there.</li>
+      </ul>
+      <p data-i18n="fact">We tried it on Windows 11 with two monitors, through a real gateway, with Windows Server 2022 as the remote computer. In tests of the protocol alone, that server also took three monitors, some above and to the left of the main one, and a scale of 150 %. On a Mac the monitor windows have automated tests only so far. Other Windows versions and xrdp are not tested.</p>
+
+      <h2 id="others">The same with Microsoft's programs</h2>
+      <ul data-i18n="fact">
+        <li><strong>Remote Desktop Connection on Windows.</strong> Start <code>mstsc /multimon</code>. For certain monitors, <code>mstsc /l</code> lists their numbers, which go into the <code>.rdp</code> file as <code>selectedmonitors:s:0,1</code> together with <code>use multimon:i:1</code> <a class="src" href="#s-mstsc">[1]</a> <a class="src" href="#s-rdpprop">[4]</a>. The chosen ones must be next to each other.</li>
+        <li><strong>Windows App on a Mac.</strong> Free on the App Store; it uses all displays <a class="src" href="#s-winappcmp">[3]</a>.</li>
+      </ul>
+      <p data-i18n="fact">Both are good if remote desktops are all you need. If you also work with SSH and files, MyXterm has all of it in one window. MyXterm is the only free, open-source program we found that does both itself, in its own windows, on macOS and on Windows, beside SSH, SFTP and VNC. Devolutions' Remote Desktop Manager has both on the two systems too <a class="src" href="#s-rdm">[5]</a>, but isn't open source; MobaXterm has both, on Windows only <a class="src" href="#s-moba">[6]</a>. The <a href="/articles/rd-gateway-client-mac-windows-linux#compare">table with sources</a> names more, checked on 26 December 2026.</p>
+      <p data-i18n="fact">Is your computer behind a gateway? That works together with several monitors: <a href="/articles/rd-gateway-client-mac-windows-linux">how to connect through a Remote Desktop Gateway</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/download">Download MyXterm for free</a> <a class="btn" href="/articles/free-rdp-client-mac">Free RDP clients for a Mac</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-1">
+        <h3 id="faq-1">Can I use two monitors with Remote Desktop on a Mac?</h3>
+        <p>Yes. In MyXterm press “Use monitors” above the connected desktop: each monitor of the Mac gets a full-screen window. Microsoft's Windows App can use all displays too.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-2">
+        <h3 id="faq-2">Can I choose which monitors the remote desktop uses?</h3>
+        <p>Yes. Edit the session, set “Show the desktop on” to “Selected monitors” and choose them. The others stay free for your own programs.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-3">
+        <h3 id="faq-3">What happens if I close one of the windows?</h3>
+        <p>The desktop goes back into its tab. The connection stays, and the programs on the remote computer keep running.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-4">
+        <h3 id="faq-4">Can the monitors have different resolutions and scaling?</h3>
+        <p>Yes. Each remote monitor gets the size and the scale of the one in front of you. All together may be up to 8192 by 8192 pixels and about 35 million pixels in all.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-5">
+        <h3 id="faq-5">Is it free?</h3>
+        <p>Yes. MyXterm is free and open source under Apache-2.0, for private use and at work. There is no paid edition.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">All read on 26 December 2026. What MyXterm does is from its page <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_MONITORS.md">docs/user/RDP_MONITORS.md</a> and the changelog of version 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-mstsc">Microsoft Learn, mstsc: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc">learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc</a></li>
+        <li id="s-allow">Microsoft Learn, allow access to your PC with Remote Desktop: <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access</a></li>
+        <li id="s-winappcmp">Microsoft Learn, Windows App features by platform: <a href="https://learn.microsoft.com/en-us/windows-app/compare-platforms-features">learn.microsoft.com/en-us/windows-app/compare-platforms-features</a></li>
+        <li id="s-rdpprop">Microsoft Learn, RDP properties: <a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties">learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties</a></li>
+        <li id="s-rdm">Devolutions, RDP on several monitors: <a href="https://docs.devolutions.net/rdm/knowledge-base/how-to-articles/display-rdp-on-multiple-monitors">docs.devolutions.net</a></li>
+        <li id="s-moba">MobaXterm, changelog, version 24.2: <a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a></li>
+      </ol>
+      <p class="updated">Last updated <time datetime="2026-12-27">2026-12-27</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Free and open source forever. No accounts. No telemetry.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/download">Download</a></li>
+            <li><a href="/features">Features</a></li>
+            <li><a href="/docs/">Docs</a></li>
+            <li><a href="/alternatives">Compare</a></li>
+            <li><a href="/free">Free forever</a></li>
+            <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/articles/mobaxterm-for-mac">MobaXterm for Mac: alternatives compared</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/articles/">Articles</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
+            <li><a href="/roadmap">Roadmap</a></li>
+            <li><a href="/docs/security">Security</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repository</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Security policy</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Language">
+          <h2 class="footer-h">Language</h2>
+          <ul><li><a href="/articles/rdp-multiple-monitors-mac-windows" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/ar/articles/rdp-multiple-monitors-mac-windows" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/rdp-multiple-monitors-mac-windows" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/rdp-multiple-monitors-mac-windows" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/rdp-multiple-monitors-mac-windows" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/rdp-multiple-monitors-mac-windows" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/rdp-multiple-monitors-mac-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/rdp-multiple-monitors-mac-windows" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/rdp-multiple-monitors-mac-windows" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/rdp-multiple-monitors-mac-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden and KeePassXC are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
+      <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-27">2026-12-27</time></p>
+    </div>
+  </footer>
+</body>
+</html>

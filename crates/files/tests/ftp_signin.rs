@@ -306,6 +306,7 @@ fn a_remembered_ftp_credential_is_scoped_to_exactly_that_host() {
         let r = s.release_to(
             &id,
             &Destination {
+                user: None,
                 host,
                 encrypted: false,
                 prod: false,

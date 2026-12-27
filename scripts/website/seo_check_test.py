@@ -17,8 +17,8 @@ class Expiring(unittest.TestCase):
                      '<meta name="description" content="Free SSH client. First stable release.">',
                      "Release candidate v0.1.0-rc.5, no stable release yet.",
                      "Serial presets: coming soon.",
-                     "<tr><td>Linux (x64, ARM64)</td>",
-                     "packages for ARM64 Linux",
+                     "<tr><td>Linux (x64)</td>",
+                     "The Linux packages are x86_64 only",
                      'a built-in VNC tab is on the <a href="/roadmap">roadmap</a>',
                      "an embedded VNC viewer is in progress (not yet in a release)",
                      "the <strong>first</strong> stable release"):
@@ -31,8 +31,8 @@ class Expiring(unittest.TestCase):
                      "XQuartz 2.8.6 (14 July 2026), the first stable release since 2.8.5",
                      "MyXterm made its first stable release in December 2026.",
                      '<data class="rel" value="v0.1.3">v0.1.3</data> is the current stable release.',
-                     "<tr><td>Linux (x64)</td>",
-                     "The packages are x64 only; ARM64 is a source-build target that is not built in CI.",
+                     "<tr><td>Linux (x64 and 64-bit ARM)</td>",
+                     "Packages for Windows are x64 only.",
                      "VNC in a built-in tab since 0.1.3",
                      "Testers can install release candidates of later versions."):
             with self.subTest(text=text):

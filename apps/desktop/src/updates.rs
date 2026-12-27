@@ -219,6 +219,11 @@ pub fn early_start() -> Early {
                 }
             }
         }
+        Start::Restart => {
+            if relaunch().is_ok() {
+                return Early::Exit;
+            }
+        }
         Start::FirstAfterUpdate { from, to } => notice = Some(Notice::Updated { from, to }),
         Start::Probation { .. } | Start::Normal => {}
     }
@@ -1452,7 +1457,7 @@ const STALE_JOB_SECS: u64 = 120;
 
 // Helper exit codes: 0 done; 2 refused (not this install's job, or started as administrator; nothing touched, no
 // relaunch); 3 the app was still
-// running (nothing touched, no relaunch); 4 and 5 the install or the way back failed and the previous files are in
+// running (nothing touched; relaunched only if it was a helper program of it); 4 and 5 the install or the way back failed and the previous files are in
 // place (relaunched if asked). The MSI helper returns msiexec's own code once the installer ran.
 
 /// Whether two paths name the same existing folder or file: both resolved by the OS (links, `..`, 8.3 names, the
@@ -1860,9 +1865,21 @@ fn run_helper(
         return 2;
     };
     let now = now_secs();
+    let targets: Vec<&PathBuf> = match (&job.task, &rec) {
+        (HelperTask::Install { pairs, .. }, _) => pairs.iter().map(|(t, _)| t).collect(),
+        (HelperTask::GoBack { .. }, Some(rec)) => rec.items.iter().map(|(t, ..)| t).collect(),
+        (HelperTask::GoBack { .. }, None) => Vec::new(),
+    };
+    // A remote desktop, VNC or X server program of this copy may take a moment longer to end than the app.
+    if let Some(busy) = still_running(&targets, std::time::Duration::from_secs(20)) {
+        // l10n: not-ui the reason is written into the update notice file, English in every language
+        let why = format!("{busy} was still running, so nothing was changed");
+        return finish(helper_failed(&l, 3, &why, None));
+    }
     match (&job.task, rec) {
         (HelperTask::Install { pairs, from, to }, _) => {
-            let plan = match boot::prepare(to, pairs) {
+            let pairs = install_order(pairs, &job.wait_for);
+            let plan = match boot::prepare(to, &pairs) {
                 Ok(p) => p,
                 Err(e) => return finish(helper_failed(&l, 4, &e.to_string(), None)),
             };
@@ -1874,6 +1891,9 @@ fn run_helper(
             }
             // l10n: not-ui helper log line, English in every language
             helper_log(&l, &format!("installed {to} over {from}"));
+            if let Some(dir) = job.wait_for.parent() {
+                sweep_work_folders(dir);
+            }
         }
         (HelperTask::GoBack { .. }, None) => {
             return finish(helper_failed(
@@ -1902,6 +1922,68 @@ fn run_helper(
         }
     }
     finish(0)
+}
+
+/// The files of an install job as the helper swaps them. The program itself comes last, so an update that is stopped
+/// half way is found by the old one. The portable marker is the user's: a copy that runs without it keeps its data in
+/// the profile, and a marker added by the update would make it start with an empty data folder of its own.
+fn install_order(pairs: &[(PathBuf, PathBuf)], exe: &Path) -> Vec<(PathBuf, PathBuf)> {
+    let is = |p: &Path, name: &std::ffi::OsStr| {
+        p.file_name().is_some_and(|n| {
+            n.to_string_lossy().to_lowercase() == name.to_string_lossy().to_lowercase()
+        })
+    };
+    let mut v: Vec<_> = pairs
+        .iter()
+        .filter(|(t, _)| !is(t, myxterm_paths::MARKER.as_ref()))
+        .cloned()
+        .collect();
+    v.sort_by_key(|(t, _)| exe.file_name().is_some_and(|n| is(t, n)));
+    v
+}
+
+/// The name of a program among `targets` that is still running after `wait`.
+fn still_running(targets: &[&PathBuf], wait: std::time::Duration) -> Option<String> {
+    let deadline = std::time::Instant::now() + wait;
+    loop {
+        let busy = targets.iter().find(|t| {
+            t.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe"))
+                && t.is_file()
+                && !exited(t)
+        })?;
+        if std::time::Instant::now() > deadline {
+            return Some(
+                busy.file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .into_owned(),
+            );
+        }
+        std::thread::sleep(std::time::Duration::from_millis(250));
+    }
+}
+
+/// After an update that worked: the work folders of earlier tries (every failed update to 1.0.0 left one, BUG-288).
+/// Only real folders with our name that hold nothing but `new` and `old`.
+fn sweep_work_folders(dir: &Path) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for e in entries.flatten() {
+        let ours = e
+            .file_name()
+            .to_string_lossy()
+            .starts_with(".myxterm-update-")
+            && e.file_type().is_ok_and(|t| t.is_dir());
+        let only_ours = || {
+            std::fs::read_dir(e.path()).is_ok_and(|mut inside| {
+                inside.all(|x| x.is_ok_and(|x| x.file_name() == "new" || x.file_name() == "old"))
+            })
+        };
+        if ours && only_ours() {
+            let _ = myxterm_update::swap::remove_tree(&e.path());
+        }
+    }
 }
 
 /// At start: a helper job file that no helper consumed (the helper never started, or an older helper refused it
@@ -2590,6 +2672,52 @@ mod tests {
             "on probation"
         );
         assert!(!swap_failed(&u));
+    }
+
+    /// The whole package through the helper, over a portable copy and over a zip copy that runs without the marker:
+    /// that one must not become portable (its sessions would seem to be gone), and nothing of an earlier failed try
+    /// stays behind.
+    #[test]
+    fn an_update_never_adds_or_changes_the_portable_marker() {
+        for portable in [true, false] {
+            let m = Machine::new(if portable { "marker" } else { "nomarker" });
+            let (exe, u) = if portable {
+                (&m.portable_exe, m.portable_updates())
+            } else {
+                (&m.installed_exe, m.installed_updates())
+            };
+            let app = exe.parent().expect("p").to_path_buf();
+            if portable {
+                std::fs::write(app.join(myxterm_paths::MARKER), "mine").expect("w");
+            }
+            std::fs::write(app.join("LICENSE"), "old").expect("w");
+            let left = app.join(".myxterm-update-1.0.0");
+            std::fs::create_dir_all(left.join("new")).expect("d");
+            std::fs::write(left.join("new/X-SERVER-NOTICES.txt"), "x").expect("w");
+            let other = app.join(".myxterm-update-notes");
+            std::fs::create_dir_all(&other).expect("d");
+            std::fs::write(other.join("mine.txt"), "x").expect("w");
+            let mut job = m.install_job(exe, &u, "1.0.1");
+            if let HelperTask::Install { pairs, .. } = &mut job.task {
+                for n in ["LICENSE", myxterm_paths::MARKER, "myxterm-rdp-engine.exe"] {
+                    let staged = u.join("staging/1.0.1/x").join(n);
+                    std::fs::write(&staged, "new").expect("w");
+                    pairs.push((app.join(n), staged));
+                }
+            }
+            let path = Machine::write_job(&u, &job);
+            assert_eq!(m.run(&u, &path), 0, "log: {}", log_of(&u));
+            for n in ["LICENSE", "myxterm-rdp-engine.exe", "myxterm.exe"] {
+                assert_eq!(std::fs::read_to_string(app.join(n)).expect(n), "new");
+            }
+            let marker = std::fs::read_to_string(app.join(myxterm_paths::MARKER)).ok();
+            assert_eq!(marker.as_deref(), portable.then_some("mine"));
+            assert!(same_path(&m.updates_of(exe).expect("updates"), &u));
+            assert!(!left.exists(), "an earlier try is tidied up");
+            assert!(other.join("mine.txt").exists(), "not ours, not touched");
+            let rec = boot::read_installed(&Layout::new(&u)).expect("record");
+            assert_eq!(rec.items.last().map(|i| &i.0), Some(exe), "program last");
+        }
     }
 
     #[test]

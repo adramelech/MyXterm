@@ -323,8 +323,8 @@ class Stale(SiteCopy):
         self.assertNotIn("ssh-client-mac-linux", plan.rendered["ru"])
         self.assertNotIn(self.site / "ru/ssh-client-mac-linux.html", plan.files)
         self.assertIn("/ru/ssh-client-mac-linux /ssh-client-mac-linux 302", plan.files[self.site / "_redirects"])
-        moba = self.page(plan, "ru/mobaxterm-alternative.html")
-        self.assertIn('<a href="/ssh-client-mac-linux" hreflang="en">', moba, "links go to the English page")
+        other = self.page(plan, "ru/alternatives.html")
+        self.assertIn('<a href="/ssh-client-mac-linux" hreflang="en">', other, "links go to the English page")
         english = self.page(plan, "ssh-client-mac-linux.html")
         self.assertNotIn('hreflang="ru"', english)
         self.assertNotIn("ru/ssh-client-mac-linux", str(i18n.sitemap_entries(self.site, plan)))
@@ -481,6 +481,7 @@ class Direction(unittest.TestCase):
     def test_latin_runs_are_isolated_in_rtl_text(self):
         self.assertEqual(i18n.isolate_ltr("נתחבר ל Windows 11."), 'נתחבר ל <bdi dir="ltr">Windows 11</bdi>.')
         self.assertEqual(i18n.isolate_ltr("גרסה v0.1.4, SHA-256:"), 'גרסה <bdi dir="ltr">v0.1.4</bdi>, <bdi dir="ltr">SHA-256</bdi>:')
+        self.assertEqual(i18n.isolate_ltr("מה עושה tmux -CC, ואיך"), 'מה עושה <bdi dir="ltr">tmux -CC</bdi>, ואיך')
         self.assertEqual(i18n.isolate_ltr("1.2 MB"), '<bdi dir="ltr">1.2 MB</bdi>')
         self.assertEqual(i18n.isolate_ltr("שלום 2026 עולם"), "שלום 2026 עולם", "a bare number needs no isolate")
         self.assertEqual(i18n.isolate_ltr("a < b"), '<bdi dir="ltr">a</bdi> &lt; <bdi dir="ltr">b</bdi>')
@@ -740,9 +741,10 @@ class RealSite(unittest.TestCase):
             self.assertEqual(news.translation_problems(lang, posts), [])
 
     def test_no_mention_of_how_the_text_was_made(self):
-        text = (i18n.CATALOGS / "ru.toml").read_text(encoding="utf-8")
-        for m in re.finditer(r"^tgt = (.*)$", text, re.M):
-            self.assertIsNone(i18n.banned_match(m.group(1)), m.group(1))
+        catalog = tomllib.loads((i18n.CATALOGS / "ru.toml").read_text(encoding="utf-8"))
+        for key, s in catalog["segments"].items():
+            m = i18n.banned_match(s.get("tgt", ""))
+            self.assertTrue(m is None or i18n.says_so(s["src"], m.group(0)), f"{key}: {m and m.group(0)}")
 
 
 class ReleaseTest(unittest.TestCase):

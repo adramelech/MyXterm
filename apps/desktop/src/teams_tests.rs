@@ -218,6 +218,19 @@ fn new_child(cx: &mut TestAppContext) {
     assert!(sheet(&ws, cx).is_none());
     assert_eq!(ask(&get(&ws, "core-sw", cx)), Some(Ask::New));
 
+    // Who signed it was taken off the team since: the question says so.
+    let people = ws.update(cx, |ws, _| {
+        std::mem::take(&mut Arc::make_mut(&mut ws.teams.state).teams[0].people)
+    });
+    press(&ws, &e, false, cx);
+    let said = says(&ws, cx);
+    assert!(said.contains("somebody who isn't in the team"), "{said}");
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    ws.update(cx, |ws, _| {
+        Arc::make_mut(&mut ws.teams.state).teams[0].people = people
+    });
+
     // A click that was on its way when the question came up doesn't count.
     press(&ws, &e, false, cx);
     click("team-ask-connect", cx);

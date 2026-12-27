@@ -32,7 +32,7 @@ In the session editor (New session or Edit session), SSH, Telnet, Serial, Mosh a
 tab. Every field there starts as **App setting**, which means the value from Settings › Logging is used. Change a
 field only when this session needs something different.
 
-- **Log automatically**: App setting / Always / Never. *Never* only stops the automatic start. Pane › Start or stop
+- **Log automatically**: App setting / Always / Never. **Never** only stops the automatic start. Pane › Start or stop
   logging still works on that session and uses the settings below.
 - **Folder**: a folder inside the app's log folder (for example `DC-East/Core`), or a full path or `~/…`. Choose…
   keeps a folder relative when it is inside the log folder.

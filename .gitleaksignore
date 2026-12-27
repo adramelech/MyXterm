@@ -12,3 +12,5 @@ ae596ab2a71a5720505f3a37d83bd71dce1b2478:crates/agent-policy/src/tripwire.rs:pri
 # crates/vault/src/otp.rs, a test of refused links: half of the published test key of RFC 6238, appendix B, and a made-up
 # word.
 cab6abe34dedffb250a89011a89799bb2d96bb0c:crates/vault/src/otp.rs:generic-api-key:687
+# apps/desktop/src/vnc_view.rs, a test of the Proxmox console against a server inside the test: a made-up token secret.
+f77bfe8a38b03de64e0df345b37d7a12bbd7ddef:apps/desktop/src/vnc_view.rs:generic-api-key:5786

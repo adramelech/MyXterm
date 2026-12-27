@@ -5,9 +5,196 @@
   <id>tag:myxterm.org,2026:news-ru</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/ru/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news"/>
-  <updated>2026-12-22T00:00:00Z</updated>
+  <updated>2026-12-27T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 1.0, стабильный релиз: что нового</title>
+    <id>tag:myxterm.org,2026-12-27:ru/news/myxterm-1-0-0</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news/myxterm-1-0-0"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0 — стабильный релиз: бесплатный, с открытым кодом, для macOS, Windows и Linux. Что нового, как обновиться, что не проверено и частые вопросы.</summary>
+    <content type="html">&lt;p&gt;MyXterm 1.0.0 — стабильный релиз бесплатного SSH-клиента и менеджера подключений с открытым исходным кодом для macOS, Windows и Linux, опубликованный 27 декабря 2026 года. Он открывает сессии SSH, SFTP, FTP, S3, RDP, VNC, Telnet и по последовательному порту вкладками в одном окне, ничего не стоит ни дома, ни на работе и импортирует ваши сессии из MobaXterm, PuTTY, SecureCRT и ещё девяти программ.&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-workstation-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;MyXterm: слева дерево сессий, в центре SSH-терминал, справа панель Files (SFTP).&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;коротко&quot;&gt;Коротко&lt;/h2&gt;
+&lt;div class=&quot;table-wrap&quot;&gt;&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;Факт&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;MyXterm 1.0.0&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Статус&lt;/td&gt;&lt;td&gt;Стабильный релиз, полноценный для ежедневной работы&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Опубликован&lt;/td&gt;&lt;td&gt;27 декабря 2026 года&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Цена&lt;/td&gt;&lt;td&gt;Бесплатно, одна редакция, без лицензионного ключа и без учётной записи&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Лицензия&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/LICENSE&quot;&gt;Apache-2.0&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Системы&lt;/td&gt;&lt;td&gt;macOS (Apple silicon и Intel), Windows 10 и 11 (x64), Linux (x64 и 64-битный ARM)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Терминалы&lt;/td&gt;&lt;td&gt;SSH, Telnet, mosh, последовательный порт, локальные оболочки, WSL&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Файлы&lt;/td&gt;&lt;td&gt;SFTP, SCP, FTP, FTPS, S3&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Рабочие столы&lt;/td&gt;&lt;td&gt;RDP и VNC во вкладке&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Импорт из&lt;/td&gt;&lt;td&gt;MobaXterm, PuTTY, SecureCRT, KiTTY, SuperPuTTY, Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, Remote Desktop Connection Manager, файлы .rdp, таблицы CSV, &lt;code&gt;~/.ssh/config&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Скачать&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://myxterm.org/ru/download&quot;&gt;Все файлы&lt;/a&gt;, &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;Microsoft Store&lt;/a&gt;, Homebrew, Scoop, Chocolatey&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Исходный код&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm&quot;&gt;adramelech/MyXterm на GitHub&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;&lt;/div&gt;
+&lt;h2 id=&quot;что-нового-по-задачам&quot;&gt;Что нового, по задачам&lt;/h2&gt;
+&lt;p&gt;Это самый полный MyXterm на сегодня. Здесь главное; &lt;a href=&quot;https://myxterm.org/ru/features&quot;&gt;страница функций&lt;/a&gt; описывает программу целиком, а в &lt;a href=&quot;https://myxterm.org/ru/docs/changelog#v1.0.0&quot;&gt;примечаниях к релизу&lt;/a&gt; перечислены все изменения.&lt;/p&gt;
+&lt;h3 id=&quot;доступ-к-рабочим-столам-windows&quot;&gt;Доступ к рабочим столам Windows&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Шлюз удалённых рабочих столов&lt;/strong&gt;: открывайте рабочий стол Windows в сети компании без VPN (&lt;a href=&quot;https://myxterm.org/ru/articles/rd-gateway-client-mac-windows-linux&quot;&gt;как это сделать&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Несколько мониторов&lt;/strong&gt;: один удалённый рабочий стол на всех мониторах вашего Mac или ПК с Windows, каждый со своим масштабом (&lt;a href=&quot;https://myxterm.org/ru/articles/rdp-multiple-monitors-mac-windows&quot;&gt;как это сделать&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Звук и общие папки, то и другое выключено, пока вы не разрешите. Клавиша Windows передаётся удалённому рабочему столу (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/462&quot;&gt;#462&lt;/a&gt;), а учётные записи без пароля работают (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/471&quot;&gt;#471&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot; width=&quot;2560&quot; height=&quot;800&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Один рабочий стол Windows Server 2022 на двух мониторах: слева «Блокнот», справа «Проводник», над каждым полоса MyXterm с названием шлюза и компьютера.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;наблюдение-за-серверами&quot;&gt;Наблюдение за серверами&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Монитор хоста&lt;/strong&gt;: процессор, память, диск и сеть сервера Linux внизу окна, пока вы работаете в его терминале. Щелчок открывает панель с нагрузкой, всеми дисками и самыми прожорливыми процессами. &lt;a href=&quot;https://myxterm.org/ru/articles/monitor-linux-server-over-ssh&quot;&gt;На сервер ничего не устанавливается&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Контейнеры&lt;/strong&gt;: оболочки и логи контейнеров docker и podman, каждый во вкладке.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Сканер сети&lt;/strong&gt;: какие хосты и порты отвечают в вашей собственной сети. Щелчок по порту открывает сессию (&lt;a href=&quot;https://myxterm.org/ru/articles/find-devices-open-ports-network&quot;&gt;как это сделать&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Kubernetes&lt;/strong&gt;: оболочки и логи подов через хост по SSH, без kubectl на вашем компьютере (&lt;a href=&quot;https://myxterm.org/ru/articles/kubernetes-pod-shell-without-kubectl&quot;&gt;как это сделать&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Окна tmux во вкладках&lt;/strong&gt;: каждое окно сессии в своей вкладке, а его панели разделяют экран (&lt;a href=&quot;https://myxterm.org/ru/articles/tmux-windows-as-tabs&quot;&gt;как это сделать&lt;/a&gt;, &lt;a href=&quot;https://myxterm.org/ru/news/tmux-windows-as-tabs&quot;&gt;новость&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Захват пакетов&lt;/strong&gt; на этом компьютере или на хосте по SSH, с сохранением в файл для Wireshark.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Proxmox&lt;/strong&gt;: виртуальные машины и контейнеры сервера. Запустите, выключите или откройте сессию (&lt;a href=&quot;https://myxterm.org/ru/articles/proxmox-client-mac-windows-linux&quot;&gt;как это сделать&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Консоль Proxmox&lt;/strong&gt;: экран виртуальной машины во вкладке, даже без сети.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-monitor-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-monitor-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-monitor-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Монитор MyXterm рядом с терминалом: процессор, нагрузка, память, сеть и диски хоста Linux.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-proxmox-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-proxmox-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-proxmox-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Proxmox в MyXterm: виртуальные машины и контейнеры с состоянием, узлом и адресом и кнопки, чтобы открыть, запустить и остановить их.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;передача-файлов&quot;&gt;Передача файлов&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;FTP, FTPS и хранилище S3&lt;/strong&gt; в двухпанельном Commander (&lt;a href=&quot;https://myxterm.org/ru/articles/ftp-s3-client-with-ssh&quot;&gt;как это сделать&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/474&quot;&gt;#474&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Передачи можно приостанавливать, продолжать и повторять. Прерванное скачивание по SFTP продолжается с того места, где остановилось, а папки с множеством мелких файлов копируются гораздо быстрее.&lt;/li&gt;
+&lt;li&gt;Предпросмотр текста и картинок, сравнение двух папок и работа с файлами от имени root на SSH-хосте.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Файловый сервер&lt;/strong&gt;: прошивки для коммутаторов и маршрутизаторов из вашей папки, по TFTP или HTTP (&lt;a href=&quot;https://myxterm.org/ru/articles/tftp-server-router-switch-firmware&quot;&gt;как это сделать&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-ftp-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-ftp-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-ftp-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;FTPS-сервер во вкладке MyXterm: слева файлы этого компьютера, справа сервер.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-file-server-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-file-server-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-file-server-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Файловый сервер MyXterm: папка с прошивками доступна по TFTP и HTTP, ниже список передач.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;вход-и-выполнение-команд&quot;&gt;Вход и выполнение команд&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SSH-сертификаты&lt;/strong&gt; и &lt;strong&gt;одноразовые коды&lt;/strong&gt;, которые ждут в связке ключей вашей системы, пока вы не нажмёте кнопку.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Сниппеты&lt;/strong&gt;: сохранённые команды с полями, которые спрашиваются каждый раз (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/202&quot;&gt;#202&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;X-сервер для Windows&lt;/strong&gt;, экспериментальный и выключен, пока вы не включите его для сессии.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Оболочки администратора и в версии из Microsoft Store&lt;/strong&gt;: командная строка и PowerShell открываются в своём окне после вопроса Windows.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;перенесите-свои-сессии&quot;&gt;Перенесите свои сессии&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Импорт ещё из девяти программ&lt;/strong&gt;: Xshell, WindTerm, mRemoteNG, Remmina, Tabby, electerm, KiTTY, SuperPuTTY и Remote Desktop Connection Manager. Таблицы CSV тоже подходят. Пароли из MobaXterm переносятся, если вы об этом попросите.&lt;/li&gt;
+&lt;li&gt;Резервные копии, недавно удалённые сессии и синхронизация через вашу папку, по умолчанию выключенная.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Устройства Tailscale&lt;/strong&gt; списком: подключитесь по SSH или сохраните устройство как сессию (&lt;a href=&quot;https://myxterm.org/ru/articles/tailscale-devices-ssh-client&quot;&gt;как это сделать&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Папки команды&lt;/strong&gt;: делитесь сессиями через папку, которая у команды уже есть. Пароли и ключи не передаются никогда.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;настройте-под-себя&quot;&gt;Настройте под себя&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Фоновая картинка для всех терминалов или для одной сессии, но никогда за боевым хостом.&lt;/li&gt;
+&lt;li&gt;Свои сочетания клавиш (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;) и свои подсвечиваемые слова.&lt;/li&gt;
+&lt;li&gt;Перетащите вкладку в отдельное окно (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;) или на терминал, чтобы разделить экран (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/213&quot;&gt;#213&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-background-anime-dark.png&quot; width=&quot;1120&quot; height=&quot;733&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;SSH-терминал с приглушённым аниме-рисунком за текстом: системный администратор у ночного окна, серверная стойка, спящая кошка.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h3 id=&quot;исправлено&quot;&gt;Исправлено&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;macOS и Linux: если закрыть вкладку, пока её shell ещё запускался, могла зависнуть вся программа.&lt;/li&gt;
+&lt;li&gt;Переносимая версия для Windows: обновление из самой программы закрывало её и ничего не меняло (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;сравнение-с-другими&quot;&gt;Сравнение с другими&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Из 14 программ, которые мы сравниваем, MyXterm — единственная, которая бесплатна, имеет полностью открытый исходный код, работает на всех трёх системах и открывает подключения SSH, SFTP, FTP, хранилище S3, RDP, VNC, Telnet и по последовательному порту без плагинов. Прочитано на собственных страницах каждой программы с 28 ноября по 26 декабря 2026 года: &lt;a href=&quot;https://myxterm.org/ru/alternatives#proof&quot;&gt;таблица и источники&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Шлюз и несколько мониторов: MyXterm — единственная найденная нами бесплатная программа с открытым исходным кодом, которая умеет и то и другое сама, в собственных окнах, на macOS и на Windows, рядом с SSH, SFTP и VNC. Проверено 26 декабря 2026 года: &lt;a href=&quot;https://myxterm.org/ru/articles/rd-gateway-client-mac-windows-linux#compare&quot;&gt;таблица и источники&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;как-обновиться-с-0-1-x&quot;&gt;Как обновиться с 0.1.x&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Скачайте 1.0.0 со &lt;a href=&quot;https://myxterm.org/ru/download&quot;&gt;страницы загрузки&lt;/a&gt; или обновитесь через Homebrew, Scoop или Chocolatey. В Microsoft Store версия может появиться на несколько дней позже.&lt;/li&gt;
+&lt;li&gt;Переносимая копия в Windows: обновление из самой программы теперь должно работать, но настоящее обновление не проверялось. Если ничего не произойдёт, скачайте 1.0.0 сами.&lt;/li&gt;
+&lt;li&gt;Ваши сессии и настройки сохранятся. После того как 1.0.0 сохранит ваши сессии, 0.1.5 может не суметь их прочитать.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Мы анонсировали этот релиз как 0.1.6. Версии 0.1.6 не будет.&lt;/p&gt;
+&lt;h2 id=&quot;что-не-проверено&quot;&gt;Что не проверено&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Основные функции опробованы вручную на macOS, в Windows 11 и Linux, а большая часть нового — в Windows 11. На Mac многое из остального нового проверено только автоматическими тестами.&lt;/li&gt;
+&lt;li&gt;Шлюз пробовали с настоящим Windows Server 2022, с Mac и из Windows 11, а несколько мониторов — в Windows 11 с двумя. На macOS для нескольких мониторов есть только автоматические тесты; в Linux они не работают.&lt;/li&gt;
+&lt;li&gt;Звук и общие папки пробовали с одним компьютером, X-сервер — только с небольшими программами.&lt;/li&gt;
+&lt;li&gt;Синхронизацию не проверяли ни с настоящими облачными программами, ни между двумя настоящими компьютерами. Последовательные порты не пробовали с настоящим адаптером.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Остальное сказано в &lt;a href=&quot;https://myxterm.org/ru/docs/changelog#v1.0.0-limitations&quot;&gt;известных ограничениях&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;вопросы&quot;&gt;Вопросы&lt;/h2&gt;
+&lt;h3 id=&quot;стабилен-ли-myxterm-1-0&quot;&gt;Стабилен ли MyXterm 1.0?&lt;/h3&gt;
+&lt;p&gt;Да. Это стабильный релиз, полноценный для ежедневной работы. Каждое изменение программы тестируется на macOS, Windows и Linux, это около 4900 автоматических тестов (4600 в Windows), а основные функции опробованы вручную. Стороннего аудита безопасности не проводилось.&lt;/p&gt;
+&lt;h3 id=&quot;бесплатен-ли-myxterm-для-компаний&quot;&gt;Бесплатен ли MyXterm для компаний?&lt;/h3&gt;
+&lt;p&gt;Да, на любом количестве компьютеров. Редакция одна, под лицензией Apache-2.0, со всеми функциями. Лицензионного ключа и учётной записи нет.&lt;/p&gt;
+&lt;h3 id=&quot;заменяет-ли-myxterm-mobaxterm-на-mac&quot;&gt;Заменяет ли MyXterm MobaXterm на Mac?&lt;/h3&gt;
+&lt;p&gt;Для SSH, SFTP, туннелей, RDP, VNC и консолей по последовательному порту — да. Он работает прямо в macOS и импортирует ваши сессии MobaXterm. В нём нет записанных макросов и плагинов. Есть и сравнение с &lt;a href=&quot;https://myxterm.org/ru/articles/mobaxterm-for-mac&quot;&gt;другими программами для Mac&lt;/a&gt;.&lt;/p&gt;
+&lt;h3 id=&quot;как-импортировать-свои-сессии&quot;&gt;Как импортировать свои сессии?&lt;/h3&gt;
+&lt;p&gt;Нажмите &lt;strong&gt;Импорт сессий&lt;/strong&gt; на первой странице и выберите программу, с которой переходите. MyXterm прочитает её файл экспорта или настройки и сохранит папки. Пароли не копируются, кроме паролей из MobaXterm, и только если вы об этом попросите.&lt;/p&gt;
+&lt;h3 id=&quot;безопасно-ли-устанавливать-myxterm&quot;&gt;Безопасно ли устанавливать MyXterm?&lt;/h3&gt;
+&lt;p&gt;Файлы для macOS подписаны и нотаризованы Apple. Файлы для Windows и Linux на GitHub пока не подписаны, поэтому Windows может предупреждать; версию из Microsoft Store подписывает Microsoft. У каждого файла есть сумма SHA-256: &lt;a href=&quot;https://myxterm.org/ru/articles/is-myxterm-safe-to-install&quot;&gt;как её проверить&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Что-то не так или чего-то не хватает? Напишите в &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; или &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;создайте задачу (issue)&lt;/a&gt;. Обычно мы исправляем за несколько часов или дней.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Окна tmux во вкладках в MyXterm 1.0</title>
+    <id>tag:myxterm.org,2026-12-27:ru/news/tmux-windows-as-tabs</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news/tmux-windows-as-tabs"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0 открывает каждое окно сессии tmux в своей вкладке, с обычной прокруткой и без клавиши-префикса, в macOS, Windows и Linux.</summary>
+    <content type="html">&lt;p&gt;tmux сохраняет ваши программы работающими на сервере, когда связь обрывается. В &lt;a href=&quot;https://myxterm.org/ru/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt; каждое окно сессии tmux может открываться в &lt;strong&gt;своей вкладке&lt;/strong&gt;, а его панели разделяют экран этой вкладки. Вы прокручиваете, ищете и копируете как в любой другой вкладке, без клавиши-префикса. Это работает в macOS, Windows и Linux, и это бесплатно, как и всё в MyXterm.&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-tmux-tabs-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-tmux-tabs-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-tmux-tabs-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Окна одной сессии tmux во вкладках MyXterm, панели переднего окна разделяют экран.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;как-открыть-сессию&quot;&gt;Как открыть сессию&lt;/h2&gt;
+&lt;p&gt;Когда впереди SSH-вкладка, введите «tmux» в поле поиска и выберите &lt;strong&gt;Сеансы tmux на этом хосте…&lt;/strong&gt;. Каждая сессия есть в списке дважды:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Её &lt;strong&gt;имя&lt;/strong&gt; открывает одну вкладку с привычным tmux, с его строкой состояния и его клавишами.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Каждое окно во вкладке&lt;/strong&gt; открывает по вкладке на каждое окно.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Последние строки запускают новую сессию. Всё идёт по подключению, которое у вас уже есть.&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/v1-tmux-list-dark.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/shots1120/v1-tmux-list-dark.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/v1-tmux-list-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Сессии tmux хоста в MyXterm: каждая открывается в одной вкладке или каждым окном в своей вкладке.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;изменения-действуют-в-обе-стороны&quot;&gt;Изменения действуют в обе стороны&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Разделите вкладку, и tmux разделит панель. Продублируйте вкладку, и tmux откроет окно. Переименуйте вкладку, и окно получит новое имя.&lt;/li&gt;
+&lt;li&gt;Перетащите линию между двумя панелями или дважды щёлкните по ней, чтобы сделать их одинаковыми. &lt;strong&gt;Изменить раскладку панелей&lt;/strong&gt; и разворачивание панели тоже работают.&lt;/li&gt;
+&lt;li&gt;Окно, которое открыл коллега или программа, становится вкладкой позади остальных. Оно никогда не отбирает у вас клавиатуру.&lt;/li&gt;
+&lt;li&gt;У каждой панели есть полоса с именем хоста. На хосте с пометкой PROD каждая панель помечена PROD.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ничего-не-завершается-случайно&quot;&gt;Ничего не завершается случайно&lt;/h2&gt;
+&lt;p&gt;Закрывая вкладку, вы только убираете её: окно и его программы продолжают работать на сервере. MyXterm спрашивает, прежде чем завершить панель или окно. Когда связь обрывается, нажмите &lt;strong&gt;Переподключиться&lt;/strong&gt; в одной вкладке, и все вкладки сессии вернутся, вместе с тем, что произошло за это время.&lt;/p&gt;
+&lt;h2 id=&quot;что-за-этим-стоит-в-tmux&quot;&gt;Что за этим стоит в tmux&lt;/h2&gt;
+&lt;p&gt;У tmux есть режим управления, &lt;code&gt;tmux -CC&lt;/code&gt;, для программ, которые показывают его окна по-своему. iTerm2 использует его в macOS. MyXterm использует его в macOS, Windows и Linux и запускает за вас.&lt;/p&gt;
+&lt;h2 id=&quot;что-нужно-и-какие-есть-ограничения&quot;&gt;Что нужно и какие есть ограничения&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;tmux 3.2 или новее на хосте и собственный SSH-движок MyXterm. macOS и Linux начинают с системного OpenSSH: смените его в разделе «Изменить сессию», «Расширенные настройки SSH».&lt;/li&gt;
+&lt;li&gt;Клавиши самого tmux в этих вкладках ничего не делают, и строки состояния нет. Если они нужны, откройте сессию по имени.&lt;/li&gt;
+&lt;li&gt;Во вкладках открывается не больше 40 окон, не больше 32 панелей в каждом. Сам MyXterm эти вкладки не переподключает.&lt;/li&gt;
+&lt;li&gt;Мы опробовали это вручную из macOS и Windows 11 с tmux 3.2a и из Linux с 3.2a и 3.8, но не на медленной линии.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ru/articles/tmux-windows-as-tabs&quot;&gt;Шаг за шагом, с таблицей соответствий между MyXterm и tmux&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;MyXterm 1.0.0 доступен на &lt;a href=&quot;https://myxterm.org/ru/download&quot;&gt;странице загрузки&lt;/a&gt;. Ваш tmux ведёт себя иначе? Напишите в &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; или &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;создайте задачу (issue)&lt;/a&gt; и укажите версию tmux. Обычно мы исправляем за несколько часов или дней.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>RD Gateway и несколько мониторов в MyXterm 1.0</title>
+    <id>tag:myxterm.org,2026-12-27:ru/news/rd-gateway-and-several-monitors</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news/rd-gateway-and-several-monitors"/>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>MyXterm 1.0 открывает рабочие столы Windows через шлюз удалённых рабочих столов и разворачивает их на все мониторы. Бесплатно, открытый код.</summary>
+    <content type="html">&lt;p&gt;Две функции, о которых первым делом спрашивают те, кто работает с рабочими столами Windows, есть в &lt;a href=&quot;https://myxterm.org/ru/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt;: RDP через &lt;strong&gt;шлюз удалённых рабочих столов&lt;/strong&gt; и &lt;strong&gt;один удалённый рабочий стол на нескольких мониторах&lt;/strong&gt;. Обе бесплатны, как и всё в MyXterm.&lt;/p&gt;
+&lt;h2 id=&quot;через-шлюз-без-vpn&quot;&gt;Через шлюз, без VPN&lt;/h2&gt;
+&lt;p&gt;Во многих компаниях до компьютера внутри сети можно добраться только через шлюз на порту 443. Откройте настройки сессии RDP, отметьте &lt;strong&gt;Через шлюз удалённых рабочих столов&lt;/strong&gt; и введите его адрес. Рабочий стол откроется во вкладке рядом с вашими SSH-сессиями на macOS, Windows и Linux.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Один вход для шлюза и компьютера или отдельный для каждого. Пароль отправляется только после проверки сертификата той стороны, для которой он предназначен.&lt;/li&gt;
+&lt;li&gt;Полоса над рабочим столом называет путь, шлюз › компьютер, и сообщает, что запрещает шлюз.&lt;/li&gt;
+&lt;li&gt;Если что-то не получается, вы читаете, кто отказал, шлюз или компьютер, и почему.&lt;/li&gt;
+&lt;li&gt;Импорт из файлов &lt;code&gt;.rdp&lt;/code&gt;, Remote Desktop Connection Manager, mRemoteNG и Remmina заполняет шлюз за вас.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-gateway-strip-1-0.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/remote/rdp-gateway-strip-1-0.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-gateway-strip-1-0.png&quot; width=&quot;1278&quot; height=&quot;751&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Рабочий стол Windows Server 2022 во вкладке MyXterm; в полосе над ним написано gateway.example.net › anna@app-01.example.net и есть кнопка «На мониторы».&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ru/articles/rd-gateway-client-mac-windows-linux&quot;&gt;По шагам: что спросить у администратора и какие бывают типичные ошибки&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;один-рабочий-стол-на-всех-мониторах&quot;&gt;Один рабочий стол на всех мониторах&lt;/h2&gt;
+&lt;p&gt;На Mac или ПК с Windows нажмите &lt;strong&gt;На мониторы&lt;/strong&gt; над подключённым рабочим столом. Каждый монитор получит окно во весь экран. Удалённая Windows видит настоящие мониторы, каждый со своим масштабом, поэтому развёрнутое окно занимает один из них, а не все.&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot;&gt;&lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.webp&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-two-monitors-1-0.png&quot; width=&quot;2560&quot; height=&quot;800&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Один рабочий стол Windows Server 2022 на двух мониторах: слева «Блокнот», справа «Проводник», над каждым полоса MyXterm с названием шлюза и компьютера.&quot;&gt;&lt;/picture&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;p&gt;Можно выбрать определённые мониторы, а остальные оставить для своих программ. Кнопка &lt;strong&gt;Вернуть в одно окно&lt;/strong&gt;, закрытие окна или отключение монитора никогда не разрывают соединение.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/ru/articles/rdp-multiple-monitors-mac-windows&quot;&gt;Как пользоваться, масштаб и ограничения&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;у-кого-ещё-есть-обе-функции&quot;&gt;У кого ещё есть обе функции&lt;/h2&gt;
+&lt;p&gt;26 декабря 2026 года мы прочитали страницы 16 программ, а также менее крупных с открытым кодом. У MobaXterm есть обе функции, в Windows. У Royal TS и Remote Desktop Manager есть обе, но их исходный код закрыт. У Remmina обе есть на Linux. MyXterm — единственная найденная нами бесплатная программа с открытым исходным кодом, которая умеет и то и другое сама, в собственных окнах, на macOS и на Windows, рядом с SSH, SFTP и VNC. &lt;a href=&quot;https://myxterm.org/ru/articles/rd-gateway-client-mac-windows-linux#compare&quot;&gt;Таблица с источником для каждой строки&lt;/a&gt; показывает, у кого что есть. Если мы пропустили программу, напишите нам, и мы добавим.&lt;/p&gt;
+&lt;h2 id=&quot;что-пока-не-работает&quot;&gt;Что пока не работает&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Шлюз должен принимать имя пользователя и пароль. Microsoft Entra ID, второй фактор, смарт-карта и Kerberos там не работают; для них используйте приложение Microsoft.&lt;/li&gt;
+&lt;li&gt;Мы пробовали настоящий шлюз, Windows Server 2022, с Mac и из Windows 11. Доменные учётные записи и другие шлюзы не проверены.&lt;/li&gt;
+&lt;li&gt;Несколько мониторов работают на macOS и Windows, не на Linux. Мы пробовали их в Windows 11, с двумя мониторами через тот же шлюз; на macOS для них есть только автоматические тесты. Удалённый компьютер должен быть на Windows 8.1, Windows Server 2012 R2 или новее.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;MyXterm 1.0.0 доступен на &lt;a href=&quot;https://myxterm.org/ru/download&quot;&gt;странице загрузки&lt;/a&gt;. Ваш шлюз ведёт себя иначе? Напишите в &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; или &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;создайте задачу (issue)&lt;/a&gt; с текстом из «Подробностей», без имён и адресов. Обычно мы исправляем за несколько часов или дней.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm теперь в Microsoft Store</title>
     <id>tag:myxterm.org,2026-12-22:ru/news/myxterm-in-the-microsoft-store</id>
@@ -44,7 +231,8 @@
     <published>2026-12-21T00:00:00Z</published>
     <updated>2026-12-21T00:00:00Z</updated>
     <summary>План MyXterm 0.1.6: импорт из MobaXterm с паролями, монитор сервера, одноразовые коды, очередь передач, просмотр файлов и другое. Всё это пока в планах.</summary>
-    <content type="html">&lt;p&gt;Это план MyXterm 0.1.6, выпуска после 0.1.5. &lt;strong&gt;Всё ниже — в планах, а не готово.&lt;/strong&gt; Порядок может измениться, а мелкие пункты могут сдвинуться на 0.1.7.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;em&gt;Этот выпуск вышел 27 декабря 2026 года как &lt;a href=&quot;https://myxterm.org/ru/docs/changelog#v1.0.0&quot;&gt;MyXterm 1.0.0&lt;/a&gt;. План ниже оставлен таким, каким был написан.&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;Это план MyXterm 0.1.6, выпуска после 0.1.5. &lt;strong&gt;Всё ниже — в планах, а не готово.&lt;/strong&gt; Порядок может измениться, а мелкие пункты могут сдвинуться на 0.1.7.&lt;/p&gt;
 &lt;h2 id=&quot;уже-влито-для-0-1-6&quot;&gt;Уже влито для 0.1.6&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Переносные копии Windows снова могут обновляться сами (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;). Встроенный механизм обновления исправлен.&lt;/li&gt;
@@ -402,11 +590,7 @@
 &lt;li&gt;&lt;strong&gt;Serial-консоли&lt;/strong&gt; на устройствах &lt;code&gt;/dev/cu.*&lt;/code&gt; и X11-перенаправление через XQuartz.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Эти скриншоты сняты в macOS 6 декабря, с подключением к лабораторным машинам проекта:&lt;/p&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Сессия SSH, разделённая на две панели, с открытой панелью Files на /etc сервера&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Карточка нового ключа хоста с отпечатком SHA256&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: папка «Программы» этого Mac и /var/log сервера рядом&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Сессия SSH с меткой PROD на полосе идентификации, во вкладке и в строке состояния&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot; width=&quot;1434&quot; height=&quot;1039&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Рабочий стол Windows 11 через удалённый рабочий стол во вкладке MyXterm&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows-1-0.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows-1-0.png&quot; width=&quot;1434&quot; height=&quot;952&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Рабочий стол Windows 11 через удалённый рабочий стол во вкладке MyXterm&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;известные-ограничения&quot;&gt;Известные ограничения&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Пакет для Intel пока только запускали в CI, вручную его не проверяли, и ничего не проверяли в версиях macOS до 26.&lt;/li&gt;
@@ -445,10 +629,6 @@
 &lt;/ul&gt;
 &lt;p&gt;Эти скриншоты сняты на рабочем столе Linux 6 декабря, SSH шёл на тот же компьютер:&lt;/p&gt;
 &lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Вкладка, разделённая на две панели терминала&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Карточка нового ключа хоста с отпечатком SHA256&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Терминал SSH с панелью Files (SFTP) рядом&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: этот компьютер и сервер рядом, копирование с проверкой&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Сессия SSH с меткой PROD на полосе идентификации, во вкладке и в строке состояния&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;известные-ограничения&quot;&gt;Известные ограничения&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Только x64, GPG-подписей и репозитория apt или dnf пока нет.&lt;/li&gt;

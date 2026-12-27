@@ -61,8 +61,8 @@ forwards. **Take theirs** takes it,
 **Take 5 changes** takes together what waits only because very much came at once. A change of the place, of a guard, of a name that
 is easily mistaken or of a snippet's text always has a decision of its own.
 
-A saved password that may go to any host is taken off a session when you accept another host for it. Pick it again in the session
-editor. A tab that is open keeps the host it was opened with, also when it reconnects. Tunnels through the session don't start or
+A saved password is taken off a session, and off its proxy, when you accept another host or another way to it: it was saved for the
+other place. Pick it again in the session editor. A tab that is open keeps the host it was opened with, also when it reconnects. Tunnels through the session don't start or
 reconnect by themselves any more and accept only this computer, until you set them up again on the Tunnels page. One that is running
 goes on to the old place.
 

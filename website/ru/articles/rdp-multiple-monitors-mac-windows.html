@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>RDP на двух и более мониторах на Mac или ПК с Windows</title>
+  <meta name="description" content="Один сеанс удалённого рабочего стола на двух и более мониторах Mac или ПК с Windows: шаги, масштаб, отключение монитора, ограничения, способ Microsoft.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ru/articles/rdp-multiple-monitors-mac-windows">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/rdp-multiple-monitors-mac-windows">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/rdp-multiple-monitors-mac-windows">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="RDP на двух и более мониторах на Mac или ПК с Windows">
+  <meta property="og:description" content="Один сеанс удалённого рабочего стола на двух и более мониторах Mac или ПК с Windows: шаги, масштаб, отключение монитора, ограничения, способ Microsoft.">
+  <meta property="og:url" content="https://myxterm.org/ru/articles/rdp-multiple-monitors-mac-windows">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm на Mac: дерево сессий, SSH-терминал и панель Files (SFTP) в одном окне.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RDP на двух и более мониторах на Mac или ПК с Windows">
+  <meta name="twitter:description" content="Один сеанс удалённого рабочего стола на двух и более мониторах Mac или ПК с Windows: шаги, масштаб, отключение монитора, ограничения, способ Microsoft.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="Статьи MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "RDP на нескольких мониторах", "item": "https://myxterm.org/ru/articles/rdp-multiple-monitors-mac-windows"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Как использовать один сеанс RDP на двух и более мониторах на Mac или Windows", "description": "Один сеанс удалённого рабочего стола на двух и более мониторах Mac или ПК с Windows: шаги, масштаб, отключение монитора, ограничения, способ Microsoft.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/rdp-multiple-monitors-mac-windows", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Можно ли использовать два монитора с удалённым рабочим столом на Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Да. В MyXterm нажмите «На мониторы» над подключённым рабочим столом: каждый монитор Mac получит окно во весь экран. Windows App от Microsoft тоже умеет использовать все дисплеи."}}, {"@type": "Question", "name": "Можно ли выбрать, какие мониторы займёт удалённый рабочий стол?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Откройте настройки сессии, в пункте «Где показывать рабочий стол» выберите «Выбранные мониторы» и отметьте нужные. Остальные останутся для ваших программ."}}, {"@type": "Question", "name": "Что будет, если закрыть одно из окон?", "acceptedAnswer": {"@type": "Answer", "text": "Рабочий стол вернётся в свою вкладку. Соединение сохранится, а программы на удалённом компьютере продолжат работать."}}, {"@type": "Question", "name": "Могут ли мониторы иметь разные разрешение и масштаб?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Каждый удалённый монитор получает размер и масштаб того, что перед вами. Все вместе могут занимать до 8192 на 8192 пикселей и около 35 миллионов пикселей всего."}}, {"@type": "Question", "name": "Это бесплатно?", "acceptedAnswer": {"@type": "Answer", "text": "Да. MyXterm бесплатный, с открытым исходным кодом под Apache-2.0, для личного использования и для работы. Платной редакции нет."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ru/">MyXterm</a>
+      <nav class="site-nav" aria-label="Основное меню">
+        <ul>
+          <li><a href="/ru/features">Функции</a></li>
+          <li><a href="/ru/docs/">Документация</a></li>
+          <li><a href="/ru/articles/" aria-current="true">Статьи</a></li>
+          <li><a href="/ru/alternatives">Сравнение</a></li>
+          <li><a href="/ru/faq">Вопросы</a></li>
+          <li><a href="/ru/roadmap">Дорожная карта</a></li>
+          <li><a href="/ru/news">Новости</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Язык: Русский RU"><span class="lang-name" lang="ru">Русский</span><span class="lang-code" aria-hidden="true">RU</span></summary><nav aria-label="Язык"><a class="lang-link" href="/articles/rdp-multiple-monitors-mac-windows" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/rdp-multiple-monitors-mac-windows" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/rdp-multiple-monitors-mac-windows" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/rdp-multiple-monitors-mac-windows" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/rdp-multiple-monitors-mac-windows" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/rdp-multiple-monitors-mac-windows" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/rdp-multiple-monitors-mac-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/uk/articles/rdp-multiple-monitors-mac-windows" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/rdp-multiple-monitors-mac-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ru/download">Скачать</a>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основное меню (мобильное)"><a href="/ru/features">Функции</a><a href="/ru/docs/">Документация</a><a href="/ru/articles/">Статьи</a><a href="/ru/alternatives">Сравнение</a><a href="/ru/faq">Вопросы</a><a href="/ru/roadmap">Дорожная карта</a><a href="/ru/news">Новости</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Трекер задач на GitHub — на английском. Задачи мы читаем на английском; можно писать и по-русски.</p>
+      <p class="breadcrumbs"><a href="/ru/">Главная</a> / <a href="/ru/articles/">Статьи</a> / RDP на нескольких мониторах</p>
+      <article class="doc guide">
+      <h1>Как использовать один сеанс RDP на двух и более мониторах на Mac или Windows</h1>
+      <p class="guide-meta">Автор: Pavel Stegnii · Опубликовано <time datetime="2026-12-27">27.12.2026</time> · <a href="/ru/articles/">Все статьи</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Короткий ответ.</strong> Подключитесь к компьютеру Windows в MyXterm и нажмите <strong>На мониторы</strong> в полосе над рабочим столом. На Mac или ПК с Windows один удалённый рабочий стол займёт все ваши мониторы, а Windows на той стороне увидит их как настоящие. Чтобы выбрать определённые мониторы или открывать их при каждом подключении, настройте в сессии <strong>Где показывать рабочий стол</strong>. MyXterm бесплатный и с открытым кодом. Это умеют и программы Microsoft: Windows App на Mac и «Подключение к удалённому рабочему столу» в Windows с <code>mstsc /multimon</code>.</p>
+      </div>
+
+      <p data-i18n="fact">Сведения о других программах на этой странице взяты с их собственных страниц, перечисленных в разделе «Источники» и прочитанных 26 декабря 2026 года. Windows является товарным знаком Microsoft Corporation, Mac и macOS являются товарными знаками Apple Inc. MyXterm является независимым проектом и не связан ни с одной из них.</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-two-monitors-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-two-monitors-1-0.webp"><img src="/assets/remote/rdp-two-monitors-1-0.png" width="2560" height="800" loading="lazy" decoding="async" alt="Один рабочий стол Windows Server 2022 на двух мониторах: слева «Блокнот», справа «Проводник», над каждым полоса MyXterm с названием шлюза и компьютера."></picture></a><figcaption>Windows Server 2022 через шлюз на двух мониторах ПК с Windows 11. <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="На этой странице"><strong>На этой странице</strong><ul><li><a href="#kinds">Растянутый или настоящие</a></li><li><a href="#need">Что понадобится</a></li><li><a href="#now">По шагам</a></li><li><a href="#always">При каждом подключении</a></li><li><a href="#scaling">Масштаб</a></li><li><a href="#unplug">Отключение</a></li><li><a href="#limits">Ограничения</a></li><li><a href="#others">Программы Microsoft</a></li><li><a href="#faq">Вопросы</a></li><li><a href="#sources">Источники</a></li></ul></nav>
+
+      <h2 id="kinds">Растянутый стол или настоящие мониторы: в чём разница</h2>
+      <p>Вывести удалённый рабочий стол на два экрана можно двумя способами, и удобен только один.</p>
+      <ul>
+        <li><strong>Одна широкая картинка.</strong> Удалённый компьютер считает, что у него один очень широкий монитор. Развёрнутое окно растягивается на оба экрана, а диалоги открываются посередине, на стыке.</li>
+        <li><strong>Настоящие мониторы.</strong> Удалённому компьютеру сообщают, где стоит каждый монитор и какого он размера. Развёрнутое окно занимает один из них, панель задач знает об остальных, и у каждого свой масштаб.</li>
+      </ul>
+      <p data-i18n="fact">MyXterm делает второе. В «Подключении к удалённому рабочему столу» Microsoft первое включается ключом <code>/span</code>, которому нужны стоящие рядом мониторы с одинаковым разрешением, а второе ключом <code>/multimon</code> <a class="src" href="#s-mstsc">[1]</a>.</p>
+
+      <h2 id="need">Что понадобится</h2>
+      <ul data-i18n="fact">
+        <li>Mac или ПК с Windows с двумя и более мониторами. Встроенный экран ноутбука тоже считается.</li>
+        <li>Удалённый компьютер с Windows 8.1, Windows Server 2012 R2 или новее. Редакция должна принимать подключения удалённого рабочего стола: Pro, Enterprise, Education или Server, но не Home <a class="src" href="#s-allow">[2]</a>.</li>
+        <li>MyXterm 1.0 со <a href="/ru/download">страницы загрузки</a>. Нет ни платной редакции, ни учётной записи.</li>
+      </ul>
+
+      <h2 id="now">Несколько мониторов прямо сейчас, по шагам</h2>
+      <ol data-i18n="fact">
+        <li>Откройте сессию RDP. Как обычно, она подключится во вкладке.</li>
+        <li>Нажмите <strong>На мониторы</strong> в полосе над рабочим столом. Кнопка появляется, как только к вашему компьютеру подключено больше одного монитора.</li>
+        <li>Теперь на каждом мониторе есть окно во весь экран со своей частью рабочего стола. Вверху узкая полоса с названием сессии и меткой окружения, например PROD.</li>
+        <li>Щёлкните по монитору, чтобы печатать на нём. Перетаскивайте окна с монитора на монитор так, будто сидите за удалённым компьютером.</li>
+        <li>Когда закончите, нажмите <strong>Вернуть в одно окно</strong> на любом мониторе. Рабочий стол вернётся в свою вкладку, а программы останутся открытыми.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-gateway-strip-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-gateway-strip-1-0.webp"><img src="/assets/remote/rdp-gateway-strip-1-0.png" width="1278" height="751" loading="lazy" decoding="async" alt="Рабочий стол Windows Server 2022 во вкладке MyXterm; в полосе над ним написано gateway.example.net › anna@app-01.example.net и есть кнопка «На мониторы»."></picture></a><figcaption>Рабочий стол в своей вкладке в Windows 11: полоса называет шлюз › компьютер и содержит кнопку «На мониторы». <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
+      <p data-i18n="fact">Закрытие одного из окон делает то же самое. Соединение при этом не разрывается. Пока стол на мониторах, вкладка сообщает, на скольких, а кнопка <strong>Показать окна на мониторах</strong> выводит окна вперёд, если их закрыла другая программа.</p>
+
+      <h2 id="always">Открывать те же мониторы при каждом подключении</h2>
+      <ol data-i18n="fact">
+        <li>Щёлкните по сессии правой кнопкой и выберите <strong>Изменить сессию</strong>.</li>
+        <li>В пункте <strong>Где показывать рабочий стол</strong> выберите <strong>Все мониторы</strong> или <strong>Выбранные мониторы</strong> и отметьте нужные. В списке указаны размер каждого и то, какой из них основной.</li>
+        <li>Сохраните. Теперь мониторы будут открываться после подключения сессии.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot shot-small"><a class="zoom detail-frame" href="/assets/remote/rdp-monitors-choice-1-0.png"><picture><source type="image/webp" srcset="/assets/remote/rdp-monitors-choice-1-0.webp"><img src="/assets/remote/rdp-monitors-choice-1-0.png" width="681" height="684" loading="lazy" decoding="async" alt="Редактор сессии MyXterm: в пункте «Где показывать рабочий стол» выбраны «Выбранные мониторы», отмечены монитор 1 и монитор 2."></picture></a><figcaption>«Где показывать рабочий стол» с двумя выбранными мониторами. <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
+      <p data-i18n="fact">Они открываются, только если в этот момент вы смотрите на эту вкладку. Если вы уже занялись другим, ничто не закроет вашу работу; нажмите <strong>На мониторы</strong>, когда будете готовы. Импорт никогда не включает эту настройку. Если файл <code>.rdp</code> просит все мониторы, об этом сказано в сводке импорта.</p>
+      <p data-i18n="fact">Выбор мониторов особенно полезен на Mac: один экран оставьте для почты и терминала, а остальные отдайте Windows. В собственной таблице Microsoft о Windows App для macOS указаны несколько мониторов, а выбор мониторов только для других систем <a class="src" href="#s-winappcmp">[3]</a>.</p>
+
+      <h2 id="scaling">Разные размеры и масштаб</h2>
+      <p data-i18n="fact">Каждый монитор сохраняет свои размер и масштаб. Чёткий экран ноутбука с 200 % может стоять рядом с обычным монитором на 100 %, и на обоих текст будет нужного размера. Мониторы могут стоять рядом, один над другим или со смещением. MyXterm передаёт расположение таким, как оно задано в настройках вашей системы, поэтому, если мышь уходит не с той стороны, исправьте расположение там.</p>
+      <p data-i18n="fact">Есть верхний предел: все мониторы вместе могут занимать не более 8192 пикселей в ширину, 8192 в высоту и около 35 миллионов пикселей всего. Два монитора 4K рядом укладываются в него: это 16,6 миллиона пикселей. Если чёткая картинка получилась бы слишком большой, MyXterm берёт менее чёткую. Если и она слишком велика, рабочий стол остаётся во вкладке и сообщает об этом; тогда выберите меньше мониторов.</p>
+
+      <h2 id="unplug">Отключение монитора или закрытие ноутбука</h2>
+      <p data-i18n="fact">Когда монитор пропадает, рабочий стол заново раскладывается по оставшимся. Если остался только один, он возвращается в свою вкладку. Соединение сохраняется, открытые программы тоже. Вернувшись за стол, снова нажмите <strong>На мониторы</strong>.</p>
+
+      <h2 id="limits">Что не работает</h2>
+      <ul data-i18n="fact">
+        <li><strong>Linux как ваш собственный компьютер:</strong> одного удалённого рабочего стола на нескольких мониторах здесь пока нет. Стол остаётся во вкладке.</li>
+        <li><strong>Старые удалённые компьютеры:</strong> на версиях до Windows 8.1 и Windows Server 2012 R2 это не работает. MyXterm замечает это в течение десяти секунд и возвращает рабочий стол во вкладку с сообщением.</li>
+        <li><strong>Полоса остаётся на каждом мониторе,</strong> поэтому удалённый экран чуть ниже вашего. Она нужна, чтобы вы никогда не перепутали, на каком компьютере находитесь.</li>
+        <li><strong>Выбор мониторов принадлежит этому компьютеру.</strong> Синхронизация не переносит его на другие ваши компьютеры.</li>
+        <li><strong>Программа самой системы эту настройку не получает.</strong> Если открыть сессию в Windows App или «Подключении к удалённому рабочему столу», выберите мониторы там.</li>
+      </ul>
+      <p data-i18n="fact">Мы пробовали это в Windows 11 с двумя мониторами, через настоящий шлюз, с Windows Server 2022 в качестве удалённого компьютера. В тестах одного только протокола этот сервер принимал и три монитора, в том числе расположенные выше и левее основного, и масштаб 150 %. На Mac для окон на мониторах пока есть только автоматические тесты. Другие версии Windows и xrdp не проверены.</p>
+
+      <h2 id="others">То же самое в программах Microsoft</h2>
+      <ul data-i18n="fact">
+        <li><strong>Подключение к удалённому рабочему столу в Windows.</strong> Запустите <code>mstsc /multimon</code>. Для отдельных мониторов <code>mstsc /l</code> выводит их номера; их записывают в файл <code>.rdp</code> как <code>selectedmonitors:s:0,1</code> вместе с <code>use multimon:i:1</code> <a class="src" href="#s-mstsc">[1]</a> <a class="src" href="#s-rdpprop">[4]</a>. Выбранные мониторы должны стоять рядом друг с другом.</li>
+        <li><strong>Windows App на Mac.</strong> Бесплатно в App Store; использует все дисплеи <a class="src" href="#s-winappcmp">[3]</a>.</li>
+      </ul>
+      <p data-i18n="fact">Обе программы хороши, если нужны только удалённые рабочие столы. Если вы работаете ещё с SSH и файлами, в MyXterm всё это есть в одном окне. MyXterm — единственная найденная нами бесплатная программа с открытым исходным кодом, которая умеет и то и другое сама, в собственных окнах, на macOS и на Windows, рядом с SSH, SFTP и VNC. Remote Desktop Manager от Devolutions тоже имеет обе функции на этих двух системах <a class="src" href="#s-rdm">[5]</a>, но его исходный код закрыт; у MobaXterm есть обе, только в Windows <a class="src" href="#s-moba">[6]</a>. Больше программ названо в <a href="/ru/articles/rd-gateway-client-mac-windows-linux#compare">таблице с источниками</a>, проверено 26 декабря 2026 года.</p>
+      <p data-i18n="fact">Ваш компьютер за шлюзом? Это работает вместе с несколькими мониторами: <a href="/ru/articles/rd-gateway-client-mac-windows-linux">как подключиться через шлюз удалённых рабочих столов</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/ru/download">Скачать MyXterm бесплатно</a> <a class="btn" href="/ru/articles/free-rdp-client-mac">Бесплатные RDP-клиенты для Mac</a></p>
+
+      <h2 id="faq">Вопросы и ответы</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-1">
+        <h3 id="faq-1">Можно ли использовать два монитора с удалённым рабочим столом на Mac?</h3>
+        <p>Да. В MyXterm нажмите «На мониторы» над подключённым рабочим столом: каждый монитор Mac получит окно во весь экран. Windows App от Microsoft тоже умеет использовать все дисплеи.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-2">
+        <h3 id="faq-2">Можно ли выбрать, какие мониторы займёт удалённый рабочий стол?</h3>
+        <p>Да. Откройте настройки сессии, в пункте «Где показывать рабочий стол» выберите «Выбранные мониторы» и отметьте нужные. Остальные останутся для ваших программ.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-3">
+        <h3 id="faq-3">Что будет, если закрыть одно из окон?</h3>
+        <p>Рабочий стол вернётся в свою вкладку. Соединение сохранится, а программы на удалённом компьютере продолжат работать.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-4">
+        <h3 id="faq-4">Могут ли мониторы иметь разные разрешение и масштаб?</h3>
+        <p>Да. Каждый удалённый монитор получает размер и масштаб того, что перед вами. Все вместе могут занимать до 8192 на 8192 пикселей и около 35 миллионов пикселей всего.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-5">
+        <h3 id="faq-5">Это бесплатно?</h3>
+        <p>Да. MyXterm бесплатный, с открытым исходным кодом под Apache-2.0, для личного использования и для работы. Платной редакции нет.</p>
+      </section>
+
+      <h2 id="sources">Источники</h2>
+      <p data-i18n="fact" class="small muted">Всё прочитано 26 декабря 2026 года. Что умеет MyXterm, взято с его страницы <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/RDP_MONITORS.md">docs/user/RDP_MONITORS.md</a> и из списка изменений версии 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-mstsc">Microsoft Learn, mstsc: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc">learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc</a></li>
+        <li id="s-allow">Microsoft Learn, разрешение доступа к компьютеру через удалённый рабочий стол: <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access">learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access</a></li>
+        <li id="s-winappcmp">Microsoft Learn, функции Windows App по платформам: <a href="https://learn.microsoft.com/en-us/windows-app/compare-platforms-features">learn.microsoft.com/en-us/windows-app/compare-platforms-features</a></li>
+        <li id="s-rdpprop">Microsoft Learn, свойства RDP: <a href="https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties">learn.microsoft.com/en-us/azure/virtual-desktop/rdp-properties</a></li>
+        <li id="s-rdm">Devolutions, RDP на нескольких мониторах: <a href="https://docs.devolutions.net/rdm/knowledge-base/how-to-articles/display-rdp-on-multiple-monitors">docs.devolutions.net</a></li>
+        <li id="s-moba">MobaXterm, список изменений, версия 24.2: <a href="https://mobaxterm.mobatek.net/download-home-edition.html">mobaxterm.mobatek.net/download-home-edition.html</a></li>
+      </ol>
+      <p class="updated">Обновлено <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Бесплатно и с открытым кодом навсегда. Без аккаунтов. Без телеметрии.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Сайт">
+          <h2 class="footer-h">Сайт</h2>
+          <ul>
+            <li><a href="/ru/download">Скачать</a></li>
+            <li><a href="/ru/features">Функции</a></li>
+            <li><a href="/ru/docs/">Документация</a></li>
+            <li><a href="/ru/alternatives">Сравнение</a></li>
+            <li><a href="/ru/free">Бесплатно навсегда</a></li>
+            <li><a href="/ru/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/ru/articles/mobaxterm-for-mac">Аналог MobaXterm для Mac: сравнение вариантов</a></li>
+            <li><a href="/ru/docs/guides/">Руководства</a></li>
+            <li><a href="/ru/articles/">Статьи</a></li>
+            <li><a href="/ru/faq">Вопросы</a></li>
+            <li><a href="/ru/news">Новости</a></li>
+            <li><a href="/ru/docs/changelog">Примечания к релизам</a></li>
+            <li><a href="/ru/roadmap">Дорожная карта</a></li>
+            <li><a href="/ru/docs/security">Безопасность</a></li>
+            <li><a href="/ru/privacy">Конфиденциальность</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Репозиторий</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Задачи (Issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Обсуждения</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Релизы</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Политика безопасности</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Язык">
+          <h2 class="footer-h">Язык</h2>
+          <ul><li><a href="/articles/rdp-multiple-monitors-mac-windows" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/rdp-multiple-monitors-mac-windows" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/rdp-multiple-monitors-mac-windows" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/rdp-multiple-monitors-mac-windows" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/rdp-multiple-monitors-mac-windows" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/rdp-multiple-monitors-mac-windows" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/rdp-multiple-monitors-mac-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/rdp-multiple-monitors-mac-windows" hreflang="ru" lang="ru" aria-current="true">Русский</a></li><li><a href="/uk/articles/rdp-multiple-monitors-mac-windows" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/rdp-multiple-monitors-mac-windows" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">Этот перевод ещё не проверен носителем языка&nbsp;— помогите улучшить его на GitHub: <a href="/ru/docs/contributing#translations">как помочь с переводом</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii и участники проекта MyXterm · Лицензия <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Разработчик Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden и KeePassXC&nbsp;— товарные знаки их владельцев; MyXterm не связан с ними, не одобрен и не спонсируется ни одним из них. Они упоминаются только для описания совместимости и различий.</p>
+      <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

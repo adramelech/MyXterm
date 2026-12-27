@@ -72,7 +72,10 @@ pub struct CredInfo {
 /// Reads a session's credential row and keychain-record details (never the secret). The details come from
 /// [`crate::vault_io::cached`]: the view reads them off the UI thread before it builds a plan (BUG-019).
 fn cred_info_in(store: &crate::credentials_view::Store, id: &str) -> Option<CredInfo> {
-    let row = store.get(id)?.clone();
+    let row = store
+        .get(id)
+        .filter(|r| r.kind == myxterm_vault::Kind::Password)?
+        .clone();
     let details = crate::vault_io::cached(id);
     Some(CredInfo {
         label: row.label,
@@ -114,6 +117,13 @@ fn resolve_inner(
     }
     if e.ssh.engine.here() != Engine::Builtin {
         return Err(Exclusion::SystemEngine);
+    }
+    // A run connects straight to the address: on the direct route it may belong to another machine, which would get the
+    // password and the command (GHSA-46cm-f6wh-mw2h).
+    if e.ssh.proxy.is_some() || !e.ssh.proxy_command.is_empty() {
+        return Err(Exclusion::Invalid(
+            tr!("it connects through a proxy, which a run can't use yet").into(),
+        ));
     }
     connect::asks_each_time(e).map_err(Exclusion::NeedsSignIn)?;
     connect::team_settled(e).map_err(Exclusion::Invalid)?;
@@ -232,7 +242,30 @@ pub fn resolve_all(
 
 /// Stored passwords for a run: the same release rules as a terminal sign-in (scope, rejected marks), plus the user
 /// name check. Runs on the blocking pool.
-pub struct RunSecrets;
+///
+/// Only while a session of the run still leads to that host and names that login: a run can take minutes.
+#[derive(Default)]
+pub struct RunSecrets(Vec<(String, String, myxterm_sshterm::broker::Still)>);
+
+impl RunSecrets {
+    /// For the sessions the run was planned from.
+    pub fn of(ids: &[String], sessions: &[Entry]) -> RunSecrets {
+        let ids: std::collections::HashSet<&str> = ids.iter().map(String::as_str).collect();
+        let named = |e: &Entry| {
+            let login = e.credential.clone()?;
+            let still = crate::place::still(e, &login);
+            Some((login, e.host.trim().to_string(), still))
+        };
+        let mine = sessions.iter().filter(|e| ids.contains(e.id.as_str()));
+        RunSecrets(mine.filter_map(named).collect())
+    }
+
+    fn still_named(&self, login: &str, host: &str) -> bool {
+        self.0
+            .iter()
+            .any(|(l, h, still)| l == login && h.eq_ignore_ascii_case(host) && still.holds())
+    }
+}
 
 impl myxterm_runon::Secrets for RunSecrets {
     fn password(
@@ -243,14 +276,16 @@ impl myxterm_runon::Secrets for RunSecrets {
         prod: bool,
     ) -> Option<myxterm_ssh::Secret> {
         let to = myxterm_vault::Destination {
+            user: Some(user),
             host,
             encrypted: true,
             prod,
             exact_scope: false,
             confirmed: false,
         };
-        let rel = crate::ssh_tab::release_to(credential, &to).ok()?;
-        if rel.username.as_deref().is_some_and(|u| u != user) {
+        let rel = crate::ssh_tab::release_to(credential, &Default::default(), &to).ok()?;
+        // Once the store has answered: that can take as long as its own question to the user.
+        if !self.still_named(credential, host) {
             return None;
         }
         std::str::from_utf8(rel.secret.expose())
@@ -291,12 +326,15 @@ mod tests {
     fn a_run_gets_no_saved_password_for_a_replaced_host_key() {
         use myxterm_runon::Secrets as _;
         const HOST: &str = "replaced-run-on.lab.example";
-        assert!(!RunSecrets.host_key_replaced(HOST, 2222));
+        assert!(!RunSecrets::default().host_key_replaced(HOST, 2222));
         assert!(myxterm_sshterm::replaced::note(HOST, 2222));
-        assert!(RunSecrets.host_key_replaced(HOST, 2222));
-        assert!(!RunSecrets.host_key_replaced(HOST, 22), "another key");
+        assert!(RunSecrets::default().host_key_replaced(HOST, 2222));
+        assert!(
+            !RunSecrets::default().host_key_replaced(HOST, 22),
+            "another key"
+        );
         myxterm_sshterm::replaced::withdraw(HOST, 2222);
-        assert!(!RunSecrets.host_key_replaced(HOST, 2222));
+        assert!(!RunSecrets::default().host_key_replaced(HOST, 2222));
     }
 
     fn entry(id: &str) -> Entry {
@@ -352,6 +390,30 @@ mod tests {
         assert!(matches!(
             run(&e, &agent(), None),
             Err(Exclusion::NeedsSignIn(_))
+        ));
+    }
+
+    /// GHSA-46cm-f6wh-mw2h case 5: a run connects straight to the address, so a session behind a proxy would reach (and
+    /// run the command on) whatever has that address on the direct route.
+    #[test]
+    fn a_session_behind_a_proxy_never_runs_on_the_direct_route() {
+        let mut e = entry("a");
+        e.ssh.proxy_command = vec!["nc".into(), "%h".into(), "%p".into()];
+        assert!(
+            matches!(run(&e, &agent(), None), Err(Exclusion::Invalid(_))),
+            "the run would connect without the proxy"
+        );
+        let mut e = entry("a");
+        e.ssh.proxy = Some(myxterm_sessions::Proxy {
+            kind: myxterm_sessions::ProxyKind::Socks5,
+            host: "proxy.example".into(),
+            port: 1080,
+            username: None,
+            credential: None,
+        });
+        assert!(matches!(
+            run(&e, &agent(), None),
+            Err(Exclusion::Invalid(_))
         ));
     }
 

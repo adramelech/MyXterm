@@ -2467,6 +2467,11 @@ src = "Move to…"
 tgt = "Перемістити до…"
 draft = "machine"
 
+[msg.1485ca12bfa0dcf1]
+src = "This session names the passphrase of a key, which is not a login. Pick another or use keys."
+tgt = "У цьому сеансі вказано парольну фразу ключа, а це не дані для входу. Виберіть інші облікові дані або використайте ключі."
+draft = "machine"
+
 [msg.148d346cccfeefcf]
 src = "That folder name can't be passed to a shell."
 tgt = "Цю назву папки не можна передати в оболонку."
@@ -4215,11 +4220,6 @@ src = "Any table saved as CSV, one session a line. The first line names the colu
 tgt = "Будь-яка таблиця, збережена як CSV, по одному сеансу в рядку. У першому рядку назви стовпців; обов’язковий лише host."
 draft = "machine"
 
-[msg.21f4f512521f8994]
-src = "The saved session now points to another host, so its saved sign-in isn't used for this tab."
-tgt = "Збережений сеанс тепер вказує на інший хост, тому його збережений вхід для цієї вкладки не використовується."
-draft = "machine"
-
 [msg.220d6aabcf268c7e]
 src = "PROD tabs don't paste with a right click. ⌘ with a right click still opens the menu. Settings > Terminal changes this at any time."
 tgt = "У вкладках PROD права кнопка не вставляє. ⌘ із правою кнопкою, як і раніше, відкриває меню. Змінити це можна будь-коли: «Налаштування» > «Термінал»."
@@ -5393,6 +5393,11 @@ src = "Show in the status bar"
 tgt = "Показувати в рядку стану"
 draft = "machine"
 
+[msg.2b32e9a3aa94c11e]
+src = "What you typed while tmux was connecting was not sent. Stop for a moment, then type it again."
+tgt = "Те, що ви набрали, поки tmux підключався, не надіслано. Зачекайте секунду й наберіть ще раз."
+draft = "machine"
+
 [msg.2b36498da341a17a]
 ctx = "key size"
 src_one = "{n} bit"
@@ -6518,6 +6523,11 @@ draft = "machine"
 [msg.34aa8c31353a30d7]
 src = "Close the session editor first."
 tgt = "Спершу закрийте редактор сеансу."
+draft = "machine"
+
+[msg.34b0162f55935308]
+src = "This session was changed after this tab was opened: it now connects somewhere else, or another way. So its saved sign-in and port forwards aren't used in this tab. Open it from Hosts to use them."
+tgt = "Цей сеанс змінили після відкриття вкладки: тепер він підключається до іншого вузла або іншим шляхом. Тому його збережений вхід і переспрямування портів у цій вкладці не використовуються. Щоб скористатися ними, відкрийте сеанс із розділу «Хости»."
 draft = "machine"
 
 [msg.34c19b4255b3a58b]
@@ -8248,6 +8258,11 @@ draft = "machine"
 [msg.422842ef27924bdb]
 src = "Duplicate selected session"
 tgt = "Дублювати вибраний сеанс"
+draft = "machine"
+
+[msg.4232976fcda460c1]
+src = "The password was saved as “{label}”, but not set for the session: the session was changed meanwhile and now connects somewhere else, or another way. If the password belongs there too, pick it in the session editor."
+tgt = "Пароль збережено як «{label}», але сеансу не призначено: тим часом його змінили, і тепер він підключається до іншого вузла або іншим шляхом. Якщо пароль підходить і там, виберіть його в редакторі сеансів."
 draft = "machine"
 
 [msg.4239ddbc2a5c8065]
@@ -12080,11 +12095,6 @@ src = "needed an answer from you ({step})"
 tgt = "потрібна була ваша відповідь ({step})"
 draft = "machine"
 
-[msg.60ade7985baf1048]
-src = "A password that may go to any host is taken off the session when you take this. Pick it again in the session editor."
-tgt = "Пароль, дозволений для будь-якого хоста, знімається із сеансу, якщо ви це приймете. Виберіть його знову в редакторі сеансу."
-draft = "machine"
-
 [msg.60bf30674ea1ed40]
 ctx = "environment tint"
 src = "All environments"
@@ -12467,6 +12477,11 @@ draft = "machine"
 [msg.638d88faf8eeff94]
 src = "paused: a saved secret appeared in a command or its output"
 tgt = "призупинено: збережений секрет з’явився в команді або її виводі"
+draft = "machine"
+
+[msg.6397f4b3d87aeb66]
+src = "the session changed meanwhile"
+tgt = "сеанс за цей час змінився"
 draft = "machine"
 
 [msg.639d023c7712a8de]
@@ -13162,6 +13177,11 @@ src = "Production-like"
 tgt = "Схоже на продакшн"
 draft = "machine"
 
+[msg.697b3eb4b640d49b]
+src = "Not sent: the session changed meanwhile"
+tgt = "Не надіслано: сеанс тим часом змінився"
+draft = "machine"
+
 [msg.697d5a857a41d51b]
 src = "All monitors"
 tgt = "Усі монітори"
@@ -13609,6 +13629,11 @@ draft = "machine"
 [msg.6d8c350ff7213e95]
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
 tgt = "Деякі налаштування в {name} не вдалося прочитати, і тут використовуються типові значення: {list}. У файлі вони залишаються. Серед них налаштування журналювання сеансів: перевірте «Налаштування» → «Журналювання»."
+draft = "machine"
+
+[msg.6d8d0d1b53ac1c7c]
+src = "The saved password is taken off the session when you take this: it was saved for the other place. Pick it again in the session editor."
+tgt = "Збережений пароль знімається із сеансу, якщо ви це приймете: його було збережено для іншої адреси або шляху. Виберіть його знову в редакторі сеансу."
 draft = "machine"
 
 [msg.6d942720b6811dd7]
@@ -15990,6 +16015,11 @@ tgt_few = "Пропущено {n} ({kinds}): ці типи сеансів пок
 tgt_many = "Пропущено {n} ({kinds}): ці типи сеансів поки не імпортуються."
 draft = "machine"
 
+[msg.7ff2b0c6709fa2fc]
+src = "it connects through a proxy, which a run can't use yet"
+tgt = "він підключається через проксі, а запуск цього поки не вміє"
+draft = "machine"
+
 [msg.7ff621db765eebc2]
 ctx = "setting search words"
 src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
@@ -16806,6 +16836,11 @@ src = "tmux has gone over to another session. Choose one again in “tmux sessio
 tgt = "tmux перейшов до іншого сеансу. Виберіть сеанс знову в «Сеанси tmux на цьому хості»."
 draft = "machine"
 
+[msg.87178bd03cff6a70]
+src = "Save the session first: its address or route was changed here, and the password is saved at once."
+tgt = "Спочатку збережіть сеанс: тут змінено його адресу або маршрут, а пароль зберігається одразу."
+draft = "machine"
+
 [msg.872366c98dfdcbf8]
 src = "Not used: {why}. Still using {saved}."
 tgt = "Не використовується: {why}. Досі використовується {saved}."
@@ -17447,6 +17482,11 @@ draft = "machine"
 [msg.8d0de7e3a009e5d4]
 src = "{n}. {title} — {what}{env}"
 tgt = "{n}. {title} — {what}{env}"
+draft = "machine"
+
+[msg.8d1279d0d64f170e]
+src = "The machine doesn't run, so it has no screen."
+tgt = "Машина не запущена, тому в неї немає екрана."
 draft = "machine"
 
 [msg.8d1b5b4fe79c240f]
@@ -19650,6 +19690,11 @@ tgt_few = "{n} вкладки"
 tgt_many = "{n} вкладок"
 draft = "machine"
 
+[msg.9f4ef99a25118253]
+src = "it is for user {user}"
+tgt = "він для користувача {user}"
+draft = "machine"
+
 [msg.9f4f7e38e71cd390]
 ctx = "agents grant"
 src = "target"
@@ -20571,6 +20616,12 @@ draft = "machine"
 [msg.a63a588283066e0e]
 src = "Connecting to {who}…"
 tgt = "Підключення до {who}…"
+draft = "machine"
+
+[msg.a648d95c076da726]
+ctx = "security plate"
+src = "TLS to {server}"
+tgt = "TLS до {server}"
 draft = "machine"
 
 [msg.a64ad6ef15d02489]
@@ -21927,6 +21978,11 @@ src = " · imported, not confirmed by a server"
 tgt = " · імпортовано, не підтверджено сервером"
 draft = "machine"
 
+[msg.b0af985dc0faeb30]
+src = "The saved credential “{label}” is for user {of}, so it isn't used or replaced for {user}. Type the password."
+tgt = "Збережені облікові дані «{label}» належать користувачу {of}, тому для {user} вони не використовуються й не замінюються. Введіть пароль."
+draft = "machine"
+
 [msg.b0b4b54651f0e4f9]
 ctx = "state of a step"
 src = "running"
@@ -22068,6 +22124,11 @@ src = "When Settings → Terminal tints backgrounds by environment, this session
 tgt = "Коли «Налаштування» → «Термінал» тонують тло за середовищем, тло цього сеансу йде за кольором його середовища. «Немає» залишає його звичайним. Плашка середовища і смуга залишаються в будь-якому разі."
 draft = "machine"
 
+[msg.b18d2ae6b0c6c3ae]
+src = "Asking {server} for the console…"
+tgt = "Запитуємо консоль у {server}…"
+draft = "machine"
+
 [msg.b1910e693386f018]
 src = "Reset"
 tgt = "Скинути"
@@ -22132,11 +22193,6 @@ draft = "machine"
 [msg.b26790b599627c4b]
 src = "known_hosts line {line} pins this host but can't be read ({reason}), so the presented key can't be compared with it. Verify with the host owner."
 tgt = "Рядок {line} у known_hosts закріплює цей хост, але його не вдалося прочитати ({reason}), тож наданий ключ не можна з ним порівняти. Перевірте у власника хоста."
-draft = "machine"
-
-[msg.b26d3a1538b55865]
-src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop."
-tgt = "У Proxmox: Датацентр > Дозволи > API-токени. Залиште Privilege Separation увімкненим, не беріть root@pam і дайте токену лише те, що потрібно тут: роль PVEAuditor, щоб дивитися, та окрему роль із VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt, щоб запускати й зупиняти."
 draft = "machine"
 
 [msg.b2864a047d3a0484]
@@ -24875,6 +24931,11 @@ src = "Vietnamese"
 tgt = "В’єтнамське"
 draft = "machine"
 
+[msg.c7c4cec61c9c7608]
+src = "In Proxmox: Datacenter > Permissions > API Tokens. Leave Privilege Separation on, don't use root@pam, and give the token only what it is to do here: the role PVEAuditor to look, a role of its own with VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt to start and stop, and + VM.Console for the screens."
+tgt = "У Proxmox: Датацентр > Дозволи > API-токени. Залиште Privilege Separation увімкненим, не беріть root@pam і дайте токену лише те, що потрібно тут: роль PVEAuditor, щоб дивитися, та окрему роль із VM.Audit + VM.GuestAgent.Audit + VM.PowerMgmt, щоб запускати й зупиняти. Для екранів ще VM.Console."
+draft = "machine"
+
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "Термінал і файли через SSH."
@@ -24925,6 +24986,11 @@ draft = "machine"
 [msg.c807d2ba3ebf0b0e]
 src = "This user name can't be used."
 tgt = "Це ім’я користувача використати не можна."
+draft = "machine"
+
+[msg.c8139c11250b71c6]
+src = "The console asks for another sign-in than the server announced."
+tgt = "Консоль вимагає іншого входу, ніж повідомив сервер."
 draft = "machine"
 
 [msg.c825b2703c35be36]
@@ -25434,6 +25500,11 @@ draft = "machine"
 [msg.cbdfeb8682e1c5c0]
 src = "open it again from the list of pods"
 tgt = "відкрийте його ще раз зі списку подів"
+draft = "machine"
+
+[msg.cbf90d6037be7d50]
+src = "The saved sign-in of “{name}” isn't used for the jump host {host}: that session reaches this address another way, so it may be another machine."
+tgt = "Збережений вхід сеансу «{name}» не використовується для jump-хоста {host}: цей сеанс підключається до цієї адреси іншим шляхом, тож це може бути інша машина."
 draft = "machine"
 
 [msg.cbfb49a82c216753]
@@ -26042,6 +26113,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Central European"
 tgt = "Центральноєвропейське"
+draft = "machine"
+
+[msg.d0bab0616b1fcb94]
+src = "The proxy names the passphrase of a key, which is not a login. Pick another."
+tgt = "Для проксі вказано парольну фразу ключа, а це не дані для входу. Виберіть інші облікові дані."
 draft = "machine"
 
 [msg.d0c547f909ac4e9c]
@@ -26734,11 +26810,6 @@ src_other = "{n} local shells and serial sessions stay on this computer only."
 tgt_one = "{n} локальний або послідовний сеанс залишається лише на цьому комп’ютері."
 tgt_few = "{n} локальні або послідовні сеанси залишаються лише на цьому комп’ютері."
 tgt_many = "{n} локальних або послідовних сеансів залишаються лише на цьому комп’ютері."
-draft = "machine"
-
-[msg.d56d6135dc6429ba]
-src = "the session goes through another gateway now"
-tgt = "сеанс тепер іде через інший шлюз"
 draft = "machine"
 
 [msg.d570c94929e82bee]
@@ -28545,6 +28616,11 @@ draft = "machine"
 [msg.e4210e91282d61a4]
 src = "the default RDP app"
 tgt = "типовий застосунок RDP"
+draft = "machine"
+
+[msg.e431f657e3e8807e]
+src = "The machine's screen said nothing. Try Reconnect; if it stays so, look at its console in Proxmox itself."
+tgt = "Екран машини нічого не надіслав. Спробуйте під’єднатися знову; якщо не допоможе, подивіться її консоль у самому Proxmox."
 draft = "machine"
 
 [msg.e4453171288995b0]
@@ -31007,6 +31083,12 @@ draft = "machine"
 [msg.f641eeb0182e26d8]
 src = "the proxy signs in with a stored password"
 tgt = "проксі входить за збереженим паролем"
+draft = "machine"
+
+[msg.f6626d11918e9d27]
+ctx = "a virtual machine"
+src = "Console"
+tgt = "Консоль"
 draft = "machine"
 
 [msg.f66b56e5d407a0be]

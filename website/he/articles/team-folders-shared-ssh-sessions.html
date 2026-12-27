@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>שיתוף sessions של SSH בצוות, בלי הסיסמאות | MyXterm</title>
+  <meta name="description" content="רשימת שרתים אחת לכל הצוות: הגדרות ssh ב־git או תיקיות צוות ב־MyXterm. מה משותף, מה אף פעם לא, מה התוכנה שואלת, והמגבלות.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/team-folders-shared-ssh-sessions">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/team-folders-shared-ssh-sessions">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/team-folders-shared-ssh-sessions">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="שיתוף sessions של SSH בצוות, בלי הסיסמאות | MyXterm">
+  <meta property="og:description" content="רשימת שרתים אחת לכל הצוות: הגדרות ssh ב־git או תיקיות צוות ב־MyXterm. מה משותף, מה אף פעם לא, מה התוכנה שואלת, והמגבלות.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/team-folders-shared-ssh-sessions">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="שיתוף sessions של SSH בצוות, בלי הסיסמאות | MyXterm">
+  <meta name="twitter:description" content="רשימת שרתים אחת לכל הצוות: הגדרות ssh ב־git או תיקיות צוות ב־MyXterm. מה משותף, מה אף פעם לא, מה התוכנה שואלת, והמגבלות.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "תיקיות צוות", "item": "https://myxterm.org/he/articles/team-folders-shared-ssh-sessions"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "איך לשתף sessions של SSH עם הצוות בלי לשתף סיסמאות", "description": "רשימת שרתים אחת לכל הצוות: הגדרות ssh ב־git או תיקיות צוות ב־MyXterm. מה משותף, מה אף פעם לא, מה התוכנה שואלת, והמגבלות.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/team-folders-shared-ssh-sessions", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "איך משתפים sessions של SSH עם קולגות?", "acceptedAnswer": {"@type": "Answer", "text": "שימו את השמות והכתובות במקום אחד שכל הצוות קורא, והשאירו את הסיסמאות בחוץ. זה יכול להיות קובץ הגדרות ssh במאגר git פרטי, או תיקיית צוות ב־MyXterm, שבה הקבצים חתומים וכתובת שהשתנתה שואלת לפני החיבור."}}, {"@type": "Question", "name": "האם יש סיסמאות בתיקיית צוות?", "acceptedAnswer": {"@type": "Answer", "text": "לא. סיסמאות, מפתחות וקודים חד־פעמיים נשארים בכל מחשב, במחזיק המפתחות של המערכת. כל אחד נכנס עם שלו."}}, {"@type": "Question", "name": "צריך שרת או חשבון?", "acceptedAnswer": {"@type": "Answer", "text": "לא. MyXterm משתמש בתיקייה שכבר יש לצוות, ואין חשבון."}}, {"@type": "Question", "name": "מה קורה כשקולגה עוזב?", "acceptedAnswer": {"@type": "Answer", "text": "אחד הבעלים מסיר אותו מהרשימה, והשינויים שלו כבר לא נחשבים. בטלו לו גם את הגישה לתיקייה. מה שהוא יודע ומה שיש במחשב שלו נשאר אצלו, לכן החליפו את המפתחות והסיסמאות שהשתמש בהם."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/team-folders-shared-ssh-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/team-folders-shared-ssh-sessions" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/team-folders-shared-ssh-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/team-folders-shared-ssh-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/team-folders-shared-ssh-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/team-folders-shared-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/team-folders-shared-ssh-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/team-folders-shared-ssh-sessions" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/team-folders-shared-ssh-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואות</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / תיקיות צוות</p>
+      <article class="doc guide">
+      <h1>איך לשתף <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi> עם הצוות בלי לשתף סיסמאות</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-27">27.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>תשובה קצרה.</strong> שתפו את רשימת השרתים, לא את דרך הכניסה: שמות, כתובות, תיקיות ו־<bdi dir="ltr">jump hosts</bdi> לכולם, בזמן שכל אחד נכנס עם המפתח או הסיסמה שלו. צוות קטן יכול להחזיק הגדרות <bdi dir="ltr">ssh</bdi> ב־<bdi dir="ltr">git</bdi>. ב־<bdi dir="ltr">MyXterm 1.0.0</bdi> יש תיקיות צוות: קובצי <bdi dir="ltr">session</bdi> חתומים בתיקייה שכבר יש לצוות, בלי חשבון ובלי שרת.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-team-folders-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-team-folders-dark.webp"><img src="/assets/shots1120/v1-team-folders-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Settings, Teams ב־MyXterm: תיקיית צוות וה־sessions שמגיעים ממנה."></picture></a><figcaption>תיקיית צוות. נתוני הדגמה. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#config">הגדרות <bdi dir="ltr">ssh</bdi> ב־<bdi dir="ltr">git</bdi></a></li><li><a href="#myxterm">תיקיות צוות ב־<bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#shared">מה משותף</a></li><li><a href="#moved">כשכתובת משתנה</a></li><li><a href="#people">מי יכול לשנות מה</a></li><li><a href="#limits">מגבלות</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="config">בלי שום דבר חדש: הגדרות <bdi dir="ltr">ssh</bdi> ב־<bdi dir="ltr">git</bdi></h2>
+      <pre data-i18n="skip"><code># ~/.ssh/config, first lines
+Include ~/work/ssh-hosts/config
+
+# ~/work/ssh-hosts/config, in the team's private repository
+Host web-02
+    HostName web-02.example.com
+    ProxyJump bastion.example.com</code></pre>
+      <p><code>Include</code> קורא קובץ נוסף לתוך ההגדרות שלכם <a class="src" href="#s-config">[1]</a>. זה עובד עם כל תוכנה שמשתמשת ב־<bdi dir="ltr">OpenSSH</bdi>. יש לזה שתי נקודות חולשה: זה מכיר רק <bdi dir="ltr">SSH</bdi>, ומי שיכול לכתוב למאגר יכול להריץ תוכנות במחשב שלכם, כי <code>ProxyCommand</code> ו־<code>Match exec</code> מריצים בו פקודות <a class="src" href="#s-config">[1]</a>.</p>
+
+      <h2 id="myxterm">תיקיות צוות ב־<bdi dir="ltr">MyXterm</bdi>, שלב אחר שלב</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא לקוח <bdi dir="ltr">SSH</bdi> ומנהל חיבורים חינמי בקוד פתוח <bdi dir="ltr">(Apache-2.0)</bdi> ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">Linux</bdi>. תיקיות הצוות כבויות עד שיוצרים צוות או מצטרפים לצוות ב־<bdi dir="ltr">Settings</bdi>, <bdi dir="ltr">Teams</bdi> <a class="src" href="#s-mx">[2]</a>.</p>
+      <ol data-i18n="fact">
+        <li>בחרו <strong><bdi dir="ltr">Make a team</bdi>…</strong> ותיקייה שרק הצוות יכול לפתוח. <bdi dir="ltr">MyXterm</bdi> יוצר עבורכם מפתח ושומר אותו במחזיק המפתחות של המחשב הזה.</li>
+        <li>שימו <bdi dir="ltr">sessions</bdi> בתיקייה החדשה ברשימת ה־<bdi dir="ltr">sessions</bdi>, ולחצו <strong><bdi dir="ltr">Publish</bdi></strong> לכל אחד. לפני זה שום דבר לא יוצא.</li>
+        <li>לחצו <strong><bdi dir="ltr">Copy the invitation</bdi></strong> ושלחו אותה בצ׳אט שאתם סומכים עליו. אין בה סוד. היא מוכיחה שזו התיקייה הנכונה, לכן אל תשימו אותה בתוך התיקייה עצמה.</li>
+        <li>הקולגות בוחרים <strong><bdi dir="ltr">Join a team</bdi>…</strong>, את התיקייה, ומדביקים את ההזמנה.</li>
+        <li>הוסיפו בעלים שני. אם המפתחות של כל הבעלים אבדו, צריך ליצור את הצוות מחדש.</li>
+      </ol>
+
+      <h2 id="shared">מה משותף, ומה אף פעם לא</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">משותף</th><th scope="col">מה</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">תמיד</th><td data-label="מה">שם, תיקייה, סוג <bdi dir="ltr">(SSH, Mosh, Telnet, RDP, VNC, web)</bdi>, ‏<bdi dir="ltr">host</bdi>, יציאה, <bdi dir="ltr">jump hosts</bdi>, הסביבה, סימון ה־<bdi dir="ltr">PROD</bdi> והגדרות כמו סוג המסוף</td></tr>
+            <tr><th scope="row">רק כשמסמנים</th><td data-label="מה">שם משתמש, הערות ומה שבא אחרי <code>?</code> בכתובת אינטרנט</td></tr>
+            <tr><th scope="row">אף פעם</th><td data-label="מה">סיסמאות, מפתחות, קודים חד־פעמיים, פקודות פתיחה, פקודות <bdi dir="ltr">proxy</bdi>, הפניות יציאות ולוגים של <bdi dir="ltr">sessions</bdi></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">הקבצים חתומים, לא מוצפנים. מי שיכול לפתוח את התיקייה יכול לקרוא את השמות והכתובות שבה, לכן אל תשתמשו אף פעם בשירות <bdi dir="ltr">git</bdi> ציבורי.</p>
+
+      <h2 id="moved">כשכתובת משתנה</h2>
+      <p data-i18n="fact">רשימה משותפת היא סיכון אם מישהו משנה בה כתובת בלי שתשימו לב. לכן <bdi dir="ltr">MyXterm</bdi> שואל בשני רגעים. לפני החיבור הראשון ל־<bdi dir="ltr">session</bdi> חדש הוא מראה לאן הוא מוביל ומי חתם עליו. כש־<bdi dir="ltr">session</bdi> מוביל עכשיו ל־<bdi dir="ltr">host</bdi>, יציאה או <bdi dir="ltr">jump host</bdi> אחרים, הוא מראה את המקום הישן ואת החדש, ואתם בוחרים. אם תבחרו בחדש, מה שהוספתם עבור ה־<bdi dir="ltr">host</bdi> הישן נכבה ב־<bdi dir="ltr">session</bdi> הזה: הסיסמה השמורה, פקודות הפתיחה, ההפניות.</p>
+      <p data-i18n="fact">שינויים שמחכים לכם נספרים בשורת המצב. את סימון ה־<bdi dir="ltr">PROD</bdi> של הצוות אי אפשר להסיר במחשב שלכם.</p>
+
+      <h2 id="people">מי יכול לשנות מה</h2>
+      <ul data-i18n="fact">
+        <li><strong>כל מי</strong> שיכול לפתוח את התיקייה יכול להשתמש ב־<bdi dir="ltr">sessions</bdi> ולהוסיף כניסה, צבע או הפניות יציאות משלו. החלק הזה נשאר במחשב שלו.</li>
+        <li><strong><bdi dir="ltr">Editors</bdi></strong> מפרסמים ומסירים <bdi dir="ltr">sessions</bdi>.</li>
+        <li><strong><bdi dir="ltr">Owners</bdi></strong> משנים גם את רשימת האנשים. כשמישהו עוזב, הסירו אותו מהרשימה ובטלו לו את הגישה לתיקייה.</li>
+      </ul>
+
+      <h2 id="limits">מגבלות</h2>
+      <ul data-i18n="fact">
+        <li>נוסה ביד ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi> עם תיקייה במחשב אחד. שיתוף רשת בין מחשבים, שרת <bdi dir="ltr">git</bdi>, ‏<bdi dir="ltr">Dropbox</bdi>, ‏<bdi dir="ltr">OneDrive</bdi> ו־<bdi dir="ltr">Nextcloud</bdi> עוד לא נוסו.</li>
+        <li>עם <bdi dir="ltr">git</bdi> עושים <bdi dir="ltr">pull</bdi> ו־<bdi dir="ltr">push</bdi> לבד. <bdi dir="ltr">MyXterm</bdi> אף פעם לא מריץ <bdi dir="ltr">git</bdi>.</li>
+        <li>אי אפשר לשתף <bdi dir="ltr">shells</bdi> מקומיים, קווים טוריים, <bdi dir="ltr">FTP</bdi> ו־<bdi dir="ltr">S3</bdi>, וגם לא <bdi dir="ltr">sessions</bdi> שעוברים דרך <bdi dir="ltr">proxy</bdi>, ‏<bdi dir="ltr">gateway</bdi> או <bdi dir="ltr">session</bdi> אחר.</li>
+        <li>בעותקים ניידים של <bdi dir="ltr">MyXterm</bdi> אין תיקיות צוות. ב־<bdi dir="ltr">Linux</bdi> צריך מחזיק מפתחות <bdi dir="ltr">(Secret Service)</bdi> כדי ליצור צוות או לערוך.</li>
+        <li>המחשב של חבר חדש לא יכול לדעת שקובץ הוא ישן. קראו את הכתובת לפני החיבור הראשון.</li>
+        <li>עותק הוא <bdi dir="ltr">session</bdi> שלכם ולא שואל, למשל כזה שמייצאים ומייבאים שוב.</li>
+        <li>סיסמאות שכל הצוות משתמש בהן צריכות להיות במנהל סיסמאות לצוותים. <bdi dir="ltr">MyXterm</bdi> לא משתף אותן.</li>
+      </ul>
+      <p data-i18n="fact">קשורים: <a href="/he/articles/what-is-a-connection-manager">מה זה מנהל חיבורים</a>, <a href="/he/articles/wrong-production-server-ssh">איך לא לעבוד בטעות בשרת הייצור הלא נכון</a>, <a href="/he/features#backup">גיבויים וסנכרון</a>.</p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-1">
+        <h3 id="faq-tfss-1">איך משתפים <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi> עם קולגות?</h3>
+        <p>שימו את השמות והכתובות במקום אחד שכל הצוות קורא, והשאירו את הסיסמאות בחוץ. זה יכול להיות קובץ הגדרות <bdi dir="ltr">ssh</bdi> במאגר <bdi dir="ltr">git</bdi> פרטי, או תיקיית צוות ב־<bdi dir="ltr">MyXterm</bdi>, שבה הקבצים חתומים וכתובת שהשתנתה שואלת לפני החיבור.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-2">
+        <h3 id="faq-tfss-2">האם יש סיסמאות בתיקיית צוות?</h3>
+        <p>לא. סיסמאות, מפתחות וקודים חד־פעמיים נשארים בכל מחשב, במחזיק המפתחות של המערכת. כל אחד נכנס עם שלו.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-3">
+        <h3 id="faq-tfss-3">צריך שרת או חשבון?</h3>
+        <p>לא. <bdi dir="ltr">MyXterm</bdi> משתמש בתיקייה שכבר יש לצוות, ואין חשבון.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tfss-4">
+        <h3 id="faq-tfss-4">מה קורה כשקולגה עוזב?</h3>
+        <p>אחד הבעלים מסיר אותו מהרשימה, והשינויים שלו כבר לא נחשבים. בטלו לו גם את הגישה לתיקייה. מה שהוא יודע ומה שיש במחשב שלו נשאר אצלו, לכן החליפו את המפתחות והסיסמאות שהשתמש בהם.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">הכול נקרא ב־27 בדצמבר 2026. ה־<bdi dir="ltr">hosts</bdi> והכתובות בדוגמאות הם כתובות תיעוד ו־<code>example.com</code>. העובדות על <bdi dir="ltr">MyXterm</bdi> לקוחות מה־<bdi dir="ltr">changelog</bdi>, מהמדריך למשתמש ומ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> של גרסה 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-config">המדריך של <bdi dir="ltr">OpenBSD</bdi>, ‏<bdi dir="ltr">ssh_config</bdi>(5): <code>Include</code>, <code>ProxyCommand</code>, <code>ProxyJump</code> ו־<code>Match exec</code>: <a href="https://man.openbsd.org/ssh_config"><bdi dir="ltr">man.openbsd.org/ssh_config</bdi></a></li>
+        <li id="s-mx">מדריך המשתמש של <bdi dir="ltr">MyXterm</bdi>, תיקיות צוות: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/TEAM_FOLDERS.md"><bdi dir="ltr">docs/user/TEAM_FOLDERS.md</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/team-folders-shared-ssh-sessions" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/team-folders-shared-ssh-sessions" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/team-folders-shared-ssh-sessions" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/team-folders-shared-ssh-sessions" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/team-folders-shared-ssh-sessions" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/team-folders-shared-ssh-sessions" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/team-folders-shared-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/team-folders-shared-ssh-sessions" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/team-folders-shared-ssh-sessions" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/team-folders-shared-ssh-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין לא נבדק על ידי דובר עברית שפת אם. אפשר לעזור לשפר אותו ב־GitHub: <a href="/he/docs/contributing#translations">איך לעזור בתרגום</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -13,7 +13,7 @@ and monitors of different scales side by side.
 
 - **For now**: press **Use monitors** in the strip above a connected desktop. The button is there when more than one
   monitor is connected.
-- **For every connection**: Edit session > *Show the desktop on* > **All monitors** or **Selected monitors**. The
+- **For every connection**: Edit session > **Show the desktop on** > **All monitors** or **Selected monitors**. The
   monitors then open when the session has connected, if you are looking at its tab at that moment. If you are in another
   tab or another program, nothing opens over your work: press **Use monitors** when you are ready.
 

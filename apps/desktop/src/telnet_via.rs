@@ -19,6 +19,8 @@ const FIRST_BYTES: Duration = Duration::from_secs(8);
 /// The SSH session a Telnet session goes through.
 #[derive(Clone, Debug)]
 pub struct Through {
+    /// The saved session's id.
+    id: String,
     pub name: String,
     ssh: SshVia,
     /// The Mac App Store edition: the built-in engine carries it.
@@ -35,6 +37,16 @@ impl PartialEq for Through {
 impl Eq for Through {}
 
 impl Through {
+    /// Whether this is saved session `id`.
+    pub fn is_session(&self, id: &str) -> bool {
+        self.id == id
+    }
+
+    /// Whether both lead through the same server the same way, whatever their names are.
+    pub fn same_way(&self, other: &Through) -> bool {
+        self.id == other.id && self.ssh == other.ssh
+    }
+
     /// For the identity strip: the session's name and, unless the name says it, where it goes. A name is free text, and
     /// two sessions can have the same.
     pub fn shown(&self) -> String {
@@ -81,6 +93,7 @@ pub fn of(e: &Entry, sessions: &[Entry]) -> Result<Option<Box<Through>>, String>
         ));
     }
     Ok(Some(Box::new(Through {
+        id: v.id.clone(),
         name: name.to_owned(),
         ssh: SshVia::from_entry(v).map_err(|e| e.to_string())?,
         inside: crate::ssh_inside::way(v, sessions)?,
@@ -314,6 +327,7 @@ mod tests {
         };
         let (host, port) = target.rsplit_once(':').expect("host:port");
         let mut via = Through {
+            id: "s-1".into(),
             name: "gate".into(),
             ssh: SshVia {
                 destination: ssh,

@@ -6,7 +6,7 @@ make or join a team.
 
 Everybody signs in with their own password or key. **Secrets are never shared.**
 
-New in this version. **Not tried yet:** a Samba share between Windows and
+New in this version, tried by hand on Windows and Linux with a folder on one computer. **Not tried yet:** a Samba share between Windows and
 Linux, a git server, and the cloud apps. It isn't available in portable mode, and on Linux you need a keychain (Secret Service) to
 make a team or to edit. Reading needs none.
 

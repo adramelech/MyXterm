@@ -403,6 +403,7 @@ pub struct SavedPassword {
     /// The scope host the vault checks: the Telnet host, or `serial:` + the serial port's device name
     /// ("serial:ttyUSB0", "serial:COM3").
     pub host: String,
+    pub still: myxterm_sshterm::broker::Still,
 }
 
 /// The scope host of a Telnet or serial session's saved password (see [`SavedPassword::host`]).
@@ -425,6 +426,53 @@ pub fn saved_password_host(e: &myxterm_sessions::Entry) -> Option<String> {
         | myxterm_sessions::Kind::S3 => return None,
     };
     (!h.is_empty()).then_some(h)
+}
+
+/// Whether a Telnet or serial pane is connected to the device its saved session names now. The session may have been
+/// edited since the pane was opened: its login is then for another device (GHSA-46cm-f6wh-mw2h).
+pub fn is_device_of(identity: &Identity, e: &myxterm_sessions::Entry) -> bool {
+    match identity {
+        Identity::Telnet { host, port, via } => {
+            // The same address through another server is another device. Where that server's own session leads:
+            // `Workspace::saved_password_for`.
+            let same_way = match (via, e.desktop.tunnel_via.as_deref()) {
+                (None, None) => true,
+                (Some(v), Some(id)) => v.is_session(id),
+                _ => false,
+            };
+            same_way
+                && e.kind == myxterm_sessions::Kind::Telnet
+                && host.trim().eq_ignore_ascii_case(e.host.trim())
+                && *port == e.port.unwrap_or(myxterm_sessions::TELNET_PORT)
+        }
+        Identity::Serial { port, .. } => {
+            e.kind == myxterm_sessions::Kind::Serial
+                && *port == myxterm_serial::preferred_path(e.serial.port.trim())
+        }
+        Identity::Local { .. }
+        | Identity::Ssh(_)
+        | Identity::Mosh { .. }
+        | Identity::Pod { .. } => false,
+    }
+}
+
+/// Whether `scope` (a [`SavedPassword::host`]) names the device this pane is connected to: the last check before the
+/// vault is asked, from the pane's own identity.
+pub(crate) fn is_scope_of(identity: &Identity, scope: &str) -> bool {
+    match identity {
+        Identity::Telnet { host, .. } => host.trim().eq_ignore_ascii_case(scope),
+        Identity::Serial { port, .. } => scope.strip_prefix("serial:").is_some_and(|name| {
+            // The scope has the name as saved, the pane the path it opened (macOS: `tty.X` is opened as `cu.X`).
+            let (dir, open) = port.split_at(port.rfind(['/', '\\']).map_or(0, |i| i + 1));
+            !name.is_empty()
+                && (name == open
+                    || myxterm_serial::preferred_path(&format!("{dir}{name}")) == *port)
+        }),
+        Identity::Local { .. }
+        | Identity::Ssh(_)
+        | Identity::Mosh { .. }
+        | Identity::Pod { .. } => false,
+    }
 }
 
 /// What one press of "Send saved password" writes: the secret and a carriage return, nothing else.
@@ -491,6 +539,8 @@ pub enum TerminalEvent {
     /// `session` at it (one write of the sessions file, which never holds a secret).
     AssignCredential {
         session: String,
+        /// Where that session led when the password was asked for ([`crate::place::of`]).
+        made_for: String,
         credential: String,
         label: String,
     },
@@ -783,6 +833,8 @@ pub struct TerminalView {
     /// Enter acknowledges only after a second of quiet, so an Enter typed into the old shell doesn't).
     held_since: Option<std::time::Instant>,
     dropped_at: Option<std::time::Instant>,
+    /// When a key was last dropped whose line began before the connection took any ([`Self::rest_of_a_cut_line`]).
+    cut: Option<std::time::Instant>,
     /// Keeps typed text away from the reconnect bar.
     bar_guard: crate::reconnect::KeyGuard,
     /// The transcript before the first automatic try of this run (Fable code review S13): every try starts from it,
@@ -854,6 +906,13 @@ fn chars(bytes: &[u8]) -> usize {
 fn remote_command_type_ahead() -> &'static str {
     myxterm_l10n::tr!(
         "Keys typed while connecting were not sent: this session runs its remote command instead of the login shell, and it may ask for a password first."
+    )
+}
+
+/// The pane's note for keys typed before the tmux session is there.
+fn tmux_type_ahead() -> &'static str {
+    myxterm_l10n::tr!(
+        "What you typed while tmux was connecting was not sent. Stop for a moment, then type it again."
     )
 }
 
@@ -1571,6 +1630,7 @@ impl TerminalView {
             auto_aborted: false,
             held_since: None,
             dropped_at: None,
+            cut: None,
             bar_guard: Default::default(),
             auto_base: None,
             #[cfg(test)]
@@ -1662,10 +1722,12 @@ impl TerminalView {
             AuthEvent::CloseRequested => cx.emit(TerminalEvent::CloseRequested),
             AuthEvent::Remembered {
                 session,
+                made_for,
                 credential,
                 label,
             } => cx.emit(TerminalEvent::AssignCredential {
                 session: session.clone(),
+                made_for: made_for.clone(),
                 credential: credential.clone(),
                 label: label.clone(),
             }),
@@ -1868,6 +1930,11 @@ impl TerminalView {
         cx.notify();
     }
 
+    /// What "Send saved password" would send here now.
+    pub(crate) fn saved_password(&self) -> Option<&SavedPassword> {
+        self.saved_password.as_ref()
+    }
+
     /// Telnet / serial: offer "Send saved password" for this credential (None hides it).
     pub fn set_saved_password(&mut self, p: Option<SavedPassword>) {
         self.saved_password = p;
@@ -1895,11 +1962,25 @@ impl TerminalView {
         let Some(p) = self.saved_password.clone() else {
             return;
         };
+        if !is_scope_of(&self.identity, &p.host) {
+            self.break_note = Some(
+                (
+                    myxterm_l10n::tr!("Not sent: the session changed meanwhile").into(),
+                    true,
+                )
+                    .into(),
+            );
+            cx.notify();
+            return;
+        }
         let prod = self.link.prod();
+        let asked = p.clone();
         let read = cx.background_executor().spawn(async move {
             crate::ssh_tab::release_to(
                 &p.id,
+                &p.still,
                 &myxterm_vault::Destination {
+                    user: None,
                     host: &p.host,
                     encrypted: false,
                     prod,
@@ -1909,7 +1990,6 @@ impl TerminalView {
                 },
             )
             .map(|r| r.secret)
-            .map_err(|e| e.to_string())
         });
         let label = self
             .saved_password
@@ -1924,6 +2004,16 @@ impl TerminalView {
                     match result {
                         // Locked since.
                         Ok(_) if v.locked_out(cx) => return,
+                        // The session was edited while the vault answered: this password is no longer this pane's.
+                        Ok(_)
+                            if v.saved_password.as_ref() != Some(&asked)
+                                || v.link.prod() != prod =>
+                        {
+                            (
+                                myxterm_l10n::tr!("Not sent: the session changed meanwhile").into(),
+                                true,
+                            )
+                        }
                         Ok(_) if v.slow.is_some() => {
                             v.break_note = Some(slow_paste::busy_note());
                             return cx.notify();
@@ -2466,6 +2556,8 @@ impl TerminalView {
         // The old inbox goes with its task, so a late notice from the old session can't reach this one.
         self._io = Self::pump(inbox, cx);
         self.session = session;
+        // A saved password still being read was asked for the earlier connection.
+        self._saved_task = None;
         watch_words::watch(&self.session);
         self.lock_session();
         self.slow = None;
@@ -2737,6 +2829,7 @@ impl TerminalView {
             && (remote_command(&self.identity).is_some() || self.identity.container().is_some())
         {
             self.drop_type_ahead(cx);
+            self.cut = Some(std::time::Instant::now());
             self.add_note(NoteLevel::Info, remote_command_type_ahead().into(), cx);
             return false;
         }
@@ -2747,6 +2840,7 @@ impl TerminalView {
         // The rest of a line typed at the old shell never runs in a new PROD one (Fable FEWER_STEPS_R1, P3 M2).
         if self.link.prod() && self.link.attempts() > 0 {
             self.drop_type_ahead(cx);
+            self.cut = Some(std::time::Instant::now());
             self.add_note(NoteLevel::Info, prod_reconnect_type_ahead().into(), cx);
             return false;
         }
@@ -3235,6 +3329,28 @@ impl TerminalView {
         cx.notify();
     }
 
+    /// The beginning of this line was dropped while the pane connected, so its rest is dropped too, until typing has
+    /// paused: "echo rm x" must not run as "rm x".
+    fn rest_of_a_cut_line(&mut self, cx: &mut Context<Self>) -> bool {
+        let now = std::time::Instant::now();
+        if !self.exited && self.tmux().is_some_and(|s| !s.client.accepted()) {
+            self.cut = Some(now);
+            self.add_note(NoteLevel::Info, tmux_type_ahead().into(), cx);
+            return true;
+        }
+        self.cut = (self.cut)
+            .filter(|t| now.saturating_duration_since(*t) < crate::auth_card::TYPE_AHEAD_GRACE)
+            .map(|_| now);
+        self.cut.is_some()
+    }
+
+    /// The user still types the line that was cut, however long a busy machine took since the last key.
+    #[cfg(test)]
+    pub(crate) fn still_typing_for_test(&mut self) {
+        assert!(self.cut.is_some(), "a line was cut");
+        self.cut = Some(std::time::Instant::now());
+    }
+
     /// Writes user input to this pane's PTY and, while it is a multi-input member, reports it for the other members.
     fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) {
         self.bar_guard.typed(std::time::Instant::now());
@@ -3277,6 +3393,9 @@ impl TerminalView {
             return;
         }
         if self.locked_out(cx) {
+            return;
+        }
+        if self.rest_of_a_cut_line(cx) {
             return;
         }
         if self.slow_keys(&bytes, cx) {
@@ -3941,6 +4060,7 @@ impl TerminalView {
         let was_focused = self.mouse_focused(window, cx);
         window.focus(&self.focus, cx);
         self.tmux_free();
+        self.cut = None;
         self.suggest_close_list();
         // A press always starts afresh: a thumb drag whose release was never seen ends here.
         self.sb.drag = None;
@@ -11367,6 +11487,17 @@ mod type_ahead_tests {
         tx.try_send(connected()).expect("queue");
         settle(cx);
         assert_eq!(wire.text(), "");
+        // The rest of that line is no command of its own; after a pause, or a click, typing goes on.
+        term.update(cx, |t, _| t.still_typing_for_test());
+        type_line(&term, cx, "rm x", true);
+        settle(cx);
+        assert_eq!(wire.text(), "");
+        term.update(cx, |t, _| {
+            t.cut = t.cut.map(|c| c - 2 * crate::auth_card::TYPE_AHEAD_GRACE);
+        });
+        type_line(&term, cx, "ls", true);
+        settle(cx);
+        assert_eq!(wire.text(), "ls\r");
     }
 
     /// The same through the pane's own typing path, with the whole line (QA's `echo qa157`).
@@ -11660,7 +11791,8 @@ mod type_ahead_tests {
             1,
             "said once: {n:?}"
         );
-        // Once open, typing goes to the command as usual.
+        // Once open, and after a pause (BUG-279), typing goes to the command as usual.
+        std::thread::sleep(crate::auth_card::TYPE_AHEAD_GRACE);
         type_line(&term, cx, "x", false);
         settle(cx);
         assert_eq!(wire.text(), "x");

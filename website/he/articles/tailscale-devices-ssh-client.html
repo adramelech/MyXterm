@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>מכשירי Tailscale כרשימה בלקוח ה־SSH שלכם | MyXterm</title>
+  <meta name="description" content="התחברות ב־SSH למכשירים ברשת Tailscale שלכם: הפקודה, השמות והכתובות, ורשימת כל המכשירים לצד ה־sessions השמורים.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/tailscale-devices-ssh-client">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tailscale-devices-ssh-client">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tailscale-devices-ssh-client">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="מכשירי Tailscale כרשימה בלקוח ה־SSH שלכם | MyXterm">
+  <meta property="og:description" content="התחברות ב־SSH למכשירים ברשת Tailscale שלכם: הפקודה, השמות והכתובות, ורשימת כל המכשירים לצד ה־sessions השמורים.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/tailscale-devices-ssh-client">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm על Mac: עץ ה־sessions, מסוף SSH וחלונית Files (SFTP) בחלון אחד.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="מכשירי Tailscale כרשימה בלקוח ה־SSH שלכם | MyXterm">
+  <meta name="twitter:description" content="התחברות ב־SSH למכשירים ברשת Tailscale שלכם: הפקודה, השמות והכתובות, ורשימת כל המכשירים לצד ה־sessions השמורים.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "מכשירי Tailscale", "item": "https://myxterm.org/he/articles/tailscale-devices-ssh-client"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "התחברות ב־SSH למכשירי Tailscale שלכם, מתוך רשימה", "description": "התחברות ב־SSH למכשירים ברשת Tailscale שלכם: הפקודה, השמות והכתובות, ורשימת כל המכשירים לצד ה־sessions השמורים.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/tailscale-devices-ssh-client", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "האם MyXterm צריך מפתח API של Tailscale?", "acceptedAnswer": {"@type": "Answer", "text": "לא. הוא קורא את הרשימה מתוכנת Tailscale שפועלת במחשב שלכם. אין מה להזין ואין מה לשמור."}}, {"@type": "Question", "name": "האם זה אותו דבר כמו Tailscale SSH?", "acceptedAnswer": {"@type": "Answer", "text": "לא. Tailscale SSH הוא יכולת של Tailscale שלוקחת על עצמה את הכניסה בשרת. MyXterm פותח חיבור SSH רגיל לכתובת של המכשיר ובודק את מפתח ה־host שלו."}}, {"@type": "Question", "name": "האם MyXterm הוא חלק מ־Tailscale?", "acceptedAnswer": {"@type": "Answer", "text": "לא. זו תוכנה עצמאית בקוד פתוח, ללא קשר ל־Tailscale Inc."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/tailscale-devices-ssh-client" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/tailscale-devices-ssh-client" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/tailscale-devices-ssh-client" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tailscale-devices-ssh-client" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tailscale-devices-ssh-client" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/tailscale-devices-ssh-client" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/tailscale-devices-ssh-client" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/tailscale-devices-ssh-client" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/tailscale-devices-ssh-client" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואות</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / מכשירי <bdi dir="ltr">Tailscale</bdi></p>
+      <article class="doc guide">
+      <h1>התחברות ב־<bdi dir="ltr">SSH</bdi> למכשירי <bdi dir="ltr">Tailscale</bdi> שלכם, מתוך רשימה</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-27">27.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>בקצרה.</strong> מכשיר עם שרת <bdi dir="ltr">SSH</bdi> ברשת <bdi dir="ltr">Tailscale</bdi> שלכם נפתח כמו כל <bdi dir="ltr">host</bdi> אחר: <code>ssh admin@web-01</code>. ב־<bdi dir="ltr">MyXterm 1.0.0</bdi>, “<bdi dir="ltr">Tailscale devices</bdi>…” בתיבת החיפוש מציג את כולם עם מערכת, כתובת ומצב, ומתחבר בלחיצה. <bdi dir="ltr">MyXterm</bdi> לא צריך לשם כך מפתח ולא משנה דבר ברשת שלכם.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-tailscale-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-tailscale-dark.webp"><img src="/assets/shots1120/v1-tailscale-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="מכשירי Tailscale ב־MyXterm: שם, כתובת, מערכת ומצב של כל אחד, עם הכפתור להתחברות."></picture></a><figcaption>המכשירים של רשת <bdi dir="ltr">Tailscale</bdi>. נתוני הדגמה. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#command">בפקודה אחת</a></li><li><a href="#steps">עם <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#who">של מי המכשיר?</a></li><li><a href="#missing">כשהרשימה ריקה</a></li><li><a href="#limits">מגבלות</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="command">בפקודה אחת</h2>
+      <p><bdi dir="ltr">Tailscale</bdi> נותן לכל מכשיר כתובת מתוך 100.64.0.0/10 <a class="src" href="#s-addr">[1]</a>, וכש־<bdi dir="ltr">MagicDNS</bdi> פעיל גם שם <a class="src" href="#s-dns">[2]</a>. הפקודה הראשונה מציגה אותם <a class="src" href="#s-cli">[3]</a>, השנייה מתחברת:</p>
+      <pre data-i18n="skip"><code>tailscale status
+ssh admin@web-01</code></pre>
+
+      <h2 id="steps">עם <bdi dir="ltr">MyXterm</bdi>, צעד אחר צעד</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא לקוח <bdi dir="ltr">SSH</bdi> ומנהל חיבורים חינמי ובקוד פתוח <bdi dir="ltr">(Apache-2.0)</bdi> ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">Linux</bdi>. רשימת המכשירים היא חלק מגרסה 1.0.0 <a class="src" href="#s-mx">[4]</a>.</p>
+      <ol data-i18n="fact">
+      <li><bdi dir="ltr">Tailscale</bdi> צריך להיות מותקן במחשב שלכם, פעיל ומחובר לחשבון.</li>
+      <li>הקלידו “<bdi dir="ltr">Tailscale</bdi>” בתיבת החיפוש ובחרו <strong><bdi dir="ltr">Tailscale devices</bdi>…</strong>.</li>
+      <li>כל שורה מציגה את השם, את הכתובת שבה ישתמש <bdi dir="ltr">session</bdi>, את המערכת, ואם המכשיר מחובר.</li>
+      <li>לחצו על <strong><bdi dir="ltr">Connect with SSH</bdi></strong> כדי לפתוח לשונית, או על <strong><bdi dir="ltr">Save as a session</bdi>…</strong> כדי לשמור את המכשיר. מחשב <bdi dir="ltr">Windows</bdi> נשמר כ־<bdi dir="ltr">session</bdi> של <bdi dir="ltr">Remote Desktop</bdi>.</li>
+      <li>במכשיר שכבר שמרתם כתוב על הכפתור <strong><bdi dir="ltr">Open the session</bdi></strong>. הוא משתמש בשם המשתמש, במפתח ובסביבה שלכם, כך ש־<bdi dir="ltr">host</bdi> של <bdi dir="ltr">PROD</bdi> נשאר מסומן <bdi dir="ltr">PROD</bdi>.</li>
+      </ol>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> שואל את תוכנת <bdi dir="ltr">Tailscale</bdi> במחשב שלכם כשאתם פותחים או מרעננים את הרשימה, ואף פעם לא את שירות <bdi dir="ltr">Tailscale</bdi> באינטרנט.</p>
+
+      <h2 id="who">של מי המכשיר?</h2>
+      <p data-i18n="fact">אנשים אחרים יכולים לשתף איתכם מכשיר, והשם שלו יכול להיראות כמו אחד משלכם. <bdi dir="ltr">MyXterm</bdi> מציג מכשיר כזה עם השם המלא שלו, המילים <strong><bdi dir="ltr">shared by another person</bdi></strong> והבעלים שלו. מפתח ה־<bdi dir="ltr">host</bdi> נבדק כמו בכל <bdi dir="ltr">session</bdi> אחר של <bdi dir="ltr">SSH</bdi>.</p>
+
+      <h2 id="missing">כשהרשימה ריקה</h2>
+      <ul data-i18n="fact">
+      <li><strong><bdi dir="ltr">Tailscale</bdi> כבוי או לא מחובר לחשבון.</strong> הפעילו אותו ולחצו על <bdi dir="ltr">Refresh</bdi>.</li>
+      <li><strong><bdi dir="ltr">Tailscale</bdi> נמצא במקום לא רגיל.</strong> <bdi dir="ltr">MyXterm</bdi> מחפש את התוכנה רק במקום שבו היצרנים שלה מתקינים אותה, כדי ששום תוכנה אחרת לא תוכל לתפוס את מקומה.</li>
+      <li><strong>מכשיר לא מחובר.</strong> הוא נשאר ברשימה, אבל <bdi dir="ltr">session</bdi> אליו לא יצליח להתחבר.</li>
+      </ul>
+
+      <h2 id="limits">מגבלות</h2>
+      <ul data-i18n="fact">
+      <li>הרשימה רק קוראת. כדי להוסיף, להסיר או לשתף מכשירים השתמשו ב־<bdi dir="ltr">Tailscale</bdi> עצמו.</li>
+      <li>המחשב שלכם צריך להיות ברשת: <bdi dir="ltr">MyXterm</bdi> לא מחליף את תוכנת <bdi dir="ltr">Tailscale</bdi>.</li>
+      <li>הרשימה נוסתה עם <bdi dir="ltr">Tailscale</bdi> ב־<bdi dir="ltr">macOS</bdi>.</li>
+      </ul>
+      <p>קשורים: <a href="/he/docs/guides/manage-many-ssh-sessions">סדר ב־<bdi dir="ltr">sessions</bdi> רבים</a>, <a href="/he/articles/ssh-jump-host-proxyjump">הסבר על <bdi dir="ltr">jump hosts</bdi> ב־<bdi dir="ltr">SSH</bdi></a> ו<a href="/he/articles/wrong-production-server-ssh">איך לא להריץ פקודה על השרת הלא נכון</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/docs/features">יכולות וסטטוס</a></p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tdsc-1">
+        <h3 id="faq-tdsc-1">האם <bdi dir="ltr">MyXterm</bdi> צריך מפתח <bdi dir="ltr">API</bdi> של <bdi dir="ltr">Tailscale</bdi>?</h3>
+        <p>לא. הוא קורא את הרשימה מתוכנת <bdi dir="ltr">Tailscale</bdi> שפועלת במחשב שלכם. אין מה להזין ואין מה לשמור.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tdsc-2">
+        <h3 id="faq-tdsc-2">האם זה אותו דבר כמו <bdi dir="ltr">Tailscale SSH</bdi>?</h3>
+        <p>לא. <bdi dir="ltr">Tailscale SSH</bdi> הוא יכולת של <bdi dir="ltr">Tailscale</bdi> שלוקחת על עצמה את הכניסה בשרת. <bdi dir="ltr">MyXterm</bdi> פותח חיבור <bdi dir="ltr">SSH</bdi> רגיל לכתובת של המכשיר ובודק את מפתח ה־<bdi dir="ltr">host</bdi> שלו.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tdsc-3">
+        <h3 id="faq-tdsc-3">האם <bdi dir="ltr">MyXterm</bdi> הוא חלק מ־<bdi dir="ltr">Tailscale</bdi>?</h3>
+        <p>לא. זו תוכנה עצמאית בקוד פתוח, ללא קשר ל־<bdi dir="ltr">Tailscale Inc</bdi>.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">הכול נקרא ב־26 בדצמבר 2026. ה־<bdi dir="ltr">hosts</bdi> והכתובות בדוגמאות הם כתובות תיעוד ו־<code>example.com</code>. העובדות על <bdi dir="ltr">MyXterm</bdi> לקוחות מה־<bdi dir="ltr">changelog</bdi>, מהמדריך למשתמש ומ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> של גרסה 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-addr">התיעוד של <bdi dir="ltr">Tailscale</bdi>, כתובות: <a href="https://tailscale.com/docs/concepts/tailscale-ip-addresses"><bdi dir="ltr">tailscale.com</bdi>, <bdi dir="ltr">tailscale-ip-addresses</bdi></a></li>
+        <li id="s-dns">התיעוד של <bdi dir="ltr">Tailscale</bdi>, ‏<bdi dir="ltr">MagicDNS</bdi>: <a href="https://tailscale.com/docs/features/magicdns"><bdi dir="ltr">tailscale.com</bdi>, <bdi dir="ltr">magicdns</bdi></a></li>
+        <li id="s-cli">התיעוד של <bdi dir="ltr">Tailscale</bdi>, שורת הפקודה: <a href="https://tailscale.com/docs/reference/tailscale-cli"><bdi dir="ltr">tailscale.com</bdi>, <bdi dir="ltr">tailscale-cli</bdi></a></li>
+        <li id="s-mx">מדריך המשתמש של <bdi dir="ltr">MyXterm</bdi>, מכשירי <bdi dir="ltr">Tailscale</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/TAILSCALE.md"><bdi dir="ltr">docs/user/TAILSCALE.md</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-27">27.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/tailscale-devices-ssh-client" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/tailscale-devices-ssh-client" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/tailscale-devices-ssh-client" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tailscale-devices-ssh-client" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tailscale-devices-ssh-client" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tailscale-devices-ssh-client" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/tailscale-devices-ssh-client" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/tailscale-devices-ssh-client" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/tailscale-devices-ssh-client" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/tailscale-devices-ssh-client" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין לא נבדק על ידי דובר עברית שפת אם. אפשר לעזור לשפר אותו ב־GitHub: <a href="/he/docs/contributing#translations">איך לעזור בתרגום</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>; סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-27">27.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

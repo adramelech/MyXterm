@@ -105,8 +105,8 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("desktop.monitors", Col::Local),
     ("desktop.gateway.host", Col::Route),
     ("desktop.gateway.port", Col::Route),
-    // The computer's password goes to the gateway too.
-    ("desktop.gateway.same_user", Col::On),
+    // The computer's password goes to the gateway too: part of the way, as in the app's `place::of`.
+    ("desktop.gateway.same_user", Col::Route),
     ("desktop.gateway.user", Col::Route),
     ("desktop.gateway.credential", Col::Local),
     ("desktop.shared_folders", Col::Local),

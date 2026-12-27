@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>خادم TFTP للبرامج الثابتة للموجّهات والمحوّلات | MyXterm</title>
+  <meta name="description" content="تحميل برنامج ثابت إلى موجّه أو محوّل عبر TFTP أو HTTP من Mac أو Windows أو Linux: الأوامر والمنافذ وجدران الحماية والمجموع الاختباري.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ar/articles/tftp-server-router-switch-firmware">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/tftp-server-router-switch-firmware">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/tftp-server-router-switch-firmware">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="خادم TFTP للبرامج الثابتة للموجّهات والمحوّلات | MyXterm">
+  <meta property="og:description" content="تحميل برنامج ثابت إلى موجّه أو محوّل عبر TFTP أو HTTP من Mac أو Windows أو Linux: الأوامر والمنافذ وجدران الحماية والمجموع الاختباري.">
+  <meta property="og:url" content="https://myxterm.org/ar/articles/tftp-server-router-switch-firmware">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm على Mac: شجرة الجلسات وطرفية SSH ولوحة Files (SFTP) في نافذة واحدة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="خادم TFTP للبرامج الثابتة للموجّهات والمحوّلات | MyXterm">
+  <meta name="twitter:description" content="تحميل برنامج ثابت إلى موجّه أو محوّل عبر TFTP أو HTTP من Mac أو Windows أو Linux: الأوامر والمنافذ وجدران الحماية والمجموع الاختباري.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card-1-0.png">
+  <link rel="alternate" type="application/atom+xml" title="مقالات MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المقالات", "item": "https://myxterm.org/ar/articles/"}, {"@type": "ListItem", "position": 3, "name": "خادم TFTP للبرامج الثابتة", "item": "https://myxterm.org/ar/articles/tftp-server-router-switch-firmware"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "كيف تحمّل برنامجًا ثابتًا إلى موجّه أو محوّل بخادم TFTP على حاسوبك", "description": "تحميل برنامج ثابت إلى موجّه أو محوّل عبر TFTP أو HTTP من Mac أو Windows أو Linux: الأوامر والمنافذ وجدران الحماية والمجموع الاختباري.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/articles/tftp-server-router-switch-firmware", "image": "https://myxterm.org/assets/og-card-1-0.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل TFTP آمن؟", "acceptedAnswer": {"@type": "Answer", "text": "في شبكة تتحكم فيها فقط. ليس في TFTP تسجيل دخول ولا تشفير، فكل من يصل إلى الخادم يمكنه قراءة ملفاته. شغّله لعملية نقل واحدة، في شبكة إدارة، ثم أوقفه."}}, {"@type": "Question", "name": "هل يستطيع TFTP نسخ ملفات أكبر من 32 MB؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم، إذا استخدم الطرفان كتلًا أكبر أو سمحا لرقم الكتلة بأن يبدأ من جديد. يعدّ البروتوكول الأصلي كتلًا من 512 بايت بـ 16 بتًا، وهذا ينتهي عند 32 MB. ويدعم خادم MyXterm الكتل الأكبر."}}, {"@type": "Question", "name": "هل يحتاج خادم TFTP إلى صلاحيات المسؤول؟", "acceptedAnswer": {"@type": "Answer", "text": "على Linux نعم، للمنفذ 69، لأن النظام يحجز المنافذ المنخفضة للمسؤولين. أما على macOS وWindows فيشغّله MyXterm كمستخدم عادي؛ ويسأل Windows مرة واحدة عن جدار الحماية."}}, {"@type": "Question", "name": "هل يمكنني تحميل برنامج ثابت دون خادم TFTP؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم في كثير من الأحيان. فكثير من الأجهزة يقبل أيضًا HTTP أو SCP. يحتاج HTTP إلى منفذ واحد، ويستخدم SCP اتصال SSH الموجود لديك أصلًا."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="الرئيسية">
+        <ul>
+          <li><a href="/ar/docs/">الوثائق</a></li>
+          <li><a href="/ar/articles/" aria-current="true">المقالات</a></li>
+          <li><a href="/ar/alternatives">مقارنة</a></li>
+          <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+          <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+          <li><a href="/ar/news">الأخبار</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/articles/tftp-server-router-switch-firmware" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/tftp-server-router-switch-firmware" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/tftp-server-router-switch-firmware" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/tftp-server-router-switch-firmware" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/tftp-server-router-switch-firmware" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/tftp-server-router-switch-firmware" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/tftp-server-router-switch-firmware" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/tftp-server-router-switch-firmware" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/tftp-server-router-switch-firmware" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ar/download">تنزيل</a>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">المقارنات</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
+      <p class="breadcrumbs"><a href="/ar/">الرئيسية</a> / <a href="/ar/articles/">المقالات</a> / خادم <bdi dir="ltr">TFTP</bdi> للبرامج الثابتة</p>
+      <article class="doc guide">
+      <h1>كيف تحمّل برنامجًا ثابتًا إلى موجّه أو محوّل بخادم <bdi dir="ltr">TFTP</bdi> على حاسوبك</h1>
+      <p class="guide-meta">بقلم <bdi dir="ltr">Pavel Stegnii</bdi> · نُشر في <time datetime="2026-12-27">27/12/2026</time> · <a href="/ar/articles/">كل المقالات</a></p>
+      <div class="tldr">
+        <p><strong>الجواب المختصر.</strong> ضع الملف في مجلد خاص به، وقدّم هذا المجلد على العنوان الذي يصل إليه الجهاز، ودع الجهاز يجلبه، وقارن المجموع الاختباري، ثم أوقف الخادم. وفضّل <bdi dir="ltr">HTTP</bdi> على <bdi dir="ltr">TFTP</bdi> حين يوفّر الجهاز كليهما: فهو يحتاج إلى منفذ واحد ويعبر جدران الحماية بسهولة أكبر. وفي <bdi dir="ltr">MyXterm 1.0.0</bdi> الخادمان مدمجان، على <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi>.</p>
+      </div>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-dark.webp"><img src="/assets/shots1120/v1-file-server-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="خادم الملفات في MyXterm: مجلد برامج ثابتة متاح عبر TFTP وHTTP، مع قائمة عمليات النقل."></picture></a><figcaption>خادم الملفات أثناء العمل. بيانات تجريبية. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#which"><bdi dir="ltr">TFTP</bdi> أم <bdi dir="ltr">HTTP</bdi> أم <bdi dir="ltr">SCP</bdi></a></li><li><a href="#steps">خطوة بخطوة</a></li><li><a href="#check">تحقق من الملف</a></li><li><a href="#save">حفظ إعدادات الجهاز</a></li><li><a href="#trouble">حين لا يجد الجهاز خادمًا</a></li><li><a href="#limits">القيود</a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
+
+      <h2 id="which"><bdi dir="ltr">TFTP</bdi> أم <bdi dir="ltr">HTTP</bdi> أم <bdi dir="ltr">SCP</bdi>: أيها تستخدم</h2>
+      <div data-i18n="fact" class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">البروتوكول</th><th scope="col">المنفذ</th><th scope="col">الحماية</th><th scope="col">يصلح لـ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">SCP</bdi> أو <bdi dir="ltr">SFTP</bdi></th><td data-label="المنفذ"><bdi dir="ltr">TCP 22</bdi></td><td data-label="الحماية">تسجيل الدخول والتشفير في <bdi dir="ltr">SSH</bdi></td><td data-label="يصلح لـ">كل جهاز يدعمه؛ ولا حاجة إلى خادم على حاسوبك</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">HTTP</bdi></th><td data-label="المنفذ">منفذ <bdi dir="ltr">TCP</bdi> واحد، مثل 8080</td><td data-label="الحماية">لا شيء</td><td data-label="يصلح لـ">الملفات الكبيرة، وحين يكون في الطريق جدار حماية أو <bdi dir="ltr">NAT</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">TFTP</bdi></th><td data-label="المنفذ"><bdi dir="ltr">UDP 69</bdi> للطلب، ومنفذ آخر للبيانات <a class="src" href="#s-tftp">[1]</a></td><td data-label="الحماية">لا شيء: لا تسجيل دخول ولا تحكم في الوصول <a class="src" href="#s-tftp">[1]</a></td><td data-label="يصلح لـ">محمّلات الإقلاع والهواتف والأجهزة القديمة التي لا تعرف غيره</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><bdi dir="ltr">TFTP</bdi> بطيء بحكم تصميمه: يرسل 512 بايت وينتظر ردًا <a class="src" href="#s-tftp">[1]</a>. جاءت الكتل الأكبر <a class="src" href="#s-blk">[2]</a> وعدة كتل لكل رد <a class="src" href="#s-win">[3]</a> لاحقًا، ويجب أن يعرفها الطرفان. وخادم <bdi dir="ltr">MyXterm</bdi> يعرفها.</p>
+
+      <h2 id="steps">قدّم الملف من <bdi dir="ltr">MyXterm</bdi>، خطوة بخطوة</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> عميل <bdi dir="ltr">SSH</bdi> ومدير اتصالات مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi>. وخادم الملفات جزء من الإصدار 1.0.0 <a class="src" href="#s-mx">[4]</a>.</p>
+      <ol data-i18n="fact">
+      <li>ضع الملف في مجلد ليس فيه شيء آخر. فكل من يصل إلى الخادم يمكنه قراءة هذا المجلد.</li>
+      <li>افتح <strong><bdi dir="ltr">Network tools</bdi></strong> ثم <strong><bdi dir="ltr">File server</bdi></strong> واختر المجلد. تُرفض الأقراص الكاملة ومجلدك الرئيسي.</li>
+      <li>اختر العنوان الذي يصل إليه الجهاز. الخيار الأول، <strong><bdi dir="ltr">This computer only</bdi></strong>، لا يخدم أي جهاز آخر.</li>
+      <li>اختر <bdi dir="ltr">TFTP</bdi> أو <bdi dir="ltr">HTTP</bdi> أو كليهما وانقر <strong><bdi dir="ltr">Start</bdi></strong>. يعرض شريط الحالة <bdi dir="ltr">SERVING</bdi> ما دام يعمل.</li>
+      <li>اكتب أمر النسخ على الجهاز. تعرض الصفحة العنوان الذي تستخدمه.</li>
+      <li>انقر <strong><bdi dir="ltr">Stop</bdi></strong> حين ينتهي النسخ. وإن نسيت، فسيتوقف من تلقاء نفسه بعد ساعة.</li>
+      </ol>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/v1-file-server-setup-dark.png"><picture><source type="image/webp" srcset="/assets/shots1120/v1-file-server-setup-dark.webp"><img src="/assets/shots1120/v1-file-server-setup-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="نموذج خادم الملفات قبل Start: المجلد والعنوان والبروتوكولات والرفع والمدة التي يتوقف بعدها."></picture></a><figcaption>قبل البدء: المجلد والعنوان والمدة. بيانات تجريبية. <span class="view-hint">عرض النافذة كاملة</span></figcaption></figure>
+      <p>على محوّل <bdi dir="ltr">Cisco IOS</bdi> يكون الأمر أحد هذين؛ ولدى الشركات الأخرى أوامرها:</p>
+      <pre data-i18n="skip"><code>copy tftp://192.0.2.17/c2960.bin flash:
+copy http://192.0.2.17:8080/c2960.bin flash:</code></pre>
+      <p data-i18n="fact">تحت الأزرار يعرض <bdi dir="ltr">MyXterm</bdi> كل عملية نقل مع عنوان الجهاز والتقدم وسبب رفض أي طلب مرفوض. وتبقى جلسة <bdi dir="ltr">SSH</bdi> أو الجلسة التسلسلية مع المحوّل نفسه مفتوحة في علامة التبويب المجاورة.</p>
+
+      <h2 id="check">تحقق من الملف قبل إعادة تشغيل الجهاز</h2>
+      <p>قد يترك ملف تالف المحوّل بلا نظام. قارن المجموع الاختباري للنسخة بالمجموع الذي تنشره الشركة المصنّعة:</p>
+      <pre data-i18n="skip"><code># on the switch (Cisco IOS)
+verify /md5 flash:c2960.bin
+
+# on your computer
+md5 c2960.bin                            # macOS
+md5sum c2960.bin                         # Linux
+Get-FileHash c2960.bin -Algorithm MD5    # Windows PowerShell</code></pre>
+
+      <h2 id="save">احفظ إعدادات الجهاز على حاسوبك</h2>
+      <p data-i18n="fact">يمكن للصفحة نفسها أن تستقبل ملفات من الأجهزة، عبر <bdi dir="ltr">TFTP</bdi> فقط. شغّل <strong><bdi dir="ltr">Devices may also send files here (TFTP)</bdi></strong>، وانقر <bdi dir="ltr">Start</bdi>، ثم اكتب على المحوّل:</p>
+      <pre data-i18n="skip"><code>copy running-config tftp://192.0.2.17/sw-31.cfg</code></pre>
+      <p data-i18n="fact">لا يُستبدل ملف موجود إلا إذا سمحت بذلك أيضًا، ولا يترك الرفع المنقطع شيئًا. تحتوي الإعدادات على كلمات مرور أو تجزئاتها وتنتقل كنص واضح، فافعل ذلك في شبكة إدارة أو استخدم <bdi dir="ltr">SCP</bdi>.</p>
+
+      <h2 id="trouble">حين لا يجد الجهاز خادمًا</h2>
+      <ul data-i18n="fact">
+      <li><strong>عنوان خطأ.</strong> أرسل أولًا <bdi dir="ltr">ping</bdi> من الجهاز إلى عنوان حاسوبك. الحاسوب المتصل بـ <bdi dir="ltr">Wi-Fi</bdi> وبكابل معًا له عنوانان.</li>
+      <li><strong>جدار حماية أو <bdi dir="ltr">NAT</bdi> في الطريق.</strong> يرد <bdi dir="ltr">TFTP</bdi> من منفذ جديد، وكثير من جدران الحماية يسقط ذلك. أما <bdi dir="ltr">HTTP</bdi> فيمر.</li>
+      <li><strong><bdi dir="ltr">Windows</bdi></strong> يسأل مرة واحدة هل يُسمح لـ <bdi dir="ltr">MyXterm</bdi> بقبول اتصالات من الشبكة. ومن دون موافقتك لا يصل شيء.</li>
+      <li><strong><bdi dir="ltr">macOS</bdi></strong> يحتاج إلى موافقتك في <bdi dir="ltr">System Settings</bdi> ثم <bdi dir="ltr">Privacy</bdi> &amp; <bdi dir="ltr">Security</bdi> ثم <bdi dir="ltr">Local Network</bdi>.</li>
+      <li><strong><bdi dir="ltr">Linux</bdi></strong> يحجز المنفذ 69 للمسؤولين. استخدم المنفذ 6969 إن كان يمكن تحديد منفذ على الجهاز. وإلا فاطلب من مسؤول أن يعيد توجيه المنفذ 69 حتى إعادة التشغيل التالية:</li>
+      </ul>
+      <pre data-i18n="skip"><code>sudo iptables -t nat -A PREROUTING -p udp -d 192.0.2.17 --dport 69 -j DNAT --to 192.0.2.17:6969</code></pre>
+      <p>السطر نفسه مع <code>-D</code> بدلًا من <code>-A</code> يلغي ذلك.</p>
+
+      <h2 id="limits">القيود</h2>
+      <ul data-i18n="fact">
+      <li>هو مخصص لعملية نقل واحدة، لا لسنة كاملة. وللهواتف التي تحمّل نظامها من خادم عند كل إقلاع، أنشئ خدمة على جهاز <bdi dir="ltr">Linux</bdi>.</li>
+      <li>يرد على العناوين الخاصة وعلى شبكة العنوان المختار، أو على قائمة تكتبها. والطلبات القادمة من الإنترنت لا تلقى ردًا.</li>
+      <li>اختُبر مع <bdi dir="ltr">tftp-hpa</bdi> و<bdi dir="ltr">BusyBox</bdi> و<bdi dir="ltr">curl</bdi> و<bdi dir="ltr">wget</bdi> وأمر <bdi dir="ltr">tftp</bdi> في <bdi dir="ltr">macOS</bdi>، لا مع محوّل حقيقي. استقبال الملفات خضع لاختبارات آلية فقط. إذا تصرّف محوّلك بشكل مختلف، فمن فضلك <a href="https://github.com/adramelech/MyXterm/issues">افتح <bdi dir="ltr">issue</bdi></a>.</li>
+      </ul>
+      <p>ذو صلة: <a href="/ar/docs/guides/network-engineer-ssh-serial-telnet"><bdi dir="ltr">SSH</bdi> والتسلسلي و<bdi dir="ltr">Telnet</bdi> لمهندسي الشبكات</a>، و<a href="/ar/articles/cisco-console-mac-usb-serial">وحدة تحكم <bdi dir="ltr">Cisco</bdi> من <bdi dir="ltr">Mac</bdi></a>، و<a href="/ar/articles/ssh-no-matching-host-key-type-ssh-rsa">المحوّلات القديمة التي لا تعرض سوى <bdi dir="ltr">ssh-rsa</bdi></a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/ar/download">تنزيل <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/ar/docs/features">الميزات والحالة</a></p>
+
+      <h2 id="faq">الأسئلة الشائعة</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-1">
+        <h3 id="faq-tsrf-1">هل <bdi dir="ltr">TFTP</bdi> آمن؟</h3>
+        <p>في شبكة تتحكم فيها فقط. ليس في <bdi dir="ltr">TFTP</bdi> تسجيل دخول ولا تشفير، فكل من يصل إلى الخادم يمكنه قراءة ملفاته. شغّله لعملية نقل واحدة، في شبكة إدارة، ثم أوقفه.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-2">
+        <h3 id="faq-tsrf-2">هل يستطيع <bdi dir="ltr">TFTP</bdi> نسخ ملفات أكبر من <bdi dir="ltr">32 MB</bdi>؟</h3>
+        <p>نعم، إذا استخدم الطرفان كتلًا أكبر أو سمحا لرقم الكتلة بأن يبدأ من جديد. يعدّ البروتوكول الأصلي كتلًا من 512 بايت بـ 16 بتًا، وهذا ينتهي عند <bdi dir="ltr">32 MB</bdi>. ويدعم خادم <bdi dir="ltr">MyXterm</bdi> الكتل الأكبر.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-3">
+        <h3 id="faq-tsrf-3">هل يحتاج خادم <bdi dir="ltr">TFTP</bdi> إلى صلاحيات المسؤول؟</h3>
+        <p>على <bdi dir="ltr">Linux</bdi> نعم، للمنفذ 69، لأن النظام يحجز المنافذ المنخفضة للمسؤولين. أما على <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Windows</bdi> فيشغّله <bdi dir="ltr">MyXterm</bdi> كمستخدم عادي؛ ويسأل <bdi dir="ltr">Windows</bdi> مرة واحدة عن جدار الحماية.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tsrf-4">
+        <h3 id="faq-tsrf-4">هل يمكنني تحميل برنامج ثابت دون خادم <bdi dir="ltr">TFTP</bdi>؟</h3>
+        <p>نعم في كثير من الأحيان. فكثير من الأجهزة يقبل أيضًا <bdi dir="ltr">HTTP</bdi> أو <bdi dir="ltr">SCP</bdi>. يحتاج <bdi dir="ltr">HTTP</bdi> إلى منفذ واحد، ويستخدم <bdi dir="ltr">SCP</bdi> اتصال <bdi dir="ltr">SSH</bdi> الموجود لديك أصلًا.</p>
+      </section>
+
+      <h2 id="sources">المصادر</h2>
+      <p data-i18n="fact" class="small muted">قُرئت جميعها في 26 ديسمبر 2026. المضيفات والعناوين في الأمثلة عناوين مخصصة للتوثيق و<code>example.com</code>. والحقائق عن <bdi dir="ltr">MyXterm</bdi> من سجل تغييراته ودليل المستخدم و<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> للإصدار 1.0.0.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-tftp"><bdi dir="ltr">RFC 1350</bdi>, <bdi dir="ltr">The TFTP Protocol</bdi>: <a href="https://www.rfc-editor.org/rfc/rfc1350"><bdi dir="ltr">rfc-editor.org/rfc/rfc1350</bdi></a></li>
+        <li id="s-blk"><bdi dir="ltr">RFC 2348</bdi>, <bdi dir="ltr">TFTP Blocksize Option</bdi>: <a href="https://www.rfc-editor.org/rfc/rfc2348"><bdi dir="ltr">rfc-editor.org/rfc/rfc2348</bdi></a></li>
+        <li id="s-win"><bdi dir="ltr">RFC 7440</bdi>, <bdi dir="ltr">TFTP Windowsize Option</bdi>: <a href="https://www.rfc-editor.org/rfc/rfc7440"><bdi dir="ltr">rfc-editor.org/rfc/rfc7440</bdi></a></li>
+        <li id="s-mx">دليل مستخدم <bdi dir="ltr">MyXterm</bdi>، خادم الملفات: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/FILE_SERVER.md"><bdi dir="ltr">docs/user/FILE_SERVER.md</bdi></a></li>
+      </ol>
+      <p class="updated">آخر تحديث <time datetime="2026-12-27">27/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>مجاني ومفتوح المصدر إلى الأبد. بلا حسابات. بلا قياس عن بُعد.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="الموقع">
+          <h2 class="footer-h">الموقع</h2>
+          <ul>
+            <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/docs/">الوثائق</a></li>
+            <li><a href="/ar/alternatives">مقارنة</a></li>
+            <li><a href="/ar/free">مجاني دائمًا</a></li>
+            <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/docs/guides/">الأدلة</a></li>
+            <li><a href="/ar/articles/">المقالات</a></li>
+            <li><a href="/ar/termius-securecrt-alternative">بديل <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+            <li><a href="/ar/news">الأخبار</a></li>
+            <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
+            <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+            <li><a href="/ar/docs/security">الأمان</a></li>
+            <li><a href="/ar/privacy">الخصوصية</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">المستودع</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">سياسة الأمان</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="اللغة">
+          <h2 class="footer-h">اللغة</h2>
+          <ul><li><a href="/articles/tftp-server-router-switch-firmware" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/tftp-server-router-switch-firmware" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="/de/articles/tftp-server-router-switch-firmware" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/tftp-server-router-switch-firmware" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/tftp-server-router-switch-firmware" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/tftp-server-router-switch-firmware" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/tftp-server-router-switch-firmware" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/tftp-server-router-switch-firmware" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/tftp-server-router-switch-firmware" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/tftp-server-router-switch-firmware" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">لم يراجع هذه الترجمة متحدث أصلي بعد. ساعد في تحسينها على GitHub: <a href="/ar/docs/contributing#translations">كيف تساعد في الترجمة</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ومساهمو <bdi dir="ltr">MyXterm</bdi> · مرخّص بموجب <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · تطوير <bdi dir="ltr">Pavel Stegnii</bdi>، <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
+      <p><bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">KiTTY</bdi> و<bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Royal TSX</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">electerm</bdi> وÁ<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi> و<bdi dir="ltr">1Password</bdi> و<bdi dir="ltr">Bitwarden</bdi> و<bdi dir="ltr">KeePassXC</bdi> علامات تجارية لأصحابها؛ ولا ترتبط <bdi dir="ltr">MyXterm</bdi> بأي منها، ولا تحظى بتأييدها أو رعايتها. وردت أسماؤها فقط لوصف التوافق والاختلافات.</p>
+      <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-27">27/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

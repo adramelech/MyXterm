@@ -575,7 +575,12 @@ details.preview-files summary { cursor: pointer; min-height: 44px; display: flex
 .hero-stars [aria-hidden] { color: var(--accent); }
 .hero .lede { max-width: 68ch; }
 .hero .actions { margin: 24px 0 16px; }
-.hero-status { color: var(--text-2); font-size: .9375rem; margin-bottom: 32px; }
+.hero-status { color: var(--text-2); font-size: .9375rem; margin: 0 0 4px; }
+/* The release, one line above the title of the home page. */
+.release-line { margin: 0 0 20px; font-size: .9375rem; line-height: 1.5; }
+.release-line a { display: inline-block; padding: 6px 14px; border: 1px solid var(--separator); border-radius: 8px; background: var(--surface); color: var(--text); text-decoration: none; }
+.release-line a:hover { border-color: var(--accent); }
+.release-line strong { color: var(--accent); }
 .hero-shot, .detail-figure { margin: 0; min-width: 0; }
 .hero-window, .hero-detail, .detail-frame { display: block; overflow: hidden; border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--shadow); max-width: 100%; background: #0e0f12; }
 .hero-window { width: 1120px; }
@@ -605,6 +610,11 @@ details.preview-files summary { cursor: pointer; min-height: 44px; display: flex
 .download-band p { margin-bottom: 0; color: var(--text-2); }
 .download-band .actions { flex: 0 0 auto; }
 .facts { max-width: 860px; }
+/* /features: longer names, each with its labels (off by default, one system only) under it. */
+.facts.tour { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); max-width: none; }
+.facts.tour dt, .facts.tour dd { padding-block: 10px; }
+.facts.tour .plate { white-space: normal; }
+@media (max-width: 600px) { .facts.tour { grid-template-columns: minmax(0, 1fr); } .facts.tour dt { padding-bottom: 2px; } .facts.tour dd { padding-top: 0; } }
 .qa { gap: 16px 24px; }
 .qa dd { color: var(--text-2); }
 .doc { max-width: none; }
@@ -750,6 +760,7 @@ main > .wrap > h1 { margin-top: 48px; }
 .post-figure { margin: 8px 0 32px; }
 /* Screenshots inside a post (a lone ![alt](/assets/...) line): as wide as the column, never wider than the PNG. */
 .post-shot .detail-frame { width: 100%; }
+.shot-small .detail-frame { max-width: 683px; } /* a dialog, never larger than it is */
 .post-shot .detail-frame img { width: 100%; max-width: 100%; height: auto; }
 .post h2 { margin-top: 1.6em; }
 .post-nav { border-top: 1px solid var(--separator); margin-top: 48px; padding-top: 16px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
@@ -765,7 +776,7 @@ main > .wrap > h1 { margin-top: 48px; }
 .os-h1 { display: flex; align-items: flex-start; gap: .4em; }
 .os-h1 .os-icon-lg { width: .85em; height: .85em; margin-top: .12em; }
 .btn-os .os-formats { font-size: .8125rem; font-weight: 500; opacity: .85; }
-.os-more { margin: 0 0 16px; font-size: .9375rem; }
+.os-more { margin: 0 0 24px; font-size: .9375rem; }
 .download-band .os-downloads { margin-bottom: 12px; }
 @media (max-width: 700px) { .os-downloads { flex-direction: column; align-items: stretch; } .btn-os { min-width: 0; } }
 /* Per-system download pages (/download-windows, /download-macos, /download-linux): one card, full width. */
@@ -922,3 +933,31 @@ html:lang(ar) *, html:lang(he) *, html:lang(zh) * { letter-spacing: normal !impo
 /* The Microsoft Store badge: one file per language, not all the same width. */
 .store-badge { margin: 12px 0; }
 .store-badge img { display: inline-block; width: auto; height: 44px; }
+
+/* Home page: one button for the visitor's system (os.js marks it), the others behind "Other systems". */
+.hero .os-downloads:has(.btn-primary) .btn-os:not(.btn-primary) { display: none; }
+.hero .hero-window, .hero .hero-detail { margin-top: 8px; }
+.coming-from ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 32px; }
+.coming-from li { margin: 0; padding-top: 10px; border-top: 1px solid var(--separator); color: var(--text-2); }
+.coming-from li a { display: block; font-weight: 650; }
+.feature-copy ul { padding-inline-start: 1.15em; color: var(--text-2); }
+.feature-row-text { grid-template-columns: minmax(0, 1fr); }
+.feature-row-text .feature-copy { max-width: 68ch; }
+.feature-row-text:nth-child(n) .feature-copy { order: 0; } /* the words first, a wide picture below */
+.install-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-bottom: 24px; }
+.install-grid pre { font-size: .875rem; }
+.install-grid .store-badge { margin: 0; }
+.new-in ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 959px) { .coming-from ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .install-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+@media (max-width: 600px) { .coming-from ul { grid-template-columns: minmax(0, 1fr); } }
+
+/* /features: the list of sections stays in view beside the text on wide screens, and is a plain list above it on others. */
+@media (min-width: 1100px) {
+  .tour-layout { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); gap: 40px; align-items: start; }
+  .tour-layout > .on-this-page { position: sticky; top: 76px; padding: 12px 16px; }
+  .tour-layout > .on-this-page ul { display: grid; gap: 6px; }
+}
+.theme-grid.theme-pair { grid-template-columns: repeat(2,minmax(0,1fr)); margin-block-end: 24px; }
+.theme-pair .detail-frame img { width: 100%; max-width: 100%; height: auto; }
+@media (max-width: 760px) { .theme-grid.theme-pair { grid-template-columns: minmax(0,1fr); } }
+@media (min-width: 960px) { .feature-row:nth-child(odd):not(.feature-row-text) { grid-template-columns: minmax(0, 1fr) minmax(0, 330px); } }

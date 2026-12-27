@@ -81,7 +81,8 @@ def check_html(test, path):
         test.assertNotIn("style", a, f"{path.name}: style attribute on <{tag}>")
         test.assertFalse([k for k in a if k.startswith("on")], f"{path.name}: event handler on <{tag}>")
         if tag in ("img", "link", "source") and a.get("rel") not in ("canonical", "alternate"):
-            src = a.get("src") or a.get("href") or ""
+            # <source> of a <picture>: "/img/a.webp 1x, /img/b.webp 2x"
+            src = a.get("src") or a.get("href") or a.get("srcset") or ""
             test.assertTrue(src.startswith("/"), f"{path.name}: <{tag}> loads {src} from another origin")
     for block in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', text, re.S):
         json.loads(block)
@@ -115,12 +116,11 @@ class NewsBuild(unittest.TestCase):
             if (self.site / "news").exists() else [self.site / "news.html"]
         return files
 
-    def test_schedule_is_twenty_mondays(self):
-        posts = sorted(news.load_posts(), key=lambda p: p.date)
-        posts = [p for p in posts if p.kind == "weekly"]
-        self.assertEqual(len(posts), 20)
-        first = datetime.date(2026, 11, 30)
-        self.assertEqual([p.date for p in posts], [first + datetime.timedelta(weeks=i) for i in range(20)])
+    def test_weekly_posts_are_on_mondays(self):
+        days = [p.date for p in news.load_posts() if p.kind == "weekly"]
+        self.assertTrue(days)
+        self.assertEqual([d for d in days if d.weekday() != 0], [])
+        self.assertEqual(len(days), len(set(days)), "two weekly posts on one day")
 
     def test_posts_on_2026_12_08(self):
         self.build("2026-12-08")
@@ -239,9 +239,12 @@ class NewsBuild(unittest.TestCase):
     def test_unpublished_posts_appear_nowhere(self):
         self.build("2026-12-08")
         later = [p for p in news.load_posts() if p.date > datetime.date(2026, 12, 8)]
-        self.assertEqual(len(later), 28)
+        self.assertEqual(len(later), 17)
+        # A release's own post: the pages that present the release link to it and go live with it.
+        later = [p for p in later if not re.match(r"myxterm-\d", p.slug)]
+        self.assertGreater(len(later), 10)
         for f in self.site.rglob("*"):
-            if not f.is_file() or f.suffix.lower() in (".png", ".ico"):
+            if not f.is_file() or f.suffix.lower() in (".png", ".ico", ".webp", ".jpg", ".woff2", ".gif", ".mp4", ".svgz"):
                 continue
             text = f.read_text(encoding="utf-8")
             for p in later:
@@ -300,6 +303,10 @@ class NewsBuild(unittest.TestCase):
 
 
 class Drafts(unittest.TestCase):
+    def test_release_post_first_on_its_day(self):
+        day = [p.slug for p in news.load_posts() if str(p.date) == "2026-12-27"]
+        self.assertEqual(day[0], "myxterm-1-0-0")
+
     def test_lint(self):
         r = subprocess.run([sys.executable, str(HERE / "news.py"), "lint"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
@@ -323,18 +330,47 @@ class Drafts(unittest.TestCase):
         with self.assertRaises(news.NewsError):
             news.Renderer("t", {"a"}, {"a", "b"}).render("[x](/news/b)")
 
+    def test_questions_are_the_visible_ones(self):
+        md = ("## Facts\n\n### Is this a heading of a list\n\n- a\n\n## Questions\n\n### Is it *free*?\n\nYes, & [see](/free).\n\n"
+              "### Et sur un Mac ?\n\nOui.\n\n### 免费吗？\n\n是。\n\n### هل هو مجاني؟\n\nنعم.\n\nClosing line.\n")
+        body = news.Renderer("t", set(), set()).render(md)
+        self.assertEqual(news.questions(body), [("Is it free?", "Yes, & see."), ("Et sur un Mac ?", "Oui."),
+                                                ("免费吗？", "是。"), ("هل هو مجاني؟", "نعم.")])
+        self.assertEqual(news.md_questions(md), 4)
+        with self.assertRaises(news.NewsError):
+            news.questions('<h3 id="a">What?</h3>\n<ul>\n<li>x</li>\n</ul>')
+
+    def test_release_post_has_faq_data_equal_to_its_text(self):
+        posts = news.load_posts()
+        release = next(p for p in posts if p.slug == "myxterm-1-0-0")
+        self.assertEqual(release.kind, "release")
+        due = [p for p in posts if p.date <= release.date]
+        page = news.render_post(release, due, {p.slug for p in posts}, news.site_chrome())
+        blocks = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)]
+        faq = [b for b in blocks if b["@type"] == "FAQPage"]
+        self.assertEqual(len(faq), 1)
+        self.assertGreaterEqual(len(faq[0]["mainEntity"]), 5)
+        shown = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", page[page.index("<main"):])))
+        for q in faq[0]["mainEntity"]:
+            self.assertIn(q["name"], shown)
+            self.assertIn(q["acceptedAnswer"]["text"], shown)
+        weekly = next(p for p in due if p.kind == "weekly")
+        self.assertNotIn("FAQPage", news.render_post(weekly, due, {p.slug for p in posts}, news.site_chrome()))
+
     def test_inline_image(self):
-        out = news.Renderer("t", set(), set()).render("Text.\n\n![The Hosts <page>](/assets/og-card.png)\n")
-        w, h = news.png_size(news.SITE / "assets/og-card.png")
+        out = news.Renderer("t", set(), set()).render("Text.\n\n![The Hosts <page>](/assets/og-card-1-0.png)\n")
+        w, h = news.png_size(news.SITE / "assets/og-card-1-0.png")
         self.assertIn('<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" '
-                      'href="/assets/og-card.png">', out)
-        self.assertIn(f'<img src="/assets/og-card.png" width="{w}" height="{h}" loading="lazy" decoding="async" '
+                      'href="/assets/og-card-1-0.png">', out)
+        self.assertIn(f'<img src="/assets/og-card-1-0.png" width="{w}" height="{h}" loading="lazy" decoding="async" '
                       'alt="The Hosts &lt;page&gt;">', out)
-        feed = news.Renderer("t", set(), set(), absolute=True).render("![x](/assets/og-card.png)")
-        self.assertIn('src="https://myxterm.org/assets/og-card.png"', feed)
+        feed = news.Renderer("t", set(), set(), absolute=True).render("![x](/assets/og-card-1-0.png)")
+        self.assertIn('src="https://myxterm.org/assets/og-card-1-0.png"', feed)
         css = (news.SITE / "assets/site.css").read_text(encoding="utf-8")
         self.assertIn(".post-shot .detail-frame img { width: 100%; max-width: 100%; height: auto; }", css)
-        for bad in ("Look: ![x](/assets/og-card.png)", "![x](/assets/missing.png)", "![x](https://example.com/a.png)"):
+        shot = news.Renderer("t", set(), set()).render("![x](/assets/shots1120/v1-monitor-dark.png)")
+        self.assertIn('<picture><source type="image/webp" srcset="/assets/shots1120/v1-monitor-dark.webp"><img src=', shot)
+        for bad in ("Look: ![x](/assets/og-card-1-0.png)", "![x](/assets/missing.png)", "![x](https://example.com/a.png)"):
             with self.assertRaises(news.NewsError, msg=bad):
                 news.Renderer("t", set(), set()).render(bad)
         with self.assertRaises(news.NewsError):

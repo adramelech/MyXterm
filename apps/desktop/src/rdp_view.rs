@@ -465,6 +465,42 @@ pub fn split_domain(user: &str) -> (String, String) {
     }
 }
 
+/// (domain, name) of `CORP\ann`, `ann@corp.example` or `ann`, in small letters.
+fn account(user: &str) -> (String, String) {
+    let (domain, name) = split_domain(&user.trim().to_lowercase());
+    match name.split_once('@') {
+        Some((name, domain)) => (domain.to_string(), name.to_string()),
+        None => (domain, name),
+    }
+}
+
+/// Whether two ways to write a user name can mean one account. A name without a domain fits any, and `CORP` is usually
+/// the first part of `corp.example`.
+fn same_user(a: &str, b: &str) -> bool {
+    let ((domain_a, a), (domain_b, b)) = (account(a), account(b));
+    let short = |domain: &str| domain.split('.').next().unwrap_or_default().to_string();
+    let any = domain_a.is_empty() || domain_b.is_empty();
+    a == b && (any || short(&domain_a) == short(&domain_b))
+}
+
+/// Whose saved credential it is when that isn't `user`, who signs in: the user in its record (`of`), or else the
+/// session's (`own`). The session's own name fits however it is written, because it was saved with the credential.
+fn other_user(of: &Option<String>, own: &Option<String>, user: &str) -> Option<String> {
+    let own = own.as_deref().map(str::trim);
+    let of = of.as_deref().or(own)?;
+    let fits = own.is_some_and(|o| o.eq_ignore_ascii_case(user)) || same_user(of, user);
+    (!fits).then(|| of.to_string())
+}
+
+fn other_user_text(label: &str, of: &str, user: &str) -> String {
+    tr!(
+        "The saved credential \u{201c}{label}\u{201d} is for user {of}, so it isn't used or replaced for {user}. Type the password.",
+        label = label,
+        of = of,
+        user = user
+    )
+}
+
 /// Whether a session can open in a tab now. A session set to go through an SSH tunnel can't: dialling its host
 /// directly could reach a different machine than the one behind the bastion (RDP_EMBED_R1 Q3.12).
 pub(crate) fn tab_supported(entry: &Entry) -> Result<(), String> {
@@ -607,6 +643,8 @@ pub enum RdpEvent {
     /// the workspace assigns it to the saved session (one write of the sessions file, which never holds a secret).
     AssignCredential {
         session: String,
+        /// Where that session led when this tab was made ([`crate::place::of`]).
+        made_for: String,
         credential: String,
         label: String,
         /// The password is the one of this gateway (`host:port`), not the computer's.
@@ -779,22 +817,6 @@ pub(crate) fn checkbox<V: 'static>(
                 .child(text),
         )
         .into_any_element()
-}
-
-/// Points saved session `session` at credential `credential`: one update of the sessions file (an id, no secret).
-pub(crate) fn assign_credential(
-    store: &mut myxterm_sessions::Store,
-    session: &str,
-    credential: &str,
-) -> Result<(), String> {
-    let mut e = store
-        .get(session)
-        .cloned()
-        .ok_or_else(|| tr!("the session no longer exists").to_string())?;
-    e.credential = Some(credential.to_string());
-    // The account has a password now: "This account has no password" would come back ticked later (issue #471).
-    e.desktop.blank_password = false;
-    store.update(e).map(|_| ()).map_err(|e| e.to_string())
 }
 
 /// Where a connection's password comes from.
@@ -1040,7 +1062,13 @@ pub struct RdpView {
     user: gpui::Entity<TextInput>,
     password: gpui::Entity<SecureInput>,
     /// The session's saved credential (label, its user name), used instead of the typed password when ticked.
+    /// Read through [`Self::login`].
     credential: Named,
+    /// Whether the session still leads here and names `credential`.
+    still: myxterm_sshterm::broker::Still,
+    /// What `still` said, while the sign-in card is being drawn: it reads the sessions file, and drawing asks about ten
+    /// times. `None` at every other moment, so whatever sends a password asks anew.
+    drawing: std::cell::Cell<Option<bool>>,
     /// The session as it was edited since this attempt began ([`RdpView::set_entry`]).
     edited: Option<Box<Entry>>,
     /// It was imported, and no server has accepted it yet (read when the tab opens).
@@ -1280,6 +1308,11 @@ struct Login {
     update_saved: bool,
 }
 
+/// Whether `entry` still leads to the same computer and names `credential`, asked anew at every use.
+fn still_of(entry: &Entry, credential: &Named) -> myxterm_sshterm::broker::Still {
+    (credential.as_ref()).map_or_else(Default::default, |c| crate::place::still(entry, &c.0))
+}
+
 impl Login {
     fn of(entry: &Entry, saved: bool, prod: bool) -> Login {
         let credential = crate::ssh_tab::credential_label(entry);
@@ -1411,6 +1444,8 @@ impl RdpView {
             vault_task: None,
             save_task: None,
             sequence: None,
+            still: still_of(entry, &login.credential),
+            drawing: std::cell::Cell::new(None),
             credential: login.credential,
             edited: None,
             phase: Phase::Card,
@@ -1542,7 +1577,12 @@ impl RdpView {
             self.entry.name = entry.name.clone();
             cx.notify();
         }
-        self.edited = (self.entry != *entry).then(|| Box::new(entry.clone()));
+        // The host, port and login of another protocol are not this tab's.
+        if entry.kind == self.entry.kind {
+            self.edited = (self.entry != *entry).then(|| Box::new(entry.clone()));
+        } else {
+            self.edited = None;
+        }
         self.settle_edit(cx);
     }
 
@@ -1594,6 +1634,7 @@ impl RdpView {
         self.credential_new_place = login.new_place;
         self.gateway.set(&entry, cx);
         self.credential_users = login.users;
+        self.still = still_of(&entry, &login.credential);
         self.credential = login.credential;
         self.entry = *entry;
         cx.notify();
@@ -2715,6 +2756,14 @@ impl RdpView {
         self.ended_system_first = false;
         self.pending_remember = None;
         self.vault_task = None;
+        // An edit that waited: the card shows where the session leads now, and Connect is pressed for that.
+        let was = self.endpoint.clone();
+        self.settle_edit(cx);
+        if self.endpoint != was {
+            self.phase = Phase::Card;
+            cx.notify();
+            return;
+        }
         if let Err(e) = tab_supported(&self.entry) {
             self.card_error = Some(e);
             cx.notify();
@@ -2767,7 +2816,7 @@ impl RdpView {
             cx.notify();
             return;
         }
-        let use_credential = self.use_credential && self.credential.is_some();
+        let use_credential = self.use_credential && self.login().is_some();
         // An input method still composing, or typed text the field dropped: what it holds isn't what was typed, so
         // nothing is sent (BUG-088, PR #174 review F2).
         if !use_credential
@@ -2778,7 +2827,7 @@ impl RdpView {
             cx.notify();
             return;
         }
-        let user = match (&self.credential, use_credential) {
+        let user = match (self.login(), use_credential) {
             (Some((_, _, Some(cred_user))), true) if typed_user.is_empty() => cred_user.clone(),
             _ => typed_user,
         };
@@ -2787,7 +2836,7 @@ impl RdpView {
         // `password_requested`).
         if policy == NlaPolicy::Require {
             let have_secret = if use_credential {
-                self.credential.is_some()
+                self.login().is_some()
             } else {
                 !self.password.read(cx).is_empty()
             };
@@ -2800,6 +2849,14 @@ impl RdpView {
                 cx.notify();
                 return;
             }
+        }
+        if use_credential
+            && let Some((_, label, of)) = self.login().cloned()
+            && let Some(of) = self.other_user(of.as_deref(), &user)
+        {
+            self.use_credential = false;
+            self.back_to_card(Some(other_user_text(&label, &of, &user)), cx);
+            return;
         }
         let gateway = match self.gateway_request(&user, gateway_pin, cx) {
             Ok(g) => g,
@@ -2871,7 +2928,7 @@ impl RdpView {
         if !matches!(self.phase, Phase::Card) {
             return;
         }
-        let saved = self.use_credential && self.credential.is_some() || self.signs_in_blank();
+        let saved = self.use_credential && self.login().is_some() || self.signs_in_blank();
         if let Some(h) = self.gateway_next_field(cx) {
             window.focus(&h, cx);
         } else if self.user.read(cx).text().trim().is_empty() {
@@ -2887,9 +2944,9 @@ impl RdpView {
     fn card_shape(&self) -> CardShape {
         CardShape {
             gateway: self.gateway_shape(),
-            credential: self.credential.is_some(),
+            credential: self.login().is_some(),
             // With the saved credential ticked the password's place is the hint, not a field.
-            password: !(self.use_credential && self.credential.is_some()) && !self.signs_in_blank(),
+            password: !(self.use_credential && self.login().is_some()) && !self.signs_in_blank(),
             blank: self.offers_blank(),
             remember: self.refused_credential().is_some() || self.can_remember(),
             connect: tab_supported(&self.entry).is_ok(),
@@ -2978,14 +3035,14 @@ impl RdpView {
     /// Never while the saved credential is refused: then the card offers to update that one (no second credential).
     fn can_remember(&self) -> bool {
         self.saved
-            && !(self.use_credential && self.credential.is_some())
+            && !(self.use_credential && self.login().is_some())
             && self.refused_credential().is_none()
             && !self.signs_in_blank()
     }
 
     /// Whether the card shows "This account has no password": not while a saved credential signs in or is refused.
     fn offers_blank(&self) -> bool {
-        !(self.use_credential && self.credential.is_some()) && self.refused_credential().is_none()
+        !(self.use_credential && self.login().is_some()) && self.refused_credential().is_none()
     }
 
     /// The user said the account has no password. An empty field alone never means that (issue #471).
@@ -2995,7 +3052,7 @@ impl RdpView {
 
     /// Where the next connection's password comes from, as the card shows it now.
     fn source(&self) -> Source {
-        if self.use_credential && self.credential.is_some() {
+        if self.use_credential && self.login().is_some() {
             Source::Credential
         } else if self.signs_in_blank() {
             Source::Blank
@@ -3011,11 +3068,35 @@ impl RdpView {
         }
     }
 
-    /// The session's saved credential while a server refused it in this run (id, label, its user name).
-    fn refused_credential(&self) -> Option<&(String, String, Option<String>)> {
+    /// The saved credential, as long as the session leads to this computer and names it. The session may have been edited
+    /// since the tab was opened, and "Change password" keeps the credential's id (GHSA-46cm-f6wh-mw2h).
+    fn login(&self) -> Option<&(String, String, Option<String>)> {
         self.credential
             .as_ref()
-            .filter(|c| crate::ssh_tab::is_rejected(&c.0))
+            .filter(|_| self.drawing.get().unwrap_or_else(|| self.still.holds()))
+    }
+
+    /// The login the next Connect uses.
+    #[cfg(test)]
+    pub(crate) fn login_id_for_test(&self) -> Option<String> {
+        self.login()
+            .filter(|_| self.use_credential)
+            .map(|c| c.0.clone())
+    }
+
+    /// Whether `now`, the tab's saved session, still leads to this computer.
+    pub(crate) fn leads_there(&self, now: Option<&Entry>) -> bool {
+        now.is_some_and(|e| crate::place::of(e) == crate::place::of(&self.entry))
+    }
+
+    /// [`other_user`] for this tab's session.
+    fn other_user(&self, of: Option<&str>, user: &str) -> Option<String> {
+        other_user(&of.map(str::to_string), &self.entry.user, user)
+    }
+
+    /// The session's saved credential while a server refused it in this run (id, label, its user name).
+    fn refused_credential(&self) -> Option<&(String, String, Option<String>)> {
+        self.login().filter(|c| crate::ssh_tab::is_rejected(&c.0))
     }
 
     /// "Update the saved password" is ticked for the refused saved credential: (id, label).
@@ -3065,7 +3146,7 @@ impl RdpView {
         });
         match myxterm_rdp::host_security::tls_gate(
             seen,
-            self.credential.is_some() && !self.credential_new_place,
+            self.login().is_some() && !self.credential_new_place,
         ) {
             TlsGate::Proceed => self.supply_tls(source, nonce, cx),
             gate => {
@@ -3160,6 +3241,12 @@ impl RdpView {
                 }
                 let update = self.updating();
                 if remember
+                    && update.is_some()
+                    && let Some((_, label, of)) = self.login().cloned()
+                    && let Some(of) = self.other_user(of.as_deref(), &self.connect_user)
+                {
+                    self.notice = Some((other_user_text(&label, &of, &self.connect_user), false));
+                } else if remember
                     && !password.is_empty()
                     && (update.is_some() || (self.can_remember() && self.remember))
                 {
@@ -3177,18 +3264,24 @@ impl RdpView {
             }
             Source::Blank => self.send_password(nonce, Zeroizing::new(String::new()), cx),
             Source::Credential => {
-                let Some((id, _, _)) = self.credential.clone() else {
+                let Some((id, _, of)) = self.login().cloned() else {
                     return self.vault_failed(tr!("the saved credential is gone").into(), cx);
                 };
                 let host = self.host.clone();
                 let prod = self.prod;
                 let generation = self.gate.generation();
+                let still = self.still.clone();
+                // The record says whose it is; the tab may have been opened before that could be read.
+                let (user, known) = (self.connect_user.clone(), of.is_some());
+                let own = self.entry.user.clone();
                 // The keychain may block (or ask the user): never on the UI thread. NLA is encrypted; a PROD session
                 // never gets an any-host credential.
                 let read = cx.background_executor().spawn(async move {
                     crate::ssh_tab::release_to(
                         &id,
+                        &still,
                         &myxterm_vault::Destination {
+                            user: None,
                             host: &host,
                             encrypted: true,
                             prod,
@@ -3197,8 +3290,10 @@ impl RdpView {
                             confirmed: true,
                         },
                     )
-                    .map_err(|e| e.to_string())
                     .and_then(|rel| {
+                        if !known && let Some(of) = other_user(&rel.username, &own, &user) {
+                            return Err(tr!("it is for user {user}", user = of));
+                        }
                         String::from_utf8(rel.secret.expose().to_vec())
                             .map(Zeroizing::new)
                             .map_err(|_| tr!("the saved password isn't valid text").to_string())
@@ -3258,9 +3353,9 @@ impl RdpView {
         // refuses to release it until it is updated in Credentials) and the card asks for a password.
         if self.gate.rejected()
             && self.gate.source() == Source::Credential
-            && let Some((id, label, _)) = &self.credential
+            && let Some((id, label, _)) = self.login().cloned()
         {
-            crate::ssh_tab::mark_rejected(id);
+            crate::ssh_tab::mark_rejected(&id);
             self.use_credential = false;
             let note = tr!(
                 "The server rejected the saved credential “{label}”: it won't be used again until it is updated. Reconnect and type the new password: the card offers to update the saved one.",
@@ -3348,6 +3443,8 @@ impl RdpView {
             error: true,
             summary: None,
         };
+        // An edit may be why it failed ("the session changed meanwhile"): Reconnect goes where the session leads now.
+        self.settle_edit(cx);
         cx.notify();
     }
 
@@ -3385,11 +3482,29 @@ impl RdpView {
         };
         let (name, host) = (self.entry.name.clone(), self.host.clone());
         let updating = p.update.is_some();
+        let still = self.still.clone();
+        let own = self.entry.user.clone();
+        // The tab may follow an edited session to another computer before the password is stored.
+        let made_for = crate::place::of(&self.entry);
         let write = cx.background_executor().spawn(async move {
             // Off the UI thread, serialized with every other credential write (BUG-019).
             let _one_at_a_time = crate::vault_io::write_lock();
-            let saved = crate::credentials_view::open_store()
-                .and_then(|mut store| save_held(&mut store, &name, &host, &p));
+            let changed = updating && !still.holds();
+            let saved = if changed {
+                Err(tr!("the session changed meanwhile").to_owned())
+            } else {
+                crate::credentials_view::open_store()
+            };
+            let saved = saved.and_then(|mut store| {
+                // The record may name a user this tab didn't know of when it opened.
+                if let Some((id, label)) = &p.update {
+                    let of = store.details(id).map_err(|e| e.to_string())?.username;
+                    if let Some(of) = other_user(&of, &own, &p.username) {
+                        return Err(other_user_text(label, &of, &p.username));
+                    }
+                }
+                save_held(&mut store, &name, &host, &p)
+            });
             if updating && let Ok((id, _)) = &saved {
                 // The new secret may be released again (every session using it).
                 crate::ssh_tab::clear_rejected(id);
@@ -3404,7 +3519,8 @@ impl RdpView {
                         &saved,
                         crate::credentials_view::store_name(),
                     ));
-                    if saved.is_ok() {
+                    let id = saved.as_ref().ok().map(|s| &s.0);
+                    if id.is_some() && id == v.credential.as_ref().map(|c| &c.0) {
                         // Same credential, now usable again: the next connect releases it.
                         v.use_credential = true;
                         v.update_saved = false;
@@ -3416,13 +3532,17 @@ impl RdpView {
                 v.notice = Some(remember_notice(&saved, connected));
                 // Never retried by itself: a failure is shown and the password is already wiped.
                 if let Ok((id, label)) = saved {
-                    v.credential = Some((id.clone(), label.clone(), Some(username)));
-                    v.credential_unproven = false;
-                    v.credential_new_place = false;
-                    v.use_credential = true;
-                    v.remember = false;
+                    if crate::place::of(&v.entry) == made_for {
+                        v.credential = Some((id.clone(), label.clone(), Some(username)));
+                        v.still = still_of(&v.entry, &v.credential);
+                        v.credential_unproven = false;
+                        v.credential_new_place = false;
+                        v.use_credential = true;
+                        v.remember = false;
+                    }
                     cx.emit(RdpEvent::AssignCredential {
                         session: v.entry.id.clone(),
+                        made_for,
                         credential: id,
                         label,
                         gateway: None,
@@ -3431,6 +3551,13 @@ impl RdpView {
                 cx.notify();
             });
         }));
+    }
+
+    /// Cancel or Back on a certificate's card: the sign-in card, for the computer the session leads to now.
+    fn leave_certificate(&mut self, cx: &mut Context<Self>) {
+        self.phase = Phase::Card;
+        self.settle_edit(cx);
+        cx.notify();
     }
 
     fn cancel(&mut self, cx: &mut Context<Self>) {
@@ -3521,6 +3648,7 @@ impl RdpView {
                     .map_err(|e| e.to_string())
             });
         self.phase = Phase::Card;
+        self.settle_edit(cx);
         match saved {
             Ok(false) => {
                 self.card_error = Some(tr!(
@@ -3585,7 +3713,7 @@ impl RdpView {
             self.settle_remember(&u, cx);
             if matches!(u, Update::Event(Event::Connected { nla: true, .. }))
                 && self.gate.source() == Source::Credential
-                && let Some((id, _, _)) = self.credential.clone()
+                && let Some((id, _, _)) = self.login().cloned()
             {
                 // Only NLA says that the password was right.
                 self.credential_unproven = false;
@@ -4435,7 +4563,7 @@ impl RdpView {
                     color::WARN,
                 ));
             }
-            match self.credential.as_ref().filter(|_| refused.is_none()) {
+            match self.login().filter(|_| refused.is_none()) {
                 Some((_, label, _)) => {
                     let on = self.use_credential;
                     body = body.child(checkbox(
@@ -4550,7 +4678,7 @@ impl RdpView {
                     cx,
                 ));
             }
-            let stored = if self.use_credential && self.credential.is_some() {
+            let stored = if self.use_credential && self.login().is_some() {
                 tr!(
                     "The saved credential's password is released from the keychain for this connection only."
                 )
@@ -4783,10 +4911,7 @@ impl RdpView {
                     )
                     .child(
                         crate::workspace::Workspace::button("rdp-trust-cancel", "", tr!(button, ctx = "card button", "Cancel"), false)
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.phase = Phase::Card;
-                                cx.notify();
-                            })),
+                            .on_click(cx.listener(|this, _, _, cx| this.leave_certificate(cx))),
                     ),
             );
         self.card_frame(
@@ -4972,10 +5097,7 @@ impl RdpView {
             ))
             .child(
                 crate::workspace::Workspace::button("rdp-changed-back", "", tr!(button, "Back"), false).on_click(
-                    cx.listener(|this, _, _, cx| {
-                        this.phase = Phase::Card;
-                        cx.notify();
-                    }),
+                    cx.listener(|this, _, _, cx| this.leave_certificate(cx)),
                 ),
             );
         self.card_frame(
@@ -5176,7 +5298,14 @@ impl Render for RdpView {
 
         let overlay = match &self.phase {
             Phase::Connected => elsewhere.then(|| self.on_monitors_card(cx)),
-            Phase::Card => Some(self.sign_in_card(cx)),
+            Phase::Card => {
+                self.drawing.set(Some(self.still.holds()));
+                self.gateway.draw(true);
+                let card = self.sign_in_card(cx);
+                self.drawing.set(None);
+                self.gateway.draw(false);
+                Some(card)
+            }
             Phase::Connecting(s) => Some(self.connecting_card(*s, cx)),
             Phase::Share(dial) => Some(self.share_card(dial, cx)),
             Phase::Trust(info, whose) => Some(self.trust_card(info, *whose, cx)),
@@ -6068,6 +6197,25 @@ mod tests {
         assert_eq!(got, vec![("LAB\\alice".to_string(), "s3cret".to_string())]);
         assert!(pending.is_none());
     }
+    #[test]
+    fn one_account_has_several_names_and_another_users_login_isnt_used() {
+        for (a, b) in [
+            ("ann", "CORP\\Ann"),
+            ("CORP\\ann", "ann@corp.example"),
+            ("ann@corp.example", "ANN"),
+        ] {
+            assert!(same_user(a, b) && same_user(b, a), "{a} {b}");
+        }
+        for (a, b) in [("ann", "bob"), ("CORP\\ann", "LAB\\ann")] {
+            assert!(!same_user(a, b), "{a} {b}");
+        }
+        let some = |s: &str| Some(s.to_string());
+        assert_eq!(other_user(&some("ann"), &None, "bob"), some("ann"));
+        assert_eq!(other_user(&None, &some("ann"), "bob"), some("ann"));
+        assert_eq!(other_user(&None, &None, "bob"), None);
+        // The session names a user and was saved with this login: one account, however it is written.
+        assert_eq!(other_user(&some("a.smith"), &some("ann"), "Ann"), None);
+    }
 
     #[test]
     fn a_remembered_password_goes_to_the_keychain_and_never_into_the_sessions_file() {
@@ -6096,11 +6244,13 @@ mod tests {
         )
         .unwrap();
         assert_eq!(label, "RDP win-lab");
+        use crate::workspace::assign_credential;
         // An account that had no password got one: the old tick goes with it (issue #471).
         let mut e = sessions.get(&session).cloned().unwrap();
         e.desktop.blank_password = true;
         sessions.update(e).unwrap();
-        assign_credential(&mut sessions, &session, &id).unwrap();
+        let made_for = crate::place::of(sessions.get(&session).unwrap());
+        assign_credential(&mut sessions, &session, &made_for, &id).unwrap();
         let e = sessions.get(&session).unwrap();
         assert!(!e.desktop.blank_password && e.credential.is_some());
 
@@ -6124,7 +6274,14 @@ mod tests {
             Some(id)
         );
         // Assigning to a session that's gone is an error, not a new entry.
-        assert!(assign_credential(&mut sessions, "s-missing", "c").is_err());
+        assert!(assign_credential(&mut sessions, "s-missing", &made_for, "c").is_err());
+        // Nor to a session that was changed to another machine behind the same address meanwhile.
+        let mut e = sessions.get(&session).unwrap().clone();
+        e.port = Some(3390);
+        e.credential = None;
+        sessions.update(e).unwrap();
+        assert!(assign_credential(&mut sessions, &session, &made_for, "c").is_err());
+        assert_eq!(sessions.get(&session).unwrap().credential, None);
     }
 
     #[test]
@@ -7162,6 +7319,83 @@ mod pane_ui_tests {
                 e.desktop.legacy_graphics = true;
                 v.set_entry(&e, cx);
                 assert!(v.legacy_graphics && !v.password.read(cx).is_empty());
+            });
+        });
+    }
+
+    /// Review GHSA-46cm R4, S1: after a refused release Reconnect showed the card of the old computer.
+    #[gpui::test]
+    fn an_attempt_that_an_edit_ended_reconnects_to_the_new_computer(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        let mut e = cx.update(|_, cx| rdp.read(cx).entry.clone());
+        e.host = "192.0.2.99".into();
+        cx.update(|_, cx| {
+            rdp.update(cx, |v, cx| {
+                v.set_entry(&e, cx);
+                assert_ne!(v.address(), "192.0.2.99:3389");
+                v.vault_failed("the session changed meanwhile".into(), cx);
+                assert!(matches!(v.phase, Phase::Ended { error: true, .. }));
+                assert_eq!(v.address(), "192.0.2.99:3389");
+            });
+        });
+    }
+
+    /// Review GHSA-46cm R5, S4: Cancel on a certificate's card showed the sign-in for the old computer.
+    #[gpui::test]
+    fn leaving_a_certificate_shows_the_computer_the_session_leads_to_now(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        let mut e = cx.update(|_, cx| rdp.read(cx).entry.clone());
+        e.host = "192.0.2.99".into();
+        cx.update(|_, cx| {
+            rdp.update(cx, |v, cx| {
+                v.password.update(cx, |p, cx| p.set_for_test("typed", cx));
+                v.set_entry(&e, cx);
+                v.end_attempt();
+                assert_ne!(v.address(), "192.0.2.99:3389");
+                v.leave_certificate(cx);
+                assert!(matches!(v.phase, Phase::Card));
+                assert_eq!(v.address(), "192.0.2.99:3389");
+                assert!(v.password.read(cx).is_empty());
+            });
+        });
+    }
+
+    /// Review GHSA-46cm R5: Connect pressed while an edit waits shows the new computer and dials nothing.
+    #[gpui::test]
+    fn connect_is_for_the_computer_the_card_shows(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        let mut e = cx.update(|_, cx| rdp.read(cx).entry.clone());
+        e.host = "192.0.2.99".into();
+        cx.update(|window, cx| {
+            rdp.update(cx, |v, cx| {
+                v.set_entry(&e, cx);
+                v.end_attempt();
+                v.phase = Phase::Card;
+                v.connect(window, cx);
+                assert_eq!(v.address(), "192.0.2.99:3389");
+                assert!(matches!(v.phase, Phase::Card) && v.client.is_none());
+                assert!(v.card_error.is_none());
+            });
+        });
+    }
+
+    /// Review GHSA-46cm R4, S3: a session that became SSH gave the open tab its host and login, to be sent by RDP.
+    #[gpui::test]
+    fn a_session_of_another_protocol_leaves_the_tab_where_it_is(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        let mut e = cx.update(|_, cx| rdp.read(cx).entry.clone());
+        let was = cx.update(|_, cx| (rdp.read(cx).address(), rdp.read(cx).endpoint().clone()));
+        e.kind = myxterm_sessions::Kind::Ssh;
+        e.name = "renamed".into();
+        e.host = "192.0.2.99".into();
+        e.credential = Some("ssh-login".into());
+        cx.update(|_, cx| {
+            rdp.update(cx, |v, cx| {
+                v.set_entry(&e, cx);
+                v.reconnect(cx);
+                assert_eq!(v.title(), "renamed");
+                assert_eq!((v.address(), v.endpoint().clone()), was);
+                assert_ne!(v.entry.credential, e.credential);
             });
         });
     }

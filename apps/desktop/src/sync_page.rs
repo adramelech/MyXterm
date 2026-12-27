@@ -1629,11 +1629,12 @@ impl Workspace {
             }
             if n == 0 && !r.adds.is_empty() {
                 row = row.child(words(adds_text(&r.adds), color::TEXT));
-                let password = r.adds.contains(&Add::Credential);
+                let password =
+                    r.adds.contains(&Add::Credential) || r.adds.contains(&Add::ProxyCredential);
                 if password && r.reasons.contains(&Reason::Route) {
                     row = row.child(small(tr!(
                         safety,
-                        "A password that may go to any host is taken off the session when you take this. Pick it again in the session editor."
+                        "The saved password is taken off the session when you take this: it was saved for the other place. Pick it again in the session editor."
                     )));
                 }
             }
