@@ -16,10 +16,10 @@
 mod memory;
 
 use crate::{Cage, PROGRAM};
-use myxterm_spawn_lock::{SpawnAlone as _, start_alone};
+use myxterm_spawn_lock::SpawnAlone as _;
 use myxterm_x_server::{
     Cookie, KEYMAP_MAX, Launch, Launched, LogText, Mark, Mode, Process, SERVER_BUILD, SOCKET_INFO,
-    Socket, take,
+    Socket, pairs, take,
 };
 use rustix::net::{SendAncillaryBuffer, SendAncillaryMessage, SendFlags, sendmsg};
 use rustix::process::{Pid, Signal, WaitId, WaitIdOptions, kill_process, waitid};
@@ -133,18 +133,6 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Pairs of sockets, made while MyXterm starts no program: macOS can't make them closed-on-start in one step.
-fn pairs<const N: usize>() -> io::Result<[(UnixStream, UnixStream); N]> {
-    let make = || {
-        let all: io::Result<Vec<_>> = (0..N).map(|_| UnixStream::pair()).collect();
-        all?.try_into().map_err(|_| io::ErrorKind::Other.into())
-    };
-    match start_alone(TIME, |_| {}, make) {
-        Ok((made, _)) => made,
-        Err(_) => Err(io::ErrorKind::ResourceBusy.into()),
-    }
-}
-
 impl Server {
     fn kill(&self) {
         let _ = self.control.shutdown(Shutdown::Both);
@@ -237,6 +225,18 @@ pub(crate) fn one_runs() -> bool {
     all.any(|s| s.ended.get().is_none())
 }
 
+/// What happens when the system says that memory is short.
+fn look_at_all() {
+    let all: Vec<_> = lock(&RUNNING).iter().filter_map(Weak::upgrade).collect();
+    all.iter().for_each(|s| s.look());
+}
+
+/// The system's word, for a test: only an administrator can make it say so.
+#[cfg(feature = "lab")]
+pub fn memory_is_short() {
+    memory::say_short();
+}
+
 enum Failed {
     Line(String),
     Io(io::Error),
@@ -307,10 +307,7 @@ fn run(
     if what(program.metadata()?) != what(checked.metadata()?) {
         return Err(Failed::Line(crate::OTHER_BUILD.into()));
     }
-    memory::when_short(|| {
-        let all: Vec<_> = lock(&RUNNING).iter().filter_map(Weak::upgrade).collect();
-        all.iter().for_each(|s| s.look());
-    });
+    memory::when_short(look_at_all);
     {
         let mut all = lock(&RUNNING);
         all.retain(|s| s.strong_count() > 0);

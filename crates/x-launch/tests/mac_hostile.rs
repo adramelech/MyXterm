@@ -550,6 +550,18 @@ fn a_program_that_fills_memory_in_small_pieces_ends_the_server_with_a_reason() {
 #[test]
 #[ignore = "uses 600 MB for a moment"]
 fn a_server_that_does_not_count_its_memory_is_ended_from_outside() {
+    // What the tab does with every picture.
+    ended_when(|v| (v.look)());
+}
+
+/// The same when it draws nothing and nobody else comes in: then only the system's word is left.
+#[test]
+#[ignore = "uses 600 MB for a moment"]
+fn when_memory_is_short_a_large_server_is_ended() {
+    ended_when(|_| myxterm_x_launch::mac::memory_is_short());
+}
+
+fn ended_when(look: impl Fn(&myxterm_x_launch::mac::Viewer) + Send + Sync + 'static) {
     let d = tempfile::tempdir().unwrap();
     let write = |name: &str, text: &str| {
         let at = d.path().join(name);
@@ -569,8 +581,7 @@ fn a_server_that_does_not_count_its_memory_is_ended_from_outside() {
         while t.elapsed() < Duration::from_secs(20)
             && !run("/usr/bin/pgrep", &["-P", &me, "perl"]).is_empty()
         {
-            // What the tab does with every picture.
-            (v.look)();
+            look(&v);
             std::thread::sleep(Duration::from_millis(50));
         }
         let _ = gone.send(t.elapsed());

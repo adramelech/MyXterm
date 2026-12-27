@@ -5056,6 +5056,7 @@ dependencies = [
 name = "myxterm-x-server"
 version = "0.1.0"
 dependencies = [
+ "myxterm-spawn-lock",
  "rustix",
  "tokio",
  "zeroize",

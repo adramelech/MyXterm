@@ -33,9 +33,9 @@ pub use own::{
     ASK_TIME, Answer, Launch, Launched, Launcher, Own, Pane, Process, READY_TIME, SERVERS, Sockets,
     end_all,
 };
-#[cfg(unix)]
-pub use sock::take;
 pub use sock::{Near, Socket, checked_pair};
+#[cfg(unix)]
+pub use sock::{pairs, take};
 pub use start::{EXIT_OTHER_BUILD, KEYMAP_MAX, SERVER_BUILD, SOCKET_INFO, START_SIZE, start_block};
 pub use text::{LOG_TOTAL, LogText};
 

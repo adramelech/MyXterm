@@ -55,17 +55,25 @@ unsafe extern "C" {
 const WARN: usize = 2;
 const CRITICAL: usize = 4;
 
+static F: std::sync::OnceLock<fn()> = std::sync::OnceLock::new();
+
+extern "C" fn handler(_: *mut c_void) {
+    if let Some(f) = F.get() {
+        // A panic must not run into the system's code.
+        let _ = std::panic::catch_unwind(f);
+    }
+}
+
+/// The call that the system makes.
+#[cfg(feature = "lab")]
+pub(super) fn say_short() {
+    handler(std::ptr::null_mut());
+}
+
 /// Runs `f` on a thread of the system each time it says that memory is short. Only the first call counts. Costs nothing
 /// until then.
 pub(super) fn when_short(f: fn()) {
-    static F: std::sync::OnceLock<fn()> = std::sync::OnceLock::new();
     static ONCE: Once = Once::new();
-    extern "C" fn handler(_: *mut c_void) {
-        if let Some(f) = F.get() {
-            // A panic must not run into the system's code.
-            let _ = std::panic::catch_unwind(f);
-        }
-    }
     let _ = F.set(f);
     ONCE.call_once(|| {
         // SAFETY: the documented calls of libdispatch with a constant of its own; a null queue means the default one. The

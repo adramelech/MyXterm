@@ -15,10 +15,33 @@ pub use tokio::net::TcpStream as Near;
 #[cfg(unix)]
 pub use unix::{Near, take};
 
+/// Pairs of sockets that no program started meanwhile gets: macOS can't make them closed-on-start in one step, so there
+/// MyXterm starts no program for that moment.
+#[cfg(unix)]
+pub fn pairs<const N: usize>() -> std::io::Result<[(Socket, Socket); N]> {
+    let make = || {
+        let all: std::io::Result<Vec<_>> = (0..N).map(|_| Socket::pair()).collect();
+        all?.try_into()
+            .map_err(|_| std::io::ErrorKind::Other.into())
+    };
+    #[cfg(target_os = "macos")]
+    return match myxterm_spawn_lock::start_alone(TURN, |_| {}, make) {
+        Ok((made, _)) => made,
+        Err(_) => Err(std::io::ErrorKind::ResourceBusy.into()),
+    };
+    #[cfg(not(target_os = "macos"))]
+    make()
+}
+
+#[cfg(target_os = "macos")]
+const TURN: std::time::Duration = std::time::Duration::from_secs(3);
+
 /// (our end, the end for the server), and nobody else is part of it.
 #[cfg(unix)]
 pub async fn checked_pair() -> std::io::Result<(Near, Socket)> {
-    let (ours, theirs) = Socket::pair()?;
+    // It may have to wait for its turn.
+    let made = tokio::task::spawn_blocking(pairs::<1>).await;
+    let [(ours, theirs)] = made.map_err(std::io::Error::other)??;
     ours.set_nonblocking(true)?;
     theirs.set_nonblocking(true)?;
     Ok((Near::from_std(ours)?, theirs))
@@ -151,6 +174,24 @@ mod unix {
             all_closed(&mut far);
             drop(theirs);
             assert_eq!(take(&ours, &mut [0; 9]).unwrap(), 0);
+        }
+
+        /// A program that starts in that moment would get the pair, and its windows would never close.
+        #[cfg(target_os = "macos")]
+        #[tokio::test]
+        async fn a_pair_waits_until_no_program_starts() {
+            let (tell, starts) = std::sync::mpsc::channel();
+            let other = std::thread::spawn(move || {
+                myxterm_spawn_lock::start(|| {
+                    tell.send(()).unwrap();
+                    std::thread::sleep(Duration::from_millis(300));
+                    std::time::Instant::now()
+                })
+            });
+            starts.recv().unwrap();
+            let _pair = crate::checked_pair().await.unwrap();
+            let made = std::time::Instant::now();
+            assert!(made >= other.join().unwrap(), "made during a start");
         }
 
         #[tokio::test]
