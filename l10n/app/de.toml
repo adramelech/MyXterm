@@ -28139,6 +28139,13 @@ src = "FTP · not encrypted"
 tgt = "FTP · unverschlüsselt"
 draft = "machine"
 
+[msg.df20851ff3b6d8c1]
+src_one = "{n} new session brings port forwardings: {list}. They start when it connects and listen on this computer only. Check that you want them."
+src_other = "{n} new sessions bring port forwardings: {list}. They start when a session connects and listen on this computer only. Check that you want them."
+tgt_one = "{n} neue Sitzung bringt Portweiterleitungen mit: {list}. Sie starten beim Verbinden und lauschen nur auf diesem Computer. Prüfen Sie, ob Sie sie wollen."
+tgt_other = "{n} neue Sitzungen bringen Portweiterleitungen mit: {list}. Sie starten beim Verbinden einer Sitzung und lauschen nur auf diesem Computer. Prüfen Sie, ob Sie sie wollen."
+draft = "machine"
+
 [msg.df2aa0c4d5ed2d27]
 src = "Upload (confirm)"
 tgt = "Hochladen (bestätigen)"

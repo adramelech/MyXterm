@@ -279,6 +279,33 @@ fn page_name(page: CodePage) -> String {
     format!("{what} ({})", page.number())
 }
 
+/// The new sessions that open ports when they connect, and which.
+fn forwards_line(new: &[(String, Vec<myxterm_sessions::SessionForward>)]) -> Option<String> {
+    const SHOWN: usize = 3;
+    let some = |all: Vec<String>, between: &str| {
+        let more = all.len().saturating_sub(SHOWN);
+        let shown = all[..all.len() - more].join(between);
+        if more > 0 {
+            tr!("{names} and {more} more", names = shown, more = more)
+        } else {
+            shown
+        }
+    };
+    let one = |(name, rules): &(String, Vec<myxterm_sessions::SessionForward>)| {
+        let rules = rules.iter().map(|r| r.label()).collect();
+        let name = myxterm_ssh::keys::display_safe(name);
+        format!("{name} ({})", some(rules, ", "))
+    };
+    (!new.is_empty()).then(|| {
+        trn!(
+            n = new.len(),
+            one = "{n} new session brings port forwardings: {list}. They start when it connects and listen on this computer only. Check that you want them.",
+            other = "{n} new sessions bring port forwardings: {list}. They start when a session connects and listen on this computer only. Check that you want them.",
+            list = some(new.iter().map(one).collect(), "; ")
+        )
+    })
+}
+
 /// The summary's lines, before anything is saved. `preview`: what the store would do with the entries.
 pub(super) fn summary_lines(
     p: &PendingImport,
@@ -319,6 +346,7 @@ pub(super) fn summary_lines(
     };
     lines.push(first);
     lines.extend(p.encoding_line());
+    lines.extend(forwards_line(&preview.forwards));
     let dup = preview.counts.duplicates + p.known;
     if dup > 0 {
         lines.push(trn!(
@@ -1046,6 +1074,7 @@ mod tests {
                 vec!["Lab".into(), "Old".into()],
                 vec!["Z".into()],
             ],
+            forwards: Vec::new(),
         };
         assert_eq!(
             summary_lines(&p, &preview),
@@ -1069,7 +1098,7 @@ mod tests {
                 added: 1,
                 ..Default::default()
             },
-            folders: Vec::new(),
+            ..Default::default()
         };
         assert_eq!(
             summary_lines(&plain, &one),
@@ -1444,6 +1473,102 @@ mod start_tests {
         assert!(!asked(cx), "already on");
         let store = ws.read_with(cx, |ws, _| ws.store.as_ref().map(|s| s.entries().len()));
         assert_eq!(store, Some(3), "the question never holds an import back");
+    }
+}
+
+#[cfg(test)]
+mod forwards_ui_tests {
+    use super::sidebar_tree::Stop;
+    use super::*;
+    use gpui::TestAppContext;
+
+    #[test]
+    fn imported_forwards_are_named_before_they_are_saved() {
+        super::hosts_ui_tests::in_profile(
+            "workspace::import_view::forwards_ui_tests::forwards_child",
+        );
+    }
+
+    /// SESS-133: a file that wants to listen on every address. The card names session and ports while nothing is saved
+    /// yet, what is saved listens on this computer only, and a session that is there already isn't counted again.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by imported_forwards_are_named_before_they_are_saved"]
+    fn forwards_child(cx: &mut TestAppContext) {
+        let (ws, cx) = super::hosts_ui_tests::open(cx, 0);
+        let dir = std::env::temp_dir().join(format!("myxterm-xsh-fwd-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("folder");
+        let write = |name: &str, port: u16| {
+            let text = format!(
+                "[CONNECTION]\nProtocol=SSH\nHost=192.0.2.7\nPort=22\n[CONNECTION:SSH]\nFwdReqCount=2\n\
+                 FwdReq_0_Incoming=0\nFwdReq_0_LocalOnly=0\nFwdReq_0_Source=0.0.0.0\nFwdReq_0_Port={port}\n\
+                 FwdReq_0_Host=db\nFwdReq_0_HostPort=443\nFwdReq_1_Incoming=2\nFwdReq_1_Port=1080\n"
+            );
+            std::fs::write(dir.join(format!("{name}.xsh")), text).expect("a session");
+        };
+        let ask = |cx: &mut gpui::VisualTestContext| {
+            let p = parse_import(ImportSource::Xshell, &dir).unwrap_or_else(|e| panic!("{e}"));
+            ws.update_in(cx, |ws, window, cx| {
+                ws.ask_import(p, window, cx);
+                let card = ws.tree.confirm.as_ref().expect("the card");
+                let named: Vec<String> = (card.lines.iter())
+                    .filter(|l| l.contains("port forwardings"))
+                    .cloned()
+                    .collect();
+                let saved = ws.store.as_ref().expect("store").entries().len();
+                (named, saved)
+            })
+        };
+        write("gw", 8443);
+        let (named, saved) = ask(cx);
+        assert_eq!(saved, 0, "nothing yet");
+        assert_eq!(named.len(), 1);
+        let list =
+            "1 new session brings port forwardings: gw (L 8443 \u{2192} db:443, D 1080 (SOCKS)).";
+        assert!(named[0].starts_with(list), "{named:?}");
+        ws.update_in(cx, |ws, window, cx| {
+            ws.close_confirm(Stop::Confirm, window, cx)
+        });
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| {
+            let store = ws.store.as_ref().expect("store");
+            let rules = &store.entries()[0].ssh.forwards;
+            assert_eq!(rules.len(), 2);
+            assert!(
+                rules.iter().all(|r| r.loopback() && !r.network),
+                "{rules:?}"
+            );
+        });
+
+        write("gw", 9999);
+        write("db", 5432);
+        let (named, saved) = ask(cx);
+        assert_eq!(saved, 1);
+        assert!(named[0].starts_with("1 new session brings"), "{named:?}");
+        assert!(named[0].contains("db (L 5432") && !named[0].contains("gw"));
+        std::fs::remove_dir_all(&dir).expect("clean up");
+    }
+
+    #[test]
+    fn a_long_list_of_forwards_is_cut() {
+        let rule = |port| myxterm_sessions::SessionForward {
+            kind: myxterm_sessions::ForwardKind::Dynamic,
+            bind: "127.0.0.1".into(),
+            port,
+            to_host: String::new(),
+            to_port: 0,
+            network: false,
+        };
+        assert_eq!(forwards_line(&[]), None);
+        let rules: Vec<_> = (1..=5).map(rule).collect();
+        let new: Vec<_> = (0..5)
+            .map(|i| (format!("s{i}\u{202e}"), rules.clone()))
+            .collect();
+        let line = forwards_line(&new).expect("a line");
+        let one = "(D 1 (SOCKS), D 2 (SOCKS), D 3 (SOCKS) and 2 more)";
+        assert_eq!(line.matches(one).count(), 3, "{line}");
+        assert!(line.starts_with("5 new sessions bring") && line.contains("; s2"));
+        assert!(!line.contains("s3") && !line.contains('\u{202e}'), "{line}");
     }
 }
 

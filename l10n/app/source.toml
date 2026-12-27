@@ -27862,6 +27862,12 @@ kind = "plain"
 src = "FTP · not encrypted"
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.df20851ff3b6d8c1]
+kind = "plain"
+src_one = "{n} new session brings port forwardings: {list}. They start when it connects and listen on this computer only. Check that you want them."
+src_other = "{n} new sessions bring port forwardings: {list}. They start when a session connects and listen on this computer only. Check that you want them."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.df2aa0c4d5ed2d27]
 kind = "button"
 src = "Upload (confirm)"

@@ -27859,6 +27859,12 @@ src = "FTP · not encrypted"
 tgt = "FTP · 未加密"
 draft = "machine"
 
+[msg.df20851ff3b6d8c1]
+src_one = "{n} new session brings port forwardings: {list}. They start when it connects and listen on this computer only. Check that you want them."
+src_other = "{n} new sessions bring port forwardings: {list}. They start when a session connects and listen on this computer only. Check that you want them."
+tgt_other = "{n} 个新会话带有端口转发：{list}。它们在会话连接时启动，仅在本机监听。请确认您需要它们。"
+draft = "machine"
+
 [msg.df2aa0c4d5ed2d27]
 src = "Upload (confirm)"
 tgt = "上传（确认）"

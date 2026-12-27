@@ -5,7 +5,9 @@ program choose **Other programs…** and pick its file or folder: MyXterm tells 
 
 Nothing is saved before you have seen the summary and pressed Import. Importing the same file again adds nothing twice.
 Passwords and private keys are never read from these files; the summary says how many passwords were there. Programs,
-start commands, proxies and port forwardings of a file are not taken over; the summary names them.
+start commands, proxies and port forwardings of a file are not taken over; the summary names them. One exception: local and
+SOCKS port forwardings of Xshell come along. They start with their session and listen on this computer only, whatever the
+file says, and the summary names them before you press Import.
 
 | Program | Where the file is | What comes over | What doesn't |
 |---|---|---|---|
@@ -24,7 +26,7 @@ published format; its JSON format is for importing into Royal TS only).
 
 The importers were written from each program's published source code or documentation and tried with files made for
 the tests, **not with files written by the programs themselves**, except
-one from Remote Desktop Connection Manager 3.23. Termius publishes no list of its CSV columns.
+one from Remote Desktop Connection Manager 3.23 and sessions of Xshell 7 and 8. Termius publishes no list of its CSV columns.
 
 ## A plain list of hosts
 

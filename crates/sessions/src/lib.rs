@@ -1808,6 +1808,8 @@ pub struct Imported {
 pub struct ImportPreview {
     pub counts: Imported,
     pub folders: Vec<Vec<String>>,
+    /// New sessions that bring port forwards, which start when they connect: name and rules.
+    pub forwards: Vec<(String, Vec<SessionForward>)>,
 }
 
 /// The saved-session store.
@@ -2184,6 +2186,9 @@ impl Store {
                 out.counts.log_reset += 1;
             }
             out.counts.added += 1;
+            if !e.ssh.forwards.is_empty() {
+                (out.forwards).push((e.name.clone(), e.ssh.forwards.clone()));
+            }
             if !e.folder.is_empty() {
                 folders.insert(e.folder.clone());
             }
