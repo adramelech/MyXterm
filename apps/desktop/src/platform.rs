@@ -64,6 +64,7 @@ pub fn wayland() -> bool {
 
 /// Whether the desktop environment may put a full-screen window somewhere else than it was asked to: on Linux the window
 /// manager or compositor decides. macOS and Windows do as told.
+#[cfg_attr(test, expect(dead_code))] // window tests bring their own monitors
 pub const DESKTOP_MAY_REFUSE_FULL_SCREEN: bool = !IS_MAC && !IS_WINDOWS;
 
 /// Linux: a window can't be opened behind another one's back; the one opened last gets the keyboard.
@@ -71,6 +72,7 @@ pub const LAST_WINDOW_GETS_KEYBOARD: bool = !IS_MAC && !IS_WINDOWS;
 
 /// Where a monitor stands on this computer's desktop (x, y, width, height), in one unit for all of them: points on
 /// macOS, pixels on Windows, GPUI's logical pixels on Linux. [`monitor_unit`] goes with it.
+#[cfg_attr(test, expect(dead_code))] // window tests bring their own monitors
 pub fn monitor_place(d: &dyn gpui::PlatformDisplay) -> Option<(f32, f32, f32, f32)> {
     if IS_MAC || IS_WINDOWS {
         let p = myxterm_displays::place(d.id().into())?;
