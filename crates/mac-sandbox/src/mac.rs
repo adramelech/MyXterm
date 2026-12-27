@@ -50,6 +50,20 @@ pub fn open_as_text(file: &Path) -> Result<(), String> {
 
 /// `None`: no answer in ten seconds.
 fn open_with(ws: &NSWorkspace, file: &Retained<NSURL>, app: &NSURL) -> Option<Result<(), String>> {
+    answered(|done| {
+        ws.openURLs_withApplicationAtURL_configuration_completionHandler(
+            &NSArray::from_retained_slice(std::slice::from_ref(file)),
+            app,
+            &NSWorkspaceOpenConfiguration::configuration(),
+            Some(done),
+        );
+    })
+}
+
+type Done = block2::DynBlock<dyn Fn(*mut objc2_app_kit::NSRunningApplication, *mut NSError)>;
+
+/// Asks macOS to open something and waits for what it says, at most ten seconds. It answers on a thread of its own.
+fn answered(ask: impl FnOnce(&Done)) -> Option<Result<(), String>> {
     let (tell, told) = std::sync::mpsc::channel();
     let done = block2::RcBlock::new(
         move |_: *mut objc2_app_kit::NSRunningApplication, e: *mut NSError| {
@@ -58,14 +72,26 @@ fn open_with(ws: &NSWorkspace, file: &Retained<NSURL>, app: &NSURL) -> Option<Re
             let _ = tell.send(e);
         },
     );
-    ws.openURLs_withApplicationAtURL_configuration_completionHandler(
-        &NSArray::from_retained_slice(std::slice::from_ref(file)),
-        app,
-        &NSWorkspaceOpenConfiguration::configuration(),
-        Some(&done),
-    );
+    ask(&done);
     let told = told.recv_timeout(std::time::Duration::from_secs(10)).ok()?;
     Some(told.map_or(Ok(()), Err))
+}
+
+/// Starts another copy of this app, for a restart: the caller ends afterwards. `open -n` does it elsewhere.
+pub fn start_another(bundle: &Path) -> Result<(), String> {
+    let bundle = url(bundle, true)?;
+    let how = NSWorkspaceOpenConfiguration::configuration();
+    how.setCreatesNewApplicationInstance(true);
+    how.setAddsToRecentItems(false);
+    how.setPromptsUserIfNeeded(false);
+    answered(|done| {
+        NSWorkspace::sharedWorkspace().openApplicationAtURL_configuration_completionHandler(
+            &bundle,
+            &how,
+            Some(done),
+        );
+    })
+    .unwrap_or(Err("macOS didn't answer".into()))
 }
 
 /// Puts files on the clipboard as files, for Finder and others to paste.
@@ -154,6 +180,14 @@ pub fn trash(path: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What isn't there is said, and in time; that a copy really starts is measured in the sandbox (MAC_APP_STORE.md).
+    #[test]
+    fn an_app_that_is_not_there_is_an_error() {
+        let gone = Path::new("/private/tmp/myxterm-no-such-app.app");
+        assert!(start_another(gone).is_err_and(|e| e != "macOS didn't answer"));
+        assert!(start_another(Path::new("relative.app")).is_err());
+    }
 
     /// On a clipboard of the test's own: the user's stays as it is.
     #[test]

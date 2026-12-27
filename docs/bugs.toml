@@ -6672,6 +6672,19 @@ status = "fixed"
 notes = "Only in builds with the feature mac-app-store; found in the code and by tests, not seen by hand; the tests pass with the store switch. Tests: reserved_chords_are_the_documented_list_and_all_bound (web_tab.rs; that a real page never gets the chord is tried by hand), the_store_forms_tab_order_has_only_what_it_shows (session_editor.rs), it_stays_off_in_the_app_store_edition (drop_terminal_tests.rs)."
 
 [[bug]]
+id = "BUG-306"
+title = "App Store edition: \"Restart now\" (language, restored backup) ended MyXterm and didn't start it again"
+source = "Reading the code while the edition was brought up to 1.0.1 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "medium"
+status = "fixed"
+# Root cause: the new copy was started with /usr/bin/open, and this edition starts no programs. macOS's own call
+# (NSWorkspace, a new instance) does it from inside the sandbox.
+notes = "Only in builds with the feature mac-app-store. That a sandboxed app may start another copy of itself was measured with a small test app on macOS 26.6; in MyXterm it is tried by hand. Test: a_restart_of_the_store_edition_starts_no_program (updates.rs)."
+
+[[bug]]
 id = "BUG-286"
 title = "TFTP server on macOS, port 69: requests from every network were taken, not only those to the chosen address"
 source = "Security review of the file server before its first release (SRV-001, 2026-12-26)"

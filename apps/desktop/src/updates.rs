@@ -234,6 +234,19 @@ pub fn early_start() -> Early {
 /// Starts this install's executable again (after an update or a rollback), detached.
 pub fn relaunch() -> std::io::Result<()> {
     let exe = std::env::current_exe()?;
+    // The App Store edition starts no programs, `open` included (BUG-306).
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    return match target::mac_bundle(&exe) {
+        Some(bundle) => myxterm_mac_sandbox::start_another(&bundle).map_err(std::io::Error::other),
+        // l10n: not-ui stderr log
+        None => Err(std::io::Error::other("not started from an app")),
+    };
+    #[cfg(not(all(target_os = "macos", feature = "mac-app-store")))]
+    start_plainly(exe)
+}
+
+#[cfg(not(all(target_os = "macos", feature = "mac-app-store")))]
+fn start_plainly(exe: PathBuf) -> std::io::Result<()> {
     let mut cmd = match target::mac_bundle(&exe) {
         Some(bundle) => {
             let mut c = std::process::Command::new("/usr/bin/open");
@@ -2674,9 +2687,19 @@ mod tests {
         assert!(!swap_failed(&u));
     }
 
+    /// BUG-306: "Restart now" asks macOS for a new copy there. With `open`, which that edition may not start, MyXterm ended and
+    /// didn't come back. The test program lies in no app, so nothing starts here.
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    #[test]
+    fn a_restart_of_the_store_edition_starts_no_program() {
+        let e = relaunch().expect_err("not in an app");
+        assert_eq!(e.to_string(), "not started from an app");
+    }
+
     /// The whole package through the helper, over a portable copy and over a zip copy that runs without the marker:
     /// that one must not become portable (its sessions would seem to be gone), and nothing of an earlier failed try
     /// stays behind.
+    #[cfg_attr(feature = "mac-app-store", ignore = "that edition has no updater")]
     #[test]
     fn an_update_never_adds_or_changes_the_portable_marker() {
         for portable in [true, false] {

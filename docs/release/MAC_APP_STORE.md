@@ -208,6 +208,7 @@ address will be found and attacked. It does not exist yet.
 | A file of the app's own folder opened in another app through macOS, which changes it and saves (in place, and by replacing the file) | Arrives in both ways, from a sandboxed editor and from an ordinary one, with a name like `sshd_config`, too. An app that doesn't claim the file's type is refused by macOS (-10820), so TextEdit is the second choice. Tried with small test apps, not yet by hand in MyXterm |
 | Telnet through that connection, carried by MyXterm's own engine | The remote port answers in the tab; no `ssh` program runs, nothing listens on the Mac |
 | VNC through that connection, carried the same way | The tab connects by itself and shows the desktop, marked "SSH tunnel"; no `ssh` program runs, nothing listens on the Mac. Mouse and keyboard were not tried in this build |
+| Another copy of the app started from inside the sandbox, as "Restart now" does | Starts, tried with a small test app; in MyXterm not yet by hand |
 | End of the app | No process of it is left |
 | A folder picked in the panel (tried with a small test program, not with MyXterm) | Reaches that folder only, and again after a restart |
 | The home folder, `~/Library` or a scripts folder picked in the panel (same test program) | macOS then lets an app write where it runs scripts **outside** the sandbox. MyXterm refuses such a pick and says so. macOS itself keeps the folder open until the app quits; no app can take that back |
