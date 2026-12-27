@@ -63,3 +63,51 @@ async fn lab_agent_exec_and_sftp_home() {
     drop(sftp);
     conn.disconnect().await;
 }
+
+/// BUG-310 against a real OpenSSH before 7.2, which lists no signatures and takes RSA keys only with SHA-1:
+/// `MYXTERM_LAB_OLD_SSH=user@host:port` and `MYXTERM_LAB_OLD_KEY=<unencrypted RSA key file>`.
+#[tokio::test]
+async fn lab_old_openssh_takes_the_rsa_key_only_with_the_switch() {
+    let (Ok(spec), Ok(key)) = (
+        std::env::var("MYXTERM_LAB_OLD_SSH"),
+        std::env::var("MYXTERM_LAB_OLD_KEY"),
+    ) else {
+        eprintln!("SKIP: set MYXTERM_LAB_OLD_SSH=user@host:port and MYXTERM_LAB_OLD_KEY");
+        return;
+    };
+    let (user, hostport) = spec.split_once('@').expect("user@host:port");
+    let (host, port) = hostport.rsplit_once(':').expect("user@host:port");
+    for on in [false, true] {
+        let d = tempfile::tempdir().unwrap();
+        let mut target = HopConfig::new(host, port.parse().expect("port"), user)
+            .with_identity_file(&key)
+            .with_methods(AuthMethods {
+                agent: false,
+                key_files: true,
+                password: false,
+                keyboard_interactive: false,
+            });
+        target.legacy.rsa_sha1_user_sig = on;
+        let mut c = ConnectConfig::new(target, vec![d.path().join("known_hosts")]);
+        c.agent = AgentSource::Disabled;
+        c.timeout = Duration::from_secs(20);
+        let r = connect(c, ScriptBroker::new(vec![accept_host()])).await;
+        if on {
+            let conn = r.expect("connect");
+            let used = &conn.hops()[0].legacy_used;
+            assert!(
+                used.iter()
+                    .any(|u| u.starts_with("SHA-1 RSA signature (key ")
+                        && u.contains("doesn't say which signatures")),
+                "{used:?}"
+            );
+            conn.disconnect().await;
+        } else {
+            let e = r.expect_err("refused").to_string();
+            assert!(
+                e.contains("SHA-1 signatures with my RSA key (ssh-rsa)"),
+                "{e}"
+            );
+        }
+    }
+}

@@ -64,6 +64,8 @@ impl TerminalView {
     }
 
     fn end_copy_mode(&mut self, cx: &mut Context<Self>) {
+        // The key that ended it may stay down: its repeats are not the program's.
+        self.held_key.arm();
         self.copying = Copying::default();
         self.session.leave_copy_mode();
         cx.notify();

@@ -1,5 +1,4 @@
-//! A tunnel's stream made inside this process instead of by `ssh -W` (MAS-001): the Mac App Store edition starts no other
-//! programs. The user of the stream gets a [`StdioChild`] as from [`super::spawn_stdio`], with three pipes and a guard, so
+//! A tunnel's stream made inside this process instead of by `ssh -W`. The user of the stream gets a [`StdioChild`] as from [`super::spawn_stdio`], with three pipes and a guard, so
 //! the relay, the Telnet client and their cards stay one piece of code for both ways. The other ends of the pipes and the
 //! end's report ([`Inside`]) go to whatever carries the bytes (the built-in SSH engine, `myxterm_sshterm::inside`).
 

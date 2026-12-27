@@ -61,6 +61,12 @@ Upstream: related proposals exist but none is merged as of 2026-12-02: <https://
 consumption, closed unmerged), issue #829 (open). Nothing was filed from this project; proposing this patch upstream
 (and a public fork, if wanted) is the owner's decision.
 
+## Second, small change: `Handle::server_sig_algs()`
+
+`best_supported_rsa_hash()` answers "none" both for a server that sent no `server-sig-algs` and for one whose list holds
+no RSA. MyXterm must tell them apart before it signs with SHA-1 (BUG-310), so the list itself can be asked for; the old
+method now uses it and behaves as before. File: `src/client/mod.rs`.
+
 ## Re-vendoring (new upstream version)
 
 1. `scripts/vendor/russh.sh update <version> <sha256-of-the-.crate>` (the SHA-256 from crates.io or from a

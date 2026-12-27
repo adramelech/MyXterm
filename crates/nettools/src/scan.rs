@@ -467,7 +467,7 @@ fn proc_arp(text: &str) -> HashMap<Ipv4Addr, [u8; 6]> {
         .collect()
 }
 
-/// `None`: it can't be read here (the Mac App Store edition starts no `arp`).
+/// `None`: it can't be read here (`arp` is missing or fails, or `/proc/net/arp` is closed).
 async fn arp_table(ctx: &Ctx) -> Result<Option<HashMap<Ipv4Addr, [u8; 6]>>, Outcome> {
     if Os::current() == Os::Linux {
         let text = std::fs::read_to_string("/proc/net/arp");
@@ -886,7 +886,7 @@ mod tests {
         assert_eq!(suggested(&own("2001:db8::1", 64)), None);
     }
 
-    /// MAS-001: without the ARP table the silent computers of the own network are asked like all others.
+    /// Without the ARP table the silent computers of the own network are asked like all others.
     #[test]
     fn without_the_table_every_silent_address_is_asked() {
         assert!(to_ask(true, false, false));

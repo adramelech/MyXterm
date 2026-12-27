@@ -1075,12 +1075,12 @@ impl VncView {
         }
     }
 
-    /// The system OpenSSH client (tests: their fake, never the real one).
     /// The saved sessions of the tunnel session's jump hosts.
     pub(crate) fn set_jumps(&mut self, jumps: Vec<Entry>) {
         self.via_jumps = jumps;
     }
 
+    /// The system OpenSSH client (tests: their fake, never the real one).
     fn ssh_program(&self) -> Option<PathBuf> {
         #[cfg(test)]
         if let Dial::Fake(_) = self.dial {

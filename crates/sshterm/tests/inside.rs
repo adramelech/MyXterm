@@ -1,4 +1,4 @@
-//! REG-306 (MAS-001): a stream through an SSH server made by the built-in engine instead of `ssh -W`, against the in-process
+//! A stream through an SSH server made by the built-in engine instead of `ssh -W`, against the in-process
 //! russh server of crates/ssh: the key list the SSH tabs write is the one that counts, keys only, bytes both ways, both
 //! ends' ends, a refused target, a lost connection and an awaited stop.
 #![cfg(unix)]

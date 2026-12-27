@@ -1,5 +1,5 @@
-//! A stream to `host:port` through an SSH server, made by the built-in engine where other editions start `ssh -W`
-//! (MAS-001): for a VNC tab or a Telnet session through SSH in the Mac App Store edition, which starts no programs.
+//! A stream to `host:port` through an SSH server, made by the built-in engine instead of `ssh -W`: for a VNC tab or
+//! a Telnet session through SSH, without starting a program.
 //!
 //! As with `ssh -W` nothing is ever asked: the attempt's broker is an unattended one, so it signs in with the session's key
 //! file, the default keys or the agent, and a server whose key isn't saved in MyXterm's own known_hosts is refused. There

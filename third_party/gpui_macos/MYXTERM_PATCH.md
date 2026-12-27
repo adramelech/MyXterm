@@ -24,9 +24,9 @@ pins GPUI at another revision. CI runs it on every push (`security.yml`). Every 
 1. **`Cargo.toml`**: the keys upstream inherits from Zed's workspace written out with the values in Zed's root
    `Cargo.toml` at the same revision, as in `third_party/gpui_windows`; Cargo.lock resolves to the same packages as
    without the patch. One new cargo feature, `public-api-only`, off by default.
-2. **`src/window.rs`: feature `public-api-only`** (MAS-001). Upstream uses private AppKit names in five places. Apps in
-   the Mac App Store may use public API only (App Review Guidelines 2.5.1). **Without the feature nothing changes**; the
-   website edition is built without it. The feature is turned on by `myxterm-desktop/mac-app-store`.
+2. **`src/window.rs`: feature `public-api-only`**. Upstream uses private AppKit names in five places; Apple can change or
+   remove those in any macOS release. **Without the feature nothing changes**, and MyXterm is built without it. With it
+   the program holds none of these names.
 
    | upstream | with `public-api-only` |
    |---|---|

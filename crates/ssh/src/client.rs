@@ -1863,13 +1863,13 @@ async fn offer_key_certificate(
 ) -> Result<Step> {
     let hash = match rsa_signature(handle, &key.algorithm(), hop).await {
         RsaSig::NotRsa => None,
-        RsaSig::Hash(h) => {
-            if h.is_none() {
-                st.legacy_used
-                    .push(format!("SHA-1 RSA signature (certificate {name})"));
-            }
-            h
+        RsaSig::Sha2(h) => Some(h),
+        RsaSig::Sha1 { listed } => {
+            st.legacy_used
+                .push(sha1_used(&format!("certificate {name}"), listed));
+            None
         }
+        RsaSig::Unlisted => Some(HashAlg::Sha256),
         // The plain key says so right after.
         RsaSig::Sha1Refused => return Ok(Step::Continue),
     };
@@ -2036,23 +2036,68 @@ pub async fn agent_identities(
 }
 
 /// How to sign with an RSA key, or why not (M9).
+#[derive(Debug, PartialEq, Eq)]
 enum RsaSig {
     NotRsa,
-    Hash(Option<HashAlg>),
+    Sha2(HashAlg),
+    /// SHA-256, although the server doesn't say which signatures it accepts (OpenSSH before 7.2 doesn't, and takes
+    /// only SHA-1).
+    Unlisted,
+    /// Legacy, allowed by the user. `listed`: the server says itself that it accepts only this; otherwise it says
+    /// nothing, which someone on the way can also bring about.
+    Sha1 {
+        listed: bool,
+    },
     Sha1Refused,
 }
+
+/// `listed`: the signatures in the server's `server-sig-algs`; `None` when it sent no list.
+fn rsa_signature_for(listed: Option<&[Algorithm]>, sha1_allowed: bool) -> RsaSig {
+    let Some(listed) = listed else {
+        // Nothing listed and the user says it is that old (as OpenSSH's `PubkeyAcceptedAlgorithms +ssh-rsa` does):
+        // legacy, never silent (BUG-310). Without the switch: assume a modern server rather than fall back to SHA-1.
+        return if sha1_allowed {
+            RsaSig::Sha1 { listed: false }
+        } else {
+            RsaSig::Unlisted
+        };
+    };
+    let has = |hash| listed.contains(&Algorithm::Rsa { hash });
+    for hash in [HashAlg::Sha512, HashAlg::Sha256] {
+        if has(Some(hash)) {
+            return RsaSig::Sha2(hash);
+        }
+    }
+    match (has(None), sha1_allowed) {
+        (true, true) => RsaSig::Sha1 { listed: true },
+        (true, false) => RsaSig::Sha1Refused,
+        // A list without any RSA: never SHA-1. The list is only a hint (RFC 8308), so the modern signature is tried.
+        (false, _) => RsaSig::Sha2(HashAlg::Sha256),
+    }
+}
+
+/// What `legacy_used` says about a SHA-1 signature with `what` ("key id_rsa").
+fn sha1_used(what: &str, listed: bool) -> String {
+    if listed {
+        format!("SHA-1 RSA signature ({what})")
+    } else {
+        format!("SHA-1 RSA signature ({what}; the server doesn't say which signatures it accepts)")
+    }
+}
+
+/// What the "tried" line says after a key that is signed for as [`RsaSig::Unlisted`].
+const MAYBE_SHA1_ONLY: &str = " (SHA-256; if this server is very old, it may need \"SHA-1 signatures with my RSA key (ssh-rsa)\" switched on in the session)";
+/// The same after a server that lists only SHA-1.
+const SHA1_ONLY: &str = ": server accepts only SHA-1 RSA signatures (\"SHA-1 signatures with my RSA key (ssh-rsa)\" is off in the session)";
 
 async fn rsa_signature(handle: &SshHandle, alg: &Algorithm, hop: &HopConfig) -> RsaSig {
     if !matches!(alg, Algorithm::Rsa { .. }) {
         return RsaSig::NotRsa;
     }
-    match handle.best_supported_rsa_hash().await {
-        Ok(Some(Some(h))) => RsaSig::Hash(Some(h)),
-        // The server lists only SHA-1 `ssh-rsa`: legacy, never silent.
-        Ok(Some(None)) if hop.legacy.rsa_sha1_user_sig => RsaSig::Hash(None),
-        Ok(Some(None)) => RsaSig::Sha1Refused,
-        // No server-sig-algs: assume a modern server rather than fall back to SHA-1.
-        _ => RsaSig::Hash(Some(HashAlg::Sha256)),
+    match handle.server_sig_algs().await {
+        Ok(listed) => rsa_signature_for(listed.as_deref(), hop.legacy.rsa_sha1_user_sig),
+        // The connection is gone; the sign-in says so.
+        Err(_) => RsaSig::Sha2(HashAlg::Sha256),
     }
 }
 
@@ -2252,17 +2297,18 @@ async fn offer_agent_key(
     }
     let hash = match rsa_signature(handle, &alg, hop).await {
         RsaSig::NotRsa => None,
-        RsaSig::Hash(h) => {
-            if h.is_none() {
-                st.legacy_used
-                    .push(format!("SHA-1 RSA signature (agent key {id_fp})"));
-            }
-            h
+        RsaSig::Sha2(h) => Some(h),
+        RsaSig::Sha1 { listed } => {
+            st.legacy_used
+                .push(sha1_used(&format!("agent key {id_fp}"), listed));
+            None
+        }
+        RsaSig::Unlisted => {
+            st.tried.push(format!("agent key {id_fp}{MAYBE_SHA1_ONLY}"));
+            Some(HashAlg::Sha256)
         }
         RsaSig::Sha1Refused => {
-            st.tried.push(format!(
-                "agent key {id_fp}: server accepts only SHA-1 RSA signatures (legacy opt-in needed)"
-            ));
+            st.tried.push(format!("agent key {id_fp}{SHA1_ONLY}"));
             return Ok(Step::Continue);
         }
     };
@@ -2540,24 +2586,26 @@ async fn auth_key_file(
         return Ok(Step::Continue);
     }
     let key = Arc::new(key);
+    let mut note = "";
     let hash = match rsa_signature(handle, &key.algorithm(), hop).await {
         RsaSig::NotRsa => None,
-        RsaSig::Hash(h) => {
-            if h.is_none() {
-                st.legacy_used
-                    .push(format!("SHA-1 RSA signature (key {})", display_name(path)));
-            }
-            h
+        RsaSig::Sha2(h) => Some(h),
+        RsaSig::Sha1 { listed } => {
+            st.legacy_used
+                .push(sha1_used(&format!("key {}", display_name(path)), listed));
+            None
+        }
+        RsaSig::Unlisted => {
+            note = MAYBE_SHA1_ONLY;
+            Some(HashAlg::Sha256)
         }
         RsaSig::Sha1Refused => {
-            st.tried.push(format!(
-                "key {}: server accepts only SHA-1 RSA signatures (legacy opt-in needed)",
-                display_name(path)
-            ));
+            st.tried
+                .push(format!("key {}{SHA1_ONLY}", display_name(path)));
             return Ok(Step::Continue);
         }
     };
-    st.tried.push(format!("key {}", display_name(path)));
+    st.tried.push(format!("key {}{note}", display_name(path)));
 
     let mut certs = st.take_chosen(key.public_key().key_data());
     if hop.certificate_files.is_empty() {
@@ -2884,6 +2932,51 @@ mod tests {
             .unwrap();
         assert!(ecdh < ext, "{names:?}");
         assert!(!names.iter().any(|n| n.contains("sha1")), "{names:?}");
+    }
+
+    /// BUG-310: a server that doesn't list its signatures gets SHA-1 with the switch on, and only then; one that lists
+    /// them never gets a signature it doesn't list, unless that is a modern one.
+    #[test]
+    fn a_server_without_a_signature_list_gets_sha1_only_with_the_switch() {
+        let rsa = |hash| Algorithm::Rsa { hash };
+        let sha2 = [rsa(None), rsa(Some(HashAlg::Sha256))];
+        let best = [rsa(Some(HashAlg::Sha256)), rsa(Some(HashAlg::Sha512))];
+        let no_rsa = [Algorithm::Ed25519];
+        for on in [false, true] {
+            assert_eq!(
+                rsa_signature_for(Some(&sha2), on),
+                RsaSig::Sha2(HashAlg::Sha256)
+            );
+            assert_eq!(
+                rsa_signature_for(Some(&best), on),
+                RsaSig::Sha2(HashAlg::Sha512)
+            );
+            // It lists signatures, but none for RSA: no SHA-1, and no word about an old server.
+            for list in [&no_rsa[..], &[]] {
+                assert_eq!(
+                    rsa_signature_for(Some(list), on),
+                    RsaSig::Sha2(HashAlg::Sha256)
+                );
+            }
+        }
+        assert_eq!(rsa_signature_for(None, false), RsaSig::Unlisted);
+        assert_eq!(
+            rsa_signature_for(None, true),
+            RsaSig::Sha1 { listed: false }
+        );
+        assert_eq!(
+            rsa_signature_for(Some(&[rsa(None)]), false),
+            RsaSig::Sha1Refused
+        );
+        assert_eq!(
+            rsa_signature_for(Some(&[rsa(None)]), true),
+            RsaSig::Sha1 { listed: true }
+        );
+        // The two cases read differently: only the second can be brought about by someone on the way.
+        assert_ne!(sha1_used("key a", true), sha1_used("key a", false));
+        for hint in [MAYBE_SHA1_ONLY, SHA1_ONLY] {
+            assert!(hint.contains("SHA-1 signatures with my RSA key (ssh-rsa)"));
+        }
     }
 
     fn all_legacy() -> LegacyAlgorithms {

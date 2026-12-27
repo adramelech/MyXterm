@@ -67,7 +67,7 @@ jobs:
 
   # third_party/gpui_windows = Zed's crates/gpui_windows at the pinned gpui revision + myxterm.patch, file for file
   # (issue #277). Its tests run on the Windows runner in ci-desktop.yml (the crate is empty elsewhere). The same for
-  # third_party/gpui_macos (MAS-001).
+  # third_party/gpui_macos.
   vendored-gpui-windows:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

@@ -2111,3 +2111,39 @@ mod live {
         assert_eq!(bad, 0);
     }
 }
+
+/// A list is open over a split tmux tab, and the pane that had the keyboard ends on the host. After Esc its neighbour has
+/// the keyboard, as it does without the list.
+#[test]
+fn a_list_that_closes_after_its_pane_ended_gives_the_keyboard_on() {
+    in_profile(&format!("{CHILD}list_over_child"));
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_list_that_closes_after_its_pane_ended_gives_the_keyboard_on"]
+fn list_over_child(cx: &mut TestAppContext) {
+    cx.update(crate::bindings);
+    cx.update(crate::text_input::bind_keys);
+    for list in [false, true] {
+        let (ws, cx) = open(cx, 1);
+        // The connection has threads of its own.
+        cx.executor().allow_parking();
+        let host = Host::new(&[&[1, 2]]);
+        start(&ws, &host, cx);
+        until(&ws, cx, "a tab", has("[1* 2]"));
+        assert!(keyboard(&ws, cx));
+        if list {
+            act(&ws, cx, |ws, window, cx| ws.open_notices(window, cx));
+        }
+        host.change(1, |p| *p = vec![2]);
+        until(&ws, cx, "a pane less", has("[2]"));
+        if list {
+            cx.simulate_keystrokes("escape");
+            cx.run_until_parked();
+            assert!(ws.read_with(cx, |ws, _| ws.sheet.is_none()), "closed");
+        }
+        assert!(keyboard(&ws, cx), "a list was open: {list}");
+        cx.update(|window, _| window.remove_window());
+        cx.run_until_parked();
+    }
+}

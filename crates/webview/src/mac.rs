@@ -1511,8 +1511,8 @@ unsafe fn is_force_click(g: *mut AnyObject) -> bool {
         .is_some_and(|cls| unsafe { msg_send![g, isKindOfClass: cls] })
 }
 
-/// The same for the Mac App Store edition, whose program must not name a private class (MAS-001): every recognizer that
-/// is none of the documented kinds. WebKit adds no other undocumented one (tests/engine.rs counts what is left).
+/// The same for a program that must not name a private class: every recognizer that is none of the documented kinds.
+/// WebKit adds no other undocumented one (tests/engine.rs counts what is left).
 ///
 /// # Safety
 ///

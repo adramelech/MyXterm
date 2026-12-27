@@ -13,7 +13,7 @@
 //! - [`ssh_failure`] and [`StderrTail`]: ssh's last stderr lines (8 of at most 200 characters), read all the time,
 //!   matched by whole fixed lines where ssh's wording is fixed.
 //! - [`carry`]: the same stream for a client inside the app (Telnet, TUN-101): blocking reads with a time limit.
-//! - `inside`: the same three pipes and guard with the bytes carried inside this process (the Mac App Store edition).
+//! - `inside`: the same three pipes and guard with the bytes carried inside this process.
 //! - [`relay`]: the tab's whole tunnel lifetime: relay threads, the first-byte timer and how the tunnel ended.
 
 pub mod carry;

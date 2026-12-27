@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Looks for private macOS API in finished programs (App Review Guidelines 2.5.1; review MAC_APP_STORE_R1 M8).
+# Looks for private macOS API in finished programs (names Apple doesn't document and can change).
 #   macos-private-api.sh <MyXterm.app or a program>...
 # Every text in each program that macOS itself knows as a method name starting with "_", or as a class that no public
 # header mentions, fails the check; so do private frameworks, and the names of private functions that are looked up at

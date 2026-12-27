@@ -25,7 +25,7 @@ index c6362c4..33b528b 100644
  runtime_shaders = ["gpui_apple/runtime_shaders"]
  font-kit = ["gpui_apple/font-kit"]
  screen-capture = ["gpui/screen-capture", "dep:objc2-core-media", "dep:objc2-screen-capture-kit"]
-+# MyXterm: no private AppKit selector or class in the binary (Mac App Store edition). Off: upstream's behaviour.
++# MyXterm: no private AppKit selector or class in the binary. Off by default: upstream's behaviour.
 +public-api-only = []
  
  [dependencies]

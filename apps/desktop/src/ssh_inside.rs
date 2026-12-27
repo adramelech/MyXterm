@@ -1,13 +1,14 @@
-//! VNC and Telnet through a saved SSH session with the built-in engine (MAS-001). Other editions let the system's `ssh -W`
-//! carry the stream; the Mac App Store edition starts no other programs, and MyXterm's own list of server keys, which its
-//! SSH tabs write, is not the system client's. The rules stay: keys and the agent only, nothing is asked, and a server whose
-//! key isn't saved yet is refused.
+//! VNC and Telnet through a saved SSH session with the built-in engine, instead of the system's `ssh -W`: no program is
+//! started, and the list of server keys is MyXterm's own, which its SSH tabs write. The rules stay: keys and the agent only,
+//! nothing is asked, and a server whose key isn't saved yet is refused.
 
-use crate::edition::STORE;
 use myxterm_sessions::Entry;
 use myxterm_sshterm::tunnel::MakeAttempt;
 use myxterm_tunnels::stdio::StdioChild;
 use myxterm_tunnels::{Kind, Tunnel, Via};
+
+/// The Mac App Store edition starts no ssh; elsewhere the system's carries these streams.
+const BUILT_IN: bool = crate::edition::STORE;
 
 /// How to sign in to one SSH session, read when the session was: a retry keeps it.
 #[derive(Clone)]
@@ -19,10 +20,10 @@ impl std::fmt::Debug for Way {
     }
 }
 
-/// The way through `v` in this edition; `None` where the system's ssh carries it. `sessions`: for the key files of its jump
+/// The way through `v`; `None` where the system's ssh carries it. `sessions`: for the key files of its jump
 /// hosts' own sessions.
 pub(crate) fn way(v: &Entry, sessions: &[Entry]) -> Result<Option<Way>, String> {
-    if !STORE {
+    if !BUILT_IN {
         return Ok(None);
     }
     made(v, sessions).map(Some)
@@ -58,7 +59,7 @@ mod tests {
     use std::io::Read;
     use std::time::Duration;
 
-    /// REG-306: the way is the built-in engine's, with the saved session's own server; its failure reaches the cards in the
+    /// The way is the built-in engine's, with the saved session's own server; its failure reaches the cards in the
     /// words they know. A closed port: no server is needed. The sign-in and the bytes are tested in
     /// `crates/sshterm/tests/inside.rs`.
     #[test]

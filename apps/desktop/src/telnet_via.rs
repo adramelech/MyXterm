@@ -23,7 +23,7 @@ pub struct Through {
     id: String,
     pub name: String,
     ssh: SshVia,
-    /// The Mac App Store edition: the built-in engine carries it.
+    /// The built-in engine carries it, not the system's ssh.
     inside: Option<crate::ssh_inside::Way>,
 }
 
@@ -307,7 +307,7 @@ mod tests {
         assert!(same(&a, &way(renamed)));
         assert!(!same(&a, &way(session("gate", Kind::Ssh, "192.0.2.2"))));
         assert!(!same(&a, &None));
-        // Two saved sessions with the same name and the same server are two ways (review MAS code R1, L1).
+        // Two saved sessions with the same name and the same server are two ways.
         let mut second = session("gate", Kind::Ssh, "192.0.2.1");
         second.id = "gate2".into();
         let mut e2 = e.clone();
