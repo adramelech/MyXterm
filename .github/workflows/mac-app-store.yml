@@ -28,6 +28,10 @@ on:
         description: "With the AI agent bridge (MCP). Off until it has been tested in the sandbox"
         type: boolean
         default: false
+      without_macos_27:
+        description: "Don't wait for the check on macOS 27 (GitHub has few such machines). The package then says: not verified there"
+        type: boolean
+        default: false
       no_link:
         description: "Leave the link to myxterm.org out of 'About this edition' (if App Review objects to it)"
         type: boolean
@@ -202,9 +206,12 @@ jobs:
 
   # The next macOS (review M6): the same finished app, started and scanned there. `xcode-27` runs macOS 27 (27.0.1 on
   # 2026-12-26); GitHub has no label `macos-27` yet.
+  # There are few of these machines; the job can wait for hours. It still counts for a package unless the person who starts
+  # the run says otherwise (`without_macos_27`).
   macos-27:
     name: sandbox self-check on macOS 27
     needs: build
+    if: ${{ !inputs.without_macos_27 }}
     runs-on: xcode-27
     timeout-minutes: 20
     steps:
@@ -231,7 +238,11 @@ jobs:
   package:
     name: sign, package${{ inputs.upload && ', upload' || '' }}
     needs: [build, suite, macos-27]
-    if: github.event_name == 'workflow_dispatch'
+    # Spelled out, because a job that was left out on purpose stops the ones after it.
+    if: >-
+      ${{ !cancelled() && github.event_name == 'workflow_dispatch'
+      && needs.build.result == 'success' && needs.suite.result == 'success'
+      && (needs.macos-27.result == 'success' || (inputs.without_macos_27 && needs.macos-27.result == 'skipped')) }}
     runs-on: macos-26
     timeout-minutes: 45
     # As in release-build.yml: the secrets are there for main and v* tags only. From another branch it is a rehearsal.
@@ -252,6 +263,11 @@ jobs:
         with:
           name: unsigned-mas-app
           path: ${{ runner.temp }}/in
+      - name: What was not checked
+        if: inputs.without_macos_27
+        run: |
+          echo "::warning::macOS 27 is not verified for this package"
+          echo '**macOS 27: not verified** (left out by whoever started this run)' >> "$GITHUB_STEP_SUMMARY"
       - name: Unpack
         env:
           VERSION: ${{ inputs.version }}
