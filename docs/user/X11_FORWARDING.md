@@ -141,6 +141,9 @@ have been trusted before, because some distributions (Debian, Ubuntu) default `F
   remote programs. One that was started again doesn't (XWayland can be, while you work): a Linux desktop usually lets every
   program of the signed-in user in, and would give the remote one full rights. MyXterm then refuses it and says so; reconnect
   the tab. **With system OpenSSH nothing checks this.**
+- An X server without the SECURITY extension can't limit anything (Xvnc, some self-built ones; Xorg and XWayland of the
+  usual distributions have it). Untrusted X11 isn't available there, and the tab says so. If you trust the server, choose
+  Trusted in the session.
 - System OpenSSH: MyXterm passes `-o ForwardX11=yes -o ForwardX11Trusted=yes|no` and `DISPLAY`; each mode gets its own
   shared connection, so an untrusted tab never rides a trusted one.
 

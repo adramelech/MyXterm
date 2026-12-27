@@ -287,6 +287,13 @@ pub async fn generate_untrusted(
             .filter(|c| !c.is_control())
             .take(200)
             .collect();
+        // xauth's own words when the X server has no SECURITY extension (Xvnc, X.Org's own default build).
+        if line.contains("couldn't query Security extension") {
+            return Err(
+                "the X server of this computer can't limit remote programs (it has no SECURITY extension)"
+                    .into(),
+            );
+        }
         return Err(format!(
             "xauth couldn't create an untrusted cookie ({})",
             if line.is_empty() {

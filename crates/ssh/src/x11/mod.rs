@@ -132,6 +132,7 @@ pub const PRE_AUTH_CAP: usize = 64 * 1024;
 /// window: two windows. Real worst case per shell: `MAX_CHANNELS` x about 2 MiB = 64 MiB (FLOW_CONTROL_R1 S6).
 pub const AUTHED_CAP: usize = 2 * crate::channel::WINDOW as usize;
 const NOT_LIMITED: &str = "X11: the X server of this computer no longer limits remote programs, probably because it was started again. New X windows are refused; reconnect the tab to forward again.";
+const CANNOT_LIMIT: &str = "X11: the X server of this computer can't limit remote programs (it has no SECURITY extension), so new X windows are refused. Only if you trust the server: choose Trusted in the session's X11 settings and reconnect.";
 const SETUP_TIMEOUT: Duration = Duration::from_secs(10);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -561,9 +562,9 @@ impl X11Grant {
     }
 
     /// The X server would give the program full rights: one note per grant.
-    fn no_longer_limited(&self) {
+    fn not_limited(&self, why: &str) {
         if !self.local_noted.swap(true, Ordering::AcqRel) {
-            self.note(NOT_LIMITED);
+            self.note(why);
         }
     }
 
@@ -660,7 +661,8 @@ impl X11Grant {
             let asked = async { probe::rights(connect_local(target).await?, real).await };
             match tokio::time::timeout(CONNECT_TIMEOUT, asked).await {
                 Ok(Ok(probe::Rights::Limited | probe::Rights::None)) => {}
-                Ok(Ok(probe::Rights::Full)) => return self.no_longer_limited(),
+                Ok(Ok(probe::Rights::Full)) => return self.not_limited(NOT_LIMITED),
+                Ok(Ok(probe::Rights::CannotLimit)) => return self.not_limited(CANNOT_LIMIT),
                 Ok(Err(e)) => return self.local_failed(&e.to_string()),
                 Err(_) => return self.local_failed("no answer within 5 s"),
             }
