@@ -768,5 +768,16 @@
   "zh-CN": "重新选择一次密钥文件、文件夹和背景图片。macOS 只打开您在它自己的文件窗口中选过的内容。",
   "he": "לבחור שוב קובצי מפתח, תיקיות ותמונות רקע. macOS פותחת רק מה שנבחר בחלון הקבצים שלה.",
   "ar": "اختر ملفات المفاتيح والمجلدات وصور الخلفية مرة أخرى. لا يفتح macOS إلا ما اخترته في نافذة الملفات الخاصة به."
+ },
+ "<strong>The edition from the Mac App Store</strong> follows the same rules. It doesn't check for new versions itself, because the App Store updates it. What you do in the App Store is covered by Apple's own privacy policy.": {
+  "de": "<strong>Für die Ausgabe aus dem Mac App Store</strong> gilt dasselbe. Sie sucht nicht selbst nach neuen Versionen, denn der App Store aktualisiert sie. Für das, was Sie im App Store tun, gilt Apples eigene Datenschutzerklärung.",
+  "es": "<strong>La edición de la Mac App Store</strong> sigue las mismas reglas. No busca versiones nuevas por sí misma, porque la App Store la actualiza. Lo que hace en la App Store se rige por la política de privacidad de Apple.",
+  "fr": "<strong>L'édition du Mac App Store</strong> suit les mêmes règles. Elle ne cherche pas elle-même de nouvelles versions, car l'App Store la met à jour. Ce que vous faites dans l'App Store relève de la politique de confidentialité d'Apple.",
+  "pt-BR": "<strong>A edição da Mac App Store</strong> segue as mesmas regras. Ela não procura versões novas por conta própria, porque a App Store a atualiza. O que você faz na App Store é regido pela política de privacidade da Apple.",
+  "ru": "<strong>Для версии из Mac App Store</strong> действует то же самое. Она сама не проверяет новые версии: её обновляет App Store. На то, что вы делаете в App Store, распространяется политика конфиденциальности Apple.",
+  "uk": "<strong>Для версії з Mac App Store</strong> діє те саме. Вона сама не перевіряє нові версії: її оновлює App Store. На те, що ви робите в App Store, поширюється політика конфіденційності Apple.",
+  "zh-CN": "<strong>Mac App Store 版</strong>遵循同样的规则。它不会自行检查新版本，因为由 App Store 负责更新。您在 App Store 中的操作适用 Apple 自己的隐私政策。",
+  "he": "<strong>המהדורה מ־Mac App Store</strong> פועלת לפי אותם כללים. היא אינה מחפשת גרסאות חדשות בעצמה, כי ה־App Store מעדכן אותה. על מה שעושים ב־App Store חלה מדיניות הפרטיות של Apple.",
+  "ar": "<strong>إصدار Mac App Store</strong> يتبع القواعد نفسها. وهو لا يبحث بنفسه عن إصدارات جديدة، لأن App Store يتولى تحديثه. وما تفعله في App Store يخضع لسياسة الخصوصية الخاصة بـ Apple."
  }
 }

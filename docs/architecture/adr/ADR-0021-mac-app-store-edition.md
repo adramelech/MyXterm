@@ -15,18 +15,19 @@ user picked can be read. Everything that is network work runs normally: SSH, fil
    (`apps/desktop/src/edition.rs` takes the edition as an argument).
 2. **Remote work only.** No local terminal and no way around the sandbox: no script that runs outside it, no exception
    entitlement, no text that hints at one. The app is complete without them.
-3. **The rule is enforced where programs start.** `crates/spawn-lock` starts only the app's own engines and `ping`; a call
-   somebody forgets is refused with a reason instead of failing somewhere in the sandbox.
+3. **The rule is enforced where programs start.** `crates/spawn-lock` starts only the app's own engines and `ping`, and every start
+   on every system goes through it, checked by a test. The sandbox itself would let an app start more.
 4. **An own bundle id, `org.myxterm.MyXterm.mas`,** with its own data, its own keychain entries and its own known hosts. Both
    editions can be on one Mac. Nothing is copied from one to the other unless the user does it with a file.
 5. **No private macOS functions.** GPUI uses three undocumented methods and we looked up one undocumented class. The store
    build leaves them out (`third_party/gpui_macos`, feature `public-api-only`; `crates/webview`), and
    `scripts/release/macos-private-api.sh` scans every finished program, because our source shows only our own part.
-6. **What isn't there is said once and where somebody looks for it,** never as a dead button: a window at the first start,
-   the Help menu, the "+" menu, Settings, the session that needs it. One link compares the editions; a build switch removes it.
+6. **What isn't there is said once and where somebody looks for it,** never as a dead button and never
+   unasked: the Help menu, About, Settings, the session that needs it. One link compares the editions; a build switch removes it.
 7. **Folder grants.** The user picks folders in macOS's own panel; the app remembers them as security-scoped bookmarks. A folder
    that contains the user's scripts folder for this app (the home folder, `~/Library` and above) is refused: see
-   `docs/security/THREAT_MODEL.md` 5.11.
+   `docs/security/THREAT_MODEL.md` 5.11. So are folders whose files the Mac runs or obeys (`~/.ssh`, start items). Files are
+   remembered for reading only.
 8. **SSH is one engine and one list of server keys.** VNC and Telnet through an SSH server, carried by the system's `ssh -W`
    elsewhere, run over the built-in engine here (`crates/sshterm/src/inside.rs`), with the same pipes, cards and rules.
 9. **Its own workflow** (`mac-app-store.yml`), started by hand. The certificates are only in its last job, in an environment of

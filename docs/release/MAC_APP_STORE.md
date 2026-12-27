@@ -51,8 +51,8 @@ site, by the English text). A change in this table belongs there, too.
 | Portable mode | **No** | Yes | A sandboxed app keeps its data in one fixed place |
 | Price | Free | Free | |
 
-Where a user meets this in the app: the window "About this edition" (once at the first start, later in the Help menu), the last
-line of the "+" menu, Settings, and the pane of a session that needs something from the list.
+Where a user meets this in the app: "About this edition" in the Help menu, About, Settings, and the pane of a session that needs
+something from the list. Never unasked.
 
 ## 2. What is needed at Apple and GitHub
 
@@ -62,16 +62,20 @@ bundle id can never be changed (`docs/research/NAME_CHECK.md`: a low to moderate
 
 1. **App ID** `org.myxterm.MyXterm.mas`, explicit, no capability ticked: developer.apple.com > Identifiers.
 2. **App entry**: App Store Connect > Apps > New App. macOS, English (U.S.), that bundle ID, SKU `myxterm-mac`.
-3. **Two certificates**, *Apple Distribution* and *Mac Installer Distribution*, with their private keys in one `.p12` file.
+3. **Two certificates**, *Apple Distribution* and *Mac Installer Distribution*, with their private keys and Apple's intermediate
+   certificate WWDR G3 in one `.p12` file.
 4. **Profile**: Profiles > *Mac App Store Connect* > the App ID > the Apple Distribution certificate.
-5. **GitHub**: the environment `macos-signing` (open to `main` and `v*` tags only) already has what the website edition uses:
-   the variable `APPLE_TEAM_ID` and the secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`. New are three:
+5. **GitHub**: the environment `macos-signing` (open to `main` and `v*` tags only) has what the website edition uses, the variable
+   `APPLE_TEAM_ID` and the secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`, and three more:
 
    | Name | Value |
    |---|---|
-   | `MAS_CERTS_P12_BASE64` | The `.p12` file with both certificates and keys, in base64 |
+   | `MAS_CERTS_P12_BASE64` | The `.p12` file in base64 |
    | `MAS_CERTS_PASSWORD` | Its password |
    | `MAS_PROFILE_BASE64` | The `.provisionprofile` file in base64. Not confidential |
+
+   **All five steps are done (27 December 2026).** The certificates and the profile expire on 27 December 2027; how to renew
+   them: `SIGNING.md` 3.7. Nothing has been signed with them yet.
 
    The existing Developer ID certificate can't sign for the App Store.
 
@@ -91,12 +95,17 @@ GitHub > Actions > *mac-app-store* > Run workflow.
 - With a version (`1.0.0`) and "upload": the same, then signed, checked by Apple and sent to App Store Connect. After some
   minutes it is under TestFlight there. **Handing it to App Review is always a separate click of yours in App Store Connect.**
 
+Each upload then waits under TestFlight with "Missing Compliance" until the encryption question (section 6) is answered there. An
+upload that went through can't be repeated by running only its last job again: Apple takes a build number once. Start a new run.
+
 First upload one build for TestFlight only. Apple's upload check reports private functions, a missing key or a refused
 architecture without a review.
 
 On a Mac: `cargo xtask bundle-mas --fast && scripts/release/macos-mas.sh adhoc target/mas/fast/MyXterm.app`. Set
 `MYXTERM_MAS_BUNDLE_ID` to an id of your own for tests: macOS gives every id its own data folder and never lets a program
-delete it again.
+delete it again. Set `MYXTERM_MAS_ADHOC_KEYCHAIN=1` if passwords are to be saved in the test: the edition uses only the protected
+keychain, and a build without a certificate may not get in there. With it the login keychain is used, and
+`macos-mas.sh sign` refuses that build.
 
 ## 4. Texts for the store page (English)
 
@@ -108,7 +117,7 @@ delete it again.
 | Promotional text (170) | Your servers, network devices and remote desktops in tabs of one fast window. No account, no ads, no tracking. Open source. |
 | Keywords (100) | ssh,sftp,terminal,rdp,vnc,telnet,serial,tunnel,ftp,s3,remote desktop,server,sysadmin,network,devops |
 | Support URL | https://myxterm.org |
-| Privacy Policy URL | https://myxterm.org/privacy (check that the page names the App Store edition) |
+| Privacy Policy URL | https://myxterm.org/privacy (its sentence about this edition: `mac-app-store-page/privacy.html`, not published yet) |
 | Copyright | 2026 Pavel Stegnii |
 
 **Description**
@@ -163,8 +172,9 @@ Not in any text: prices, other products' names, "beta", "full version", "approve
 > content (NSAllowsArbitraryLoadsInWebContent). A certificate that macOS doesn't trust is shown to the user with its
 > fingerprint and is never accepted silently.
 >
-> "About this edition": the first start shows, once, a short window that says which functions this edition doesn't have because
-> of the sandbox. Its second button opens a page on our site that compares the App Store edition with the edition from our
+> Privacy policy: under About and in Settings > Security, "Where MyXterm keeps its files".
+>
+> "About this edition" in the Help menu says which functions this edition doesn't have because of the sandbox. Its second button opens a page on our site that compares the App Store edition with the edition from our
 > site. Both are free, nothing is sold, and the app downloads nothing. We understand 3.2.1(i) to allow an app to show the
 > developer's own apps. If you see this differently, tell us: we can leave the button out.
 
@@ -188,7 +198,7 @@ address will be found and attacked. It does not exist yet.
 
 | What they say | What we do |
 |---|---|
-| The link or the first-start window (3.1.1, 3.2.1) | Run the workflow with `no_link`: the text stays, link and button are gone |
+| The link to the comparison (3.1.1, 3.2.1) | Run the workflow with `no_link`: the text stays, link and button are gone. The link to the privacy policy stays |
 | 2.5.1, a private function | `scripts/release/macos-private-api.sh` names it. Fix it there first, then in the app |
 | 2.1, can't sign in | Look at the demo server, answer in the Resolution Center; no new build |
 | 4.2 or 2.4.5, "functions missing" | Answer with the table of section 1 |
@@ -201,14 +211,15 @@ address will be found and attacked. It does not exist yet.
 |---|---|
 | Names of private Apple classes and selectors in the three programs | None found |
 | Self-check: the sandbox is on, no other program starts, both helpers start, folders of its own | Passed |
-| First start: the window "MyXterm from the Mac App Store" | Shown once; not at the second start; not when the app is opened with a session |
+| A chosen file is saved over an old one (small test program) | A rename from the folder macOS names for that (`NSItemReplacementDirectory`) replaces it in one step, on the start disk and on another APFS disk; a second file beside it is refused. A network disk was not tried |
+| 400 remembered files opened at a start (small test program, M1 Pro) | 300 to 540 ms one after the other, 113 ms with eight at a time. Remembered for reading only: reading works, writing is refused |
 | SSH with a key file, host key known | Signed in, a shell with a terminal, the monitoring line |
 | Files over SFTP on the same connection | The connection opens. Copying was not tried by hand |
 | A local tunnel through that connection | A web page of the remote machine loads through it |
 | A file of the app's own folder opened in another app through macOS, which changes it and saves (in place, and by replacing the file) | Arrives in both ways, from a sandboxed editor and from an ordinary one, with a name like `sshd_config`, too. An app that doesn't claim the file's type is refused by macOS (-10820), so TextEdit is the second choice. Tried with small test apps, not yet by hand in MyXterm |
 | Telnet through that connection, carried by MyXterm's own engine | The remote port answers in the tab; no `ssh` program runs, nothing listens on the Mac |
 | VNC through that connection, carried the same way | The tab connects by itself and shows the desktop, marked "SSH tunnel"; no `ssh` program runs, nothing listens on the Mac. Mouse and keyboard were not tried in this build |
-| Another copy of the app started from inside the sandbox, as "Restart now" does | Starts, tried with a small test app; in MyXterm not yet by hand |
+| Another copy of the app started from inside the sandbox, as "Restart now" does | Starts, tried with a small test app. macOS answers only when the new copy is a complete app, so MyXterm waits for the new copy's own sign (a file in its data folder) and quits after that; the new copy waits for the end of the old one. In MyXterm not yet by hand |
 | End of the app | No process of it is left |
 | A folder picked in the panel (tried with a small test program, not with MyXterm) | Reaches that folder only, and again after a restart |
 | The home folder, `~/Library` or a scripts folder picked in the panel (same test program) | macOS then lets an app write where it runs scripts **outside** the sandbox. MyXterm refuses such a pick and says so. macOS itself keeps the folder open until the app quits; no app can take that back |
@@ -225,7 +236,9 @@ guidelines allow that for an app with a single window.
 ### What the edition remembers after a restart
 
 macOS opens only what was picked in its own panel, and only until the app quits. The edition keeps a bookmark of every pick that a
-setting or a session needs again (`<config>/grants`, at most 200), and opens them at the start before anything reads them. The
+setting or a session needs again (`<config>/grants`, at most 2,000; then the file used longest ago goes, and a message names it), and opens them at the start: the
+200 used last before anything reads them, the rest beside the start. Files are kept for reading only. Hidden folders of the home
+folder (`~/.ssh`), start items, and folders of programs are not taken: whoever writes there is out of the sandbox. The
 hand test of the website edition in the sandbox (1.0.0-rc.8, without bookmarks) showed what happens otherwise: a background
 picture was gone after the restart.
 
@@ -251,9 +264,8 @@ again.
 ### Open
 
 - **The name and the bundle identifier** `org.myxterm.MyXterm.mas`: the owner decides before the App ID is made. Neither can be changed later.
-- **Keychain**: the edition uses the protected keychain of macOS. In a test build without a
-  certificate macOS answers a question to it, too (self-check: "keychain: the app's own"), but nobody has saved a password there. The
-  first TestFlight build has to show that a saved password comes back after a restart and after an update.
+- **Keychain**: the edition uses the protected keychain of macOS and no other; a refusal is an error the user sees. Nobody has saved a
+  password there yet. The first TestFlight build has to show that a saved password comes back after a restart and after an update.
 - **Local Network**: macOS asked nothing in the hand test, whose servers were reached through a router. A server in the same network
   still has to be tried, once with the answer No.
 - **macOS 27**: the workflow runs the self-check on GitHub's image `xcode-27` (macOS 27.0.1). Not run yet.

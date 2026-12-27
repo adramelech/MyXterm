@@ -6685,6 +6685,42 @@ status = "fixed"
 notes = "Only in builds with the feature mac-app-store. That a sandboxed app may start another copy of itself was measured with a small test app on macOS 26.6; in MyXterm it is tried by hand. Test: a_restart_of_the_store_edition_starts_no_program (updates.rs)."
 
 [[bug]]
+id = "BUG-307"
+title = "App Store edition: saving over a chosen file emptied it first, so a full disk or a crash lost the old content"
+source = "Code review MAC_APP_STORE_CODE_R1, H5 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "high"
+status = "fixed"
+# Root cause: the sandbox allows no second file beside the chosen one, so the finished text was copied into the chosen file.
+notes = "Only in builds with the feature mac-app-store. The new file is made in the folder macOS has for this (NSItemReplacementDirectory) and takes the old one's place in one step; on a disk where that fails an existing file is left as it is and the message says so. Measured in the sandbox on two APFS disks; a network disk wasn't tried. Tests: a_file_in_a_closed_folder_is_replaced_in_one_step, a_copy_that_fails_leaves_no_half_file (sessionlog)."
+
+[[bug]]
+id = "BUG-308"
+title = "App Store edition: \"Restart now\" could end MyXterm and leave it closed"
+source = "Code review MAC_APP_STORE_CODE_R1, H7 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "high"
+status = "fixed"
+# Root cause: macOS was asked for the new copy at the very end, when nothing could be done about a refusal.
+notes = "Only in builds with the feature mac-app-store. The new copy is started first and says that it is there; then the old one quits, and the new one waits for that before it reads or writes anything. Without a new copy MyXterm stays open and says so. Test: a_restart_macos_refuses_leaves_myxterm_open (settings_restart_tests.rs); the lock between the two: mac-sandbox restart.rs. In the app itself it is tried by hand."
+
+[[bug]]
+id = "BUG-309"
+title = "App Store edition: the 201st chosen file made MyXterm forget the first one without a word"
+source = "Code review MAC_APP_STORE_CODE_R1, H6, M4 (2026-12-27)"
+report_date = "2026-12-27"
+affected_version = "unreleased"
+verification = "unverified"
+severity = "high"
+status = "fixed"
+# Root cause: a cap of 200 by the date of the pick; and a renamed folder got one more entry at every start.
+notes = "Only in builds with the feature mac-app-store. 2,000 are kept, the file used longest ago goes first, and a message names it. Tests: a_pick_is_one_file_and_the_one_used_longest_ago_goes_first, a_renewed_bookmark_takes_the_place_of_the_old_one (mac-sandbox)."
+
+[[bug]]
 id = "BUG-286"
 title = "TFTP server on macOS, port 69: requests from every network were taken, not only those to the chosen address"
 source = "Security review of the file server before its first release (SRV-001, 2026-12-26)"
