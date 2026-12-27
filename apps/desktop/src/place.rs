@@ -233,8 +233,9 @@ mod tests {
             ..Entry::default()
         };
         let place = of(&e);
-        // Only the system's ssh reads another port from ~/.ssh/config.
-        for (engine, same) in [(Engine::Builtin, true), (Engine::System, false)] {
+        // Only the system's ssh reads another port from ~/.ssh/config. The App Store edition never asks it.
+        let store = crate::edition::STORE;
+        for (engine, same) in [(Engine::Builtin, true), (Engine::System, store)] {
             let mut e = e.clone();
             e.ssh.engine = Some(engine);
             let without = of(&e);
