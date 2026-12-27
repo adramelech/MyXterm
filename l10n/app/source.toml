@@ -3722,6 +3722,11 @@ ctx = "saved pane title"
 src = "Unsaved host"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.1eefcc9497826e11]
+kind = "plain"
+src = "Choose a folder"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.1ef444a0f7790fc4]
 kind = "plain"
 src = "Type the user name and password."
@@ -19944,6 +19949,11 @@ kind = "plain"
 src = "also selected as {names}"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.a40abbf0170a5916]
+kind = "plain"
+src = "No folder"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.a4219133af202074]
 kind = "plain"
 ctx = "sync: this computer adds"
@@ -23020,6 +23030,12 @@ files = ["apps/desktop/src/zmodem_card.rs"]
 kind = "plain"
 src = "nothing moved, trying again ({n} of {of})"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.bc4ad9770e6a867c]
+kind = "plain"
+ctx = "list name"
+src = "Folder"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.bc5efe42ef302173]
 kind = "safety"

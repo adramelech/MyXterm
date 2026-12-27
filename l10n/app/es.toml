@@ -3813,6 +3813,11 @@ src = "Unsaved host"
 tgt = "Host sin guardar"
 draft = "machine"
 
+[msg.1eefcc9497826e11]
+src = "Choose a folder"
+tgt = "Elegir una carpeta"
+draft = "machine"
+
 [msg.1ef444a0f7790fc4]
 src = "Type the user name and password."
 tgt = "Escriba el nombre de usuario y la contraseña."
@@ -20332,6 +20337,11 @@ src = "also selected as {names}"
 tgt = "también seleccionado como {names}"
 draft = "machine"
 
+[msg.a40abbf0170a5916]
+src = "No folder"
+tgt = "Sin carpeta"
+draft = "machine"
+
 [msg.a4219133af202074]
 ctx = "sync: this computer adds"
 src = "trusted X11"
@@ -23477,6 +23487,12 @@ draft = "machine"
 [msg.bc3aa7205017a07d]
 src = "nothing moved, trying again ({n} of {of})"
 tgt = "sin avance, se reintenta ({n} de {of})"
+draft = "machine"
+
+[msg.bc4ad9770e6a867c]
+ctx = "list name"
+src = "Folder"
+tgt = "Carpeta"
 draft = "machine"
 
 [msg.bc5efe42ef302173]

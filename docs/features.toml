@@ -3555,6 +3555,21 @@ acceptance = '''
 notes = "2026-12-19: implemented (review docs/reviews/ui/FABLE_TINT_ICONS_2026-12-19.md, local; B-M1..B-M8 applied, B-S9 list picker with an icon column, B-S10 bounded look table shared with TERM-128, B-S13/14 duplicate, import and Hosts/palette carry the icon; MobaXterm icon numbers not mapped, no OS logos, no tab icons). Glyphs drawn for the project; contact sheet checked at 16 and 32 px on the dark, light and HC row planes in a browser (CSS mask, same alpha-mask rendering as GPUI), not in the app. Tests: sessions icon::tests, look::tests::odd_icon_values_*, tests::session_icons_*, folder_icons_*, clearing_an_empty_folders_icon_keeps_the_folder; desktop session_icons::tests (embedded, filled/stroked, protocol mark, search words, 3:1), session_editor the_icon_is_picked_from_the_keyboard_and_saved / an_unknown_icon_is_kept_on_save, sidebar_tree icons_are_changed_from_the_tree_menu (throw-away profile). Not checked by hand: the rendered tree, picker and cards on macOS, Windows and Linux at 100 and 150 %."
 
 [[feature]]
+id = "SESS-124"
+name = "Folder choice in the session window: a searchable list of all folders, preset from the highlight in the tree"
+area = "sessions"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User request, 2026-12-24"
+acceptance = '''
+1. The button beside the Folder field (or Down in the field) opens a list of all folders with a search and "No folder". A new folder is typed as a path (DC-East/Firewalls). [all]
+2. New session starts with the highlighted folder, or the folder of the highlighted session; "New session here" keeps the folder it was opened for. An existing session shows its own. A new session saved into a collapsed folder is in sight. [all]
+3. Enter picks, Esc closes only the list, and the keyboard returns to the button. [all]
+'''
+notes = "Replaces the buttons of the first 12 folders. Tests: session_editor the_folder_is_chosen_from_a_list_or_typed, workspace a_new_session_goes_to_the_highlighted_folder."
+
+[[feature]]
 id = "PROTO-105"
 name = "RDP display handling: dynamic resolution on resize, DPI scaling, \"use all monitors\" / selected monitors, full-screen per monitor"
 area = "protocols"

@@ -10986,6 +10986,10 @@ impl Workspace {
         if let Some(id) = &id {
             self.sync_looked(myxterm_sync::item::What::Session, id, cx);
         }
+        let folder = match id.is_none() && folder.is_empty() {
+            true => self.highlighted_folder(),
+            false => folder,
+        };
         self.edit(entry, folder, window, cx);
     }
 
@@ -11093,6 +11097,9 @@ impl Workspace {
                                 ));
                             }
                             ws.selected = Some(id.clone());
+                            if entry.id.is_empty() {
+                                ws.show_folder(&entry.folder);
+                            }
                             if entry.credential.is_some() {
                                 // "used by N sessions" on the sign-in cards stays right.
                                 ws.credential_usage();
@@ -19731,6 +19738,82 @@ mod plus_ui_tests {
         assert!(matches!(target(&ws, cx), Some(MenuTarget::Plus(_))));
         assert!(cx.debug_bounds("new-tab-menu").is_none());
         assert_eq!(ws.read_with(cx, |ws, _| ws.tabs.len()), tabs);
+    }
+}
+
+/// SESS-124: a new session goes to the folder that is highlighted in the tree.
+#[cfg(test)]
+mod new_session_folder_ui_tests {
+    use super::hosts_ui_tests::in_profile;
+    use super::*;
+    use gpui::TestAppContext;
+
+    #[test]
+    fn a_new_session_goes_to_the_highlighted_folder() {
+        in_profile("workspace::new_session_folder_ui_tests::highlighted");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_new_session_goes_to_the_highlighted_folder"]
+    fn highlighted(cx: &mut TestAppContext) {
+        use crate::session_tree::Key;
+        cx.executor().allow_parking();
+        let (ws, cx) = cx.add_window_view(Workspace::new);
+        cx.simulate_resize(gpui::size(px(1600.0), px(900.0)));
+        cx.run_until_parked();
+        let path = |p: &str| p.split('/').map(str::to_string).collect::<Vec<_>>();
+        let add = |name: &str, folder: Vec<String>, cx: &mut gpui::VisualTestContext| {
+            let e = Entry {
+                name: name.into(),
+                host: "192.0.2.1".into(),
+                folder,
+                ..Entry::default()
+            };
+            ws.update(cx, |ws, _| {
+                ws.store.as_mut().expect("store").add(e).expect("added")
+            })
+        };
+        let inside = add("sw1", path("DC/Switches"), cx);
+        let top = add("top", Vec::new(), cx);
+        // What the New session action opens with this row highlighted.
+        let opens = |key: Option<Key>, cx: &mut gpui::VisualTestContext| {
+            ws.update_in(cx, |ws, window, cx| {
+                ws.set_cursor(key);
+                ws.open_editor(None, Vec::new(), window, cx);
+            });
+            cx.run_until_parked();
+            let ed = ws.read_with(cx, |ws, _| ws.editor.clone()).expect("open");
+            let folder = ed.read_with(cx, |ed, cx| ed.folder_for_test(cx));
+            ws.update_in(cx, |ws, window, cx| ws.close_editor(window, cx));
+            folder
+        };
+        assert_eq!(opens(Some(Key::Folder(path("DC"))), cx), "DC");
+        assert_eq!(opens(Some(Key::Session(inside.clone())), cx), "DC/Switches");
+        assert_eq!(
+            opens(Some(Key::Favorite(inside.clone())), cx),
+            "DC/Switches"
+        );
+        assert_eq!(opens(Some(Key::Session(top)), cx), "");
+        assert_eq!(opens(Some(Key::Local), cx), "");
+        assert_eq!(opens(None, cx), "");
+        // Saved into a collapsed folder, the new session is in sight.
+        ws.update_in(cx, |ws, window, cx| {
+            ws.set_cursor(Some(Key::Folder(path("DC/Switches"))));
+            ws.set_collapsed(&path("DC/Switches"), true);
+            ws.set_collapsed(&path("DC"), true);
+            ws.open_editor(None, Vec::new(), window, cx);
+        });
+        let ed = ws.read_with(cx, |ws, _| ws.editor.clone()).expect("open");
+        ed.update(cx, |ed, cx| ed.save_new_for_test("192.0.2.9", cx));
+        cx.run_until_parked();
+        assert!(ws.update(cx, |ws, _| ws.editor.is_none() && ws.cursor_visible()));
+        // "New session here" and an existing session have their own.
+        ws.update_in(cx, |ws, window, cx| {
+            ws.set_cursor(Some(Key::Session(inside)));
+            ws.open_editor(None, path("Lab"), window, cx);
+        });
+        let ed = ws.read_with(cx, |ws, _| ws.editor.clone()).expect("open");
+        assert_eq!(ed.read_with(cx, |ed, cx| ed.folder_for_test(cx)), "Lab");
     }
 }
 

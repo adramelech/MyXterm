@@ -3796,6 +3796,11 @@ src = "Unsaved host"
 tgt = "Несохранённый хост"
 draft = "machine"
 
+[msg.1eefcc9497826e11]
+src = "Choose a folder"
+tgt = "Выберите папку"
+draft = "machine"
+
 [msg.1ef444a0f7790fc4]
 src = "Type the user name and password."
 tgt = "Введите имя пользователя и пароль."
@@ -20314,6 +20319,11 @@ src = "also selected as {names}"
 tgt = "также выбрано как {names}"
 draft = "machine"
 
+[msg.a40abbf0170a5916]
+src = "No folder"
+tgt = "Без папки"
+draft = "machine"
+
 [msg.a4219133af202074]
 ctx = "sync: this computer adds"
 src = "trusted X11"
@@ -23459,6 +23469,12 @@ draft = "machine"
 [msg.bc3aa7205017a07d]
 src = "nothing moved, trying again ({n} of {of})"
 tgt = "данные не идут, повтор ({n} из {of})"
+draft = "machine"
+
+[msg.bc4ad9770e6a867c]
+ctx = "list name"
+src = "Folder"
+tgt = "Папка"
 draft = "machine"
 
 [msg.bc5efe42ef302173]
