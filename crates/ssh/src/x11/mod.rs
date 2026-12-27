@@ -648,15 +648,24 @@ impl X11Grant {
             return self.local_failed(&e.to_string());
         }
         drop(packet);
-        // After the program's own setup, so that a server started in between is noticed too: a cookie that is unknown now
-        // was never better than that.
         if let (Some(_), Some(real)) = (self.deadline, &self.real) {
+            // First the server's answer to the program: from then on its rights are settled. A server only ever forgets a
+            // cookie, so one that still limits afterwards has limited the program too.
+            let mut head = [0u8; 8];
+            match tokio::time::timeout(CONNECT_TIMEOUT, local.read_exact(&mut head)).await {
+                Ok(Ok(_)) => {}
+                Ok(Err(e)) => return self.local_failed(&e.to_string()),
+                Err(_) => return self.local_failed("no answer within 5 s"),
+            }
             let asked = async { probe::rights(connect_local(target).await?, real).await };
             match tokio::time::timeout(CONNECT_TIMEOUT, asked).await {
                 Ok(Ok(probe::Rights::Limited | probe::Rights::None)) => {}
                 Ok(Ok(probe::Rights::Full)) => return self.no_longer_limited(),
                 Ok(Err(e)) => return self.local_failed(&e.to_string()),
                 Err(_) => return self.local_failed("no answer within 5 s"),
+            }
+            if chan.write_all(&head).await.is_err() {
+                return;
             }
         }
         let _ = tokio::io::copy_bidirectional(&mut chan, &mut local).await;

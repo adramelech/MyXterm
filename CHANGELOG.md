@@ -8,6 +8,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Security
 
+- **X11 forwarding, untrusted: a remote program could get full rights (SSH-018, BUG-312)**: when the X server of a Linux desktop was started again while a session was open (XWayland can be), it no longer knew the limited pass of the remote programs, let them in as programs of the signed-in user and gave them full rights, without a word. MyXterm's SSH engine now asks the X server when a remote program connects, refuses the program in that case and says so in the tab. With system OpenSSH nothing checks this. Measured on Rocky Linux 9: XWayland gives full rights to a program with a pass it doesn't know. The whole sequence with MyXterm and a real restart was not tried by hand; the fix is covered by automated tests with a stand-in X server.
+- X11 forwarding on Linux without an X server: the tab now says whether there is no desktop, no XWayland, or WSL without WSLg.
 - Linux: the D-Bus library behind the keychain access is updated to zbus 6.9.0 (RUSTSEC-2026-0724: a local program could cut a program off from D-Bus). GPUI still brings zbus 5.x, for which there is no fix yet (issue #500).
 
 ## [1.0.1] - 2026-12-27

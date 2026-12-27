@@ -465,29 +465,93 @@ fn desktop_x(dir: &Path, full: Arc<std::sync::atomic::AtomicBool>) -> XDisplay {
     XDisplay::parse(sock.to_str().unwrap(), Os::current()).unwrap()
 }
 
-/// The X server was started again and no longer knows the limited cookie. It would let the remote program in with full
-/// rights, so the program is cut off before anything it asks gets there.
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn untrusted_programs_never_get_full_rights_from_a_restarted_x_server() {
+/// Forgets the cookie as soon as it has said on the second connection that it limits, and takes its time on the first one.
+fn forgetful_x(dir: &Path) -> XDisplay {
+    use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
+    let sock = dir.join("d:0");
+    let listener = tokio::net::UnixListener::bind(&sock).unwrap();
+    let forgot: Arc<AtomicBool> = Arc::default();
+    tokio::spawn(async move {
+        let mut nr = 0;
+        while let Ok((mut c, _)) = listener.accept().await {
+            nr += 1;
+            let forgot = forgot.clone();
+            tokio::spawn(async move {
+                c.read_exact(&mut [0u8; 48]).await?;
+                if nr == 1 {
+                    tokio::time::sleep(Duration::from_millis(500)).await;
+                }
+                // Settled with the answer, as in a real server.
+                let full = forgot.load(SeqCst);
+                c.write_all(&[1, 0, 11, 0, 0, 0, 0, 0]).await?;
+                loop {
+                    c.read_exact(&mut [0u8; 16]).await?;
+                    let mut reply = [0u8; 32];
+                    (reply[0], reply[8]) = (1, full.into());
+                    forgot.fetch_or(nr == 2, SeqCst);
+                    c.write_all(&reply).await?;
+                }
+                #[allow(unreachable_code)]
+                std::io::Result::Ok(())
+            });
+        }
+    });
+    XDisplay::parse(sock.to_str().unwrap(), Os::current()).unwrap()
+}
+
+/// Untrusted forwarding to this X server, and what the tab is told.
+fn untrusted(dir: &Path, display: XDisplay) -> (X11Forwarding, Arc<Mutex<Vec<String>>>) {
     use std::os::unix::fs::PermissionsExt as _;
-    let s = server(false);
-    let dir = tempfile::tempdir().unwrap();
-    let full: Arc<std::sync::atomic::AtomicBool> = Arc::default();
-    let conn = connected(&s, dir.path()).await;
-    let mut f = X11Forwarding::new(X11Mode::Untrusted, desktop_x(dir.path(), full.clone()));
+    let mut f = X11Forwarding::new(X11Mode::Untrusted, display);
     // `xauth -q -f FILE generate …`
-    let xauth = dir.path().join("xauth");
-    let made = xauthority(dir.path());
-    std::fs::write(
-        &xauth,
-        format!("#!/bin/sh\ncp '{}' \"$3\"\n", made.display()),
-    )
-    .unwrap();
+    let (xauth, made) = (dir.join("xauth"), xauthority(dir));
+    let script = format!("#!/bin/sh\ncp '{}' \"$3\"\n", made.display());
+    std::fs::write(&xauth, script).unwrap();
     std::fs::set_permissions(&xauth, std::fs::Permissions::from_mode(0o700)).unwrap();
     f.xauth_program = Some(xauth);
     let notes: Arc<Mutex<Vec<String>>> = Arc::default();
     let to = notes.clone();
     f.notify = Some(Arc::new(move |n| to.lock().unwrap().push(n)));
+    (f, notes)
+}
+
+/// The question whether it limits comes after its answer to the program. The other way round "it limits" would say nothing
+/// about a program that the server lets in later.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn an_x_server_is_asked_after_it_has_let_the_program_in() {
+    let s = server(false);
+    let dir = tempfile::tempdir().unwrap();
+    let conn = connected(&s, dir.path()).await;
+    let (f, notes) = untrusted(dir.path(), forgetful_x(dir.path()));
+    let (mut shell, outcome) = conn
+        .open_shell_x11(Pty::new("xterm", 80, 24), &f)
+        .await
+        .unwrap();
+    assert!(outcome.is_active(), "{outcome:?}");
+    let mut st = open_x11(&s).await.unwrap().into_stream();
+    st.write_all(&client_packet(b'l', NAME, &fake_cookie(&s)))
+        .await
+        .unwrap();
+    st.write_all(b"\x62\0\x04\0\x08\0\0\0SECURITY")
+        .await
+        .unwrap();
+    let mut answer = [0u8; 40];
+    st.read_exact(&mut answer).await.unwrap();
+    assert_eq!((answer[0], answer[8]), (1, 1), "let in, and answered");
+    assert_eq!(answer[16], 0, "with full rights");
+    assert!(notes.lock().unwrap().is_empty());
+    echo_works(&mut shell).await;
+}
+
+/// The X server was started again and no longer knows the limited cookie. It would let the remote program in with full
+/// rights, so the program is cut off before anything it asks gets there.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn untrusted_programs_never_get_full_rights_from_a_restarted_x_server() {
+    let s = server(false);
+    let dir = tempfile::tempdir().unwrap();
+    let full: Arc<std::sync::atomic::AtomicBool> = Arc::default();
+    let conn = connected(&s, dir.path()).await;
+    let (f, notes) = untrusted(dir.path(), desktop_x(dir.path(), full.clone()));
     let (mut shell, outcome) = conn
         .open_shell_x11(Pty::new("xterm", 80, 24), &f)
         .await
