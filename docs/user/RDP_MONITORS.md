@@ -6,8 +6,16 @@ sees them as real monitors: a maximized window fills one of them, and each has i
 Tried so far: MyXterm on Windows 11 with two monitors (those of a remote session, 1280 x 800, 100 %) and a Windows Server
 2022 behind a gateway. Seen there: both monitors with their strips, a click, typing and a menu on the second one, a window
 dragged from one to the other, closing one, **Back to one window**, a monitor taken away, **Disconnect**. The server alone
-also took three monitors, one above or to the left of the main one, and 150 %. **Not tried yet**: macOS, physical monitors,
-and monitors of different scales side by side.
+also took three monitors, one above or to the left of the main one, and 150 %.
+
+On Linux, with virtual monitors only: Rocky Linux 9 with Xfce's window manager (X11), and the Wayland
+compositors of GNOME, KDE Plasma and sway on Ubuntu 24.04, against a small test server that shows which monitor is which.
+Seen there: both monitors with their strips, a click and a key on the second one, **Back to one window**, and on Xfce and
+sway a monitor taken away. That windows open on the right monitors was also checked with Openbox, i3, GNOME, KDE Plasma,
+Metacity and MATE on X11, and with Weston on Wayland.
+
+**Not tried yet**: macOS, Linux with a real Windows computer, physical monitors, and an RDP desktop on monitors of different
+scales side by side.
 
 ## Switch it on
 
@@ -27,10 +35,19 @@ An import never switches this on. If a `.rdp` file asks for all monitors, the im
 - Closing one of the windows, or **Back to one window**, brings the desktop back into its tab. It never disconnects.
 - When you unplug a monitor, the others are arranged anew. With only one left, the desktop goes back into its tab.
 
+## On Linux
+
+It works on X11 and on Wayland. The desktop environment decides where windows go, so there are a few differences:
+
+- MyXterm asks for one full-screen window on each monitor and looks whether it got them. If not, the desktop goes back into
+  its tab after about 3 seconds and a message says so. The remote computer is asked for several monitors only when every
+  window is in its place.
+- On X11 the X server must know RandR 1.5 (every current one does). Otherwise a message says so.
+- Wayland has no main monitor. The leftmost one becomes the main monitor of the remote desktop.
+- Two monitors that show the same picture count as one. That is so on macOS and Windows too.
+
 ## What doesn't work
 
-- **Linux**: neither X11 nor Wayland yet. MyXterm can't find out there where each monitor is, and on Wayland a program
-  can't put its windows on a monitor of its choice.
 - The remote computer must be Windows 8.1, Windows Server 2012 R2 or later. An older one, or one that refuses or takes
   longer than 10 seconds, is noticed, and the desktop goes back into its tab with a message.
 - All monitors together can be at most 8192 pixels wide, 8192 high and about 35 million pixels in all. If a sharp

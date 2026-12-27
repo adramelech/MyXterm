@@ -6,6 +6,18 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+### Added
+
+- **Remote Desktop on several monitors on Linux too (PROTO-105)**: as on macOS and Windows, one full-screen window for each monitor you choose, every one with its strip. On X11 and on Wayland. The desktop environment has the last word on where windows go: if it doesn't put them on their monitors, the desktop goes back into its tab with the reason. See `docs/user/RDP_MONITORS.md`. Tried with virtual monitors and a test server: Xfce on X11, GNOME, KDE Plasma and sway on Wayland. Not yet with physical monitors, nor from Linux with a real Windows computer.
+
+### Changed
+
+- **Several monitors**: two monitors that show the same picture count as one (all systems).
+
+### Fixed
+
+- **Several monitors**: after the desktop had gone back into its tab, the message with the reason stayed on the strips when you pressed **Use monitors** again.
+
 ## [1.0.0] - 2026-12-27
 
 ### Highlights
