@@ -27,6 +27,7 @@ update-checker = ["myxterm-update/checker"]
 mac-app-store = [
     "dep:gpui_macos",
     "gpui_macos/public-api-only",
+    "gpui_macos/no-programs",
     "dep:myxterm-mac-sandbox",
     "myxterm-paths/mac-app-store",
     "myxterm-sessionlog/mac-app-store",

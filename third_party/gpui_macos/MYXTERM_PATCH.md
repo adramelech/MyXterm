@@ -23,7 +23,7 @@ pins GPUI at another revision. CI runs it on every push (`security.yml`). Every 
 
 1. **`Cargo.toml`**: the keys upstream inherits from Zed's workspace written out with the values in Zed's root
    `Cargo.toml` at the same revision, as in `third_party/gpui_windows`; Cargo.lock resolves to the same packages as
-   without the patch. One new cargo feature, `public-api-only`, off by default.
+   without the patch. Two new cargo features, `public-api-only` and `no-programs`, off by default.
 2. **`src/window.rs`: feature `public-api-only`**. Upstream uses private AppKit names in five places; Apple can change or
    remove those in any macOS release. **Without the feature nothing changes**, and MyXterm is built without it. With it
    the program holds none of these names.
@@ -37,9 +37,18 @@ pins GPUI at another revision. CI runs it on every push (`security.yml`). Every 
    | a blurred window background hides AppKit's private `CAChameleonLayer` and removes a filter from its backdrop layer | the system's material as it is, with its tint. MyXterm has no blurred window |
 
    `scripts/release/macos-private-api.sh` looks for private names in the finished programs.
+3. **`src/platform.rs`: feature `no-programs`**. Upstream starts two programs; the Mac App Store edition starts none but its
+   own (`crates/spawn-lock`), and turns both features on. **Without the feature nothing changes.**
+
+   | upstream | with `no-programs` |
+   |---|---|
+   | `restart`: `/bin/bash` waits for the end of the app and runs `open` | writes an error into the log and starts nothing. MyXterm doesn't call it: "Restart now" has its own way (`crates/mac-sandbox/src/restart.rs`) |
+   | `open_with_system`: runs `open -- <path>` | `NSWorkspace openURL:`, macOS's own call for the same. MyXterm uses it for "Open the fonts folder" |
+
+   `crates/spawn-lock/tests/every_start.rs` fails when this crate starts a program that `no-programs` doesn't take out.
 
 ## Re-vendoring
 
 When GPUI's revision changes in `apps/desktop/Cargo.toml`: set `ZED_REV` in `scripts/vendor/gpui_macos.env`, copy the
-new upstream `crates/gpui_macos` over this directory (keep the files above), redo both parts of the patch by hand,
-run `scripts/vendor/gpui_macos.sh diff`, then `check`. Look for new `sel!(_…)`, `_name` messages and private class names.
+new upstream `crates/gpui_macos` over this directory (keep the files above), redo the three parts of the patch by hand,
+run `scripts/vendor/gpui_macos.sh diff`, then `check`. Look for new `sel!(_…)`, `_name` messages and private class names, and for new `new_std_command`.

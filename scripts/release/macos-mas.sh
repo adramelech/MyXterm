@@ -133,12 +133,13 @@ case "$cmd" in
     [[ -z "$extra" && -z "$(comm -23 <(echo "$want") <(echo "$have"))" ]] || { diff <(echo "$want") <(echo "$have") || true; fail "the app has other entitlements than entitlements.plist"; }
     codesign --verify --deep --strict "$app"
     # Nothing left of the website edition: the way around the sandbox (review M1), its updater with its server and keys,
-    # and the programs it starts (code review R1, H1, H2). Texts, so no proof; the rule itself is in crates/spawn-lock.
+    # and the programs it starts (code review R1, H1, H2; R2, MUST-2). Texts, so no proof; the rule itself is in
+    # crates/spawn-lock.
     texts=$(strings -a "$app/Contents/MacOS/MyXterm")
     release_key=$(tail -1 "$here/../../crates/update/keys/release.pub")
     for no in 'NSUserUnixTask' 'NSUserScriptTask' 'org.myxterm.MyXterm/update' "$release_key" \
       'releases/latest/download/latest.json' 'api.github.com/repos' \
-      /usr/bin/open /usr/bin/osascript /usr/bin/ssh /bin/ps /usr/sbin/scutil sw_vers /usr/bin/ditto /usr/bin/xattr; do
+      /usr/bin/open /usr/bin/osascript /usr/bin/ssh /bin/bash /bin/ps /usr/sbin/scutil sw_vers /usr/bin/ditto /usr/bin/xattr; do
       if grep -qF -- "$no" <<< "$texts"; then fail "the program still holds \"$no\""; fi
     done
     # No local terminal: nothing opens a pseudo-terminal.

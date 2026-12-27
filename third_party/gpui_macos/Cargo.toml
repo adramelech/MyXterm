@@ -23,6 +23,8 @@ font-kit = ["gpui_apple/font-kit"]
 screen-capture = ["gpui/screen-capture", "dep:objc2-core-media", "dep:objc2-screen-capture-kit"]
 # MyXterm: no private AppKit selector or class in the binary. Off by default: upstream's behaviour.
 public-api-only = []
+# MyXterm: the backend starts no other program (`/bin/bash`, `open`). Off by default: upstream's behaviour.
+no-programs = []
 
 [dependencies]
 gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", default-features = false }

@@ -1,10 +1,13 @@
+// Modified by the MyXterm project: feature `no-programs` (MYXTERM_PATCH.md).
 use crate::{
     AppleActivity, AppleDispatcher, BoolExt, MacDisplay, MacKeyboardLayout, MacKeyboardMapper,
     MacWindow, events::key_to_menu_equivalent, main_thread_marker, ns_string,
     pasteboard::Pasteboard, renderer, set_active_window_cursor_style,
     system_notifications::NotificationCommand,
 };
-use anyhow::{Context as _, anyhow};
+#[cfg(not(feature = "no-programs"))]
+use anyhow::Context as _;
+use anyhow::anyhow;
 use block2::RcBlock;
 use core_foundation::{runloop::CFRunLoopRun, string::CFStringRef};
 use ctor::ctor;
@@ -22,6 +25,7 @@ use gpui_apple::{
     keychain,
     process_info::{self, ProcessInfoObserver},
 };
+#[cfg(not(feature = "no-programs"))]
 use gpui_util::{ResultExt, new_std_command};
 use itertools::Itertools;
 use objc2::{
@@ -598,6 +602,12 @@ impl Platform for MacPlatform {
         }
     }
 
+    #[cfg(feature = "no-programs")]
+    fn restart(&self, _: Option<PathBuf>, _: Vec<std::ffi::OsString>) {
+        log::error!("no restart in this build: it would need another program");
+    }
+
+    #[cfg(not(feature = "no-programs"))]
     fn restart(&self, binary_path: Option<PathBuf>, arguments: Vec<std::ffi::OsString>) {
         use std::os::unix::process::CommandExt as _;
 
@@ -1020,6 +1030,16 @@ impl Platform for MacPlatform {
             .detach();
     }
 
+    #[cfg(feature = "no-programs")]
+    fn open_with_system(&self, path: &Path) {
+        // As `open_url`: macOS itself opens it with the file's application, a folder in Finder.
+        let url = NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()));
+        if !NSWorkspace::sharedWorkspace().openURL(&url) {
+            log::error!("macOS didn't open {}", path.display());
+        }
+    }
+
+    #[cfg(not(feature = "no-programs"))]
     fn open_with_system(&self, path: &Path) {
         let path = path.to_owned();
         self.0

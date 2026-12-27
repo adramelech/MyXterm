@@ -1,5 +1,5 @@
 diff --git a/Cargo.toml b/Cargo.toml
-index c6362c4..33b528b 100644
+index c6362c4..a7eef69 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -1,12 +1,14 @@
@@ -21,12 +21,14 @@ index c6362c4..33b528b 100644
  
  [lib]
  path = "src/gpui_macos.rs"
-@@ -19,50 +21,49 @@ test-support = ["gpui/test-support", "gpui_apple/test-support"]
+@@ -19,50 +21,51 @@ test-support = ["gpui/test-support", "gpui_apple/test-support"]
  runtime_shaders = ["gpui_apple/runtime_shaders"]
  font-kit = ["gpui_apple/font-kit"]
  screen-capture = ["gpui/screen-capture", "dep:objc2-core-media", "dep:objc2-screen-capture-kit"]
 +# MyXterm: no private AppKit selector or class in the binary. Off by default: upstream's behaviour.
 +public-api-only = []
++# MyXterm: the backend starts no other program (`/bin/bash`, `open`). Off by default: upstream's behaviour.
++no-programs = []
  
  [dependencies]
 -gpui.workspace = true
@@ -112,6 +114,63 @@ index c6362c4..33b528b 100644
 -gpui_apple = { workspace = true, features = ["test-support"] }
 +gpui = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", default-features = false, features = ["test-support"] }
 +gpui_apple = { git = "https://github.com/zed-industries/zed", rev = "46375fbf64574f01dc08fd2d2998aa7bbb7f0377", features = ["test-support"] }
+diff --git a/src/platform.rs b/src/platform.rs
+index 218b296..1754c6e 100644
+--- a/src/platform.rs
++++ b/src/platform.rs
+@@ -1,10 +1,13 @@
++// Modified by the MyXterm project: feature `no-programs` (MYXTERM_PATCH.md).
+ use crate::{
+     AppleActivity, AppleDispatcher, BoolExt, MacDisplay, MacKeyboardLayout, MacKeyboardMapper,
+     MacWindow, events::key_to_menu_equivalent, main_thread_marker, ns_string,
+     pasteboard::Pasteboard, renderer, set_active_window_cursor_style,
+     system_notifications::NotificationCommand,
+ };
+-use anyhow::{Context as _, anyhow};
++#[cfg(not(feature = "no-programs"))]
++use anyhow::Context as _;
++use anyhow::anyhow;
+ use block2::RcBlock;
+ use core_foundation::{runloop::CFRunLoopRun, string::CFStringRef};
+ use ctor::ctor;
+@@ -22,6 +25,7 @@ use gpui_apple::{
+     keychain,
+     process_info::{self, ProcessInfoObserver},
+ };
++#[cfg(not(feature = "no-programs"))]
+ use gpui_util::{ResultExt, new_std_command};
+ use itertools::Itertools;
+ use objc2::{
+@@ -598,6 +602,12 @@ impl Platform for MacPlatform {
+         }
+     }
+ 
++    #[cfg(feature = "no-programs")]
++    fn restart(&self, _: Option<PathBuf>, _: Vec<std::ffi::OsString>) {
++        log::error!("no restart in this build: it would need another program");
++    }
++
++    #[cfg(not(feature = "no-programs"))]
+     fn restart(&self, binary_path: Option<PathBuf>, arguments: Vec<std::ffi::OsString>) {
+         use std::os::unix::process::CommandExt as _;
+ 
+@@ -1020,6 +1030,16 @@ impl Platform for MacPlatform {
+             .detach();
+     }
+ 
++    #[cfg(feature = "no-programs")]
++    fn open_with_system(&self, path: &Path) {
++        // As `open_url`: macOS itself opens it with the file's application, a folder in Finder.
++        let url = NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()));
++        if !NSWorkspace::sharedWorkspace().openURL(&url) {
++            log::error!("macOS didn't open {}", path.display());
++        }
++    }
++
++    #[cfg(not(feature = "no-programs"))]
+     fn open_with_system(&self, path: &Path) {
+         let path = path.to_owned();
+         self.0
 diff --git a/src/window.rs b/src/window.rs
 index 2601fc5..be6fa58 100644
 --- a/src/window.rs

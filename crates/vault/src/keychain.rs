@@ -6,10 +6,11 @@
 //! not synchronizable (no iCloud Keychain). Labels never contain hostnames or user names, so Keychain Access and other
 //! apps listing items learn nothing about the user's infrastructure; the scope lives inside the item's value.
 //!
-//! No `userPresence` access control: that needs the data-protection keychain, which needs a keychain-access-group
-//! entitlement and a real signing identity (DES-005 B5). `Credential::require_presence` is an app-level gate.
+//! No `userPresence` access control: `Credential::require_presence` is an app-level gate (DES-005 B5).
 //!
-//! Items go to the user's default (login) keychain. Its ACL lets the creating application read the item without a
+//! The Mac App Store edition keeps its items in the data protection keychain, under its own access group, and nowhere else
+//! ([`options`]); its builds for tests on one's own Mac, which have no signature for that, in the login keychain.
+//! Everywhere else items go to the user's default (login) keychain. Its ACL lets the creating application read the item without a
 //! prompt; another binary (or a rebuilt, differently signed one) gets the system "allow access" prompt. The bytes
 //! pass through a `CFData` owned by Security.framework, which we cannot zeroize; our own copy is a [`Secret`].
 

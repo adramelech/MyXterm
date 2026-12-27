@@ -2193,9 +2193,9 @@ impl Drop for Files {
     }
 }
 
-/// The App Store edition starts no program (the spawn lock refuses): the name isn't even in it.
+/// None in the App Store edition, which starts no program (the spawn lock refuses): a bare name could be found in `PATH`.
 const SSH: &str = if cfg!(all(feature = "mac-app-store", target_os = "macos")) {
-    "ssh"
+    ""
 } else {
     "/usr/bin/ssh"
 };

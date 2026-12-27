@@ -49,6 +49,7 @@ russh = { path = "third_party/russh" }
 # Keep that revision equal to the gpui revision in apps/desktop/Cargo.toml (the check enforces it).
 [patch."https://github.com/zed-industries/zed"]
 gpui_windows = { path = "third_party/gpui_windows" }
-# GPUI's macOS backend, the same way (scripts/vendor/gpui_macos.sh check): one patch, the cargo feature `public-api-only`,
-# which leaves out AppKit's private names. Without that feature the copy is upstream's code unchanged.
+# GPUI's macOS backend, the same way (scripts/vendor/gpui_macos.sh check): one patch, the cargo features
+# `public-api-only` (no private names of AppKit) and `no-programs` (starts none). Without them the copy is upstream's code
+# unchanged.
 gpui_macos = { path = "third_party/gpui_macos" }

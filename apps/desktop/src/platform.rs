@@ -368,10 +368,10 @@ pub fn ssh_program() -> String {
         }
         "ssh.exe".into()
     }
-    // The App Store edition starts no program: the name isn't even in it.
+    // None in the App Store edition, which starts no program: a bare name could be found in `PATH`.
     #[cfg(not(windows))]
     if crate::edition::STORE {
-        "ssh".into()
+        String::new()
     } else {
         "/usr/bin/ssh".into()
     }
@@ -683,9 +683,9 @@ fn opens_by_type(argv: &[String]) -> bool {
     }
 }
 
-/// The App Store edition opens a copy through macOS itself and starts no program: the name isn't even in it.
+/// None in the App Store edition, which opens a copy through macOS itself: a bare name could be found in `PATH`.
 pub(crate) const OPEN: &str = if crate::edition::STORE {
-    "open"
+    ""
 } else {
     "/usr/bin/open"
 };
@@ -1130,7 +1130,7 @@ mod tests {
     fn this_platform_has_a_shell_and_an_ssh_client_path() {
         let (program, _, name) = local_shell();
         assert!(!program.is_empty() && !name.is_empty());
-        assert!(!ssh_program().is_empty());
+        assert_eq!(ssh_program().is_empty(), crate::edition::STORE);
         assert!(home_dir().is_some());
         // Shortcut hints never show ⌘ off macOS.
         let hint = keys(&["⌘", "K"], &["Ctrl", "⇧", "K"]);
