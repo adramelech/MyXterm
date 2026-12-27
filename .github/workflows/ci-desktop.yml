@@ -41,6 +41,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       rust: ${{ steps.diff.outputs.rust }}
+      store: ${{ steps.diff.outputs.store }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,13 +49,19 @@ jobs:
       - name: Rust or Cargo files changed?
         id: diff
         run: |
-          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then echo "rust=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then printf 'rust=true\nstore=true\n' >> "$GITHUB_OUTPUT"; exit 0; fi
           base=${{ github.event.pull_request.base.sha }}
           head=${{ github.event.pull_request.head.sha }}
           if git diff --name-only "$base...$head" | grep -E '\.rs$|(^|/)Cargo\.(toml|lock)$|^rust-toolchain\.toml$|^\.github/workflows/ci-desktop\.yml$' >/dev/null; then
-            echo "rust=true" >> "$GITHUB_OUTPUT"
+            printf 'rust=true\nstore=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "rust=false" >> "$GITHUB_OUTPUT"
+          # What only the Mac App Store edition is made of besides.
+          if git diff --name-only "$base...$head" | grep -E '^packaging/macos/mas/|^scripts/release/macos-|^\.github/workflows/mac-app-store\.yml$' >/dev/null; then
+            echo "store=true" >> "$GITHUB_OUTPUT"
           else
-            echo "rust=false" >> "$GITHUB_OUTPUT"
+            echo "store=false" >> "$GITHUB_OUTPUT"
           fi
 
   desktop:
@@ -227,16 +234,49 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  # The one required check: passes when the macOS/Windows jobs passed, or were not needed (no Rust or Cargo change);
-  # fails if either failed or was cancelled.
+  # The Mac App Store edition (MAS-001, code review R1, H8): the same source with its switch on. Without this a change to
+  # the app breaks that edition, or opens a function there that it must not have, and nobody sees it before a release.
+  # The bundle, its signature and the sandbox are the business of mac-app-store.yml.
+  store-edition:
+    name: Mac App Store edition
+    needs: changes
+    if: needs.changes.outputs.store == 'true' && (github.event.action != 'labeled' || github.event.label.name == 'full-ci')
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}   # the cache space is short (see the desktop job)
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: cargo-nextest
+      - name: Clippy
+        run: cargo clippy -p myxterm-desktop --no-default-features --features mac-app-store --all-targets --locked -- -D warnings
+      - name: Tests
+        run: cargo nextest run -p myxterm-desktop --no-default-features --features mac-app-store --locked --no-fail-fast
+      - name: Tests of the parts that behave differently there
+        run: |
+          cargo test --locked -p myxterm-spawn-lock --features mac-app-store --lib
+          cargo test --locked -p myxterm-sessionlog --features mac-app-store --lib save
+          cargo test --locked -p myxterm-vault --features mac-app-store --lib keychain
+
+  # The one required check: passes when the macOS/Windows jobs and the App Store edition's passed, or were not needed (no
+  # Rust or Cargo change); fails if one failed or was cancelled.
   desktop-gate:
     name: desktop-gate
-    needs: [changes, desktop]
+    needs: [changes, desktop, store-edition]
     if: always()
     runs-on: ubuntu-24.04
     steps:
       - name: Result
         run: |
-          echo "changes=${{ needs.changes.result }} rust=${{ needs.changes.outputs.rust }} desktop=${{ needs.desktop.result }}"
+          echo "changes=${{ needs.changes.result }} rust=${{ needs.changes.outputs.rust }} desktop=${{ needs.desktop.result }} store=${{ needs.store-edition.result }}"
           [[ "${{ needs.changes.result }}" == success ]] || exit 1
-          case "${{ needs.desktop.result }}" in success|skipped) exit 0 ;; *) exit 1 ;; esac
+          for r in "${{ needs.desktop.result }}" "${{ needs.store-edition.result }}"; do
+            case "$r" in success|skipped) ;; *) exit 1 ;; esac
+          done

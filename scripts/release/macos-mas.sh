@@ -4,7 +4,9 @@
 #
 #   macos-mas.sh toolchain <app>       writes which Xcode and SDK built it into Info.plist (App Store Connect reads it)
 #   macos-mas.sh adhoc <app>           signs for tests on this Mac: no certificate, no profile; can't be uploaded
-#   macos-mas.sh check <app>           Info.plist, entitlements, architecture, programs inside, private macOS functions
+#   macos-mas.sh check <app>           Info.plist, entitlements, architecture, programs inside, private macOS functions,
+#                                      nothing of the other edition (its updater, the programs it starts)
+#   macos-mas.sh digest <app>          SHA-256 of the three programs: what was tested is what gets signed
 #   macos-mas.sh self-check <app>      starts it in the sandbox without a window
 #   macos-mas.sh import-cert           the two certificates -> a temporary keychain
 #   macos-mas.sh sign <app>            signs with "Apple Distribution" and the provisioning profile
@@ -13,7 +15,7 @@
 #   macos-mas.sh upload <pkg>          sends it to App Store Connect (TestFlight); this submits nothing to App Review
 #   macos-mas.sh cleanup               deletes the temporary keychain and key files
 #
-# Environment (secrets of the GitHub environment `mac-app-store`): APPLE_TEAM_ID; MAS_CERTS_P12_BASE64 and
+# Environment (secrets of the GitHub environment `macos-signing`): APPLE_TEAM_ID; MAS_CERTS_P12_BASE64 and
 # MAS_CERTS_PASSWORD (one .p12 with both certificates); MAS_PROFILE_BASE64 (the provisioning profile); for validate and
 # upload ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64. No secret is ever printed.
 set -euo pipefail
@@ -64,8 +66,8 @@ import_cert() {
   security set-key-partition-list -S apple-tool:,apple:,codesign:,productbuild: -s -k "$pw" "$keychain" > /dev/null
   # shellcheck disable=SC2046
   security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
-  [[ -n "$(identity app)" ]] || fail "the .p12 holds no 'Apple Distribution' certificate of team APPLE_TEAM_ID"
-  [[ -n "$(identity installer)" ]] || fail "the .p12 holds no 'Mac Installer Distribution' certificate of team APPLE_TEAM_ID"
+  [[ -n "$(identity app)" ]] || fail "the .p12 holds no valid 'Apple Distribution' certificate of team APPLE_TEAM_ID (expired, or Apple's intermediate WWDR G3 is missing in the file: docs/release/SIGNING.md 3.7)"
+  [[ -n "$(identity installer)" ]] || fail "the .p12 holds no valid 'Mac Installer Distribution' certificate of team APPLE_TEAM_ID (the same reasons)"
   echo "both certificates imported"
 }
 
@@ -130,13 +132,25 @@ case "$cmd" in
     extra=$(comm -13 <(echo "$want") <(echo "$have") | grep -vE '^com\.apple\.(application-identifier|developer\.team-identifier)=' || true)
     [[ -z "$extra" && -z "$(comm -23 <(echo "$want") <(echo "$have"))" ]] || { diff <(echo "$want") <(echo "$have") || true; fail "the app has other entitlements than entitlements.plist"; }
     codesign --verify --deep --strict "$app"
-    # Nothing left of the website edition: its updater and the way around the sandbox (review M1).
+    # Nothing left of the website edition: the way around the sandbox (review M1), its updater with its server and keys,
+    # and the programs it starts (code review R1, H1, H2). Texts, so no proof; the rule itself is in crates/spawn-lock.
     texts=$(strings -a "$app/Contents/MacOS/MyXterm")
-    for no in 'NSUserUnixTask' 'NSUserScriptTask' 'org.myxterm.MyXterm/update'; do
-      if grep -qF "$no" <<< "$texts"; then fail "the program still holds \"$no\""; fi
+    release_key=$(tail -1 "$here/../../crates/update/keys/release.pub")
+    for no in 'NSUserUnixTask' 'NSUserScriptTask' 'org.myxterm.MyXterm/update' "$release_key" \
+      'releases/latest/download/latest.json' 'api.github.com/repos' \
+      /usr/bin/open /usr/bin/osascript /usr/bin/ssh /bin/ps /usr/sbin/scutil sw_vers /usr/bin/ditto /usr/bin/xattr; do
+      if grep -qF -- "$no" <<< "$texts"; then fail "the program still holds \"$no\""; fi
+    done
+    # No local terminal: nothing opens a pseudo-terminal.
+    names=$(nm -u "$app/Contents/MacOS/MyXterm")
+    for no in _openpty _forkpty _login_tty _posix_openpt; do
+      if grep -qx -- "[[:space:]]*$no" <<< "$names"; then fail "the program still uses $no"; fi
     done
     "$here/macos-private-api.sh" "$app"
     echo "checked: $(key "$info" CFBundleIdentifier) $(key "$info" CFBundleShortVersionString) ($(key "$info" CFBundleVersion)), $archs"
+    ;;
+  digest)
+    (cd "${2:?}/Contents/MacOS" && shasum -a 256 *)
     ;;
   self-check)
     app=${2:?}
@@ -147,6 +161,11 @@ case "$cmd" in
   import-cert) import_cert ;;
   sign)
     app=${2:?} info="$2/Contents/Info.plist"
+    # A build for tests on one's own Mac (MYXTERM_MAS_ADHOC_KEYCHAIN) keeps passwords in the login keychain (H3).
+    texts=$(strings -a "$app/Contents/MacOS/MyXterm")
+    if grep -qF 'a test build, not for the App Store' <<< "$texts"; then
+      fail "this is a build for tests: it uses the login keychain"
+    fi
     : "${APPLE_TEAM_ID:?}" "${MAS_PROFILE_BASE64:?}"
     id=$(identity app); [[ -n "$id" ]] || fail "no certificate: run import-cert first"
     bundle=$(key "$info" CFBundleIdentifier)
@@ -190,5 +209,5 @@ case "$cmd" in
     security delete-keychain "$keychain" 2> /dev/null || true
     rm -rf "$keys" "$tmp/myxterm-mas.p12" "$tmp/mas-entitlements.plist" "$tmp/mas-profile.plist"
     ;;
-  *) sed -n '2,20p' "$0" >&2; exit 2 ;;
+  *) sed -n '2,22p' "$0" >&2; exit 2 ;;
 esac

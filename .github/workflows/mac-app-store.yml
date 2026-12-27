@@ -110,6 +110,8 @@ jobs:
     needs: notices
     runs-on: macos-26
     timeout-minutes: 120
+    outputs:
+      programs: ${{ steps.unsigned.outputs.programs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -136,7 +138,13 @@ jobs:
           scripts/release/macos-mas.sh toolchain target/mas/release/MyXterm.app
       # As it goes on to the signing job: without a signature for the sandbox.
       - name: Keep the unsigned app
-        run: ditto -c -k --keepParent target/mas/release/MyXterm.app "$RUNNER_TEMP/unsigned-myxterm-mas.zip"
+        id: unsigned
+        run: |
+          ditto -c -k --keepParent target/mas/release/MyXterm.app "$RUNNER_TEMP/unsigned-myxterm-mas.zip"
+          # What is tested below and what `package` signs are the same programs.
+          sums=$(scripts/release/macos-mas.sh digest target/mas/release/MyXterm.app)
+          printf '```\n%s\n```\n' "$sums" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "programs=$(tr '\n' ' ' <<< "$sums")" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unsigned-mas-app
@@ -161,6 +169,8 @@ jobs:
           cargo test --locked -p myxterm-paths --features mac-app-store --lib app_store_edition
           # On its own: its test server is a program of macOS, and beside spawn-lock's feature no program starts.
           cargo test --locked -p myxterm-files --features mac-app-store --lib
+          cargo test --locked -p myxterm-sessionlog --features mac-app-store --lib save
+          cargo test --locked -p myxterm-vault --features mac-app-store --lib keychain
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: myxterm-mas-test-app   # for a tester's Mac: right-click > Open; it is not notarized
@@ -168,7 +178,7 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-  # The app's own tests with this edition's switch on. ci.yml runs them without it. Nothing waits for this job but `package`.
+  # The app's own tests with this edition's switch on, as ci-desktop.yml runs them for a pull request. Nothing waits for this job but `package`.
   suite:
     name: tests of this edition
     runs-on: macos-26
@@ -201,6 +211,7 @@ jobs:
           sparse-checkout: |
             scripts/release
             packaging/macos
+            crates/update/keys
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: myxterm-mas-test-app
@@ -233,6 +244,7 @@ jobs:
           sparse-checkout: |
             scripts/release
             packaging/macos
+            crates/update/keys
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: unsigned-mas-app
@@ -240,8 +252,11 @@ jobs:
       - name: Unpack
         env:
           VERSION: ${{ inputs.version }}
+          PROGRAMS: ${{ needs.build.outputs.programs }}
         run: |
           ditto -x -k "$RUNNER_TEMP/in/unsigned-myxterm-mas.zip" "$RUNNER_TEMP/app"
+          [[ -n "$PROGRAMS" && "$(scripts/release/macos-mas.sh digest "$RUNNER_TEMP/app/MyXterm.app" | tr '\n' ' ')" == "$PROGRAMS" ]] \
+            || { echo "::error::these are not the programs that were tested"; exit 1; }
           echo "APP=$RUNNER_TEMP/app/MyXterm.app" >> "$GITHUB_ENV"
           echo "PKG=$RUNNER_TEMP/myxterm-mac-app-store-${VERSION:-0.0.0}-$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT.pkg" >> "$GITHUB_ENV"
       - name: Sign (Apple Distribution)

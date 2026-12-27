@@ -122,8 +122,7 @@ pub fn mac_app_store(root: &Path, profile: &str) -> Result<String, String> {
         .unwrap_or_else(|_| "unknown".into());
     let target = root.join("target/mas-build");
     // No default features: the updater isn't compiled. `MYXTERM_FEATURES` adds to the edition's own feature.
-    let extra = std::env::var("MYXTERM_FEATURES").unwrap_or_default();
-    let features = format!("myxterm-desktop/mac-app-store {}", extra.trim());
+    let features = mas_features(&std::env::var("MYXTERM_FEATURES").unwrap_or_default())?;
     let cargo = |args: &[&str]| -> Result<(), String> {
         let status = Command::new("cargo")
             .args(["build", "--profile", profile])
@@ -145,7 +144,7 @@ pub fn mac_app_store(root: &Path, profile: &str) -> Result<String, String> {
         "myxterm-desktop",
         "--no-default-features",
         "--features",
-        features.trim(),
+        &features,
     ])?;
     cargo(&["-p", "myxterm-vnc-engine"])?;
     cargo(&["--manifest-path", "engines/rdp-engine/Cargo.toml"])?;
@@ -197,6 +196,21 @@ pub fn mac_app_store(root: &Path, profile: &str) -> Result<String, String> {
         "built {} ({id}, {version}, build {build}, {commit}, {profile}); not signed for the sandbox yet",
         app.display()
     ))
+}
+
+/// The features of the App Store edition: its own and, if asked for, the agent bridge. Any other is refused: one that
+/// brings the updater would be against the App Store's rules and our privacy answers (review MAS code R1, H2).
+fn mas_features(extra: &str) -> Result<String, String> {
+    let mut all = vec!["myxterm-desktop/mac-app-store"];
+    for f in extra.split([' ', ',']).filter(|f| !f.is_empty()) {
+        if f != "myxterm-desktop/agents" {
+            return Err(format!(
+                "MYXTERM_FEATURES: the App Store edition takes only myxterm-desktop/agents, not {f}"
+            ));
+        }
+        all.push(f);
+    }
+    Ok(all.join(" "))
 }
 
 /// What App Store Connect takes as a build number: one to three whole numbers with dots.
@@ -361,6 +375,22 @@ mod tests {
         assert!(plist.contains("<key>CFBundleIconFile</key><string>AppIcon</string>"));
         assert!(plist.contains("<key>CFBundleIconName</key><string>AppIcon</string>"));
         assert!(plist.contains("<key>CFBundleShortVersionString</key><string>1.2.3</string>"));
+    }
+
+    /// Review MAS code R1, H2: a build variable can't bring the updater into the App Store edition.
+    #[test]
+    fn the_store_edition_takes_no_feature_but_the_agents() {
+        assert_eq!(mas_features(" ").unwrap(), "myxterm-desktop/mac-app-store");
+        assert_eq!(
+            mas_features("myxterm-desktop/agents").unwrap(),
+            "myxterm-desktop/mac-app-store myxterm-desktop/agents"
+        );
+        for no in [
+            "myxterm-desktop/update-checker",
+            "myxterm-desktop/agents,myxterm-desktop/default",
+        ] {
+            assert!(mas_features(no).is_err(), "{no}");
+        }
     }
 
     /// MAS-001: what App Store Connect refuses, and what App Review reads.
