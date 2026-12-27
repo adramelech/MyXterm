@@ -160,7 +160,7 @@ Not in any text: prices, other products' names, "beta", "full version", "approve
 > host, user and password: [filled in on the day of the submission; see the demo server below].
 >
 > To try it: press Cmd+T, type `user@host`, press Return, compare the host key fingerprint with the one here ([fingerprint]) and
-> accept it, enter the password. The Files panel on the left shows the server's files. For a remote desktop: New session, RDP or
+> accept it, enter the password. The Files panel on the right (Files in the toolbar) shows the server's files. For a remote desktop: New session, RDP or
 > VNC, the same host.
 >
 > Why the app asks for its rights: outgoing connections for everything; incoming connections because SSH tunnels open a local
@@ -189,10 +189,11 @@ address will be found and attacked. It does not exist yet.
 |---|---|
 | App privacy | Planned: "Data Not Collected". **To be confirmed by a network capture of the finished build** (first start and an hour of use, only connections to hosts the user entered) before it is entered |
 | Tracking | No |
-| Age rating | "Unrestricted web access": **Yes**, web tabs open any address. Everything else: none |
+| Age rating | "Unrestricted web access": **Yes**, web tabs open any address. Everything else: none. By Apple's table that makes 16+ |
 | Encryption | The app contains standard encryption (SSH, TLS) of its own, not only that of macOS. The answer decides whether papers for the US and France are needed, so it is not set in the app. Owner's decision |
 | Content rights | Third-party open source, listed in the app under About |
 | Price | Free, all countries where the encryption answer allows it |
+| Pictures | `scripts/release/mas-screenshots.sh <folder>`: 2560x1600 PNG without transparency, drawn by this edition's own code with made-up hosts |
 
 ## 7. When it is refused
 
