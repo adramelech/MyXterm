@@ -43,7 +43,7 @@ impl SessionEditor {
     /// For [`Shape`]: how many monitors can be ticked now.
     pub(super) fn monitors_listed(&self, cx: &App) -> Option<u8> {
         let chosen = matches!(self.monitors, Some(RdpMonitors::These(_)));
-        myxterm_displays::SUPPORTED.then(|| match chosen {
+        (!crate::platform::monitors_unknown(cx)).then(|| match chosen {
             true => displays(cx).len().min(LISTED) as u8,
             false => 0,
         })
@@ -72,9 +72,9 @@ impl SessionEditor {
             .flex_col()
             .gap(px(4.0))
             .child(Self::label(tr!("Show the desktop on")));
-        if !myxterm_displays::SUPPORTED {
+        if crate::platform::monitors_unknown(cx) {
             return form.child(hint(
-                tr!("This window. Several monitors don't work on Linux yet."),
+                tr!("This window. The X server here doesn't say which monitors it has (it needs RandR 1.5)."),
                 color::TEXT_TERTIARY,
             ));
         }

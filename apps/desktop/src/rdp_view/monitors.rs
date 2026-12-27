@@ -13,6 +13,10 @@ use myxterm_sessions::RdpMonitors;
 /// A server that takes several monitors sends the new desktop within this time.
 const ANSWER: Duration = Duration::from_secs(10);
 
+/// Linux: how often the windows are looked at, a [`RESIZE_DEBOUNCE`] apart, until all are full screen on their
+/// monitors. Mutter first shows a window on a monitor of its own choice.
+const PLACING: u8 = 10;
+
 /// A monitor of this computer.
 #[derive(Clone, Debug)]
 pub struct Display {
@@ -25,15 +29,19 @@ pub struct Display {
     bounds: Bounds<Pixels>,
 }
 
-/// The monitors connected now, from left to right; empty where the system doesn't say where they are (Linux).
+/// The monitors connected now, from left to right. One that shows the same as another (mirrored) isn't one of its own.
 pub fn displays(cx: &App) -> Vec<Display> {
     let primary = cx.primary_display().map(|d| d.id());
     let mut all: Vec<Display> = (cx.displays().iter())
         .filter_map(|d| {
-            let area = place(d.id())?;
+            let area = place(&**d)?;
             Some(Display {
                 id: d.id(),
-                key: d.uuid().ok()?.to_string(),
+                // A Wayland compositor may leave its monitors without names: then the choice holds until they change.
+                key: match d.uuid() {
+                    Ok(uuid) => uuid.to_string(),
+                    Err(_) => format!("display-{}", u64::from(d.id())),
+                },
                 area,
                 primary: Some(d.id()) == primary,
                 bounds: d.bounds(),
@@ -41,29 +49,45 @@ pub fn displays(cx: &App) -> Vec<Display> {
         })
         .collect();
     all.sort_by(|a, b| (a.area.x.total_cmp(&b.area.x)).then(a.area.y.total_cmp(&b.area.y)));
-    all
+    without_mirrors(all)
+}
+
+/// Without the monitors that lie wholly on another one; of two alike the main one stays, else the first.
+fn without_mirrors(all: Vec<Display>) -> Vec<Display> {
+    let inside = |a: &Area, b: &Area| {
+        a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h
+    };
+    let shown_by = |i: usize, j: usize| {
+        let (a, b): (&Display, &Display) = (&all[i], &all[j]);
+        let alike = inside(&b.area, &a.area);
+        i != j && inside(&a.area, &b.area) && (!alike || (b.primary, j < i) > (a.primary, i < j))
+    };
+    let keep: Vec<bool> = (0..all.len())
+        .map(|i| !(0..all.len()).any(|j| shown_by(i, j)))
+        .collect();
+    let mut keep = keep.into_iter();
+    all.into_iter()
+        .filter(|_| keep.next().unwrap_or(true))
+        .collect()
 }
 
 #[cfg(not(test))]
-fn place(id: DisplayId) -> Option<Area> {
-    let p = myxterm_displays::place(id.into())?;
-    Some(Area {
-        x: p.x as f32,
-        y: p.y as f32,
-        w: p.w as f32,
-        h: p.h as f32,
-    })
+fn place(d: &dyn gpui::PlatformDisplay) -> Option<Area> {
+    let (x, y, w, h) = crate::platform::monitor_place(d)?;
+    Some(Area { x, y, w, h })
 }
 
 #[cfg(test)]
 thread_local! {
     /// Tests: where the test platform's monitors stand. It says 0,0 for all of them, as macOS does.
     pub(super) static PLACES: std::cell::RefCell<std::collections::HashMap<u64, Area>> = Default::default();
+    /// Tests: how many times more the desktop environment is found not to have put the windows where they belong.
+    pub(super) static MISPLACED: Cell<u8> = const { Cell::new(0) };
 }
 
 #[cfg(test)]
-fn place(id: DisplayId) -> Option<Area> {
-    PLACES.with(|p| p.borrow().get(&id.into()).copied())
+fn place(d: &dyn gpui::PlatformDisplay) -> Option<Area> {
+    PLACES.with(|p| p.borrow().get(&d.id().into()).copied())
 }
 
 /// Two monitors of 1920x1080, side by side; [`monitors_for_test`] with more.
@@ -138,6 +162,8 @@ pub(super) struct Monitors {
     shown: Vec<Shown>,
     /// What the remote was asked for.
     layout: Option<Layout>,
+    /// How often the windows weren't where they belong ([`PLACING`]).
+    misplaced: u8,
     /// Waits for the remote's answer.
     answer: Option<Task<()>>,
     /// The window that has the keyboard.
@@ -374,8 +400,10 @@ impl RdpView {
         let found = all.len();
         let take = chosen(&own, all);
         if take.len() < 2 {
-            let text = if !myxterm_displays::SUPPORTED {
-                tr!("Several monitors don't work on Linux yet: the desktop stays in this tab.")
+            let text = if crate::platform::monitors_unknown(cx) {
+                tr!(
+                    "The X server here doesn't say which monitors it has (it needs RandR 1.5): the desktop stays in this tab."
+                )
             } else if found < 2 {
                 tr!("Only one monitor is connected: the desktop stays in this tab.")
             } else {
@@ -415,6 +443,7 @@ impl RdpView {
         let shown = std::mem::take(&mut self.monitors.shown);
         self.monitors.layout = None;
         self.monitors.answer = None;
+        self.monitors.misplaced = 0;
         self.monitors.keys = None;
         self.release_keyboard(cx);
         close(shown.iter().map(|s| s.window).collect(), cx);
@@ -493,6 +522,20 @@ impl RdpView {
         if (self.monitors.shown.iter()).any(|s| f32::from(s.seen.get().picture.size.width) <= 0.0) {
             return; // Not drawn yet; that asks again.
         }
+        if !self.in_place(cx) {
+            self.monitors.misplaced += 1;
+            if self.monitors.misplaced < PLACING {
+                return self.schedule_resize(cx);
+            }
+            let desktop = crate::platform::desktop_name()
+                .unwrap_or_else(|| tr!("This desktop environment").into());
+            let why = tr!(
+                "{desktop} didn't show every window full screen on its monitor: the desktop is in one window again.",
+                desktop = desktop
+            );
+            return self.leave_monitors(Some(why), cx);
+        }
+        self.monitors.misplaced = 0;
         let layout = match Layout::of(&locals(self.sharp)) {
             Err(Refused::TooLarge) => Layout::of(&locals(RdpSharp::Never)),
             l => l,
@@ -522,6 +565,25 @@ impl RdpView {
             });
         }));
         cx.notify();
+    }
+
+    /// Every window is full screen on its own monitor. Where the desktop environment has the last word (Linux) it can
+    /// be otherwise, and then the remote's monitors would be drawn on the wrong ones.
+    #[cfg(not(test))]
+    fn in_place(&self, cx: &mut Context<Self>) -> bool {
+        !crate::platform::DESKTOP_MAY_REFUSE_FULL_SCREEN
+            || self.monitors.shown.iter().all(|s| {
+                let there = s.window.update(cx, |_, window, cx| {
+                    let on = window.display(cx).map(|d| d.id());
+                    window.is_fullscreen() && on == Some(s.display.id)
+                });
+                there.unwrap_or(false)
+            })
+    }
+
+    #[cfg(test)]
+    fn in_place(&self, _: &mut Context<Self>) -> bool {
+        MISPLACED.with(|m| m.replace(m.get().saturating_sub(1)) == 0)
     }
 
     pub(super) fn monitors_refused(&mut self, cx: &mut Context<Self>) {
@@ -597,12 +659,7 @@ impl RdpView {
                     picture: bounds,
                     window: window.viewport_size(),
                     device,
-                    // Points on macOS, pixels on Windows ([`myxterm_displays`]).
-                    unit: if crate::platform::IS_MAC {
-                        myxterm_ui_scale::current(cx)
-                    } else {
-                        device
-                    },
+                    unit: crate::platform::monitor_unit(device, cx),
                 };
                 if seen.replace(now) != now {
                     cx.defer(move |cx| {
@@ -767,9 +824,14 @@ fn close(windows: Vec<AnyWindowHandle>, cx: &mut App) {
 
 fn open_all(rdp: Entity<RdpView>, take: Vec<Display>, cx: &mut App) {
     let title = rdp.read(cx).title();
-    let mut shown: Vec<Shown> = Vec::with_capacity(take.len());
+    let mut shown: Vec<(usize, Shown)> = Vec::with_capacity(take.len());
     let mut failed = None;
-    for display in take {
+    let main = take.iter().position(|d| d.primary).unwrap_or(0);
+    let mut take: Vec<_> = take.into_iter().enumerate().collect();
+    if crate::platform::LAST_WINDOW_GETS_KEYBOARD {
+        take.sort_by_key(|(i, _)| *i == main);
+    }
+    for (i, display) in take {
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Fullscreen(display.bounds)),
             display_id: Some(display.id),
@@ -786,17 +848,22 @@ fn open_all(rdp: Entity<RdpView>, take: Vec<Display>, cx: &mut App) {
         match cx.open_window(options, move |window, cx| {
             cx.new(|cx| MonitorWindow::new(&view, window, cx))
         }) {
-            Ok(w) => shown.push(Shown {
-                window: w.into(),
-                display,
-                seen: Rc::default(),
-            }),
+            Ok(w) => {
+                let s = Shown {
+                    window: w.into(),
+                    display,
+                    seen: Rc::default(),
+                };
+                shown.push((i, s));
+            }
             Err(e) => {
                 failed = Some(e.to_string());
                 break;
             }
         }
     }
+    shown.sort_by_key(|(i, _)| *i);
+    let shown: Vec<Shown> = shown.into_iter().map(|(_, s)| s).collect();
     rdp.update(cx, |v, cx| {
         v.monitors.opening = false;
         // The connection can have ended meanwhile.

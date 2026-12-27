@@ -3905,6 +3905,11 @@ src = "This session's credential no longer exists. Pick another or use keys."
 tgt = "Облікових даних цього сеансу більше не існує. Виберіть інші або використайте ключі."
 draft = "machine"
 
+[msg.1fdbb5c5174604a4]
+src = "The X server here doesn't say which monitors it has (it needs RandR 1.5): the desktop stays in this tab."
+tgt = "Тутешній X-сервер не повідомляє, які в нього монітори (потрібен RandR 1.5): робочий стіл залишається в цій вкладці."
+draft = "machine"
+
 [msg.1fe1901a9357f944]
 ctx = "when"
 src_one = "{n} day ago"
@@ -4379,6 +4384,11 @@ src = "PROD: press Connect again within {secs} s to connect to {address}."
 tgt = "PROD: натисніть «Підключитися» ще раз протягом {secs} с, щоб підключитися до {address}."
 draft = "machine"
 
+[msg.239d121387815b74]
+src = "This desktop environment"
+tgt = "Середовище робочого столу"
+draft = "machine"
+
 [msg.239fe514b338c647]
 src = "The team's list of people is damaged or not properly signed."
 tgt = "Список людей команди пошкоджено або неправильно підписано."
@@ -4454,6 +4464,11 @@ draft = "machine"
 [msg.23cf79e8bac207d4]
 src = "disconnected by you"
 tgt = "відключено вами"
+draft = "machine"
+
+[msg.23da0b27b1504baf]
+src = "{desktop} didn't show every window full screen on its monitor: the desktop is in one window again."
+tgt = "{desktop}: не кожне вікно показано на весь екран на своєму моніторі, тому робочий стіл знову в одному вікні."
 draft = "machine"
 
 [msg.23da9da9d617e9c7]
@@ -17567,11 +17582,6 @@ src = "Choose files…"
 tgt = "Вибрати файли…"
 draft = "machine"
 
-[msg.8f1e27cbc8b3ef18]
-src = "This window. Several monitors don't work on Linux yet."
-tgt = "Це вікно. Кілька моніторів у Linux поки не працюють."
-draft = "machine"
-
 [msg.8f31315dcdfbdb71]
 src = "Lock input if logging fails"
 tgt = "Блокувати введення, якщо журналювання не вдається"
@@ -24283,11 +24293,6 @@ src = "Sound from the remote computer plays here, also while another tab is in f
 tgt = "Звук віддаленого комп’ютера відтворюється тут, і коли попереду інша вкладка. Вимкнення діє лише для цієї вкладки."
 draft = "machine"
 
-[msg.c3e5e0c942ba7943]
-src = "Several monitors don't work on Linux yet: the desktop stays in this tab."
-tgt = "Кілька моніторів у Linux поки не працюють: робочий стіл залишається в цій вкладці."
-draft = "machine"
-
 [msg.c3f534d23fe4b04f]
 src = "Your hosts will live here. Nothing leaves this machine."
 tgt = "Тут будуть ваші хости. Нічого не залишає цей комп’ютер."
@@ -27827,6 +27832,11 @@ src_other = "Restart now and close {n} sessions ({p} {production})"
 tgt_one = "Перезапустити зараз і закрити {n} сеанс ({p} {production})"
 tgt_few = "Перезапустити зараз і закрити {n} сеанси ({p} {production})"
 tgt_many = "Перезапустити зараз і закрити {n} сеансів ({p} {production})"
+draft = "machine"
+
+[msg.dfb4963e93a58a1d]
+src = "This window. The X server here doesn't say which monitors it has (it needs RandR 1.5)."
+tgt = "Це вікно. Тутешній X-сервер не повідомляє, які в нього монітори (потрібен RandR 1.5)."
 draft = "machine"
 
 [msg.dfb8e006529286ec]

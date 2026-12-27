@@ -375,3 +375,61 @@ fn a_handover_starts_the_wait_for_monitors_anew(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(windows(&rdp, cx).len(), 2);
 }
+
+/// Linux: the desktop environment may take a moment to put the windows on their monitors, or never do it. The remote is
+/// asked only once they stand there; otherwise the tab has the desktop again and says why.
+#[gpui::test]
+fn windows_on_the_wrong_monitor_are_waited_for_then_given_up(cx: &mut TestAppContext) {
+    two_monitors_for_test(cx);
+    let (rdp, _, cx) = connected(cx);
+    let asked = |cx: &mut VisualTestContext| {
+        let sent = sent(&rdp, cx);
+        sent.iter().filter(|c| c.starts_with("Monitors")).count()
+    };
+    MISPLACED.with(|m| m.set(3));
+    with(&rdp, cx, |v, cx| v.use_monitors(cx));
+    settle(cx);
+    assert_eq!((windows(&rdp, cx).len(), asked(cx)), (2, 0));
+    for _ in 0..3 {
+        settle(cx);
+    }
+    assert_eq!((windows(&rdp, cx).len(), asked(cx)), (2, 1));
+    with(&rdp, cx, |v, cx| v.leave_monitors(None, cx));
+
+    MISPLACED.with(|m| m.set(u8::MAX));
+    with(&rdp, cx, |v, cx| v.use_monitors(cx));
+    for _ in 0..PLACING {
+        settle(cx);
+    }
+    assert_eq!((windows(&rdp, cx).len(), open_windows(cx)), (0, 1));
+    assert_eq!(asked(cx), 0);
+    assert!(with(&rdp, cx, |v, _| v.notice.is_some()));
+    MISPLACED.with(|m| m.set(0));
+}
+
+/// A mirrored monitor shows the same twice: it isn't a second one. Monitors beside each other all count.
+#[gpui::test]
+fn a_mirrored_monitor_is_not_a_second_one(cx: &mut TestAppContext) {
+    monitors_for_test(3, cx);
+    let ids = |cx: &mut TestAppContext| {
+        let all = cx.update(|cx| displays(cx));
+        all.iter().map(|d| u64::from(d.id)).collect::<Vec<_>>()
+    };
+    assert_eq!(ids(cx), [1, 2, 3]);
+    let put = |id, x, w| {
+        let area = Area {
+            x,
+            y: 0.0,
+            w,
+            h: w / 2.0,
+        };
+        PLACES.with(|p| p.borrow_mut().insert(id, area));
+    };
+    // 2 shows the same as the main one, 3 a part of it.
+    put(1, 0.0, 1920.0);
+    put(2, 0.0, 1920.0);
+    put(3, 0.0, 1280.0);
+    assert_eq!(ids(cx), [1]);
+    put(3, 1920.0, 1280.0);
+    assert_eq!(ids(cx), [1, 3]);
+}

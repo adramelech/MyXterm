@@ -1,4 +1,5 @@
 //! Where a monitor stands on this computer's desktop, in one unit for all monitors: points on macOS, pixels on Windows.
+//! Not needed on Linux: GPUI's own bounds are in one unit there (`third_party/gpui_linux`, MYXTERM_PATCH.md).
 //!
 //! GPUI's `PlatformDisplay::bounds` says 0,0 for every monitor on macOS, and on Windows it divides each monitor's
 //! position by that monitor's own scale, so two monitors can't be compared. The ids are GPUI's `DisplayId`.
@@ -14,10 +15,7 @@ pub struct Place {
     pub h: f64,
 }
 
-/// Whether [`place`] can answer on this system.
-pub const SUPPORTED: bool = cfg!(any(target_os = "macos", windows));
-
-/// The place of monitor `id`; `None` if it isn't connected, and on Linux.
+/// The place of monitor `id`; `None` if it isn't connected, and always on Linux.
 pub fn place(id: u64) -> Option<Place> {
     os::place(id).filter(|p| p.w > 0.0 && p.h > 0.0)
 }

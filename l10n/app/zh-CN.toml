@@ -3823,6 +3823,11 @@ src = "This session's credential no longer exists. Pick another or use keys."
 tgt = "此会话的凭据已不存在。请另选一个或使用密钥。"
 draft = "machine"
 
+[msg.1fdbb5c5174604a4]
+src = "The X server here doesn't say which monitors it has (it needs RandR 1.5): the desktop stays in this tab."
+tgt = "这里的 X 服务器不提供显示器信息（需要 RandR 1.5）：桌面仍显示在此标签页中。"
+draft = "machine"
+
 [msg.1fe1901a9357f944]
 ctx = "when"
 src_one = "{n} day ago"
@@ -4287,6 +4292,11 @@ src = "PROD: press Connect again within {secs} s to connect to {address}."
 tgt = "PROD：请在 {secs} 秒内再次点击“连接”以连接到 {address}。"
 draft = "machine"
 
+[msg.239d121387815b74]
+src = "This desktop environment"
+tgt = "此桌面环境"
+draft = "machine"
+
 [msg.239fe514b338c647]
 src = "The team's list of people is damaged or not properly signed."
 tgt = "团队人员名单已损坏或签名不正确。"
@@ -4356,6 +4366,11 @@ draft = "machine"
 [msg.23cf79e8bac207d4]
 src = "disconnected by you"
 tgt = "已由你断开连接"
+draft = "machine"
+
+[msg.23da0b27b1504baf]
+src = "{desktop} didn't show every window full screen on its monitor: the desktop is in one window again."
+tgt = "{desktop} 未能让每个窗口在各自的显示器上全屏显示：桌面已回到一个窗口中。"
 draft = "machine"
 
 [msg.23da9da9d617e9c7]
@@ -17225,11 +17240,6 @@ src = "Choose files…"
 tgt = "选择文件…"
 draft = "machine"
 
-[msg.8f1e27cbc8b3ef18]
-src = "This window. Several monitors don't work on Linux yet."
-tgt = "此窗口。Linux 上暂不支持多显示器。"
-draft = "machine"
-
 [msg.8f31315dcdfbdb71]
 src = "Lock input if logging fails"
 tgt = "日志写入失败时锁定输入"
@@ -23807,11 +23817,6 @@ src = "Sound from the remote computer plays here, also while another tab is in f
 tgt = "远程计算机的声音在本机播放，其他标签页在前台时也是如此。静音只对此标签页生效。"
 draft = "machine"
 
-[msg.c3e5e0c942ba7943]
-src = "Several monitors don't work on Linux yet: the desktop stays in this tab."
-tgt = "Linux 上暂不支持多显示器：桌面仍显示在此标签页中。"
-draft = "machine"
-
 [msg.c3f534d23fe4b04f]
 src = "Your hosts will live here. Nothing leaves this machine."
 tgt = "你的主机将保存在这里。任何内容都不会离开此计算机。"
@@ -27283,6 +27288,11 @@ draft = "machine"
 src_one = "Restart now and close {n} session ({p} {production})"
 src_other = "Restart now and close {n} sessions ({p} {production})"
 tgt_other = "立即重启并关闭 {n} 个会话（{p} {production}）"
+draft = "machine"
+
+[msg.dfb4963e93a58a1d]
+src = "This window. The X server here doesn't say which monitors it has (it needs RandR 1.5)."
+tgt = "此窗口。这里的 X 服务器不提供显示器信息（需要 RandR 1.5）。"
 draft = "machine"
 
 [msg.dfb8e006529286ec]

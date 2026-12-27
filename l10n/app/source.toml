@@ -3814,6 +3814,11 @@ kind = "plain"
 src = "This session's credential no longer exists. Pick another or use keys."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.1fdbb5c5174604a4]
+kind = "plain"
+src = "The X server here doesn't say which monitors it has (it needs RandR 1.5): the desktop stays in this tab."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
+
 [msg.1fe1901a9357f944]
 kind = "plain"
 ctx = "when"
@@ -4280,6 +4285,11 @@ kind = "safety"
 src = "PROD: press Connect again within {secs} s to connect to {address}."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.239d121387815b74]
+kind = "plain"
+src = "This desktop environment"
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
+
 [msg.239fe514b338c647]
 kind = "safety"
 src = "The team's list of people is damaged or not properly signed."
@@ -4350,6 +4360,11 @@ files = ["apps/desktop/src/cold.rs"]
 kind = "plain"
 src = "disconnected by you"
 files = ["apps/desktop/src/reconnect.rs"]
+
+[msg.23da0b27b1504baf]
+kind = "plain"
+src = "{desktop} didn't show every window full screen on its monitor: the desktop is in one window again."
+files = ["apps/desktop/src/rdp_view/monitors.rs"]
 
 [msg.23da9da9d617e9c7]
 kind = "plain"
@@ -17225,11 +17240,6 @@ ctx = "zmodem"
 src = "Choose files…"
 files = ["apps/desktop/src/zmodem_card.rs"]
 
-[msg.8f1e27cbc8b3ef18]
-kind = "plain"
-src = "This window. Several monitors don't work on Linux yet."
-files = ["apps/desktop/src/session_editor/monitors.rs"]
-
 [msg.8f31315dcdfbdb71]
 kind = "plain"
 src = "Lock input if logging fails"
@@ -23808,11 +23818,6 @@ kind = "plain"
 src = "Sound from the remote computer plays here, also while another tab is in front. Mute is for this tab only."
 files = ["apps/desktop/src/rdp_view.rs"]
 
-[msg.c3e5e0c942ba7943]
-kind = "plain"
-src = "Several monitors don't work on Linux yet: the desktop stays in this tab."
-files = ["apps/desktop/src/rdp_view/monitors.rs"]
-
 [msg.c3f534d23fe4b04f]
 kind = "plain"
 src = "Your hosts will live here. Nothing leaves this machine."
@@ -27285,6 +27290,11 @@ kind = "safety"
 src_one = "Restart now and close {n} session ({p} {production})"
 src_other = "Restart now and close {n} sessions ({p} {production})"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.dfb4963e93a58a1d]
+kind = "plain"
+src = "This window. The X server here doesn't say which monitors it has (it needs RandR 1.5)."
+files = ["apps/desktop/src/session_editor/monitors.rs"]
 
 [msg.dfb8e006529286ec]
 kind = "button"

@@ -62,6 +62,56 @@ pub fn wayland() -> bool {
     !IS_MAC && !IS_WINDOWS && std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty())
 }
 
+/// Whether the desktop environment may put a full-screen window somewhere else than it was asked to: on Linux the window
+/// manager or compositor decides. macOS and Windows do as told.
+pub const DESKTOP_MAY_REFUSE_FULL_SCREEN: bool = !IS_MAC && !IS_WINDOWS;
+
+/// Linux: a window can't be opened behind another one's back; the one opened last gets the keyboard.
+pub const LAST_WINDOW_GETS_KEYBOARD: bool = !IS_MAC && !IS_WINDOWS;
+
+/// Where a monitor stands on this computer's desktop (x, y, width, height), in one unit for all of them: points on
+/// macOS, pixels on Windows, GPUI's logical pixels on Linux. [`monitor_unit`] goes with it.
+pub fn monitor_place(d: &dyn gpui::PlatformDisplay) -> Option<(f32, f32, f32, f32)> {
+    if IS_MAC || IS_WINDOWS {
+        let p = myxterm_displays::place(d.id().into())?;
+        Some((p.x as f32, p.y as f32, p.w as f32, p.h as f32))
+    } else {
+        let b = d.bounds();
+        let (w, h) = (f32::from(b.size.width), f32::from(b.size.height));
+        (w > 0.0 && h > 0.0).then(|| (f32::from(b.origin.x), f32::from(b.origin.y), w, h))
+    }
+}
+
+/// How many units of [`monitor_place`] a layout px of a window is; `device`: the window's device pixels per layout px.
+pub fn monitor_unit(device: f32, cx: &gpui::App) -> f32 {
+    if IS_WINDOWS {
+        device
+    } else {
+        myxterm_ui_scale::current(cx)
+    }
+}
+
+/// The X server doesn't say which monitors it has (RandR older than 1.5): GPUI then has one display for the whole X
+/// screen, with an empty id.
+pub fn monitors_unknown(cx: &gpui::App) -> bool {
+    let nameless = |d: &std::rc::Rc<dyn gpui::PlatformDisplay>| {
+        d.uuid().is_ok_and(|u| u.as_bytes().iter().all(|b| *b == 0))
+    };
+    cfg!(target_os = "linux") && cx.displays().iter().any(nameless)
+}
+
+/// The desktop environment's own name ("GNOME", "KDE", "sway"), for a message about what it doesn't do.
+pub fn desktop_name() -> Option<String> {
+    desktop_name_in(&std::env::var("XDG_CURRENT_DESKTOP").ok()?)
+}
+
+/// `XDG_CURRENT_DESKTOP` is a list with the most special name first ("ubuntu:GNOME").
+fn desktop_name_in(list: &str) -> Option<String> {
+    let name = list.split(':').map(str::trim).rfind(|n| !n.is_empty())?;
+    let short: String = name.chars().filter(|c| !c.is_control()).take(40).collect();
+    Some(short)
+}
+
 /// How the local machine is named in labels ("zsh · this Mac").
 pub fn local_label() -> &'static str {
     if IS_MAC {
@@ -812,6 +862,16 @@ pub fn open_in_editor(setting: &str, file: &std::path::Path) -> Result<(), Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// PROTO-105: the desktop environment's own name out of `XDG_CURRENT_DESKTOP`, as it appears in a message.
+    #[test]
+    fn the_desktop_environment_is_named_by_its_last_word() {
+        assert_eq!(desktop_name_in("GNOME").as_deref(), Some("GNOME"));
+        assert_eq!(desktop_name_in("ubuntu:GNOME").as_deref(), Some("GNOME"));
+        assert_eq!(desktop_name_in("KDE:").as_deref(), Some("KDE"));
+        assert_eq!(desktop_name_in(" : "), None);
+        assert_eq!(desktop_name_in(&"x".repeat(99)).map(|n| n.len()), Some(40));
+    }
 
     /// Issue #436: an unquoted program path with spaces that names an existing file is one word; quotes, arguments
     /// and a missing file keep the command-line rules (and a failed start suggests quoting).
