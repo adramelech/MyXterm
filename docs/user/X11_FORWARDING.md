@@ -111,6 +111,47 @@ server. A test program locked up in the same way as the X server saw none of the
 Windows 11. Not tried yet: larger programs, several screens, and the copy that the `.msi` installs. Sound, the clipboard, 3D (OpenGL) and other keyboard layouts than US, UK,
 German and French are not there.
 
+## MyXterm's own X server (macOS, experimental)
+
+Instead of XQuartz, a session can use an X server that belongs to MyXterm. It is **off** until you switch it on for that
+session, in the same place as on Windows. The option is there only when the server program is inside the app: the released
+versions don't have it yet, and the Mac App Store version will not get it.
+
+The remote windows are not windows of the Mac. They are drawn together in one tab, which opens in the background when the
+first program starts and closes nothing when you leave it.
+
+> Remote programs are drawn in a tab of MyXterm. They can't see this Mac's screen or files, and your clipboard only when
+> you paste in that tab. Every program of this connection can see what you type into any other of them, also a sudo
+> password in a remote terminal. A program there can imitate any window. MyXterm never asks for a password inside that
+> picture. Use it only for servers you trust.
+
+- The strip above the picture belongs to MyXterm: the server's name, Limited or Full, and PROD. The buttons beside it are
+  the open windows. Their titles stand in quotation marks, because the remote programs wrote them. Click one to bring it to
+  the front, or its cross to close it.
+- Click the picture to type into it; Cmd+; gives the keyboard back.
+- **Cmd+V** pastes the text of the clipboard into the window in front, at most 1 MB. Several lines, hidden characters, and on
+  PROD any line break wait for Enter on a card, as in a terminal. The other programs of the same tab could read that text too.
+- **Cmd+C** copies the text that is marked in a remote window. Whichever program of that tab says it has the marked text is
+  believed. Pasted into a terminal of MyXterm, it goes through the same card as any other text.
+- **Limited** (the default) and **Full mode** mean the same as on Windows. In our test programs with GTK needed about 50 ms
+  from a key to the picture in Limited and about 5 ms in Full; xterm about 3 ms in both.
+- One server per connection, started when the first remote program opens a window. When the connection ends it ends, also
+  after an automatic reconnect: reconnect the tab by hand to use X11 again. PROD sessions ask on every connection.
+- Closing the tab asks first when remote windows are open, because it closes those programs.
+- It takes no connection from this Mac or the network, and it can't open your files, the network, the screen, the camera or
+  other programs. If the program file is gone or was changed, the session connects without X11 and says so in one line.
+
+**A limit that macOS does not let us close.** MyXterm's X server runs in a cage: it cannot open your files, the network, the
+screen or other programs, and its own memory is limited to 512 MB. macOS has no limit for memory that the system itself holds
+on a program's behalf. If a remote program finds a fault in the X server and takes it over, it can use that to fill the Mac's
+memory. The Mac then becomes slow and may stop responding, up to the point where only a forced restart helps, and a forced
+restart loses unsaved work in other programs. It gains no access to anything by this. Closing the tab or quitting MyXterm ends
+the X server and frees all of that memory at once. Use X11 only with servers you trust.
+
+Tried on 27 and 28 December 2026 on one Mac (M1 Pro, macOS 26.6) with xterm, xclock, a GTK program, Thunar, Firefox (only
+opened and resized) and SpeedCrunch (Qt) of one Linux server. Not there: sound, 3D (OpenGL), and input methods inside the
+remote program.
+
 ## Untrusted or trusted
 
 - **Untrusted (default)**: remote programs are limited by the X SECURITY extension: they can't read other windows,

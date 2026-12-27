@@ -1869,6 +1869,11 @@ impl AuthPane {
                     )
                 }))
                 .body(note_line(crate::own_x::warning()))
+                .body_some(
+                    full.then(crate::own_x::full_on_mac)
+                        .flatten()
+                        .map(note_line),
+                )
                 .footer(self.buttons(cx))
                 .footer(hint(
                     tr!(safety, "No default: click Start, or Tab to it and press Enter · Esc: don't start it")

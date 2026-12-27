@@ -65,6 +65,11 @@ src = "TLS · no NLA"
 tgt = "TLS · без NLA"
 draft = "machine"
 
+[msg.0097c239a6837ec5]
+src = "Full mode lets a hostile program attack more of the X server. Some programs need it, and programs with GTK react faster in it: about 5 ms from a key to the picture instead of 50 ms in our test."
+tgt = "У повному режимі ворожа програма може атакувати більше частин X-сервера. Деяким програмам він потрібен, а програми на GTK відповідають у ньому швидше: у нашому тесті близько 5 мс від натискання клавіші до картинки замість 50 мс."
+draft = "machine"
+
 [msg.00a7f0349f299cd3]
 src = "Nothing runs yet: you press Enter in the terminal, or go through the preview of “Run command on hosts”."
 tgt = "Поки що нічого не запускається: Enter у терміналі натискаєте ви, а на хостах спершу буде попередній перегляд «Виконати команду на хостах»."
@@ -1002,6 +1007,11 @@ draft = "machine"
 [msg.07d760385c1ae60d]
 src = "Only the first {n} keys are listed."
 tgt = "Показано лише перші {n} ключів."
+draft = "machine"
+
+[msg.07e264edda2d5f27]
+src = "There is no text on the clipboard."
+tgt = "У буфері обміну немає тексту."
 draft = "machine"
 
 [msg.07ef098a634901a3]
@@ -4533,6 +4543,11 @@ draft = "machine"
 [msg.2459fdec1507f71a]
 src = "Can't undo that any more: a later change came after it."
 tgt = "Це уже не можна скасувати: пізніше було внесено іншу зміну."
+draft = "machine"
+
+[msg.24623e58f2dd39e5]
+src = "No remote window is open. Start a program in the terminal."
+tgt = "Немає відкритих віддалених вікон. Запустіть програму в терміналі."
 draft = "machine"
 
 [msg.247c0cd74954a8aa]
@@ -9804,6 +9819,12 @@ src = "More"
 tgt = "Більше"
 draft = "machine"
 
+[msg.4e256b11a8c7bc5a]
+ctx = "remote programs"
+src = "Copied."
+tgt = "Скопійовано."
+draft = "machine"
+
 [msg.4e26a735c5ea5f5e]
 ctx = "permissions"
 src = "Owner"
@@ -10139,6 +10160,11 @@ draft = "machine"
 [msg.51567c6f30a498cc]
 src = "No home directory: snippets are unavailable."
 tgt = "Немає домашнього каталогу: сніпети недоступні."
+draft = "machine"
+
+[msg.5160c8de4520fa32]
+src = "Not pasted: the text is longer than 1 MB, or the remote programs don't keep up."
+tgt = "Не вставлено: текст більший за 1 МБ або віддалені програми не встигають."
 draft = "machine"
 
 [msg.516349178c12bc78]
@@ -11639,6 +11665,11 @@ src = "Stopped: this computer was asleep, and may be in another network now."
 tgt = "Зупинено: комп’ютер спав і зараз може бути в іншій мережі."
 draft = "machine"
 
+[msg.5d0aa1065115d655]
+src = "Remote programs are drawn in a tab of MyXterm. They can't see this Mac's screen or files, and your clipboard only when you paste in that tab. Every program of this connection can see what you type into any other of them, also a sudo password in a remote terminal. A program there can imitate any window. MyXterm never asks for a password inside that picture. Use it only for servers you trust."
+tgt = "Віддалені програми малюються у вкладці MyXterm. Вони не бачать екран і файли цього Mac, а буфер обміну — лише коли ви вставляєте в цій вкладці. Кожна програма цього підключення бачить, що ви вводите в будь-яку іншу з них, зокрема пароль sudo у віддаленому терміналі. Програма може зобразити там будь-яке вікно. MyXterm ніколи не запитує пароль усередині цієї картинки. Вмикайте лише для серверів, яким довіряєте."
+draft = "machine"
+
 [msg.5d2dc117b0181f2c]
 src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
 tgt = "Збережені паролі лежать у {store} або у вашому зашифрованому файлі паролів, якщо ви його обрали; у відкритому файлі — ніколи. Приватні ключі SSH залишаються там, де ви їх зберігаєте."
@@ -11687,6 +11718,11 @@ draft = "machine"
 [msg.5daeb68704d60e45]
 src = "start folder: a full path that starts with /"
 tgt = "початкова папка: повний шлях, що починається з /"
+draft = "machine"
+
+[msg.5daef2ef84d7a9a3]
+src = "The remote programs are closed, or the connection ended."
+tgt = "Віддалені програми закрито, або підключення завершено."
 draft = "machine"
 
 [msg.5db0548cb2b8fc07]
@@ -14324,6 +14360,11 @@ draft = "machine"
 [msg.740c3f81afdb72fc]
 src = "Show the desktop on"
 tgt = "Де показувати робочий стіл"
+draft = "machine"
+
+[msg.741edba071b04a4b]
+src = "Not copied: the remote program didn't hand over its text."
+tgt = "Не скопійовано: віддалена програма не передала свій текст."
 draft = "machine"
 
 [msg.742448347b10af19]
@@ -24387,6 +24428,11 @@ src = "Not encrypted. Only a weak (DES) proof of the password is sent; the sessi
 tgt = "Не зашифровано. Надсилається лише слабкий (DES) доказ пароля; сеанс після цього читається в мережі."
 draft = "machine"
 
+[msg.c4da41e17f4549f0]
+src = "No text is marked in the remote windows."
+tgt = "У віддалених вікнах не виділено текст."
+draft = "machine"
+
 [msg.c4dedfb8ea8434f7]
 ctx = "multi-input: why a pane does not receive"
 src = "input locked"
@@ -27540,6 +27586,11 @@ src = 'A tab in the background shows on its icon that a long command finished or
 tgt = "Вкладка у фоні показує на значку, що довга команда завершилася або закінчилася з помилкою чи що програма чекає на вас: надіслала повідомлення. Позначка зникає, коли ви відкриваєте вкладку. Для довгих команд оболонка має позначати свої запрошення: fish робить це сама, bash і zsh — з рядками з посібника, сторінка Alerts. Для всіх інших у командному рядку є «Повідомити, коли стихне»."
 draft = "machine"
 
+[msg.dd44ffd48758f597]
+src = "Not pasted: another window came to the front."
+tgt = "Не вставлено: на передній план вийшло інше вікно."
+draft = "machine"
+
 [msg.dd5466910bdbdd09]
 src = "Option as Meta"
 tgt = "Option як Meta"
@@ -28249,6 +28300,11 @@ draft = "machine"
 [msg.e2c449341019ef50]
 src = "By this computer's clock the server's certificate expired on {date}."
 tgt = "За годинником цього комп’ютера термін дії сертифіката сервера закінчився {date}."
+draft = "machine"
+
+[msg.e2c4b9800b752e80]
+src = "Not copied: too many remote programs are open. Close one."
+tgt = "Не скопійовано: відкрито забагато віддалених програм. Закрийте одну."
 draft = "machine"
 
 [msg.e2c52d068663e768]

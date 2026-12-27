@@ -63,6 +63,11 @@ src = "TLS · no NLA"
 tgt = "TLS · 无 NLA"
 draft = "machine"
 
+[msg.0097c239a6837ec5]
+src = "Full mode lets a hostile program attack more of the X server. Some programs need it, and programs with GTK react faster in it: about 5 ms from a key to the picture instead of 50 ms in our test."
+tgt = "在完全模式下，恶意程序可以攻击 X 服务器的更多部分。某些程序需要此模式，使用 GTK 的程序在此模式下响应更快：在我们的测试中，从按键到画面约 5 毫秒，而不是 50 毫秒。"
+draft = "machine"
+
 [msg.00a7f0349f299cd3]
 src = "Nothing runs yet: you press Enter in the terminal, or go through the preview of “Run command on hosts”."
 tgt = "尚未运行任何内容：由您在终端中按 Enter，或先经过“在主机上运行命令”的预览。"
@@ -974,6 +979,11 @@ draft = "machine"
 [msg.07d760385c1ae60d]
 src = "Only the first {n} keys are listed."
 tgt = "仅列出前 {n} 个密钥。"
+draft = "machine"
+
+[msg.07e264edda2d5f27]
+src = "There is no text on the clipboard."
+tgt = "剪贴板中没有文本。"
 draft = "machine"
 
 [msg.07ef098a634901a3]
@@ -4433,6 +4443,11 @@ draft = "machine"
 [msg.2459fdec1507f71a]
 src = "Can't undo that any more: a later change came after it."
 tgt = "无法再撤销：之后又有新的更改。"
+draft = "machine"
+
+[msg.24623e58f2dd39e5]
+src = "No remote window is open. Start a program in the terminal."
+tgt = "没有打开的远程窗口。请在终端中启动程序。"
 draft = "machine"
 
 [msg.247c0cd74954a8aa]
@@ -9606,6 +9621,12 @@ src = "More"
 tgt = "更多"
 draft = "machine"
 
+[msg.4e256b11a8c7bc5a]
+ctx = "remote programs"
+src = "Copied."
+tgt = "已复制。"
+draft = "machine"
+
 [msg.4e26a735c5ea5f5e]
 ctx = "permissions"
 src = "Owner"
@@ -9939,6 +9960,11 @@ draft = "machine"
 [msg.51567c6f30a498cc]
 src = "No home directory: snippets are unavailable."
 tgt = "没有主目录：命令片段不可用。"
+draft = "machine"
+
+[msg.5160c8de4520fa32]
+src = "Not pasted: the text is longer than 1 MB, or the remote programs don't keep up."
+tgt = "未粘贴：文本超过 1 MB，或远程程序来不及处理。"
 draft = "machine"
 
 [msg.516349178c12bc78]
@@ -11405,6 +11431,11 @@ src = "Stopped: this computer was asleep, and may be in another network now."
 tgt = "已停止：此计算机曾进入睡眠，现在可能处于另一个网络。"
 draft = "machine"
 
+[msg.5d0aa1065115d655]
+src = "Remote programs are drawn in a tab of MyXterm. They can't see this Mac's screen or files, and your clipboard only when you paste in that tab. Every program of this connection can see what you type into any other of them, also a sudo password in a remote terminal. A program there can imitate any window. MyXterm never asks for a password inside that picture. Use it only for servers you trust."
+tgt = "远程程序绘制在 MyXterm 的一个标签页中。它们看不到这台 Mac 的屏幕和文件，只有当你在该标签页中粘贴时才能看到你的剪贴板。此连接的每个程序都能看到你在其他任何一个程序中输入的内容，包括在远程终端中输入的 sudo 密码。那里的程序可以仿冒任何窗口。MyXterm 绝不会在该画面中要求输入密码。只对你信任的服务器使用。"
+draft = "machine"
+
 [msg.5d2dc117b0181f2c]
 src = "Saved passwords are in {store}, or in your encrypted password file if you chose one; never in a readable file. Private SSH keys stay where you keep them."
 tgt = "已保存的密码在 {store} 中，或在您选择的加密密码文件中；绝不会放在可读文件里。SSH 私钥留在您存放的位置。"
@@ -11451,6 +11482,11 @@ draft = "machine"
 [msg.5daeb68704d60e45]
 src = "start folder: a full path that starts with /"
 tgt = "起始文件夹：以 / 开头的完整路径"
+draft = "machine"
+
+[msg.5daef2ef84d7a9a3]
+src = "The remote programs are closed, or the connection ended."
+tgt = "远程程序已关闭，或连接已结束。"
 draft = "machine"
 
 [msg.5db0548cb2b8fc07]
@@ -14024,6 +14060,11 @@ draft = "machine"
 [msg.740c3f81afdb72fc]
 src = "Show the desktop on"
 tgt = "桌面显示在"
+draft = "machine"
+
+[msg.741edba071b04a4b]
+src = "Not copied: the remote program didn't hand over its text."
+tgt = "未复制：远程程序没有提供其文本。"
 draft = "machine"
 
 [msg.742448347b10af19]
@@ -23905,6 +23946,11 @@ src = "Not encrypted. Only a weak (DES) proof of the password is sent; the sessi
 tgt = "未加密。只发送密码的弱（DES）证明；之后的会话在网络上是可读的。"
 draft = "machine"
 
+[msg.c4da41e17f4549f0]
+src = "No text is marked in the remote windows."
+tgt = "远程窗口中没有选中的文本。"
+draft = "machine"
+
 [msg.c4dedfb8ea8434f7]
 ctx = "multi-input: why a pane does not receive"
 src = "input locked"
@@ -27000,6 +27046,11 @@ src = 'A tab in the background shows on its icon that a long command finished or
 tgt = "后台标签页会在图标上显示：长时间运行的命令已完成或失败，或者有程序在等您（发来了消息）。打开该标签页后标记消失。要识别长命令，shell 需要标记其提示符：fish 会自动标记，bash 和 zsh 需要加入用户指南 Alerts 页面中的几行。其他情况可在命令框中使用“安静时提醒我”。"
 draft = "machine"
 
+[msg.dd44ffd48758f597]
+src = "Not pasted: another window came to the front."
+tgt = "未粘贴：另一个窗口已切换到最前面。"
+draft = "machine"
+
 [msg.dd5466910bdbdd09]
 src = "Option as Meta"
 tgt = "Option 作为 Meta"
@@ -27695,6 +27746,11 @@ draft = "machine"
 [msg.e2c449341019ef50]
 src = "By this computer's clock the server's certificate expired on {date}."
 tgt = "按本机时钟，服务器的证书已于 {date} 过期。"
+draft = "machine"
+
+[msg.e2c4b9800b752e80]
+src = "Not copied: too many remote programs are open. Close one."
+tgt = "未复制：打开的远程程序过多。请关闭一个。"
 draft = "machine"
 
 [msg.e2c52d068663e768]

@@ -457,7 +457,7 @@ mod tests {
             r#"(deny process-info*)"#,
             r#"(allow process-info* (target self))"#,
             r#"(allow sysctl-read (sysctl-name "hw.pagesize_compat") (sysctl-name "hw.logicalcpu_max") (sysctl-name "kern.osproductversion") (sysctl-name "kern.argmax") (sysctl-name "vm.loadavg"))"#,
-            r#"(when (defined? 'syscall-unix) (deny syscall-unix (syscall-number SYS_socket SYS_socketpair SYS_pipe)))"#,
+            r#"(when (defined? 'syscall-unix) (deny syscall-unix (syscall-number SYS_socket SYS_socketpair SYS_pipe SYS_kqueue)))"#,
             r#"(when (defined? 'dynamic-code-generation) (deny dynamic-code-generation))"#,
             r#"(when (defined? 'iokit-open-service) (deny iokit-open-service))"#,
             r#"(when (defined? 'nvram*) (deny nvram*))"#,

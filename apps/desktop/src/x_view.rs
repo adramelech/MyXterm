@@ -5,32 +5,43 @@
 //! The tab opens by itself in the background when the first remote program starts, because that is what the person started in
 //! the terminal; the keyboard stays where it is. It takes the keyboard on a click, as every remote desktop does.
 
+use crate::page_scroll::PageScroll;
+use crate::paste_guard::{self, PasteCheck, Preview};
 use crate::remote_view::capture::{RELEASE_CHORD, is_release_chord, mods, os_reserved};
-use crate::remote_view::chrome::strip_button;
+use crate::remote_view::chrome::{card_frame, note, over_pane, strip_button};
 use crate::remote_view::tiles::{self, Tile};
 use crate::theme::{self, c, color, size};
 use crate::workspace::{env_plate, plate};
 use futures::StreamExt as _;
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
 use gpui::{
-    App, Bounds, Context, ElementInputHandler, EntityInputHandler, EventEmitter, FocusHandle,
-    Focusable, KeyDownEvent, KeyUpEvent, Keystroke, ModifiersChangedEvent, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, RenderImage, ScrollDelta, ScrollEvent,
-    Subscription, Task, UTF16Selection, Window, canvas, div, prelude::*, px, size as gsize,
+    App, Bounds, ClipboardItem, Context, ElementInputHandler, EntityInputHandler, EventEmitter,
+    FocusHandle, Focusable, KeyDownEvent, KeyUpEvent, Keystroke, ModifiersChangedEvent,
+    MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, RenderImage, ScrollDelta,
+    ScrollEvent, Subscription, Task, UTF16Selection, Window, canvas, div, prelude::*, px,
+    size as gsize,
 };
 use myxterm_l10n::tr;
 use myxterm_remote_display::framebuffer::Rect;
 use myxterm_vnc::input::{Keyboard, Mouse, button as mouse_button, is_text_key};
 use myxterm_vnc::proto::Command;
 use myxterm_x_launch::mac::Viewer;
-use myxterm_x_server::Mode;
+use myxterm_x_server::{Cookie, Mode};
 use myxterm_x_view::{Notice, View, WindowInfo};
 use std::cell::Cell;
+use std::io;
+use std::os::unix::net::UnixStream;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, PoisonError};
 
 /// What a new server is started with; the tab's own size follows when it is drawn.
 const FIRST_SIZE: (u16, u16) = (1024, 768);
+
+/// Fetches the marked text of the remote programs: a new connection that counts as one of them, and the cookie for it.
+type Clip = (
+    Box<dyn Fn() -> io::Result<UnixStream> + Send + Sync>,
+    Cookie,
+);
 
 /// A server that has just been started, for a new tab.
 pub struct Opened {
@@ -39,6 +50,15 @@ pub struct Opened {
     host: String,
     prod: bool,
     full: bool,
+    clip: Clip,
+}
+
+/// What a tab knows of its server from the start.
+struct Tab {
+    host: String,
+    prod: bool,
+    full: bool,
+    clip: Clip,
 }
 
 /// Where new servers go: the workspace, once it runs.
@@ -54,23 +74,34 @@ pub fn opened() -> UnboundedReceiver<Opened> {
 /// Becomes the window manager of a new server and sends it to a new tab. Runs on the launcher's thread.
 pub fn show(v: Viewer) -> Result<(), String> {
     let (tell, notices) = unbounded();
-    let tell = Box::new(move |n| drop(tell.unbounded_send(n)));
+    let look = v.look;
+    let tell = Box::new(move |n| {
+        look();
+        drop(tell.unbounded_send(n));
+    });
     let view = View::open(v.stream, &v.cookie, FIRST_SIZE, tell)
         .map_err(|e| format!("MyXterm's X server can't be used: {e}."))?;
-    // `Mark` is "PROD web01 [X11] | ", and the host in it has no spaces.
-    let mark = v.mark.as_str();
-    let name = mark.strip_prefix("PROD ").unwrap_or(mark);
     let opened = Opened {
         view,
         notices,
-        host: name.split(' ').next().unwrap_or_default().to_string(),
-        prod: name.len() != mark.len(),
+        host: v.mark.host().to_string(),
+        prod: v.mark.prod(),
         full: v.mode == Mode::Full,
+        clip: (v.door, v.programs),
     };
     let to = TABS.lock().unwrap_or_else(PoisonError::into_inner);
     to.as_ref()
         .and_then(|to| to.unbounded_send(opened).ok())
         .ok_or_else(|| "MyXterm has no window for the remote programs.".to_string())
+}
+
+/// A paste that waits for Enter on its card.
+struct Asked {
+    text: String,
+    check: PasteCheck,
+    preview: Preview,
+    /// The window that was in front. Another one in front by then gets nothing.
+    front: Option<u32>,
 }
 
 pub struct XView {
@@ -93,6 +124,15 @@ pub struct XView {
     device: Rc<Cell<f32>>,
     /// An input-method composition in progress.
     marked: Option<String>,
+    clip: Arc<Clip>,
+    /// The marked text is being fetched. One at a time.
+    copying: bool,
+    asked: Option<Asked>,
+    asked_scroll: PageScroll,
+    /// What came of the last copy or paste, until the next key or click.
+    said: Option<&'static str>,
+    #[cfg(test)]
+    pasted: Vec<String>,
     _notices: Task<()>,
     _subs: Vec<Subscription>,
 }
@@ -111,8 +151,26 @@ impl Focusable for XView {
 
 impl XView {
     pub fn new(o: Opened, window: &mut Window, cx: &mut Context<Self>) -> XView {
+        o.view.set_shown(false);
+        let windows = o.view.windows();
+        let tab = Tab {
+            host: o.host,
+            prod: o.prod,
+            full: o.full,
+            clip: o.clip,
+        };
+        XView::with(Some(o.view), windows, o.notices, tab, window, cx)
+    }
+
+    fn with(
+        view: Option<View>,
+        windows: Vec<WindowInfo>,
+        mut notices: UnboundedReceiver<Notice>,
+        tab: Tab,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> XView {
         let focus = cx.focus_handle();
-        let mut notices = o.notices;
         let task = cx.spawn(async move |this, cx| {
             while let Some(n) = notices.next().await {
                 if this.update(cx, |v, cx| v.notice(n, cx)).is_err() {
@@ -130,13 +188,12 @@ impl XView {
             }
         });
         let blur = cx.on_blur(&focus, window, |this, _, cx| this.release(cx));
-        o.view.set_shown(false);
         XView {
-            windows: o.view.windows(),
-            view: Some(o.view),
-            host: o.host,
-            prod: o.prod,
-            full: o.full,
+            windows,
+            view,
+            host: tab.host,
+            prod: tab.prod,
+            full: tab.full,
             focus,
             keyboard: Keyboard::new(),
             mouse: Mouse::new(),
@@ -149,6 +206,13 @@ impl XView {
             bounds: Rc::default(),
             device: Rc::default(),
             marked: None,
+            clip: Arc::new(tab.clip),
+            copying: false,
+            asked: None,
+            asked_scroll: PageScroll::default(),
+            said: None,
+            #[cfg(test)]
+            pasted: Vec::new(),
             _notices: task,
             _subs: vec![intercept, blur],
         }
@@ -157,7 +221,7 @@ impl XView {
     pub fn title(&self) -> String {
         let front = self.windows.iter().find(|w| w.front);
         match front.filter(|w| !w.title.is_empty()) {
-            Some(w) => format!("{} \u{00b7} {}", self.host, w.title),
+            Some(w) => format!("{} \u{00b7} {}", self.host, quoted(&w.title)),
             None => format!("{} \u{00b7} X11", self.host),
         }
     }
@@ -222,6 +286,9 @@ impl XView {
 
     fn release(&mut self, cx: &mut Context<Self>) {
         self.marked = None;
+        if self.asked.take().is_some() {
+            cx.notify();
+        }
         let out = self.keyboard.release_all();
         self.mouse.release_all();
         self.send(out);
@@ -239,14 +306,134 @@ impl XView {
         }
     }
 
+    fn front(&self) -> Option<u32> {
+        self.windows.iter().find(|w| w.front).map(|w| w.id)
+    }
+
+    fn say(&mut self, what: &'static str, cx: &mut Context<Self>) {
+        self.said = Some(what);
+        cx.notify();
+    }
+
+    /// Cmd+V. The remote programs get the clipboard at this moment only, and on the terminal's terms: what would wait on a
+    /// card there waits here.
+    fn paste_pressed(&mut self, cx: &mut Context<Self>) {
+        // Cmd is down on the remote side by now, and a held key would change what the paste key means there.
+        let out = self.keyboard.release_all();
+        self.send(out);
+        let text = cx.read_from_clipboard().and_then(|i| i.text());
+        let Some(text) = text.filter(|t| !t.is_empty()) else {
+            return self.say(tr!("There is no text on the clipboard."), cx);
+        };
+        let check = paste_guard::check(&text);
+        if !check.needs_confirm(self.prod) {
+            return self.paste(text, cx);
+        }
+        self.asked = Some(Asked {
+            check,
+            preview: paste_guard::preview(&text),
+            text,
+            front: self.front(),
+        });
+        cx.notify();
+    }
+
+    fn paste(&mut self, text: String, cx: &mut Context<Self>) {
+        #[cfg(test)]
+        self.pasted.push(text.clone());
+        if self.view.as_ref().is_some_and(|v| !v.paste(text)) {
+            self.say(tr!("Not pasted: the text is longer than 1 MB, or the remote programs don't keep up."), cx);
+        }
+    }
+
+    /// A key while the card is shown: nothing goes to the remote programs.
+    fn answer(&mut self, key: &str, cx: &mut Context<Self>) {
+        match key {
+            "enter" => {
+                let Some(a) = self.asked.take() else { return };
+                if a.front == self.front() {
+                    self.paste(a.text, cx);
+                } else {
+                    self.say(tr!("Not pasted: another window came to the front."), cx);
+                }
+            }
+            "escape" => self.asked = None,
+            _ => return,
+        }
+        cx.notify();
+    }
+
+    /// Cmd+C: the marked text of the remote programs, on a thread that may block (three seconds at most).
+    fn copy_pressed(&mut self, cx: &mut Context<Self>) {
+        let out = self.keyboard.release_all();
+        self.send(out);
+        if self.view.is_none() || std::mem::replace(&mut self.copying, true) {
+            return;
+        }
+        let clip = self.clip.clone();
+        let fetched = cx
+            .background_executor()
+            .spawn(async move { myxterm_x_view::copy((clip.0)()?, &clip.1) });
+        cx.spawn(async move |this, cx| {
+            let got = fetched.await;
+            let _ = this.update(cx, |v, cx| {
+                v.copying = false;
+                // Whoever has left the tab may have copied something else by now.
+                if !v.captured {
+                    return;
+                }
+                match got {
+                    Ok(Some(text)) => {
+                        cx.write_to_clipboard(ClipboardItem::new_string(text));
+                        v.say(tr!(ctx = "remote programs", "Copied."), cx);
+                    }
+                    Ok(None) => v.say(tr!("No text is marked in the remote windows."), cx),
+                    Err(e) if e.kind() == io::ErrorKind::ConnectionRefused => v.say(
+                        tr!("Not copied: too many remote programs are open. Close one."),
+                        cx,
+                    ),
+                    Err(_) => v.say(
+                        tr!("Not copied: the remote program didn't hand over its text."),
+                        cx,
+                    ),
+                }
+            });
+        })
+        .detach();
+    }
+
     fn intercept(&mut self, k: &Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.asked.is_some() && self.focus.is_focused(window) {
+            if os_reserved(k) {
+                return false;
+            }
+            self.answer(&k.key, cx);
+            return true;
+        }
         if !self.captured || !self.focus.is_focused(window) || self.marked.is_some() {
             return false;
+        }
+        if self.said.take().is_some() {
+            cx.notify();
         }
         self.keyboard.note_down(&k.key);
         if is_release_chord(k) {
             self.release(cx);
             return true;
+        }
+        let m = &k.modifiers;
+        if m.platform && !m.control && !m.alt && !m.shift {
+            match k.key.as_str() {
+                "v" => {
+                    self.paste_pressed(cx);
+                    return true;
+                }
+                "c" => {
+                    self.copy_pressed(cx);
+                    return true;
+                }
+                _ => {}
+            }
         }
         // Text goes through the OS text-input system (`replace_text_in_range`).
         if os_reserved(k) || is_text_key(&k.key, k.key_char.as_deref(), mods(&k.modifiers)) {
@@ -266,8 +453,13 @@ impl XView {
         }
     }
 
+    /// Keys and the mouse go to the remote programs.
+    fn typing(&self) -> bool {
+        self.captured && self.asked.is_none()
+    }
+
     fn key_up(&mut self, ev: &KeyUpEvent, window: &mut Window, _: &mut Context<Self>) {
-        if self.captured && self.marked.is_none() && self.focus.is_focused(window) {
+        if self.typing() && self.marked.is_none() && self.focus.is_focused(window) {
             let k = &ev.keystroke;
             let out = self.keyboard.key_up(&k.key, mods(&k.modifiers));
             self.send(out);
@@ -275,7 +467,7 @@ impl XView {
     }
 
     fn modifiers(&mut self, ev: &ModifiersChangedEvent, _: &mut Window, _: &mut Context<Self>) {
-        if self.captured {
+        if self.typing() {
             let out = self.keyboard.modifiers_changed(mods(&ev.modifiers));
             self.send(out);
         }
@@ -286,6 +478,10 @@ impl XView {
     }
 
     fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if self.asked.is_some() {
+            return cx.stop_propagation();
+        }
+        self.said = None;
         // The first click takes the keyboard; it is also delivered.
         self.capture(window, cx);
         if let Some(b) = button(ev.button) {
@@ -297,7 +493,7 @@ impl XView {
     }
 
     fn mouse_up(&mut self, ev: &MouseUpEvent, _: &mut Window, cx: &mut Context<Self>) {
-        if let Some(b) = button(ev.button).filter(|_| self.captured) {
+        if let Some(b) = button(ev.button).filter(|_| self.typing()) {
             let (x, y) = self.at(ev.position);
             let c = self.mouse.button(b, false, x, y);
             self.send(vec![c]);
@@ -306,7 +502,7 @@ impl XView {
     }
 
     fn mouse_move(&mut self, ev: &MouseMoveEvent, _: &mut Window, _: &mut Context<Self>) {
-        if self.captured {
+        if self.typing() {
             let (x, y) = self.at(ev.position);
             let c = self.mouse.moved(x, y);
             self.send(vec![c]);
@@ -314,7 +510,7 @@ impl XView {
     }
 
     fn scroll(&mut self, ev: &ScrollEvent, _: &mut Window, cx: &mut Context<Self>) {
-        if self.captured {
+        if self.typing() {
             let out = match ev.delta {
                 ScrollDelta::Pixels(p) => self.mouse.scroll(p.x.into(), p.y.into(), false),
                 ScrollDelta::Lines(p) => self.mouse.scroll(p.x, p.y, true),
@@ -339,9 +535,40 @@ impl XView {
         });
     }
 
+    /// The terminal's paste card, with the same words.
+    fn card(&self) -> Option<gpui::Div> {
+        let a = self.asked.as_ref()?;
+        let card = crate::admin::paste_card(
+            a.check.lines,
+            a.check.breaks > 0,
+            self.prod,
+            false,
+            crate::admin::PasteGroup::No,
+            a.check.hidden,
+            false,
+        );
+        let original = card
+            .original
+            .map(|o| crate::lang::original_block(Some(o.title), vec![o.body]));
+        let body = div()
+            .debug_selector(|| "x-paste".into())
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(card.text.body)
+            .children(original)
+            .child(paste_guard::preview_element(&a.preview))
+            .child(note(card.text.hint, color::TEXT_TERTIARY));
+        Some(over_pane(
+            &self.asked_scroll,
+            card_frame(self.prod, card.text.title, body),
+        ))
+    }
+
     fn strip(&self, focused: bool, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let hint = match (self.view.is_some(), self.captured) {
             (false, _) => String::new(),
+            _ if self.said.is_some() => self.said.unwrap_or_default().to_string(),
             (_, true) => tr!(
                 ctx = "short strip hint",
                 "{chord} releases",
@@ -364,13 +591,13 @@ impl XView {
                         .truncate()
                         .cursor_pointer()
                         .rounded(px(size::R_SM))
-                        .when(w.front, |d| {
-                            d.bg(c(color::HOVER)).text_color(c(color::TEXT))
-                        })
+                        // The remote program wrote it, so it never looks like words of ours.
+                        .text_color(c(color::ENV_SLATE))
+                        .when(w.front, |d| d.bg(c(color::HOVER)))
                         .hover(|s| s.bg(c(color::HOVER)))
                         .child(match w.title.is_empty() {
                             true => format!("{}", i + 1),
-                            false => w.title.clone(),
+                            false => quoted(&w.title),
                         })
                         .on_click(cx.listener(move |this, _, window, cx| {
                             if let Some(v) = &this.view {
@@ -382,7 +609,7 @@ impl XView {
                 .child(
                     div()
                         .id(("x-window-close", i))
-                        .aria_label(tr!(button, "Close"))
+                        .aria_label(tr!(ctx = "remote desktop", "Close"))
                         .px_1()
                         .cursor_pointer()
                         .hover(|s| s.bg(c(color::HOVER)))
@@ -439,6 +666,11 @@ impl XView {
     }
 }
 
+/// Text of a remote program.
+fn quoted(title: &str) -> String {
+    format!("\u{201c}{title}\u{201d}")
+}
+
 fn button(b: MouseButton) -> Option<u8> {
     match b {
         MouseButton::Left => Some(mouse_button::LEFT),
@@ -491,8 +723,12 @@ impl Render for XView {
         .absolute()
         .size_full();
         let text = match (live, self.windows.is_empty()) {
-            (false, _) => Some("The remote programs are closed, or the connection ended."),
-            (true, true) => Some("No remote window is open. Start a program in the terminal."),
+            (false, _) => Some(tr!(
+                "The remote programs are closed, or the connection ended."
+            )),
+            (true, true) => Some(tr!(
+                "No remote window is open. Start a program in the terminal."
+            )),
             _ => None,
         };
         let focused = self.focus.contains_focused(window, cx);
@@ -539,12 +775,19 @@ impl Render for XView {
                                 .text_color(c(color::TEXT_SECONDARY))
                                 .child(t)
                                 .when(!live, |d| {
-                                    d.child(strip_button("x-close", tr!(button, "Close")).on_click(
-                                        cx.listener(|_, _, _, cx| cx.emit(XViewEvent::Close)),
-                                    ))
+                                    d.child(
+                                        strip_button(
+                                            "x-close",
+                                            tr!(ctx = "remote desktop", "Close"),
+                                        )
+                                        .on_click(
+                                            cx.listener(|_, _, _, cx| cx.emit(XViewEvent::Close)),
+                                        ),
+                                    )
                                 }),
                         )
-                    }),
+                    })
+                    .children(self.card()),
             )
     }
 }
@@ -610,7 +853,7 @@ impl EntityInputHandler for XView {
         if self.marked.take().is_some() {
             self.keyboard.composition_changed();
         }
-        if self.captured && self.focus.is_focused(window) {
+        if self.typing() && self.focus.is_focused(window) {
             let out = self.keyboard.text(text);
             self.send(out);
         }
@@ -624,7 +867,7 @@ impl EntityInputHandler for XView {
         _: &mut Window,
         _: &mut Context<Self>,
     ) {
-        if self.captured {
+        if self.typing() {
             self.keyboard.composition_changed();
             self.marked = (!text.is_empty()).then(|| text.to_string());
         }
@@ -647,5 +890,104 @@ impl EntityInputHandler for XView {
         _: &mut Context<Self>,
     ) -> Option<usize> {
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui::{Entity, TestAppContext, VisualTestContext};
+
+    fn window(id: u32, title: &str, front: bool) -> WindowInfo {
+        WindowInfo {
+            id,
+            title: title.into(),
+            front,
+        }
+    }
+
+    /// A tab that has the keyboard, without a server behind it.
+    fn tab(cx: &mut TestAppContext, prod: bool) -> (Entity<XView>, &mut VisualTestContext) {
+        cx.update(crate::text_input::bind_keys);
+        cx.add_window_view(|w, cx| {
+            let tab = Tab {
+                host: "web01".into(),
+                prod,
+                full: false,
+                clip: (
+                    Box::new(|| Err(io::ErrorKind::ConnectionRefused.into())),
+                    Cookie::default(),
+                ),
+            };
+            let windows = vec![window(1, "one", false), window(2, "two", true)];
+            let mut v = XView::with(None, windows, unbounded().1, tab, w, cx);
+            w.focus(&v.focus, cx);
+            v.captured = true;
+            v
+        })
+    }
+
+    fn clipboard(cx: &mut VisualTestContext, text: &str) {
+        cx.write_to_clipboard(ClipboardItem::new_string(text.into()));
+    }
+
+    fn state(v: &Entity<XView>, cx: &mut VisualTestContext) -> (bool, Vec<String>) {
+        v.read_with(cx, |v, _| (v.asked.is_some(), v.pasted.clone()))
+    }
+
+    #[gpui::test]
+    fn several_lines_wait_for_enter_as_in_a_terminal(cx: &mut TestAppContext) {
+        let (v, cx) = tab(cx, false);
+        clipboard(cx, "one line");
+        cx.simulate_keystrokes("cmd-v");
+        assert_eq!(state(&v, cx), (false, vec!["one line".to_string()]));
+
+        clipboard(cx, "a\nb");
+        cx.simulate_keystrokes("cmd-v x");
+        assert_eq!(state(&v, cx), (true, vec!["one line".to_string()]));
+        cx.simulate_keystrokes("escape enter");
+        assert_eq!(state(&v, cx), (false, vec!["one line".to_string()]));
+        cx.simulate_keystrokes("cmd-v enter");
+        let both = vec!["one line".to_string(), "a\nb".to_string()];
+        assert_eq!(state(&v, cx), (false, both));
+    }
+
+    #[gpui::test]
+    fn on_prod_one_line_break_is_enough_for_the_card(cx: &mut TestAppContext) {
+        let (v, cx) = tab(cx, true);
+        clipboard(cx, "reboot\n");
+        cx.simulate_keystrokes("cmd-v");
+        assert_eq!(state(&v, cx), (true, vec![]));
+    }
+
+    /// What was confirmed for one window doesn't go to one that a remote program puts in front of it meanwhile.
+    #[gpui::test]
+    fn a_confirmed_paste_never_goes_to_another_window(cx: &mut TestAppContext) {
+        let (v, cx) = tab(cx, false);
+        clipboard(cx, "a\nb");
+        cx.simulate_keystrokes("cmd-v");
+        v.update(cx, |v, _| {
+            v.windows = vec![window(2, "two", false), window(3, "three", true)];
+        });
+        cx.simulate_keystrokes("enter");
+        assert_eq!(state(&v, cx), (false, vec![]));
+        assert!(v.read_with(cx, |v, _| v.said.is_some()), "and it is said");
+    }
+
+    /// The tab that lost the keyboard has no card that a later Enter could answer.
+    #[gpui::test]
+    fn the_card_goes_with_the_keyboard(cx: &mut TestAppContext) {
+        let (v, cx) = tab(cx, false);
+        clipboard(cx, "a\nb");
+        cx.simulate_keystrokes("cmd-v");
+        v.update(cx, |v, cx| v.release(cx));
+        assert_eq!(state(&v, cx), (false, vec![]));
+    }
+
+    #[gpui::test]
+    fn a_title_from_the_server_stands_in_quotes(cx: &mut TestAppContext) {
+        let (v, cx) = tab(cx, true);
+        let title = v.read_with(cx, |v, _| v.title());
+        assert_eq!(title, "web01 \u{00b7} \u{201c}two\u{201d}");
     }
 }
