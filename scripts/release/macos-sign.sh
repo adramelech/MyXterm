@@ -21,6 +21,7 @@ tmp=${RUNNER_TEMP:-${TMPDIR:-/tmp}}
 keychain="$tmp/myxterm-signing.keychain-db"
 p8="$tmp/myxterm-asc-key.p8"
 helpers_rel=("Contents/MacOS/myxterm-rdp-engine" "Contents/MacOS/myxterm-vnc-engine")
+xserver_rel="Contents/MacOS/myxterm-xserver"
 
 note() { echo "::notice::$*"; }
 fail() { echo "::error::$*"; exit 1; }
@@ -39,6 +40,10 @@ sign_app() { # <identity> <app>
   for helper_rel in "${helpers_rel[@]}"; do
     codesign --force --options runtime "${ts[@]}" ${kc[@]+"${kc[@]}"} --sign "$id" "$app/$helper_rel"
   done
+  # The X server (SSH-018) keeps its own name and gets no entitlements: it refuses to run with any.
+  if [[ -e "$app/$xserver_rel" ]]; then
+    codesign --force --options runtime "${ts[@]}" ${kc[@]+"${kc[@]}"} --identifier org.myxterm.xserver --sign "$id" "$app/$xserver_rel"
+  fi
   codesign --force --options runtime "${ts[@]}" ${kc[@]+"${kc[@]}"} --entitlements "$entitlements" --sign "$id" "$app"
   codesign --verify --deep --strict --verbose=2 "$app"
   local info
@@ -50,6 +55,7 @@ sign_app() { # <identity> <app>
     info=$(codesign -dvvv "$app/$helper_rel" 2>&1)
     grep -Eq 'flags=0x[0-9a-f]+\(.*runtime.*\)' <<< "$info" || fail "the hardened runtime flag is missing on $helper_rel"
   done
+  "$here/x-server-pair-macos.sh" "$app" "$(lipo -archs "$app/Contents/MacOS/MyXterm")"
   info=$(codesign -d --entitlements - --xml "$app" 2> /dev/null)
   grep -q 'com.apple.security.automation.apple-events' <<< "$info" || fail "the entitlements are missing on $app"
 }
@@ -98,7 +104,8 @@ case "$cmd" in
     sign_app - "$copy"
     # Both programs start under the hardened runtime with these entitlements (no window: --version, --self-check).
     "$copy/Contents/MacOS/MyXterm" --version
-    "$copy/Contents/MacOS/MyXterm" --self-check
+    # The X server too, as this signature leaves it: started in its cage by the app beside it.
+    if [[ -e "$copy/$xserver_rel" ]]; then "$copy/Contents/MacOS/MyXterm" --self-check --x-server; else "$copy/Contents/MacOS/MyXterm" --self-check; fi
     rm -rf "$tmp/hardened-rehearsal"
     echo "hardened-runtime rehearsal passed (ad-hoc signature on a copy; the packaged app is unchanged)"
     ;;

@@ -1,4 +1,6 @@
-# The X server in the Windows packages (SSH-018)
+# The X server in the Windows and macOS packages (SSH-018)
+
+Windows first; [what is different on macOS](#on-macos) is at the end.
 
 `myxterm-xserver.exe` lies beside `myxterm.exe` in the `.zip`, the `.msi` and the Store package (`.msix`). Without the file
 MyXterm doesn't offer the option. What it does for a session, and what it can't protect from, is said in the
@@ -115,3 +117,42 @@ day: X.Org announces security fixes on xorg-announce@lists.x.org and at https://
    `a_changed_server_gets_a_new_number` fails until the fingerprint beside it is new as well.
 4. For a flaw in released versions, raise the number in `packaging/windows/x-server-stop`: the next signed update data
    then stops them everywhere, without waiting for people to update.
+
+## On macOS
+
+`myxterm-xserver` lies in `MyXterm.app/Contents/MacOS`, its notices in `Contents/Resources/X-SERVER-NOTICES.txt`. It is another
+part of X.Org's source (`hw/vfb`, a server without a screen), so MyXterm draws its picture in a tab. The Mac App Store version
+doesn't have it. `packaging/macos/x-server/in-release` is the switch for a release without it.
+
+**How it is made.** Job `x-server-macos` runs `packaging/macos/x-server/build.sh` once for Apple silicon and once for Intel, on the
+same runner and without a secret. The sources are those of `packaging/windows/x-server/sources.txt`, with the same checksums.
+
+- X.Org builds with Meson, which would have to be installed. `ninja.py` writes the build file from X.Org's own lists of
+  source files instead and stops when they differ from the reviewed `files.txt`.
+- `patches/` has what only this server needs; `build.sh` names the ones it takes from Windows.
+- The build fails when anything but the system's C library and zlib is linked. `notices.py` collects the licence texts of the
+  parts in the linker's map and fails when one has none.
+- With the same Xcode two builds have the same bytes, wherever they are made. The first line of the job's build step
+  is the compiler's version.
+
+**Which file MyXterm starts.** The sum compiled into MyXterm leaves the signature out (`sum.py`, `crates/x-launch/src/macho.rs`),
+because the release signs the server after MyXterm was built. What the sum can't see is looked at by itself:
+
+- `macos-sign.sh` signs the server under its own name `org.myxterm.xserver`, with the hardened runtime and **without entitlements**.
+  Never sign the app with `--deep`: it would give the server the app's entitlements. The server asks the system for both at its
+  start and ends when one is wrong.
+- `scripts/release/x-server-pair-macos.sh` checks every finished app: the sum, the signature, the entitlements, the linked
+  libraries, the architecture and the notices.
+
+**The tests in the way of a release.** Job `build` starts the server from the app under a signature like the release's (`--self-check
+--x-server`) and then runs `crates/x-launch/tests/mac_hostile.rs` against the file in the package: hostile remote programs, a server
+that was taken over, weakened cages and a server with entitlements. No package is made when one of them fails.
+
+**Not tried by any job**: the file with the Developer ID signature and Apple's notarization. Job `sign-macos` starts nothing it
+signed. Before a release, open the final `.dmg` on a Mac and run `MyXterm.app/Contents/MacOS/MyXterm --self-check --x-server`.
+
+The Intel server runs on Intel Macs only. Translated by Rosetta it ends at once, because the translation needs memory that the cage
+forbids: an Intel MyXterm on Apple silicon says that the server can't be started.
+
+Steps 1 to 4 of "A new version" are the same. The build number and the stop number are shared with Windows: a stop
+ends the server on both.

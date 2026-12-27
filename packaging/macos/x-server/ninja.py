@@ -60,7 +60,7 @@ with open(B + "/build.ninja", "w") as f:
     w = f.write
     w(f"cflags = -DHAVE_DIX_CONFIG_H -O2 -g1 -fno-strict-aliasing -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -arch {ARCH} -mmacosx-version-min=11.0 -ffile-prefix-map={ROOT}=/w -Wno-deprecated-declarations -Werror=implicit -Werror=int-conversion -I{B}/include {inc} -I{SYS}/include -I{SYS}/include/pixman-1 -I{SYS}/include/X11/extensions\n")
     w("rule cc\n  command = nice -n 20 clang $std $cflags -MD -MF $out.d -c $in -o $out\n  depfile = $out.d\n  deps = gcc\n  description = CC $in\n")
-    w(f"rule link\n  command = clang -arch {ARCH} -mmacosx-version-min=11.0 -o $out $in {libs} -Wl,-map,$out.map -Wl,-dead_strip\n  description = LINK $out\n")
+    w(f"rule link\n  command = clang -arch {ARCH} -mmacosx-version-min=11.0 -o $out $in {libs} -Wl,-map,$out.map -Wl,-dead_strip -Wl,-oso_prefix,{ROOT}/\n  description = LINK $out\n")
     objs = []
     for s in files:
         o = "o/" + s.replace("/", "_") + ".o"; objs.append(o)

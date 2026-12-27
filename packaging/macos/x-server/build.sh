@@ -91,6 +91,7 @@ cp "$P"/include/X11/extensions/*.h "$SYS/include/X11/extensions/"
 echo "== server"
 PREFIX_MAP=$W ARCH=$ARCH python3 -I "$HERE/ninja.py" "$S" "$SYS" "$W/build/server" "$HERE/files.txt"
 ninja "-j$JOBS" -C "$W/build/server" > "$W/log/server.log" 2>&1 || { tail -30 "$W/log/server.log"; exit 1; }
+python3 -I "$HERE/notices.py" "$W/src" "$W/build/server" "$OUT/X-SERVER-NOTICES.txt"
 strip -x -o "$OUT/myxterm-xserver" "$W/build/server/myxterm-xserver"
 # For tests. The release signs it again, with the hardened runtime as here and without entitlements: the server refuses to run
 # without that. SUM is what MyXterm is built with (MYXTERM_X_SERVER_SHA256); it doesn't change with the signature.

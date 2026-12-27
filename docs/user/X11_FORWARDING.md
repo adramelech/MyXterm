@@ -5,7 +5,7 @@ Turn on **X11 forwarding** in a session's Advanced settings to open graphical pr
 
 ## What you need
 
-- **A local X server.** macOS: [XQuartz](https://www.xquartz.org). Right after installing it, start XQuartz once (the
+- **A local X server.** macOS: [XQuartz](https://www.xquartz.org), or [MyXterm's own](#myxterms-own-x-server-macos-experimental). Right after installing it, start XQuartz once (the
   pane offers **Start XQuartz**, also in the palette) and reconnect, or log out and back in.
   Windows: VcXsrv, X410 or another X server listening on `localhost:0`. Linux: your desktop session already has one
   (Xorg, or XWayland under Wayland); inside WSL, WSLg. A native Windows MyXterm can't reach WSLg's X server.
@@ -114,8 +114,8 @@ German and French are not there.
 ## MyXterm's own X server (macOS, experimental)
 
 Instead of XQuartz, a session can use an X server that belongs to MyXterm. It is **off** until you switch it on for that
-session, in the same place as on Windows. The option is there only when the server program is inside the app: the released
-versions don't have it yet, and the Mac App Store version will not get it.
+session, in the same place as on Windows. The option is there only when the server program is inside the app: versions up
+to 1.0.1 and the Mac App Store version don't have it.
 
 The remote windows are not windows of the Mac. They are drawn together in one tab, which opens in the background when the
 first program starts and closes nothing when you leave it.
@@ -127,7 +127,7 @@ first program starts and closes nothing when you leave it.
 
 - The strip above the picture belongs to MyXterm: the server's name, Limited or Full, and PROD. The buttons beside it are
   the open windows. Their titles stand in quotation marks, because the remote programs wrote them. Click one to bring it to
-  the front, or its cross to close it.
+  the front, or its cross to close it. There is room for 64 windows; more of them wait until one is closed.
 - Click the picture to type into it; Cmd+; gives the keyboard back.
 - **Cmd+V** pastes the text of the clipboard into the window in front, at most 1 MB. Several lines, hidden characters, and on
   PROD any line break wait for Enter on a card, as in a terminal. The other programs of the same tab could read that text too.

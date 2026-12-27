@@ -110,8 +110,11 @@ fn cage() -> Arc<Cage> {
 }
 
 /// For `myxterm --self-check --x-server`: the server beside this MyXterm starts in its cage, lets a program in and is
-/// gone again. `None`: there is none beside it. Needs a visible desktop, as remote windows do.
+/// gone again. `None`: there is none beside it. On Windows it needs a visible desktop, as remote windows do. On a Mac the
+/// picture goes where a tab would take it from, and nobody draws it.
 pub fn self_check() -> Option<Result<(), String>> {
+    #[cfg(all(target_os = "macos", feature = "mac-x-server"))]
+    let _tabs = crate::x_view::opened();
     offered(false).then(|| myxterm_x_launch::starts(cage()))
 }
 

@@ -230,6 +230,13 @@ pub(crate) fn launch(
     })
 }
 
+/// Whether a server of this MyXterm runs, or has ended and is not reaped yet.
+pub(crate) fn one_runs() -> bool {
+    let all = lock(&RUNNING);
+    let mut all = all.iter().filter_map(Weak::upgrade);
+    all.any(|s| s.ended.get().is_none())
+}
+
 enum Failed {
     Line(String),
     Io(io::Error),

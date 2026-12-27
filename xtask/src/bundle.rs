@@ -68,6 +68,14 @@ pub fn macos(root: &Path, profile: &str) -> Result<String, String> {
         macos.join("myxterm-vnc-engine"),
     )
     .map_err(|e| format!("copy VNC engine: {e}"))?;
+    // The X server (SSH-018) and the notices of what is in it, when this build knows its sum. It is signed already, with the
+    // hardened runtime and without entitlements, which it asks for at its start.
+    if let Some(from) = x_server(root, |k| std::env::var(k).ok())? {
+        for (file, to) in [(X_SERVER[0], &macos), (X_SERVER[1], &resources)] {
+            std::fs::copy(from.join(file), to.join(file))
+                .map_err(|e| format!("copy {}: {e}", from.join(file).display()))?;
+        }
+    }
     // The app icon (docs/design/APP_ICON.md): macOS 26 draws the layered icon from Assets.car (CFBundleIconName);
     // older systems read AppIcon.icns (CFBundleIconFile). With only the .icns, macOS 26 puts it on a grey plate at
     // 16 and 32 px, so both are required.
@@ -94,6 +102,23 @@ pub fn macos(root: &Path, profile: &str) -> Result<String, String> {
         "built {} ({version}, {commit}, {profile}); ad-hoc signed, not notarized",
         app.display()
     ))
+}
+
+/// The X server and its notices, in the folder that `MYXTERM_X_SERVER` names.
+const X_SERVER: [&str; 2] = ["myxterm-xserver", "X-SERVER-NOTICES.txt"];
+
+/// The folder with the X server for this bundle. A MyXterm without the sum starts none, and one with it would miss the file:
+/// both or neither.
+fn x_server(
+    root: &Path,
+    env: impl Fn(&str) -> Option<String>,
+) -> Result<Option<std::path::PathBuf>, String> {
+    let set = |k| env(k).filter(|v| !v.trim().is_empty());
+    match (set("MYXTERM_X_SERVER"), set("MYXTERM_X_SERVER_SHA256")) {
+        (None, None) => Ok(None),
+        (Some(folder), Some(_)) => Ok(Some(root.join(folder))),
+        _ => Err("MYXTERM_X_SERVER and MYXTERM_X_SERVER_SHA256 go together".into()),
+    }
 }
 
 /// Ad-hoc signs the bundle (no Developer ID yet) and checks the result. Without it only the linker's signature on
@@ -282,6 +307,21 @@ mod tests {
             plist.contains("</dict>\n</dict>\n</plist>"),
             "inside the top-level dict"
         );
+    }
+
+    #[test]
+    fn the_x_server_comes_with_its_sum_or_not_at_all() {
+        let ask = |folder: &'static str, sum: &'static str| {
+            x_server(Path::new("/repo"), move |k| {
+                let v = if k == "MYXTERM_X_SERVER" { folder } else { sum };
+                (!v.is_empty()).then(|| v.to_string())
+            })
+        };
+        assert_eq!(ask("", ""), Ok(None));
+        assert_eq!(ask("/x", "ab"), Ok(Some("/x".into())));
+        assert_eq!(ask("x", "ab"), Ok(Some("/repo/x".into())));
+        assert!(ask("/x", "").is_err() && ask("", "ab").is_err());
+        assert!(ask("/x", " ").is_err());
     }
 
     #[test]

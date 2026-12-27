@@ -252,16 +252,27 @@ pub fn sweep(owners: &Path) -> Swept {
     }
 }
 
-/// Whether neither the container nor its owner file is there any more.
-fn gone(owners: &Path, o: &owner::Owner) -> bool {
+/// What the last server of this cage left: its container or its owner file. `None`: nothing.
+#[cfg(not(all(target_os = "macos", feature = "mac")))]
+fn left(cage: &Cage) -> Result<Option<String>, String> {
+    let last = cage.last.lock().unwrap_or_else(PoisonError::into_inner);
+    let Some(o) = last.as_ref() else {
+        return Err("the X server ran, and nobody knows in which container".into());
+    };
+    let gone = !cage.owners.join(o.file_name()).exists();
     #[cfg(windows)]
-    return !owners.join(o.file_name()).exists() && matches!(win::profile_tag(o), Ok(None));
-    #[cfg(not(windows))]
-    return !owners.join(o.file_name()).exists();
+    let gone = gone && matches!(win::profile_tag(o), Ok(None));
+    Ok((!gone).then(|| format!("the X server's container {}", o.name)))
+}
+
+/// A server here has no container, no file and no name for its sockets: there is only the process.
+#[cfg(all(target_os = "macos", feature = "mac"))]
+fn left(_: &Cage) -> Result<Option<String>, String> {
+    Ok(mac::one_runs().then(|| "the X server".into()))
 }
 
 /// Starts the server as a session does, lets one made-up remote program in, ends it and sees that the container of this very
-/// server is gone. What a killed MyXterm left is removed first. Opens no window. Blocks. `Err`: the line that the tab would show.
+/// server (on a Mac: the process) is gone. What a killed MyXterm left is removed first. Opens no window. Blocks. `Err`: the line that the tab would show.
 pub fn starts(cage: Arc<Cage>) -> Result<(), String> {
     let text = |e: std::io::Error| e.to_string();
     let rt = tokio::runtime::Builder::new_current_thread()
@@ -274,8 +285,7 @@ pub fn starts(cage: Arc<Cage>) -> Result<(), String> {
         Ok::<_, String>(c)
     };
     let (door, inner) = (fresh()?, fresh()?);
-    let owners = cage.owners.clone();
-    sweep(&owners);
+    sweep(&cage.owners);
     let started = cage.clone();
     let why = Arc::new(Mutex::new(None));
     let said = why.clone();
@@ -308,21 +318,15 @@ pub fn starts(cage: Arc<Cage>) -> Result<(), String> {
         let said = why.lock().unwrap_or_else(PoisonError::into_inner).take();
         return Err(said.unwrap_or_else(|| "the X server let no program in".into()));
     }
-    let last = started.last.lock().unwrap_or_else(PoisonError::into_inner);
-    let Some(last) = last.as_ref() else {
-        return Err("the X server ran, and nobody knows in which container".into());
-    };
     // The thread that waits for the end of the process removes the container.
     for _ in 0..100 {
-        if gone(&owners, last) {
+        if left(&started)?.is_none() {
             return Ok(());
         }
         std::thread::sleep(Duration::from_millis(100));
     }
-    Err(format!(
-        "the X server's container {} is still there 10 seconds after its end",
-        last.name
-    ))
+    let left = left(&started)?.unwrap_or_default();
+    Err(format!("{left} is still there 10 seconds after its end"))
 }
 
 /// Lab only: a stand-in for the visible desktop, which an ssh session doesn't have, with the rights of the real one.
@@ -437,7 +441,7 @@ mod tests {
                 print(on_windows).as_str(),
                 print(on_mac).as_str()
             ),
-            (1, "f126b3c4ff81a656", "4dd56e378bec9caa")
+            (1, "f126b3c4ff81a656", "b7250637e2cd6554")
         );
     }
 

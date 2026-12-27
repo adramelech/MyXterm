@@ -6,6 +6,10 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+### Added
+
+- **macOS: an X server of its own (SSH-018), experimental and off by default.** A session can show remote X11 programs without XQuartz: the server comes with MyXterm, starts for that session only, and its windows are drawn in a MyXterm tab. It can't open your files, the network or the screen. Read what it can't protect from in the [user guide](docs/user/X11_FORWARDING.md) before you switch it on. The Mac App Store version doesn't have it.
+
 ### Security
 
 - Linux: the D-Bus library behind the keychain access is updated to zbus 6.9.0 (RUSTSEC-2026-0724: a local program could cut a program off from D-Bus). GPUI still brings zbus 5.x, for which there is no fix yet (issue #500).
