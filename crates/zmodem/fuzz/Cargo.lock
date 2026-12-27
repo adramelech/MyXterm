@@ -305,6 +305,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-spawn-lock"
+version = "0.1.0"
+
+[[package]]
 name = "myxterm-terminal"
 version = "0.1.0"
 dependencies = [
@@ -321,6 +325,7 @@ version = "0.1.0"
 dependencies = [
  "getrandom 0.3.4",
  "memchr",
+ "myxterm-spawn-lock",
  "myxterm-terminal",
  "sha2",
  "zmodem2",
