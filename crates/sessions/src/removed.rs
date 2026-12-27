@@ -59,6 +59,7 @@ impl Removal {
                     look: (store.looks.iter().find(|(q, _)| q == p))
                         .map(|(_, l)| l.clone())
                         .unwrap_or_default(),
+                    sign_in: (store.folder_sign_in(p)).cloned().unwrap_or_default(),
                 })
                 .collect(),
             sessions: (store.entries.iter())
@@ -88,9 +89,21 @@ impl Store {
         if back.is_empty() {
             return false;
         }
-        for FolderRecord { path, look } in removal.folders {
+        // A sign-in comes back only with its folder: one of that name made since then has sessions that never had it.
+        let taken: Vec<bool> = (removal.folders.iter())
+            .map(|f| self.folder_exists(&f.path))
+            .collect();
+        for (f, taken) in removal.folders.into_iter().zip(taken) {
+            let FolderRecord {
+                path,
+                look,
+                sign_in,
+            } = f;
             if self.folders.contains(&path) {
                 continue;
+            }
+            if !taken && !sign_in.is_empty() {
+                self.sign_ins.push((path.clone(), sign_in));
             }
             if !look.is_empty() && !self.looks.iter().any(|(p, _)| *p == path) {
                 self.looks.push((path.clone(), look));
@@ -99,6 +112,7 @@ impl Store {
         }
         self.folders.sort();
         self.looks.sort_by(|a, b| a.0.cmp(&b.0));
+        self.sign_ins.sort_by(|a, b| a.0.cmp(&b.0));
         self.entries.extend(back);
         true
     }

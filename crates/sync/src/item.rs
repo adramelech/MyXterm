@@ -56,6 +56,9 @@ pub const FIELDS: &[(&str, Col)] = &[
     ("notes", Col::Free),
     ("agent_notes", Col::Local),
     ("credential", Col::Local),
+    // What this computer's folder may give the session (SESS-002).
+    ("own", Col::Local),
+    ("agreed", Col::Local),
     ("team", Col::Local),
     ("ssh.compression", Col::Free),
     ("ssh.x11", Col::On),

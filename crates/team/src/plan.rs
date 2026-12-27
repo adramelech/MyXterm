@@ -306,6 +306,8 @@ fn at(sessions: &[Entry], team: &str, id: &str) -> Option<usize> {
 /// another. A key file isn't among it: a host that asks for a signature learns nothing it could use elsewhere.
 fn powers(from: &Entry, to: &mut Entry) {
     to.credential.clone_from(&from.credential);
+    // What the person's own folder may give it (SESS-002) was agreed to for the old place. The store looks again as well.
+    to.agreed.clone_from(&from.agreed);
     let (a, b) = (&from.ssh, &mut to.ssh);
     if let Some(p) = &mut b.proxy {
         p.credential = a.proxy.as_ref().and_then(|p| p.credential.clone());
