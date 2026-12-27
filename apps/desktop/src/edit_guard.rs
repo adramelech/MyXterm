@@ -381,17 +381,7 @@ impl Workspace {
         }
         self.edits_guard_passed = true;
         match g.then {
-            GuardThen::Quit { window_close } => {
-                if self.request_quit(window, cx) {
-                    if !window_close {
-                        self.leave(cx);
-                    } else {
-                        // What the main window's close handler does when nothing asks (Fable M-3: one function).
-                        self.main_window_closes(cx);
-                        window.remove_window();
-                    }
-                }
-            }
+            GuardThen::Quit { window_close } => self.quit_goes_on(window_close, window, cx),
             GuardThen::Close(keys) => {
                 let tabs = self.indices_of(&keys);
                 self.request_close(tabs, window, cx);
