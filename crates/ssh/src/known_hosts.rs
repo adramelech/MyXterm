@@ -734,6 +734,8 @@ impl KnownHosts {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct BroughtOver {
     pub added: usize,
+    /// Added, too: `@cert-authority` lines. One of them speaks for every host it names, often for all.
+    pub authorities: usize,
     /// The same line is here already.
     pub already: usize,
     /// This file has another key for the host, or the two can't be compared (hashed names). Not taken.
@@ -802,10 +804,13 @@ impl KnownHosts {
             } else {
                 out.push_str(raw);
                 out.push('\n');
-                done.added += 1;
+                match entry.marker {
+                    Marker::CertAuthority => done.authorities += 1,
+                    Marker::None | Marker::Revoked => done.added += 1,
+                }
             }
         }
-        if done.added > 0 {
+        if done.added + done.authorities > 0 {
             file.write_all(out.as_bytes())?;
             file.sync_all()?;
         }
@@ -2228,6 +2233,11 @@ mod tests {
             format!("{before}c {ED_B}\nd {ED_B}\n")
         );
         assert!(KnownHosts::bring_over(&path, &dir.path().join("none")).is_err());
+        // An authority isn't one more server (review MAS code R1, M6).
+        std::fs::write(&other, format!("@cert-authority * {ED_A}\ne {ED_A}\n")).unwrap();
+        let did = KnownHosts::bring_over(&path, &other).unwrap();
+        assert_eq!((did.added, did.authorities), (1, 1));
+        assert_eq!(KnownHosts::bring_over(&path, &other).unwrap().already, 2);
     }
 
     #[test]

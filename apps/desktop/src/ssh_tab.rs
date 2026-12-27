@@ -437,6 +437,8 @@ fn add_jump_keys(t: &mut myxterm_sshterm::Target, sessions: &[Entry]) {
         if let Some(cert) = &own.options.certificate_file {
             hop.certificate_files.push(connect::expand_home(cert));
         }
+        crate::grants::used(&hop.identity_files);
+        crate::grants::used(&hop.certificate_files);
     }
 }
 

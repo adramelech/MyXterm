@@ -115,10 +115,13 @@ fn default_ssh_program() -> PathBuf {
         }
         PathBuf::from("ssh.exe")
     }
+    // The App Store edition starts no program: the name isn't even in it.
     #[cfg(not(windows))]
-    {
-        PathBuf::from("/usr/bin/ssh")
-    }
+    PathBuf::from(if myxterm_paths::MAC_APP_STORE {
+        "ssh"
+    } else {
+        "/usr/bin/ssh"
+    })
 }
 
 /// Lifecycle: `Stopped → Starting → Up → Failed → (Starting again, or) Stopped`.

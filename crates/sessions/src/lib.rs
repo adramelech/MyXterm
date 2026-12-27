@@ -858,6 +858,12 @@ impl Engine {
         }
     }
 
+    /// What a form saves that had this value, showed [`Self::here`] of it, and shows `shown` now: a choice nobody made here
+    /// isn't written over the one made in another edition (review MAS code R1, M7).
+    pub fn saved_as(self, shown: Engine) -> Engine {
+        if shown == self.here() { self } else { shown }
+    }
+
     pub fn is_platform_default(&self) -> bool {
         *self == Engine::platform_default()
     }

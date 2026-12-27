@@ -1,6 +1,28 @@
 use super::*;
-use crate::workspace::hosts_ui_tests;
+use crate::workspace::{hosts_ui_tests, settings_page};
 use gpui::TestAppContext;
+
+/// The App Store edition never looks for updates: its offline mode doesn't speak of them, and a search for updates
+/// doesn't lead there.
+#[test]
+fn the_store_edition_speaks_of_no_updates() {
+    for text in [help(true), words(true), plate_tip(true)] {
+        assert!(!text.is_empty() && !text.contains("update"), "{text}");
+    }
+    for text in [help(false), words(false), plate_tip(false)] {
+        assert!(text.contains("update"), "{text}");
+    }
+    let row = (settings_page::SETTINGS.iter())
+        .find(|d| d.id == SETTING)
+        .expect("the switch");
+    let shown = [
+        row.help.to_string(),
+        row.synonyms.into_iter().collect::<Vec<_>>().join(" "),
+    ];
+    for text in shown {
+        assert_eq!(text.contains("update"), !crate::edition::STORE, "{text}");
+    }
+}
 
 /// The switch in Settings: the update gate closes at once, the status bar says it, own links are copied.
 #[test]

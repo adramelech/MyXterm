@@ -145,10 +145,11 @@ fn macos_version() -> String {
 
 #[cfg(not(feature = "mac-app-store"))]
 fn macos_version() -> String {
+    use myxterm_spawn_lock::RunElsewhere as _;
     std::process::Command::new("sw_vers")
         .arg("-productVersion")
         .env_remove("BW_SESSION")
-        .output()
+        .output_elsewhere()
         .ok()
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
         .unwrap_or_default()
@@ -305,7 +306,12 @@ impl Render for AboutView {
                                 .child(crate::edition::about())
                                 .children(crate::edition::COMPARE.map(|url| {
                                     link("about-compare", crate::edition::compare(), url)
-                                })),
+                                }))
+                                .child(link(
+                                    "about-privacy",
+                                    crate::edition::privacy(),
+                                    crate::edition::PRIVACY,
+                                )),
                         )
                     })
                     // Details card.

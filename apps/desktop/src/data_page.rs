@@ -63,11 +63,19 @@ fn item(what: String, path: PathBuf) -> Item {
     }
 }
 
+/// The App Store edition has no updater and no AI agents, so it writes nothing there.
+fn listed(store: bool, id: &str) -> bool {
+    !(store && ["updates", "agents", "agent-log"].contains(&id))
+}
+
 /// Every place on this computer, in the order of the page.
 pub(super) fn items() -> Vec<Item> {
     let l = myxterm_paths::layout();
     let mut out = Vec::new();
     for p in myxterm_paths::places::PLACES {
+        if !listed(crate::edition::STORE, p.id) {
+            continue;
+        }
         for path in l.paths_of(p) {
             out.push(item(what(p.id).to_owned(), path));
         }
@@ -205,7 +213,9 @@ impl HelpView {
                 tr!("What you type, send and share goes to the hosts you connect to, and to nobody else.")
                     .to_owned(),
             ),
-            text(if crate::offline::on() {
+            text(if crate::edition::STORE {
+                tr!("Updates come from the App Store.").to_owned()
+            } else if crate::offline::on() {
                 tr!("Offline mode is on: MyXterm doesn't look for updates.").to_owned()
             } else {
                 tr!("The update check reads a file from GitHub or your organization's mirror. It says nothing about you; as with any download, the server sees your internet address. Help > Updates or offline mode turns it off.")
@@ -219,17 +229,50 @@ impl HelpView {
                 tr!("Windows and macOS may ask a certificate's issuer whether it is still valid when you connect to a server with a certificate.")
                     .to_owned(),
             ),
-            text(
-                tr!("An AI agent sees only the sessions you allow it to, once you turn agents on. What it reads goes to the company that runs it.")
-                    .to_owned(),
-            ),
             title(tr!("Files and folders"), 15.0),
             text(
                 tr!("Beside some of these files are two more with the same name: one ending in .bak, the version before the last change, and one ending in .lock, which is empty and keeps two windows from writing at once.")
                     .to_owned(),
             ),
         ];
+        if !crate::edition::STORE {
+            // Before "Files and folders": the App Store edition has no AI agents.
+            let at = out.len() - 2;
+            out.insert(at, text(
+                tr!("An AI agent sees only the sessions you allow it to, once you turn agents on. What it reads goes to the company that runs it.")
+                    .to_owned(),
+            ));
+        }
         out.extend((self.data.iter().enumerate()).map(|(i, d)| self.data_row(i, d, cx)));
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What the App Store edition doesn't have isn't among its data; every other place is, in both editions.
+    #[test]
+    fn the_store_edition_lists_no_updater_and_no_agents() {
+        let left_out: Vec<_> = (myxterm_paths::places::PLACES.iter())
+            .filter(|p| !listed(true, p.id))
+            .map(|p| p.id)
+            .collect();
+        assert_eq!(left_out.len(), 3, "{left_out:?}");
+        assert!(
+            myxterm_paths::places::PLACES
+                .iter()
+                .all(|p| listed(false, p.id))
+        );
+        let words = [what("updates"), what("agents"), what("agent-log")];
+        let shown = items();
+        for w in words {
+            assert_eq!(
+                shown.iter().any(|i| i.what == w),
+                !crate::edition::STORE,
+                "{w}"
+            );
+        }
     }
 }

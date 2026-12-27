@@ -5,6 +5,14 @@
 // keep the console for logs. `--version` still prints when stdout is redirected (CI, `myxterm --version > f`).
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+// The App Store edition (ADR-0021): the App Store updates it (guideline 2.4.5 vii), and only macOS has it.
+#[cfg(all(feature = "mac-app-store", feature = "update-checker"))]
+compile_error!(
+    "the App Store edition is built with --no-default-features: it never looks for updates itself"
+);
+#[cfg(all(feature = "mac-app-store", not(target_os = "macos")))]
+compile_error!("the App Store edition is for macOS only");
+
 mod about;
 mod admin;
 mod admin_launch;
@@ -668,6 +676,11 @@ fn main() {
         if args.len() == 6 && args[1] == "--install-msi" {
             std::process::exit(updates::msi_helper_main(&args[2..]));
         }
+    }
+    // "Restart now" of the App Store edition: this copy started before the old one ended.
+    #[cfg(all(feature = "mac-app-store", target_os = "macos"))]
+    if let Some(data) = myxterm_sessions::data_dir() {
+        myxterm_mac_sandbox::restart::wait_for_the_old_one(&data);
     }
     // Discussion #464: names for a MyXterm that is running go there, before anything that counts as a start of the app.
     // Arguments that aren't Unicode name no saved session.

@@ -43,9 +43,10 @@ pub fn start_alone<T>(
     TURNS.alone(wait, reach, f)
 }
 
-/// The Mac App Store edition starts nothing but the helpers inside its own app and the system's `ping`: the sandbox
-/// would refuse most programs anyway, with an error nobody understands. Every feature that needs a program is off
-/// there; this is the last line behind them.
+/// The Mac App Store edition starts nothing but the helpers inside its own app and the system's `ping`. The sandbox alone
+/// doesn't see to that: it lets an app start `/bin/ps` or `/usr/bin/open`, which then run in the same sandbox. Every feature
+/// that needs a program is off there; this is the last line behind them, and every start in MyXterm goes through it
+/// (`tests/every_start.rs`).
 #[cfg_attr(not(feature = "mac-app-store"), allow(dead_code))]
 mod own_only {
     use std::ffi::OsStr;
@@ -92,6 +93,35 @@ mod own_only {
 pub trait SpawnAlone {
     type Child;
     fn spawn_alone(&mut self) -> std::io::Result<Self::Child>;
+}
+
+/// For a process that replaces itself with `cmd` (`exec`): whether this edition may.
+pub fn may_become(cmd: &std::process::Command) -> std::io::Result<()> {
+    #[cfg(feature = "mac-app-store")]
+    own_only::check(cmd.get_program())?;
+    let _ = cmd;
+    Ok(())
+}
+
+/// `output()` and `status()` where no X server can be starting: programs of macOS and Linux, and processes that aren't the
+/// app itself. They don't wait for a turn, but the edition's rule holds for them, too.
+pub trait RunElsewhere {
+    fn output_elsewhere(&mut self) -> std::io::Result<std::process::Output>;
+    fn status_elsewhere(&mut self) -> std::io::Result<std::process::ExitStatus>;
+}
+
+impl RunElsewhere for std::process::Command {
+    fn output_elsewhere(&mut self) -> std::io::Result<std::process::Output> {
+        #[cfg(feature = "mac-app-store")]
+        own_only::check(self.get_program())?;
+        self.output()
+    }
+
+    fn status_elsewhere(&mut self) -> std::io::Result<std::process::ExitStatus> {
+        #[cfg(feature = "mac-app-store")]
+        own_only::check(self.get_program())?;
+        self.status()
+    }
 }
 
 impl SpawnAlone for std::process::Command {

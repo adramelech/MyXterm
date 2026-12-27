@@ -54,35 +54,37 @@ impl KeychainStore {
         let mut o = PasswordOptions::new_generic_password(&self.service, id);
         o.set_access_synchronized(Some(false));
         #[cfg(feature = "mac-app-store")]
-        if has_protected_keychain() {
+        if is_protected() {
             o.use_protected_keychain();
         }
         o
     }
 }
 
-/// The Mac App Store edition (MAS-001) keeps its items in the data protection keychain: only programs with this app's own
-/// signature reach them there, and there is no "allow access" question. macOS gives it to signed programs with an
-/// application identifier. A build signed ad hoc for tests has none and uses the login keychain. That is a property of the
-/// signature, asked once per run with a name that is never stored; an error on a real item never changes the place.
-#[cfg(feature = "mac-app-store")]
-fn has_protected_keychain() -> bool {
-    /// `errSecMissingEntitlement`.
-    const MISSING_ENTITLEMENT: i32 = -34018;
-    static HAS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *HAS.get_or_init(|| {
-        let mut o = PasswordOptions::new_generic_password(crate::SERVICE, "myxterm-keychain-probe");
-        o.use_protected_keychain();
-        !matches!(generic_password(o), Err(e) if e.code() == MISSING_ENTITLEMENT)
-    })
+/// Whether this program keeps its items in the data protection keychain. The Mac App Store edition does (MAS-001): only
+/// programs with this app's own signature reach them there, and there is no "allow access" question. Decided when the app
+/// is built and never while it runs: a keychain that refuses is an error, not a reason to take the other one (ADR-0008).
+///
+/// Only a build signed ad hoc for tests, which macOS doesn't let in there, is built for the login keychain.
+/// `scripts/release/macos-mas.sh sign` refuses such a build by [`TEST_KEYCHAIN`].
+const fn is_protected() -> bool {
+    cfg!(feature = "mac-app-store") && !ADHOC
 }
 
-/// Whether this program keeps its items in the data protection keychain (the self-check says so).
-pub fn is_protected() -> bool {
-    #[cfg(feature = "mac-app-store")]
-    return has_protected_keychain();
-    #[cfg(not(feature = "mac-app-store"))]
-    false
+const ADHOC: bool = option_env!("MYXTERM_MAS_ADHOC_KEYCHAIN").is_some();
+
+/// The mark of a test build.
+const TEST_KEYCHAIN: &str = "the login keychain (a test build, not for the App Store)";
+
+/// Where the items are, for the self-check.
+pub fn place() -> &'static str {
+    if is_protected() {
+        "the app's own"
+    } else if cfg!(feature = "mac-app-store") {
+        TEST_KEYCHAIN
+    } else {
+        "the login keychain"
+    }
 }
 
 fn backend(what: &str, e: security_framework::base::Error) -> Error {
@@ -126,5 +128,22 @@ impl SecretStore for KeychainStore {
             Err(e) if e.code() == ERR_SEC_ITEM_NOT_FOUND => Ok(false),
             Err(e) => Err(backend("keychain delete", e)),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Review MAS code R1, H3: a constant, so a question to macOS can't decide it: that doesn't compile here.
+    const CHOSEN: bool = is_protected();
+
+    #[test]
+    fn the_keychain_is_chosen_when_the_app_is_built() {
+        assert_eq!(CHOSEN, cfg!(feature = "mac-app-store") && !ADHOC);
+        assert_eq!(
+            place() == TEST_KEYCHAIN,
+            cfg!(feature = "mac-app-store") && ADHOC
+        );
     }
 }

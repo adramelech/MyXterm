@@ -1458,6 +1458,8 @@ impl SshTarget {
         if let Some(c) = &self.options.certificate_file {
             hop.certificate_files.push(expand_home(c));
         }
+        crate::grants::used(&hop.identity_files);
+        crate::grants::used(&hop.certificate_files);
         hop.default_identity_files = defaults.clone();
         // Portable mode: MyXterm's own data/ssh/known_hosts only, never the host computer's (APP-101, ADR-0010).
         let known = match myxterm_paths::known_hosts_override() {

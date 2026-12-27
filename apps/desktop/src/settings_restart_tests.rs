@@ -42,6 +42,9 @@ fn state(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> (usize, usize, b
     )
 }
 
+/// The App Store edition has the new copy up before it quits; the others start it at the very end.
+const UP_BEFORE: usize = crate::edition::STORE as usize;
+
 /// The segment of `code` in the Language row.
 fn segment(code: &str) -> &'static str {
     let i = crate::lang::choices_here()
@@ -123,7 +126,7 @@ fn restart_live_child(cx: &mut TestAppContext) {
     click("setting-restart", cx);
     cx.simulate_keystrokes("tab space");
     cx.run_until_parked();
-    assert_eq!(state(&ws, cx), (1, 0, false), "Tab, Space");
+    assert_eq!(state(&ws, cx), (1, UP_BEFORE, false), "Tab, Space");
     cx.cx.update(|app| app.shutdown());
     assert_eq!(RELAUNCHES.load(Ordering::SeqCst), 1, "a new copy starts");
 }
@@ -171,10 +174,43 @@ fn restart_idle_child(cx: &mut TestAppContext) {
     ws.update_in(cx, |ws, window, cx| ws.close_editor(window, cx));
     cx.run_until_parked();
     click("setting-restart", cx);
-    assert_eq!(state(&ws, cx), (1, 0, false), "at once");
+    assert_eq!(state(&ws, cx), (1, UP_BEFORE, false), "at once");
     cx.cx.update(|app| app.shutdown());
     assert_eq!(RELAUNCHES.load(Ordering::SeqCst), 1);
     assert_eq!(crate::app_settings::load().0.after_restart, SETTINGS);
+}
+
+#[cfg(feature = "mac-app-store")]
+#[test]
+fn a_restart_macos_refuses_leaves_myxterm_open() {
+    in_profile(&format!("{CHILD}refused_child"));
+}
+
+/// Review MAS code R1, H7: without a new copy MyXterm neither quits nor forgets that it is still running: the next ordinary
+/// quit starts nothing.
+#[cfg(feature = "mac-app-store")]
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_restart_macos_refuses_leaves_myxterm_open"]
+fn refused_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    cx.simulate_resize(gpui::size(px(1280.0), px(1000.0)));
+    ws.update(cx, |ws, cx| ws.choose_language("ru", cx));
+    language_row(&ws, cx);
+    *crate::updates::NEXT_COPY.lock().expect("lock") = Some("no");
+    for _ in 0..2 {
+        click("setting-restart", cx);
+        assert_eq!(state(&ws, cx), (0, 0, false), "still open");
+        ws.read_with(cx, |ws, _| {
+            let t = ws.toasts.iter().find(|t| t.lasting).expect("said");
+            assert_eq!(t.actions, [ToastAction::Quit]);
+            assert!(ws.after_restart.is_empty() && !ws.upd.restart_after);
+            assert!(ws.next_copy.is_none(), "it can be tried again");
+        });
+    }
+    click("toast-action-Quit MyXterm", cx);
+    assert_eq!(state(&ws, cx), (1, 0, false));
+    cx.cx.update(|app| app.shutdown());
+    assert_eq!(RELAUNCHES.load(Ordering::SeqCst), 0, "an ordinary quit");
 }
 
 #[test]

@@ -437,13 +437,14 @@ fn peer_identity(stream: &UnixStream) -> Result<(u32, u32)> {
 pub fn parent_pid(pid: u32) -> Option<u32> {
     #[cfg(target_os = "macos")]
     {
+        use myxterm_spawn_lock::RunElsewhere as _;
         // Structured args, absolute path to the SIP-protected system binary, empty environment.
         let out = std::process::Command::new("/bin/ps")
             .args(["-o", "ppid=", "-p", &pid.to_string()])
             .env_clear()
             .stdin(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
-            .output()
+            .output_elsewhere()
             .ok()?;
         if !out.status.success() || out.stdout.len() > 64 {
             return None;
@@ -1440,6 +1441,11 @@ mod tests {
         assert!(terminal_text(&"x".repeat(MAX_PROMPT + 5)).len() <= MAX_PROMPT);
     }
 
+    // It asks `ps` who is asking. The App Store edition starts no programs, so no program has a password to ask it for.
+    #[cfg_attr(
+        feature = "mac-app-store",
+        ignore = "that edition starts no ssh that could ask"
+    )]
     #[test]
     fn a_listener_hands_requests_to_the_caller_and_never_answers_an_untrusted_one() {
         let dir = private_dir("lst");

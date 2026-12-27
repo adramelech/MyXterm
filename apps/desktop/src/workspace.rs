@@ -971,6 +971,7 @@ pub struct Workspace {
     home_watch: crate::reveal::Watch,
     /// The Settings, Updates and Workspaces pages' scroll positions and scrollbars (BUG-098, BUG-110).
     pub(super) settings_scroll: crate::page_scroll::PageScroll,
+    #[cfg_attr(feature = "mac-app-store", allow(dead_code))]
     pub(super) updates_scroll: crate::page_scroll::PageScroll,
     pub(super) workspaces_scroll: crate::page_scroll::PageScroll,
     home_list_scroll: gpui::UniformListScrollHandle,
@@ -1211,8 +1212,6 @@ pub struct Workspace {
     title_from: myxterm_sessions::terminal::TabTitle,
     /// The one-time "running as administrator" note was shown (issue #360 M6).
     elevated_note_shown: bool,
-    /// The App Store edition's window was shown at a first start (MAS-001).
-    edition_note_shown: bool,
     /// The AI agents master switch (MCP-001); acted on only with the `agents` feature.
     agents_enabled: bool,
     /// Agent tabs and the requests waiting in them (MCP-001 step 3c).
@@ -1224,6 +1223,10 @@ pub struct Workspace {
     language_note_shown: bool,
     /// "Restart now" for a setting was chosen: how the next start begins (settings_restart.rs). Empty: this run just ends.
     after_restart: &'static str,
+    /// The App Store edition: the restart that asks macOS for the next copy before this one ends (settings_restart.rs).
+    next_copy: Option<gpui::Task<()>>,
+    /// It came up.
+    next_copy_runs: bool,
     /// Settings › Appearance › Interface size, in percent (issue #347): the saved step. `MYXTERM_UI_SCALE` (QA) may
     /// have started the app at another size; choosing one here applies and saves it.
     ui_scale: u16,
@@ -1840,13 +1843,14 @@ impl Workspace {
             tab_width: settings.tab_width,
             title_from: settings.tab_title,
             elevated_note_shown: settings.elevated_note_shown,
-            edition_note_shown: settings.edition_note_shown,
             agents_enabled: settings.agents_enabled,
             #[cfg(feature = "agents")]
             agents: Default::default(),
             ui_language: settings.ui_language.clone(),
             language_note_shown: settings.language_note_shown,
             after_restart: "",
+            next_copy: None,
+            next_copy_runs: false,
             ui_scale: myxterm_ui_scale::step_of(settings.ui_scale),
             vnc_viewer_input: {
                 // Only a path that passes the checks is used (Fable M10); one that no longer does is refused at launch.
@@ -2114,9 +2118,6 @@ impl Workspace {
             // administrator note above goes first; this waits for the next start then.
             ws.offer_language(cx);
         }
-        if !demo {
-            ws.offer_edition(window, cx);
-        }
         // Layout checks (like MYXTERM_WINDOW): MYXTERM_OPEN=updates opens the Updates tab at start, and
         // MYXTERM_OPEN=updates-sheet also its restart sheet. UI only: nothing is checked, downloaded or installed.
         match std::env::var("MYXTERM_OPEN").as_deref() {
@@ -2125,7 +2126,7 @@ impl Workspace {
             Ok("run-on") => ws.open_run_on(window, cx),
             // The About page (its app icon is checked in dark, light and high contrast).
             Ok("about") => ws.open_about(window, cx),
-            Ok("edition") => ws.open_edition(None, window, cx),
+            Ok("edition") if crate::edition::STORE => ws.open_edition(None, window, cx),
             Ok("help") => ws.open_help(HelpAt::Pages, window, cx),
             Ok("licences") => ws.open_help(HelpAt::Licences, window, cx),
             // Settings (B45: its rows at every interface size, with MYXTERM_UI_SCALE and MYXTERM_WINDOW);
@@ -6005,8 +6006,7 @@ impl Workspace {
             return;
         }
         if std::mem::take(&mut self.pending_quit) {
-            self.backups.restart.go();
-            quit_app(cx);
+            self.leave(cx);
             return;
         }
         tabs.sort_unstable();
@@ -8048,7 +8048,7 @@ impl Workspace {
                         .id("offline-plate")
                         .debug_selector(|| "offline-plate".into())
                         .flex_none()
-                        .tooltip(crate::files_panel::tip(crate::offline::plate_tip(), &[]))
+                        .tooltip(crate::files_panel::tip(crate::offline::plate_tip(crate::edition::STORE), &[]))
                         // l10n: not-ui plates stay English in every language
                         .child(plate("OFFLINE".into(), color::LOCAL, false)),
                 )
@@ -9183,12 +9183,13 @@ struct HubGlobal(gpui::WeakEntity<Workspace>);
 
 impl gpui::Global for HubGlobal {}
 
-/// The Mac App Store edition: why a picked folder was not taken (review M4).
+/// The Mac App Store edition: why a picked folder was not taken (review M4), or what was forgotten for a new pick. `quit`:
+/// macOS leaves it open until MyXterm quits, so the toast has the button for it.
 #[cfg(feature = "mac-app-store")]
-pub(crate) fn say_too_wide(cx: &mut App) {
+pub(crate) fn say_about_picks(text: String, quit: bool, cx: &mut App) {
     if let Some(hub) = cx.try_global::<HubGlobal>().and_then(|h| h.0.upgrade()) {
         hub.update(cx, |ws, cx| {
-            ws.push_lasting_toast(crate::edition::too_wide().to_owned(), cx)
+            ws.push_lasting_toast_with(text, quit.then_some(toasts::ToastAction::Quit), cx)
         });
     }
 }
@@ -11301,7 +11302,8 @@ impl Workspace {
         // A staged update installs now (Unix: renames; Windows: the helper after exit).
         let restart = self.backups.restart.going();
         self.upd.restart_after |= restart;
-        let started = self.upd.apply_at_quit();
+        // The App Store edition: the new copy runs already and waits for the end of this one.
+        let started = self.upd.apply_at_quit() || self.next_copy_runs;
         // Remote files staged for the clipboard don't outlive the app (RDP_LAND_R1 C-1).
         crate::rdp_files::sweep_staging();
         // Edited copies equal to the server's go; changed ones stay for the next start (SFTP-006, R1 B3).
@@ -11605,7 +11607,6 @@ impl Workspace {
             tab_width: self.tab_width,
             tab_title: self.title_from,
             elevated_note_shown: self.elevated_note_shown,
-            edition_note_shown: self.edition_note_shown,
             agents_enabled: self.agents_enabled,
             ui_scale: self.ui_scale,
             ui_language: self.ui_language.clone(),
@@ -19652,9 +19653,6 @@ mod plus_ui_tests {
             expected.push("New terminal as administrator");
         }
         expected.extend(["New session…", "Connect…"]);
-        if crate::edition::STORE {
-            expected.push("Where is the local terminal?");
-        }
         expected.extend(["imported-002", "imported-000"]);
         assert_eq!(labels, expected);
         // It owns the keyboard: Esc closes it.

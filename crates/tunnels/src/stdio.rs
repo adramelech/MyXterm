@@ -143,7 +143,7 @@ pub fn stdio_args(
 
 /// The system OpenSSH client, or `None` (the tab then says it is missing). Never looked up in `PATH`: a program
 /// planted earlier in `PATH` would get the tunnel's keys and agent.
-/// None in the Mac App Store edition, whose sandbox lets no other program run.
+/// None in the Mac App Store edition, which starts no other programs (the built-in engine carries the stream there).
 pub fn stdio_program() -> Option<PathBuf> {
     if myxterm_paths::MAC_APP_STORE {
         return None;
@@ -165,6 +165,10 @@ fn candidates() -> Vec<PathBuf> {
     }
     #[cfg(not(windows))]
     {
+        // The App Store edition starts none: its streams are made by the built-in engine.
+        if myxterm_paths::MAC_APP_STORE {
+            return Vec::new();
+        }
         vec![PathBuf::from("/usr/bin/ssh")]
     }
 }

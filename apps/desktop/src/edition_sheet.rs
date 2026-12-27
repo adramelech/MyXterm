@@ -1,6 +1,5 @@
-//! "About this edition" (MAS-001): the one window of the App Store edition that says what isn't in it. At the first
-//! start, once, after the window has been drawn and only when nothing is open; later from Help and wherever something
-//! that isn't here was asked for. Esc and Enter close it, the keyboard goes back to where it was.
+//! "About this edition" (MAS-001): the one window of the App Store edition that says what isn't in it. Never by itself: from
+//! Help and Settings, and wherever something that isn't here was asked for. Esc and Enter close it, the keyboard goes back to where it was.
 
 use super::notices::{Closed, sheet_frame};
 use super::*;
@@ -132,27 +131,6 @@ impl Workspace {
             });
         })
         .detach();
-    }
-
-    /// At start: the window once in the life of this profile, after the first frame.
-    pub(super) fn offer_edition(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        cx.on_next_frame(window, |ws, window, cx| {
-            ws.edition_first_frame(edition::STORE, window, cx)
-        });
-    }
-
-    /// Something already open (a session named on the command line, another dialog) goes first; the next start tries
-    /// again then.
-    fn edition_first_frame(&mut self, store: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let busy = self.asks_in(window)
-            || self.palette.is_some()
-            || (self.tabs.iter()).any(|t| !matches!(t, Tab::Home));
-        if !store || self.edition_note_shown || busy {
-            return;
-        }
-        self.edition_note_shown = true;
-        self.save_settings();
-        self.open_edition(None, window, cx);
     }
 }
 

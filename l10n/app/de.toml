@@ -102,6 +102,11 @@ src = "Signed by somebody who isn't in the team, key {code}."
 tgt = "Signiert von jemandem, der nicht im Team ist, Schlüssel {code}."
 draft = "machine"
 
+[msg.00fd96151e60c73d]
+src = "This folder isn't remembered: it holds the data of all your other apps. macOS leaves it open to MyXterm until you quit. Choose a folder inside it, for example Documents or a project folder."
+tgt = "Dieser Ordner wird nicht gemerkt: Er enthält die Daten aller Ihrer anderen Apps. macOS lässt ihn für MyXterm offen, bis Sie es beenden. Wählen Sie einen Ordner darin, zum Beispiel „Dokumente“ oder einen Projektordner."
+draft = "machine"
+
 [msg.01033134bf649995]
 src = "This session"
 tgt = "Diese Sitzung"
@@ -9297,6 +9302,11 @@ src = "runs as root on some hosts"
 tgt = "läuft auf einigen Hosts als root"
 draft = "machine"
 
+[msg.4ac349583d35c88d]
+src = "Offline mode: MyXterm opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
+tgt = "Offline-Modus: MyXterm öffnet von sich aus keine Webseite. Ihre eigenen Verbindungen funktionieren wie immer. Ausschalten unter Einstellungen > Sicherheit."
+draft = "machine"
+
 [msg.4ac45ad0c68c4ed9]
 src = "Download and install when I quit"
 tgt = "Herunterladen und beim Beenden installieren"
@@ -11236,6 +11246,11 @@ src = "Only the {n} fullest are shown."
 tgt = "Nur die {n} vollsten werden gezeigt."
 draft = "machine"
 
+[msg.59bd3a1960c35efd]
+src = "MyXterm remembers up to 2,000 files and folders you chose. For the new one it forgot the one used longest ago: {path}. Choose it again when you need it."
+tgt = "MyXterm merkt sich bis zu 2.000 Dateien und Ordner, die Sie gewählt haben. Für den neuen Eintrag wurde der am längsten nicht benutzte vergessen: {path}. Wählen Sie ihn neu, wenn Sie ihn brauchen."
+draft = "machine"
+
 [msg.59be41a36e5d8afc]
 src_one = "{n} session here has the same type, host, port and user as one in the folder, but another name or folder."
 src_other = "{n} sessions here have the same type, host, port and user as one in the folder, but another name or folder."
@@ -11295,6 +11310,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Reconnect"
 tgt = "Neu verbinden"
+draft = "machine"
+
+[msg.5a4de02454930b4c]
+src = "This folder isn't remembered: your Mac runs programs from it or takes commands from it. macOS leaves it open to MyXterm until you quit. For an SSH key, choose the key file itself."
+tgt = "Dieser Ordner wird nicht gemerkt: Ihr Mac startet Programme daraus oder liest Befehle daraus. macOS lässt ihn für MyXterm offen, bis Sie es beenden. Für einen SSH-Schlüssel wählen Sie die Schlüsseldatei selbst."
 draft = "machine"
 
 [msg.5a5a7aa364e150e2]
@@ -15183,11 +15203,6 @@ draft = "machine"
 [msg.7ac860a4673608aa]
 src = "Enter: sign in · Esc: type it in the terminal instead"
 tgt = "Enter: anmelden · Esc: stattdessen im Terminal eingeben"
-draft = "machine"
-
-[msg.7acc3eb685fb056c]
-src = "This folder wasn't taken: it holds the data of all your other apps. Choose a folder inside it, for example Documents or a project folder."
-tgt = "Dieser Ordner wurde nicht übernommen: Er enthält die Daten aller Ihrer anderen Apps. Wählen Sie einen Ordner darin, zum Beispiel „Dokumente“ oder einen Projektordner."
 draft = "machine"
 
 [msg.7ad043c6e9e58d8a]
@@ -19266,6 +19281,12 @@ src = "The list changed while it was shown: review it again."
 tgt = "Die Liste hat sich während der Anzeige geändert: Prüfen Sie sie erneut."
 draft = "machine"
 
+[msg.9ccccd83ac9d24ff]
+ctx = "setting search words"
+src = "air-gapped, no internet, network, privacy, telemetry"
+tgt = "abgeschottet, kein Internet, Netzwerk, Datenschutz, Telemetrie"
+draft = "machine"
+
 [msg.9cd70261e0fbda1d]
 src = "“Run command on hosts” takes one line; this snippet has more."
 tgt = "„Befehl auf Hosts ausführen“ nimmt eine Zeile; dieses Snippet hat mehr."
@@ -21481,6 +21502,11 @@ src = "What you type here is used once. The session's saved key is changed in Cr
 tgt = "Was Sie hier eingeben, wird einmal verwendet. Den gespeicherten Schlüssel der Sitzung ändern Sie unter Zugangsdaten."
 draft = "machine"
 
+[msg.aed420f905ed0312]
+src = "MyXterm connects to nothing by itself, and its own web links copy the address. Connections you open work as always."
+tgt = "MyXterm verbindet sich von sich aus mit nichts, und seine eigenen Weblinks kopieren die Adresse. Verbindungen, die Sie öffnen, funktionieren wie immer."
+draft = "machine"
+
 [msg.aedd91dfcd237b25]
 ctx = "host key stop"
 src = "Reading known_hosts…"
@@ -23523,6 +23549,12 @@ src = "Line {line} loses this name and stays for {names}: {key}"
 tgt = "Zeile {line} verliert diesen Namen und bleibt für {names} bestehen: {key}"
 draft = "machine"
 
+[msg.befb08adf76eb43d]
+ctx = "app store edition"
+src = "Privacy policy"
+tgt = "Datenschutzerklärung"
+draft = "machine"
+
 [msg.bf0fea75bac8d661]
 src = "it has an SSH tunnel and a Remote Desktop Gateway, and only one of them can be used"
 tgt = "sie hat einen SSH-Tunnel und ein Remotedesktopgateway, aber nur eines davon kann verwendet werden"
@@ -23772,12 +23804,6 @@ src = "Copied."
 tgt = "Kopiert."
 draft = "machine"
 
-[msg.c0b6448eedfd327f]
-ctx = "tab menu"
-src = "Where is the local terminal?"
-tgt = "Wo ist das lokale Terminal?"
-draft = "machine"
-
 [msg.c0c9f26af782608d]
 ctx = "palette group"
 src = "Open tabs"
@@ -23851,6 +23877,11 @@ draft = "machine"
 [msg.c134237f20a69a77]
 src = "Keep it as my own"
 tgt = "Als meine eigene behalten"
+draft = "machine"
+
+[msg.c13afb7aa7fc5576]
+src = "MyXterm couldn't restart by itself, so it is still open. Quit MyXterm and open it again."
+tgt = "MyXterm konnte sich nicht selbst neu starten und ist deshalb noch offen. Beenden Sie MyXterm und öffnen Sie es wieder."
 draft = "machine"
 
 [msg.c141ce5e9e94975c]
@@ -24457,6 +24488,13 @@ src = "Change…"
 tgt = "Ändern…"
 draft = "machine"
 
+[msg.c5df333033acfde8]
+src_one = "{n} certificate authority added: MyXterm trusts the servers it has signed without asking."
+src_other = "{n} certificate authorities added: MyXterm trusts the servers they have signed without asking."
+tgt_one = "{n} Zertifizierungsstelle hinzugefügt: MyXterm vertraut den von ihr signierten Servern ohne Nachfrage."
+tgt_other = "{n} Zertifizierungsstellen hinzugefügt: MyXterm vertraut den von ihnen signierten Servern ohne Nachfrage."
+draft = "machine"
+
 [msg.c5f166ed3cdd1786]
 src = "Export TSV…"
 tgt = "TSV exportieren…"
@@ -24912,6 +24950,12 @@ draft = "machine"
 [msg.c92ec96e9e96c61f]
 src = "PROD: MyXterm connects only with TLS, and the desktop opens view-only."
 tgt = "PROD: MyXterm verbindet sich nur mit TLS, und der Desktop öffnet sich nur zur Ansicht."
+draft = "machine"
+
+[msg.c9462389ac804d71]
+ctx = "toast action"
+src = "Quit MyXterm"
+tgt = "MyXterm beenden"
 draft = "machine"
 
 [msg.c946921ca5f0cdc2]

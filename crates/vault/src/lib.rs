@@ -44,7 +44,7 @@ pub use external::{
     TestReport, TrustProblem, Untrusted, Version,
 };
 #[cfg(target_os = "macos")]
-pub use keychain::{KeychainStore, is_protected as keychain_is_protected};
+pub use keychain::{KeychainStore, place as keychain_place};
 #[cfg(target_os = "linux")]
 pub use secret_service::SecretServiceStore;
 #[cfg(windows)]

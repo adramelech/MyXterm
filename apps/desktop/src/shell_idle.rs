@@ -142,11 +142,12 @@ fn table() -> Vec<Proc> {
     if crate::edition::STORE {
         return Vec::new(); // no shell of ours to ask about
     }
+    use myxterm_spawn_lock::RunElsewhere as _;
     let Ok(out) = std::process::Command::new("/bin/ps")
         .args(["-A", "-o", "pid=,pgid=,tpgid=,comm="])
         .stdin(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
-        .output()
+        .output_elsewhere()
     else {
         return Vec::new();
     };

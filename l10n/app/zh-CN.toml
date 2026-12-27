@@ -100,6 +100,11 @@ src = "Signed by somebody who isn't in the team, key {code}."
 tgt = "由非团队成员签名，密钥 {code}。"
 draft = "machine"
 
+[msg.00fd96151e60c73d]
+src = "This folder isn't remembered: it holds the data of all your other apps. macOS leaves it open to MyXterm until you quit. Choose a folder inside it, for example Documents or a project folder."
+tgt = "未记住此文件夹：其中有您所有其他应用的数据。在您退出 MyXterm 之前，macOS 会一直对它开放此文件夹。请选择其中的文件夹，例如“文稿”或某个项目文件夹。"
+draft = "machine"
+
 [msg.01033134bf649995]
 src = "This session"
 tgt = "此会话"
@@ -9198,6 +9203,11 @@ src = "runs as root on some hosts"
 tgt = "在某些主机上以 root 运行"
 draft = "machine"
 
+[msg.4ac349583d35c88d]
+src = "Offline mode: MyXterm opens no web page by itself. Your own connections work as always. Settings > Security turns it off."
+tgt = "离线模式：MyXterm 不会自行打开网页。您自己的连接照常工作。可在“设置 > 安全”中关闭。"
+draft = "machine"
+
 [msg.4ac45ad0c68c4ed9]
 src = "Download and install when I quit"
 tgt = "下载并在退出时安装"
@@ -11123,6 +11133,11 @@ src = "Only the {n} fullest are shown."
 tgt = "仅显示占用最多的 {n} 个。"
 draft = "machine"
 
+[msg.59bd3a1960c35efd]
+src = "MyXterm remembers up to 2,000 files and folders you chose. For the new one it forgot the one used longest ago: {path}. Choose it again when you need it."
+tgt = "MyXterm 最多记住 2,000 个您选择过的文件和文件夹。为了记住新的一项，已忘记最久未使用的一项：{path}。需要时请重新选择。"
+draft = "machine"
+
 [msg.59be41a36e5d8afc]
 src_one = "{n} session here has the same type, host, port and user as one in the folder, but another name or folder."
 src_other = "{n} sessions here have the same type, host, port and user as one in the folder, but another name or folder."
@@ -11180,6 +11195,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Reconnect"
 tgt = "重新连接"
+draft = "machine"
+
+[msg.5a4de02454930b4c]
+src = "This folder isn't remembered: your Mac runs programs from it or takes commands from it. macOS leaves it open to MyXterm until you quit. For an SSH key, choose the key file itself."
+tgt = "未记住此文件夹：您的 Mac 会从中运行程序或读取命令。在您退出 MyXterm 之前，macOS 会一直对它开放此文件夹。如需 SSH 密钥，请直接选择密钥文件。"
 draft = "machine"
 
 [msg.5a5a7aa364e150e2]
@@ -15026,11 +15046,6 @@ draft = "machine"
 [msg.7ac860a4673608aa]
 src = "Enter: sign in · Esc: type it in the terminal instead"
 tgt = "Enter：登录 · Esc：改为在终端中输入"
-draft = "machine"
-
-[msg.7acc3eb685fb056c]
-src = "This folder wasn't taken: it holds the data of all your other apps. Choose a folder inside it, for example Documents or a project folder."
-tgt = "未采用此文件夹：其中包含您所有其他应用的数据。请选择其中的某个文件夹，例如“文稿”或某个项目文件夹。"
 draft = "machine"
 
 [msg.7ad043c6e9e58d8a]
@@ -19077,6 +19092,12 @@ src = "The list changed while it was shown: review it again."
 tgt = "列表在显示期间发生了变化：请重新检查。"
 draft = "machine"
 
+[msg.9ccccd83ac9d24ff]
+ctx = "setting search words"
+src = "air-gapped, no internet, network, privacy, telemetry"
+tgt = "隔离网络, 无互联网, 网络, 隐私, 遥测"
+draft = "machine"
+
 [msg.9cd70261e0fbda1d]
 src = "“Run command on hosts” takes one line; this snippet has more."
 tgt = "“在主机上运行命令”只接受一行；此命令片段不止一行。"
@@ -21267,6 +21288,11 @@ src = "What you type here is used once. The session's saved key is changed in Cr
 tgt = "在此输入的内容只使用一次。会话已保存的密钥请在“凭据”中更改。"
 draft = "machine"
 
+[msg.aed420f905ed0312]
+src = "MyXterm connects to nothing by itself, and its own web links copy the address. Connections you open work as always."
+tgt = "MyXterm 不会自行连接任何地方，它自己的网页链接只复制地址。您打开的连接照常工作。"
+draft = "machine"
+
 [msg.aedd91dfcd237b25]
 ctx = "host key stop"
 src = "Reading known_hosts…"
@@ -23290,6 +23316,12 @@ src = "Line {line} loses this name and stays for {names}: {key}"
 tgt = "第 {line} 行将去掉此主机名，并为 {names} 保留：{key}"
 draft = "machine"
 
+[msg.befb08adf76eb43d]
+ctx = "app store edition"
+src = "Privacy policy"
+tgt = "隐私政策"
+draft = "machine"
+
 [msg.bf0fea75bac8d661]
 src = "it has an SSH tunnel and a Remote Desktop Gateway, and only one of them can be used"
 tgt = "它同时设置了 SSH 隧道和远程桌面网关，但只能使用其中之一"
@@ -23534,12 +23566,6 @@ src = "Copied."
 tgt = "已复制。"
 draft = "machine"
 
-[msg.c0b6448eedfd327f]
-ctx = "tab menu"
-src = "Where is the local terminal?"
-tgt = "本地终端在哪里？"
-draft = "machine"
-
 [msg.c0c9f26af782608d]
 ctx = "palette group"
 src = "Open tabs"
@@ -23612,6 +23638,11 @@ draft = "machine"
 [msg.c134237f20a69a77]
 src = "Keep it as my own"
 tgt = "作为我自己的保留"
+draft = "machine"
+
+[msg.c13afb7aa7fc5576]
+src = "MyXterm couldn't restart by itself, so it is still open. Quit MyXterm and open it again."
+tgt = "MyXterm 无法自行重新启动，因此仍处于打开状态。请退出 MyXterm，然后重新打开。"
 draft = "machine"
 
 [msg.c141ce5e9e94975c]
@@ -24211,6 +24242,12 @@ src = "Change…"
 tgt = "更改…"
 draft = "machine"
 
+[msg.c5df333033acfde8]
+src_one = "{n} certificate authority added: MyXterm trusts the servers it has signed without asking."
+src_other = "{n} certificate authorities added: MyXterm trusts the servers they have signed without asking."
+tgt_other = "已添加 {n} 个证书颁发机构：对它们签名的服务器，MyXterm 不再询问，直接信任。"
+draft = "machine"
+
 [msg.c5f166ed3cdd1786]
 src = "Export TSV…"
 tgt = "导出 TSV…"
@@ -24663,6 +24700,12 @@ draft = "machine"
 [msg.c92ec96e9e96c61f]
 src = "PROD: MyXterm connects only with TLS, and the desktop opens view-only."
 tgt = "PROD：MyXterm 只通过 TLS 连接，且桌面以仅查看模式打开。"
+draft = "machine"
+
+[msg.c9462389ac804d71]
+ctx = "toast action"
+src = "Quit MyXterm"
+tgt = "退出 MyXterm"
 draft = "machine"
 
 [msg.c946921ca5f0cdc2]

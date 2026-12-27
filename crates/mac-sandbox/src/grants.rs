@@ -8,21 +8,33 @@
 //! folder too, for writing, and it can't be handed back before the app quits. So such a pick isn't remembered, and the caller
 //! refuses it. Folders are compared by what they are (device and number): inside the sandbox macOS shows the home folder under
 //! another name.
+//!
+//! The same for folders whose files the Mac runs or obeys by itself ([`runs_code`]): with one of them open, somebody who took
+//! over this app would be out of the sandbox at the next `ssh` or the next sign-in (review MAS code R1, M3). A single file, a
+//! key or a picture, is remembered for reading only.
 
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
-/// Most picks remembered; the oldest goes first.
-const MOST: usize = 200;
+/// Most picks remembered (2 MB). Beyond that the file used longest ago goes first, a folder only when there is no file.
+pub const MOST: usize = 2000;
+/// Opened before the start goes on; the rest beside it. Each takes 1.4 ms, 0.3 ms with [`HANDS`] at a time (measured on an
+/// M1 Pro, macOS 26.6): somebody with 200 key files waits 60 ms.
+const AT_ONCE: usize = 200;
+const HANDS: usize = 8;
 /// A bookmark is about a kilobyte.
 const MOST_BYTES: u64 = 64 * 1024;
 const SUFFIX: &str = "bookmark";
+/// Before the suffix of a file that is only read.
+const READ: &str = "read";
 
 /// Why a folder isn't taken.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Refused {
     /// It holds folders that would let the app out of its sandbox (the home folder, `~/Library`, the whole disk).
     TooWide,
+    /// It is one the Mac runs programs from, or reads commands from.
+    RunsCode,
     /// macOS made no bookmark: it works until the app quits.
     NotKept(String),
 }
@@ -76,18 +88,74 @@ fn holds_scripts(picked: &Path, home: &Path) -> bool {
     scripts.is_some() && real.ancestors().any(|a| id(a) == scripts)
 }
 
+/// Is `picked` a folder whose files the Mac runs, or takes commands from: `~/.ssh` and every other hidden folder of the home
+/// folder, start items, programs?
+pub fn runs_code(picked: &Path) -> bool {
+    std::env::var_os("HOME").is_some_and(|h| obeyed(picked, Path::new(&h)))
+}
+
+fn obeyed(picked: &Path, home: &Path) -> bool {
+    if !picked.is_dir() {
+        return false;
+    }
+    let picked = std::fs::canonicalize(picked).unwrap_or_else(|_| picked.to_path_buf());
+    let scripts = scripts_folder(home);
+    let home = scripts.ancestors().nth(2).unwrap_or(home).to_path_buf();
+    let home = std::fs::canonicalize(&home).unwrap_or(home);
+    // macOS doesn't tell upper case from lower case here.
+    let is = |a: &std::ffi::OsStr, b: &str| a.eq_ignore_ascii_case(b);
+    if let Ok(inside) = picked.strip_prefix(&home) {
+        let mut parts = inside.iter();
+        let Some(first) = parts.next() else {
+            return false; // the home folder: too wide, said elsewhere
+        };
+        let second = parts.next().unwrap_or_default();
+        return first.as_encoded_bytes().starts_with(b".")
+            || is(first, "bin")
+            || is(first, "Applications")
+            // Start items, services, the data and add-ons of other apps. In it lie also the disks of iCloud and others.
+            || is(first, "Library")
+                && !["Mobile Documents", "CloudStorage", "Logs"]
+                    .iter()
+                    .any(|n| is(second, n));
+    }
+    let mut parts = picked.iter().skip(1);
+    let mut first = parts.next().unwrap_or_default();
+    if is(first, "private") {
+        first = parts.next().unwrap_or_default();
+    }
+    [
+        "Applications",
+        "Library",
+        "System",
+        "bin",
+        "etc",
+        "opt",
+        "sbin",
+        "usr",
+    ]
+    .iter()
+    .any(|n| is(first, n))
+}
+
 /// One file per path: the same pick again takes the place of the old one.
-fn file_for(dir: &Path, path: &Path) -> PathBuf {
+fn file_for(dir: &Path, path: &Path, read_only: bool) -> PathBuf {
     use std::os::unix::ffi::OsStrExt;
     // FNV-1a: only a stable, short name; two paths with one name would cost the older pick, nothing else.
     let mut h = 0xcbf2_9ce4_8422_2325_u64;
     for b in path.as_os_str().as_bytes() {
         h = (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3);
     }
-    dir.join(format!("{h:016x}.{SUFFIX}"))
+    let read = if read_only { READ } else { "all" };
+    dir.join(format!("{h:016x}.{read}.{SUFFIX}"))
 }
 
-/// The bookmark files in `dir`, newest first.
+fn is_read_only(file: &Path) -> bool {
+    file.file_stem()
+        .is_some_and(|s| Path::new(s).extension().is_some_and(|x| x == READ))
+}
+
+/// The bookmark files in `dir`, last used first.
 fn list(dir: &Path) -> Vec<PathBuf> {
     let mut all: Vec<_> = std::fs::read_dir(dir)
         .into_iter()
@@ -103,77 +171,157 @@ fn list(dir: &Path) -> Vec<PathBuf> {
     all.into_iter().map(|(_, p)| p).collect()
 }
 
-/// Remembers a file or folder the user just picked, in `dir`.
-pub fn remember(dir: &Path, picked: &Path) -> Result<(), Refused> {
+/// Remembers a file or folder the user just picked, in `dir`; a file for reading only. Returns the paths that had to be
+/// forgotten for it.
+pub fn remember(dir: &Path, picked: &Path) -> Result<Vec<PathBuf>, Refused> {
     if too_wide(picked) {
         return Err(Refused::TooWide);
     }
-    keep(dir, picked, &|p| crate::mac::bookmark(p))
+    if runs_code(picked) {
+        return Err(Refused::RunsCode);
+    }
+    let read_only = !picked.is_dir();
+    keep(dir, picked, read_only, MOST, &crate::mac::bookmark)
+        .map(|gone| gone.iter().filter_map(|b| path_of(b)).collect())
 }
 
+type Mark<'a> = &'a dyn Fn(&Path, bool) -> Result<Vec<u8>, String>;
+
+/// Returns the bookmarks that are forgotten for it.
 fn keep(
     dir: &Path,
     picked: &Path,
-    bookmark: &dyn Fn(&Path) -> Result<Vec<u8>, String>,
-) -> Result<(), Refused> {
+    read_only: bool,
+    most: usize,
+    bookmark: Mark,
+) -> Result<Vec<Vec<u8>>, Refused> {
     let not = |e: std::io::Error| Refused::NotKept(e.to_string());
-    let bytes = bookmark(picked).map_err(Refused::NotKept)?;
+    let bytes = bookmark(picked, read_only).map_err(Refused::NotKept)?;
     std::fs::create_dir_all(dir).map_err(not)?;
-    let file = file_for(dir, picked);
+    let file = file_for(dir, picked, read_only);
     // A name of its own, then the finished file: a crash never leaves half a bookmark.
-    let half = file.with_extension(format!("{}.new", std::process::id()));
+    let half = file.with_extension(format!("{}.{HALF}", std::process::id()));
     std::fs::write(&half, bytes)
         .and_then(|()| std::fs::rename(&half, &file))
         .map_err(|e| {
             let _ = std::fs::remove_file(&half);
             not(e)
         })?;
-    for old in list(dir).iter().skip(MOST) {
+    let mut all = list(dir);
+    let mut gone = Vec::new();
+    while all.len() > most {
+        // The one used longest ago. A folder (logs, sync) is used without anybody saying so here: last.
+        let i = (all.iter().rposition(|f| is_read_only(f) && *f != file)).unwrap_or(all.len() - 1);
+        let old = all.remove(i);
+        gone.extend(std::fs::read(&old));
         let _ = std::fs::remove_file(old);
     }
-    Ok(())
+    Ok(gone)
 }
 
-/// At start: gives the app everything back that was remembered. Returns how many work and how many don't now (a disk
-/// that isn't connected, a folder that is gone); those stay remembered.
-pub fn open_all(dir: &Path) -> (usize, usize) {
-    let (mut ok, mut not) = (0, 0);
-    for file in list(dir).iter().take(MOST) {
-        let opened = std::fs::read(file)
-            .map_err(|e| e.to_string())
-            .and_then(|b| crate::mac::open_bookmark(&b));
-        match opened {
-            Ok(o) if too_wide(&o.path) => {
-                // A folder that was moved to where it can't be used. Nothing was started for it.
-                let _ = std::fs::remove_file(file);
-                not += 1;
-            }
-            Ok(o) => {
-                if o.start() {
-                    ok += 1;
-                } else {
-                    not += 1;
-                }
-                if o.stale {
-                    let _ = remember(dir, &o.path);
-                }
-            }
-            Err(_) => not += 1,
+const HALF: &str = "new";
+
+/// A remembered file was used: it isn't the next one to be forgotten.
+pub fn used(dir: &Path, path: &Path) {
+    if let Ok(f) = std::fs::File::options()
+        .write(true)
+        .open(file_for(dir, path, true))
+    {
+        let _ = f.set_modified(std::time::SystemTime::now());
+    }
+}
+
+/// At start: gives the app back what was remembered, first what was used last. Returns when the first [`AT_ONCE`] are open.
+/// How many don't open now (a disk that isn't connected, a folder that is gone) is said; those stay remembered.
+pub fn open_all(dir: &Path) -> usize {
+    // Left by a crash. Another copy may be writing one right now.
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let old = e
+            .metadata()
+            .and_then(|m| m.modified())
+            .is_ok_and(|t| t.elapsed().is_ok_and(|t| t.as_secs() > 60));
+        if old && e.path().extension().is_some_and(|x| x == HALF) {
+            let _ = std::fs::remove_file(e.path());
         }
     }
-    (ok, not)
+    let mut now = list(dir);
+    let later = now.split_off(now.len().min(AT_ONCE));
+    let not = open_each(dir, &now);
+    if !later.is_empty() {
+        let dir = dir.to_path_buf();
+        let rest = move || {
+            open_each(&dir, &later);
+        };
+        let _ = std::thread::Builder::new()
+            .name("grants".into())
+            .spawn(rest);
+    }
+    not
+}
+
+fn open_each(dir: &Path, files: &[PathBuf]) -> usize {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let not = AtomicUsize::new(0);
+    std::thread::scope(|s| {
+        for hand in 0..HANDS.min(files.len()) {
+            let not = &not;
+            s.spawn(move || {
+                for f in files.iter().skip(hand).step_by(HANDS) {
+                    if !open_one(dir, f, &crate::mac::open_bookmark, &crate::mac::bookmark) {
+                        not.fetch_add(1, Ordering::Relaxed);
+                    }
+                }
+            });
+        }
+    });
+    not.into_inner()
+}
+
+type Open<'a> = &'a dyn Fn(&[u8]) -> Result<crate::mac::Opened, String>;
+
+fn open_one(dir: &Path, file: &Path, open: Open, bookmark: Mark) -> bool {
+    let Ok(o) = std::fs::read(file)
+        .map_err(|e| e.to_string())
+        .and_then(|b| open(&b))
+    else {
+        return false;
+    };
+    if too_wide(&o.path) || runs_code(&o.path) {
+        // A folder that was moved to where it can't be used. Nothing was started for it.
+        let _ = std::fs::remove_file(file);
+        return false;
+    }
+    let ok = o.start();
+    if o.stale {
+        renew(dir, file, &o.path, bookmark);
+    }
+    ok
+}
+
+/// The folder was moved or renamed: a new bookmark under its new name, and the old one goes. It would be stale, and renewed,
+/// at every start.
+fn renew(dir: &Path, file: &Path, path: &Path, bookmark: Mark) {
+    let read_only = is_read_only(file);
+    if keep(dir, path, read_only, MOST, bookmark).is_ok() && file_for(dir, path, read_only) != file
+    {
+        let _ = std::fs::remove_file(file);
+    }
+}
+
+fn path_of(bookmark: &[u8]) -> Option<PathBuf> {
+    crate::mac::open_bookmark(bookmark).ok().map(|o| o.path)
 }
 
 /// The folder picked last, among those that can be used now ([`open_all`] ran at the start).
 pub fn last_folder(dir: &Path) -> Option<PathBuf> {
     folder_of(dir, &|b| {
-        let o = crate::mac::open_bookmark(b).ok()?;
-        (!too_wide(&o.path)).then_some(o.path)
+        path_of(b).filter(|p| !too_wide(p) && !runs_code(p))
     })
 }
 
 fn folder_of(dir: &Path, path: &dyn Fn(&[u8]) -> Option<PathBuf>) -> Option<PathBuf> {
     (list(dir).iter())
+        .filter(|f| !is_read_only(f))
         .filter_map(|f| path(&std::fs::read(f).ok()?))
         .find(|p| p.is_dir())
 }
@@ -216,7 +364,7 @@ mod tests {
         ] {
             std::fs::create_dir_all(d).unwrap();
         }
-        // As macOS does it: the container's Library links to the real one.
+        // Not as on a Mac, where the container has a Library of its own: the check must hold under any name.
         std::os::unix::fs::symlink(home.join("Library"), data.join("Library")).unwrap();
         std::os::unix::fs::symlink(&home, root.join("other name")).unwrap();
         // From inside the sandbox (HOME is the container) and outside it.
@@ -247,22 +395,89 @@ mod tests {
         std::fs::remove_dir_all(&root).unwrap();
     }
 
+    /// Review MAS code R1, M3: with one of these open, a file written there is run outside the sandbox.
     #[test]
-    fn a_pick_is_one_file_and_the_list_stays_short() {
-        let dir = temp("list").join("grants");
-        let mark = |p: &Path| Ok(p.to_string_lossy().as_bytes().to_vec());
-        for i in 0..MOST + 5 {
-            keep(&dir, Path::new(&format!("/data/{i}")), &mark).unwrap();
+    fn a_folder_the_mac_takes_commands_from_is_refused() {
+        let root = std::fs::canonicalize(temp("runs")).unwrap();
+        let home = root.join("Users/me");
+        let data = home.join("Library/Containers/org.example.app/Data");
+        let bad = [
+            ".ssh",
+            ".ssh/keys",
+            ".config/fish",
+            "bin",
+            "Applications",
+            "Library/LaunchAgents",
+            "Library/Application Support/Other",
+        ];
+        let good = [
+            "Documents",
+            "Documents/bin",
+            "Library/Logs/lab",
+            "Library/Mobile Documents/com~apple~CloudDocs",
+            "Library/CloudStorage/Drive",
+        ];
+        for d in bad.iter().chain(&good) {
+            std::fs::create_dir_all(home.join(d)).unwrap();
         }
-        assert_eq!(count(&dir), MOST);
-        keep(&dir, Path::new("/data/9"), &mark).unwrap();
-        keep(&dir, Path::new("/data/9"), &mark).unwrap();
-        assert_eq!(count(&dir), MOST);
+        std::fs::create_dir_all(&data).unwrap();
+        std::fs::write(home.join(".ssh/id_ed25519"), "k").unwrap();
+        std::os::unix::fs::symlink(home.join(".ssh"), home.join("Documents/keys")).unwrap();
+        for h in [&data, &home] {
+            for d in bad {
+                assert!(obeyed(&home.join(d), h), "{d}");
+            }
+            assert!(obeyed(&home.join("Documents/keys"), h), "by another name");
+            for d in good {
+                assert!(!obeyed(&home.join(d), h), "{d}");
+            }
+            assert!(
+                !obeyed(&home.join(".ssh/id_ed25519"), h),
+                "one file is fine"
+            );
+        }
+        for d in ["/Library/LaunchAgents", "/usr/local", "/private/etc/ssh"] {
+            assert!(obeyed(Path::new(d), &home), "{d}");
+        }
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    /// Review MAS code R1, H6: the key used every day stays, and what is forgotten is named.
+    #[test]
+    fn a_pick_is_one_file_and_the_one_used_longest_ago_goes_first() {
+        use std::time::{Duration, SystemTime};
+        let dir = temp("list").join("grants");
+        let mark = |p: &Path, _: bool| Ok(p.to_string_lossy().as_bytes().to_vec());
+        let key = |i: usize| PathBuf::from(format!("/keys/{i}"));
+        let keep = |p: &Path, read| super::keep(&dir, p, read, 10, &mark).unwrap();
+        // Oldest of all: a folder, then the keys.
+        let age = |p: &Path, read, secs| {
+            let f = std::fs::File::options()
+                .write(true)
+                .open(file_for(&dir, p, read));
+            f.unwrap()
+                .set_modified(SystemTime::now() - Duration::from_secs(secs))
+                .unwrap();
+        };
+        assert!(keep(Path::new("/logs"), false).is_empty());
+        age(Path::new("/logs"), false, 1000);
+        for i in 0..9 {
+            assert!(keep(&key(i), true).is_empty());
+            age(&key(i), true, 900 - i as u64);
+        }
+        assert_eq!(count(&dir), 10);
+        used(&dir, &key(0));
+        used(&dir, Path::new("/never picked"));
+        assert_eq!(keep(&key(20), true), [b"/keys/1".to_vec()]);
+        assert!(file_for(&dir, &key(0), true).exists() && !file_for(&dir, &key(1), true).exists());
+        assert!(file_for(&dir, Path::new("/logs"), false).exists());
+        assert!(keep(&key(20), true).is_empty(), "the same pick again");
+        assert_eq!(count(&dir), 10);
         // Not ours, or not a plain small file: never read and never deleted.
         std::fs::write(dir.join("note.txt"), "x").unwrap();
         std::os::unix::fs::symlink("/etc/hosts", dir.join("l.bookmark")).unwrap();
-        assert_eq!(count(&dir), MOST);
-        assert!(keep(&dir, Path::new("/x"), &|_| Err("no".into())).is_err());
+        assert_eq!(count(&dir), 10);
+        assert!(super::keep(&dir, Path::new("/x"), true, 10, &|_, _| Err("no".into())).is_err());
         forget_all(&dir).unwrap();
         assert_eq!(count(&dir), 0);
         assert!(dir.join("note.txt").exists());
@@ -276,12 +491,44 @@ mod tests {
         std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
     }
 
+    /// Review MAS code R1, M4: a folder that was renamed has one bookmark, not one more at every start, and stays what it was
+    /// (for reading only or not). What a crash left goes, too.
+    #[test]
+    fn a_renewed_bookmark_takes_the_place_of_the_old_one() {
+        let dir = temp("renew");
+        let mark = |p: &Path, read: bool| Ok(format!("{} {read}", p.display()).into_bytes());
+        for read in [true, false] {
+            keep(&dir, Path::new("/old"), read, MOST, &mark).unwrap();
+            let old = file_for(&dir, Path::new("/old"), read);
+            renew(&dir, &old, Path::new("/new"), &mark);
+            assert_eq!(list(&dir), [file_for(&dir, Path::new("/new"), read)]);
+            let new = &list(&dir)[0];
+            assert_eq!(
+                std::fs::read_to_string(new).unwrap(),
+                format!("/new {read}")
+            );
+            renew(&dir, new, Path::new("/new"), &mark);
+            assert_eq!(count(&dir), 1);
+            renew(&dir, new, Path::new("/newer"), &|_, _| Err("no".into()));
+            assert_eq!(count(&dir), 1, "kept when there is no new one");
+            forget_all(&dir).unwrap();
+        }
+        for (name, secs) in [("a.1.new", 3600), ("b.2.new", 0)] {
+            let f = std::fs::File::create(dir.join(name)).unwrap();
+            f.set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(secs))
+                .unwrap();
+        }
+        open_all(&dir);
+        assert!(!dir.join("a.1.new").exists() && dir.join("b.2.new").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     #[test]
     fn the_last_folder_is_the_newest_that_is_a_folder_and_there() {
         use std::time::{Duration, SystemTime};
         let root = temp("last");
         let dir = root.join("grants");
-        let mark = |p: &Path| Ok(p.to_string_lossy().as_bytes().to_vec());
+        let mark = |p: &Path, _: bool| Ok(p.to_string_lossy().as_bytes().to_vec());
         let path = |b: &[u8]| Some(PathBuf::from(String::from_utf8_lossy(b).into_owned()));
         assert_eq!(folder_of(&dir, &path), None);
         for d in ["old", "new"] {
@@ -289,10 +536,10 @@ mod tests {
         }
         std::fs::write(root.join("key"), "x").unwrap();
         for (i, n) in ["old", "new", "key", "gone"].iter().enumerate() {
-            keep(&dir, &root.join(n), &mark).unwrap();
+            keep(&dir, &root.join(n), false, MOST, &mark).unwrap();
             let f = std::fs::File::options()
                 .write(true)
-                .open(file_for(&dir, &root.join(n)));
+                .open(file_for(&dir, &root.join(n), false));
             f.unwrap()
                 .set_modified(SystemTime::now() - Duration::from_secs(100 - i as u64))
                 .unwrap();
@@ -305,7 +552,7 @@ mod tests {
     fn a_damaged_bookmark_opens_nothing() {
         let dir = temp("bad");
         std::fs::write(dir.join("0.bookmark"), b"not a bookmark").unwrap();
-        assert_eq!(open_all(&dir), (0, 1));
+        assert_eq!(open_all(&dir), 1);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

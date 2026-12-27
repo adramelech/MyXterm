@@ -75,6 +75,11 @@ impl Engine {
         }
     }
 
+    /// What a form saves that had this value, showed [`Self::here`] of it, and shows `shown` now (as in sessions).
+    pub fn saved_as(self, shown: Engine) -> Engine {
+        if shown == self.here() { self } else { shown }
+    }
+
     fn is_system(&self) -> bool {
         *self == Engine::System
     }

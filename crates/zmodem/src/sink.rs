@@ -1,6 +1,9 @@
 //! Local files: a download is written to its own hidden temporary file and only put in place, under a free name,
 //! once complete; an upload reads one regular file opened once.
 
+// That edition starts no program here.
+#[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+use myxterm_spawn_lock as _;
 use sha2::{Digest, Sha256};
 use std::fs::File;
 use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
@@ -179,6 +182,7 @@ fn mark_downloaded(path: &Path) {
     // In the App Store edition macOS marks what the sandboxed app writes by itself.
     #[cfg(all(target_os = "macos", not(feature = "mac-app-store")))]
     {
+        use myxterm_spawn_lock::RunElsewhere as _;
         let secs = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_secs())
@@ -191,7 +195,7 @@ fn mark_downloaded(path: &Path) {
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
-            .status();
+            .status_elsewhere();
     }
     #[cfg(windows)]
     {

@@ -2,7 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-/// Starts that never run in the Windows app beside an X server, with how many there are: a new one has to be looked at.
+/// Files that use `output_elsewhere` / `status_elsewhere`, which don't wait for a turn, with how often: those starts never
+/// run in the Windows app beside an X server. A new one has to be looked at.
 const ELSEWHERE: &[(&str, usize, &str)] = &[
     ("crates/update/src/proxy.rs", 1, "macOS only"),
     ("crates/vault/src/askpass.rs", 1, "macOS only"),
@@ -12,7 +13,7 @@ const ELSEWHERE: &[(&str, usize, &str)] = &[
         "a process of its own that becomes the proxy",
     ),
     ("crates/zmodem/src/sink.rs", 1, "macOS only"),
-    ("apps/desktop/src/rdp_files.rs", 3, "macOS and Linux only"),
+    ("apps/desktop/src/rdp_files.rs", 2, "macOS only"),
     ("apps/desktop/src/about.rs", 1, "macOS only"),
     ("apps/desktop/src/shell_idle.rs", 1, "macOS only"),
     (
@@ -27,7 +28,7 @@ const ELSEWHERE: &[(&str, usize, &str)] = &[
     ),
     (
         "apps/desktop/src/updates.rs",
-        2,
+        1,
         "the update helper: a process of its own",
     ),
 ];
@@ -120,13 +121,27 @@ fn no_program_starts_without_the_lock() {
         if name.starts_with("crates/spawn-lock/") {
             continue;
         }
-        let found = bare_starts(&std::fs::read_to_string(&f).unwrap());
+        let text = std::fs::read_to_string(&f).unwrap();
+        // No exception, whatever the system: this is also what keeps the App Store edition from starting programs
+        // (review MAS code R1, H1).
+        let found = bare_starts(&text);
+        if !found.is_empty() {
+            bad.push(format!("{name}: lines {found:?}"));
+        }
         let known = ELSEWHERE
             .iter()
             .find(|(n, ..)| *n == name)
             .map_or(0, |e| e.1);
-        if found.len() != known {
-            bad.push(format!("{name}: lines {found:?}, {known} known"));
+        let elsewhere = ["output_elsewhere()", "status_elsewhere()"]
+            .iter()
+            .map(|w| text.matches(w).count())
+            .sum::<usize>();
+        if elsewhere != known {
+            bad.push(format!("{name}: {elsewhere} without a turn, {known} known"));
+        }
+        // A process that becomes another program asks, too.
+        if text.matches(".exec()").count() != text.matches("may_become(").count() {
+            bad.push(format!("{name}: exec() without may_become"));
         }
     }
     assert!(

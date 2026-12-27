@@ -186,11 +186,12 @@ pub fn system(host: &str) -> ProxyChoice {
 
 #[cfg(target_os = "macos")]
 fn os_proxy(host: &str) -> ProxyChoice {
+    use myxterm_spawn_lock::RunElsewhere as _;
     match std::process::Command::new("/usr/sbin/scutil")
         .arg("--proxy")
         .stdin(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
-        .output()
+        .output_elsewhere()
     {
         Ok(out) => from_scutil(&String::from_utf8_lossy(&out.stdout), host),
         Err(_) => ProxyChoice::Unsupported("the system proxy settings can't be read".into()),

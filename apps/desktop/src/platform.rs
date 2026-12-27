@@ -5,7 +5,7 @@
 //! dialogs (no shell behind them) use GPUI's `secondary` modifier: ⌘ on macOS, Ctrl elsewhere.
 
 use myxterm_l10n::{tr, trn};
-use myxterm_spawn_lock::SpawnAlone as _;
+use myxterm_spawn_lock::{RunElsewhere as _, SpawnAlone as _};
 
 pub const IS_MAC: bool = cfg!(target_os = "macos");
 pub const IS_WINDOWS: bool = cfg!(target_os = "windows");
@@ -324,7 +324,7 @@ pub fn ensure_dir(dir: std::path::PathBuf) -> Result<std::path::PathBuf, String>
 /// first use only after the next login; started by hand it serves `/tmp/.X11-unix/X0` at once (SSH-018). Blocks for
 /// as long as `open` runs (it only asks LaunchServices): call it off the UI thread.
 pub fn start_xquartz() -> std::io::Result<()> {
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", not(feature = "mac-app-store")))]
     {
         use std::process::{Command, Stdio};
         const APP: &str = "/Applications/Utilities/XQuartz.app";
@@ -338,7 +338,7 @@ pub fn start_xquartz() -> std::io::Result<()> {
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
-            .status()?;
+            .status_elsewhere()?;
         if st.success() {
             Ok(())
         } else {
@@ -347,7 +347,7 @@ pub fn start_xquartz() -> std::io::Result<()> {
             )))
         }
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(all(target_os = "macos", not(feature = "mac-app-store"))))]
     {
         Err(std::io::Error::new(
             std::io::ErrorKind::Unsupported,
@@ -368,8 +368,11 @@ pub fn ssh_program() -> String {
         }
         "ssh.exe".into()
     }
+    // The App Store edition starts no program: the name isn't even in it.
     #[cfg(not(windows))]
-    {
+    if crate::edition::STORE {
+        "ssh".into()
+    } else {
         "/usr/bin/ssh".into()
     }
 }
@@ -680,6 +683,13 @@ fn opens_by_type(argv: &[String]) -> bool {
     }
 }
 
+/// The App Store edition opens a copy through macOS itself and starts no program: the name isn't even in it.
+pub(crate) const OPEN: &str = if crate::edition::STORE {
+    "open"
+} else {
+    "/usr/bin/open"
+};
+
 /// The argument vector that opens `file` in a text editor, never in whatever the system associates with the file's
 /// type (R1 B1): `setting` is Settings › Files › Edit with (`{file}` marks where the file goes, else it is appended);
 /// empty means the system's text editor: `open -t` on macOS, Notepad on Windows, the application registered for
@@ -736,7 +746,7 @@ pub fn editor_argv(
     }
     let f = file.as_os_str().to_os_string();
     Ok(match os {
-        EditorOs::Mac => vec!["/usr/bin/open".into(), "-t".into(), f],
+        EditorOs::Mac => vec![OPEN.into(), "-t".into(), f],
         EditorOs::Windows => vec!["notepad.exe".into(), f],
         EditorOs::Linux => match text_app {
             Some(id) => vec!["gtk-launch".into(), id.into(), f],
@@ -758,7 +768,7 @@ fn linux_text_app() -> Option<String> {
         .args(["query", "default", "text/plain"])
         .stdin(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
-        .output()
+        .output_elsewhere()
         .ok()?;
     let id = String::from_utf8(out.stdout).ok()?.trim().to_string();
     let ok = id.ends_with(".desktop")
@@ -927,7 +937,7 @@ mod tests {
             let mac = editor_argv("", &file, EditorOs::Mac, None).expect("mac");
             assert_eq!(
                 mac,
-                [OsString::from("/usr/bin/open"), "-t".into(), f.clone()],
+                [OsString::from(OPEN), "-t".into(), f.clone()],
                 "{name}"
             );
             let win = editor_argv("", &file, EditorOs::Windows, None).expect("windows");

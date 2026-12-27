@@ -2,8 +2,8 @@ use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
 use objc2_app_kit::{NSPasteboard, NSPasteboardWriting, NSWorkspace, NSWorkspaceOpenConfiguration};
 use objc2_foundation::{
-    NSArray, NSData, NSError, NSFileManager, NSString, NSURL, NSURLBookmarkCreationOptions,
-    NSURLBookmarkResolutionOptions,
+    NSArray, NSData, NSError, NSFileManager, NSSearchPathDirectory, NSSearchPathDomainMask,
+    NSString, NSURL, NSURLBookmarkCreationOptions, NSURLBookmarkResolutionOptions,
 };
 use std::path::Path;
 
@@ -50,7 +50,7 @@ pub fn open_as_text(file: &Path) -> Result<(), String> {
 
 /// `None`: no answer in ten seconds.
 fn open_with(ws: &NSWorkspace, file: &Retained<NSURL>, app: &NSURL) -> Option<Result<(), String>> {
-    answered(|done| {
+    answered(&|| false, |done| {
         ws.openURLs_withApplicationAtURL_configuration_completionHandler(
             &NSArray::from_retained_slice(std::slice::from_ref(file)),
             app,
@@ -62,8 +62,9 @@ fn open_with(ws: &NSWorkspace, file: &Retained<NSURL>, app: &NSURL) -> Option<Re
 
 type Done = block2::DynBlock<dyn Fn(*mut objc2_app_kit::NSRunningApplication, *mut NSError)>;
 
-/// Asks macOS to open something and waits for what it says, at most ten seconds. It answers on a thread of its own.
-fn answered(ask: impl FnOnce(&Done)) -> Option<Result<(), String>> {
+/// Asks macOS to open something and waits for what it says, at most ten seconds, or for `there` to be true. It answers on
+/// a thread of its own.
+fn answered(there: &dyn Fn() -> bool, ask: impl FnOnce(&Done)) -> Option<Result<(), String>> {
     let (tell, told) = std::sync::mpsc::channel();
     let done = block2::RcBlock::new(
         move |_: *mut objc2_app_kit::NSRunningApplication, e: *mut NSError| {
@@ -73,18 +74,26 @@ fn answered(ask: impl FnOnce(&Done)) -> Option<Result<(), String>> {
         },
     );
     ask(&done);
-    let told = told.recv_timeout(std::time::Duration::from_secs(10)).ok()?;
-    Some(told.map_or(Ok(()), Err))
+    for _ in 0..200 {
+        if let Ok(told) = told.recv_timeout(std::time::Duration::from_millis(50)) {
+            return Some(told.map_or(Ok(()), Err));
+        }
+        if there() {
+            return Some(Ok(()));
+        }
+    }
+    None
 }
 
-/// Starts another copy of this app, for a restart: the caller ends afterwards. `open -n` does it elsewhere.
-pub fn start_another(bundle: &Path) -> Result<(), String> {
+/// Starts another copy of this app, for a restart, and waits until it is `there` (`restart::Gate`). The caller ends only
+/// then. `open -n` does it elsewhere.
+pub fn start_another(bundle: &Path, there: &dyn Fn() -> bool) -> Result<(), String> {
     let bundle = url(bundle, true)?;
     let how = NSWorkspaceOpenConfiguration::configuration();
     how.setCreatesNewApplicationInstance(true);
     how.setAddsToRecentItems(false);
     how.setPromptsUserIfNeeded(false);
-    answered(|done| {
+    answered(there, |done| {
         NSWorkspace::sharedWorkspace().openApplicationAtURL_configuration_completionHandler(
             &bundle,
             &how,
@@ -114,15 +123,16 @@ fn write_files<P: AsRef<Path>>(board: &NSPasteboard, paths: &[P]) -> Result<(), 
     }
 }
 
-/// A security-scoped bookmark of a file or folder the user has just given the app.
-pub(crate) fn bookmark(path: &Path) -> Result<Vec<u8>, String> {
+/// A security-scoped bookmark of a file or folder the user has just given the app. `read_only`: later, too, macOS lets the
+/// app only read it.
+pub(crate) fn bookmark(path: &Path, read_only: bool) -> Result<Vec<u8>, String> {
+    let mut how = NSURLBookmarkCreationOptions::WithSecurityScope;
+    if read_only {
+        how |= NSURLBookmarkCreationOptions::SecurityScopeAllowOnlyReadAccess;
+    }
     let folder = std::fs::metadata(path).map_err(|e| e.to_string())?.is_dir();
     let data = url(path, folder)?
-        .bookmarkDataWithOptions_includingResourceValuesForKeys_relativeToURL_error(
-            NSURLBookmarkCreationOptions::WithSecurityScope,
-            None,
-            None,
-        )
+        .bookmarkDataWithOptions_includingResourceValuesForKeys_relativeToURL_error(how, None, None)
         .map_err(|e| why(&e))?;
     Ok(data.to_vec())
 }
@@ -166,6 +176,22 @@ pub(crate) fn open_bookmark(bytes: &[u8]) -> Result<Opened, String> {
     })
 }
 
+/// A new folder for the next version of `file`, on the same disk: a rename from there onto `file` is allowed in the sandbox
+/// when the user chose `file` in a panel, though nothing else in its folder is open (measured on macOS 26.6, MAC_APP_STORE.md).
+/// The caller deletes it.
+pub fn replacement_folder(file: &Path) -> Result<std::path::PathBuf, String> {
+    let made = NSFileManager::defaultManager()
+        .URLForDirectory_inDomain_appropriateForURL_create_error(
+            NSSearchPathDirectory::ItemReplacementDirectory,
+            NSSearchPathDomainMask::UserDomainMask,
+            Some(&*url(file, false)?),
+            true,
+        )
+        .map_err(|e| why(&e))?;
+    let path = made.path().ok_or("the folder has no path")?.to_string();
+    Ok(path.into())
+}
+
 /// Moves `path` to the Trash.
 pub fn trash(path: &Path) -> Result<(), String> {
     let folder = std::fs::symlink_metadata(path)
@@ -185,8 +211,8 @@ mod tests {
     #[test]
     fn an_app_that_is_not_there_is_an_error() {
         let gone = Path::new("/private/tmp/myxterm-no-such-app.app");
-        assert!(start_another(gone).is_err_and(|e| e != "macOS didn't answer"));
-        assert!(start_another(Path::new("relative.app")).is_err());
+        assert!(start_another(gone, &|| false).is_err_and(|e| e != "macOS didn't answer"));
+        assert!(start_another(Path::new("relative.app"), &|| true).is_err());
     }
 
     /// On a clipboard of the test's own: the user's stays as it is.
@@ -198,6 +224,23 @@ mod tests {
         assert!(write_files(&board, &["relative"]).is_err());
         assert!(write_files::<&str>(&board, &[]).is_err());
         assert_eq!(board.pasteboardItems().unwrap().len(), 2);
+    }
+
+    /// On the file's own disk, so that the rename is one step.
+    #[test]
+    fn the_replacement_folder_is_a_new_one_on_the_same_disk() {
+        use std::os::unix::fs::MetadataExt as _;
+        let file = std::env::temp_dir().join("myxterm-replace-me");
+        let (a, b) = (
+            replacement_folder(&file).unwrap(),
+            replacement_folder(&file).unwrap(),
+        );
+        let dev = |p: &Path| std::fs::metadata(p).unwrap().dev();
+        assert_eq!(dev(&a), dev(&std::env::temp_dir()));
+        assert_ne!(a, b);
+        std::fs::remove_dir(a).unwrap();
+        std::fs::remove_dir(b).unwrap();
+        assert!(replacement_folder(Path::new("relative")).is_err());
     }
 
     #[test]

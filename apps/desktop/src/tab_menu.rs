@@ -142,8 +142,6 @@ pub(crate) enum Section {
 /// A row's action.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Action {
-    /// The App Store edition only: why there is no local terminal.
-    WhereIsLocal,
     /// A cold tab: connect it (its own deliberate act; PROD included).
     ConnectTab,
     Reconnect,
@@ -1014,15 +1012,6 @@ pub(crate) fn plus_rows(
 ) -> Vec<Row> {
     let mut out = strip_rows(0, admin);
     out.retain(|r| r.action != Action::ReopenClosed);
-    if crate::edition::STORE {
-        // Where a user of another terminal looks first; it leads to the sentence in About.
-        out.push(row(
-            Action::WhereIsLocal,
-            tr!(ctx = "tab menu", "Where is the local terminal?"),
-            "w",
-            1,
-        ));
-    }
     for (i, (name, k)) in sessions.iter().zip(PLUS_KEYS).enumerate() {
         let n = u8::try_from(i).unwrap_or(u8::MAX);
         out.push(match name {
@@ -1270,27 +1259,26 @@ mod plus_tests {
     #[test]
     fn the_plus_menu_lists_the_commands_and_up_to_eight_sessions() {
         let none = plus_rows(&[], None);
-        let commands = if crate::edition::STORE {
-            [Action::NewSession, Action::Connect, Action::WhereIsLocal]
-        } else {
-            [Action::NewLocal, Action::NewSession, Action::Connect]
-        };
+        // A missing function is no row there (review MAS code R1, M2): Help and About say why.
+        let mut commands = vec![Action::NewLocal, Action::NewSession, Action::Connect];
+        commands.retain(|a| !(crate::edition::STORE && *a == Action::NewLocal));
         assert_eq!(none.iter().map(|r| r.action).collect::<Vec<_>>(), commands);
+        let first = commands.len();
         let names: Vec<Option<String>> = (0..12).map(|i| Some(format!("host-{i}"))).collect();
         let rows = plus_rows(&names, None);
-        assert_eq!(rows.len(), 3 + PLUS_RECENT_MAX);
-        assert_eq!(rows[3].label, "host-0");
-        assert_eq!(rows[3].key, "1");
-        assert_eq!(rows[10].label, "host-7");
-        assert_eq!(rows[10].key, "8");
-        assert!(rows[3..].iter().all(|r| r.group == 2));
+        assert_eq!(rows.len(), first + PLUS_RECENT_MAX);
+        assert_eq!(rows[first].label, "host-0");
+        assert_eq!(rows[first].key, "1");
+        assert_eq!(rows[first + 7].label, "host-7");
+        assert_eq!(rows[first + 7].key, "8");
+        assert!(rows[first..].iter().all(|r| r.group == 2));
         assert_eq!(action_for_key(&rows, "8"), Some(Action::OpenSaved(7)));
         assert_eq!(
             action_for_key(&rows, "t"),
             (!crate::edition::STORE).then_some(Action::NewLocal)
         );
         let gone = plus_rows(&[Some("a".into()), None], None);
-        assert_eq!(gone[4].enabled, Err(no_longer_saved()));
+        assert_eq!(gone[first + 1].enabled, Err(no_longer_saved()));
         assert_eq!(action_for_key(&gone, "2"), None);
         assert_eq!(action_for_key(&gone, "1"), Some(Action::OpenSaved(0)));
         // Access keys stay unique.

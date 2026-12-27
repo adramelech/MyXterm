@@ -1,9 +1,9 @@
 //! The Mac App Store edition (MAS-001): what it doesn't offer, and the few sentences that say so.
 //!
 //! An app from the App Store runs in macOS's sandbox: it starts no other programs and sees only the folders the user
-//! gives it. Everything that needs more is left out of the menus, never shown dead. The reason is said where people
-//! look for the local terminal (the "+" menu, Settings, Help) and when a session needs something that isn't here;
-//! nowhere else, and never as an advertisement.
+//! gives it. Everything that needs more is left out of the menus, never shown dead. The reason is said in Help, About and
+//! Settings and when a session needs something that isn't here; nowhere else, never unasked, and never as an
+//! advertisement.
 //!
 //! The decisions take the edition as an argument (`store`), so the ordinary build tests both.
 
@@ -20,6 +20,13 @@ pub(crate) const COMPARE: Option<&str> = if option_env!("MYXTERM_STORE_NO_LINK")
 } else {
     Some("https://myxterm.org/mac-app-store-edition")
 };
+
+/// Our privacy policy: a link in the app is asked for by App Review (5.1.1), so every build of the edition has it.
+pub(crate) const PRIVACY: &str = "https://myxterm.org/privacy";
+
+pub(crate) fn privacy() -> &'static str {
+    tr!(button, ctx = "app store edition", "Privacy policy")
+}
 
 /// Commands that need another program, or that the App Store does itself.
 const NOT_IN_STORE: [&str; 9] = [
@@ -140,7 +147,24 @@ pub(crate) fn pods_on_a_host() -> &'static str {
 #[cfg_attr(not(feature = "mac-app-store"), allow(dead_code))]
 pub(crate) fn too_wide() -> &'static str {
     tr!(
-        "This folder wasn't taken: it holds the data of all your other apps. Choose a folder inside it, for example Documents or a project folder."
+        "This folder isn't remembered: it holds the data of all your other apps. macOS leaves it open to MyXterm until you quit. Choose a folder inside it, for example Documents or a project folder."
+    )
+}
+
+/// A folder was picked whose files the Mac runs or obeys (review MAS code R1, M3).
+#[cfg_attr(not(feature = "mac-app-store"), allow(dead_code))]
+pub(crate) fn runs_code() -> &'static str {
+    tr!(
+        "This folder isn't remembered: your Mac runs programs from it or takes commands from it. macOS leaves it open to MyXterm until you quit. For an SSH key, choose the key file itself."
+    )
+}
+
+/// A pick too many (review MAS code R1, H6).
+#[cfg_attr(not(feature = "mac-app-store"), allow(dead_code))]
+pub(crate) fn forgotten(path: &std::path::Path) -> String {
+    tr!(
+        "MyXterm remembers up to 2,000 files and folders you chose. For the new one it forgot the one used longest ago: {path}. Choose it again when you need it.",
+        path = path.display()
     )
 }
 
@@ -162,6 +186,14 @@ pub(crate) fn brought_over(done: Result<myxterm_ssh::BroughtOver, String>) -> St
         one = "{n} SSH server key added.",
         other = "{n} SSH server keys added."
     );
+    if d.authorities > 0 {
+        s += " ";
+        s += &trn!(
+            n = d.authorities,
+            one = "{n} certificate authority added: MyXterm trusts the servers it has signed without asking.",
+            other = "{n} certificate authorities added: MyXterm trusts the servers they have signed without asking."
+        );
+    }
     if d.already > 0 {
         s += " ";
         s += &trn!(
@@ -349,13 +381,14 @@ mod tests {
     fn what_came_over_is_counted_in_words() {
         let d = myxterm_ssh::BroughtOver {
             added: 12,
+            authorities: 1,
             already: 1,
             left_out: 2,
             unusable: 0,
         };
         assert_eq!(
             brought_over(Ok(d)),
-            "12 SSH server keys added. 1 was here already. 2 were left out, because another key may be recorded here for the same server."
+            "12 SSH server keys added. 1 certificate authority added: MyXterm trusts the servers it has signed without asking. 1 was here already. 2 were left out, because another key may be recorded here for the same server."
         );
         assert!(brought_over(Err("no".into())).contains("no"));
     }

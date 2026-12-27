@@ -771,7 +771,10 @@ impl TunnelsView {
                 t.target_port = port(text(&f.target_port), false)?;
             }
             t.autostart = f.autostart;
-            t.engine = f.engine;
+            t.engine = match f.editing.as_ref().and_then(|id| store.get(id)) {
+                Some(old) => old.engine.saved_as(f.engine),
+                None => f.engine,
+            };
             t.validate().map_err(|e| e.to_string())?;
             Ok(t)
         })();

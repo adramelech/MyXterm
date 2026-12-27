@@ -1,62 +1,40 @@
-//! MAS-001, REG-301: the App Store edition's window about itself. These run in the ordinary build: the first start is asked for
-//! with `store: true`.
+//! MAS-001, REG-301: the App Store edition's window about itself. These run in the ordinary build, too.
 use super::*;
 use crate::workspace::hosts_ui_tests;
 use gpui::{TestAppContext, VisualTestContext};
-
-fn offer(ws: &Entity<Workspace>, store: bool, cx: &mut VisualTestContext) {
-    ws.update_in(cx, |ws, window, cx| {
-        ws.edition_first_frame(store, window, cx)
-    });
-    cx.run_until_parked();
-}
 
 fn shown(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> bool {
     ws.read_with(cx, |ws, _| ws.sheet.is_some())
 }
 
 #[test]
-fn it_shows_once_and_not_after_a_restart() {
-    hosts_ui_tests::in_profile("workspace::edition_sheet::tests::once_child");
+fn it_never_comes_unasked() {
+    hosts_ui_tests::in_profile("workspace::edition_sheet::tests::first_start_child");
 }
 
+/// Review MAS code R1, M1: the first thing the App Store edition shows is the app, not a list of what it hasn't. (In the
+/// ordinary build nothing ever showed it.)
 #[gpui::test]
 #[ignore = "runs in a profile of its own"]
-fn once_child(cx: &mut TestAppContext) {
-    let (ws, cx) = hosts_ui_tests::open(cx, 1);
-    offer(&ws, false, cx);
-    assert!(!shown(&ws, cx), "the website edition says nothing");
-    offer(&ws, true, cx);
-    assert!(shown(&ws, cx));
-    cx.simulate_keystrokes("escape");
-    assert!(!shown(&ws, cx));
-    offer(&ws, true, cx);
-    assert!(!shown(&ws, cx), "once");
-    // The next start reads the same profile.
-    let (saved, _) = crate::app_settings::load();
-    assert!(saved.edition_note_shown);
-    let (again, cx) = cx.add_window_view(Workspace::new);
-    offer(&again, true, cx);
-    assert!(!shown(&again, cx), "not after a restart");
-}
-
-#[test]
-fn it_never_comes_over_something_open() {
-    hosts_ui_tests::in_profile("workspace::edition_sheet::tests::busy_child");
-}
-
-#[gpui::test]
-#[ignore = "runs in a profile of its own"]
-fn busy_child(cx: &mut TestAppContext) {
-    let (ws, cx) = hosts_ui_tests::open(cx, 1);
-    ws.update_in(cx, |ws, window, cx| ws.open_about(window, cx));
+fn first_start_child(cx: &mut TestAppContext) {
+    let (ws, cx) = hosts_ui_tests::open(cx, 0);
+    cx.executor()
+        .advance_clock(std::time::Duration::from_secs(5));
     cx.run_until_parked();
-    offer(&ws, true, cx);
+    cx.update(|window, _| window.refresh());
+    cx.run_until_parked();
     assert!(!shown(&ws, cx));
-    assert!(
-        !ws.read_with(cx, |ws, _| ws.edition_note_shown),
-        "the next start tries again"
-    );
+    // Settings leads to it, and to the privacy policy (H4).
+    if crate::edition::STORE {
+        cx.simulate_resize(gpui::size(px(1280.0), px(4000.0)));
+        ws.update_in(cx, |ws, window, cx| {
+            ws.open_settings_words("keeps its files", window, cx)
+        });
+        cx.run_until_parked();
+        let at = cx.debug_bounds("set-privacy").expect("the link").center();
+        cx.simulate_click(at, gpui::Modifiers::none());
+        assert_eq!(cx.opened_url().as_deref(), Some(crate::edition::PRIVACY));
+    }
 }
 
 #[test]
@@ -110,7 +88,8 @@ fn nothing_opens_over_it() {
 #[ignore = "runs in a profile of its own"]
 fn over_child(cx: &mut TestAppContext) {
     let (ws, cx) = hosts_ui_tests::open(cx, 1);
-    offer(&ws, true, cx);
+    ws.update_in(cx, |ws, window, cx| ws.open_edition(None, window, cx));
+    cx.run_until_parked();
     assert!(shown(&ws, cx));
     let tabs = ws.read_with(cx, |ws, _| ws.tabs.len());
     let focus = cx.update(|window, cx| window.focused(cx));

@@ -25,6 +25,10 @@ pub(crate) fn count() -> usize {
 #[cfg(not(all(feature = "mac-app-store", target_os = "macos")))]
 pub(crate) fn forget_all() {}
 
+/// The key and certificate files of a connection that starts: none of them is the next one to be forgotten.
+#[cfg(not(all(feature = "mac-app-store", target_os = "macos")))]
+pub(crate) fn used(_: &[PathBuf]) {}
+
 /// The folder picked last that opens now. May wait for a disk: not on the UI thread.
 #[cfg(not(all(feature = "mac-app-store", target_os = "macos")))]
 pub(crate) fn last_folder() -> Option<PathBuf> {
@@ -32,12 +36,17 @@ pub(crate) fn last_folder() -> Option<PathBuf> {
 }
 
 #[cfg(all(feature = "mac-app-store", target_os = "macos"))]
-pub(crate) use store::{count, forget_all, last_folder, open_at_start, pick};
+pub(crate) use store::{count, forget_all, last_folder, open_at_start, pick, used};
 
 #[cfg(all(feature = "mac-app-store", target_os = "macos"))]
 mod store {
     use super::*;
+    use crate::workspace::say_about_picks;
     use myxterm_mac_sandbox::grants::{self, Refused};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    /// How many are remembered: Settings draws it in every frame.
+    static COUNT: AtomicUsize = AtomicUsize::new(0);
 
     fn dir() -> Option<PathBuf> {
         myxterm_paths::config_dir().map(|d| d.join("grants"))
@@ -50,17 +59,22 @@ mod store {
             let Ok(answer) = rx.await else { return };
             let answer = match answer {
                 Ok(Some(paths)) => {
-                    let (paths, wide) = cx
+                    let (paths, said) = cx
                         .background_executor()
                         .spawn(async move {
-                            let wide = paths.iter().any(|p| !remember(p));
-                            (paths, wide)
+                            let said = remember(&paths);
+                            (paths, said)
                         })
                         .await;
-                    if wide {
-                        cx.update(crate::workspace::say_too_wide);
+                    let taken = said.is_ok();
+                    let (text, quit) = match said {
+                        Ok(gone) => (gone.first().map(|p| crate::edition::forgotten(p)), false),
+                        Err(why) => (Some(why.to_owned()), true),
+                    };
+                    if let Some(text) = text {
+                        cx.update(|cx| say_about_picks(text, quit, cx));
                     }
-                    Ok((!wide).then_some(paths))
+                    Ok(taken.then_some(paths))
                 }
                 other => other,
             };
@@ -70,26 +84,45 @@ mod store {
         told
     }
 
-    /// False: this pick is refused.
-    fn remember(path: &std::path::Path) -> bool {
-        let Some(dir) = dir() else {
-            return !grants::too_wide(path);
-        };
-        match grants::remember(&dir, path) {
-            Ok(()) => true,
-            Err(Refused::TooWide) => false,
-            Err(Refused::NotKept(why)) => {
-                // It works now, and is asked for again after a restart.
-                eprintln!("myxterm: a picked path was not remembered: {why}"); // l10n: not-ui log text
-                true
+    /// `Err`: why these aren't taken. `Ok`: what had to be forgotten for them.
+    fn remember(paths: &[PathBuf]) -> Result<Vec<PathBuf>, &'static str> {
+        let mut gone = Vec::new();
+        for p in paths {
+            let done = match dir() {
+                Some(dir) => grants::remember(&dir, p),
+                None if grants::too_wide(p) => Err(Refused::TooWide),
+                None if grants::runs_code(p) => Err(Refused::RunsCode),
+                None => Ok(Vec::new()),
+            };
+            match done {
+                Ok(more) => gone.extend(more),
+                Err(Refused::TooWide) => return Err(crate::edition::too_wide()),
+                Err(Refused::RunsCode) => return Err(crate::edition::runs_code()),
+                Err(Refused::NotKept(why)) => {
+                    // It works now, and is asked for again after a restart.
+                    eprintln!("myxterm: a picked path was not remembered: {why}"); // l10n: not-ui log text
+                }
             }
+        }
+        recount();
+        Ok(gone)
+    }
+
+    fn recount() {
+        COUNT.store(dir().map_or(0, |d| grants::count(&d)), Ordering::Relaxed);
+    }
+
+    pub(crate) fn used(paths: &[PathBuf]) {
+        if let Some(dir) = dir() {
+            paths.iter().for_each(|p| grants::used(&dir, p));
         }
     }
 
     /// Before anything reads a folder of the user's.
     pub(crate) fn open_at_start() {
         if let Some(dir) = dir() {
-            let (_, not) = grants::open_all(&dir);
+            let not = grants::open_all(&dir);
+            recount();
             if not > 0 {
                 eprintln!("myxterm: {not} remembered paths don't open now"); // l10n: not-ui log text
             }
@@ -101,7 +134,7 @@ mod store {
     }
 
     pub(crate) fn count() -> usize {
-        dir().map_or(0, |d| grants::count(&d))
+        COUNT.load(Ordering::Relaxed)
     }
 
     pub(crate) fn forget_all() {
@@ -110,6 +143,7 @@ mod store {
         {
             eprintln!("myxterm: forgetting the picked paths: {e}"); // l10n: not-ui log text
         }
+        recount();
     }
 }
 

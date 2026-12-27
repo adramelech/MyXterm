@@ -524,8 +524,7 @@ impl Workspace {
         }
         self.backups.restart = Restart::Asked;
         if self.request_quit(window, cx) {
-            self.backups.restart.go();
-            quit_app(cx);
+            self.leave(cx);
         }
     }
 

@@ -22,6 +22,10 @@ sha2 = "0.10"
 # Unpredictable temporary file names (already in the lockfile).
 getrandom = "0.3"
 
+[target.'cfg(target_os = "macos")'.dependencies]
+# Every start of a program goes through it.
+myxterm-spawn-lock = { path = "../spawn-lock" }
+
 [dev-dependencies]
 myxterm-alloc-count = { path = "../alloc-count" }
 # The VT parser, for the throughput probe in tests/hot_path.rs (same version as myxterm-terminal).

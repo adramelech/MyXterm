@@ -23,6 +23,7 @@
 //! keeps them; without it they are removed again. Nothing here reads a session, a setting or a secret of the user's,
 //! and nothing is sent over the network.
 
+use myxterm_spawn_lock::RunElsewhere as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
@@ -156,15 +157,7 @@ pub fn main(args: &[String]) -> i32 {
         r.check("VNC helper", engine(myxterm_vnc::engine_path()));
         // Asked only: nothing is written to a keychain.
         #[cfg(target_os = "macos")]
-        r.check(
-            "keychain",
-            Ok(if myxterm_vault::keychain_is_protected() {
-                "the app's own" // l10n: not-ui command-line diagnostic output
-            } else {
-                "the login keychain: this build has no certificate" // l10n: not-ui command-line diagnostic output
-            }
-            .into()),
-        );
+        r.check("keychain", Ok(myxterm_vault::keychain_place().into()));
     } else {
         // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
         r.check("ProxyCommand program", crate::connect::quote_program(&exe));
@@ -226,7 +219,7 @@ fn own_version(exe: &Path, prefix: &[&str]) -> Result<String, String> {
         .args(prefix)
         .arg("--version")
         .stdin(Stdio::null())
-        .output()
+        .output_elsewhere()
         // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
         .map_err(|e| format!("can't start {}: {e}", exe.display()))?;
     let text = String::from_utf8_lossy(&out.stdout);
@@ -250,7 +243,7 @@ fn proxy_exec(exe: &Path) -> Result<String, String> {
     let out = Command::new(exe)
         .args(["--proxy-exec", &hex, "localhost", "22"])
         .stdin(Stdio::null())
-        .output()
+        .output_elsewhere()
         // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
         .map_err(|e| format!("can't start {}: {e}", exe.display()))?;
     let text = String::from_utf8_lossy(&out.stdout);
@@ -309,7 +302,7 @@ fn engine(path: Option<std::path::PathBuf>) -> Result<String, String> {
     #[cfg(windows)]
     std::os::windows::process::CommandExt::creation_flags(&mut cmd, 0x0800_0000);
     let out = cmd
-        .output()
+        .output_elsewhere()
         // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
         .map_err(|e| format!("can't start {}: {e}", engine.display()))?;
     let err = String::from_utf8_lossy(&out.stderr);
@@ -427,7 +420,7 @@ fn registry(keep: bool) -> Result<String, String> {
         Command::new(&reg)
             .args(args)
             .stdin(Stdio::null())
-            .output()
+            .output_elsewhere()
             // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
             .map_err(|e| format!("can't start {}: {e}", reg.display()))
     };
@@ -505,7 +498,7 @@ fn child_file(keep: bool) -> Result<String, String> {
     }
     let out = c
         .stdin(Stdio::null())
-        .output()
+        .output_elsewhere()
         // l10n: not-ui command-line diagnostic output that the release job reads: English in every language
         .map_err(|e| format!("can't start {}: {e}", cmd.display()))?;
     if !out.status.success() {

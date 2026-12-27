@@ -1363,15 +1363,8 @@ pub(crate) const SETTINGS: [SettingDef; 82] = [
         id: crate::offline::SETTING,
         section: "Security", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Offline mode").into()),
-        help: Msg(|| {
-            tr!("MyXterm connects to nothing by itself: no look for updates, and its own web links copy the address. Connections you open work as always.").into()
-        }),
-        synonyms: Syns(|| {
-            tr!(
-                ctx = "setting search words",
-                "air-gapped, no internet, network, updates, privacy, telemetry"
-            )
-        }),
+        help: Msg(|| crate::offline::help(crate::edition::STORE).into()),
+        synonyms: Syns(|| crate::offline::words(crate::edition::STORE)),
         needs: Needs::Now,
     },
     // MON-001: each PROD tab asks; off = never. A policy lock means off.
@@ -3192,6 +3185,13 @@ impl Workspace {
                         Self::button("set-edition", "", tr!("About this edition"), false).on_click(
                             cx.listener(|ws, _, window, cx| ws.open_edition(None, window, cx)),
                         ),
+                    )
+                    .child(
+                        Self::button("set-privacy", "", crate::edition::privacy(), false)
+                            .debug_selector(|| "set-privacy".into())
+                            .on_click(cx.listener(|_, _, _, cx| {
+                                crate::offline::open_own(crate::edition::PRIVACY, cx)
+                            })),
                     )
                     .child(
                         div()

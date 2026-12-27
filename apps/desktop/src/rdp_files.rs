@@ -15,6 +15,10 @@ use myxterm_l10n::{tr, trn};
 use myxterm_rdp::proto::{
     LocalFile, MAX_CHUNK, MAX_FILE_NAME, MAX_OFFER_FILES, RemoteFile, ServeRefusal,
 };
+#[cfg(target_os = "macos")]
+use myxterm_spawn_lock::RunElsewhere as _;
+#[cfg(not(target_os = "macos"))]
+use myxterm_spawn_lock::SpawnAlone as _;
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
@@ -146,7 +150,7 @@ pub fn mark_downloaded(path: &Path) {
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
-            .status();
+            .status_elsewhere();
     }
     #[cfg(windows)]
     {
@@ -283,7 +287,7 @@ pub fn put_files_on_clipboard(paths: &[PathBuf]) -> Result<(), String> {
             .args(["-l", "JavaScript", "-e", SCRIPT])
             .args(paths)
             .stdin(std::process::Stdio::null())
-            .output()
+            .output_elsewhere()
             .map_err(|e| e.to_string())?;
         if String::from_utf8_lossy(&out.stdout).trim() == "ok" {
             Ok(())
@@ -323,7 +327,8 @@ pub fn put_files_on_clipboard(paths: &[PathBuf]) -> Result<(), String> {
             ])
             .env("MYXTERM_CLIP_LIST", &list)
             .stdin(std::process::Stdio::null())
-            .status()
+            .spawn_alone()
+            .and_then(|mut c| c.wait())
             .map_err(|e| e.to_string());
         let _ = std::fs::remove_file(&list);
         match status? {
@@ -355,7 +360,7 @@ pub fn put_files_on_clipboard(paths: &[PathBuf]) -> Result<(), String> {
             .stdin(std::process::Stdio::piped())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
-            .spawn()
+            .spawn_alone()
             .map_err(|_| {
                 tr!("needs wl-copy (Wayland) or xclip (X11) to put files on the clipboard")
                     .to_string()
