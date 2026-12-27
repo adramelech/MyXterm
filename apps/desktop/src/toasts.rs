@@ -494,7 +494,7 @@ impl Workspace {
             ToastAction::RestartNow => self.settings_restart(window, cx),
             ToastAction::Quit => {
                 if self.request_quit(window, cx) {
-                    quit_app(cx);
+                    self.leave(cx);
                 }
             }
             ToastAction::ShowTab(key) => {

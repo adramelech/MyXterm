@@ -6,6 +6,7 @@ use objc2_foundation::{
     NSString, NSURL, NSURLBookmarkCreationOptions, NSURLBookmarkResolutionOptions,
 };
 use std::path::Path;
+use std::time::Duration;
 
 fn url(path: &Path, folder: bool) -> Result<Retained<NSURL>, String> {
     let text = path.to_str().ok_or("the path isn't valid Unicode")?;
@@ -48,9 +49,9 @@ pub fn open_as_text(file: &Path) -> Result<(), String> {
     result
 }
 
-/// `None`: no answer in ten seconds.
+/// `None`: no answer in time.
 fn open_with(ws: &NSWorkspace, file: &Retained<NSURL>, app: &NSURL) -> Option<Result<(), String>> {
-    answered(&|| false, |done| {
+    answered(ANSWER, &|| false, |done| {
         ws.openURLs_withApplicationAtURL_configuration_completionHandler(
             &NSArray::from_retained_slice(std::slice::from_ref(file)),
             app,
@@ -62,9 +63,18 @@ fn open_with(ws: &NSWorkspace, file: &Retained<NSURL>, app: &NSURL) -> Option<Re
 
 type Done = block2::DynBlock<dyn Fn(*mut objc2_app_kit::NSRunningApplication, *mut NSError)>;
 
-/// Asks macOS to open something and waits for what it says, at most ten seconds, or for `there` to be true. It answers on
-/// a thread of its own.
-fn answered(there: &dyn Fn() -> bool, ask: impl FnOnce(&Done)) -> Option<Result<(), String>> {
+const ANSWER: Duration = Duration::from_secs(10);
+/// A copy that comes up after this is an ordinary second MyXterm, so not too short: the first start after the App Store has
+/// replaced the app is a slow one (review MAS code R2, S4). A refusal is an answer and comes at once.
+const COPY: Duration = Duration::from_secs(60);
+
+/// Asks macOS to open something and waits for what it says, at most `most`, or for `there` to be true. It answers on a
+/// thread of its own.
+fn answered(
+    most: Duration,
+    there: &dyn Fn() -> bool,
+    ask: impl FnOnce(&Done),
+) -> Option<Result<(), String>> {
     let (tell, told) = std::sync::mpsc::channel();
     let done = block2::RcBlock::new(
         move |_: *mut objc2_app_kit::NSRunningApplication, e: *mut NSError| {
@@ -74,8 +84,9 @@ fn answered(there: &dyn Fn() -> bool, ask: impl FnOnce(&Done)) -> Option<Result<
         },
     );
     ask(&done);
-    for _ in 0..200 {
-        if let Ok(told) = told.recv_timeout(std::time::Duration::from_millis(50)) {
+    let from = std::time::Instant::now();
+    while from.elapsed() < most {
+        if let Ok(told) = told.recv_timeout(Duration::from_millis(50)) {
             return Some(told.map_or(Ok(()), Err));
         }
         if there() {
@@ -93,7 +104,7 @@ pub fn start_another(bundle: &Path, there: &dyn Fn() -> bool) -> Result<(), Stri
     how.setCreatesNewApplicationInstance(true);
     how.setAddsToRecentItems(false);
     how.setPromptsUserIfNeeded(false);
-    answered(there, |done| {
+    answered(COPY, there, |done| {
         NSWorkspace::sharedWorkspace().openApplicationAtURL_configuration_completionHandler(
             &bundle,
             &how,
