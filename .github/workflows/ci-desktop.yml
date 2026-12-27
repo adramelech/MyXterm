@@ -264,6 +264,10 @@ jobs:
           cargo test --locked -p myxterm-spawn-lock --features mac-app-store --lib
           cargo test --locked -p myxterm-sessionlog --features mac-app-store --lib save
           cargo test --locked -p myxterm-vault --features mac-app-store --lib keychain
+          cargo test --locked -p myxterm-paths --features mac-app-store --lib app_store_edition
+          cargo test --locked -p myxterm-sessions --features myxterm-paths/mac-app-store --lib engine
+          # On its own: its test server is a program of macOS, and beside spawn-lock's feature no program starts.
+          cargo test --locked -p myxterm-files --features mac-app-store --lib
 
   # The one required check: passes when the macOS/Windows jobs and the App Store edition's passed, or were not needed (no
   # Rust or Cargo change); fails if one failed or was cancelled.

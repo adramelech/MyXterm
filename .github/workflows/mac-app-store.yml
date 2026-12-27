@@ -2,7 +2,7 @@
 # release-build.yml: neither can hold up or change the other. It publishes nothing.
 #  - Started by hand: with `upload` it sends the package to App Store Connect, where it waits in TestFlight; handing it to
 #    App Review is always a click of the owner's there.
-#  - A push to the branch test/mac-app-store: no inputs (0.0.0, no agents); it builds and checks, and never reaches the
+#  - Every Sunday, and on a push to the branch test/mac-app-store: no inputs (0.0.0, no agents); it builds and checks, and never reaches the
 #    job with the secrets.
 # What the owner sets up once: docs/release/MAC_APP_STORE.md.
 name: mac-app-store
@@ -11,6 +11,8 @@ run-name: Mac App Store ${{ inputs.version || '(development build)' }}${{ inputs
 on:
   push:
     branches: ["test/mac-app-store"]
+  schedule:
+    - cron: "23 4 * * 0"   # the finished app is checked weekly; pull requests build and test the source (ci-desktop.yml)
   workflow_dispatch:
     inputs:
       version:
@@ -35,7 +37,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mac-app-store-${{ github.ref }}
+  group: mac-app-store-${{ github.event_name }}-${{ github.ref }}   # a weekly run that waits holds up no upload
   cancel-in-progress: false   # an upload is never cut off
 
 env:
@@ -167,6 +169,7 @@ jobs:
           cargo test --locked -p myxterm-sshterm --test inside
           cargo test --locked -p myxterm-spawn-lock --features mac-app-store --lib
           cargo test --locked -p myxterm-paths --features mac-app-store --lib app_store_edition
+          cargo test --locked -p myxterm-sessions --features myxterm-paths/mac-app-store --lib engine
           # On its own: its test server is a program of macOS, and beside spawn-lock's feature no program starts.
           cargo test --locked -p myxterm-files --features mac-app-store --lib
           cargo test --locked -p myxterm-sessionlog --features mac-app-store --lib save
