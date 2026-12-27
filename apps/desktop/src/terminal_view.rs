@@ -5552,7 +5552,7 @@ impl TerminalView {
                             .whitespace_nowrap()
                             .text_ellipsis()
                             .tooltip(crate::files_panel::tip(n.text.clone(), &[]))
-                            .child(n.text.clone()),
+                            .child(crate::select_text::select_text("notes", i, n.text.clone())),
                     )
                     .when(n.action == Some(NoteAction::Reconnect), |d| {
                         d.child(
@@ -7529,12 +7529,18 @@ impl Render for TerminalView {
                     .overflow_hidden()
                     .bg(lit(palette.background))
                     .track_focus(&self.focus)
-                    .key_context(terminal_key_context(
-                        ctrl_page_tabs(),
-                        alt_digit_tabs(),
-                        snapshot.sideways.is_some(),
-                        suggest_view::mode() != myxterm_suggest::Mode::Off,
-                    ))
+                    .key_context({
+                        let mut kc = terminal_key_context(
+                            ctrl_page_tabs(),
+                            alt_digit_tabs(),
+                            snapshot.sideways.is_some(),
+                            suggest_view::mode() != myxterm_suggest::Mode::Off,
+                        );
+                        if self.link.prod() && !self.exited {
+                            kc.add(crate::select_text::PROD_TERMINAL);
+                        }
+                        kc
+                    })
                     .on_key_down(cx.listener(Self::key_down))
                     .on_key_up(cx.listener(|v, _: &gpui::KeyUpEvent, _, _| {
                         v.held_key.key_up(std::time::Instant::now())
@@ -7847,7 +7853,11 @@ impl TerminalView {
                     .min_w(px(RECONNECT_DETAIL_MIN))
                     .flex_1()
                     .text_color(c(color::TEXT))
-                    .child(crate::auto_reconnect::held_text(&at)),
+                    .child(crate::select_text::select_text(
+                        "held",
+                        0,
+                        crate::auto_reconnect::held_text(&at),
+                    )),
             )
             .child(
                 crate::workspace::focusable_flat(div().id("auto-held-continue"))
@@ -8044,7 +8054,7 @@ impl TerminalView {
                     .whitespace_nowrap()
                     .text_ellipsis()
                     .text_color(c(detail_col))
-                    .child(detail),
+                    .child(crate::select_text::select_text("reconnect", 1, detail)),
             )
             .when(attempts > 0 && link.phase() == Phase::Dropped, |d| {
                 d.child(div().flex_none().text_color(c(color::TEXT_TERTIARY)).child(
@@ -8440,7 +8450,7 @@ pub(crate) fn set_copy_on_select(on: bool) {
     COPY_ON_SELECT.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
-fn copy_on_select() -> bool {
+pub(crate) fn copy_on_select() -> bool {
     COPY_ON_SELECT.load(std::sync::atomic::Ordering::Relaxed)
 }
 
@@ -11743,6 +11753,44 @@ mod type_ahead_tests {
         }
     }
 
+    /// A sign-in card is inside the terminal, but Ctrl+C there has no program to go to: it copies the marked fingerprint,
+    /// on PROD, too.
+    #[gpui::test]
+    fn ctrl_c_copies_from_a_card_on_prod(cx: &mut TestAppContext) {
+        cx.update(crate::select_text::init);
+        let (term, wire, tx, cx) = pane(cx);
+        cx.update(|window, _| window.activate_window());
+        term.update(cx, |t, cx| t.rebind_safety(true, Some("PROD".into()), cx));
+        let (card, _reply) = Card::for_test(
+            ask(PromptKind::HostKey {
+                algorithm: "ssh-ed25519".into(),
+                fingerprint: "SHA256:test".into(),
+                authority: None,
+            }),
+            None,
+            RememberOffer::None,
+        );
+        tx.try_send(Request::Card(card)).expect("queue");
+        settle(cx);
+        let auth = term.read_with(cx, |t, _| t.auth.clone().expect("sign-in pane"));
+        cx.update(|window, cx| {
+            let target = auth.read(cx).focus_target(cx).expect("the card is up");
+            window.focus(&target, cx);
+        });
+        cx.run_until_parked();
+        cx.update(|window, cx| {
+            let around = window.context_stack();
+            let inside = |c: &gpui::KeyContext| c.contains(crate::select_text::PROD_TERMINAL);
+            assert!(around.iter().any(inside), "a PROD terminal around it");
+            crate::select_text::select_for_test("SHA256:test", window, cx)
+        });
+        cx.simulate_keystrokes(crate::platform::key("cmd-c", "ctrl-c"));
+        cx.run_until_parked();
+        let copied = cx.update(|_, cx| cx.read_from_clipboard().and_then(|i| i.text()));
+        assert_eq!(copied.as_deref(), Some("SHA256:test"));
+        assert_eq!(wire.text(), "");
+    }
+
     /// REG-138 (BUG-083), the safety half (UI_SPEC §5, BUG-066): if any card comes up while connecting, what was
     /// typed before it is dropped for good: it reaches neither the card nor, after the sign-in, the shell. Keys typed
     /// into the terminal while the card is up don't either. The pane says how many characters were not sent.
@@ -14175,6 +14223,39 @@ mod ctrl_clip_tests {
         settle(cx);
         assert_eq!(take(&wire), "\x03");
         assert_eq!(note(&term, cx), None, "no selection: no note");
+    }
+
+    /// The same with a text of the app selected, here the pane's note: ^C in a PROD pane, elsewhere it is copied, also
+    /// once the program of a PROD pane has ended.
+    #[gpui::test]
+    fn ctrl_c_interrupts_in_prod_whatever_text_is_selected(cx: &mut TestAppContext) {
+        cx.update(crate::select_text::init);
+        let (term, wire, cx) = pane(cx);
+        for (prod, ended) in [(false, false), (true, false), (true, true)] {
+            term.update(cx, |t, cx| {
+                t.link.set_prod(prod);
+                t.exited = ended;
+                t.notes.clear();
+                t.add_note(NoteLevel::Info, "The key of db-1 is new".into(), cx);
+            });
+            settle(cx);
+            take(&wire);
+            set_clipboard(cx, "kept");
+            cx.update(|window, cx| {
+                crate::select_text::select_for_test("The key of db-1 is new", window, cx)
+            });
+            cx.simulate_keystrokes(crate::platform::key("cmd-c", "ctrl-c"));
+            settle(cx);
+            let program = prod && !ended && !cfg!(target_os = "macos");
+            assert_eq!(take(&wire), if program { "\x03" } else { "" }, "{prod}");
+            let now = clipboard(cx).expect("text");
+            assert_eq!(now == "kept", program, "{prod} {ended}: {now}");
+            cx.update(|_, cx| crate::select_text::key_up(cx));
+            // With Shift it copies in both.
+            cx.simulate_keystrokes(crate::platform::key("cmd-c", "ctrl-shift-c"));
+            cx.update(|_, cx| crate::select_text::key_up(cx));
+            assert_eq!(clipboard(cx).as_deref(), Some("The key of db-1 is new"));
+        }
     }
 
     /// In a pane so low that the card around the lines scrolls as well, the line with the caret is in sight after every

@@ -4568,6 +4568,22 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "APP-130"
+name = "Select and copy the text of questions, notifications, errors and sign-in cards"
+area = "app"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User request, 2026-12-23"
+acceptance = '''
+1. Dragging selects, from one text of a box into the next; a double click takes a word (a host, path or fingerprint whole), a third click the text. A text that is cut short is copied whole. [all]
+2. Ctrl+C (macOS Command+C) copies the selection and ends it; the next one goes to the terminal. Another key, or a press elsewhere, ends it, too, and does what it always did. Nothing takes the keyboard from the terminal or a button. In a PROD terminal Ctrl+C is always the program's (TERM-127); Ctrl+Shift+C copies there. [all]
+3. In a question that has the keyboard, Ctrl+C with nothing selected copies all of it. [all]
+4. A notification stays while its text is selected. With "Copy on select" the mouse is enough. [all]
+'''
+notes = "select_text.rs. Used by the close, tree and unsaved-edits questions, toasts, banners, the pane's notes and reconnect bar, sign-in, host-key, RDP, VNC and file cards. Tests: select_text::tests, workspace questions_and_notifications_can_be_copied, terminal_view ctrl_c_interrupts_in_prod_whatever_text_is_selected."
+
+[[feature]]
 id = "TERM-145"
 name = "Tell when a long command ended or a program waits (tab mark, system notification)"
 area = "terminal"
