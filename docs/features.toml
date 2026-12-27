@@ -3608,6 +3608,21 @@ acceptance = '''
 notes = "No new dependency: the image and SVG code that GPUI brings along. An icon can't be removed from the list yet; deleting its file in the `icons` folder does it. Tests: own_icons::tests, sidebar_tree an_own_picture_is_added_and_used, session_editor an_own_icon_is_added_in_the_form, sessions an_own_icon_is_stored_on_sessions_and_folders, icon an_own_icon_is_only_its_number."
 
 [[feature]]
+id = "SESS-128"
+name = "Session details below the session list: name, host, user, port and description"
+area = "sessions"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+source = "User request, 2026-12-24"
+acceptance = '''
+1. "Details" is a page of the panel below the session list (off at first, remembered; command box: Session details). It has the name, host, user name, protocol, port and description of the highlighted session; a folder shows its number of sessions, several rows how many are selected. The panel never changes its height by itself. [all]
+2. A web address is shown without its query, which may hold a token. Notes that came from a team say so, with who signed them. [all]
+3. Nothing is changed here; the button on the first line opens the session window. [all]
+'''
+notes = "Tests: session_details::tests."
+
+[[feature]]
 id = "SESS-124"
 name = "Folder choice in the session window: a searchable list of all folders, preset from the highlight in the tree"
 area = "sessions"

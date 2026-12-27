@@ -807,6 +807,14 @@ pub(crate) fn commands_of(store: bool) -> Vec<Cmd> {
             tr!("Commands, monitor, snippets"),
             ToggleHistoryPanel
         ),
+        // SESS-128: palette only (View is at its 12-row cap); a page of the panel above.
+        p!(
+            "a-details",
+            VIEW,
+            "list",
+            tr!("Session details"),
+            ToggleSessionDetails
+        ),
         // Palette only since the Commands panel went in (View is at its 12-row cap): also in Settings.
         p!(
             "a-files-auto",

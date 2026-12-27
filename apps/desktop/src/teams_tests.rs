@@ -729,6 +729,14 @@ fn notes_child(cx: &mut TestAppContext) {
     look(&ws, cx);
     let (_, changed) = text(cx).unwrap();
     assert!(changed);
+    // The details below the session list say it, too.
+    ws.update(cx, |ws, cx| {
+        ws.set_cursor(Some(crate::session_tree::Key::Session(e.id.clone())));
+        ws.toggle_session_details(cx);
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("detail-team").is_some());
+    ws.update(cx, |ws, cx| ws.toggle_session_details(cx));
     let marked = |cx: &mut VisualTestContext| {
         let e = get(&ws, "core-sw", cx);
         ws.read_with(cx, |ws, _| ws.team_mark(&e).is_some())

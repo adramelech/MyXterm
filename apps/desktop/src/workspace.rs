@@ -86,6 +86,8 @@ mod removed_page;
 #[cfg(test)]
 #[path = "serving_ui_tests.rs"]
 mod serving_ui_tests;
+#[path = "session_details.rs"]
+mod session_details;
 #[path = "settings_nav.rs"]
 mod settings_nav;
 #[path = "settings_page.rs"]
@@ -788,6 +790,7 @@ const CHECKED_COMMANDS: &[&str] = &[
     "a-history-panel",
     "a-monitor-panel",
     "a-snippets-panel",
+    "a-details",
     "a-line-times",
     "a-long-lines",
     "a-bar-pin",
@@ -8956,6 +8959,9 @@ impl Workspace {
             .on_action(Self::unasked(cx, |ws, _: &FoldSshConfig, _, cx| {
                 ws.fold_group(crate::session_tree::Group::SshConfig, cx)
             }))
+            .on_action(Self::unasked(cx, |ws, _: &ToggleSessionDetails, _, cx| {
+                ws.toggle_session_details(cx)
+            }))
             .on_action(Self::unasked(cx, |ws, _: &WidenSidebar, window, cx| {
                 ws.step_sidebar(sidebar_size::STEP, window, cx)
             }))
@@ -11915,6 +11921,7 @@ impl Workspace {
             "a-history-panel" => self.history.on && self.sidebar_open,
             "a-monitor-panel" => self.side_shown(sidebar_history::Side::Monitor),
             "a-snippets-panel" => self.side_shown(sidebar_history::Side::Snippets),
+            "a-details" => self.side_shown(sidebar_history::Side::Details),
             "a-line-times" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).line_times()),
             "a-watch" => matches!(self.tabs.get(self.active_of(s)),
