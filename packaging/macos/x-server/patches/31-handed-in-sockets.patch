@@ -3,7 +3,7 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 
 --- a/os/handed.c
 +++ b/os/handed.c
-@@ -0,0 +1,309 @@
+@@ -0,0 +1,356 @@
 +/* handed.c : MyXterm: this server takes its clients from the program that started it and never listens (Unix version).
 +   Standard input is one end of an unnamed pair of Unix sockets, and the only descriptor we keep. First comes the start
 +   block with one descriptor (SCM_RIGHTS), MyXterm's own connection, which draws the windows; then the compiled keymap;
@@ -16,8 +16,8 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 +#include <fcntl.h>
 +#include <poll.h>
 +#include <stdio.h>
++#include <libproc.h>
 +#include <mach/mach.h>
-+#include <netinet/in.h>
 +#include <servers/bootstrap.h>
 +#include <sys/ioctl.h>
 +#include <sys/resource.h>
@@ -46,12 +46,16 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 +#define TOO_LARGE 5             /* the exit code for "used too much memory" */
 +#define HANDED_USED (512ull << 20)      /* what we may use in all */
 +#define HANDED_LOOK 20          /* milliseconds between two looks at it */
++#define HANDED_OPEN 96          /* descriptors: 64 programs, three of our own, the standard ones, and some to spare */
 +#define HANDED_MEMORY (448 << 20)       /* what we may still ask for in large pieces */
 +
 +/* From libSystem, without a public header: is this process in a sandbox, and the kernel's flags of its signature. */
 +extern int sandbox_check(pid_t pid, const char *operation, int type, ...);
 +extern int csops(pid_t pid, unsigned int ops, void *to, size_t size);
 +#define CS_OPS_STATUS 0
++#define CS_OPS_ENTITLEMENTS 7
++#define CS_OPS_ENTITLEMENTS_DER 16
++#define BY_PATH 1               /* sandbox_check asks for one path; 0 asks for the operation at large */
 +#define CS_GET_TASK_ALLOW 0x4
 +#define CS_RUNTIME 0x10000
 +
@@ -101,34 +105,78 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 +    return n;
 +}
 +
-+/* Everything that must not work is tried once. A cage that is missing, or one that lets something of this through, is the
-+   end: there is no weaker one. */
++/* Nothing else that the parent had open is ours. The list is the system's, because a limit may be lower than a number in
++   use. Afterwards no more than a few can be open. */
++static void
++LimitDescriptors(void)
++{
++    struct proc_fdinfo f[64];
++    struct rlimit r = { HANDED_OPEN, HANDED_OPEN };
++    int n, i, closed;
++
++    do {
++        if ((n = proc_pidinfo(getpid(), PROC_PIDLISTFDS, 0, f, sizeof(f))) <= 0)
++            Refuse("the open descriptors can't be seen", 2);
++        for (i = closed = 0; i < n / (int) sizeof(f[0]); i++)
++            closed += f[i].proc_fd > 2 && close(f[i].proc_fd) == 0;
++    } while (closed > 0);
++    if (setrlimit(RLIMIT_NOFILE, &r) != 0)
++        Refuse("no limit for descriptors", 2);
++}
++
++/* A cage that is missing, or one that lets something of this through, is the end: there is no weaker one. */
 +static void
 +CheckCage(void)
 +{
-+    unsigned int flags = 0;
-+    struct sockaddr_in a = { .sin_len = sizeof(a), .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
-+    mach_port_t port = MACH_PORT_NULL;
-+    int s;
++    static const char *const refused[] = {
++        "network-outbound", "network-bind", "network-inbound", "system-socket", "file-read-data", "file-write-data",
++        "file-write-create", "file-write-unlink", "mach-lookup", "mach-register", "process-fork", "process-exec*", "signal",
++        "iokit-open-user-client", "ipc-posix-shm-read-data", "ipc-posix-shm-write-create", "ipc-sysv-shm", "sysctl-read",
++        "sysctl-write", "process-info-pidinfo", "process-info-listpids", "pseudo-tty",
++    };
++    static const char *const services[] = {     /* the last one doesn't exist: a cage says no before it looks */
++        "com.apple.pasteboard.1", "com.apple.windowserver.active", "org.myxterm.none",
++    };
++    unsigned int flags = 0, i;
++    unsigned char blob[64] = { 0 };
++    int two[2];
 +    pid_t child;
 +
 +    if (sandbox_check(getpid(), NULL, 0) != 1)
 +        Refuse("there is no sandbox", NO_CAGE);
 +    if (csops(getpid(), CS_OPS_STATUS, &flags, sizeof(flags)) != 0 || !(flags & CS_RUNTIME) || (flags & CS_GET_TASK_ALLOW))
 +        Refuse("there is no hardened runtime", NO_CAGE);
-+    if (open("/private/etc/hosts", O_RDONLY) >= 0 || errno != EPERM)
++    /* Entitlements could take the hardened runtime's rules back. */
++    if (csops(getpid(), CS_OPS_ENTITLEMENTS, blob, sizeof(blob)) != 0 || blob[0] ||
++        csops(getpid(), CS_OPS_ENTITLEMENTS_DER, blob, sizeof(blob)) != 0 || blob[0])
++        Refuse("it is signed with entitlements", NO_CAGE);
++    for (i = 0; i < ARRAY_SIZE(refused); i++)
++        if (sandbox_check(getpid(), refused[i], 0) != 1) {
++            dprintf(2, "myxterm-xserver: %s\n", refused[i]);
++            Refuse("the sandbox is wider than it should be", NO_CAGE);
++        }
++    for (i = 0; i < ARRAY_SIZE(services); i++) {
++        mach_port_t port = MACH_PORT_NULL;
++
++        if (bootstrap_look_up(bootstrap_port, services[i], &port) != BOOTSTRAP_NOT_PRIVILEGED)
++            Refuse("the sandbox lets other programs be reached", NO_CAGE);
++    }
++    /* From here on it is tried and not asked. */
++    if (sandbox_check(getpid(), "file-read-data", BY_PATH, "/Users") != 1 ||
++        open("/Users", O_RDONLY) >= 0 || errno != EPERM || open("/private/etc/hosts", O_RDONLY) >= 0 || errno != EPERM)
 +        Refuse("the sandbox lets files be read", NO_CAGE);
-+    if ((s = socket(AF_INET, SOCK_STREAM, 0)) >= 0 && (bind(s, (struct sockaddr *) &a, sizeof(a)) == 0 || errno != EPERM))
-+        Refuse("the sandbox lets the network be used", NO_CAGE);
-+    close(s);
++    if (kill(getppid(), 0) == 0 || errno != EPERM)
++        Refuse("the sandbox lets other programs be signalled", NO_CAGE);
++    /* New sockets would also be memory of the system's that no limit of ours counts. */
++    if (socket(AF_INET, SOCK_STREAM, 0) >= 0 || errno != EPERM || socketpair(AF_UNIX, SOCK_STREAM, 0, two) == 0 ||
++        errno != EPERM || pipe(two) == 0 || errno != EPERM)
++        Refuse("the sandbox lets sockets be made", NO_CAGE);
 +    if ((child = fork()) == 0)
 +        _exit(0);
 +    if (child > 0) {
 +        waitpid(child, NULL, 0);
 +        Refuse("the sandbox lets programs be started", NO_CAGE);
 +    }
-+    if (bootstrap_look_up(bootstrap_port, "com.apple.pasteboard.1", &port) == KERN_SUCCESS)
-+        Refuse("the sandbox lets the clipboard be reached", NO_CAGE);
 +}
 +
 +/* A program that wants too much gets BadAlloc. Small pieces don't count here (macOS has set their addresses aside before
@@ -150,7 +198,7 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 +void
 +HandedStartBlock(int argc)
 +{
-+    int t = 0, i;
++    int t = 0;
 +    socklen_t l = sizeof(t);
 +    struct sockaddr_storage a;
 +    socklen_t al = sizeof(a);
@@ -162,8 +210,7 @@ The Unix version of Windows patch 16: no listener, no lock file, no arguments. E
 +    if (getsockopt(CONTROL, SOL_SOCKET, SO_TYPE, &t, &l) != 0 || t != SOCK_STREAM ||
 +        getsockname(CONTROL, (struct sockaddr *) &a, &al) != 0 || a.ss_family != AF_UNIX)
 +        Refuse("this program is started by MyXterm only", 2);
-+    for (i = getdtablesize(); i > 2; i--)       /* nothing else that the parent had open is ours */
-+        close(i);
++    LimitDescriptors();
 +    CheckCage();
 +    n = Receive(&start, sizeof(start), &viewerSocket);
 +    if (n <= 0)

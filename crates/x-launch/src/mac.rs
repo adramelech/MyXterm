@@ -10,6 +10,8 @@
 //! **Memory** has no hard limit on macOS for small pieces. The server counts what it uses between the programs' turns and ends
 //! itself. In case it no longer does as it should, it is also looked at from outside ([`MEMORY`]): when a program is let in,
 //! while it draws, and when the system says that memory is short.
+//! Sockets would hold memory of the system's that is nobody's (measured: 16 MB for a pair, also for one that is parked in
+//! the queue of another), so the cage lets none be made, and few descriptors can be open.
 
 mod memory;
 
@@ -269,6 +271,7 @@ fn run(
     if let Some(s) = &cage.starter {
         start = Command::new(s);
     }
+    memory::few_descriptors(&mut start);
     let mut child = start
         .arg(&program)
         .env_clear()

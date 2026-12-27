@@ -437,8 +437,33 @@ mod tests {
                 print(on_windows).as_str(),
                 print(on_mac).as_str()
             ),
-            (1, "f126b3c4ff81a656", "3802e7f65395736c")
+            (1, "f126b3c4ff81a656", "4dd56e378bec9caa")
         );
+    }
+
+    /// Fable R2, M2: the server can't ask for every single path and address, so a wider profile must not come in unread.
+    #[test]
+    fn the_cage_allows_only_what_is_listed() {
+        let rules = include_str!("mac.sb").lines();
+        let rules: Vec<_> = rules
+            .filter(|l| !l.is_empty() && !l.starts_with(';'))
+            .collect();
+        let reviewed = [
+            r#"(version 1)"#,
+            r#"(deny default)"#,
+            r#"(allow process-exec (literal (param "SERVER")))"#,
+            r#"(allow file-read* (literal (param "SERVER")) (subpath "/usr/lib") (subpath "/System/Library/dyld") (subpath "/System/Volumes/Preboot/Cryptexes/OS") (literal "/"))"#,
+            r#"(allow file-map-executable (literal (param "SERVER")) (subpath "/usr/lib"))"#,
+            r#"(deny process-info*)"#,
+            r#"(allow process-info* (target self))"#,
+            r#"(allow sysctl-read (sysctl-name "hw.pagesize_compat") (sysctl-name "hw.logicalcpu_max") (sysctl-name "kern.osproductversion") (sysctl-name "kern.argmax") (sysctl-name "vm.loadavg"))"#,
+            r#"(when (defined? 'syscall-unix) (deny syscall-unix (syscall-number SYS_socket SYS_socketpair SYS_pipe)))"#,
+            r#"(when (defined? 'dynamic-code-generation) (deny dynamic-code-generation))"#,
+            r#"(when (defined? 'iokit-open-service) (deny iokit-open-service))"#,
+            r#"(when (defined? 'nvram*) (deny nvram*))"#,
+            r#"(when (defined? 'file-link) (deny file-link))"#,
+        ];
+        assert_eq!(rules, reviewed);
     }
 
     #[test]

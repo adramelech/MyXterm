@@ -643,3 +643,207 @@ fn the_server_keeps_nothing_that_myxterm_had_open() {
     drop(kept);
     setrlimit(Resource::Nofile, old).unwrap();
 }
+
+/// A stand-in for a server that somebody took over: started by the launcher, in the real cage. It prints what it could do.
+fn taken_over(code: &str) -> String {
+    static HEARD: Mutex<String> = Mutex::new(String::new());
+    HEARD.lock().unwrap().clear();
+    let d = tempfile::tempdir().unwrap();
+    let folder = d.path().canonicalize().unwrap();
+    let program = folder.join("myxterm-xserver");
+    std::fs::write(folder.join("p.c"), code).unwrap();
+    let path = program.to_str().unwrap();
+    let out = std::process::Command::new("/usr/bin/cc")
+        .args(["-o", path, folder.join("p.c").to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{out:?}");
+    run(
+        "/usr/bin/codesign",
+        &["-f", "-s", "-", "-o", "runtime", path],
+    );
+    let mut cage = Lab::cage(folder.clone());
+    cage.starter = Some(caged(&folder, ""));
+    cage.log = |l| HEARD.lock().unwrap().push_str(&format!("{l}\n"));
+    let (gone, wait) = mpsc::channel();
+    cage.show = Some(Box::new(move |_| {
+        let end = Instant::now() + Duration::from_secs(20);
+        while !HEARD.lock().unwrap().contains("done") && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let _ = gone.send(());
+        Err("over".into())
+    }));
+    let lab = Lab::with(Mode::Limited, cage, Arc::default(), mpsc::channel().1);
+    let _program = lab.channel();
+    (&_program.0).write_all(&hello()).unwrap();
+    wait.recv_timeout(Duration::from_secs(30)).unwrap();
+    let heard = HEARD.lock().unwrap().clone();
+    println!("{heard}");
+    heard
+}
+
+/// A starter with the project's cage and one more rule.
+fn caged(folder: &std::path::Path, more: &str) -> PathBuf {
+    let (profile, starter) = (folder.join("cage.sb"), folder.join("start"));
+    let text = format!("{}\n{more}", include_str!("../src/mac.sb"));
+    std::fs::write(&profile, text).unwrap();
+    let script = format!(
+        "#!/bin/sh\nexec /usr/bin/sandbox-exec -D SERVER=\"$1\" -f '{}' \"$1\"\n",
+        profile.display()
+    );
+    std::fs::write(&starter, script).unwrap();
+    std::fs::set_permissions(&starter, std::fs::Permissions::from_mode(0o700)).unwrap();
+    starter
+}
+
+/// Fable R2, M1, first half: the limit is there from the start and holds.
+#[test]
+#[ignore = "needs a compiler"]
+fn a_server_gets_no_more_descriptors_than_it_needs() {
+    let heard = taken_over(
+        r#"#include <stdio.h>
+#include <unistd.h>
+#include <sys/resource.h>
+int main(void) { struct rlimit r = { 4000, 4000 }; int n = 0, raised = setrlimit(RLIMIT_NOFILE, &r) == 0;
+ while (n < 4000 && dup(2) >= 0) n++;
+ for (int i = 3; i < 4000; i++) close(i);
+ dprintf(2, "raised=%d open=%d done\n", raised, n); char rest[8192]; while (read(0, rest, sizeof rest) > 0); }"#,
+    );
+    assert!(heard.contains("raised=0"));
+    let open = heard.split("open=").nth(1).unwrap();
+    let open: u32 = open.split(' ').next().unwrap().parse().unwrap();
+    assert!((60..=96).contains(&open), "{open}");
+}
+
+/// Fable R2, M1, second half, and more than was asked: sockets parked in another socket's queue need no descriptors, so the
+/// limit alone doesn't hold them (measured: 304 MB with five). In the cage none can be made.
+#[test]
+#[ignore = "needs a compiler"]
+fn a_server_can_make_no_sockets_to_hold_memory_with() {
+    let heard = taken_over(
+        r#"#include <stdio.h>
+#include <errno.h>
+#include <unistd.h>
+#include <sys/socket.h>
+int main(void) { int p[2]; int a = socketpair(AF_UNIX, SOCK_STREAM, 0, p) ? errno : 0, b = pipe(p) ? errno : 0;
+ int c = socket(AF_UNIX, SOCK_STREAM, 0) < 0 ? errno : 0, d = socket(AF_INET, SOCK_DGRAM, 0) < 0 ? errno : 0;
+ dprintf(2, "pair=%d pipe=%d unix=%d inet=%d done\n", a, b, c, d); char rest[8192]; while (read(0, rest, sizeof rest) > 0); }"#,
+    );
+    assert!(heard.contains("pair=1 pipe=1 unix=1 inet=1"), "{heard}");
+}
+
+/// Starts the server without a start block: 2 means that it was content with its cage.
+fn content(program: &std::path::Path, more: &str) -> (Option<i32>, String) {
+    let d = tempfile::tempdir().unwrap();
+    let (ours, its) = UnixStream::pair().unwrap();
+    ours.shutdown(std::net::Shutdown::Write).unwrap();
+    let out = std::process::Command::new(caged(d.path(), more))
+        .arg(program.canonicalize().unwrap())
+        .env_clear()
+        .current_dir("/")
+        .stdin(std::os::fd::OwnedFd::from(its))
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&out.stderr).trim().to_string();
+    (out.status.code(), said)
+}
+
+/// Fable R2, M2a: the table of the review, and what has been closed since.
+#[test]
+#[ignore = "needs the built server"]
+fn a_weaker_cage_ends_the_server_with_code_4() {
+    let program = server().join("myxterm-xserver");
+    assert_eq!(content(&program, "").0, Some(2), "the right cage");
+    let mut let_through = Vec::new();
+    for more in [
+        "(allow network*)",
+        "(allow network-outbound)",
+        "(allow network-outbound (remote tcp \"localhost:80\"))",
+        "(allow file-write*)",
+        "(allow file-write* (subpath \"/private/tmp\"))",
+        "(allow file-read* (subpath \"/Users\"))",
+        "(allow file-read*)(deny file-read* (subpath \"/private/etc\"))",
+        "(allow mach-lookup (global-name \"com.apple.windowserver.active\"))",
+        "(allow mach-lookup)(deny mach-lookup (global-name \"com.apple.pasteboard.1\"))",
+        "(allow signal)",
+        "(allow iokit-open)",
+        "(allow process-exec)",
+        "(allow process-fork)",
+        "(allow ipc-posix-shm)",
+        "(allow sysctl-read)",
+        "(allow process-info*)",
+        "(allow syscall-unix (syscall-number SYS_socketpair))",
+        "(allow syscall-unix (syscall-number SYS_pipe))",
+    ] {
+        let (code, said) = content(&program, more);
+        println!("{more}: {code:?} {said}");
+        if code != Some(4) {
+            let_through.push(more);
+        }
+    }
+    // One path or one address at a time is more than can be asked for: `the_cage_allows_only_what_is_listed` keeps the
+    // profile itself.
+    assert_eq!(
+        let_through,
+        [
+            "(allow network-outbound (remote tcp \"localhost:80\"))",
+            "(allow file-write* (subpath \"/private/tmp\"))",
+        ]
+    );
+
+    // And the tab says so.
+    let d = tempfile::tempdir().unwrap();
+    let mut cage = Lab::cage(server());
+    cage.starter = Some(caged(d.path(), "(allow network-outbound)"));
+    cage.show = Some(Box::new(|v| {
+        View::open(v.stream, &v.cookie, (800, 600), Box::new(|_| ()))
+            .map(drop)
+            .map_err(|e| e.to_string())
+    }));
+    let lab = Lab::with(Mode::Limited, cage, Arc::default(), mpsc::channel().1);
+    let program = lab.channel();
+    (&program.0).write_all(&hello()).unwrap();
+    lab.says("doesn't keep it away from your files");
+}
+
+/// Fable R2, M2b: the sum leaves the signature out, so only the server itself can notice this.
+#[test]
+#[ignore = "needs the built server"]
+fn a_server_signed_with_entitlements_is_refused() {
+    let d = tempfile::tempdir().unwrap();
+    let copy = d.path().join("myxterm-xserver");
+    std::fs::copy(server().join("myxterm-xserver"), &copy).unwrap();
+    let rights = d.path().join("rights.plist");
+    let sign = |right: &str| {
+        let list = format!(
+            "<?xml version=\"1.0\"?><!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\"><plist version=\"1.0\"><dict><key>{right}</key><true/></dict></plist>"
+        );
+        std::fs::write(&rights, list).unwrap();
+        let (at, copy) = (rights.to_str().unwrap(), copy.to_str().unwrap());
+        let out = std::process::Command::new("/usr/bin/codesign")
+            .args(["-f", "-s", "-", "-o", "runtime", "--entitlements", at, copy])
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{out:?}");
+    };
+    for right in [
+        "com.apple.security.cs.allow-unsigned-executable-memory",
+        "com.apple.security.cs.disable-library-validation",
+        "com.apple.security.cs.allow-dyld-environment-variables",
+    ] {
+        sign(right);
+        let (code, said) = content(&copy, "");
+        println!("{right}: {code:?} {said}");
+        assert_eq!(code, Some(4), "{right}");
+    }
+    run(
+        "/usr/bin/codesign",
+        &["-f", "-s", "-", copy.to_str().unwrap()],
+    );
+    assert_eq!(
+        content(&copy, "").0,
+        Some(4),
+        "without the hardened runtime"
+    );
+}

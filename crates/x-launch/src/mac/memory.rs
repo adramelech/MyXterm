@@ -16,6 +16,24 @@ pub(super) fn used(pid: i32) -> Option<u64> {
     (r == 0).then(|| unsafe { info.assume_init() }.ri_phys_footprint)
 }
 
+/// What the server may have open: 64 programs and a few of its own. Set before the cage starts, so also for a server that
+/// doesn't do as it should; it can't be raised again.
+pub(super) const OPEN: u64 = 96;
+
+pub(super) fn few_descriptors(c: &mut std::process::Command) {
+    use rustix::process::{Resource, Rlimit, setrlimit};
+    use std::os::unix::process::CommandExt as _;
+    let few = || {
+        let limit = Rlimit {
+            current: Some(OPEN),
+            maximum: Some(OPEN),
+        };
+        Ok(setrlimit(Resource::Nofile, limit)?)
+    };
+    // SAFETY: between fork and exec it makes one system call and allocates nothing.
+    unsafe { c.pre_exec(few) };
+}
+
 #[repr(C)]
 struct Opaque([u8; 0]);
 
