@@ -92,6 +92,10 @@ echo "== server"
 PREFIX_MAP=$W ARCH=$ARCH python3 -I "$HERE/ninja.py" "$S" "$SYS" "$W/build/server" "$HERE/files.txt"
 ninja "-j$JOBS" -C "$W/build/server" > "$W/log/server.log" 2>&1 || { tail -30 "$W/log/server.log"; exit 1; }
 strip -x -o "$OUT/myxterm-xserver" "$W/build/server/myxterm-xserver"
+# For tests. The release signs it again, with the hardened runtime as here and without entitlements: the server refuses to run
+# without that. SUM is what MyXterm is built with (MYXTERM_X_SERVER_SHA256); it doesn't change with the signature.
+codesign -f -s - -o runtime -i org.myxterm.xserver "$OUT/myxterm-xserver"
+python3 -I "$HERE/sum.py" "$OUT/myxterm-xserver" > "$OUT/SUM"
 # What is in it: nothing but the system's C library and zlib may be linked, and no window or network framework.
 otool -L "$OUT/myxterm-xserver" | sed 1d | awk '{print $1}' | sort > "$OUT/LINKED.txt"
 printf '/usr/lib/libSystem.B.dylib\n/usr/lib/libz.1.dylib\n' | diff - "$OUT/LINKED.txt"
